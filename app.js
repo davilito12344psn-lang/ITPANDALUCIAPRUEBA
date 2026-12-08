@@ -235,8 +235,8 @@ async function updateProtectedAreas() {
     area.hidden = false;
   });
   document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = verifiedAccess?.admin !== true; });
-  const adminMfaNotice = document.getElementById("admin-mfa-status");
-  if (adminMfaNotice) adminMfaNotice.hidden = verifiedAccess?.admin_mfa_required !== true;
+  const adminMfaSetup = document.getElementById("admin-mfa-setup");
+  if (adminMfaSetup) adminMfaSetup.hidden = verifiedAccess?.admin_mfa_required !== true;
 }
 
 async function renderClientWorkspace(profile) {
