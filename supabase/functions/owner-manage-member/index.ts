@@ -12,7 +12,7 @@ Deno.serve(async(req:Request)=>{
  if(!URL||!ANON||!SERVICE)return reply({error:"Configuración del servidor incompleta."},503);
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Sesión requerida."},401);
  const caller=createClient(URL,ANON,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
- const {data:userData,error:userError}=await caller.auth.getUser();const user=userData?.user;if(userError||!user)return reply({error:"Sesión no válida."},401);
+ const {data:userData,error:userError}=await caller.auth.getUser(auth.slice(7));const user=userData?.user;if(userError||!user)return reply({error:"Sesión no válida."},401);
  const {data:assurance,error:assuranceError}=await caller.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
  if(assuranceError||assurance?.currentLevel!=="aal2")return reply({error:"El propietario debe completar MFA antes de gestionar rangos."},403);
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(e){const msg=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:msg},msg==="Request too large"?413:400);}
