@@ -45,20 +45,25 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: authorization } },
   });
+
   const { data: userResult, error: authError } = await supabase.auth.getUser();
   if (authError || !userResult.user) return response({ error: "Invalid session" }, 401);
 
+  // RLS restricts this lookup to the authenticated user's own profile.
   const { data: profile, error: profileError } = await supabase
     .from("perfiles")
     .select("nivel, es_admin")
     .eq("id", userResult.user.id)
     .maybeSingle();
-  if (profileError || !profile) return response({ error: "Entitlement unavailable" }, 403);
 
+  if (profileError || !profile) return response({ error: "Entitlement unavailable" }, 403);
+  const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
+  const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
   return response({
     authenticated: true,
     user_id: userResult.user.id,
     premium: profile.nivel === "premium",
-    admin: profile.es_admin === true,
+    admin: profile.es_admin === true && adminMfaVerified,
+    admin_mfa_required: profile.es_admin === true && !adminMfaVerified,
   });
 });
