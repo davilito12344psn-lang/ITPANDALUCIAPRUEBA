@@ -1,400 +1,170 @@
 <!doctype html>
-<!--
- PERSONALIZACIÓN: edita SOLO el bloque CFG que hay al final del archivo (busca "const CFG").
- Rellena nombre, NIF, teléfono, WhatsApp, correo, dirección y horario. Lo que dejes vacío no se muestra.
- Cambia también los precios de la tabla de tarifas y revisa los datos de contacto.
--->
-<html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ITP y cambio de titularidad de vehículos en Andalucía · Calculadora</title>
-<meta name="description" content="Gestión del ITP y cambio de titularidad de coches y motos de segunda mano en Andalucía. Calcula tu impuesto (modelo 621) y solicita presupuesto sin compromiso.">
-<meta name="robots" content="index, follow">
-<meta property="og:type" content="website">
-<meta property="og:title" content="ITP y cambio de titularidad de vehículos en Andalucía">
-<meta property="og:description" content="Calcula el ITP de tu vehículo de segunda mano y solicita presupuesto para el cambio de titular.">
-<meta property="og:locale" content="es_ES">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
-:root{--bg:#F7F5F0;--card:#fff;--tx:#172333;--mu:#66717D;--ac:#D6AD63;--acx:#946B2D;--ac2:#187A70;--ln:#E8E1D4;--hero:#142638;--ht:#fff;--wa:#168A65;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04130D;--card:#0A2018;--tx:#E8F7EE;--mu:#9FBFAE;--ac:#FFC933;--acx:#FFC933;--ac2:#34D399;--ln:#164332;--hero:#052E1F;--wa:#25D366}}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-.w{max-width:900px;margin:0 auto}
-header{position:relative;overflow:hidden;color:var(--ht);padding:48px 20px 110px;background:radial-gradient(ellipse at 82% 55%,rgba(214,173,99,.28),transparent 36%),linear-gradient(125deg,#101d2b,#1d3948 58%,#102b31)}header .w{position:relative;z-index:1}
-.car{position:absolute;right:-10px;bottom:-6px;width:min(78%,560px);z-index:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
-h2::after{content:"";display:block;width:60px;height:4px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#F5B301,#10B981)}
-.card{border-top:3px solid var(--ac)}
-nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;font-size:15px}
-nav a{color:var(--ht);opacity:.92;text-decoration:none}nav a:hover{text-decoration:underline}
-h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 14px}
-header p{font-size:19px;max-width:640px;margin:0 0 22px}
-.btn{display:inline-block;background:linear-gradient(135deg,#FFD54A,#F5B301);color:#0B2B1F;font-weight:800;padding:12px 22px;border-radius:6px;text-decoration:none;border:0;font:700 16px system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
-.btn.wa{background:var(--wa);color:#fff}a{color:var(--ac2)}.btn.o{background:transparent;border:2px solid currentColor;color:var(--ht)}
-section{padding:42px 20px}.alt{background:var(--card)}
-h2{font-size:27px;margin:0 0 8px;color:var(--ac2)}h3{margin:0 0 6px;font-size:18px}
-.lead{color:var(--mu);margin:0 0 20px;max-width:660px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px}
-.alt .card{background:var(--bg)}.card p{margin:0;color:var(--mu);font-size:15px}
-.n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:linear-gradient(135deg,#FFD54A,#F5B301);color:#0B2B1F;font-weight:700;margin-bottom:8px}
-label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
-input,select,textarea{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-height:44px;box-sizing:border-box;width:100%}
-.alt input,.alt select,.alt textarea{background:var(--card)}
-.chk{flex-direction:row;align-items:flex-start;gap:10px;color:var(--tx);font-size:14px}.chk input{min-height:auto;width:20px;height:20px;flex:none}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
-.tot{font-size:30px;font-weight:800;color:var(--acx);margin:10px 0 4px}
-.note{font-size:13px;color:var(--mu)}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}
-details{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;margin-bottom:10px}
-summary{font-weight:700;cursor:pointer}details p,details li{color:var(--mu)}
-footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #F5B301;color:var(--ht);padding:32px 20px;font-size:14px}footer a{color:var(--ht)}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--wa);color:#fff;border-radius:30px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;z-index:9}
-[hidden]{display:none!important}
-@media print{body.pd>:not(#docs){display:none!important}#docs .noprint{display:none}}
-
-.carta{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:28px}
-.carta p{color:var(--tx);margin:0 0 14px}.carta li{margin-bottom:10px}.carta h3{color:var(--ac2);margin:22px 0 8px}
-.firma{margin-top:22px;font-weight:700}
-
-h1,h2,h3{font-family:Manrope,"DM Sans",sans-serif;letter-spacing:-.025em}
-header{padding-top:38px;min-height:440px}
-header .w{max-width:1120px}
-header:after{content:"";position:absolute;right:4%;bottom:18px;width:min(52vw,620px);height:205px;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.98;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 340'%3E%3Cellipse cx='382' cy='285' rx='300' ry='24' fill='%23000' opacity='.35'/%3E%3Cpath d='M92 235 Q110 193 174 181 L250 112 Q282 81 347 78 L490 83 Q530 88 566 130 L633 174 Q672 184 691 221 L681 255 L85 255Z' fill='%23c9a15c' stroke='%23f5d58c' stroke-width='4'/%3E%3Cpath d='M270 118 Q291 94 347 94 L478 98 Q511 103 541 139 L565 168 L224 168Z' fill='%231a3040' stroke='%23e6c47f' stroke-width='4'/%3E%3Cpath d='M390 96 L390 168' stroke='%23b48b45' stroke-width='4'/%3E%3Ccircle cx='221' cy='251' r='48' fill='%23101722' stroke='%23d8b46c' stroke-width='7'/%3E%3Ccircle cx='221' cy='251' r='23' fill='%23a9b0b7'/%3E%3Ccircle cx='574' cy='251' r='48' fill='%23101722' stroke='%23d8b46c' stroke-width='7'/%3E%3Ccircle cx='574' cy='251' r='23' fill='%23a9b0b7'/%3E%3C/svg%3E")}
-nav{gap:15px 22px;margin-bottom:42px;font-weight:600}
-nav a{font-size:13px}
-h1{font-family:Manrope,sans-serif;font-size:clamp(32px,5.5vw,54px);max-width:650px}
-header p{max-width:560px;font-size:18px}
-section{padding:52px 20px}
-h2{font-size:clamp(25px,3vw,34px);color:var(--ac2)}
-.card{border-radius:14px;box-shadow:0 8px 26px rgba(20,35,51,.045);border-top:3px solid var(--ac)}
-.btn{border-radius:9px;box-shadow:0 5px 14px rgba(0,0,0,.08)}
-.carta{box-shadow:0 8px 28px rgba(20,35,51,.05)}
-#irpf .premium-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-#irpf .premium-tag{background:#f8e9c9;color:#75521e;padding:6px 12px;border-radius:30px;font-size:12px;font-weight:800}
-#irpf{background:linear-gradient(130deg,#f3eee3,#eaf3f1)}
-#irpf .card{background:#fff}
-#irpf .premium-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 22px;padding-left:18px}
-#irpf .pay-note{font-size:12px;color:var(--mu)}
-@media(max-width:700px){header:after{width:90vw;height:145px;right:-12%;bottom:8px;opacity:.55}header{padding-bottom:160px}nav{gap:10px 14px}nav a{font-size:12px}}
-
-/* Portada fotográfica y membresías */
-header:after{content:"";position:absolute;inset:0;width:auto;height:auto;right:0;bottom:0;background-image:linear-gradient(90deg,rgba(8,20,30,.96) 0%,rgba(8,20,30,.78) 48%,rgba(8,20,30,.28) 100%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=85");background-size:cover;background-position:center 55%;opacity:1;z-index:0;pointer-events:none}
-.membership-panel{margin-top:20px;padding:20px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
-.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
-.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.auth-status{padding:12px 14px;border-radius:8px;background:var(--card);border:1px solid var(--ln);margin:12px 0;color:var(--tx)}
-.auth-status.ok{border-color:#168A65}.auth-status.warn{border-color:#D6AD63}
-.admin-users{overflow-x:auto;margin-top:12px}.admin-users table{min-width:520px}
-.auth-small{font-size:13px;color:var(--mu)}
-
-</style></head><body>
-<header><div class="w">
-<nav><a href="#itp">Qué es el ITP</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#docs">Documentos</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#quienes">Quiénes somos</a><a href="#presupuesto">Presupuesto</a><a href="#contacto">Contacto</a><a href="#carta-javier">Carta a Javier</a><a href="#irpf">Simulador IRPF</a></nav>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITP Andalucía · Gestoría y simulador IRPF</title>
+<meta name="description" content="Calculadora orientativa del ITP de vehículos en Andalucía, trámites de gestoría y acceso privado al simulador IRPF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#172333;--muted:#66717d;--gold:#d6ad63;--green:#187a70;--line:#e8e1d4;--navy:#102638}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",sans-serif}
+.wrap{width:min(1100px,calc(100% - 36px));margin:auto}header{color:#fff;background:linear-gradient(90deg,rgba(8,20,30,.96),rgba(8,20,30,.7)),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=85") center/cover;padding:28px 0 70px;min-height:440px}
+nav{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:58px}nav a{color:#fff;text-decoration:none;font-size:13px;font-weight:700}nav a:hover{text-decoration:underline}
+h1,h2,h3{font-family:Manrope,sans-serif;line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(34px,6vw,58px);max-width:680px;margin:0 0 16px}header p{font-size:19px;max-width:620px}
+.btn{display:inline-block;border:0;border-radius:9px;padding:12px 19px;background:#f5c34b;color:#142638;text-decoration:none;font-weight:800;cursor:pointer;margin:5px 7px 5px 0}.btn.alt{background:transparent;color:inherit;border:1px solid currentColor}.btn.green{background:#168a65;color:white}
+section{padding:54px 0}.altbg{background:#fff}h2{font-size:clamp(26px,4vw,36px);color:var(--green);margin:0 0 12px}.lead{color:var(--muted);max-width:760px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:20px;box-shadow:0 8px 26px #1423330a}.altbg .card{background:var(--bg)}
+label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:14px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-height:44px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.total{font-size:27px;font-weight:800;color:#946b2d;margin-top:14px}.note{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+#irpf{background:linear-gradient(130deg,#f3eee3,#eaf3f1)}.membership{padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.status{padding:12px;border:1px solid var(--line);border-radius:8px;margin:12px 0}.status.ok{border-color:#168a65}.status.warn{border-color:#d6ad63}.authgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:13px;color:var(--muted)}[hidden]{display:none!important}
+.carta{max-width:760px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px}.carta p,.carta li{margin-bottom:12px}
+footer{background:#064e3b;color:white;padding:30px 0;border-top:4px solid #f5b301}footer a{color:white}
+@media(max-width:650px){nav{gap:9px 13px;margin-bottom:38px}nav a{font-size:12px}header{padding-bottom:54px}.wrap{width:min(100% - 28px,1100px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav>
+<a href="#itp">Qué es el ITP</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#docs">Documentos</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#quienes">Quiénes somos</a><a href="#presupuesto">Presupuesto</a><a href="#contacto">Contacto</a><a href="#carta-javier">Carta a Javier</a><a href="#irpf">Simulador IRPF</a>
+</nav>
 <h1>ITP y cambio de titularidad de vehículos en Andalucía</h1>
 <p>Calcula el impuesto de tu coche o moto de segunda mano y deja el cambio de titular en manos de una gestoría.</p>
-<a class="btn" href="#calc">Calcular mi ITP</a><a class="btn o" href="#presupuesto">Pedir presupuesto</a>
-<a class="btn wa" data-wa hidden>WhatsApp</a><a class="btn o" data-tel hidden>Llamar</a>
-</div>
-</header>
+<a class="btn" href="#calc">Calcular mi ITP</a><a class="btn alt" href="#presupuesto">Pedir presupuesto</a>
+</div></header>
 
-<section id="itp"><div class="w">
+<section id="itp"><div class="wrap">
 <h2>ITP de un coche de segunda mano en Andalucía</h2>
-<p class="lead">Cuando compras un vehículo usado a un particular pagas el Impuesto sobre Transmisiones Patrimoniales. Lo paga el comprador y se liquida antes de cambiar el titular en Tráfico.</p>
+<p class="lead">Cuando compras un vehículo usado a un particular, normalmente debes liquidar el Impuesto sobre Transmisiones Patrimoniales antes del cambio de titularidad.</p>
 <div class="grid">
-<div class="card"><h3>No se calcula sobre el precio</h3><p>La base es el mayor entre el precio pactado y el valor que Hacienda asigna al modelo, rebajado según su antigüedad.</p></div>
-<div class="card"><h3>Tipos en Andalucía</h3><p>4 % con carácter general y 8 % para turismos y todoterrenos de más de 15 caballos fiscales. Los cero emisiones tienen un tipo reducido sujeto a requisitos.</p></div>
-<div class="card"><h3>Modelo y plazo</h3><p>Se autoliquida con el modelo 621 ante la Agencia Tributaria de Andalucía. El plazo habitual es de dos meses.</p></div>
+<div class="card"><h3>Base imponible</h3><p>Se debe comprobar el mayor valor que corresponda según el precio y la valoración fiscal aplicable al vehículo.</p></div>
+<div class="card"><h3>Tipo aplicable</h3><p>El tipo depende del vehículo y de la normativa vigente. Comprueba siempre los requisitos y posibles tipos reducidos.</p></div>
+<div class="card"><h3>Modelo y plazo</h3><p>La autoliquidación se realiza ante la Agencia Tributaria de Andalucía. Verifica el plazo aplicable a tu operación.</p></div>
 </div></div></section>
 
-<section id="calc" class="alt"><div class="w">
-<h2>Calculadora del ITP y coste total</h2>
-<p class="lead">Introduce el valor de tablas de tu modelo (orden anual del BOE) y obtén una estimación del impuesto y del coste total del trámite.</p>
+<section id="calc" class="altbg"><div class="wrap">
+<h2>Calculadora del ITP y coste total</h2><p class="lead">Introduce los datos para obtener una estimación. Comprueba el valor fiscal, los coeficientes oficiales y el tipo vigente antes de presentar el modelo.</p>
 <div class="grid">
 <label>Precio pactado (€)<input type="number" id="precio" min="0" step="1" value="8000"></label>
-<label>Valor de tablas del modelo, nuevo (€)<input type="number" id="vt" min="0" step="1" value="20000"></label>
+<label>Valor de tablas del modelo nuevo (€)<input type="number" id="vt" min="0" step="1" value="20000"></label>
 <label>Fecha de primera matriculación<input type="date" id="fm" value="2020-06-15"></label>
 <label>Tipo de vehículo<select id="tv"><option value="t">Turismo</option><option value="o">Otro (moto, autocaravana, etc.)</option></select></label>
-<label>Coeficiente manual de depreciación (%)<input type="number" id="cm" min="0" max="100" step="0.01" placeholder="Solo si no es turismo"></label>
-<label>Tipo de gravamen<select id="ts"><option value="4">Andalucía general: 4 %</option><option value="8">Andalucía, más de 15 CV fiscales: 8 %</option><option value="x">Otro tipo (cero emisiones u otra comunidad)</option></select></label>
-<label id="tcw" hidden>Tipo personalizado (%)<input type="number" id="tc" min="0" max="30" step="0.01" value="4"></label>
-<label>Tasa de Tráfico (€)<input type="number" id="tasa" min="0" step="0.01" value="0"></label>
-<label>Honorarios de gestoría (€)<input type="number" id="hon" min="0" step="0.01" value="0"></label>
-</div>
-<div id="res" aria-live="polite" style="margin-top:14px"></div>
-<p class="note">Orientativo. Los coeficientes del turismo siguen la tabla habitual de la orden anual; verifícalos y confirma el valor de tablas en el BOE. Para cero emisiones u otras comunidades, consulta el tipo vigente antes de liquidar. Consulta el importe actual de la tasa en la DGT.</p>
+<label>Coeficiente manual de depreciación (%)<input type="number" id="cm" min="0" max="100" step=".01" placeholder="Consulta la tabla oficial"></label>
+<label>Tipo de gravamen (%)<input type="number" id="tipo" min="0" max="30" step=".01" value="4"></label>
+<label>Tasa de Tráfico (€)<input type="number" id="tasa" min="0" step=".01" value="0"></label>
+<label>Honorarios de gestoría (€)<input type="number" id="hon" min="0" step=".01" value="0"></label>
+</div><div id="res" style="margin-top:16px" aria-live="polite"></div>
+<p class="note">Estimación orientativa. Los coeficientes y tipos pueden cambiar. No sustituye la comprobación de la orden anual del BOE ni el asesoramiento fiscal.</p>
 </div></section>
 
-<section id="pasos"><div class="w">
-<h2>Cambio de titularidad paso a paso</h2><p class="lead">Del contrato al cambio de titular, en cuatro pasos.</p>
-<div class="grid">
-<div class="card"><span class="n">1</span><h3>Contrato</h3><p>Firmáis un contrato de compraventa con los datos del vehículo, el precio y la fecha.</p></div>
-<div class="card"><span class="n">2</span><h3>Liquidación del ITP</h3><p>El comprador presenta el modelo 621 y paga el impuesto dentro de plazo.</p></div>
-<div class="card"><span class="n">3</span><h3>Documentación</h3><p>Permiso de circulación, ficha técnica, DNI de ambas partes y justificante del ITP.</p></div>
-<div class="card"><span class="n">4</span><h3>Cambio de titular</h3><p>Se tramita en Tráfico con su tasa. Con la gestoría, no tienes que ir tú.</p></div>
+<section id="pasos"><div class="wrap"><h2>Cambio de titularidad paso a paso</h2><p class="lead">Del contrato al cambio de titular, en cuatro pasos.</p>
+<div class="grid"><div class="card"><b>1. Contrato</b><p>Firmad el contrato con datos del vehículo, precio y fecha.</p></div><div class="card"><b>2. Liquidación del ITP</b><p>El comprador presenta la autoliquidación que corresponda.</p></div><div class="card"><b>3. Documentación</b><p>Reúne permiso de circulación, ficha técnica, identificaciones y justificantes.</p></div><div class="card"><b>4. Cambio de titular</b><p>Se tramita el cambio ante la DGT con la tasa correspondiente.</p></div></div></div></section>
+
+<section id="docs" class="altbg"><div class="wrap"><h2>Lista de documentos</h2><div class="card"><ul>
+<li>DNI o NIE del comprador y del vendedor</li><li>Permiso de circulación</li><li>Ficha técnica y tarjeta ITV</li><li>Contrato de compraventa firmado</li><li>Justificante del ITP o exención</li><li>Justificante de pago de la tasa de Tráfico</li><li>Autorización firmada si actúa un representante</li>
+</ul><button class="btn" onclick="window.print()">Imprimir o guardar en PDF</button></div></div></section>
+
+<section id="tarifas"><div class="wrap"><h2>Tarifas</h2><p class="lead">Precios de gestión sujetos a confirmación. No incluyen impuestos ni tasas oficiales.</p><div class="card"><table><tr><th>Servicio</th><th>Precio</th></tr>
+<tr><td>Cambio de titularidad de turismo</td><td>Consultar</td></tr><tr><td>Cambio de titularidad de moto</td><td>Consultar</td></tr><tr><td>Liquidación del ITP (modelo 621)</td><td>Consultar</td></tr><tr><td>Informe del vehículo</td><td>Consultar</td></tr></table></div></div></section>
+
+<section id="guias" class="altbg"><div class="wrap"><h2>Guías y preguntas frecuentes</h2>
+<details class="card"><summary>¿Quién paga el ITP?</summary><p>En una compraventa entre particulares, normalmente el comprador.</p></details>
+<details class="card"><summary>¿Y si compro a un concesionario?</summary><p>El tratamiento fiscal puede ser distinto si la operación está sujeta a IVA. Comprueba la factura y el régimen de la venta.</p></details>
+<details class="card"><summary>¿Un coche antiguo paga menos?</summary><p>La valoración fiscal puede tener en cuenta la antigüedad y las tablas oficiales aplicables.</p></details>
+<details class="card"><summary>¿Qué es el informe del vehículo?</summary><p>Es un informe de la DGT que puede mostrar cargas, limitaciones y datos administrativos del vehículo.</p></details>
+</div></section>
+
+<section id="irpf"><div class="wrap"><h2>Simulador de Declaración de la Renta · IRPF</h2>
+<div class="card"><p class="lead">El simulador está visible para todos, pero su uso requiere una cuenta premium aprobada manualmente por la administración.</p>
+<div class="membership">
+<p id="auth-message" class="status warn" aria-live="polite">Preparando el sistema seguro de cuentas…</p>
+<div id="auth-forms"><div id="auth-guest-controls">
+<div class="authgrid"><label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com"></label><label>Contraseña<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label></div>
+<div class="actions"><button class="btn" id="auth-register" type="button">Crear cuenta / solicitar acceso</button><button class="btn" id="auth-login" type="button">Iniciar sesión</button></div>
+<p class="small">Las cuentas nuevas quedan registradas, pero no obtienen acceso premium automáticamente. Confirma tu correo si se solicita.</p>
+</div><div class="actions"><button class="btn" id="auth-logout" type="button" hidden>Cerrar sesión</button></div></div>
+<div id="member-area" hidden><div id="member-status" class="status"></div>
+<div id="premium-simulator" hidden><h3>Área privada del simulador IRPF</h3><p>Tu acceso premium está aprobado. El motor de cálculo se incorporará cuando se aporte y valide la normativa fiscal, los ejercicios y los casos de prueba.</p><p class="note">No introduzcas todavía datos fiscales reales. Esta versión no calcula ni presenta declaraciones.</p></div>
+<div id="admin-area" hidden><h3>Administración de membresías</h3><p>Aprueba o retira el acceso premium de las cuentas registradas.</p><div id="admin-users"></div></div>
+</div>
+</div>
+<p class="note">No hay pasarela de pago. La membresía premium se concede manualmente. El registro por sí solo nunca desbloquea el simulador.</p>
 </div></div></section>
 
-<section id="docs" class="alt"><div class="w">
-<h2>Lista de documentos</h2>
-<div class="card"><ul>
-<li>DNI o NIE del comprador y del vendedor</li><li>Permiso de circulación</li><li>Ficha técnica y tarjeta ITV en vigor</li>
-<li>Contrato de compraventa firmado</li><li>Justificante del ITP (modelo 621)</li><li>Justificante de pago de la tasa de Tráfico</li>
-<li>Si actúa un representante: autorización firmada</li></ul>
-<p class="noprint" style="margin-top:12px"><button class="btn" id="pr" type="button">Imprimir o guardar en PDF</button></p></div>
-</div></section>
+<section id="quienes"><div class="wrap"><h2>Quiénes somos</h2><p class="lead">Un espacio de gestión y herramientas digitales pensado para hacer más claros los trámites fiscales y administrativos.</p></div></section>
+<section id="presupuesto" class="altbg"><div class="wrap"><h2>Pide tu presupuesto</h2><p class="lead">Cuéntanos tu caso y te responderemos con el coste del trámite.</p>
+<form id="budget" class="grid"><label>Nombre<input id="fn" required></label><label>Teléfono<input id="ft" type="tel" required></label><label>Marca y modelo<input id="fv" required></label><label>Matrícula<input id="fmt"></label><label style="grid-column:1/-1">Mensaje<textarea id="fmsg" rows="3"></textarea></label><div><button class="btn" type="submit">Preparar correo</button></div></form><p id="budget-msg" class="note"></p></div></section>
+<section id="contacto"><div class="wrap"><h2>Contacto</h2><div class="card"><p>Configura aquí el teléfono y correo de tu gestoría antes de publicar la versión definitiva.</p></div></div></section>
 
-<section id="tarifas"><div class="w">
-<h2>Tarifas</h2><p class="lead">Precios orientativos de gestión. No incluyen impuestos ni tasas oficiales.</p>
-<div class="card"><table>
-<tr><th>Servicio</th><th>Precio</th></tr>
-<tr><td>Cambio de titularidad de turismo</td><td>[PRECIO] €</td></tr>
-<tr><td>Cambio de titularidad de moto</td><td>[PRECIO] €</td></tr>
-<tr><td>Liquidación del ITP (modelo 621)</td><td>[PRECIO] €</td></tr>
-<tr><td>Informe del vehículo</td><td>[PRECIO] €</td></tr></table></div>
-</div></section>
+<section id="carta-javier" class="altbg"><div class="wrap"><h2>Carta a Javier</h2><article class="carta">
+<p>Querido Javier:</p><h3>Lo que he hecho y aprendido</h3><ul>
+<li><b>Esta web.</b> Un sitio especializado en el ITP de vehículos de segunda mano en Andalucía, con calculadora, información de trámites y formulario de presupuesto.</li>
+<li><b>El impuesto.</b> He trabajado para entender la valoración fiscal, la depreciación y la liquidación del modelo correspondiente.</li>
+<li><b>Herramientas digitales.</b> Estoy preparando un simulador de renta con acceso controlado y un sistema de gestión de usuarios.</li>
+<li><b>Cumplimiento.</b> La protección de los datos y la revisión de la normativa forman parte del trabajo.</li>
+</ul><h3>Por qué deberías contratarme</h3><ul><li><b>Aprendo rápido y lo demuestro.</b> La web está publicada y puede seguir evolucionando.</li><li><b>Uso la inteligencia artificial como apoyo.</b> Contrasto los datos y señalo lo que debe verificarse.</li><li><b>Pienso en el cliente.</b> Busco que los trámites y las consultas sean claros y sencillos.</li><li><b>Soy honesto.</b> Prefiero comprobar una respuesta antes que dar una seguridad falsa.</li></ul><p>Gracias por tu tiempo.</p>
+</article></div></section>
+<footer><div class="wrap">ITP Andalucía · Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente.</div></footer>
 
-<section id="guias" class="alt"><div class="w">
-<h2>Guías y preguntas frecuentes</h2>
-<details><summary>¿Quién paga el ITP?</summary><p>El comprador, salvo que ambas partes pacten otra cosa entre ellas. Frente a Hacienda, el obligado es quien adquiere.</p></details>
-<details><summary>¿Y si compro a un concesionario?</summary><p>Normalmente la venta lleva IVA y no se paga ITP. El ITP afecta a compraventas entre particulares.</p></details>
-<details><summary>¿Un coche muy antiguo paga menos?</summary><p>Su valor de tablas ya está rebajado por la antigüedad, así que la cuota baja. Aun así, el tipo se aplica sobre la base resultante.</p></details>
-<details><summary>¿Qué pasa si no pago en plazo?</summary><p>Se pueden aplicar recargos e intereses. Si ya has superado el plazo, consúltanos cuanto antes.</p></details>
-<details><summary>¿Qué es el informe del vehículo y por qué conviene pedirlo?</summary><p>Es un informe de la DGT que muestra datos del vehículo y posibles cargas o limitaciones, como embargos o reservas de dominio. Conviene pedirlo antes de pagar.</p></details>
-<details><summary>¿Puedo hacer el cambio de titular sin pagar el ITP?</summary><p>No. Tráfico exige el justificante de la liquidación del impuesto o de su exención antes de tramitar el cambio.</p></details>
-</div></section>
-
-<section id="irpf" class="alt"><div class="w">
-<h2>Simulador de Declaración de la Renta · IRPF</h2>
-<div class="card">
-<div class="premium-head"><p class="lead">El acceso al simulador se concede mediante membresía autorizada por la administración.</p><span class="premium-tag">🔐 MEMBRESÍA CON APROBACIÓN MANUAL</span></div>
-<ul class="premium-list"><li>Registro abierto para solicitar una cuenta</li><li>Las cuentas nuevas quedan pendientes de aprobación</li><li>Solo los miembros premium autorizados pueden entrar al simulador</li><li>La administración puede aprobar o retirar el acceso</li></ul>
-<div id="membership-app" class="membership-panel">
-<p id="auth-message" class="auth-status warn" aria-live="polite">Conectando con el sistema seguro de cuentas…</p>
-<div id="auth-forms">
-<div id="auth-guest-controls">
-<div class="auth-grid">
-<label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com"></label>
-<label>Contraseña<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label>
-</div>
-<div class="auth-actions"><button class="btn" id="auth-register" type="button">Crear cuenta / solicitar acceso</button><button class="btn o" id="auth-login" type="button" style="color:var(--tx)">Iniciar sesión</button></div>
-<p class="auth-small">Al registrarte, tu solicitud queda pendiente. Crear una cuenta no concede acceso premium. No compartas tu contraseña con nadie.</p>
-</div>
-<div class="auth-actions"><button class="btn o" id="auth-logout" type="button" hidden style="color:var(--tx)">Cerrar sesión</button></div>
-</div>
-<div id="member-area" hidden>
-<div id="member-status" class="auth-status"></div>
-<div id="premium-simulator" hidden>
-<h3>Área privada del simulador IRPF</h3>
-<p>Tu membresía está aprobada. Esta zona queda reservada a miembros autorizados. El motor de cálculo se incorporará y probará con la normativa que aporte el titular.</p>
-<p class="note">Versión de pruebas: cualquier cálculo futuro será orientativo hasta validar reglas, ejercicios, comunidades autónomas y casos de prueba.</p>
-</div>
-<div id="admin-area" hidden>
-<h3>Administración de membresías</h3><p>Desde aquí puedes aprobar o retirar el acceso premium de las cuentas registradas.</p>
-<div id="admin-users" class="admin-users"></div>
-</div>
-</div>
-</div>
-<p class="pay-note">De momento no hay pasarela de pago. La membresía premium se concede manualmente por el administrador. Más adelante podremos añadir pagos sin permitir que el registro libre desbloquee el simulador.</p>
-</div></div></section>
-
-<section id="quienes"><div class="w">
-<h2>Quiénes somos</h2>
-<p class="lead">Un espacio de gestión y herramientas digitales pensado para hacer más claros los trámites fiscales y administrativos.</p>
-</div></section>
-
-<section id="presupuesto" class="alt"><div class="w">
-<h2>Pide tu presupuesto</h2>
-<p class="lead">Cuéntanos tu caso y te respondemos con el coste del trámite.</p>
-<form id="f" class="grid" style="align-items:end">
-<label>Nombre<input id="fn" required autocomplete="name"></label>
-<label>Teléfono<input id="ft" type="tel" required autocomplete="tel"></label>
-<label>Marca y modelo<input id="fv" required></label>
-<label>Matrícula<input id="fmt"></label>
-<label style="grid-column:1/-1">Mensaje<textarea id="fmsg" rows="3"></textarea></label>
-<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="fc" required><span>He leído la <a href="#privacidad">política de privacidad</a> y acepto que se usen mis datos para responder a esta solicitud.</span></label>
-<div style="grid-column:1/-1"><button class="btn" type="submit">Enviar por correo</button><a class="btn wa" data-wa hidden>Enviar por WhatsApp</a></div>
-</form>
-<p class="note" id="fmsgout"></p>
-</div></section>
-
-<section id="contacto"><div class="w"><h2>Contacto</h2><div class="card"><p id="ct"></p></div></div></section>
-
-<section id="carta-javier"><div class="w">
-<h2>Carta a Javier</h2>
-<article class="carta">
-<p>Querido Javier:</p>
-
-
-<h3>Lo que he hecho y aprendido</h3>
-<ul>
-<li><b>Esta web.</b> Un sitio profesional especializado en el ITP de vehículos de segunda mano en Andalucía, con calculadora de impuesto y coste total, tarifas, formulario de presupuesto y textos legales. La he publicado yo mismo en internet, paso a paso, desde la creación del repositorio hasta activar la publicación.</li>
-<li><b>El impuesto, de verdad.</b> Entendí que el ITP no se calcula sobre el precio pactado, sino sobre el mayor entre ese precio y el valor de tablas depreciado por antigüedad; que en Andalucía se aplica el 4 % o el 8 % según los caballos fiscales; y que se liquida con el modelo 621.</li>
-<li><b>Un simulador de renta</b> capaz de leer documentos fiscales y estimar el IRPF, y <b>un sistema de recordatorios</b> de fechas fiscales que avisa antes de cada plazo.</li>
-<li><b>Visibilidad.</b> Aprendí cómo se verifica una web en Google Search Console y por qué conviene corregir el método cuando el primero no encaja.</li>
-<li><b>Cumplimiento.</b> Aprendí que no se pueden enviar promociones sin consentimiento previo, y en lugar de buscar un atajo preparé el camino legal: petición de consentimiento, baja en cada correo y registro de autorizaciones.</li>
-</ul>
-<h3>Por qué deberías contratarme</h3>
-<ul>
-<li><b>Aprendo rápido y lo demuestro.</b> No te hablo de intenciones: tienes delante una web publicada, funcionando y utilizable.</li>
-<li><b>Uso la inteligencia artificial como multiplicador, no como muleta.</b> Contrasto cifras con fuentes oficiales y esta web avisa de lo que debe verificarse. Me importa más acertar que parecer seguro.</li>
-
-<li><b>Pienso en el cliente.</b> Botón de WhatsApp, presupuesto en un paso y lista de documentos descargable: facilitar que alguien se ponga en contacto es parte del trabajo.</li>
-<li><b>Cuido los datos y la ley.</b> Lo pregunté antes de hacerlo, y eso evita problemas a quien trabaja conmigo.</li>
-<li><b>Soy honesto.</b> Si no sé algo, lo digo y lo compruebo. Prefiero que me corrijas hoy a que te falle mañana.</li>
-</ul>
-
-<p>Gracias por tu tiempo.</p>
-
-</article>
-</div></section>
-
-<section id="legal" class="alt"><div class="w">
-<details id="aviso"><summary>Aviso legal (borrador)</summary><p id="avtx"></p></details>
-<details id="privacidad"><summary>Política de privacidad (borrador)</summary><p id="prtx"></p></details>
-<p class="note">Estos textos son borradores. Revísalos con un especialista en protección de datos antes de publicarlos como definitivos. Esta web no usa cookies de seguimiento ni analítica.</p>
-</div></section>
-
-<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente. Fotografía de portada: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licencia gratuita; consulta <a href="https://unsplash.com/license" target="_blank" rel="noopener">su licencia</a>).</div></footer>
-<a class="fab" data-wa hidden>WhatsApp</a>
-
-<script>
-const CFG={
- nombre:"[NOMBRE DE TU GESTORÍA]", nif:"[NIF]",
- telefono:"",      // ejemplo: "600 000 000"
- whatsapp:"",      // ejemplo: "34600000000" (prefijo + número, solo dígitos)
- email:"",         // ejemplo: "info@tugestoria.es"
- direccion:"", horario:"", ciudad:"", url:""
-};
-const $=id=>document.getElementById(id);
-const dig=s=>(s||"").replace(/\D/g,"");
-const set=(q,fn)=>document.querySelectorAll(q).forEach(fn);
-/* Contacto */
-set("[data-wa]",a=>{if(dig(CFG.whatsapp)){a.href="https://wa.me/"+dig(CFG.whatsapp)+"?text="+encodeURIComponent("Hola, quiero información sobre el cambio de titularidad de un vehículo.");a.target="_blank";a.rel="noopener";a.hidden=false;if(a.classList.contains("fab"))a.style.display="block"}});
-set("[data-tel]",a=>{if(dig(CFG.telefono)){a.href="tel:"+dig(CFG.telefono);a.hidden=false}});
-const ct=[["Teléfono",CFG.telefono],["Correo",CFG.email],["Dirección",CFG.direccion],["Horario",CFG.horario]].filter(x=>x[1]);
-const p=$("ct");
-if(!ct.length){p.textContent="Configura tus datos de contacto en el bloque CFG del archivo."}
-else ct.forEach((x,i)=>{if(i)p.append(document.createElement("br"));const b=document.createElement("b");b.textContent=x[0]+": ";p.append(b,x[1])});
-$("ft2").textContent=CFG.nombre+" · "+CFG.nif+".";
-$("avtx").textContent="Titular del sitio web: "+CFG.nombre+", NIF "+CFG.nif+(CFG.direccion?", con domicilio en "+CFG.direccion:"")+(CFG.email?". Contacto: "+CFG.email:"")+". El contenido es informativo y no constituye asesoramiento fiscal personalizado.";
-$("prtx").textContent="Responsable del tratamiento: "+CFG.nombre+" ("+CFG.nif+"). Finalidad: atender las solicitudes de presupuesto o información que envíes. Base legal: tu consentimiento. No cedemos tus datos a terceros salvo obligación legal o proveedores necesarios para prestar el servicio. Conservación: el tiempo necesario para atender tu solicitud y cumplir obligaciones legales. Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a "+(CFG.email||"[CORREO DE CONTACTO]")+", y reclamar ante la Agencia Española de Protección de Datos.";
-/* Datos estructurados para buscadores */
-if(CFG.telefono||CFG.email||CFG.direccion){
- const j={"@context":"https://schema.org","@type":"LocalBusiness",name:CFG.nombre,description:"Gestión del ITP y cambio de titularidad de vehículos en Andalucía."};
- if(CFG.telefono)j.telephone=CFG.telefono;if(CFG.email)j.email=CFG.email;if(CFG.url)j.url=CFG.url;
- if(CFG.direccion)j.address={"@type":"PostalAddress",streetAddress:CFG.direccion,addressLocality:CFG.ciudad||undefined,addressCountry:"ES"};
- const s=document.createElement("script");s.type="application/ld+json";s.textContent=JSON.stringify(j);document.head.append(s);
-}
-/* Formulario */
-$("f").addEventListener("submit",e=>{
- e.preventDefault();
- const body="Nombre: "+$("fn").value+"\nTeléfono: "+$("ft").value+"\nVehículo: "+$("fv").value+"\nMatrícula: "+$("fmt").value+"\nMensaje: "+$("fmsg").value;
- if(!CFG.email){$("fmsgout").textContent="Falta configurar el correo de destino en el bloque CFG.";return}
- location.href="mailto:"+CFG.email+"?subject="+encodeURIComponent("Solicitud de presupuesto")+"&body="+encodeURIComponent(body);
- $("fmsgout").textContent="Se abrirá tu aplicación de correo con el mensaje preparado. Pulsa enviar allí.";
-});
-/* Imprimir lista */
-$("pr").addEventListener("click",()=>{document.body.classList.add("pd");window.print();setTimeout(()=>document.body.classList.remove("pd"),500)});
-/* Calculadora */
-const C=[1,.84,.67,.56,.47,.39,.34,.28,.24,.19,.17,.13,.10];
-const f=x=>x.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-const n=id=>Math.max(0,parseFloat($(id).value)||0);
-function calc(){
- const box=$("res");box.textContent="";
- $("tcw").hidden=$("ts").value!=="x";
- const fm=new Date($("fm").value);
- if(isNaN(fm)){box.textContent="Indica la fecha de matriculación.";return}
- const now=new Date();let y=now.getFullYear()-fm.getFullYear();
- if(now.getMonth()<fm.getMonth()||(now.getMonth()===fm.getMonth()&&now.getDate()<fm.getDate()))y--;
- y=Math.max(0,y);
- let co;const man=parseFloat($("cm").value);
- if(!isNaN(man)&&man>0)co=man/100;
- else if($("tv").value==="t")co=C[Math.min(y,12)];
- else{box.textContent="Para este tipo de vehículo, introduce el coeficiente de depreciación de la tabla oficial.";return}
- const p=n("precio"),vd=n("vt")*co,base=Math.max(p,vd);
- const tipo=$("ts").value==="x"?n("tc"):+$("ts").value;
- const itp=base*tipo/100,tasa=n("tasa"),hon=n("hon");
- const rows=[["Antigüedad",y+" años"],["Coeficiente aplicado",(co*100).toFixed(2).replace(/\.00$/,"")+" %"],["Valor de tablas depreciado",f(vd)],["Base imponible (el mayor con el precio)",f(base)],["Tipo aplicado",tipo+" %"],["ITP estimado",f(itp)],["Tasa de Tráfico",f(tasa)],["Honorarios de gestoría",f(hon)]];
- for(const [k,v] of rows){const d=document.createElement("div");d.className="row";const a=document.createElement("span");a.textContent=k;const b=document.createElement("b");b.textContent=v;d.append(a,b);box.append(d)}
- const t=document.createElement("div");t.className="tot";t.textContent="Coste total estimado: "+f(itp+tasa+hon);box.append(t);
-}
-document.querySelectorAll("#calc input,#calc select").forEach(i=>{i.addEventListener("input",calc);i.addEventListener("change",calc)});calc();
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* CONFIGURACIÓN SUPABASE: completa estos dos valores siguiendo README-SUPABASE.md.
-   La clave anon/publishable es pública por diseño; la seguridad real la aplican RLS y las políticas SQL.
-   NUNCA pegues aquí una service_role key ni una contraseña de administrador. */
-const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
-const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_PUBLISHABLE_O_ANON_KEY";
+/* CONFIGURACIÓN: pega aquí SOLO la URL del proyecto y la clave publicable sb_publishable_.
+   Nunca incluyas service_role ni una clave secreta en una web pública. */
+const SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "REEMPLAZAR_POR_NUEVA_CLAVE_PUBLICABLE";
+const $ = id => document.getElementById(id);
+const euros = n => Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+function calcITP(){
+ const price=Math.max(0,Number($('precio').value)||0), tables=Math.max(0,Number($('vt').value)||0);
+ const d=new Date($('fm').value); if(!Number.isFinite(d.getTime())){$('res').textContent='Indica la fecha de matriculación.';return;}
+ let age=new Date().getFullYear()-d.getFullYear(); if(new Date().getMonth()<d.getMonth())age--;
+ age=Math.max(0,age);
+ const standard=[1,.84,.67,.56,.47,.39,.34,.28,.24,.19,.17,.13,.10];
+ let coefficient=Number($('cm').value)>0?Number($('cm').value)/100:($('tv').value==='t'?standard[Math.min(age,12)]:NaN);
+ if(!Number.isFinite(coefficient)){$('res').textContent='Para este tipo de vehículo, consulta e introduce el coeficiente oficial de depreciación.';return;}
+ const base=Math.max(price,tables*coefficient), rate=Math.max(0,Number($('tipo').value)||0);
+ const itp=base*rate/100, fee=Math.max(0,Number($('tasa').value)||0), honor=Math.max(0,Number($('hon').value)||0);
+ $('res').innerHTML=`<div class="row"><span>Antigüedad</span><b>${age} años</b></div><div class="row"><span>Valor de tablas depreciado</span><b>${euros(tables*coefficient)}</b></div><div class="row"><span>Base estimada</span><b>${euros(base)}</b></div><div class="row"><span>ITP estimado</span><b>${euros(itp)}</b></div><div class="row"><span>Tasa de Tráfico</span><b>${euros(fee)}</b></div><div class="row"><span>Honorarios</span><b>${euros(honor)}</b></div><div class="total">Total estimado: ${euros(itp+fee+honor)}</div>`;
+}
+document.querySelectorAll('#calc input,#calc select').forEach(el=>{el.addEventListener('input',calcITP);el.addEventListener('change',calcITP)});calcITP();
+$('budget').addEventListener('submit',e=>{e.preventDefault();$('budget-msg').textContent='Formulario preparado. Configura el correo de destino para habilitar el envío.';});
 (function membershipApp(){
- const byId=id=>document.getElementById(id);
- const msg=byId('auth-message');
- const forms=byId('auth-forms');
- if(!msg||!forms)return;
- const configured=SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PEGA_AQUI') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
- if(!configured){msg.textContent='El registro y las membresías están preparados, pero falta conectar tu proyecto Supabase. Sigue la guía README-SUPABASE.md; hasta entonces no se permite el acceso al simulador.';msg.className='auth-status warn';return;}
- if(!window.supabase?.createClient){msg.textContent='No se ha podido cargar el servicio de cuentas. Comprueba tu conexión e inténtalo de nuevo.';return;}
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const setMsg=(text,kind='warn')=>{msg.textContent=text;msg.className='auth-status '+kind;};
- const email=()=>byId('auth-email').value.trim();
- const password=()=>byId('auth-password').value;
+ const msg=$('auth-message'), forms=$('auth-forms');
+ const say=(t,k='warn')=>{msg.textContent=t;msg.className='status '+k;};
+ if(!window.supabase?.createClient){say('No se ha podido cargar Supabase. Comprueba la conexión.');return;}
+ if(!SUPABASE_URL.startsWith('https://')||SUPABASE_PUBLISHABLE_KEY.includes('REEMPLAZAR')){say('Falta configurar la clave publicable de Supabase.');return;}
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const email=()=>$('auth-email').value.trim(), password=()=>$('auth-password').value;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- async function getProfile(user){const {data,error}=await client.from('profiles').select('id,email,role,membership_status').eq('id',user.id).single();if(error)throw error;return data;}
+ async function profileFor(user){const {data,error}=await client.from('perfiles').select('id,email,es_admin,nivel,creado_en').eq('id',user.id).single();if(error)throw error;return data;}
  async function refresh(){
   const {data:{session}}=await client.auth.getSession();
-  forms.hidden=false;byId('auth-guest-controls').hidden=!!session;byId('auth-logout').hidden=!session;
-  byId('member-area').hidden=true;byId('premium-simulator').hidden=true;byId('admin-area').hidden=true;
-  if(!session){setMsg('Puedes crear una cuenta o iniciar sesión. Las cuentas nuevas necesitan aprobación manual.');return;}
+  $('auth-guest-controls').hidden=!!session;$('auth-logout').hidden=!session;
+  $('member-area').hidden=true;$('premium-simulator').hidden=true;$('admin-area').hidden=true;
+  if(!session){say('Puedes crear una cuenta o iniciar sesión. Las cuentas nuevas necesitan aprobación manual.');return;}
   try{
-   const profile=await getProfile(session.user);byId('member-area').hidden=false;
-   if(profile.role==='admin'){
-    byId('member-status').textContent='Has iniciado sesión como administrador. Puedes gestionar las membresías.';
-    byId('member-status').className='auth-status ok';byId('admin-area').hidden=false;await loadUsers();
-   }else if(profile.membership_status==='approved'){
-    byId('member-status').textContent='Tu membresía premium está aprobada.';byId('member-status').className='auth-status ok';byId('premium-simulator').hidden=false;
-   }else if(profile.membership_status==='rejected'){
-    byId('member-status').textContent='Tu solicitud de acceso no está aprobada. Contacta con la gestoría si necesitas más información.';byId('member-status').className='auth-status warn';
-   }else{
-    byId('member-status').textContent='Tu cuenta está registrada y tu solicitud está pendiente de aprobación. Todavía no puedes utilizar el simulador.';byId('member-status').className='auth-status warn';
-   }
-   setMsg('Sesión iniciada: '+session.user.email,'ok');
-  }catch(e){setMsg('No se pudo consultar tu membresía. Revisa las tablas y políticas de Supabase. '+(e.message||''));}
+   const p=await profileFor(session.user);$('member-area').hidden=false;
+   if(p.es_admin){$('member-status').textContent='Sesión de administrador. Puedes gestionar las membresías.';$('member-status').className='status ok';$('admin-area').hidden=false;await loadUsers();}
+   else if(p.nivel==='premium'){$('member-status').textContent='Tu membresía premium está aprobada.';$('member-status').className='status ok';$('premium-simulator').hidden=false;}
+   else{$('member-status').textContent='Cuenta registrada. Tu solicitud está pendiente de aprobación; todavía no puedes utilizar el simulador.';$('member-status').className='status warn';}
+   say('Sesión iniciada: '+session.user.email,'ok');
+  }catch(err){say('No se pudo consultar tu perfil. Comprueba que has ejecutado el SQL incluido en el ZIP. '+(err.message||''));}
  }
  async function loadUsers(){
-  const host=byId('admin-users');host.textContent='Cargando usuarios…';
-  const {data,error}=await client.from('profiles').select('id,email,role,membership_status,created_at').order('created_at',{ascending:false});
+  const host=$('admin-users');host.textContent='Cargando usuarios…';
+  const {data,error}=await client.from('perfiles').select('id,email,es_admin,nivel,creado_en').order('creado_en',{ascending:false});
   if(error){host.textContent='No se pudieron cargar las cuentas: '+error.message;return;}
-  if(!data?.length){host.textContent='Todavía no hay cuentas registradas.';return;}
-  const rows=data.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${esc(u.membership_status)}</td><td>${u.role==='admin'?'Administrador':`<button class="btn" type="button" data-member-id="${esc(u.id)}" data-status="approved">Aprobar</button> <button class="btn o" type="button" style="color:var(--tx)" data-member-id="${esc(u.id)}" data-status="pending">Retirar acceso</button>`}</td></tr>`).join('');
-  host.innerHTML='<table><thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  host.querySelectorAll('[data-member-id]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const {error}=await client.rpc('admin_set_membership',{p_user_id:btn.dataset.memberId,p_status:btn.dataset.status});if(error){setMsg('No se pudo cambiar la membresía: '+error.message);btn.disabled=false;return;}setMsg(btn.dataset.status==='approved'?'Membresía aprobada.':'Acceso premium retirado.','ok');await loadUsers();}));
+  if(!data?.length){host.textContent='Todavía no hay cuentas.';return;}
+  host.innerHTML='<table><thead><tr><th>Correo</th><th>Nivel</th><th>Acción</th></tr></thead><tbody>'+data.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.es_admin?'Administrador':esc(u.nivel)}</td><td>${u.es_admin?'—':`<button class="btn" data-user="${esc(u.id)}" data-level="premium">Aprobar premium</button> <button class="btn" data-user="${esc(u.id)}" data-level="registrado">Retirar premium</button>`}</td></tr>`).join('')+'</tbody></table>';
+  host.querySelectorAll('[data-user]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const {error}=await client.rpc('admin_set_membership',{p_user_id:btn.dataset.user,p_nivel:btn.dataset.level});if(error){say('No se pudo cambiar el permiso: '+error.message);btn.disabled=false;return;}say(btn.dataset.level==='premium'?'Acceso premium aprobado.':'Acceso premium retirado.','ok');await loadUsers();}));
  }
- byId('auth-register').addEventListener('click',async()=>{
-  if(!email()||password().length<8){setMsg('Introduce un correo válido y una contraseña de al menos 8 caracteres.');return;}
-  const {data,error}=await client.auth.signUp({email:email(),password:password()});
-  if(error){setMsg('No se pudo crear la cuenta: '+error.message);return;}
-  if(data.session){setMsg('Cuenta creada. Tu solicitud está pendiente de aprobación.','ok');await refresh();}
-  else setMsg('Te hemos enviado un correo de confirmación. Confirma tu dirección y después inicia sesión. Tu solicitud quedará pendiente de aprobación.','ok');
- });
- byId('auth-login').addEventListener('click',async()=>{
-  const {error}=await client.auth.signInWithPassword({email:email(),password:password()});if(error){setMsg('No se pudo iniciar sesión: '+error.message);return;}await refresh();
- });
- byId('auth-logout').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error){setMsg('No se pudo cerrar sesión: '+error.message);return;}await refresh();});
- client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
- refresh();
+ $('auth-register').addEventListener('click',async()=>{if(!email()||password().length<8){say('Introduce un correo válido y una contraseña de al menos 8 caracteres.');return;}const {data,error}=await client.auth.signUp({email:email(),password:password()});if(error){say('No se pudo crear la cuenta: '+error.message);return;}say(data.session?'Cuenta creada. Queda pendiente de aprobación.':'Te hemos enviado un correo de confirmación. Confirma tu dirección y después inicia sesión. Tu solicitud quedará pendiente.','ok');if(data.session)await refresh();});
+ $('auth-login').addEventListener('click',async()=>{const {error}=await client.auth.signInWithPassword({email:email(),password:password()});if(error){say('No se pudo iniciar sesión: '+error.message);return;}await refresh();});
+ $('auth-logout').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error){say('No se pudo cerrar sesión: '+error.message);return;}await refresh();});
+ client.auth.onAuthStateChange(()=>{refresh();});refresh();
 })();
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
-const SUPABASE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-
-</body>
-</html>
+</body></html>
