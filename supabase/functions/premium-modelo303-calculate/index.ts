@@ -95,7 +95,10 @@ Deno.serve(async (req: Request) => {
       const inputTotal = input21 + input10 + input4 + imports + euInput + otherInput + regularization;
       const result = Math.round((outputTotal - inputTotal - carry + settlement) * 100) / 100;
       return reply({
-        status: "calculated", mode, outputTotal: Math.round(outputTotal * 100) / 100,
+        status: "calculated", mode,
+        output21: Math.round(output21 * 100) / 100, output10: Math.round(output10 * 100) / 100, output4: Math.round(output4 * 100) / 100,
+        input21: Math.round(input21 * 100) / 100, input10: Math.round(input10 * 100) / 100, input4: Math.round(input4 * 100) / 100,
+        outputTotal: Math.round(outputTotal * 100) / 100,
         inputTotal: Math.round(inputTotal * 100) / 100, carry, settlement, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
