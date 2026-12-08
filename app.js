@@ -7,6 +7,7 @@ let supabaseClient = null;
 let currentProfile = null;
 let authMode = "login";
 let authInitialized = false;
+let verifiedAccess = null;
 
 function setAuthMessage(message, type = "") {
   const el = document.getElementById("auth-form-message");
@@ -177,17 +178,38 @@ async function refreshProfile() {
   return currentProfile;
 }
 
+async function getVerifiedServerAccess(profile) {
+  if (!profile || !supabaseClient) return null;
+  const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+  const token = sessionData?.session?.access_token;
+  if (sessionError || !token) return null;
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/premium-access`, {
+    method: "GET",
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    credentials: "omit"
+  });
+  if (!response.ok) throw new Error("El servidor no pudo verificar los permisos de la cuenta.");
+  const access = await response.json();
+  if (access.user_id !== profile.id || access.authenticated !== true) throw new Error("La identidad de la sesión no coincide.");
+  return access;
+}
+
 async function updateProtectedAreas() {
   const profile = currentProfile;
-  const allowed = !!profile && (profile.nivel === "premium" || profile.es_admin);
-  document.querySelectorAll("[data-premium-area]").forEach(area => {
-    if (typeof area._premiumOriginalHTML === "undefined") {
-      area._premiumOriginalHTML = area.innerHTML;
+  verifiedAccess = null;
+  if (profile && supabaseClient) {
+    try {
+      verifiedAccess = await getVerifiedServerAccess(profile);
+    } catch (error) {
+      console.warn("Verificación Premium en servidor no disponible; se bloquea el acceso.", error?.message || "");
     }
+  }
+  const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
+  document.querySelectorAll("[data-premium-area]").forEach(area => {
+    if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
     if (allowed) {
-      if (area._premiumLocked === true) {
-        area.innerHTML = area._premiumOriginalHTML;
-      }
+      if (area._premiumLocked === true) area.innerHTML = area._premiumOriginalHTML;
       area._premiumLocked = false;
       area.hidden = false;
       return;
@@ -197,7 +219,7 @@ async function updateProtectedAreas() {
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
           <h2>Este es el tramo avanzado de la calculadora</h2>
-          <p>La versión gratuita permite una operación matemática básica. Para continuar con las funciones avanzadas necesitas iniciar sesión con una cuenta Premium activa. La suscripción prevista cuesta 40 € al mes; la pasarela de pago todavía no está operativa.</p>
+          <p>La versión gratuita permite una operación matemática básica. Para continuar con las funciones avanzadas necesitas una cuenta Premium activa, verificada por el servidor. Precio previsto: 40 € al mes. La pasarela de pago todavía no está operativa.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
             <a class="btn btn-secondary" href="premium.html#membership-shop">Ver Premium · 40 €/mes</a>
@@ -208,9 +230,8 @@ async function updateProtectedAreas() {
     area._premiumLocked = true;
     area.hidden = false;
   });
-  document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = !profile?.es_admin; });
+  document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = verifiedAccess?.admin !== true; });
 }
-
 
 async function renderClientWorkspace(profile) {
   const noticeBox = document.getElementById("client-notice-list");
@@ -517,7 +538,7 @@ async function initAuth() {
     const bar = document.getElementById("account-area");
     if (bar) {
       if (currentProfile) {
-        const premium = currentProfile.nivel === "premium";
+        const premium = verifiedAccess?.premium === true || verifiedAccess?.admin === true;
         bar.innerHTML = `
           <div class="account-welcome">
             <div><p class="eyebrow">ÁREA PERSONAL</p><h2>Hola, bienvenido/a</h2><p class="account-email"></p></div>
