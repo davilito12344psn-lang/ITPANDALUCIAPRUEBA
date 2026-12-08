@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const root = process.cwd();
+const errors = [];
+const warnings = [];
+const read = (path) => readFileSync(join(root, path), "utf8");
+const files = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+  const path = join(dir, entry.name);
+  return entry.isDirectory() ? files(path) : [path];
+});
+const htmlFiles = files(".").filter((path) => path.endsWith(".html") && !path.endsWith("google5ddf3f84245667d3.html"));
+const codeFiles = files(".").filter((path) => /\.(?:html|js|mjs|ts|json|ya?ml|toml|sql)$/i.test(path));
+const fail = (message) => errors.push(message);
+
+for (const path of htmlFiles) {
+  const html = read(path);
+  const meta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0];
+  if (!meta) { fail(`${path}: missing CSP meta policy`); continue; }
+  const content = meta.match(/content="([^"]*)"/i)?.[1] ?? "";
+  const scriptSrc = content.match(/(?:^|;)\s*script-src\s+([^;]+)/i)?.[1] ?? "";
+  if (!scriptSrc) fail(`${path}: missing script-src directive`);
+  if (/'unsafe-inline'|'unsafe-eval'/.test(scriptSrc)) fail(`${path}: unsafe script-src allowance`);
+  for (const directive of ["default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"]) {
+    if (!content.includes(directive)) fail(`${path}: missing ${directive}`);
+  }
+  if (/\son[a-z][\w:-]*\s*=/i.test(html)) fail(`${path}: inline event handler found`);
+
+  const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((match) => match[1]);
+  for (const source of inlineScripts) {
+    const hash = createHash("sha256").update(source, "utf8").digest("base64");
+    if (!scriptSrc.includes(`'sha256-${hash}'`)) fail(`${path}: inline script SHA-256 missing from CSP`);
+    if (/\beval\s*\(|\bnew\s+Function\s*\(|document\.write\s*\(/.test(source)) fail(`${path}: unsafe dynamic code execution`);
+  }
+
+  for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
+    const src = match[1];
+    if (/^http:/i.test(src)) fail(`${path}: insecure HTTP script source ${src}`);
+    if (/^https?:\/\//i.test(src)) {
+      const origin = new URL(src).origin;
+      if (origin !== "https://davilito12344psn-lang.github.io" && !scriptSrc.includes(origin)) {
+        fail(`${path}: external script origin absent from CSP: ${origin}`);
+      }
+    }
+  }
+}
+
+for (const path of codeFiles) {
+  const source = read(path);
+  if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(source)) fail(`${path}: private key material detected`);
+  if (/\bsb_secret_[A-Za-z0-9_-]{12,}/.test(source)) fail(`${path}: Supabase secret key detected`);
+  if (/\bsk_live_[A-Za-z0-9]{12,}|\bwhsec_[A-Za-z0-9]{12,}/.test(source)) fail(`${path}: payment provider secret detected`);
+  if (/SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*["'][^"']{12,}["']/.test(source)) fail(`${path}: hard-coded service-role key detected`);
+}
+
+const app = read("app.js");
+if (!app.includes("/functions/v1/premium-access") || !app.includes("verifiedAccess?.premium === true")) {
+  fail("app.js: Premium access is not tied to server verification");
+}
+if (!app.includes("currentProfile?.id !== profile.id")) fail("app.js: stale-session guard missing");
+
+const edgePath = "supabase/functions/premium-access/index.ts";
+try {
+  const edge = read(edgePath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)']) {
+    if (!edge.includes(required)) fail(`${edgePath}: missing authenticated profile check ${required}`);
+  }
+} catch { fail(`${edgePath}: missing server-side Premium verification function`); }
+
+if (errors.length) {
+  console.error("SECURITY AUDIT FAILED");
+  for (const error of errors) console.error(`- ${error}`);
+  process.exitCode = 1;
+} else {
+  console.log(`SECURITY AUDIT PASSED: ${htmlFiles.length} HTML pages, CSP hashes, no inline handlers, and frontend secret scans.`);
+}
