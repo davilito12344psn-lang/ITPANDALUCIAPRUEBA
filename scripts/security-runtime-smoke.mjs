@@ -5,6 +5,7 @@ const checks = [
   { name: "premium-itp-calculate", method: "POST", body: "{}" },
   { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
   { name: "premium-modelo130-calculate", method: "POST", body: "{}" },
+  { name: "premium-modelo303-calculate", method: "POST", body: "{}" },
   { name: "notify-owner", method: "POST", body: "{}" },
   { name: "extract-premium-document", method: "POST", body: "{}" },
   { name: "owner-manage-member", method: "POST", body: "{}" },
