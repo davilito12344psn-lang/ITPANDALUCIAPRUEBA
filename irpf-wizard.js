@@ -80,7 +80,7 @@ next.addEventListener("click",()=>{
  }
  document.getElementById("comunidad").setCustomValidity("");
  if(current<pages.length-1)show(current+1);
- else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+ else if(form.reportValidity())form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
 });
 document.getElementById("comunidad").addEventListener("change",e=>e.target.setCustomValidity(""));
 document.getElementById("ejercicio").addEventListener("change",()=>document.querySelectorAll(".irpf-year-stamp").forEach(x=>x.textContent=document.getElementById("ejercicio").value));
