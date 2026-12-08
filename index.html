@@ -75,6 +75,17 @@ h2{font-size:clamp(25px,3vw,34px);color:var(--ac2)}
 #irpf .premium-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 22px;padding-left:18px}
 #irpf .pay-note{font-size:12px;color:var(--mu)}
 @media(max-width:700px){header:after{width:90vw;height:145px;right:-12%;bottom:8px;opacity:.55}header{padding-bottom:160px}nav{gap:10px 14px}nav a{font-size:12px}}
+
+/* Portada fotográfica y membresías */
+header:after{content:"";position:absolute;inset:0;width:auto;height:auto;right:0;bottom:0;background-image:linear-gradient(90deg,rgba(8,20,30,.96) 0%,rgba(8,20,30,.78) 48%,rgba(8,20,30,.28) 100%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=85");background-size:cover;background-position:center 55%;opacity:1;z-index:0;pointer-events:none}
+.membership-panel{margin-top:20px;padding:20px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end}
+.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.auth-status{padding:12px 14px;border-radius:8px;background:var(--card);border:1px solid var(--ln);margin:12px 0;color:var(--tx)}
+.auth-status.ok{border-color:#168A65}.auth-status.warn{border-color:#D6AD63}
+.admin-users{overflow-x:auto;margin-top:12px}.admin-users table{min-width:520px}
+.auth-small{font-size:13px;color:var(--mu)}
+
 </style></head><body>
 <header><div class="w">
 <nav><a href="#itp">Qué es el ITP</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#docs">Documentos</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#quienes">Quiénes somos</a><a href="#presupuesto">Presupuesto</a><a href="#contacto">Contacto</a><a href="#carta-javier">Carta a Javier</a><a href="#irpf">Simulador IRPF</a></nav>
@@ -153,10 +164,35 @@ h2{font-size:clamp(25px,3vw,34px);color:var(--ac2)}
 <section id="irpf" class="alt"><div class="w">
 <h2>Simulador de Declaración de la Renta · IRPF</h2>
 <div class="card">
-<div class="premium-head"><p class="lead">Simula tu declaración con un recorrido guiado y consulta el desglose de los conceptos fiscales.</p><span class="premium-tag">🔒 ÁREA PREMIUM · ACCESO DE PAGO</span></div>
-<ul class="premium-list"><li>Datos personales y familiares</li><li>Rendimientos e ingresos</li><li>Reducciones y deducciones</li><li>Desglose del resultado estimado</li></ul>
-<p><b>Próximamente:</b> el motor se completará con la normativa y los datos fiscales que aporte el titular del proyecto.</p>
-<p class="pay-note">El acceso de pago todavía no está activado. Para producción habrá que conectar una pasarela de pago y control de usuarios en servidor. La simulación no debe presentarse como resultado exacto ni utilizarse hasta validar las reglas fiscales y sus pruebas.</p>
+<div class="premium-head"><p class="lead">El acceso al simulador se concede mediante membresía autorizada por la administración.</p><span class="premium-tag">🔐 MEMBRESÍA CON APROBACIÓN MANUAL</span></div>
+<ul class="premium-list"><li>Registro abierto para solicitar una cuenta</li><li>Las cuentas nuevas quedan pendientes de aprobación</li><li>Solo los miembros premium autorizados pueden entrar al simulador</li><li>La administración puede aprobar o retirar el acceso</li></ul>
+<div id="membership-app" class="membership-panel">
+<p id="auth-message" class="auth-status warn" aria-live="polite">Conectando con el sistema seguro de cuentas…</p>
+<div id="auth-forms">
+<div id="auth-guest-controls">
+<div class="auth-grid">
+<label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" placeholder="tu@correo.com"></label>
+<label>Contraseña<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres"></label>
+</div>
+<div class="auth-actions"><button class="btn" id="auth-register" type="button">Crear cuenta / solicitar acceso</button><button class="btn o" id="auth-login" type="button" style="color:var(--tx)">Iniciar sesión</button></div>
+<p class="auth-small">Al registrarte, tu solicitud queda pendiente. Crear una cuenta no concede acceso premium. No compartas tu contraseña con nadie.</p>
+</div>
+<div class="auth-actions"><button class="btn o" id="auth-logout" type="button" hidden style="color:var(--tx)">Cerrar sesión</button></div>
+</div>
+<div id="member-area" hidden>
+<div id="member-status" class="auth-status"></div>
+<div id="premium-simulator" hidden>
+<h3>Área privada del simulador IRPF</h3>
+<p>Tu membresía está aprobada. Esta zona queda reservada a miembros autorizados. El motor de cálculo se incorporará y probará con la normativa que aporte el titular.</p>
+<p class="note">Versión de pruebas: cualquier cálculo futuro será orientativo hasta validar reglas, ejercicios, comunidades autónomas y casos de prueba.</p>
+</div>
+<div id="admin-area" hidden>
+<h3>Administración de membresías</h3><p>Desde aquí puedes aprobar o retirar el acceso premium de las cuentas registradas.</p>
+<div id="admin-users" class="admin-users"></div>
+</div>
+</div>
+</div>
+<p class="pay-note">De momento no hay pasarela de pago. La membresía premium se concede manualmente por el administrador. Más adelante podremos añadir pagos sin permitir que el registro libre desbloquee el simulador.</p>
 </div></div></section>
 
 <section id="quienes"><div class="w">
@@ -216,7 +252,7 @@ h2{font-size:clamp(25px,3vw,34px);color:var(--ac2)}
 <p class="note">Estos textos son borradores. Revísalos con un especialista en protección de datos antes de publicarlos como definitivos. Esta web no usa cookies de seguimiento ni analítica.</p>
 </div></section>
 
-<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente. Foto de portada: <a href="https://unsplash.com/photos/a-classic-green-jaguar-is-on-the-road-Mh0o6dFH38A" target="_blank" rel="noopener">Geoff Oliver</a> en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</div></footer>
+<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente. Fotografía de portada: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (licencia gratuita; consulta <a href="https://unsplash.com/license" target="_blank" rel="noopener">su licencia</a>).</div></footer>
 <a class="fab" data-wa hidden>WhatsApp</a>
 
 <script>
@@ -281,4 +317,71 @@ function calc(){
  const t=document.createElement("div");t.className="tot";t.textContent="Coste total estimado: "+f(itp+tasa+hon);box.append(t);
 }
 document.querySelectorAll("#calc input,#calc select").forEach(i=>{i.addEventListener("input",calc);i.addEventListener("change",calc)});calc();
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* CONFIGURACIÓN SUPABASE: completa estos dos valores siguiendo README-SUPABASE.md.
+   La clave anon/publishable es pública por diseño; la seguridad real la aplican RLS y las políticas SQL.
+   NUNCA pegues aquí una service_role key ni una contraseña de administrador. */
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_PUBLISHABLE_O_ANON_KEY";
+(function membershipApp(){
+ const byId=id=>document.getElementById(id);
+ const msg=byId('auth-message');
+ const forms=byId('auth-forms');
+ if(!msg||!forms)return;
+ const configured=SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('PEGA_AQUI') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+ if(!configured){msg.textContent='El registro y las membresías están preparados, pero falta conectar tu proyecto Supabase. Sigue la guía README-SUPABASE.md; hasta entonces no se permite el acceso al simulador.';msg.className='auth-status warn';return;}
+ if(!window.supabase?.createClient){msg.textContent='No se ha podido cargar el servicio de cuentas. Comprueba tu conexión e inténtalo de nuevo.';return;}
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const setMsg=(text,kind='warn')=>{msg.textContent=text;msg.className='auth-status '+kind;};
+ const email=()=>byId('auth-email').value.trim();
+ const password=()=>byId('auth-password').value;
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function getProfile(user){const {data,error}=await client.from('profiles').select('id,email,role,membership_status').eq('id',user.id).single();if(error)throw error;return data;}
+ async function refresh(){
+  const {data:{session}}=await client.auth.getSession();
+  forms.hidden=false;byId('auth-guest-controls').hidden=!!session;byId('auth-logout').hidden=!session;
+  byId('member-area').hidden=true;byId('premium-simulator').hidden=true;byId('admin-area').hidden=true;
+  if(!session){setMsg('Puedes crear una cuenta o iniciar sesión. Las cuentas nuevas necesitan aprobación manual.');return;}
+  try{
+   const profile=await getProfile(session.user);byId('member-area').hidden=false;
+   if(profile.role==='admin'){
+    byId('member-status').textContent='Has iniciado sesión como administrador. Puedes gestionar las membresías.';
+    byId('member-status').className='auth-status ok';byId('admin-area').hidden=false;await loadUsers();
+   }else if(profile.membership_status==='approved'){
+    byId('member-status').textContent='Tu membresía premium está aprobada.';byId('member-status').className='auth-status ok';byId('premium-simulator').hidden=false;
+   }else if(profile.membership_status==='rejected'){
+    byId('member-status').textContent='Tu solicitud de acceso no está aprobada. Contacta con la gestoría si necesitas más información.';byId('member-status').className='auth-status warn';
+   }else{
+    byId('member-status').textContent='Tu cuenta está registrada y tu solicitud está pendiente de aprobación. Todavía no puedes utilizar el simulador.';byId('member-status').className='auth-status warn';
+   }
+   setMsg('Sesión iniciada: '+session.user.email,'ok');
+  }catch(e){setMsg('No se pudo consultar tu membresía. Revisa las tablas y políticas de Supabase. '+(e.message||''));}
+ }
+ async function loadUsers(){
+  const host=byId('admin-users');host.textContent='Cargando usuarios…';
+  const {data,error}=await client.from('profiles').select('id,email,role,membership_status,created_at').order('created_at',{ascending:false});
+  if(error){host.textContent='No se pudieron cargar las cuentas: '+error.message;return;}
+  if(!data?.length){host.textContent='Todavía no hay cuentas registradas.';return;}
+  const rows=data.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${esc(u.membership_status)}</td><td>${u.role==='admin'?'Administrador':`<button class="btn" type="button" data-member-id="${esc(u.id)}" data-status="approved">Aprobar</button> <button class="btn o" type="button" style="color:var(--tx)" data-member-id="${esc(u.id)}" data-status="pending">Retirar acceso</button>`}</td></tr>`).join('');
+  host.innerHTML='<table><thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  host.querySelectorAll('[data-member-id]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const {error}=await client.rpc('admin_set_membership',{p_user_id:btn.dataset.memberId,p_status:btn.dataset.status});if(error){setMsg('No se pudo cambiar la membresía: '+error.message);btn.disabled=false;return;}setMsg(btn.dataset.status==='approved'?'Membresía aprobada.':'Acceso premium retirado.','ok');await loadUsers();}));
+ }
+ byId('auth-register').addEventListener('click',async()=>{
+  if(!email()||password().length<8){setMsg('Introduce un correo válido y una contraseña de al menos 8 caracteres.');return;}
+  const {data,error}=await client.auth.signUp({email:email(),password:password()});
+  if(error){setMsg('No se pudo crear la cuenta: '+error.message);return;}
+  if(data.session){setMsg('Cuenta creada. Tu solicitud está pendiente de aprobación.','ok');await refresh();}
+  else setMsg('Te hemos enviado un correo de confirmación. Confirma tu dirección y después inicia sesión. Tu solicitud quedará pendiente de aprobación.','ok');
+ });
+ byId('auth-login').addEventListener('click',async()=>{
+  const {error}=await client.auth.signInWithPassword({email:email(),password:password()});if(error){setMsg('No se pudo iniciar sesión: '+error.message);return;}await refresh();
+ });
+ byId('auth-logout').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error){setMsg('No se pudo cerrar sesión: '+error.message);return;}await refresh();});
+ client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
+ refresh();
+})();
+</script>
+
+</body></html>
