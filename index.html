@@ -2,7 +2,7 @@
 <!--
  PERSONALIZACIÓN: edita SOLO el bloque CFG que hay al final del archivo (busca "const CFG").
  Rellena nombre, NIF, teléfono, WhatsApp, correo, dirección y horario. Lo que dejes vacío no se muestra.
- Cambia también los precios de la tabla de tarifas y el texto de "Quiénes somos".
+ Cambia también los precios de la tabla de tarifas y revisa los datos de contacto.
 -->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,13 +13,13 @@
 <meta property="og:title" content="ITP y cambio de titularidad de vehículos en Andalucía">
 <meta property="og:description" content="Calcula el ITP de tu vehículo de segunda mano y solicita presupuesto para el cambio de titular.">
 <meta property="og:locale" content="es_ES">
-<style>
-:root{--bg:#EFFAF3;--card:#fff;--tx:#0B2B1F;--mu:#4B6358;--ac:#F5B301;--acx:#8A5A00;--ac2:#047857;--ln:#CFE6D8;--hero:#064E3B;--ht:#fff;--wa:#128C4A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--bg:#F7F5F0;--card:#fff;--tx:#172333;--mu:#66717D;--ac:#D6AD63;--acx:#946B2D;--ac2:#187A70;--ln:#E8E1D4;--hero:#142638;--ht:#fff;--wa:#168A65;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04130D;--card:#0A2018;--tx:#E8F7EE;--mu:#9FBFAE;--ac:#FFC933;--acx:#FFC933;--ac2:#34D399;--ln:#164332;--hero:#052E1F;--wa:#25D366}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:900px;margin:0 auto}
-header{position:relative;overflow:hidden;color:var(--ht);padding:48px 20px 90px;background:linear-gradient(180deg,rgba(2,30,20,.62),rgba(2,30,20,.86)),url(coche.jpg) center/cover no-repeat,url("https://images.unsplash.com/photo-1743044771480-773e60701321?fm=jpg&q=70&w=1920&auto=format&fit=crop&ixlib=rb-4.1.0") center/cover no-repeat,radial-gradient(circle at 85% 20%,rgba(245,179,1,.35),transparent 45%),linear-gradient(135deg,#047857,#064E3B 60%,#022C1E)}header .w{position:relative;z-index:1}
+header{position:relative;overflow:hidden;color:var(--ht);padding:48px 20px 110px;background:radial-gradient(ellipse at 82% 55%,rgba(214,173,99,.28),transparent 36%),linear-gradient(125deg,#101d2b,#1d3948 58%,#102b31)}header .w{position:relative;z-index:1}
 .car{position:absolute;right:-10px;bottom:-6px;width:min(78%,560px);z-index:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 h2::after{content:"";display:block;width:60px;height:4px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#F5B301,#10B981)}
 .card{border-top:3px solid var(--ac)}
@@ -54,9 +54,30 @@ footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #
 .carta{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:28px}
 .carta p{color:var(--tx);margin:0 0 14px}.carta li{margin-bottom:10px}.carta h3{color:var(--ac2);margin:22px 0 8px}
 .firma{margin-top:22px;font-weight:700}
+
+h1,h2,h3{font-family:Manrope,"DM Sans",sans-serif;letter-spacing:-.025em}
+header{padding-top:38px;min-height:440px}
+header .w{max-width:1120px}
+header:after{content:"";position:absolute;right:4%;bottom:18px;width:min(52vw,620px);height:205px;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.98;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 340'%3E%3Cellipse cx='382' cy='285' rx='300' ry='24' fill='%23000' opacity='.35'/%3E%3Cpath d='M92 235 Q110 193 174 181 L250 112 Q282 81 347 78 L490 83 Q530 88 566 130 L633 174 Q672 184 691 221 L681 255 L85 255Z' fill='%23c9a15c' stroke='%23f5d58c' stroke-width='4'/%3E%3Cpath d='M270 118 Q291 94 347 94 L478 98 Q511 103 541 139 L565 168 L224 168Z' fill='%231a3040' stroke='%23e6c47f' stroke-width='4'/%3E%3Cpath d='M390 96 L390 168' stroke='%23b48b45' stroke-width='4'/%3E%3Ccircle cx='221' cy='251' r='48' fill='%23101722' stroke='%23d8b46c' stroke-width='7'/%3E%3Ccircle cx='221' cy='251' r='23' fill='%23a9b0b7'/%3E%3Ccircle cx='574' cy='251' r='48' fill='%23101722' stroke='%23d8b46c' stroke-width='7'/%3E%3Ccircle cx='574' cy='251' r='23' fill='%23a9b0b7'/%3E%3C/svg%3E")}
+nav{gap:15px 22px;margin-bottom:42px;font-weight:600}
+nav a{font-size:13px}
+h1{font-family:Manrope,sans-serif;font-size:clamp(32px,5.5vw,54px);max-width:650px}
+header p{max-width:560px;font-size:18px}
+section{padding:52px 20px}
+h2{font-size:clamp(25px,3vw,34px);color:var(--ac2)}
+.card{border-radius:14px;box-shadow:0 8px 26px rgba(20,35,51,.045);border-top:3px solid var(--ac)}
+.btn{border-radius:9px;box-shadow:0 5px 14px rgba(0,0,0,.08)}
+.carta{box-shadow:0 8px 28px rgba(20,35,51,.05)}
+#irpf .premium-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#irpf .premium-tag{background:#f8e9c9;color:#75521e;padding:6px 12px;border-radius:30px;font-size:12px;font-weight:800}
+#irpf{background:linear-gradient(130deg,#f3eee3,#eaf3f1)}
+#irpf .card{background:#fff}
+#irpf .premium-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 22px;padding-left:18px}
+#irpf .pay-note{font-size:12px;color:var(--mu)}
+@media(max-width:700px){header:after{width:90vw;height:145px;right:-12%;bottom:8px;opacity:.55}header{padding-bottom:160px}nav{gap:10px 14px}nav a{font-size:12px}}
 </style></head><body>
 <header><div class="w">
-<nav><a href="#itp">¿Qué es el ITP?</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#presupuesto">Presupuesto</a></nav>
+<nav><a href="#itp">Qué es el ITP</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#docs">Documentos</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#quienes">Quiénes somos</a><a href="#presupuesto">Presupuesto</a><a href="#contacto">Contacto</a><a href="#carta-javier">Carta a Javier</a><a href="#irpf">Simulador IRPF</a></nav>
 <h1>ITP y cambio de titularidad de vehículos en Andalucía</h1>
 <p>Calcula el impuesto de tu coche o moto de segunda mano y deja el cambio de titular en manos de una gestoría.</p>
 <a class="btn" href="#calc">Calcular mi ITP</a><a class="btn o" href="#presupuesto">Pedir presupuesto</a>
@@ -129,9 +150,18 @@ footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #
 <details><summary>¿Puedo hacer el cambio de titular sin pagar el ITP?</summary><p>No. Tráfico exige el justificante de la liquidación del impuesto o de su exención antes de tramitar el cambio.</p></details>
 </div></section>
 
+<section id="irpf" class="alt"><div class="w">
+<h2>Simulador de Declaración de la Renta · IRPF</h2>
+<div class="card">
+<div class="premium-head"><p class="lead">Simula tu declaración con un recorrido guiado y consulta el desglose de los conceptos fiscales.</p><span class="premium-tag">🔒 ÁREA PREMIUM · ACCESO DE PAGO</span></div>
+<ul class="premium-list"><li>Datos personales y familiares</li><li>Rendimientos e ingresos</li><li>Reducciones y deducciones</li><li>Desglose del resultado estimado</li></ul>
+<p><b>Próximamente:</b> el motor se completará con la normativa y los datos fiscales que aporte el titular del proyecto.</p>
+<p class="pay-note">El acceso de pago todavía no está activado. Para producción habrá que conectar una pasarela de pago y control de usuarios en servidor. La simulación no debe presentarse como resultado exacto ni utilizarse hasta validar las reglas fiscales y sus pruebas.</p>
+</div></div></section>
+
 <section id="quienes"><div class="w">
 <h2>Quiénes somos</h2>
-<div class="card"><p>[ESCRIBE AQUÍ 2 O 3 FRASES SOBRE TU GESTORÍA: años de experiencia, zona en la que trabajas y qué te diferencia.]</p></div>
+<p class="lead">Un espacio de gestión y herramientas digitales pensado para hacer más claros los trámites fiscales y administrativos.</p>
 </div></section>
 
 <section id="presupuesto" class="alt"><div class="w">
@@ -155,8 +185,8 @@ footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #
 <h2>Carta a Javier</h2>
 <article class="carta">
 <p>Querido Javier:</p>
-<p>Te escribo para pedirte una oportunidad en <b>[PUESTO O COLABORACIÓN]</b>. Prefiero demostrarte lo que sé hacer antes que limitarme a contártelo, y esta web es parte de esa demostración.</p>
-<p>Vengo del mundo de la contabilidad y la fiscalidad, y hace muy poco di un paso nuevo: construir herramientas digitales con ayuda de inteligencia artificial. En muy poco tiempo, y partiendo de cero en esto, he conseguido lo siguiente.</p>
+
+
 <h3>Lo que he hecho y aprendido</h3>
 <ul>
 <li><b>Esta web.</b> Un sitio profesional especializado en el ITP de vehículos de segunda mano en Andalucía, con calculadora de impuesto y coste total, tarifas, formulario de presupuesto y textos legales. La he publicado yo mismo en internet, paso a paso, desde la creación del repositorio hasta activar la publicación.</li>
@@ -169,14 +199,14 @@ footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #
 <ul>
 <li><b>Aprendo rápido y lo demuestro.</b> No te hablo de intenciones: tienes delante una web publicada, funcionando y utilizable.</li>
 <li><b>Uso la inteligencia artificial como multiplicador, no como muleta.</b> Contrasto cifras con fuentes oficiales y esta web avisa de lo que debe verificarse. Me importa más acertar que parecer seguro.</li>
-<li><b>Sé de números y de impuestos.</b> Puedo detectar un tipo mal aplicado o una base mal calculada, y eso no lo suple ninguna herramienta.</li>
+
 <li><b>Pienso en el cliente.</b> Botón de WhatsApp, presupuesto en un paso y lista de documentos descargable: facilitar que alguien se ponga en contacto es parte del trabajo.</li>
 <li><b>Cuido los datos y la ley.</b> Lo pregunté antes de hacerlo, y eso evita problemas a quien trabaja conmigo.</li>
 <li><b>Soy honesto.</b> Si no sé algo, lo digo y lo compruebo. Prefiero que me corrijas hoy a que te falle mañana.</li>
 </ul>
-<p>Te propongo algo sencillo: dame una tarea concreta, aunque sea pequeña, y juzga el resultado. Si te aporta valor, hablamos de lo siguiente. Me encantaría contártelo en una conversación de unos 20 minutos.</p>
+
 <p>Gracias por tu tiempo.</p>
-<p class="firma">[TU NOMBRE]<br>[TU TELÉFONO O CORREO]</p>
+
 </article>
 </div></section>
 
