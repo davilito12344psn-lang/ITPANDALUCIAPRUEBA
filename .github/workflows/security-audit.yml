@@ -19,3 +19,5 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Run security audit
         run: node scripts/security-audit.mjs
+      - name: Verify unauthenticated Edge Function calls are rejected
+        run: node scripts/security-runtime-smoke.mjs
