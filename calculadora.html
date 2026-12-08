@@ -108,6 +108,11 @@
     const num = id => Math.max(0,Number($(id).value)||0);
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click',()=>{
+      const invalid=[...document.querySelectorAll('.itp-shell input[type=number]')].find(x=>!x.checkValidity());
+      if(invalid){invalid.reportValidity();return;}
+      const purchase=$('itp-fecha').value, registration=$('itp-fecha-matricula').value;
+      if(purchase && registration && registration>purchase){$('itp-fecha-matricula').setCustomValidity('La primera matriculación no puede ser posterior a la fecha de compra/devengo.');$('itp-fecha-matricula').reportValidity();return;}
+      $('itp-fecha-matricula').setCustomValidity('');
       const result=$('itp-resultado');
       const price=euro('itp-precio'), declared=euro('itp-declarado'), tableDirect=euro('itp-tabla'), tableInitial=euro('itp-tabla-inicial'), market=euro('itp-mercado');
       const age=years($('itp-fecha-matricula').value);
