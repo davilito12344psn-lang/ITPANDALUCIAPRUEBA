@@ -178,6 +178,7 @@ async function refreshProfile() {
     currentProfile = data || { id: user.id, email: user.email, es_admin: false, nivel: "registrado" };
   }
   try { const {data:rank,error:rankError}=await supabaseClient.rpc("mi_rango"); if(!rankError&&typeof rank==="string") currentProfile.rango=rank; } catch (_) {}
+  window.dispatchEvent(new CustomEvent("itprf-auth-ready",{detail:{profile:currentProfile}}));
   return currentProfile;
 }
 
