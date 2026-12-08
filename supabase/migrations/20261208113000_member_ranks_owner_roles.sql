@@ -38,6 +38,7 @@ set search_path = pg_catalog, public, private, auth
 as $$
 begin
  if not private.es_propietario() then raise exception 'Solo el propietario puede asignar rangos y administradores'; end if;
+ if coalesce(auth.jwt()->>'aal','aal1') <> 'aal2' then raise exception 'Se requiere autenticación multifactor (MFA) para administrar rangos'; end if;
  if p_user_id=auth.uid() then raise exception 'El propietario no puede cambiar su propio rango desde este panel'; end if;
  if p_rango not in ('registrado','cliente','premium','administrador') then raise exception 'Rango no permitido'; end if;
  if not exists(select 1 from public.perfiles where id=p_user_id) then raise exception 'Usuario no encontrado'; end if;
