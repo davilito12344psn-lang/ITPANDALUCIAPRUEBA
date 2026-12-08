@@ -45,7 +45,9 @@ function workReduction(rnt){
 function unsupported(){
  const year=$("ejercicio").value;
  if(year!=="2025")return "El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
- if(!$("comunidad").value)return "Selecciona tu comunidad autónoma.";
+ const community=$("comunidad").value;
+ if(!community)return "Selecciona tu comunidad autónoma.";
+ if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))return "Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
  if(!Number.isFinite(Number($("edad").value)) || Number($("edad").value)<18 || Number($("edad").value)>=65)return "Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
  if($("situacion").value!=="individual")return "Este módulo aún no calcula tributación conjunta.";
  if(num("hijos")!==0 || $("discapacidad").value!=="no")return "Este módulo no aplica todavía mínimos por descendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
