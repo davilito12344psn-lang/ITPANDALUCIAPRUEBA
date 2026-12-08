@@ -102,6 +102,11 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
+const mfaUi = read("admin-mfa-setup.js");
+if (!mfaUi.includes("auth.mfa.enroll") || !mfaUi.includes("auth.mfa.challenge") || !mfaUi.includes("auth.mfa.verify")) fail("admin-mfa-setup.js: administrator MFA enrollment and verification incomplete");
+const accountHtml = read("cuenta.html");
+if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
