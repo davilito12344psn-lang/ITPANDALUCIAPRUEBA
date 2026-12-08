@@ -185,7 +185,7 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", 'operation==="inheritance"', 'operation==="donation"', "previousDonations"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations"]) {
     if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
   }
   const isdPage = read("sucesiones-donaciones.html");
