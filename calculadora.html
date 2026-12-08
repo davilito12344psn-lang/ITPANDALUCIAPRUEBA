@@ -111,7 +111,8 @@
       const result=$('itp-resultado');
       const price=euro('itp-precio'), declared=euro('itp-declarado'), tableDirect=euro('itp-tabla'), tableInitial=euro('itp-tabla-inicial'), market=euro('itp-mercado');
       const age=years($('itp-fecha-matricula').value);
-      const dep=depreciation(age);\n      const table=tableDirect || (tableInitial>0 && dep!==null ? tableInitial*dep : 0);
+      const dep=depreciation(age);
+      const table=tableDirect || (tableInitial>0 && dep!==null ? tableInitial*dep : 0);
       const cls=$('itp-clase').value, seller=$('itp-vendedor').value, op=$('itp-operacion').value;
       const zero=$('itp-etiqueta').value==='cero' && ['turismo','todoterreno','motocicleta'].includes(cls);
       const cvf=num('itp-potencia');
