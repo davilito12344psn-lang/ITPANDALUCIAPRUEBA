@@ -76,7 +76,7 @@ try {
 const premiumCalcPath = "supabase/functions/premium-itp-calculate/index.ts";
 try {
   const premiumCalc = read(premiumCalcPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const tax = Math.round(base * rate * 100) / 100"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const tax = Math.round(base * rate * 100) / 100"]) {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
@@ -88,7 +88,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
@@ -123,7 +123,7 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
   const modelo130Page = read("calculadora-130.html");
@@ -138,7 +138,7 @@ try {
 const modelo303Path = "supabase/functions/premium-modelo303-calculate/index.ts";
 try {
   const modelo303 = read(modelo303Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', 'mode === "general"', 'mode === "reda"', "volume <= 85000", "const volume = startedPrev ? annualizedVolume : volumeActual;"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', 'mode === "general"', 'mode === "reda"', "volume <= 85000", "const volume = startedPrev ? annualizedVolume : volumeActual;"]) {
     if (!modelo303.includes(required)) fail(`${modelo303Path}: missing server-side access or calculation rule ${required}`);
   }
   const modelo303Page = read("calculadora-303.html");
@@ -153,7 +153,7 @@ try {
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
 try {
   const housing = read(housingPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '["under35","violence","rural"].includes(profileType)', "base<=250000"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '["under35","violence","rural"].includes(profileType)', "base<=250000"]) {
     if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
   }
   const housingPage = read("calculadora-itp-viviendas.html");
@@ -168,7 +168,7 @@ try {
 const irpfPath = "supabase/functions/premium-irpf-calculate/index.ts";
 try {
   const irpf = read(irpfPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "regionalMinimum", "hasOwnProperty.call(regionalMinimum,community)", "workReduction(rnt)", 'year!=="2025"']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "regionalMinimum", "hasOwnProperty.call(regionalMinimum,community)", "workReduction(rnt)", 'year!=="2025"']) {
     if (!irpf.includes(required)) fail(`${irpfPath}: missing server-side guard or supported-scope rule ${required}`);
   }
   const irpfPage = read("irpf-premium.html");
@@ -185,7 +185,7 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true"]) {
     if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
   }
   const isdPage = read("sucesiones-donaciones.html");
@@ -198,7 +198,7 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
   const modelo202Page = read("calculadora-202.html");
@@ -210,7 +210,7 @@ try {
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
   const extractor = read(documentPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
     if (!extractor.includes(required)) fail(`${documentPath}: missing secure extraction control ${required}`);
   }
   const uploader = read("premium-document-upload.js");
@@ -226,7 +226,7 @@ try {
 const modulesPath = "supabase/functions/premium-modulos-calculate/index.ts";
 try {
   const modules = read(modulesPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'quarter===4?0.10:0.05', 'type==="forest"?0:amortInput']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'quarter===4?0.10:0.05', 'type==="forest"?0:amortInput']) {
     if (!modules.includes(required)) fail(`${modulesPath}: missing server-side access or calculation rule ${required}`);
   }
   const modulesPage = read("calculadora-modulos.html");
@@ -242,7 +242,7 @@ try {
 const notifyPath = "supabase/functions/notify-owner/index.ts";
 try {
   const notify = read(notifyPath);
-  for (const required of ["supabase.auth.getUser()", "mi_rango", "email_rate_events", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
+  for (const required of ["auth.getUser(", "mi_rango", "email_rate_events", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
     if (!notify.includes(required)) fail(`${notifyPath}: missing authenticated email control ${required}`);
   }
 } catch { fail(`${notifyPath}: missing owner notification function`); }
@@ -251,7 +251,7 @@ try {
 const ownerFunctionPath = "supabase/functions/owner-manage-member/index.ts";
 try {
   const ownerFn = read(ownerFunctionPath);
-  for (const required of ["caller.auth.getUser()", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '.from("owner_registry")', "SUPABASE_SERVICE_ROLE_KEY", '.from("perfiles").update(update)']) {
+  for (const required of ["auth.getUser(", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '.from("owner_registry")', "SUPABASE_SERVICE_ROLE_KEY", '.from("perfiles").update(update)']) {
     if (!ownerFn.includes(required)) fail(`${ownerFunctionPath}: missing owner authorization control ${required}`);
   }
 } catch { fail(`${ownerFunctionPath}: missing owner management function`); }
