@@ -1,42 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presupuesto · ITPRF Andalucía</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <nav class="navbar">
-    <a href="index.html" class="nav-logo">ITPRF Andalucía</a>
-    <div class="nav-links">
-      
-      <a href="calculadora.html">Calculadora</a>
-      <a href="tramite.html">Trámite</a>
-      <a href="documentos.html">Documentos</a>
-      <a href="tarifas.html">Tarifas</a>
-      <a href="quienes.html">Quiénes somos</a>
-      <a href="presupuesto.html">Presupuesto</a>
-      <a href="contacto.html">Contacto</a>
-      <a href="carta-javier.html">Carta a Javier</a>
-      <a href="irpf.html">Simulador IRPF</a>
-    </div>
-    <button class="nav-menu-btn">☰</button>
-  </nav>
-  <div class="container">
-    <h1>Pide tu presupuesto</h1>
-    <p class="lead">Cuéntanos tu caso y te responderemos con el coste del trámite.</p>
-    <div class="card">
-      <form onsubmit="event.preventDefault(); alert('Solicitud enviada (demo). Configura el envío real más adelante.'); this.reset();">
-        <div class="form-group"><label>Nombre</label><input type="text" required placeholder="Tu nombre"></div>
-        <div class="form-group"><label>Email</label><input type="email" required placeholder="tu@email.com"></div>
-        <div class="form-group"><label>Teléfono</label><input type="tel" placeholder="600 000 000"></div>
-        <div class="form-group"><label>Describe tu caso</label><textarea required placeholder="Marca, modelo, año, precio..."></textarea></div>
-        <button type="submit" class="btn btn-primary">Enviar solicitud</button>
-      </form>
-    </div>
-  </div>
-  <footer>ITPRF Andalucía · Información orientativa</footer>
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Solicita una valoración de servicios fiscales, agrarios, de extranjería y vehículos."><title>Solicitar presupuesto | ITPRF Andalucía</title><link rel="stylesheet" href="styles.css">
+<style>.budget-hero{padding:34px;border-radius:22px;background:linear-gradient(110deg,#1d3748,#456273);color:white}.budget-hero h1,.budget-hero p{color:white}.budget-form{max-width:760px;margin:26px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,34px);box-shadow:var(--shadow)}.budget-form .form-group{margin:16px 0}.budget-form label{display:block;font-weight:700;margin-bottom:7px}.budget-form input,.budget-form select,.budget-form textarea{width:100%}.budget-help{padding:14px;border-radius:12px;background:#eef2f3;margin:16px 0}.budget-status{margin:12px 0;font-weight:650}.budget-status.error{color:#a33}.budget-status.success{color:#176b4a}</style></head><body>
+<header class="navbar"><a href="index.html" class="nav-logo">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="servicios.html">Servicios</a><a href="premium.html">Premium</a><a href="tarifas.html">Tarifas</a><a href="cuenta.html">Mi cuenta</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
+<main class="container"><section class="budget-hero"><p class="eyebrow">ATENCIÓN PERSONALIZADA</p><h1>Cuéntanos qué necesitas</h1><p>Revisaremos la información inicial y te responderemos con el alcance del servicio y su presupuesto, antes de iniciar cualquier gestión.</p></section>
+<section class="budget-form"><h2>Solicitud de presupuesto</h2><p>Para proteger tus datos, la solicitud se envía desde tu cuenta y queda registrada como mensaje privado dirigido a la gestoría.</p>
+<div class="budget-help"><b>¿Todavía no tienes cuenta?</b><p>Inicia sesión o crea una cuenta gratuita para enviar la consulta.</p><button class="btn btn-secondary login-open" type="button">Iniciar sesión / Registrarme</button></div>
+<form data-budget-form>
+<div class="form-group"><label for="budget-area">Área del servicio</label><select id="budget-area" name="area" required><option value="">Selecciona un área</option><option>Fiscalidad y declaraciones</option><option>Agricultura y ganadería</option><option>Extranjería</option><option>Vehículos e ITP</option><option>Otro / No lo sé</option></select></div>
+<div class="form-group"><label for="budget-details">Describe brevemente tu consulta</label><textarea id="budget-details" name="details" rows="6" maxlength="4000" required placeholder="Indica qué trámite necesitas, en qué situación estás y si existe algún plazo que debamos conocer. No incluyas contraseñas ni datos bancarios."></textarea></div>
+<label><input type="checkbox" name="privacy" required> He leído el <a href="privacidad.html">aviso de privacidad</a> y autorizo el uso de estos datos para responder a mi consulta.</label>
+<p class="budget-status" data-budget-status role="status" aria-live="polite"></p>
+<button class="btn btn-primary" type="submit">Enviar solicitud privada</button>
+</form>
+</section>
+<div class="service-note">Enviar la consulta no supone aceptar un presupuesto ni contratar el servicio. No adjuntes documentación sensible en esta primera consulta; si es necesaria, te indicaremos un canal adecuado.</div></main><footer>© ITPRF Andalucía · <a href="aviso-legal.html">Aviso legal</a></footer><script src="app.js"></script></body></html>
