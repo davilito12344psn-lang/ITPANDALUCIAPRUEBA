@@ -7,12 +7,13 @@
   const page = location.pathname.split("/").pop() || "index.html";
   const title = document.querySelector("h1")?.textContent?.trim() || document.title;
   const headings = [...document.querySelectorAll("main h2, main h3")].slice(0, 24).map(x => x.textContent.trim()).filter(Boolean);
+  const visibleContent = (document.querySelector("main")?.innerText || document.body.innerText || "").replace(/\\s+/g, " ").slice(0, 2600);
   const routes = [
-    ["ITP de vehículos","calculadora.html"],["ITP de vivienda","calculadora-itp-viviendas.html"],
-    ["IRPF · Modelo 100","irpf.html"],["Sociedades · Modelo 200","sociedades.html"],
+    ["ITP de vehículos","calculadora.html"],["ITP de vivienda","calculadora-itp-viviendas.html"],["Tramitación ITP","tramitacion-itp.html"],
+    ["IRPF · Modelo 100","irpf.html"],["Tramitación IRPF","tramitacion-irpf.html"],["Sociedades · Modelo 200","sociedades.html"],["Simulador Sociedades","calculadora-sociedades.html"],
     ["Sucesiones y Donaciones · 650, 660 y 651","sucesiones-donaciones.html"],
     ["Trámites agrarios","agraria.html"],["Extranjería","extranjeria.html"],
-    ["Modelos online","modelos-online.html"],["Área Premium","premium.html"],
+    ["Modelo 130","calculadora-130.html"],["Modelo 202","calculadora-202.html"],["Modelo 303","calculadora-303.html"],["Módulos","calculadora-modulos.html"],["Modelos online","modelos-online.html"],["Área Premium","premium.html"],
     ["Mi cuenta","cuenta.html"],["Servicios","servicios.html"],["Tarifas","tarifas.html"]
   ];
   const root = document.createElement("section");
@@ -24,7 +25,7 @@
       <div class="ia-context">Estás en: <strong></strong></div>
       <div class="ia-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
       <div class="ia-suggestions"><button type="button">¿Por dónde empiezo?</button><button type="button">Buscar un trámite</button><button type="button">¿Qué incluye Premium?</button></div>
-      <form class="ia-form"><label class="ia-sr" for="ia-input">Escribe tu consulta</label><textarea id="ia-input" rows="2" maxlength="1600" placeholder="Escribe aquí tu pregunta…" required></textarea><button type="submit" aria-label="Enviar consulta">➤</button></form>
+      <form class="ia-form"><label class="ia-sr" for="ia-input">Escribe tu consulta</label><textarea id="ia-input" rows="2" maxlength="2000" placeholder="Cuéntame tu duda tributaria o el problema que tienes…" required></textarea><button type="submit" aria-label="Enviar consulta">➤</button></form>
       <p class="ia-privacy">No introduzcas contraseñas, datos bancarios ni documentación personal. La orientación no sustituye el asesoramiento profesional.</p>
     </section>`;
   document.body.append(root);
@@ -37,7 +38,20 @@
     const item = document.createElement("article");
     item.className = "ia-message " + (role === "user" ? "ia-user" : "ia-bot");
     const label = document.createElement("span"); label.className = "ia-message-label"; label.textContent = role === "user" ? "Tú" : "Asistente";
-    const body = document.createElement("div"); body.className = "ia-message-text"; body.textContent = text;
+    const body = document.createElement("div"); body.className = "ia-message-text";
+    const urlPattern = /(https:\\/\\/[^\\s)<>]+)/g;
+    let last = 0, match;
+    while ((match = urlPattern.exec(text)) !== null) {
+      body.append(document.createTextNode(text.slice(last, match.index)));
+      try {
+        const url = new URL(match[0]);
+        if (url.protocol === "https:") {
+          const link = document.createElement("a"); link.href = url.href; link.textContent = match[0]; link.target = "_blank"; link.rel = "noopener noreferrer"; body.append(link);
+        } else body.append(document.createTextNode(match[0]));
+      } catch { body.append(document.createTextNode(match[0])); }
+      last = match.index + match[0].length;
+    }
+    body.append(document.createTextNode(text.slice(last)));
     item.append(label, body); messages.append(item); messages.scrollTop = messages.scrollHeight; return item;
   };
   const open = () => { panel.hidden = false; launch.setAttribute("aria-expanded","true"); input.focus(); };
@@ -53,7 +67,7 @@
     const waiting = addMessage("assistant", "Estoy revisando tu consulta…");
     history.push({role:"user",content:text});
     try {
-      const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
+      const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 45000);\n      const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
         body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,routes}})
