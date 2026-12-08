@@ -155,8 +155,9 @@ Deno.serve(async (req: Request) => {
       gross = income;
       const preNet = Math.max(0, gross - expenses - extra);
       if (method === "simplified") {
-        const percentage = year === 2026 ? 0.10 : 0.05;
-        const cap = year === 2026 ? 3000 : 2000;
+        const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
+        const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
+        const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
         difficult = Math.min(preNet * percentage, cap);
       }
       net = Math.max(0, preNet - difficult);
