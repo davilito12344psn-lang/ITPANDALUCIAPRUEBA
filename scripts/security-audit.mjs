@@ -97,12 +97,12 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !source.includes('currentLevel === "aal2"')) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "notify-owner", "extract-premium-document"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -140,6 +140,15 @@ try {
     if (!notify.includes(required)) fail(`${notifyPath}: missing authenticated email control ${required}`);
   }
 } catch { fail(`${notifyPath}: missing owner notification function`); }
+
+
+const ownerFunctionPath = "supabase/functions/owner-manage-member/index.ts";
+try {
+  const ownerFn = read(ownerFunctionPath);
+  for (const required of ["caller.auth.getUser()", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '.from("owner_registry")', "SUPABASE_SERVICE_ROLE_KEY", '.from("perfiles").update(update)']) {
+    if (!ownerFn.includes(required)) fail(`${ownerFunctionPath}: missing owner authorization control ${required}`);
+  }
+} catch { fail(`${ownerFunctionPath}: missing owner management function`); }
 
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
