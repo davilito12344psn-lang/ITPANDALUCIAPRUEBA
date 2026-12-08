@@ -58,3 +58,8 @@ The audit is static. It is not a penetration test, does not test the live websit
 ## Email notifications and CI security alerts
 
 A GitHub Actions workflow `.github/workflows/security-alert-email.yml` now sends an email to the site owner when the `Security audit` workflow fails on `main`. It requires repository Actions secrets `RESEND_API_KEY` and `RESEND_FROM_EMAIL`; without them it logs a warning and does not send. The authenticated contact form uses the `notify-owner` Edge Function and requires the same Resend secrets to be configured in Supabase Edge Function Secrets. Setup steps are in [`EMAIL-AND-SECURITY-ALERT-SETUP.md`](EMAIL-AND-SECURITY-ALERT-SETUP.md).
+
+
+## Latest database checks
+
+The latest direct database audit confirmed RLS enabled on all 9 tables in the exposed `public` schema (0 tables without RLS), no public-schema views, and 3 private Storage policies for Premium document uploads, own-file reads and own-file deletion. Storage upload authorization checks Premium status or administrator status with AAL2. The Supabase issue scan reports no critical security, performance or health findings; the remaining warning is leaked-password protection disabled in Auth.
