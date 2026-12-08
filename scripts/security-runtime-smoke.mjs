@@ -10,6 +10,7 @@ const checks = [
   { name: "premium-modulos-calculate", method: "POST", body: "{}" },
   { name: "premium-irpf-calculate", method: "POST", body: "{}" },
   { name: "premium-isd-calculate", method: "POST", body: "{}" },
+  { name: "premium-modelo202-calculate", method: "POST", body: "{}" },
   { name: "notify-owner", method: "POST", body: "{}" },
   { name: "extract-premium-document", method: "POST", body: "{}" },
   { name: "owner-manage-member", method: "POST", body: "{}" },
