@@ -129,17 +129,18 @@ async function refreshProfile() {
 
 async function updateProtectedAreas() {
   const profile = currentProfile;
-  const allowed = !!profile && (profile.nivel === "premium" || profile.es_admin === true);
+  const allowed = !!profile && profile.nivel === "premium";
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (allowed) {
       area.hidden = false;
     } else {
+      area.hidden = false;
       area.innerHTML = `
         <div class="card">
           <h2>Acceso reservado a usuarios premium</h2>
           <p>Inicia sesión con una cuenta premium aprobada para utilizar el simulador IRPF.</p>
           <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-          <p class="auth-footnote">Crear una cuenta no activa automáticamente la membresía premium.</p>
+          <p class="auth-footnote">Si tu cuenta no tiene Premium activo, no podrás acceder al simulador.</p>
         </div>`;
     }
   });
