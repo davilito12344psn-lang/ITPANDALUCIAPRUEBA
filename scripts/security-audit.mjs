@@ -80,6 +80,17 @@ try {
   if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
 } catch { fail(`${premiumCalcPath}: missing server-side Premium calculation`); }
 
+const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
+try {
+  const societyCalc = read(societyCalcPath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', "profile.nivel !== \"premium\"", "reader.cancel()", "const grossRaw = type === \"micro\""]) {
+    if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
+  }
+  const clientSoc = read("calculadora-sociedades-premium.js");
+  if (!clientSoc.includes("/functions/v1/premium-sociedades-calculate")) fail("calculadora-sociedades-premium.js: missing server calculation call");
+  if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
+} catch { fail(`${societyCalcPath}: missing server-side Corporation Tax calculation`); }
+
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
 for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath]) {
@@ -87,7 +98,7 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !source.includes('currentLevel === "aal2"')) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
