@@ -5,6 +5,7 @@ const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
 const RESEND_KEY=Deno.env.get("RESEND_API_KEY")??"";
 const FROM=Deno.env.get("RESEND_FROM_EMAIL")??"";
+async function readEmailJson(req:Request,max=8192){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>max){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}const parsed=JSON.parse(new TextDecoder().decode(bytes));if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("Invalid request");return parsed as Record<string,unknown>;}
 const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
 function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
 Deno.serve(async(req:Request)=>{
@@ -18,7 +19,7 @@ Deno.serve(async(req:Request)=>{
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
  const {data:userResult,error:authError}=await supabase.auth.getUser();const user=userResult?.user;
  if(authError||!user||!user.email||!user.email_confirmed_at)return reply({error:"Necesitas una cuenta con correo verificado."},401);
- let input:Record<string,unknown>;try{input=await req.json();}catch{return reply({error:"Formato de consulta no válido."},400)}
+ let input:Record<string,unknown>;try{input=await readEmailJson(req,8192);}catch(e){const message=e instanceof Error?e.message:"Formato de consulta no válido.";return reply({error:message},message==="Request too large"?413:400)}
  const subject=typeof input.subject==="string"?input.subject.trim():"";
  const message=typeof input.message==="string"?input.message.trim():"";
  if(subject.length<4||subject.length>120||message.length<15||message.length>5000||input.consent!==true)return reply({error:"Revisa el asunto, el mensaje y la aceptación de privacidad."},400);
