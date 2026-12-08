@@ -25,7 +25,7 @@ for (const check of checks) {
       ...(check.body ? { "Content-Type": "application/json" } : {}),
     },
     body: check.body,
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(20000),
   });
   if (![401, 403].includes(response.status)) {
     const body = await response.text().catch(() => "");
