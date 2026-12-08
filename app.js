@@ -36,7 +36,7 @@ function ensureAuthUI() {
           <input name="email" type="email" autocomplete="email" required>
         </label>
         <label class="auth-field auth-password-field">Contraseña
-          <input name="password" type="password" minlength="12" autocomplete="current-password" required>
+          <input name="password" type="password" minlength="1" autocomplete="current-password" required>
         </label>
         <label class="auth-field auth-confirm-field" hidden>Repite la nueva contraseña
           <input name="confirmPassword" type="password" minlength="12" autocomplete="new-password">
@@ -83,6 +83,8 @@ function setAuthMode(mode) {
   panel.querySelector(".auth-password-field").hidden = isRecovery;
   panel.querySelector(".auth-confirm-field").hidden = !isUpdate;
   panel.querySelector('input[name="password"]').required = !isRecovery;
+  panel.querySelector('input[name="password"]').minLength = (isSignup || isUpdate) ? 12 : 1;
+  panel.querySelector('input[name="confirmPassword"]').minLength = 12;
   panel.querySelector('input[name="confirmPassword"]').required = isUpdate;
   panel.querySelector(".auth-forgot").hidden = isRecovery || isUpdate || isSignup;
   panel.querySelector(".auth-submit").textContent = isRecovery ? "Enviar enlace de recuperación" : isUpdate ? "Guardar nueva contraseña" : isSignup ? "Crear cuenta" : "Entrar";
@@ -121,7 +123,7 @@ async function submitAuth(event) {
     if (authMode === "update-password") {
       const confirmPassword = String(data.get("confirmPassword") || "");
       if (password.length < 12 || password !== confirmPassword) {
-        setAuthMessage("Las contraseñas deben coincidir y tener al menos 6 caracteres.", "error");
+        setAuthMessage("Las contraseñas deben coincidir y tener al menos 12 caracteres.", "error");
         return;
       }
       const { error } = await supabaseClient.auth.updateUser({ password });
