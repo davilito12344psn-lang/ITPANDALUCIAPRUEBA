@@ -1,0 +1,95 @@
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const button = $("calc130");
+  if (!button) return;
+  const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
+  const number = id => Number($(id)?.value ?? 0) || 0;
+  const checked = id => $(id)?.checked === true;
+  const total = $("total130"), resultBox = $("result130"), breakdown = $("break130"), status = $("status130");
+
+  // Fail closed: the old in-page calculation handler is intercepted below.
+  button.disabled = false;
+  button.textContent = "Calcular en servidor";
+
+  button.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const invalid = [...document.querySelectorAll(".tax-shell input[type=number]")].find(input => !input.checkValidity());
+    if (invalid) { invalid.reportValidity(); return; }
+    if (!window.supabaseClient && typeof supabaseClient === "undefined") {
+      status.textContent = "No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.";
+      resultBox.hidden = false;
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Verificando acceso y calculando…";
+    resultBox.hidden = false;
+    total.textContent = "—";
+    breakdown.replaceChildren();
+    status.textContent = "El servidor está verificando tu acceso Premium y calculando el Modelo 130.";
+    try {
+      const client = typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (sessionError || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
+      const payload = {
+        year: number("y130"), quarter: number("q130"),
+        activity: $("type130").value, method: $("method130").value,
+        income: number("income130"), expenses: number("expenses130"), extra: number("extra130"),
+        agriIncome: number("agriIncome130"), agriWithheld: number("agriWithheld130"),
+        withheld: number("withheld130"), paid: number("paid130"),
+        prevNet: number("prevnet130"), prevNetProvided: $("prevnet130").value.trim() !== "",
+        turnover: number("turnoverPrev130"), retentionRate: number("retentionRatePrev130"),
+        home: number("home130"), previous: number("previous130"),
+        professional: checked("professional130"), ceuta: checked("ceuta130"), palma: checked("palma130"),
+        priorPaymentsRefunded: checked("priorPaymentsRefunded130"),
+        priorDiffNegative: checked("priorDiffNegative130"), autoSystem: checked("autoSystem130"),
+        prevNetAuto: number("prevNetAuto130"), avgRateAuto: number("avgRateAuto130"), ceutaAuto: checked("ceutaAuto130")
+      };
+      const response = await fetch(SUPABASE_URL + "/functions/v1/premium-modelo130-calculate", {
+        method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "No se pudo completar el cálculo.");
+      if (data.status === "exempt" || data.status === "requirements_not_met") {
+        total.textContent = data.totalLabel || "Revisar requisitos";
+        status.textContent = data.message || "Comprueba los requisitos legales.";
+        return;
+      }
+      if (data.status === "aeat_option") {
+        total.textContent = money(data.amount);
+        status.textContent = data.message;
+        return;
+      }
+      if (data.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
+      total.textContent = money(data.amount);
+      const rows = [
+        ["Ingresos acumulados", data.gross],
+        ["Rendimiento / base calculada", data.net],
+        ["Porcentaje aplicado", Number(data.rate).toLocaleString("es-ES") + " %"],
+        ["Gastos de difícil justificación estimados", data.difficult],
+        ["Pago fraccionado tras ajustes territoriales", data.installment],
+        ["Retenciones y minoración", Number(data.withheld) + Number(data.lowIncomeReduction)]
+      ];
+      for (const [label, value] of rows) {
+        const row = document.createElement("div");
+        const name = document.createElement("span");
+        const amount = document.createElement("strong");
+        name.textContent = label;
+        amount.textContent = typeof value === "string" ? value : money(value);
+        row.append(name, amount);
+        breakdown.append(row);
+      }
+      status.textContent = data.message + (data.note ? " " + data.note : "");
+    } catch (error) {
+      total.textContent = "No calculado";
+      status.textContent = error instanceof Error ? error.message : "Error de cálculo.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Calcular en servidor";
+    }
+  }, true);
+});
