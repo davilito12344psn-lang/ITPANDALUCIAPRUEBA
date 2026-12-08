@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       $("totalReda").textContent = money(result.result);
-      $("statusReda").textContent = result.message + " " + (result.note || "");
+      $("statusReda").textContent = result.message + " " + (result.startedPrev ? "Volumen anualizado utilizado: " + money(result.volumeUsed) + ". " : "") + (result.note || "");
     } catch (error) {
       $("totalReda").textContent = "No calculado";
       $("statusReda").textContent = error instanceof Error ? error.message : "Error de cálculo.";
