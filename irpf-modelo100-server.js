@@ -13,7 +13,7 @@
     $("resumen-ingresos").parentElement.appendChild(panel);
   }
   const submitButton = form.querySelector('button[type="submit"]');
-  if (submitButton) submitButton.disabled = false;
+  if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Calcular declaración en servidor"; }
 
   function updateSummary() {
     const total = ["salario","especie","capital","alquileres","actividad","ganancias"].reduce((sum,id)=>sum+num(id),0);
