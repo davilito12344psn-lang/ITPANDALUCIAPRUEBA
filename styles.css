@@ -71,3 +71,15 @@ body{background:linear-gradient(180deg,#edf1f3 0%,#f5f6f6 55%,#edf1f3 100%);line
 .profile-preferences input{display:block;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px;font:inherit}
 @media(max-width:850px){.nav-links{gap:4px}.nav-links a{font-size:.8rem}.tax-breakdown{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.tax-grid{grid-template-columns:1fr}.tax-breakdown{grid-template-columns:1fr}.tax-actions>*{width:100%}.navbar{gap:10px}}
+
+/* Tablas y formularios coherentes en todas las páginas */
+main.container>section.card{margin-top:20px;margin-bottom:20px}
+.container table{width:100%;border-collapse:collapse}
+.container table th,.container table td{padding:13px 15px;border-bottom:1px solid var(--line);text-align:left}
+.container table th{background:#edf2f4;color:var(--navy);font-size:.88rem}
+.container table tr:last-child td{border-bottom:0}
+.container table tbody tr:hover{background:#f5f8f8}
+.itp-section{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 9px 26px rgba(23,43,58,.045)}
+.itp-field input,.itp-field select{border-radius:11px;min-height:45px}
+.itp-result{border:1px solid #2e5669;box-shadow:0 12px 30px rgba(23,43,58,.13)}
+.account-tools h3{color:var(--navy)}
