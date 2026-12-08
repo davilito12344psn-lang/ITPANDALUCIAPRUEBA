@@ -1,140 +1,44 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-
-const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SUPABASE_PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
-const MAX_BODY_BYTES = 4096;
-
-function reply(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": SITE_ORIGIN,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-      "Access-Control-Max-Age": "600",
-      "Vary": "Origin",
-      "Cache-Control": "no-store, max-age=0",
-      "Pragma": "no-cache",
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "DENY",
-      "Referrer-Policy": "no-referrer",
-      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
-    },
-  });
-}
-
-async function readJsonBounded(req: Request): Promise<Record<string, unknown>> {
-  const reader = req.body?.getReader();
-  if (!reader) throw new Error("Request body required");
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_BODY_BYTES) {
-      await reader.cancel();
-      throw new Error("Request too large");
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  const parsed = JSON.parse(new TextDecoder().decode(bytes));
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid request");
-  return parsed as Record<string, unknown>;
-}
-
-function amount(value: unknown, field: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100_000_000) {
-    throw new Error(`Invalid ${field}`);
-  }
-  return value;
-}
-
-Deno.serve(async (req: Request) => {
-  const origin = req.headers.get("origin");
-  if (origin && origin !== SITE_ORIGIN) return reply({ error: "Origin not allowed" }, 403);
-  if (req.method === "OPTIONS") {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        "Access-Control-Allow-Origin": SITE_ORIGIN,
-        "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-        "Access-Control-Max-Age": "600",
-        "Vary": "Origin",
-      },
-    });
-  }
-  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY) return reply({ error: "Backend configuration unavailable" }, 503);
-  const contentLength = Number(req.headers.get("content-length") ?? "0");
-  if (contentLength > MAX_BODY_BYTES) return reply({ error: "Request too large" }, 413);
-  const authorization = req.headers.get("authorization") ?? "";
-  if (!authorization.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
-
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { headers: { Authorization: authorization } },
-  });
-  const { data: userResult, error: authError } = await supabase.auth.getUser();
-  if (authError || !userResult.user) return reply({ error: "Invalid session" }, 401);
-
-  const { data: profile, error: profileError } = await supabase
-    .from("perfiles")
-    .select("nivel, es_admin")
-    .eq("id", userResult.user.id)
-    .maybeSingle();
-  if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
-  if (profile.nivel !== "premium" && profile.es_admin !== true) return reply({ error: "Premium subscription required" }, 403);
-  if (profile.es_admin === true && profile.nivel !== "premium") {
-    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
-    const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
-    if (!adminMfaVerified) return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
-  }
-
-  let input: Record<string, unknown>;
-  try {
-    input = await readJsonBounded(req);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid JSON request";
-    return reply({ error: message }, message === "Request too large" ? 413 : 400);
-  }
-
-  try {
-    const base = amount(input.base, "base");
-    const prepaid = amount(input.prepaid, "prepaid");
-    const type = input.rateType;
-    if (!["general", "micro", "small", "new"].includes(String(type))) throw new Error("Invalid rateType");
-    const grossRaw = type === "micro"
-      ? Math.min(base, 50_000) * 0.19 + Math.max(0, base - 50_000) * 0.21
-      : base * (type === "small" ? 0.23 : type === "new" ? 0.15 : 0.25);
-    const gross = Math.round(grossRaw * 100) / 100;
-    const balance = Math.round((gross - prepaid) * 100) / 100;
-    const detail = type === "micro"
-      ? {
-          firstTranche: Math.round(Math.min(base, 50_000) * 0.19 * 100) / 100,
-          secondTranche: Math.round(Math.max(0, base - 50_000) * 0.21 * 100) / 100,
-          rateLabel: "Microempresa: 19 % hasta 50.000 € y 21 % sobre el exceso",
-        }
-      : {
-          rateLabel: type === "small" ? "Entidad de reducida dimensión: 23 %" : type === "new" ? "Entidad de nueva creación: 15 %" : "Tipo general: 25 %",
-        };
-    return reply({
-      status: "calculated",
-      base,
-      prepaid,
-      gross,
-      balance,
-      rateType: type,
-      ...detail,
-      note: "Estimación simplificada. No calcula ajustes extracontables, compensación de BIN, deducciones, bonificaciones, tributación mínima ni regímenes especiales.",
-    });
-  } catch (error) {
-    return reply({ error: error instanceof Error ? error.message : "Invalid calculation data" }, 400);
-  }
+const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
+const URL=Deno.env.get("SUPABASE_URL")??"";
+const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+const MAX_BODY=4096;
+function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","Pragma":"no-cache","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
+async function readBody(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw new Error("Request too large")}chunks.push(value)}const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid request");return data as Record<string,unknown>}
+function n(v:unknown,name:string,min=0,max=1000000000){if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw new Error("Importe no válido: "+name);return Math.round(v*100)/100}
+Deno.serve(async(req:Request)=>{
+ const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
+ if(req.method!=="POST")return reply({error:"Method not allowed"},405);if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
+ if(Number(req.headers.get("content-length")??"0")>MAX_BODY)return reply({error:"Request too large"},413);
+ const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Authentication required"},401);
+ const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
+ const {data:userResult,error:authError}=await supabase.auth.getUser();if(authError||!userResult.user)return reply({error:"Invalid session"},401);
+ const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
+ if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
+ if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"Administrator MFA required",mfa_required:true},403);}
+ else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
+ let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
+ try{
+  const accountingResult=n(x.accountingResult,"resultado contable",-1000000000,1000000000);
+  const increases=n(x.increases,"aumentos");const decreases=n(x.decreases,"disminuciones");
+  const reserve=n(x.capitalizationReserve,"reserva");const losses=n(x.lossesApplied,"BIN compensadas");
+  const credits=n(x.credits,"deducciones");const withheld=n(x.withheld,"retenciones");const installments=n(x.installments,"pagos fraccionados");
+  const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax==="yes")throw new Error("La tributación mínima del artículo 30 bis LIS requiere un cálculo específico no incluido en esta versión.");
+  const preBase=Math.round((accountingResult+increases-decreases)*100)/100;
+  if(reserve>Math.max(0,preBase))throw new Error("La reserva aplicada no puede superar la base previa positiva.");
+  const afterReserve=Math.max(0,preBase-reserve);
+  if(losses>afterReserve)throw new Error("Las BIN compensadas no pueden superar la base positiva restante.");
+  const taxableBase=Math.max(0,Math.round((afterReserve-losses)*100)/100);
+  let grossRaw=0,rateLabel="";
+  if(type==="general"){grossRaw=taxableBase*.25;rateLabel="Tipo general · 25 %";}
+  else if(type==="micro"){if(turnover>=1000000)throw new Error("La INCN de referencia no cumple el umbral de microempresa inferior a 1.000.000 €. Revisa también las reglas de grupo y vinculación.");grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21;rateLabel="Microempresa · 19 % hasta 50.000 € y 21 % sobre el exceso";}
+  else if(type==="small"){if(turnover>=10000000)throw new Error("La INCN de referencia supera el umbral general de entidad de reducida dimensión. Revisa las reglas de grupo y exclusiones.");grossRaw=taxableBase*.23;rateLabel="Entidad de reducida dimensión · 23 %";}
+  else if(type==="new"){grossRaw=taxableBase*.15;rateLabel="Entidad de nueva creación · 15 % (requisitos legales pendientes de comprobación)";}
+  else if(type==="manual"){const mr=n(x.manualRate,"tipo manual",0,35);grossRaw=taxableBase*mr/100;rateLabel="Tipo manual introducido · "+mr.toLocaleString("es-ES")+" %";}
+  else throw new Error("Tipo impositivo no válido.");
+  const gross=Math.round(grossRaw*100)/100;const creditsApplied=Math.min(gross,credits);const liquid=Math.max(0,Math.round((gross-creditsApplied)*100)/100);
+  const balance=Math.round((liquid-withheld-installments)*100)/100;
+  return reply({status:"calculated",accountingResult,increases,decreases,preBase,reserve,capitalizationReserve:reserve,lossesApplied:losses,binLimitPercent,binLimit,taxableBase,gross,creditsApplied,liquid,withheld,installments,balance,rateLabel,note:"Simulación orientativa del esquema común del Modelo 200. Aplica límites generales estimados de BIN según INCN y duración del período. No determina excepciones a esos límites, la reserva de capitalización, límites de deducciones, tributación mínima, gastos financieros, operaciones vinculadas ni regímenes especiales. Contrasta los datos y casillas con el Manual AEAT del ejercicio y con asesoramiento profesional."});
+ }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
