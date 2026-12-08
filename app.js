@@ -140,6 +140,7 @@ async function updateProtectedAreas() {
           <h2>Acceso reservado a usuarios premium</h2>
           <p>Inicia sesión con una cuenta Premium activa para utilizar este simulador.</p>
           <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
+          <a class="btn btn-secondary" href="premium.html">Ver área Premium</a>
           <p class="auth-footnote">Si tu cuenta no tiene Premium activo, podrás consultar los servicios y solicitar información sobre la membresía.</p>
         </div>`;
     }
@@ -353,9 +354,8 @@ async function initAuth() {
           </div>
           <div class="account-actions">
             <a class="btn btn-primary" href="premium.html">${premium ? "Abrir área Premium" : "Consultar Premium"}</a>
-            <a class="btn btn-secondary" href="calculadora-303.html">Modelo 303</a>
-            <a class="btn btn-secondary" href="calculadora-modulos.html">Módulos · Modelo 131</a>
-            <a class="btn btn-secondary" href="calculadora-130.html">Modelo 130</a>
+            <a class="btn btn-secondary" href="servicios.html">Ver servicios</a>
+            <a class="btn btn-secondary" href="tarifas.html">Tarifas</a>
             <a class="btn btn-secondary" href="index.html">Volver a la web</a>
             <button class="btn btn-quiet" id="logout-button" type="button">Cerrar sesión</button>
           </div>
