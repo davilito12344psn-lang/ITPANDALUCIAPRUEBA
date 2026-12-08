@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transmisiones de vehículos · Gestión del ITP</title>
+<meta name="claude:search" content="Web de una gestoría especializada en transmisiones patrimoniales de vehículos usados en Andalucía. Incluye una calculadora del ITP (modelo 621), los pasos del cambio de titularidad, preguntas frecuentes y datos de contacto. Diseño sobrio en azul y naranja con modo claro y oscuro.">
+<style>
+:root{--bg:#F6F8FB;--card:#fff;--tx:#12202F;--mu:#52606F;--ac:#C2410C;--ac2:#12365F;--ln:#D8DEE6;--hero:#12365F;--ht:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--ht:#fff}}
+:root[data-theme="dark"]{--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--ht:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--hero);color:var(--ht);padding:56px 20px 64px}
+.w{max-width:900px;margin:0 auto}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:36px;font-size:15px}
+nav a{color:var(--ht);opacity:.9;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:0 0 14px}
+header p{font-size:19px;max-width:620px;margin:0 0 24px;opacity:.95}
+.btn{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:13px 22px;border-radius:6px;text-decoration:none;min-height:24px;border:0;font-size:16px;cursor:pointer}
+:root:not([data-theme="light"]) .btn{color:#12202F}
+section{padding:44px 20px}h2{font-size:28px;margin:0 0 8px;color:var(--ac2)}
+.lead{color:var(--mu);margin:0 0 22px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mu);font-size:15px}
+.n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;margin-bottom:8px}
+:root:not([data-theme="light"]) .n{color:#12202F}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
+input,select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-height:44px;box-sizing:border-box}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--tx)}.chk input{min-height:auto;width:20px;height:20px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ln)}
+.tot{font-size:30px;font-weight:700;color:var(--ac);margin:10px 0 4px}
+.note{font-size:13px;color:var(--mu)}
+details{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}details p{margin:10px 0 0;color:var(--mu)}
+footer{background:var(--hero);color:var(--ht);padding:36px 20px;font-size:14px}
+</style></head><body>
+<header><div class="w">
+<nav><a href="#itp">¿Qué es el ITP?</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#faq">Preguntas</a><a href="#contacto">Contacto</a></nav>
+<h1>Transmisiones de vehículos sin sorpresas</h1>
+<p>Calcula el impuesto de transmisiones patrimoniales de tu coche o moto de segunda mano y haz el cambio de titular con una gestoría que se encarga de todo.</p>
+<a class="btn" href="#calc">Calcular mi ITP</a>
+</div></header>
+
+<section id="itp"><div class="w">
+<h2>El impuesto, explicado</h2>
+<p class="lead">Cuando compras un vehículo usado a un particular, pagas el Impuesto sobre Transmisiones Patrimoniales (ITP). Lo paga el comprador y se liquida antes de cambiar el titular en Tráfico.</p>
+<div class="grid">
+<div class="card"><h3>No se calcula sobre el precio</h3><p>La base es el mayor entre el precio pactado y el valor que Hacienda asigna al modelo, rebajado según su antigüedad.</p></div>
+<div class="card"><h3>Tipos en Andalucía</h3><p>4 % con carácter general y 8 % para turismos y todoterrenos de más de 15 caballos fiscales. Los cero emisiones tienen un tipo reducido sujeto a requisitos.</p></div>
+<div class="card"><h3>Modelo y plazo</h3><p>En Andalucía se autoliquida con el modelo 621 ante la Agencia Tributaria de Andalucía. El plazo habitual es de dos meses.</p></div>
+</div></div></section>
+
+<section id="calc" style="background:var(--card)"><div class="w">
+<h2>Calculadora del ITP</h2>
+<p class="lead">Estimación para Andalucía. Busca el valor de tablas de tu modelo en la orden anual del BOE e introdúcelo aquí.</p>
+<div class="grid">
+<label>Precio pactado (€)<input type="number" id="precio" min="0" step="1" value="8000"></label>
+<label>Valor de tablas del modelo, nuevo (€)<input type="number" id="vt" min="0" step="1" value="20000"></label>
+<label>Fecha de primera matriculación<input type="date" id="fm" value="2020-06-15"></label>
+</div>
+<p><label class="chk"><input type="checkbox" id="g15"> Turismo o todoterreno de más de 15 CV fiscales</label>
+<label class="chk"><input type="checkbox" id="ze"> Vehículo de cero emisiones</label></p>
+<div id="res" aria-live="polite"></div>
+<p class="note">Orientativo. Coeficientes de depreciación de turismos según la tabla habitual de la orden anual; verifica los de tu tipo de vehículo y el valor de tablas en el BOE. Los vehículos de otro tipo (motos, camiones, autocaravanas) usan tablas distintas.</p>
+</div></section>
+
+<section id="pasos"><div class="w">
+<h2>Cómo es el trámite</h2><p class="lead">Del contrato al cambio de titular, en cuatro pasos.</p>
+<div class="grid">
+<div class="card"><span class="n">1</span><h3>Contrato</h3><p>Firmáis un contrato de compraventa con los datos del vehículo, el precio y la fecha.</p></div>
+<div class="card"><span class="n">2</span><h3>Liquidación del ITP</h3><p>El comprador presenta el modelo 621 y paga el impuesto dentro de plazo.</p></div>
+<div class="card"><span class="n">3</span><h3>Documentación</h3><p>Permiso de circulación, ficha técnica, DNI de ambas partes y justificante del ITP.</p></div>
+<div class="card"><span class="n">4</span><h3>Cambio de titular</h3><p>Se tramita en Tráfico con su tasa. Con la gestoría, no tienes que ir tú.</p></div>
+</div></div></section>
+
+<section id="faq" style="background:var(--card)"><div class="w">
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Quién paga el ITP?</summary><p>El comprador, salvo que ambas partes pacten otra cosa entre ellas. Frente a Hacienda, el obligado es quien adquiere.</p></details>
+<details><summary>¿Y si compro a un concesionario?</summary><p>Normalmente la venta lleva IVA y no se paga ITP. El ITP afecta a compraventas entre particulares.</p></details>
+<details><summary>¿Un coche muy antiguo paga menos?</summary><p>Su valor de tablas ya está rebajado por la antigüedad, y por eso la cuota baja. Aun así, el tipo se aplica sobre la base resultante.</p></details>
+<details><summary>¿Qué pasa si no pago en plazo?</summary><p>Se pueden aplicar recargos e intereses. Si ya has superado el plazo, consúltanos cuanto antes.</p></details>
+</div></section>
+
+<section id="contacto"><div class="w">
+<h2>Hablemos de tu vehículo</h2>
+<p class="lead">Cuéntanos la marca, modelo y matrícula, y te damos el presupuesto del trámite.</p>
+<div class="card"><p><b>Teléfono:</b> [TU TELÉFONO]<br><b>Correo:</b> [TU CORREO]<br><b>Dirección:</b> [TU DIRECCIÓN, CÓRDOBA]<br><b>Horario:</b> [TU HORARIO]</p></div>
+</div></section>
+<footer><div class="w">[NOMBRE DE TU GESTORÍA] · [NIF] · Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente.</div></footer>
+
+<script>
+const C=[1,.84,.67,.56,.47,.39,.34,.28,.24,.19,.17,.13,.10];
+const $=id=>document.getElementById(id);
+const f=x=>x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function calc(){
+ const p=Math.max(0,+$('precio').value||0),vt=Math.max(0,+$('vt').value||0),fm=new Date($('fm').value);
+ const box=$('res');box.textContent='';
+ if(isNaN(fm)){box.textContent='Indica la fecha de matriculación.';return}
+ const now=new Date();let yrs=now.getFullYear()-fm.getFullYear();
+ if(now.getMonth()<fm.getMonth()||(now.getMonth()===fm.getMonth()&&now.getDate()<fm.getDate()))yrs--;
+ yrs=Math.max(0,yrs);const co=C[Math.min(yrs,12)];
+ const vd=vt*co,base=Math.max(p,vd);
+ const ze=$('ze').checked,g=$('g15').checked;
+ const tipo=g?.08:.04;
+ const rows=[['Antigüedad',yrs+' años'],['Coeficiente de depreciación',(co*100).toFixed(0)+' %'],['Valor de tablas depreciado',f(vd)],['Base imponible (el mayor con el precio)',f(base)],['Tipo aplicado',(tipo*100)+' %']];
+ for(const [k,v] of rows){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);box.append(d)}
+ const t=document.createElement('div');t.className='tot';t.textContent='ITP estimado: '+f(base*tipo);box.append(t);
+ if(ze){const n=document.createElement('div');n.className='note';n.textContent='Al ser cero emisiones puede aplicarse un tipo reducido con requisitos. Este cálculo usa el tipo general, así que confirma tu caso antes de liquidar.';box.append(n)}
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script></body></html>
