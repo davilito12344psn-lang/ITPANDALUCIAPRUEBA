@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net 'sha256-qZVFpKysBfnnHEv9VMlYl+zwCe9kI7A42RydxwrlBZM='; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulador orientativo del Modelo 303 de IVA en régimen general."><title>Simulador Modelo 303 | ITPRF Andalucía</title><link rel="stylesheet" href="styles.css"></head><body><header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="premium.html">ITP</a><a href="tramitacion-itp.html">Trámite ITP</a><a href="tramitacion-irpf.html">Trámite IRPF</a><a href="tarifas.html">Tarifas</a><a href="cuenta.html">Mi cuenta</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
-<section class="free-preview" id="free-preview">
+<section class="boe-monitor-card" id="boe-monitor" aria-live="polite">
+<div class="boe-monitor-icon" aria-hidden="true">BOE</div>
+<div class="boe-monitor-copy"><strong>Vigilancia normativa diaria · Modelo 303 (2026)</strong>
+<p id="boe-monitor-status">Conectando con el sistema de revisión diaria del Boletín Oficial del Estado…</p>
+<small>El servidor revisa diariamente las nuevas disposiciones generales del BOE y busca cambios que puedan afectar al IVA. Las coincidencias se someten a comprobación antes de modificar cálculos o casillas.</small></div>
+</section>
+<style>
+.boe-monitor-card{display:flex;gap:15px;align-items:flex-start;margin:22px auto;padding:18px 20px;border:1px solid #b8cbd1;border-left:5px solid #1d6575;border-radius:12px;background:#f2f7f8;color:#183746}
+.boe-monitor-icon{display:grid;place-items:center;min-width:48px;height:42px;border-radius:8px;background:#1d4658;color:#fff;font-size:.85rem;font-weight:900;letter-spacing:.08em}
+.boe-monitor-copy strong{display:block;font-size:1rem}.boe-monitor-copy p{margin:5px 0;font-weight:650}.boe-monitor-copy small{display:block;color:#53656d;line-height:1.45}
+</style><section class="free-preview" id="free-preview">
 <span class="free-kicker">CALCULADORA GRATUITA · IVA</span>
 <h2>Calculadora básica del Modelo 303</h2>
 <p>Introduce las bases imponibles de tus ventas y compras deducibles. Calculamos las cuotas al 21 %, 10 % y 4 % y una diferencia orientativa entre IVA repercutido y soportado.</p>
