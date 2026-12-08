@@ -79,6 +79,7 @@ try {
   for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const tax = Math.round(base * rate * 100) / 100"]) {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
+  if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
   const clientCalc = read("calculadora-premium.js");
   if (!clientCalc.includes("/functions/v1/premium-itp-calculate")) fail("calculadora-premium.js: missing server calculation call");
   if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
@@ -90,6 +91,7 @@ try {
   for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
+  if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
   const clientSoc = read("calculadora-sociedades-premium.js");
   if (!clientSoc.includes("/functions/v1/premium-sociedades-calculate")) fail("calculadora-sociedades-premium.js: missing server calculation call");
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
