@@ -35,10 +35,10 @@ function ensureAuthUI() {
           <input name="email" type="email" autocomplete="email" required>
         </label>
         <label class="auth-field auth-password-field">Contraseña
-          <input name="password" type="password" minlength="6" autocomplete="current-password" required>
+          <input name="password" type="password" minlength="12" autocomplete="current-password" required>
         </label>
         <label class="auth-field auth-confirm-field" hidden>Repite la nueva contraseña
-          <input name="confirmPassword" type="password" minlength="6" autocomplete="new-password">
+          <input name="confirmPassword" type="password" minlength="12" autocomplete="new-password">
         </label>
         <button class="btn btn-primary auth-submit" type="submit">Entrar</button>
         <button class="auth-forgot" type="button">¿Has olvidado tu contraseña?</button>
