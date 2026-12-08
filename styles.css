@@ -105,3 +105,69 @@ main.container>section.card{margin-top:20px;margin-bottom:20px}
 :root[data-theme="dark"] footer{border-color:var(--line)}
 :root[data-theme="dark"] .btn-secondary{color:var(--ink)}
 @media(max-width:850px){.theme-toggle{margin-left:auto}}
+
+
+/* ===== Ajuste visual global: alineación, ritmo y responsive ===== */
+:root{--content-width:1160px}
+img{max-width:100%}
+main.container,.account-shell{width:min(100% - 40px,var(--content-width));margin-inline:auto}
+.container{padding:clamp(28px,4vw,54px) 0 clamp(48px,6vw,76px)}
+.navbar{display:flex;align-items:center;gap:clamp(10px,1.5vw,22px);padding:12px clamp(16px,3vw,42px);min-height:76px}
+.nav-logo{flex:0 0 auto}
+.nav-links{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{flex:0 0 auto;padding:8px 9px;font-size:.79rem;line-height:1.2}
+.navbar>.btn,.navbar>.theme-toggle{flex:0 0 auto;white-space:nowrap}
+.nav-menu-btn{flex:0 0 auto}
+h1{max-width:900px}
+.section-heading{max-width:780px;margin:0 auto 34px}
+.card,.resource-card,.account-tools,.tax-panel,.service-card,.premium-card{min-width:0}
+.resource-grid,.services-grid,.premium-grid,.account-stat-grid,.tax-grid{align-items:stretch}
+.resource-card,.service-card,.premium-card{height:100%}
+.service-card{display:flex;flex-direction:column}
+.service-card-body{display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.service-card-body>.service-actions{margin-top:auto;padding-top:12px}
+.service-card details{width:100%}
+.service-card details>summary{padding:4px 0}
+.service-card details[open]{padding-bottom:10px}
+.service-card details p,.service-card details li{overflow-wrap:anywhere}
+.tile-grid,.service-choice-grid{align-items:stretch}
+.tile-grid>.tile{height:100%;min-width:0}
+.service-choice{min-height:260px;height:100%;padding:clamp(20px,2.5vw,30px)}
+.service-choice h3{max-width:26ch;margin:12px 0 8px;line-height:1.2}
+.service-choice p{max-width:48ch;line-height:1.55}
+.service-choice strong{margin-top:auto;padding-top:12px}
+.home-itp-quick{width:min(100% - 40px,1180px)}
+.home-itp-fields label{min-width:0}
+.home-itp-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-itp-actions>*{min-width:0}
+.account-tools,.account-panel,.profile-preferences{min-width:0}
+.notice-item,.message-item{overflow-wrap:anywhere}
+footer{line-height:1.8}
+@media(min-width:1000px){
+ .services-grid,.premium-grid,.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-shell{max-width:1040px}
+}
+@media(max-width:900px){
+ .navbar{flex-wrap:wrap}
+ .nav-links{order:5;flex:1 0 100%;justify-content:flex-start;display:none;white-space:normal;overflow:visible}
+ .nav-links.open{display:flex;flex-wrap:wrap}
+ .navbar>.btn{margin-left:auto}
+ .nav-menu-btn{display:block}
+}
+@media(max-width:640px){
+ main.container,.account-shell{width:min(100% - 28px, var(--content-width))}
+ .container{padding-top:26px}
+ .navbar{min-height:64px;padding:10px 14px;gap:9px}
+ .nav-logo{font-size:.84rem;letter-spacing:.045em}
+ .navbar>.btn{padding:9px 12px;font-size:.82rem}
+ .nav-links.open{gap:5px}
+ .nav-links.open a{flex:1 1 calc(50% - 5px);text-align:center;background:#ffffff12;border:1px solid #ffffff20;border-radius:10px;padding:10px 8px}
+ .resource-grid,.services-grid,.premium-grid,.account-stat-grid,.tax-grid,.tax-breakdown{grid-template-columns:1fr}
+ .card,.resource-card,.account-tools{padding:18px}
+ .service-card img,.premium-card img{height:175px}
+ .home-itp-quick{width:calc(100% - 28px);padding:19px;margin-inline:auto}
+ .home-itp-actions>*{width:100%}
+ .form-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
