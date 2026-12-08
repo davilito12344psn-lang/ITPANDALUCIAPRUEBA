@@ -23,3 +23,6 @@ verify_jwt = true
 
 [functions.premium-modelo303-calculate]
 verify_jwt = true
+
+[functions.premium-itp-housing-calculate]
+verify_jwt = true
