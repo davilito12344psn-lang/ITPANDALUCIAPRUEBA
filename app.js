@@ -469,9 +469,6 @@ async function loadMessages(profile) {
   if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
   const { data: directory } = await supabaseClient.from("directorio_usuarios").select("user_id,alias").eq("visible", true);
   const aliases = new Map((directory || []).map(person => [person.user_id, person.alias]));
-  const participantIds=[...new Set(data.flatMap(item=>[item.sender_id,item.recipient_id]).filter(Boolean))];
-  const {data:rankRows}=await supabaseClient.rpc("rangos_de_mensajes",{p_user_ids:participantIds});
-  const ranks=new Map((rankRows||[]).map(row=>[row.user_id,row.rango]));
   const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"};
   for (const item of data) {
     const article=document.createElement("article"); article.className="message-item";
@@ -481,9 +478,9 @@ async function loadMessages(profile) {
     const direction=document.createElement("span"); direction.className="eyebrow";
     if (item.sender_id === profile.id) direction.textContent = item.recipient_id ? "ENVIADO A " + (aliases.get(item.recipient_id) || "OTRO USUARIO") : "ENVIADO A LA GESTORÍA";
     else direction.textContent = "DE " + (aliases.get(item.sender_id) || "USUARIO");
-    const senderId=item.sender_id;
-    const rank=document.createElement("span");rank.className="membership-pill "+(ranks.get(senderId)==="premium"||ranks.get(senderId)==="administrador"||ranks.get(senderId)==="propietario"?"is-premium":"is-basic");
-    rank.textContent=rankLabels[ranks.get(senderId)]||"Rango no disponible";
+    const senderRank=item.sender_rank||"registrado";
+    const rank=document.createElement("span");rank.className="membership-pill "+(senderRank==="premium"||senderRank==="administrador"||senderRank==="propietario"?"is-premium":"is-basic");
+    rank.textContent=rankLabels[senderRank]||"Registrado";
     article.append(direction,rank,title,body,meta);
     if (item.recipient_id===profile.id && !item.leido_en) {
       const button=document.createElement("button"); button.className="btn btn-quiet"; button.type="button"; button.textContent="Marcar como leído";
