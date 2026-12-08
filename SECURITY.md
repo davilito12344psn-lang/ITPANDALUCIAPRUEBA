@@ -11,6 +11,7 @@
 - Premium/admin status is verified by the deployed `premium-access` Edge Function. The function requires a valid JWT at the gateway, calls Auth `getUser()`, and reads only the caller's profile under RLS. The frontend fails closed if this check fails.
 - CSP and Referrer-Policy meta policies were added to HTML pages. Inline scripts are allow-listed by SHA-256 hash; inline event handlers were removed from the resources print control.
 - Added indexes for foreign keys flagged by Supabase advisors.
+- Tightened PostgreSQL default privileges for future public objects created by the migration role. An event trigger now enables RLS and revokes anonymous/authenticated table and owned-sequence privileges on every new public table; a second trigger revokes default client execution on newly created public functions and procedures. Any future API access must be explicitly granted.
 
 ## Architecture and technology
 
@@ -38,6 +39,7 @@ Do not publish service-role keys, database passwords, JWT signing secrets, payme
 
 - A restrictive CSP meta policy is present on all 32 user-facing HTML pages (the Google Search Console verification token file is excluded). SHA-256 hashes for every inline script were recomputed and checked against the exact script contents.
 - A scan of those pages found no inline HTML event-handler attributes.
+- A test-created table confirmed the automatic trigger enables RLS and denies anonymous/authenticated access; a test-created public function confirmed default execution is denied to those roles.
 - The frontend bundle URL was cache-busted after the server-verified session and stale-session guard changes.
 - Premium verification now rejects stale asynchronous responses when the active account changes during a request.
 - No Supabase Storage buckets or Storage object policies exist yet; the current site has no configured customer-document upload area.
