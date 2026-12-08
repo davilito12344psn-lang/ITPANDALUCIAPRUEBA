@@ -25,7 +25,7 @@ Deno.serve(async(req:Request)=>{
   const operation=String(x.operation),group=String(x.group),date=String(x.date??"");
   if(!["inheritance","donation"].includes(operation))throw new Error("Selecciona herencia o donación.");
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number(date.slice(0,4))<2022)throw new Error("Este simulador solo cubre hechos imponibles desde el 1 de enero de 2022. Revisa las reglas temporales para fechas anteriores.");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   const disability=x.disability===true;if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
   const previous=n(x.previousDonations,"donaciones anteriores");if(previous>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
   let mass=0,estateBeforeLegacies=0,individual=0,base=0,reduction=0,model="",reason="";
