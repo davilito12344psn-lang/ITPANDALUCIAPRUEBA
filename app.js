@@ -170,6 +170,8 @@ async function renderClientWorkspace(profile) {
   const adminPanel = document.getElementById("admin-notice-tools");
   const aliasForm = document.getElementById("profile-alias-form");
   if (aliasForm) aliasForm.hidden = !profile;
+  const aliasSection = aliasForm?.closest(".profile-preferences");
+  if (aliasSection) aliasSection.hidden = !profile;
   if (!noticeBox || !messageBox) return;
   if (!profile || !supabaseClient) {
     noticeBox.textContent = "Inicia sesión para consultar los avisos y fechas fiscales.";
@@ -263,6 +265,8 @@ async function renderClientWorkspace(profile) {
     const membershipForm = document.getElementById("admin-membership-form");
     const membershipSelect = membershipForm?.querySelector('select[name="user_id"]');
     const { data: users, error: usersError } = await supabaseClient.from("perfiles").select("id,email,nivel").order("email");
+    if (recipientSelect) recipientSelect.replaceChildren(new Option("Selecciona un usuario", ""));
+    if (membershipSelect) membershipSelect.replaceChildren(new Option("Selecciona un usuario", ""));
     if (!usersError && users) {
       if (recipientSelect) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=user.email || user.id; recipientSelect.append(option); });
       if (membershipSelect) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=(user.email || user.id) + " · " + (user.nivel === "premium" ? "Premium" : "Estándar"); membershipSelect.append(option); });
@@ -517,7 +521,29 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   const menuButton = document.querySelector(".nav-menu-btn");
   const links = document.querySelector(".nav-links");
-  menuButton?.addEventListener("click", () => links?.classList.toggle("open"));
+  if (menuButton && links) {
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.addEventListener("click", () => {
+      const isOpen = links.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
+    });
+    links.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        links.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Abrir menú");
+      }
+    });
+  }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeAuth();
+      links?.classList.remove("open");
+      menuButton?.setAttribute("aria-expanded", "false");
+      menuButton?.setAttribute("aria-label", "Abrir menú");
+    }
+  });
   const path = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".nav-links a").forEach(a => {
     if (a.getAttribute("href") === path) a.classList.add("active");
