@@ -20,8 +20,8 @@ Deno.serve(async(req:Request)=>{
  const {data:userResult,error:authError}=await supabase.auth.getUser();const user=userResult?.user;
  if(authError||!user||!user.email||!user.email_confirmed_at)return reply({error:"Necesitas una cuenta con correo verificado."},401);
  let input:Record<string,unknown>;try{input=await readEmailJson(req,8192);}catch(e){const message=e instanceof Error?e.message:"Formato de consulta no válido.";return reply({error:message},message==="Request too large"?413:400)}
- const subject=typeof input.subject==="string"?input.subject.trim():"";
- const message=typeof input.message==="string"?input.message.trim():"";
+ const subject=typeof input.subject==="string"?input.subject.replace(/[\\u0000-\\u001f\\u007f]/g," ").trim():"";
+ const message=typeof input.message==="string"?input.message.replace(/\\u0000/g,"").trim():"";
  if(subject.length<4||subject.length>120||message.length<15||message.length>5000||input.consent!==true)return reply({error:"Revisa el asunto, el mensaje y la aceptación de privacidad."},400);
  const {data:rank,error:rankError}=await supabase.rpc("mi_rango");if(rankError)return reply({error:"No se pudo verificar tu rango."},403);
  const {error:limitError}=await supabase.from("email_rate_events").insert({user_id:user.id});if(limitError){const limited=String(limitError.message??"").includes("Email rate limit exceeded");return reply({error:limited?"Has alcanzado el límite temporal de consultas. Inténtalo más tarde.":"No se pudo registrar la solicitud de forma segura."},limited?429:500);}
