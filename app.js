@@ -553,6 +553,28 @@ function loadSupabase() {
 }
 
 function initializeSite() {
+  // Tema oscuro accesible, con preferencia guardada en este navegador.
+  const themeButton = document.createElement("button");
+  themeButton.type = "button";
+  themeButton.className = "theme-toggle";
+  themeButton.setAttribute("aria-label", "Activar modo oscuro");
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("itprf-theme"); } catch (_) {}
+  const applyTheme = theme => {
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+    themeButton.setAttribute("aria-label", theme === "dark" ? "Activar modo claro" : "Activar modo oscuro");
+    themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  };
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  themeButton.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("itprf-theme", next); } catch (_) {}
+  });
+  const navbar = document.querySelector(".navbar");
+  if (navbar) navbar.appendChild(themeButton);
+
   ensureAuthUI();
   // El botón abre el formulario inmediatamente, sin esperar a que cargue Supabase.
   document.addEventListener("click", event => {
