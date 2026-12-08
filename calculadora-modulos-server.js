@@ -37,7 +37,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   btn131.addEventListener("click", async event => {
     event.preventDefault(); event.stopImmediatePropagation();
-    const numeric = ["m131year","m131quarter","moduleNet","employees","noBaseIncome","agriIncome","agriRetentionRate","m131withheld","m131prevnet","m131negative","m131home","m131homePrior","m131previous"];
+    const activity = $("m131type").value;
+    const numeric = ["m131year","m131quarter","m131withheld","m131prevnet","m131negative","m131home","m131homePrior","m131previous"];
+    if (activity === "modules") numeric.push("moduleNet","employees");
+    else if (activity === "nodata") numeric.push("noBaseIncome");
+    else numeric.push("agriIncome","agriRetentionRate");
     const invalid = numeric.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     setBusy(btn131, true, "Verificando y calculando…");
