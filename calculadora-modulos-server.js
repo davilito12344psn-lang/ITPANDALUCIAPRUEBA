@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
       row(box, "Amortizaciones aplicadas", result.amort);
       row(box, "Rendimiento tras minoraciones e índice", result.moduleNet);
       row(box, "Reducción general aplicada", (Number(result.reduction) * 100).toLocaleString("es-ES") + " %");
-      $("statusAnnualModules").textContent = result.note + (result.amortIgnored ? " En actividades forestales no se deducen amortizaciones en esta fase; el importe introducido se ha ignorado." : "");
+      $("statusAnnualModules").textContent = result.note + (result.amortIgnored ? " En actividades forestales no se deducen amortizaciones en esta fase; el importe introducido se ha ignorado." : "") + (result.agriInputsIgnored ? " Las minoraciones por gasóleo y fertilizantes solo se aplican a actividades agrícolas y ganaderas en 2026; los importes introducidos se han ignorado." : "");
     } catch (error) {
       $("totalAnnualModules").textContent = "No calculado";
       $("statusAnnualModules").textContent = error instanceof Error ? error.message : "Error de cálculo.";
