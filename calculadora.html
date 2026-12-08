@@ -3,87 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora ITP · ITPRF Andalucía</title>
+  <meta name="description" content="Calculadora avanzada orientativa del ITP de vehículos usados en Andalucía. Estima base imponible, tipo aplicable y cuota conforme a la normativa vigente.">
+  <title>Calculadora avanzada ITP | ITPRF Andalucía</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .itp-shell{max-width:1050px;margin:36px auto 70px}.itp-intro{max-width:780px}.itp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.itp-field{display:flex;flex-direction:column;gap:7px}.itp-field label{font-weight:650;font-size:.94rem}.itp-field input,.itp-field select{width:100%;min-height:45px;padding:10px 12px;border:1px solid #cbd5df;border-radius:9px;background:#fff;color:#172536;font:inherit}.itp-field small,.itp-help{color:#64748b;font-size:.83rem;line-height:1.5}.itp-section{margin:22px 0;padding:22px;border:1px solid #dce4ec;border-radius:16px;background:#fff}.itp-section h2{margin:0 0 7px;font-size:1.2rem}.itp-result{display:none;margin-top:22px;padding:24px;border-radius:16px;background:#102b3b;color:#f8fafc}.itp-result .itp-total{font-size:clamp(2rem,5vw,3rem);font-weight:800;color:#9be0c0}.itp-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.itp-breakdown>div{padding:13px;border-radius:10px;background:#ffffff12}.itp-breakdown span{display:block;color:#cbd5e1;font-size:.8rem}.itp-breakdown strong{display:block;margin-top:5px;font-size:1.1rem}.itp-alert{padding:13px 15px;border-left:4px solid #d39a36;background:#fff7e8;border-radius:8px;color:#684b16;margin:14px 0}.itp-ok{border-left-color:#24845e;background:#edf8f2;color:#20563f}.itp-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.itp-links a{color:#8ed8ba;text-decoration:underline}.itp-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.itp-check input{width:auto;margin-top:4px}.itp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.itp-note{font-size:.84rem;color:#64748b;line-height:1.6}.itp-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#e8f2f5;color:#244a5b;font-size:.78rem;font-weight:700}@media(max-width:700px){.itp-grid{grid-template-columns:1fr}.itp-section{padding:16px}.itp-breakdown{grid-template-columns:1fr}.itp-actions>*{width:100%;text-align:center}}
+  </style>
 </head>
 <body>
   <nav class="navbar">
     <a href="index.html" class="nav-logo">ITPRF Andalucía</a>
     <div class="nav-links">
-      
-      <a href="calculadora.html">Calculadora</a>
-      <a href="tramite.html">Trámite</a>
-      <a href="documentos.html">Documentos</a>
+      <a class="active" href="calculadora.html">Calculadora</a>
+      <a href="tramitacion-itp.html">Trámite ITP</a>
+      <a href="tramitacion-irpf.html">Trámite IRPF</a>
       <a href="tarifas.html">Tarifas</a>
-      <a href="quienes.html">Quiénes somos</a>
-      <a href="presupuesto.html">Presupuesto</a>
-      <a href="contacto.html">Contacto</a>
-      <a href="carta-javier.html">Carta a Javier</a>
-      <a href="irpf.html">Simulador IRPF</a>
+      <a href="cuenta.html">Mi cuenta</a>
     </div>
-    <button class="nav-menu-btn">☰</button>
+    <button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button>
   </nav>
 
-  <div class="container">
-    <h1>Calculadora del ITP</h1>
-    <p class="lead">Introduce los datos para obtener una estimación orientativa.</p>
-    <div class="card">
-      <div class="form-group">
-        <label>Valor del vehículo (€)</label>
-        <input type="number" id="valor" placeholder="Ej: 8500">
-      </div>
-      <div class="form-group">
-        <label>Tipo de vehículo</label>
-        <select id="tipo">
-          <option value="turismo">Turismo</option>
-          <option value="moto">Moto</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Año de matriculación</label>
-        <input type="number" id="anio" placeholder="Ej: 2018" min="1980" max="2026">
-      </div>
-      <button class="btn btn-primary" onclick="calcular()">Calcular estimación</button>
-      <div id="resultado" class="card" style="display:none;margin-top:20px;background:#0e1116;"></div>
-      <p style="margin-top:16px;font-size:0.85rem;color:var(--muted);">
-        Estimación orientativa. No sustituye la comprobación oficial ni el asesoramiento fiscal.
-      </p>
+  <main class="container itp-shell">
+    <div class="itp-intro">
+      <span class="itp-pill">ANDALUCÍA · EJERCICIO 2026</span>
+      <h1>Calculadora avanzada del ITP</h1>
+      <p class="lead">Simula la transmisión de un vehículo usado y consulta cómo se determina la base imponible, qué tipo puede corresponder y qué documentación conviene comprobar antes de presentar el modelo 621.</p>
+      <p class="itp-note">La herramienta separa el cálculo matemático de la valoración fiscal: no inventa el precio oficial de un modelo ni sustituye la valoración de la Agencia Tributaria de Andalucía.</p>
     </div>
-  </div>
-  <footer>ITPRF Andalucía · Información orientativa</footer>
+
+    <section class="itp-section">
+      <h2>1. Datos de la operación</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-fecha">Fecha de compra / devengo</label><input id="itp-fecha" type="date" value="2026-12-08"><small>Determina la normativa y las tablas anuales que deben utilizarse.</small></div>
+        <div class="itp-field"><label for="itp-residencia">Residencia habitual del comprador</label><select id="itp-residencia"><option value="andalucia">Andalucía</option><option value="otra">Otra comunidad autónoma</option></select><small>La calculadora aplica tipos andaluces únicamente si corresponde la competencia territorial de Andalucía.</small></div>
+        <div class="itp-field"><label for="itp-vendedor">¿Quién vende el vehículo?</label><select id="itp-vendedor"><option value="particular">Particular (operación entre particulares)</option><option value="empresa">Empresa o profesional en su actividad</option><option value="revendedor">Compraventa / concesionario con régimen especial</option><option value="desconocido">No lo sé</option></select></div>
+        <div class="itp-field"><label for="itp-operacion">Tipo de operación</label><select id="itp-operacion"><option value="compraventa">Compraventa onerosa</option><option value="donacion">Donación / transmisión gratuita</option><option value="herencia">Herencia</option><option value="otro">Otra operación</option></select><small>El simulador calcula compraventas onerosas; los demás supuestos requieren otro análisis tributario.</small></div>
+      </div>
+    </section>
+
+    <section class="itp-section">
+      <h2>2. Identificación y características</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-clase">Clase de vehículo</label><select id="itp-clase"><option value="turismo">Turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta / ciclomotor</option><option value="quad">Quad</option><option value="autocaravana">Autocaravana</option><option value="embarcacion">Embarcación</option><option value="otro">Otro / no incluido</option></select></div>
+        <div class="itp-field"><label for="itp-marca">Marca</label><input id="itp-marca" type="text" placeholder="Ej. SEAT"></div>
+        <div class="itp-field"><label for="itp-modelo">Modelo / versión exacta</label><input id="itp-modelo" type="text" placeholder="Ej. León 1.5 TSI Style"></div>
+        <div class="itp-field"><label for="itp-matricula">Matrícula (opcional)</label><input id="itp-matricula" type="text" placeholder="1234 ABC"></div>
+        <div class="itp-field"><label for="itp-fecha-matricula">Fecha de primera matriculación</label><input id="itp-fecha-matricula" type="date"></div>
+        <div class="itp-field"><label for="itp-potencia">Potencia fiscal (CVF)</label><input id="itp-potencia" type="number" min="0" step="0.01" placeholder="Dato de ficha técnica"><small>No confundas CVF (potencia fiscal) con CV o kW de potencia comercial.</small></div>
+        <div class="itp-field"><label for="itp-motor">Combustible / tecnología</label><select id="itp-motor"><option value="gasolina">Gasolina</option><option value="diesel">Diésel</option><option value="hibrido">Híbrido no enchufable</option><option value="phev">Híbrido enchufable</option><option value="electrico">Eléctrico puro</option><option value="glp">GLP / GNC</option><option value="otro">Otro</option></select></div>
+        <div class="itp-field"><label for="itp-etiqueta">Distintivo ambiental DGT</label><select id="itp-etiqueta"><option value="sin">Sin distintivo / no consta</option><option value="b">Etiqueta B</option><option value="c">Etiqueta C</option><option value="eco">Etiqueta ECO</option><option value="cero">Etiqueta 0 emisiones</option></select><small>El tipo reducido exige la clasificación oficial «0 emisiones» y acreditación mediante distintivo.</small></div>
+      </div>
+    </section>
+
+    <section class="itp-section">
+      <h2>3. Precio y valoración fiscal</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-precio">Precio realmente pactado (€)</label><input id="itp-precio" type="number" min="0" step="0.01" placeholder="Ej. 8.500"></div>
+        <div class="itp-field"><label for="itp-declarado">Valor que se pretende declarar (€)</label><input id="itp-declarado" type="number" min="0" step="0.01" placeholder="Si coincide con el precio, repítelo"></div>
+        <div class="itp-field"><label for="itp-tabla">Valor oficial de tablas 2026 ya depreciado (€)</label><input id="itp-tabla" type="number" min="0" step="0.01" placeholder="Introduce el resultado de la tabla oficial"><small>Usa la valoración oficial de la Junta o calcula el valor con la Orden HAC/1501/2025. No introduzcas aquí el precio original sin depreciar.</small></div>
+        <div class="itp-field"><label for="itp-mercado">Otra valoración de mercado acreditada (€)</label><input id="itp-mercado" type="number" min="0" step="0.01" placeholder="Opcional: tasación / informe"></div>
+      </div>
+      <div class="itp-alert">La base imponible no debe reducirse automáticamente por el mero hecho de que el vehículo esté deteriorado o el precio pactado sea bajo. Si existen daños, siniestro, kilometraje extraordinario o circunstancias singulares, conserva pruebas y solicita valoración individualizada.</div>
+      <label class="itp-check"><input id="itp-tabla-consultada" type="checkbox"><span>He consultado la valoración oficial de la Agencia Tributaria de Andalucía o las tablas ministeriales aplicables al ejercicio.</span></label>
+    </section>
+
+    <section class="itp-section">
+      <h2>4. Circunstancias especiales</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-uso">Uso anterior del vehículo</label><select id="itp-uso"><option value="particular">Uso particular</option><option value="taxi">Taxi / auto-taxi</option><option value="alquiler">Alquiler sin conductor</option><option value="autoescuela">Autoescuela</option><option value="industrial">Actividad profesional / industrial</option><option value="desconocido">Desconocido</option></select><small>Puede afectar a la valoración conforme a las instrucciones de las tablas; comprueba el supuesto concreto.</small></div>
+        <div class="itp-field"><label for="itp-estado">Estado del vehículo</label><select id="itp-estado"><option value="normal">Estado normal de uso</option><option value="danos">Daños relevantes / avería</option><option value="siniestro">Accidentado / siniestro</option><option value="baja">Baja temporal o definitiva</option><option value="sinmatricula">Sin matrícula / no matriculable</option></select></div>
+      </div>
+      <label class="itp-check"><input id="itp-cargas" type="checkbox"><span>La operación incluye cargas, deudas o financiación pendiente. <strong>Ojo:</strong> las deudas no se descuentan automáticamente de la base imponible.</span></label>
+      <label class="itp-check"><input id="itp-vinculadas" type="checkbox"><span>Comprador y vendedor son personas o entidades vinculadas, o existe una relación familiar/societaria relevante.</span></label>
+    </section>
+
+    <div class="itp-actions">
+      <button class="btn btn-primary" id="itp-calcular" type="button">Calcular y ver análisis fiscal</button>
+      <button class="btn btn-secondary" id="itp-limpiar" type="button">Limpiar formulario</button>
+    </div>
+    <div id="itp-resultado" class="itp-result" aria-live="polite"></div>
+
+    <section class="itp-section">
+      <h2>Normativa y fuentes oficiales consultadas</h2>
+      <ul>
+        <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359" target="_blank" rel="noopener">Real Decreto Legislativo 1/1993</a>: hecho imponible, sujeto pasivo, base imponible y reglas de valoración (arts. 7, 8, 10 y concordantes).</li>
+        <li><a href="https://www.boe.es/eli/es/an/l/2021/10/20/5/con" target="_blank" rel="noopener">Ley 5/2021 de Tributos Cedidos de Andalucía</a>: tipos aplicables a bienes muebles, vehículos eficientes y tipo incrementado (arts. 46 y 47).</li>
+        <li><a href="https://www.boe.es/eli/es/o/2025/12/17/hac1501" target="_blank" rel="noopener">Orden HAC/1501/2025</a>: precios medios y porcentajes de depreciación para 2026.</li>
+        <li><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Valoración oficial de medios de transporte usados</a>.</li>
+        <li><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/transmisiones-actos/transmision-medios-transporte.html" target="_blank" rel="noopener">Tramitación oficial del modelo 621</a>.</li>
+        <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186" target="_blank" rel="noopener">Ley 58/2003, General Tributaria</a>: comprobación de valores, prueba, intereses y revisión tributaria.</li>
+      </ul>
+      <p class="itp-note">Criterio jurisprudencial: la STC 194/2000 rechazó convertir automáticamente una discrepancia de valoración en indicio de fraude. La valoración administrativa debe ajustarse a los medios y garantías legales; la sentencia no elimina la obligación de declarar correctamente ni sustituye las reglas actuales del artículo 10 del texto refundido.</p>
+      <p class="itp-note">Plazo general informado por la Junta para transmisiones de medios de transporte usados desde 1-1-2022: dos meses desde el día siguiente al acto o contrato. Confirma el plazo y la competencia territorial para tu caso antes de presentar.</p>
+    </section>
+  </main>
+  <footer>ITPRF Andalucía · Simulación orientativa · Normativa comprobada para 2026</footer>
   <script src="app.js"></script>
   <script>
-    function calcular() {
-      const valor = parseFloat(document.getElementById('valor').value) || 0;
-      const anio = parseInt(document.getElementById('anio').value) || 2020;
-      if (valor <= 0) { alert('Introduce un valor válido'); return; }
-
-      const antiguedad = Math.max(0, new Date().getFullYear() - anio);
-      let coef = 1;
-      if (antiguedad >= 1) coef = 0.84;
-      if (antiguedad >= 2) coef = 0.67;
-      if (antiguedad >= 3) coef = 0.56;
-      if (antiguedad >= 4) coef = 0.47;
-      if (antiguedad >= 5) coef = 0.39;
-      if (antiguedad >= 6) coef = 0.34;
-      if (antiguedad >= 7) coef = 0.28;
-      if (antiguedad >= 8) coef = 0.24;
-      if (antiguedad >= 9) coef = 0.19;
-      if (antiguedad >= 10) coef = 0.13;
-      if (antiguedad >= 12) coef = 0.10;
-
-      const base = valor * coef;
-      const tipo = 0.04;
-      const impuesto = base * tipo;
-
-      const box = document.getElementById('resultado');
-      box.style.display = 'block';
-      box.innerHTML = `
-        <p><strong>Base imponible orientativa:</strong> ${base.toFixed(2)} €</p>
-        <p><strong>Tipo aplicado:</strong> 4 %</p>
-        <p><strong>ITP estimado:</strong> <span style="color:var(--accent);font-size:1.2rem;">${impuesto.toFixed(2)} €</span></p>
-      `;
-    }
+  (() => {
+    const $ = id => document.getElementById(id);
+    const money = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n);
+    const years = date => { if(!date) return null; const d=new Date(date+'T12:00:00'); const now=new Date($('itp-fecha').value+'T12:00:00'); let y=now.getFullYear()-d.getFullYear(); if(now.getMonth()<d.getMonth() || (now.getMonth()===d.getMonth() && now.getDate()<d.getDate())) y--; return Math.max(0,y); };
+    const depreciation = age => { if(age===null) return null; if(age<=1)return 1; if(age<=2)return .84; if(age<=3)return .67; if(age<=4)return .56; if(age<=5)return .47; if(age<=6)return .39; if(age<=7)return .34; if(age<=8)return .28; if(age<=9)return .24; if(age<=10)return .19; if(age<=11)return .17; if(age<=12)return .13; return .10; };
+    const num = id => Math.max(0,Number($(id).value)||0);
+    const euro = id => $(id).value.trim()===''?0:num(id);
+    $('itp-calcular').addEventListener('click',()=>{
+      const result=$('itp-resultado');
+      const price=euro('itp-precio'), declared=euro('itp-declarado'), table=euro('itp-tabla'), market=euro('itp-mercado');
+      const age=years($('itp-fecha-matricula').value);
+      const cls=$('itp-clase').value, seller=$('itp-vendedor').value, op=$('itp-operacion').value;
+      const zero=$('itp-etiqueta').value==='cero' && ['turismo','todoterreno','motocicleta'].includes(cls);
+      const cvf=num('itp-potencia');
+      const high=['turismo','todoterreno'].includes(cls) && cvf>15;
+      let rate=zero?.01:(high?.08:.04);
+      let rateReason=zero?'Tipo reducido del 1 %: vehículo clasificado oficialmente 0 emisiones.':high?'Tipo incrementado del 8 %: turismo/todoterreno con potencia fiscal superior a 15 CVF.':'Tipo general del 4 % para bienes muebles.';
+      const warnings=[], details=[];
+      if($('itp-residencia').value!=='andalucia') warnings.push('Has indicado residencia fuera de Andalucía. No se aplica automáticamente la normativa andaluza: determina la comunidad competente según las reglas de conexión.');
+      if(seller==='empresa'||seller==='revendedor') warnings.push('La operación con empresario/profesional puede quedar sujeta a IVA y no a TPO, según la condición y régimen de la entrega. No uses esta estimación como autoliquidación.');
+      if(seller==='desconocido') warnings.push('No está confirmada la condición del transmitente. Verifica si actúa como particular o empresario y si la operación está sujeta a IVA.');
+      if(op!=='compraventa') warnings.push('Donación, herencia u otra operación no se calcula con este módulo de compraventa: puede corresponder ISD u otra modalidad y modelo.');
+      if(['autocaravana','embarcacion','quad','otro'].includes(cls)) warnings.push('La clase seleccionada puede requerir reglas específicas de tablas, tipo y/o modelo. La cuota que sigue es una aproximación y debe verificarse en la normativa y herramienta oficial.');
+      if($('itp-estado').value!=='normal') warnings.push('El estado especial del vehículo exige revisar si las tablas son aplicables y aportar prueba técnica/fotográfica o informe pericial. No se ha aplicado una reducción automática.');
+      if($('itp-uso').value!=='particular' && $('itp-uso').value!=='desconocido') warnings.push('El uso previo puede alterar los coeficientes o instrucciones de valoración. Verifica el anexo IV y las condiciones concretas antes de aceptar la base.');
+      if($('itp-uso').value==='desconocido') warnings.push('No consta el uso anterior. Confirma si fue taxi, alquiler, autoescuela u otro uso antes de valorar.');
+      if($('itp-cargas').checked) warnings.push('Las deudas o financiación pendiente no son deducibles por regla general de la base imponible de TPO, aunque estén garantizadas.');
+      if($('itp-vinculadas').checked) warnings.push('La vinculación entre las partes requiere comprobar las reglas de valoración y la documentación de la operación.');
+      if(!price&&!declared&&!table&&!market) {alert('Introduce al menos el precio pactado, el valor declarado o una valoración oficial/de mercado.');return;}
+      if(!$('itp-tabla-consultada').checked) warnings.push('No has confirmado la consulta de las tablas/valoración oficial. La base calculada no es una validación de la valoración fiscal.');
+      if(age===null) warnings.push('Falta la fecha de primera matriculación: no puede contrastarse la antigüedad ni el porcentaje de depreciación.');
+      const candidates=[{name:'Precio pactado',value:price},{name:'Valor declarado',value:declared},{name:'Valor oficial de tablas introducido',value:table},{name:'Otra valoración acreditada',value:market}].filter(x=>x.value>0);
+      const base=Math.max(...candidates.map(x=>x.value));
+      const chosen=candidates.filter(x=>x.value===base).map(x=>x.name).join(' / ');
+      if(table>0 && price>table) details.push('El precio pactado supera el valor de tablas introducido; se toma el importe superior para esta simulación.');
+      if(table>0 && declared>table) details.push('El valor declarado supera el valor de tablas introducido; se toma el importe superior.');
+      if(table===0) details.push('No se ha facilitado el valor de tablas. Se utiliza el mayor importe declarado entre precio, valor declarado y tasación aportada, pero esto no acredita que coincida con el valor fiscal de mercado.');
+      if(table>0 && age!==null) details.push('El valor de tablas se ha introducido como importe final ya depreciado; no se vuelve a aplicar el coeficiente por antigüedad para evitar duplicar la depreciación.');
+      const tax=base*rate;
+      const date=$('itp-fecha').value;
+      const filingDate=date?new Date(new Date(date+'T12:00:00').getTime()+1):null;
+      if(filingDate){filingDate.setMonth(filingDate.getMonth()+2);details.push('Referencia de plazo: la Junta indica dos meses desde el día siguiente al acto/contrato para hechos imponibles desde 1-1-2022. Comprueba el cómputo exacto de fecha a fecha y festivos aplicables.');}
+      const level=warnings.length?'Revisión necesaria antes de presentar':'Estimación orientativa con los datos facilitados';
+      result.style.display='block';
+      result.innerHTML='<h2>'+level+'</h2><p class="itp-total">'+money(tax)+'</p><p>Cuota estimada antes de posibles intereses, recargos o ajustes.</p><div class="itp-breakdown"><div><span>Base simulada</span><strong>'+money(base)+'</strong></div><div><span>Tipo aplicado</span><strong>'+(rate*100).toLocaleString('es-ES')+' %</strong></div><div><span>Valor determinante</span><strong>'+chosen+'</strong></div></div><p><strong>Motivo del tipo:</strong> '+rateReason+'</p><p><strong>Operación:</strong> '+(op==='compraventa'?'Compraventa onerosa':'Supuesto distinto de compraventa')+' · <strong>Antigüedad:</strong> '+(age===null?'No indicada':age+' años completos')+'</p>'+(details.length?'<h3>Cómo se ha calculado</h3><ul>'+details.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+(warnings.length?'<div class="itp-alert"><strong>Advertencias y comprobaciones pendientes</strong><ul>'+warnings.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'<div class="itp-alert itp-ok">No se han detectado alertas con las respuestas introducidas. Aun así, contrasta la valoración y los datos en la sede oficial.</div>')+'<h3>Antes de presentar</h3><ul><li>Verifica la ficha técnica: categoría, potencia fiscal, combustible y fecha de primera matriculación.</li><li>Comprueba el valor en la herramienta oficial de medios de transporte usados o en la Orden HAC/1501/2025.</li><li>Revisa quién es el sujeto pasivo, la residencia habitual y el plazo.</li><li>Conserva contrato, justificante de pago, permiso de circulación, ficha técnica y valoración.</li></ul><div class="itp-links"><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Abrir valoración oficial</a><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/transmisiones-actos/transmision-medios-transporte.html" target="_blank" rel="noopener">Modelo 621 y plazos</a></div>';
+      result.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-08';$('itp-resultado').style.display='none';});
+  })();
   </script>
 </body>
 </html>
