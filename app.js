@@ -345,12 +345,54 @@ async function loadMessages(profile) {
   }
 }
 
+function initBudgetRequestForm(profile) {
+  const form = document.querySelector("[data-budget-form]");
+  if (!form || !supabaseClient) return;
+  const status = form.querySelector("[data-budget-status]");
+  const submit = form.querySelector('button[type="submit"]');
+  const loggedIn = !!profile?.id;
+  if (!loggedIn) {
+    submit.disabled = true;
+    if (status) {
+      status.textContent = "Inicia sesión para enviar una solicitud privada a la gestoría.";
+      status.className = "budget-status";
+    }
+    return;
+  }
+  submit.disabled = false;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const area = String(data.get("area") || "").trim();
+    const details = String(data.get("details") || "").trim();
+    if (!area || !details || !data.get("privacy")) return;
+    submit.disabled = true;
+    if (status) { status.textContent = "Enviando tu solicitud…"; status.className = "budget-status"; }
+    const { error } = await supabaseClient.from("mensajes_cliente").insert({
+      sender_id: profile.id,
+      recipient_id: null,
+      asunto: ("Solicitud de presupuesto · " + area).slice(0, 140),
+      cuerpo: ("Área: " + area + "\\n\\nConsulta: " + details).slice(0, 5000)
+    });
+    if (error) {
+      console.error("Error guardando solicitud de presupuesto:", error.message);
+      if (status) { status.textContent = "No se ha podido enviar. Comprueba tu conexión e inténtalo de nuevo."; status.className = "budget-status error"; }
+      submit.disabled = false;
+      return;
+    }
+    form.reset();
+    if (status) { status.textContent = "Solicitud enviada correctamente. La gestoría podrá responderte desde el área de mensajes de tu cuenta."; status.className = "budget-status success"; }
+    submit.disabled = false;
+  };
+}
+
 async function initAuth() {
   if (!supabaseClient || authInitialized) return;
   authInitialized = true;
   try {
     await refreshProfile();
     await updateProtectedAreas();
+    initBudgetRequestForm(currentProfile);
     const bar = document.getElementById("account-area");
     if (bar) {
       if (currentProfile) {
@@ -385,7 +427,7 @@ async function initAuth() {
     }
     await renderClientWorkspace(currentProfile);
     supabaseClient.auth.onAuthStateChange(() => {
-      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); await renderClientWorkspace(currentProfile); }, 0);
+      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
     console.error("No se pudo iniciar la sesión:", error);
