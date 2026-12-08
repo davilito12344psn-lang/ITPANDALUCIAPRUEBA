@@ -7,7 +7,7 @@
   <title>Calculadora avanzada ITP | ITPRF Andalucía</title>
   <link rel="stylesheet" href="styles.css">
   <style>
-    .itp-shell{max-width:1050px;margin:36px auto 70px}.itp-intro{max-width:780px}.itp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.itp-field{display:flex;flex-direction:column;gap:7px}.itp-field label{font-weight:650;font-size:.94rem}.itp-field input,.itp-field select{width:100%;min-height:45px;padding:10px 12px;border:1px solid #cbd5df;border-radius:9px;background:#fff;color:#172536;font:inherit}.itp-field small,.itp-help{color:#64748b;font-size:.83rem;line-height:1.5}.itp-section{margin:22px 0;padding:22px;border:1px solid #dce4ec;border-radius:16px;background:#fff}.itp-section h2{margin:0 0 7px;font-size:1.2rem}.itp-result{display:none;margin-top:22px;padding:24px;border-radius:16px;background:#102b3b;color:#f8fafc}.itp-result .itp-total{font-size:clamp(2rem,5vw,3rem);font-weight:800;color:#9be0c0}.itp-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.itp-breakdown>div{padding:13px;border-radius:10px;background:#ffffff12}.itp-breakdown span{display:block;color:#cbd5e1;font-size:.8rem}.itp-breakdown strong{display:block;margin-top:5px;font-size:1.1rem}.itp-alert{padding:13px 15px;border-left:4px solid #d39a36;background:#fff7e8;border-radius:8px;color:#684b16;margin:14px 0}.itp-ok{border-left-color:#24845e;background:#edf8f2;color:#20563f}.itp-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.itp-links a{color:#8ed8ba;text-decoration:underline}.itp-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.itp-check input{width:auto;margin-top:4px}.itp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.itp-note{font-size:.84rem;color:#64748b;line-height:1.6}.itp-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#e8f2f5;color:#244a5b;font-size:.78rem;font-weight:700}@media(max-width:700px){.itp-grid{grid-template-columns:1fr}.itp-section{padding:16px}.itp-breakdown{grid-template-columns:1fr}.itp-actions>*{width:100%;text-align:center}}
+    .itp-shell{max-width:1050px;margin:36px auto 70px}.itp-intro{max-width:780px}.itp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.itp-field{display:flex;flex-direction:column;gap:7px}.itp-field label{font-weight:650;font-size:.94rem}.itp-field input,.itp-field select{width:100%;min-height:45px;padding:10px 12px;border:1px solid #cbd5df;border-radius:9px;background:#fff;color:#172536;font:inherit}.itp-field small,.itp-help{color:#64748b;font-size:.83rem;line-height:1.5}.itp-field [hidden]{display:none!important}.itp-section{margin:22px 0;padding:22px;border:1px solid #dce4ec;border-radius:16px;background:#fff}.itp-section h2{margin:0 0 7px;font-size:1.2rem}.itp-result{display:none;margin-top:22px;padding:24px;border-radius:16px;background:#102b3b;color:#f8fafc}.itp-result .itp-total{font-size:clamp(2rem,5vw,3rem);font-weight:800;color:#9be0c0}.itp-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.itp-breakdown>div{padding:13px;border-radius:10px;background:#ffffff12}.itp-breakdown span{display:block;color:#cbd5e1;font-size:.8rem}.itp-breakdown strong{display:block;margin-top:5px;font-size:1.1rem}.itp-alert{padding:13px 15px;border-left:4px solid #d39a36;background:#fff7e8;border-radius:8px;color:#684b16;margin:14px 0}.itp-ok{border-left-color:#24845e;background:#edf8f2;color:#20563f}.itp-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.itp-links a{color:#8ed8ba;text-decoration:underline}.itp-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.itp-check input{width:auto;margin-top:4px}.itp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.itp-note{font-size:.84rem;color:#64748b;line-height:1.6}.itp-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#e8f2f5;color:#244a5b;font-size:.78rem;font-weight:700}@media(max-width:700px){.itp-grid{grid-template-columns:1fr}.itp-section{padding:16px}.itp-breakdown{grid-template-columns:1fr}.itp-actions>*{width:100%;text-align:center}}
     .itp-reference-tools{background:linear-gradient(145deg,#f8fbfc,#edf3f5)}.itp-reference-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.itp-reference-link{display:flex;flex-direction:column;gap:9px;min-width:0;padding:19px;border:1px solid #d5e0e5;border-radius:14px;background:#fff;color:#243b49;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}.itp-reference-link:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(23,43,58,.09)}.itp-reference-link.official{border-color:#9bb9a9;background:#f8fcf9}.itp-reference-label{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#647782}.itp-reference-link strong{font-size:1.04rem;color:#203746;line-height:1.3}.itp-reference-link>span:not(.itp-reference-label):not(.itp-reference-cta){font-size:.87rem;color:#667782;line-height:1.5}.itp-reference-cta{margin-top:auto;padding-top:5px;font-weight:750;color:#315d70}@media(max-width:700px){.itp-reference-links{grid-template-columns:1fr}}
   </style>
 </head>
@@ -30,6 +30,7 @@
       <h1>Calculadora avanzada del ITP</h1>
       <p class="lead">Simula la transmisión de un vehículo usado y consulta cómo se determina la base imponible, qué tipo puede corresponder y qué documentación conviene comprobar antes de presentar el modelo 621.</p>
       <p class="itp-note">La herramienta separa el cálculo matemático de la valoración fiscal: no inventa el precio oficial de un modelo ni sustituye la valoración de la Agencia Tributaria de Andalucía.</p>
+      <p class="itp-note">El desplegable utiliza un catálogo internacional de marcas y modelos (turismos, motocicletas, ciclomotores y otras categorías). No identifica por sí solo la versión fiscal exacta ni calcula el valor oficial. <a href="VEHICLESDB-ATTRIBUTION.md" target="_blank" rel="noopener">Ver atribución y fuentes del catálogo</a>. Vehicle data by <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a>.</p>
     </div>
 
     <section class="itp-section">
@@ -46,8 +47,9 @@
       <h2>2. Identificación y características</h2>
       <div class="itp-grid">
         <div class="itp-field"><label for="itp-clase">Clase de vehículo</label><select id="itp-clase"><option value="turismo">Turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta / ciclomotor</option><option value="quad">Quad</option><option value="autocaravana">Autocaravana</option><option value="embarcacion">Embarcación</option><option value="otro">Otro / no incluido</option></select></div>
-        <div class="itp-field"><label for="itp-marca">Marca</label><input id="itp-marca" type="text" placeholder="Ej. SEAT"></div>
-        <div class="itp-field"><label for="itp-modelo">Modelo / versión exacta</label><input id="itp-modelo" type="text" placeholder="Ej. León 1.5 TSI Style"></div>
+        <div class="itp-field"><label for="itp-marca">Marca</label><select id="itp-marca"><option value="">Cargando catálogo de marcas…</option></select><input id="itp-marca-otro" type="text" placeholder="Escribe la marca" hidden><small>Selecciona la marca para mostrar únicamente sus modelos.</small></div>
+        <div class="itp-field"><label for="itp-modelo">Modelo</label><select id="itp-modelo" disabled><option value="">Primero selecciona una marca</option></select><input id="itp-modelo-otro" type="text" placeholder="Escribe el modelo" hidden><small>Si no aparece, selecciona «Otro modelo» y escríbelo manualmente.</small></div>
+        <div class="itp-field"><label for="itp-version">Versión / acabado / motorización (opcional)</label><input id="itp-version" type="text" placeholder="Ej. 1.5 TSI 150 CV Style DSG"><small>Completa aquí la versión exacta que figura en la ficha técnica o en las tablas fiscales.</small></div>
         <div class="itp-field"><label for="itp-matricula">Matrícula (opcional)</label><input id="itp-matricula" type="text" placeholder="1234 ABC"></div>
         <div class="itp-field"><label for="itp-fecha-matricula">Fecha de primera matriculación</label><input id="itp-fecha-matricula" type="date"></div>
         <div class="itp-field"><label for="itp-potencia">Potencia fiscal (CVF)</label><input id="itp-potencia" type="number" min="0" step="0.01" placeholder="Dato de ficha técnica"><small>No confundas CVF (potencia fiscal) con CV o kW de potencia comercial.</small></div>
@@ -127,6 +129,91 @@
     const years = date => { if(!date) return null; const d=new Date(date+'T12:00:00'); const now=new Date($('itp-fecha').value+'T12:00:00'); let y=now.getFullYear()-d.getFullYear(); if(now.getMonth()<d.getMonth() || (now.getMonth()===d.getMonth() && now.getDate()<d.getDate())) y--; return Math.max(0,y); };
     const depreciation = age => { if(age===null) return null; if(age<=1)return 1; if(age<=2)return .84; if(age<=3)return .67; if(age<=4)return .56; if(age<=5)return .47; if(age<=6)return .39; if(age<=7)return .34; if(age<=8)return .28; if(age<=9)return .24; if(age<=10)return .19; if(age<=11)return .17; if(age<=12)return .13; return .10; };
     const num = id => Math.max(0,Number($(id).value)||0);
+
+    // Catálogo local y versionado: no depende de una API externa en cada visita.
+    const vehicleCatalogUrl = new URL('vehicles-catalog.json', document.baseURI);
+    let vehicleMakes = [];
+    let vehicleModels = [];
+    const vehicleKindsByClass = {
+      turismo: ['car'],
+      todoterreno: ['car'],
+      motocicleta: ['motorcycle','moped'],
+      quad: ['motorcycle'],
+      autocaravana: ['car','van'],
+      embarcacion: [],
+      otro: ['car','motorcycle','moped','van','truck','bus']
+    };
+    const brandSelect = $('itp-marca');
+    const modelSelect = $('itp-modelo');
+    const brandOther = $('itp-marca-otro');
+    const modelOther = $('itp-modelo-otro');
+    const modelOption = (label, value='') => new Option(label, value);
+    function refreshVehicleMakes() {
+      const kinds = vehicleKindsByClass[$('itp-clase').value] || [];
+      brandSelect.replaceChildren(modelOption(kinds.length ? 'Selecciona una marca' : 'Catálogo no disponible para esta clase'));
+      const available = vehicleMakes.filter(make => make[2].some(kind => kinds.includes(kind)));
+      available.sort((a,b) => a[1].localeCompare(b[1], 'es', {sensitivity:'base'}));
+      available.forEach(make => brandSelect.add(modelOption(make[1], make[0])));
+      if (kinds.length) brandSelect.add(modelOption('Otra marca / no aparece en el catálogo', '__other__'));
+      brandSelect.disabled = !kinds.length || !vehicleMakes.length;
+      modelSelect.replaceChildren(modelOption('Primero selecciona una marca'));
+      modelSelect.disabled = true;
+      brandOther.hidden = true;
+      modelOther.hidden = true;
+      brandOther.value = '';
+      modelOther.value = '';
+    }
+    function refreshVehicleModels() {
+      const makeSlug = brandSelect.value;
+      modelSelect.replaceChildren(modelOption('Selecciona un modelo'));
+      modelOther.hidden = true;
+      modelOther.value = '';
+      if (makeSlug === '__other__') {
+        modelSelect.disabled = true;
+        modelSelect.replaceChildren(modelOption('Escribe el modelo en el campo manual'));
+        modelOther.hidden = false;
+        return;
+      }
+      const kinds = vehicleKindsByClass[$('itp-clase').value] || [];
+      const matches = vehicleModels.filter(model => model[0] === makeSlug && kinds.includes(model[3]));
+      matches.sort((a,b) => a[2].localeCompare(b[2], 'es', {numeric:true, sensitivity:'base'}));
+      matches.forEach(model => modelSelect.add(modelOption(model[2], model[1]));
+      modelSelect.add(modelOption('Otro modelo / no aparece en el catálogo', '__other__'));
+      modelSelect.disabled = !makeSlug;
+    }
+    brandSelect.addEventListener('change', () => {
+      const isOther = brandSelect.value === '__other__';
+      brandOther.hidden = !isOther;
+      if (isOther) {
+        modelSelect.disabled = true;
+        modelSelect.replaceChildren(modelOption('Escribe el modelo en el campo manual'));
+        modelOther.hidden = false;
+      } else {
+        refreshVehicleModels();
+      }
+    });
+    modelSelect.addEventListener('change', () => {
+      const isOther = modelSelect.value === '__other__';
+      modelOther.hidden = !isOther;
+      if (!isOther) modelOther.value = '';
+    });
+    $('itp-clase').addEventListener('change', refreshVehicleMakes);
+    fetch(vehicleCatalogUrl).then(response => {
+      if (!response.ok) throw new Error('No se pudo cargar el catálogo de vehículos');
+      return response.json();
+    }).then(catalog => {
+      vehicleMakes = Array.isArray(catalog.makes) ? catalog.makes : [];
+      vehicleModels = Array.isArray(catalog.models) ? catalog.models : [];
+      refreshVehicleMakes();
+    }).catch(error => {
+      console.warn('Catálogo de vehículos no disponible:', error);
+      brandSelect.replaceChildren(modelOption('Catálogo no disponible · introduce los datos manualmente'));
+      brandSelect.disabled = true;
+      modelSelect.replaceChildren(modelOption('Introduce el modelo manualmente'));
+      modelSelect.disabled = true;
+      brandOther.hidden = false;
+      modelOther.hidden = false;
+    });
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click',()=>{
       const invalid=[...document.querySelectorAll('.itp-shell input[type=number],#itp-fecha')].find(x=>!x.checkValidity());
@@ -181,7 +268,7 @@
     document.querySelectorAll('.itp-shell input,.itp-shell select').forEach(x=>{x.addEventListener('input',()=>{$('itp-resultado').style.display='none';});x.addEventListener('change',()=>{$('itp-resultado').style.display='none';});});
     $('itp-fecha-matricula').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
     $('itp-fecha').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
-    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-08';$('itp-fecha-matricula').setCustomValidity('');$('itp-resultado').style.display='none';});
+    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-08';$('itp-fecha-matricula').setCustomValidity('');$('itp-resultado').style.display='none';refreshVehicleMakes();});
   })();
   </script>
 </body>
