@@ -68,7 +68,18 @@ try {
   }
 } catch { fail(`${edgePath}: missing server-side Premium verification function`); }
 
-if (errors.length) {
+
+const premiumCalcPath = "supabase/functions/premium-itp-calculate/index.ts";
+try {
+  const premiumCalc = read(premiumCalcPath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const tax = Math.round(base * rate * 100) / 100"]) {
+    if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
+  }
+  const clientCalc = read("calculadora-premium.js");
+  if (!clientCalc.includes("/functions/v1/premium-itp-calculate")) fail("calculadora-premium.js: missing server calculation call");
+  if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
+} catch { fail(`${premiumCalcPath}: missing server-side Premium calculation`); }
+\nif (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
