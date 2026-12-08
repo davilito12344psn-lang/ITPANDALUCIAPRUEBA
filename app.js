@@ -210,7 +210,7 @@ async function renderClientWorkspace(profile) {
       const { error } = await supabaseClient.from("directorio_usuarios").upsert(
         { user_id: profile.id, alias, visible: true }, { onConflict: "user_id" }
       );
-      if (result) result.textContent = error ? "No se pudo guardar el alias. Usa entre 3 y 40 caracteres." : "Alias guardado correctamente.";
+      if (result) result.textContent = error ? "No se pudo guardar el alias: debe tener entre 3 y 40 caracteres y no estar utilizado por otra cuenta." : "Alias guardado correctamente.";
       if (!error && recipientSelect) {
         const selected = recipientSelect.value;
         const { data: people } = await supabaseClient.from("directorio_usuarios")
