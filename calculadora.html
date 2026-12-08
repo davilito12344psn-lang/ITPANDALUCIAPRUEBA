@@ -60,7 +60,7 @@
       <div class="itp-grid">
         <div class="itp-field"><label for="itp-precio">Precio realmente pactado (€)</label><input id="itp-precio" type="number" min="0" step="0.01" placeholder="Ej. 8.500"></div>
         <div class="itp-field"><label for="itp-declarado">Valor que se pretende declarar (€)</label><input id="itp-declarado" type="number" min="0" step="0.01" placeholder="Si coincide con el precio, repítelo"></div>
-        <div class="itp-field"><label for="itp-tabla">Valor oficial de tablas 2026 ya depreciado (€)</label><input id="itp-tabla" type="number" min="0" step="0.01" placeholder="Introduce el resultado de la tabla oficial"><small>Usa la valoración oficial de la Junta o calcula el valor con la Orden HAC/1501/2025. No introduzcas aquí el precio original sin depreciar.</small></div>
+        <div class="itp-field"><label for="itp-tabla">Valor oficial de tablas 2026 ya depreciado (€)</label><input id="itp-tabla" type="number" min="0" step="0.01" placeholder="Resultado final de la valoración oficial"><small>Si ya has obtenido el valor final en la herramienta de la Junta, introdúcelo aquí.</small></div><div class="itp-field"><label for="itp-tabla-inicial">Precio medio de tablas del primer año (€)</label><input id="itp-tabla-inicial" type="number" min="0" step="0.01" placeholder="Solo si no tienes el valor final"><small>Valor exacto del modelo y versión en el anexo I de la Orden HAC/1501/2025, antes de aplicar depreciación.</small></div>
         <div class="itp-field"><label for="itp-mercado">Otra valoración de mercado acreditada (€)</label><input id="itp-mercado" type="number" min="0" step="0.01" placeholder="Opcional: tasación / informe"></div>
       </div>
       <div class="itp-alert">La base imponible no debe reducirse automáticamente por el mero hecho de que el vehículo esté deteriorado o el precio pactado sea bajo. Si existen daños, siniestro, kilometraje extraordinario o circunstancias singulares, conserva pruebas y solicita valoración individualizada.</div>
@@ -109,8 +109,8 @@
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click',()=>{
       const result=$('itp-resultado');
-      const price=euro('itp-precio'), declared=euro('itp-declarado'), table=euro('itp-tabla'), market=euro('itp-mercado');
-      const age=years($('itp-fecha-matricula').value);
+      const price=euro('itp-precio'), declared=euro('itp-declarado'), tableDirect=euro('itp-tabla'), tableInitial=euro('itp-tabla-inicial'), market=euro('itp-mercado');
+      const age=years($('itp-fecha-matricula').value);\n      const dep=depreciation(age);\n      const table=tableDirect || (tableInitial>0 && dep!==null ? tableInitial*dep : 0);
       const cls=$('itp-clase').value, seller=$('itp-vendedor').value, op=$('itp-operacion').value;
       const zero=$('itp-etiqueta').value==='cero' && ['turismo','todoterreno','motocicleta'].includes(cls);
       const cvf=num('itp-potencia');
@@ -128,7 +128,7 @@
       if($('itp-uso').value==='desconocido') warnings.push('No consta el uso anterior. Confirma si fue taxi, alquiler, autoescuela u otro uso antes de valorar.');
       if($('itp-cargas').checked) warnings.push('Las deudas o financiación pendiente no son deducibles por regla general de la base imponible de TPO, aunque estén garantizadas.');
       if($('itp-vinculadas').checked) warnings.push('La vinculación entre las partes requiere comprobar las reglas de valoración y la documentación de la operación.');
-      if(!price&&!declared&&!table&&!market) {alert('Introduce al menos el precio pactado, el valor declarado o una valoración oficial/de mercado.');return;}
+      if(!price&&!declared&&!tableDirect&&!tableInitial&&!market) {alert('Introduce al menos el precio pactado, el valor declarado o una valoración oficial/de mercado.');return;}
       if(!$('itp-tabla-consultada').checked) warnings.push('No has confirmado la consulta de las tablas/valoración oficial. La base calculada no es una validación de la valoración fiscal.');
       if(age===null) warnings.push('Falta la fecha de primera matriculación: no puede contrastarse la antigüedad ni el porcentaje de depreciación.');
       const candidates=[{name:'Precio pactado',value:price},{name:'Valor declarado',value:declared},{name:'Valor oficial de tablas introducido',value:table},{name:'Otra valoración acreditada',value:market}].filter(x=>x.value>0);
@@ -137,7 +137,7 @@
       if(table>0 && price>table) details.push('El precio pactado supera el valor de tablas introducido; se toma el importe superior para esta simulación.');
       if(table>0 && declared>table) details.push('El valor declarado supera el valor de tablas introducido; se toma el importe superior.');
       if(table===0) details.push('No se ha facilitado el valor de tablas. Se utiliza el mayor importe declarado entre precio, valor declarado y tasación aportada, pero esto no acredita que coincida con el valor fiscal de mercado.');
-      if(table>0 && age!==null) details.push('El valor de tablas se ha introducido como importe final ya depreciado; no se vuelve a aplicar el coeficiente por antigüedad para evitar duplicar la depreciación.');
+      if(tableDirect>0) details.push('Se utiliza el valor final de tablas que has introducido; no se aplica una segunda depreciación.');\n      else if(tableInitial>0 && dep!==null) details.push('Valor inicial de tablas '+money(tableInitial)+' × coeficiente de antigüedad '+(dep*100).toLocaleString('es-ES')+' % = '+money(table)+'. Verifica que el modelo, versión, periodo comercial y uso coinciden exactamente con el anexo I y IV de la Orden HAC/1501/2025.');\n      else if(tableInitial>0) warnings.push('No se puede depreciar el valor inicial de tablas sin fecha de primera matriculación.');
       const tax=base*rate;
       const date=$('itp-fecha').value;
       const filingDate=date?new Date(new Date(date+'T12:00:00').getTime()+1):null;
