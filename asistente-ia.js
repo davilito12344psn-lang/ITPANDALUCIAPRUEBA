@@ -75,7 +75,7 @@
   launch.addEventListener("click", () => panel.hidden ? open() : close());
   root.querySelector(".ia-close").addEventListener("click", close);
   root.querySelectorAll(".ia-suggestions button").forEach(b => b.addEventListener("click", () => { input.value = b.textContent; form.requestSubmit(); }));
-  addMessage("assistant", "¡Hola! Soy el asistente de ITPRF Andalucía. Puedo orientarte por la web, explicarte qué trámite corresponde y acompañarte paso a paso. ¿Qué necesitas resolver?");
+  addMessage("assistant", "¡Hola! Soy el asistente de ITPRF Andalucía. Primero intento resolver gratis las preguntas frecuentes y ayudarte a encontrar la sección adecuada de la web. Si tu consulta requiere un estudio individual, te indicaré cómo contactar con nosotros. Para algunas consultas complejas puede intervenir OpenAI como apoyo, siempre que esté disponible.");
   const send = async text => {
     if (busy || !text.trim()) return;
     busy = true; input.disabled = true; form.querySelector("button").disabled = true;
