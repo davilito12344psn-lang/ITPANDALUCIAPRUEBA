@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.premium-itp-calculate]
 verify_jwt = true
+
+[functions.premium-sociedades-calculate]
+verify_jwt = true
