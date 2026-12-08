@@ -185,7 +185,7 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
     if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
   }
   const isdPage = read("sucesiones-donaciones.html");
