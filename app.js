@@ -614,6 +614,7 @@ function initializeSite() {
   if (navbar) navbar.appendChild(themeButton);
 
   ensureAuthUI();
+  document.addEventListener("click", event => { if (event.target.closest("[data-print-page]")) window.print(); });
   // El botón abre el formulario inmediatamente, sin esperar a que cargue Supabase.
   document.addEventListener("click", event => {
     const trigger = event.target.closest("[data-auth-open], .login-open");
