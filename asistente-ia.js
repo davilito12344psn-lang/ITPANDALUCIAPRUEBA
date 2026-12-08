@@ -3,7 +3,6 @@
   "use strict";
   if (document.getElementById("itprf-assistant")) return;
   const SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
-  const SUPABASE_ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sZmRxZHJvcXR6cHRmamJnYmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzYxNzQsImV4cCI6MjExMjI1MjE3NH0.c5wV4estwbJLYdUs7WR5IZVoTr7pVEAcA6uVbM2FQJg";
   const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
   const page = location.pathname.split("/").pop() || "index.html";
   const title = document.querySelector("h1")?.textContent?.trim() || document.title;
@@ -56,7 +55,7 @@
     try {
       const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
-        headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY,"Authorization":"Bearer " + SUPABASE_ANON_JWT},
+        headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
         body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,routes}})
       });
       const data = await response.json().catch(() => ({}));
