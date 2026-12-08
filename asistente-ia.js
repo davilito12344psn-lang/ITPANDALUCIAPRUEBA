@@ -54,6 +54,22 @@
     body.append(document.createTextNode(text.slice(last)));
     item.append(label, body); messages.append(item); messages.scrollTop = messages.scrollHeight; return item;
   };
+  const setMessageText = (node, text) => {
+    node.replaceChildren();
+    const urlPattern = /https:\/\/[^\s)<>]+/g;
+    let last = 0, match;
+    while ((match = urlPattern.exec(text)) !== null) {
+      node.append(document.createTextNode(text.slice(last, match.index)));
+      try {
+        const url = new URL(match[0]);
+        if (url.protocol === "https:") {
+          const link = document.createElement("a"); link.href = url.href; link.textContent = match[0]; link.target = "_blank"; link.rel = "noopener noreferrer"; node.append(link);
+        } else node.append(document.createTextNode(match[0]));
+      } catch { node.append(document.createTextNode(match[0])); }
+      last = match.index + match[0].length;
+    }
+    node.append(document.createTextNode(text.slice(last)));
+  };
   const open = () => { panel.hidden = false; launch.setAttribute("aria-expanded","true"); input.focus(); };
   const close = () => { panel.hidden = true; launch.setAttribute("aria-expanded","false"); launch.focus(); };
   launch.addEventListener("click", () => panel.hidden ? open() : close());
@@ -78,7 +94,7 @@
       if (!response.ok) throw new Error(data.error || (response.status === 401 ? "No se ha podido validar la conexión del asistente." : "El asistente no está disponible en este momento."));
       const answer = String(data.answer || "").trim();
       if (!answer) throw new Error("No he recibido una respuesta. Inténtalo de nuevo.");
-      waiting.querySelector(".ia-message-text").textContent = answer;
+      setMessageText(waiting.querySelector(".ia-message-text"), answer);
       history.push({role:"assistant",content:answer});
     } catch (error) {
       waiting.querySelector(".ia-message-text").textContent = error.name === "AbortError" ? "La consulta está tardando demasiado. Inténtalo de nuevo con una pregunta más concreta." : (error.message || "No se ha podido conectar. Inténtalo de nuevo más tarde.");
