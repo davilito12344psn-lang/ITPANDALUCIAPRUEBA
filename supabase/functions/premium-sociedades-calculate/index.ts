@@ -24,11 +24,14 @@ Deno.serve(async(req:Request)=>{
   const increases=n(x.increases,"aumentos");const decreases=n(x.decreases,"disminuciones");
   const reserve=n(x.capitalizationReserve,"reserva");const losses=n(x.lossesApplied,"BIN compensadas");
   const credits=n(x.credits,"deducciones");const withheld=n(x.withheld,"retenciones");const installments=n(x.installments,"pagos fraccionados");
-  const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax==="yes")throw new Error("La tributación mínima del artículo 30 bis LIS requiere un cálculo específico no incluido en esta versión.");
+  const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);if(!Number.isInteger(months))throw new Error("La duración del período debe expresarse en meses enteros.");const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax==="yes")throw new Error("La tributación mínima del artículo 30 bis LIS requiere un cálculo específico no incluido en esta versión.");
   const preBase=Math.round((accountingResult+increases-decreases)*100)/100;
   if(reserve>Math.max(0,preBase))throw new Error("La reserva aplicada no puede superar la base previa positiva.");
   const afterReserve=Math.max(0,preBase-reserve);
-  if(losses>afterReserve)throw new Error("Las BIN compensadas no pueden superar la base positiva restante.");
+  const binLimitPercent=turnover>=60000000?0.25:turnover>=20000000?0.50:0.70;
+  const binMinimum=1000000*(months/12);
+  const binLimit=Math.min(afterReserve,Math.max(binMinimum,preBase*binLimitPercent));
+  if(losses>binLimit)throw new Error("La compensación de BIN supera el límite estimado de "+(binLimitPercent*100)+" % con mínimo de "+binMinimum.toLocaleString("es-ES")+" €. Revisa las excepciones legales.");
   const taxableBase=Math.max(0,Math.round((afterReserve-losses)*100)/100);
   let grossRaw=0,rateLabel="";
   if(type==="general"){grossRaw=taxableBase*.25;rateLabel="Tipo general · 25 %";}
