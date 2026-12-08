@@ -23,7 +23,7 @@ Deno.serve(async(req:Request)=>{
  if(!URL||!KEY)return reply({error:"Backend no configurado."},503);
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Inicia sesión con Premium o administrador."},401);
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
- const {data:userData,error:userError}=await supabase.auth.getUser();const user=userData?.user;
+ const {data:userData,error:userError}=await supabase.auth.getUser(auth.slice(7));const user=userData?.user;
  if(userError||!user)return reply({error:"Sesión no válida."},401);
  const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
  if(profileError||!profile||!(profile.nivel==="premium"||profile.es_admin===true))return reply({error:"Función exclusiva de miembros Premium y administradores."},403);
