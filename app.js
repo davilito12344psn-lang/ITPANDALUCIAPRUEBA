@@ -196,11 +196,11 @@ async function updateProtectedAreas() {
       area.innerHTML = `
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
-          <h2>Este simulador está reservado a Premium</h2>
-          <p>Inicia sesión con una cuenta Premium activa para utilizar esta herramienta. Si aún no tienes membresía, puedes consultar los servicios y solicitar información.</p>
+          <h2>Este es el tramo avanzado de la calculadora</h2>
+          <p>La versión gratuita permite una operación matemática básica. Para continuar con las funciones avanzadas necesitas iniciar sesión con una cuenta Premium activa. La suscripción prevista cuesta 40 € al mes; la pasarela de pago todavía no está operativa.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-            <a class="btn btn-secondary" href="premium.html">Ver área Premium</a>
+            <a class="btn btn-secondary" href="premium.html#membership-shop">Ver Premium · 40 €/mes</a>
             <a class="btn btn-secondary" href="tarifas.html">Consultar tarifas</a>
           </div>
         </section>`;
