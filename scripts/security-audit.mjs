@@ -99,12 +99,12 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -114,7 +114,7 @@ const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
 
@@ -148,6 +148,21 @@ try {
     if (!modelo303Client.includes(required)) fail(`calculadora-303-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${modelo303Path}: missing protected Model 303/REDA calculation`); }
+
+
+const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
+try {
+  const housing = read(housingPath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'profileType==="under35"', "base<=250000"]) {
+    if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
+  }
+  const housingPage = read("calculadora-itp-viviendas.html");
+  if (!housingPage.includes('id="house-calc" type="button" disabled') || !housingPage.includes("calculadora-itp-viviendas-server.js")) fail("calculadora-itp-viviendas.html: calculation must fail closed and use server client");
+  const housingClient = read("calculadora-itp-viviendas-server.js");
+  for (const required of ["/functions/v1/premium-itp-housing-calculate", "stopImmediatePropagation()", "auth.getSession()"]) {
+    if (!housingClient.includes(required)) fail(`calculadora-itp-viviendas-server.js: missing secure server integration ${required}`);
+  }
+} catch { fail(`${housingPath}: missing protected housing ITP calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
