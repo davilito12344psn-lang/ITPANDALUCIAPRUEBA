@@ -39,7 +39,7 @@
     item.className = "ia-message " + (role === "user" ? "ia-user" : "ia-bot");
     const label = document.createElement("span"); label.className = "ia-message-label"; label.textContent = role === "user" ? "Tú" : "Asistente";
     const body = document.createElement("div"); body.className = "ia-message-text";
-    const urlPattern = /(https:\\/\\/[^\\s)<>]+)/g;
+    const urlPattern = /https:\/\/[^\s)<>]+/g;
     let last = 0, match;
     while ((match = urlPattern.exec(text)) !== null) {
       body.append(document.createTextNode(text.slice(last, match.index)));
