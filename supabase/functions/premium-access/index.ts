@@ -57,8 +57,11 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
 
   if (profileError || !profile) return response({ error: "Entitlement unavailable" }, 403);
-  const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
-  const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
+  let adminMfaVerified = false;
+  if (profile.es_admin === true) {
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
+    adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
+  }
   return response({
     authenticated: true,
     user_id: userResult.user.id,
