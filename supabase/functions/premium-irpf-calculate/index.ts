@@ -1,0 +1,75 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
+const URL=Deno.env.get("SUPABASE_URL")??"";
+const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+const MAX_BODY=4096;
+function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","Pragma":"no-cache","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
+async function readBody(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid request");return data as Record<string,unknown>;}
+function num(v:unknown,name:string,max=1000000000){if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>max)throw new Error("Dato no válido: "+name);return v;}
+const stateScale:[[number,number],...Array<[number,number]>]=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
+const regional:Record<string,[number,number][]>={
+"Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Aragón":[[13072.5,.095],[21210,.12],[36960,.15],[52500,.185],[60000,.205],[80000,.23],[90000,.24],[130000,.25],[Infinity,.255]],
+"Asturias":[[12450,.09],[17707.2,.12],[33007.2,.14],[53407.2,.192],[70000,.215],[90000,.225],[175000,.25],[Infinity,.26]],
+"Illes Balears":[[10000,.09],[18000,.1125],[30000,.1425],[48000,.175],[70000,.19],[90000,.2175],[120000,.2275],[175000,.2375],[Infinity,.2475]],
+"Canarias":[[13748,.09],[19422,.115],[35924,.14],[57566,.185],[93268,.235],[123745,.25],[Infinity,.26]],
+"Cantabria":[[13000,.085],[21000,.11],[35200,.145],[60000,.18],[90000,.225],[Infinity,.245]],
+"Castilla-La Mancha":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Castilla y León":[[12450,.09],[20200,.12],[35200,.14],[53407.2,.185],[Infinity,.215]],
+"Cataluña":[[12500,.095],[22000,.125],[33000,.16],[53000,.19],[90000,.215],[120000,.235],[175000,.245],[Infinity,.255]],
+"Extremadura":[[12450,.08],[20200,.10],[24200,.16],[35200,.175],[60000,.21],[80200,.235],[99200,.24],[120200,.245],[Infinity,.25]],
+"Galicia":[[12985.35,.09],[21068.6,.1165],[35200,.149],[60000,.184],[Infinity,.225]],
+"Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]],
+"Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]],
+"La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
+"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]
+};
+const regionalMinimum:Record<string,number>={"Andalucía":5790,"Asturias":6105,"Canarias":5606,"Galicia":5789,"Comunidad de Madrid":5956.65,"Comunitat Valenciana":6105};
+function progressive(base:number,scale:[number,number][]){let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;}
+function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return 7302-1.75*(rnt-14852);if(rnt<19747.5)return 2364.34-1.14*(rnt-17673.52);return 0;}
+Deno.serve(async(req:Request)=>{
+ const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
+ if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+ if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
+ if(Number(req.headers.get("content-length")??"0")>MAX_BODY)return reply({error:"Request too large"},413);
+ const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Authentication required"},401);
+ const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
+ const {data:userResult,error:authError}=await supabase.auth.getUser();if(authError||!userResult.user)return reply({error:"Invalid session"},401);
+ const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
+ if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
+ if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"Administrator MFA required",mfa_required:true},403);}
+ else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
+ let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
+ try{
+  const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability);
+  const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100);
+  const salary=num(x.salary,"salario"),species=num(x.species,"retribuciones en especie"),ss=num(x.socialSecurity,"Seguridad Social"),withheld=num(x.withheld,"retenciones");
+  const otherIds=["capital","rentals","business","gains","contributions","donations"];
+  const other=otherIds.map(id=>num(x[id],id));
+  let unsupported="";
+  if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
+  else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
+  else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
+  else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
+  else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
+  else if(children!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
+  else if(other.some(v=>v!==0))unsupported="Para calcular correctamente otras rentas, reducciones y deducciones hacen falta reglas de integración y compensación. Este módulo solo admite rendimientos del trabajo.";
+  else if(species!==0)unsupported="Las retribuciones en especie requieren valoración fiscal e ingreso a cuenta. Este módulo admite de momento solo retribución dineraria.";
+  else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular.";
+  if(unsupported)return reply({status:"unsupported",message:unsupported});
+  const rnt=Math.max(0,salary-ss);
+  const otherExpenses=Math.min(2000,rnt);
+  const net=Math.max(0,rnt-otherExpenses);
+  const reduction=workReduction(rnt);
+  const taxable=Math.max(0,net-reduction);
+  const stateMinimum=Math.min(5550,taxable);
+  const regionMinimum=Math.min(regionalMinimum[community],taxable);
+  const stateQuota=Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale));
+  const regionalQuota=Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community]));
+  const grossQuota=stateQuota+regionalQuota;
+  const balance=grossQuota-withheld;
+  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,withheld,balance:Math.round(balance*100)/100,
+   message:"Cálculo de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. No incluye deducciones estatales/autonómicas, cuota del ahorro, pagos fraccionados, tributación conjunta ni otras especialidades. No es una declaración Modelo 100 completa."});
+ }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
+});
