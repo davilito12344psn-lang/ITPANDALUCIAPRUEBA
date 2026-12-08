@@ -107,6 +107,11 @@ if (!mfaUi.includes("auth.mfa.enroll") || !mfaUi.includes("auth.mfa.challenge") 
 const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
+const smoke = read("scripts/security-runtime-smoke.mjs");
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate"]) {
+  if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
+}
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
