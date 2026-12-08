@@ -171,7 +171,7 @@ async function renderClientWorkspace(profile) {
       button.disabled = true;
       if (status) status.textContent = "Enviando…";
       const { error } = await supabaseClient.from("mensajes_cliente").insert({
-        sender_id: profile.id, recipient_id: null,
+        sender_id: profile.id, recipient_id: String(form.get("recipient") || "").trim() || null,
         asunto: String(form.get("subject") || "").trim(),
         cuerpo: String(form.get("body") || "").trim()
       });
@@ -180,12 +180,47 @@ async function renderClientWorkspace(profile) {
         console.error("Error enviando mensaje:", error.message);
       } else {
         messageForm.reset();
-        if (status) status.textContent = "Mensaje enviado a la gestoría.";
+        if (status) status.textContent = String(form.get("recipient") || "").trim() ? "Mensaje privado enviado al usuario seleccionado." : "Mensaje enviado a la gestoría.";
         await loadMessages(profile);
       }
       button.disabled = false;
     };
   }
+
+  const recipientSelect = messageForm?.querySelector('select[name="recipient"]');
+  if (recipientSelect) {
+    const { data: directory, error: directoryError } = await supabaseClient.from("directorio_usuarios")
+      .select("user_id,alias").eq("visible", true).order("alias");
+    if (!directoryError && directory) directory.filter(person => person.user_id !== profile.id).forEach(person => {
+      recipientSelect.add(new Option(person.alias, person.user_id));
+    });
+  }
+  const aliasForm = document.getElementById("profile-alias-form");
+  if (aliasForm) {
+    const aliasInput = aliasForm.querySelector('input[name="alias"]');
+    const { data: ownDirectory } = await supabaseClient.from("directorio_usuarios")
+      .select("alias").eq("user_id", profile.id).maybeSingle();
+    if (aliasInput && ownDirectory?.alias) aliasInput.value = ownDirectory.alias;
+    aliasForm.onsubmit = async event => {
+      event.preventDefault();
+      const alias = String(new FormData(aliasForm).get("alias") || "").trim();
+      const result = document.getElementById("profile-alias-status");
+      const { error } = await supabaseClient.from("directorio_usuarios").upsert(
+        { user_id: profile.id, alias, visible: true }, { onConflict: "user_id" }
+      );
+      if (result) result.textContent = error ? "No se pudo guardar el alias. Usa entre 3 y 40 caracteres." : "Alias guardado correctamente.";
+      if (!error && recipientSelect) {
+        const selected = recipientSelect.value;
+        const { data: people } = await supabaseClient.from("directorio_usuarios")
+          .select("user_id,alias").eq("visible", true).order("alias");
+        recipientSelect.replaceChildren(new Option("Gestoría (mensaje privado al equipo)", ""));
+        (people || []).filter(person => person.user_id !== profile.id)
+          .forEach(person => recipientSelect.add(new Option(person.alias, person.user_id)));
+        recipientSelect.value = selected;
+      }
+    };
+  }
+
   await loadNotices(profile);
   await loadMessages(profile);
   if (adminPanel) {
@@ -242,7 +277,15 @@ async function loadNotices(profile) {
     const title = document.createElement("h3"); title.textContent = item.titulo;
     const body = document.createElement("p"); body.textContent = item.cuerpo;
     article.append(tag,title,body);
-    if (item.fecha_importante) { const date=document.createElement("time"); date.dateTime=item.fecha_importante; date.textContent=new Date(item.fecha_importante+"T12:00:00").toLocaleDateString("es-ES"); article.append(date); }
+    if (item.fecha_importante) {
+      const date=document.createElement("time"); date.dateTime=item.fecha_importante;
+      const today = new Date(); today.setHours(0,0,0,0);
+      const due = new Date(item.fecha_importante+"T00:00:00");
+      const days = Math.round((due-today)/86400000);
+      date.textContent = new Date(item.fecha_importante+"T12:00:00").toLocaleDateString("es-ES") + (days < 0 ? " · fecha vencida" : days === 0 ? " · hoy" : " · en " + days + " días");
+      date.className = days < 0 ? "notice-date overdue" : days <= 14 ? "notice-date soon" : "notice-date";
+      article.append(date);
+    }
     if (item.fuente_url) { const link=document.createElement("a"); link.href=item.fuente_url; link.target="_blank"; link.rel="noopener"; link.textContent="Consultar fuente oficial"; article.append(link); }
     box.append(article);
   });
@@ -256,13 +299,16 @@ async function loadMessages(profile) {
   box.replaceChildren();
   if (error) { box.textContent = "No se han podido cargar los mensajes."; console.error(error.message); return; }
   if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
+  const { data: directory } = await supabaseClient.from("directorio_usuarios").select("user_id,alias").eq("visible", true);
+  const aliases = new Map((directory || []).map(person => [person.user_id, person.alias]));
   for (const item of data) {
     const article=document.createElement("article"); article.className="message-item";
     const title=document.createElement("h3"); title.textContent=item.asunto;
     const body=document.createElement("p"); body.textContent=item.cuerpo;
     const meta=document.createElement("time"); meta.textContent=new Date(item.creado_en).toLocaleString("es-ES");
     const direction=document.createElement("span"); direction.className="eyebrow";
-    direction.textContent=item.sender_id===profile.id ? "ENVIADO POR TI" : "MENSAJE DE LA GESTORÍA";
+    if (item.sender_id === profile.id) direction.textContent = item.recipient_id ? "ENVIADO A " + (aliases.get(item.recipient_id) || "OTRO USUARIO") : "ENVIADO A LA GESTORÍA";
+    else direction.textContent = "DE " + (aliases.get(item.sender_id) || "USUARIO");
     article.append(direction,title,body,meta);
     if (item.recipient_id===profile.id && !item.leido_en) {
       const button=document.createElement("button"); button.className="btn btn-quiet"; button.type="button"; button.textContent="Marcar como leído";
@@ -295,6 +341,9 @@ async function initAuth() {
           </div>
           <div class="account-actions">
             <a class="btn btn-primary" href="irpf.html">${premium ? "Abrir simulador Modelo 100" : "Ver simulador Premium"}</a>
+            <a class="btn btn-secondary" href="calculadora-303.html">Modelo 303</a>
+            <a class="btn btn-secondary" href="calculadora-modulos.html">Módulos · Modelo 131</a>
+            <a class="btn btn-secondary" href="calculadora-130.html">Modelo 130</a>
             <a class="btn btn-secondary" href="index.html">Volver a la web</a>
             <button class="btn btn-quiet" id="logout-button" type="button">Cerrar sesión</button>
           </div>
@@ -359,6 +408,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (oldTramite) { oldTramite.href = "tramitacion-itp.html"; oldTramite.textContent = "Trámite ITP"; }
     const oldDocs = nav.querySelector('a[href="documentos.html"]'); if (oldDocs) oldDocs.remove();
     if (!nav.querySelector('a[href="tramitacion-irpf.html"]')) { const link=document.createElement("a"); link.href="tramitacion-irpf.html"; link.textContent="Trámite IRPF"; const before=nav.querySelector('a[href="tarifas.html"]'); nav.insertBefore(link,before||null); }
+    const fiscalLinks = [
+      ["calculadora-303.html", "Modelo 303"],
+      ["calculadora-modulos.html", "Módulos · 131"],
+      ["calculadora-130.html", "Modelo 130"]
+    ];
+    fiscalLinks.forEach(([href, label]) => {
+      if (!nav.querySelector('a[href="' + href + '"]')) {
+        const link = document.createElement("a");
+        link.href = href; link.textContent = label;
+        const before = nav.querySelector('a[href="tarifas.html"]');
+        nav.insertBefore(link, before || null);
+      }
+    });
     if (!nav.querySelector('a[href="cuenta.html"]')) {
       const accountLink = document.createElement("a");
       accountLink.href = "cuenta.html";
