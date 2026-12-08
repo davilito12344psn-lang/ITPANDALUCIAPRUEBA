@@ -315,7 +315,7 @@ async function renderClientWorkspace(profile) {
   await loadNotices(profile);
   await loadMessages(profile);
   if (adminPanel) {
-    adminPanel.hidden = !profile.es_admin;
+    adminPanel.hidden = verifiedAccess?.admin !== true;
     const noticeForm = document.getElementById("admin-notice-form");
     if (noticeForm) noticeForm.onsubmit = async event => {
       event.preventDefault();
@@ -403,7 +403,7 @@ async function renderCaseTracking(profile) {
   }}
   const {data:alerts,error:alertError}=await supabaseClient.from("notificaciones_cliente").select("id,titulo,cuerpo,creado_en,leida_en").eq("usuario_id",profile.id).order("creado_en",{ascending:false}).limit(30);
   if(notices){notices.replaceChildren();if(alertError){notices.textContent="No se pudieron cargar las notificaciones.";}else if(!alerts?.length){notices.textContent="No tienes notificaciones nuevas.";}else for(const item of alerts){const card=document.createElement("article");card.className="notice-item";const h=document.createElement("h3");h.textContent=item.titulo;const p=document.createElement("p");p.textContent=item.cuerpo;const date=document.createElement("small");date.textContent=new Date(item.creado_en).toLocaleString("es-ES");card.append(h,p,date);if(!item.leida_en){const btn=document.createElement("button");btn.type="button";btn.className="btn btn-secondary";btn.textContent="Marcar como leída";btn.addEventListener("click",async()=>{const {error}=await supabaseClient.from("notificaciones_cliente").update({leida_en:new Date().toISOString()}).eq("id",item.id).eq("usuario_id",profile.id);if(!error)await renderCaseTracking(profile);});card.append(btn);}notices.append(card);}}
-  if(!profile.es_admin){if(admin)admin.hidden=true;return;}
+  if(verifiedAccess?.admin !== true){if(admin)admin.hidden=true;return;}
   if(admin)admin.hidden=false;
   const {data:users}=await supabaseClient.from("perfiles").select("id,email").order("email");
   const createForm=document.getElementById("admin-case-create-form"),clientSelect=createForm?.elements.client_id;
