@@ -147,6 +147,127 @@ async function updateProtectedAreas() {
   document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = !profile?.es_admin; });
 }
 
+
+async function renderClientWorkspace(profile) {
+  const noticeBox = document.getElementById("client-notice-list");
+  const messageBox = document.getElementById("client-message-list");
+  const status = document.getElementById("client-message-status");
+  const messageForm = document.getElementById("client-message-form");
+  const adminPanel = document.getElementById("admin-notice-tools");
+  if (!noticeBox || !messageBox) return;
+  if (!profile || !supabaseClient) {
+    noticeBox.textContent = "Inicia sesión para consultar los avisos y fechas fiscales.";
+    messageBox.textContent = "Inicia sesión para consultar tus mensajes.";
+    if (messageForm) messageForm.querySelector("button").disabled = true;
+    if (adminPanel) adminPanel.hidden = true;
+    return;
+  }
+  if (messageForm) {
+    messageForm.querySelector("button").disabled = false;
+    messageForm.onsubmit = async event => {
+      event.preventDefault();
+      const form = new FormData(messageForm);
+      const button = messageForm.querySelector("button");
+      button.disabled = true;
+      if (status) status.textContent = "Enviando…";
+      const { error } = await supabaseClient.from("mensajes_cliente").insert({
+        sender_id: profile.id, recipient_id: null,
+        asunto: String(form.get("subject") || "").trim(),
+        cuerpo: String(form.get("body") || "").trim()
+      });
+      if (error) {
+        if (status) status.textContent = "No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.";
+        console.error("Error enviando mensaje:", error.message);
+      } else {
+        messageForm.reset();
+        if (status) status.textContent = "Mensaje enviado a la gestoría.";
+        await loadMessages(profile);
+      }
+      button.disabled = false;
+    };
+  }
+  await loadNotices(profile);
+  await loadMessages(profile);
+  if (adminPanel) {
+    adminPanel.hidden = !profile.es_admin;
+    const noticeForm = document.getElementById("admin-notice-form");
+    if (noticeForm) noticeForm.onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(noticeForm);
+      const { error } = await supabaseClient.from("avisos_cliente").insert({
+        titulo: String(data.get("title") || "").trim(),
+        cuerpo: String(data.get("body") || "").trim(),
+        categoria: String(data.get("category") || "general"),
+        fecha_importante: data.get("date") || null,
+        fuente_url: String(data.get("source") || "").trim() || null,
+        publicado: true, creado_por: profile.id
+      });
+      const result = document.getElementById("admin-notice-status");
+      if (result) result.textContent = error ? "No se pudo publicar el aviso." : "Aviso publicado.";
+      if (error) console.error("Error publicando aviso:", error.message);
+      else { noticeForm.reset(); await loadNotices(profile); }
+    };
+    const adminMessageForm = document.getElementById("admin-message-form");
+    if (adminMessageForm) adminMessageForm.onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(adminMessageForm);
+      const { error } = await supabaseClient.from("mensajes_cliente").insert({
+        sender_id: profile.id, recipient_id: String(data.get("recipient") || "").trim(),
+        asunto: String(data.get("subject") || "").trim(), cuerpo: String(data.get("body") || "").trim()
+      });
+      const result = document.getElementById("admin-message-status");
+      if (result) result.textContent = error ? "No se pudo enviar. Comprueba el UUID del usuario." : "Mensaje enviado.";
+      if (error) console.error("Error enviando mensaje administrativo:", error.message);
+      else { adminMessageForm.reset(); await loadMessages(profile); }
+    };
+  }
+}
+async function loadNotices(profile) {
+  const box = document.getElementById("client-notice-list");
+  if (!box) return;
+  const { data, error } = await supabaseClient.from("avisos_cliente")
+    .select("id,titulo,cuerpo,categoria,fecha_importante,fuente_url,creado_en")
+    .order("fecha_importante", { ascending: true, nullsFirst: false }).limit(30);
+  box.replaceChildren();
+  if (error) { box.textContent = "No se han podido cargar los avisos."; console.error(error.message); return; }
+  if (!data?.length) { box.textContent = "Todavía no hay avisos publicados. Aquí aparecerán las fechas fiscales y comunicaciones importantes."; return; }
+  data.forEach(item => {
+    const article = document.createElement("article"); article.className = "notice-item";
+    const tag = document.createElement("span"); tag.className = "eyebrow"; tag.textContent = item.categoria || "GENERAL";
+    const title = document.createElement("h3"); title.textContent = item.titulo;
+    const body = document.createElement("p"); body.textContent = item.cuerpo;
+    article.append(tag,title,body);
+    if (item.fecha_importante) { const date=document.createElement("time"); date.dateTime=item.fecha_importante; date.textContent=new Date(item.fecha_importante+"T12:00:00").toLocaleDateString("es-ES"); article.append(date); }
+    if (item.fuente_url) { const link=document.createElement("a"); link.href=item.fuente_url; link.target="_blank"; link.rel="noopener"; link.textContent="Consultar fuente oficial"; article.append(link); }
+    box.append(article);
+  });
+}
+async function loadMessages(profile) {
+  const box = document.getElementById("client-message-list");
+  if (!box) return;
+  const { data, error } = await supabaseClient.from("mensajes_cliente")
+    .select("id,sender_id,recipient_id,asunto,cuerpo,leido_en,creado_en")
+    .order("creado_en", { ascending: false }).limit(40);
+  box.replaceChildren();
+  if (error) { box.textContent = "No se han podido cargar los mensajes."; console.error(error.message); return; }
+  if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
+  for (const item of data) {
+    const article=document.createElement("article"); article.className="message-item";
+    const title=document.createElement("h3"); title.textContent=item.asunto;
+    const body=document.createElement("p"); body.textContent=item.cuerpo;
+    const meta=document.createElement("time"); meta.textContent=new Date(item.creado_en).toLocaleString("es-ES");
+    const direction=document.createElement("span"); direction.className="eyebrow";
+    direction.textContent=item.sender_id===profile.id ? "ENVIADO POR TI" : "MENSAJE DE LA GESTORÍA";
+    article.append(direction,title,body,meta);
+    if (item.recipient_id===profile.id && !item.leido_en) {
+      const button=document.createElement("button"); button.className="btn btn-quiet"; button.type="button"; button.textContent="Marcar como leído";
+      button.onclick=async()=>{const {error:updateError}=await supabaseClient.from("mensajes_cliente").update({leido_en:new Date().toISOString()}).eq("id",item.id);if(!updateError)loadMessages(profile);};
+      article.append(button);
+    }
+    box.append(article);
+  }
+}
+
 async function initAuth() {
   if (!supabaseClient || authInitialized) return;
   authInitialized = true;
@@ -183,8 +304,9 @@ async function initAuth() {
           <div class="account-empty"><p class="eyebrow">ÁREA PERSONAL</p><h2>Tu espacio en ITP Andalucía</h2><p>Inicia sesión para consultar tu perfil y el estado de tu membresía.</p><button class="btn btn-primary login-open" type="button">Iniciar sesión</button></div>`;
       }
     }
+    await renderClientWorkspace(currentProfile);
     supabaseClient.auth.onAuthStateChange(() => {
-      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); }, 0);
+      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
     console.error("No se pudo iniciar la sesión:", error);
