@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authorization } },
   });
 
-  const { data: userResult, error: authError } = await supabase.auth.getUser();
+  const { data: userResult, error: authError } = await supabase.auth.getUser(authorization.slice(7));
   if (authError || !userResult.user) return response({ error: "Invalid session" }, 401);
 
   // RLS restricts this lookup to the authenticated user's own profile.
