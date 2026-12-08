@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const button = $("house-calc");
+  const button = $("house-premium-calc");
   if (!button) return;
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   button.disabled = false;
