@@ -138,13 +138,13 @@ try {
 const modelo303Path = "supabase/functions/premium-modelo303-calculate/index.ts";
 try {
   const modelo303 = read(modelo303Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', 'mode === "general"', 'mode === "reda"', "volume <= 85000"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', 'mode === "general"', 'mode === "reda"', "volume <= 85000", "const volume = startedPrev ? annualizedVolume : volumeActual;"]) {
     if (!modelo303.includes(required)) fail(`${modelo303Path}: missing server-side access or calculation rule ${required}`);
   }
   const modelo303Page = read("calculadora-303.html");
-  if (!modelo303Page.includes('id="calc303" type="button" disabled') || !modelo303Page.includes('id="calcReda" type="button" disabled') || !modelo303Page.includes("calculadora-303-server.js")) fail("calculadora-303.html: standard and REDA calculations must fail closed and use server client");
+  if (!modelo303Page.includes('id="calc303" type="button" disabled') || !modelo303Page.includes('id="calcReda" type="button" disabled') || !modelo303Page.includes("calculadora-303-server.js") || !modelo303Page.includes("redaStartedPrev") || !modelo303Page.includes("redaAnnualizedVolume")) fail("calculadora-303.html: standard and REDA calculations must fail closed and use server client");
   const modelo303Client = read("calculadora-303-server.js");
-  for (const required of ["/functions/v1/premium-modelo303-calculate", "stopImmediatePropagation()", "auth.getSession()", 'mode: "reda"']) {
+  for (const required of ["/functions/v1/premium-modelo303-calculate", "stopImmediatePropagation()", "auth.getSession()", 'mode: "reda"', 'annualizedVolume: n("redaAnnualizedVolume")']) {
     if (!modelo303Client.includes(required)) fail(`calculadora-303-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${modelo303Path}: missing protected Model 303/REDA calculation`); }
