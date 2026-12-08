@@ -1,154 +1,17 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net 'sha256-qZVFpKysBfnnHEv9VMlYl+zwCe9kI7A42RydxwrlBZM='; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Simulador interactivo del Modelo 100 del IRPF por ejercicios fiscales.">
-<title>Modelo 100 IRPF | ITPRF Andalucía</title><link rel="stylesheet" href="styles.css">
-<style>
-.irpf-wizard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0 24px;box-shadow:var(--shadow)}
-.irpf-wizard-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--navy)}
-.irpf-wizard-top>div{display:grid;gap:3px}.irpf-kicker{font-size:.72rem;letter-spacing:.13em;color:var(--gold);font-weight:800}
-.irpf-progress{height:7px;background:#e9e5dc;border-radius:20px;overflow:hidden;margin:15px 0}
-.irpf-progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
-.irpf-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
-.irpf-step{border:0;background:transparent;color:var(--muted);padding:6px 2px;display:grid;justify-items:center;gap:6px;cursor:pointer;min-width:0}
-.irpf-step:disabled{cursor:default;opacity:.65}.irpf-step-number{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:750;background:white}
-.irpf-step.is-current .irpf-step-number{background:var(--navy);color:white;border-color:var(--navy)}
-.irpf-step.is-done .irpf-step-number{background:var(--sage);border-color:var(--sage);color:var(--navy)}
-.irpf-step-name{font-size:.72rem;text-align:center;line-height:1.2;overflow-wrap:anywhere}
-.irpf-page-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 28px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
-.irpf-page-controls span{font-size:.85rem;color:var(--muted);text-align:center;flex:1}
-.irpf-page-controls button:disabled{opacity:.4;cursor:not-allowed}
-.irpf-section[hidden]{display:none!important}
-@media(max-width:650px){.irpf-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.irpf-page-controls{flex-wrap:wrap}.irpf-page-controls span{order:3;flex-basis:100%}.irpf-wizard{padding:14px}}
-.irpf-hero{background:linear-gradient(135deg,#172b3a,#29495b);color:#fff;border-radius:22px;padding:32px;margin:26px 0}
-.irpf-hero h1,.irpf-hero p{color:#fff}.irpf-hero .eyebrow{color:#e5c58d}
-.irpf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.irpf-field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.irpf-field label{font-weight:650;color:var(--navy)}
-.irpf-field input,.irpf-field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}
-.irpf-section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
-.irpf-section h2{margin-top:0}.irpf-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.irpf-status{padding:14px 16px;border-radius:12px;background:#fff3dc;border:1px solid #e8d4a9;color:#604a20}
-.irpf-status p{margin:4px 0;color:inherit}.irpf-small{font-size:.9rem;color:var(--muted)}
-.irpf-result{font-size:1.5rem;font-weight:800;color:var(--navy)}
-@media(max-width:650px){.irpf-grid{grid-template-columns:1fr}.irpf-hero{padding:23px}}
-
-/* Presentación documental: páginas de declaración, no formulario web genérico */
-.irpf-hero{background:#fff!important;color:#172b3a!important;border:1px solid #aeb8bf!important;border-radius:0!important;padding:20px 26px!important;margin:16px auto!important;box-shadow:none!important;max-width:920px}
-.irpf-hero h1,.irpf-hero p{color:#172b3a!important}
-.irpf-hero h1{font-family:Georgia,"Times New Roman",serif;font-size:1.75rem!important;margin:4px 0 8px}
-.irpf-hero .eyebrow{color:#526a7a!important}
-.irpf-wizard{max-width:920px;margin:18px auto 12px!important;background:#f4f6f7!important;border:1px solid #c5cdd2!important;border-radius:3px!important;box-shadow:none!important;padding:14px 18px!important}
-.irpf-wizard-top{font-family:Arial,sans-serif;font-size:.88rem}
-.irpf-kicker{color:#526a7a!important}
-.irpf-progress{height:5px!important;border-radius:0!important;background:#dce1e4!important;margin:10px 0!important}
-.irpf-progress span{background:#315c78!important;border-radius:0!important}
-.irpf-step{border-radius:0!important}
-.irpf-step-number{border-radius:2px!important;width:26px!important;height:26px!important;font-size:.78rem}
-.irpf-step.is-current .irpf-step-number{background:#315c78!important;border-color:#315c78!important}
-.irpf-step.is-done .irpf-step-number{background:#dce8ee!important;border-color:#9cabb4!important}
-.irpf-step-name{font-family:Arial,sans-serif;font-size:.66rem!important}
-.irpf-document-page{position:relative;max-width:920px;min-height:650px;margin:0 auto 20px!important;padding:28px 34px 58px!important;background:#fff!important;border:1px solid #9faab1!important;border-radius:0!important;box-shadow:0 5px 18px rgba(20,35,45,.12)!important;color:#172b3a}
-.irpf-document-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:3px solid #315c78;padding-bottom:13px;margin-bottom:16px;font-family:Arial,sans-serif}
-.irpf-document-brand{display:grid;gap:3px}
-.irpf-document-brand strong{font-size:1.05rem;letter-spacing:.04em;color:#173c54}
-.irpf-document-brand span{font-size:.65rem;letter-spacing:.06em;color:#52616b}
-.irpf-document-model{display:flex;align-items:center;gap:8px;border:1px solid #526a7a;padding:5px 9px}
-.irpf-document-model strong{font-size:.68rem;color:#526a7a}
-.irpf-document-model b{font-size:1.55rem;color:#173c54}
-.irpf-document-title{display:flex;align-items:center;gap:12px;background:#eaf0f3;border:1px solid #c1ccd2;padding:10px 12px;margin:0 0 17px;font-family:Arial,sans-serif}
-.irpf-document-title>span:first-child{font-size:.72rem;font-weight:800;color:#315c78;white-space:nowrap}
-.irpf-document-title>strong{font-size:1rem;color:#173c54;flex:1}
-.irpf-document-title>span:last-child{font-size:.68rem;color:#52616b;white-space:nowrap}
-.irpf-document-title b{color:#173c54}
-.irpf-document-page .irpf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-.irpf-document-field{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px!important;margin:0!important;padding:9px 10px 10px!important;border:1px solid #c7d0d5;border-bottom:0;border-right:0;min-height:86px;background:#fff}
-.irpf-document-page .irpf-grid .irpf-document-field:nth-child(2n){border-right:1px solid #c7d0d5}
-.irpf-document-page .irpf-grid .irpf-document-field:nth-last-child(-n+2){border-bottom:1px solid #c7d0d5}
-.irpf-field-ref{font-family:Arial,sans-serif;font-size:.61rem;letter-spacing:.05em;color:#617887;font-weight:700}
-.irpf-document-field label{font-family:Arial,sans-serif;font-size:.79rem!important;line-height:1.3;font-weight:600!important;color:#253c4a!important}
-.irpf-document-field input,.irpf-document-field select{width:100%;min-height:35px;padding:6px 9px!important;border:1px solid #aebbc3!important;border-radius:1px!important;background:#fff!important;color:#172b3a!important;font: .94rem Arial,sans-serif!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.035)}
-.irpf-document-field input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
-.irpf-document-page>p{font-size:.83rem}
-.irpf-document-page>h2{font-size:1rem}
-.irpf-document-page .irpf-status{border-radius:0!important;background:#f4f6f7!important;border:1px solid #bac5cb!important;color:#334b59!important}
-.irpf-document-page .irpf-result{font-family:Georgia,serif;font-size:1.65rem!important}
-.irpf-document-foot{position:absolute;bottom:15px;left:34px;right:34px;display:flex;justify-content:space-between;border-top:1px solid #cbd2d6;padding-top:7px;font: .62rem Arial,sans-serif;letter-spacing:.05em;color:#697982}
-.irpf-page-controls{max-width:920px;margin:12px auto 30px!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
-.irpf-page-controls span{font-family:Arial,sans-serif;font-size:.72rem!important;letter-spacing:.06em;color:#61717a!important}
-.irpf-page-controls .btn{border-radius:2px!important;min-width:132px}
-.irpf-page-controls .btn-primary{background:#315c78!important}
-.irpf-section[hidden]{display:none!important}
-#modelo100-form{max-width:920px;margin:0 auto}
-@media(max-width:650px){
- .irpf-document-page{min-height:560px;padding:18px 14px 55px!important}
- .irpf-document-heading{align-items:flex-start}
- .irpf-document-brand span{font-size:.56rem}
- .irpf-document-title{flex-wrap:wrap;gap:6px}
- .irpf-document-title>strong{flex-basis:100%;order:3}
- .irpf-document-page .irpf-grid{grid-template-columns:1fr}
- .irpf-document-page .irpf-grid .irpf-document-field{border-right:1px solid #c7d0d5!important;border-bottom:0!important}
- .irpf-document-page .irpf-grid .irpf-document-field:last-child{border-bottom:1px solid #c7d0d5!important}
- .irpf-document-foot{left:14px;right:14px}
- .irpf-page-controls .btn{min-width:110px;padding:10px 12px}
- .irpf-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-
-[data-premium-area][hidden]{display:none!important}
-</style></head>
-<body>
-<header class="navbar">
-<a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a>
-<nav class="nav-links"><a href="premium.html">Calculadora</a><a href="tramite.html">Trámites</a><a href="documentos.html">Documentos</a><a href="tarifas.html">Tarifas</a>IRPF</a><a href="quienes.html">Quiénes somos</a><a href="contacto.html">Contacto</a></nav>
-<button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button>
-</header>
-<section class="free-preview" id="free-preview"><span class="free-kicker">VERSIÓN GRATUITA</span><h2>Prueba una estimación básica</h2><p>Haz una operación básica sobre un importe y un porcentaje que ya conozcas. La declaración completa exige datos personales, familiares, autonómicos y económicos adicionales.</p><div class="free-preview-grid"><label>Base o importe (€)<input id="free-base" type="number" min="0" step="0.01" placeholder="Introduce un importe"></label><label>Porcentaje que ya has comprobado (%)<input id="free-rate" type="number" min="0" max="100" step="0.01" value="25"></label></div><button class="btn btn-primary" type="button" id="free-run">Calcular parte gratuita</button><p class="free-output" id="free-output" aria-live="polite">Introduce los datos para obtener una operación matemática orientativa.</p><p class="free-legal">Esta versión gratuita solo realiza la operación aritmética base × porcentaje. No determina qué tipo tributario corresponde, ni calcula reducciones, exenciones, límites o ajustes. Comprueba el tipo aplicable en la fuente oficial antes de usar el resultado.</p><a class="btn btn-secondary" href="premium.html#membership-shop">Continuar con el cálculo avanzado · Premium</a></section><style>.free-preview{margin:24px auto 30px;padding:24px;border:2px solid #d5b879;border-radius:18px;background:linear-gradient(135deg,#fffdf7,#f3f6f7);box-shadow:0 12px 28px #17354712}.free-preview h2{margin:6px 0}.free-kicker{font-size:.72rem;font-weight:900;letter-spacing:.13em;color:#89672f}.free-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.free-preview-grid label{display:grid;gap:7px;font-weight:700}.free-preview input{width:100%;padding:12px;border:1px solid #b9c6cb;border-radius:9px;font:inherit}.free-output{padding:13px;border-radius:10px;background:#eaf1f3;font-weight:800}.free-legal{font-size:.83rem;color:#596970}.free-preview .btn{margin:5px 8px 5px 0}@media(max-width:600px){.free-preview-grid{grid-template-columns:1fr}}</style><script>(()=>{const b=document.getElementById("free-base"),r=document.getElementById("free-rate"),o=document.getElementById("free-output"),x=document.getElementById("free-run");if(!b||!r||!o||!x)return;x.addEventListener("click",()=>{const base=Number(b.value),rate=Number(r.value);if(!Number.isFinite(base)||base<=0||!Number.isFinite(rate)||rate<0||rate>100){o.textContent="Introduce un importe positivo y un porcentaje entre 0 y 100.";return;}o.textContent="Resultado aritmético orientativo: "+(base*rate/100).toLocaleString("es-ES",{style:"currency",currency:"EUR"});});})();</script>
-<main class="container" data-premium-area hidden>
-<p class="eyebrow">SIMULADOR FISCAL · EXCLUSIVO PREMIUM</p>
-<div class="irpf-hero"><p class="eyebrow">MODELO 100</p><h1>Tu declaración de la Renta, paso a paso</h1><p>Una experiencia guiada por páginas, inspirada en la estructura oficial del Modelo D-100. Avanza, revisa y vuelve atrás sin perder los datos introducidos.</p></div>
-<section class="irpf-section">
-<h2>1. Selecciona tu ejercicio y territorio</h2>
-<div class="irpf-grid">
-<div class="irpf-field"><label for="ejercicio">Ejercicio fiscal</label><select id="ejercicio"><option value="2025">2025 · Campaña Renta 2025</option><option value="2026">2026 · Campaña Renta 2026</option></select></div>
-<div class="irpf-field" data-casilla="70"><label for="comunidad">Comunidad autónoma de residencia habitual</label><select id="comunidad"><option value="">Selecciona comunidad</option><option>Andalucía</option><option>Aragón</option><option>Asturias</option><option>Illes Balears</option><option>Canarias</option><option>Cantabria</option><option>Castilla-La Mancha</option><option>Castilla y León</option><option>Cataluña</option><option>Extremadura</option><option>Galicia</option><option>Comunidad de Madrid</option><option>Región de Murcia</option><option>La Rioja</option><option>Comunitat Valenciana</option></select></div>
-</div>
-<p class="irpf-small">Esta primera versión se dirige al régimen común. País Vasco y Navarra tienen regímenes forales propios y no están incluidos.</p>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests"><meta name="description" content="Información, calculadora gratuita y simulador Premium del IRPF y Modelo 100 en Andalucía."><title>IRPF y Modelo 100 | ITPRF Andalucía</title><link rel="stylesheet" href="styles.css"><style>
+.tax-landing{max-width:1120px;margin:34px auto 70px}.tax-hero{padding:clamp(26px,5vw,52px);border-radius:22px;background:linear-gradient(115deg,#142e40,#31596c);color:white}.tax-hero h1,.tax-hero p{color:white}.tax-hero .eyebrow{color:#f0d7a8}.tax-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0}.tax-choice{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--paper);box-shadow:var(--shadow)}.tax-choice h2{margin-top:5px}.tax-choice .tag{font-size:.76rem;font-weight:850;letter-spacing:.1em;color:#9b784b}.tax-panel{margin:22px 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.tax-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tax-fields label{display:flex;flex-direction:column;gap:7px;font-weight:650}.tax-fields input,.tax-fields select{min-height:44px;padding:10px;border:1px solid #cbd5df;border-radius:9px;font:inherit}.tax-output{padding:16px;background:#edf3f4;border-radius:12px;margin-top:16px}.tax-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.tax-small{font-size:.9rem;color:var(--muted);line-height:1.55}@media(max-width:680px){.tax-choices,.tax-fields{grid-template-columns:1fr}}
+</style></head><body>
+<header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="index.html">Inicio</a><a href="calculadora.html">ITP vehículos</a><a href="calculadora-itp-viviendas.html">ITP viviendas</a><a href="irpf.html" aria-current="page">IRPF · Modelo 100</a><a href="sociedades.html">Sociedades</a><a href="sucesiones-donaciones.html">Sucesiones y Donaciones</a><a href="servicios.html">Servicios</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
+<main class="container tax-landing">
+<section class="tax-hero"><p class="eyebrow">RENTA · IMPUESTO SOBRE LA RENTA DE LAS PERSONAS FÍSICAS</p><h1>IRPF y Modelo 100: calcula, revisa y prepara tu declaración</h1><p>Empieza con una herramienta gratuita sin registrarte. Si necesitas una simulación fiscal avanzada, tienes la opción Premium en esta misma página. No necesitas entrar primero en Mi cuenta para conocer las herramientas.</p></section>
+<section class="tax-choices" aria-label="Elige tu calculadora">
+<article class="tax-choice"><span class="tag">GRATUITA · SIN REGISTRO</span><h2>Calculadora rápida de ingresos y retenciones</h2><p>Resume tus ingresos del trabajo, cotizaciones y retenciones. Obtén el neto anual y el porcentaje efectivo retenido como primera comprobación.</p><a class="btn btn-primary" href="#calculadora-gratuita">Usar calculadora gratuita</a></article>
+<article class="tax-choice"><span class="tag">PREMIUM · SIMULADOR MODELO 100</span><h2>Simulación avanzada de la declaración</h2><p>Acceso al asistente guiado por secciones del Modelo 100, con cálculo en servidor para los supuestos fiscales que estén implementados y verificados. El acceso al cálculo requiere Premium, pero puedes consultar la información y contratarlo sin ir a Mi cuenta.</p><a class="btn btn-primary" href="irpf-premium.html">Ver simulador Premium</a><a class="btn btn-secondary" href="premium.html#membership-shop">Ver suscripción · 40 €/mes</a></article>
 </section>
-<form id="modelo100-form">
-<section class="irpf-section"><h2>2. Datos personales y familiares</h2>
-<div class="irpf-grid">
-<div class="irpf-field" data-casilla="68 / 69"><label for="situacion">Situación familiar</label><select id="situacion"><option value="individual">Declaración individual</option><option value="conjunta">Posible declaración conjunta (se revisará unidad familiar)</option></select></div>
-<div class="irpf-field" data-casilla="06–09"><label for="estado">Estado civil a 31 de diciembre</label><select id="estado"><option value="">Selecciona</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a o separado/a</option><option>Viudo/a</option></select></div>
-<div class="irpf-field"><label for="edad">Edad a 31 de diciembre</label><input id="edad" type="number" min="18" max="120" value="35"></div>
-<div class="irpf-field"><label for="hijos">Número de descendientes</label><input id="hijos" type="number" min="0" max="30" value="0"></div>
-<div class="irpf-field"><label for="discapacidad">¿Tienes reconocida una discapacidad?</label><select id="discapacidad"><option value="no">No</option><option value="si">Sí</option></select></div>
-</div></section>
-<section class="irpf-section"><h2>3. Rendimientos del trabajo</h2><p class="irpf-small">Introduce importes anuales en euros, según certificados y datos fiscales.</p>
-<div class="irpf-grid">
-<div class="irpf-field" data-casilla="0003"><label for="salario">Retribuciones dinerarias íntegras (€)</label><input id="salario" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field" data-casilla="0004"><label for="especie">Retribuciones en especie (€)</label><input id="especie" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field" data-casilla="0013"><label for="ss">Cotizaciones a la Seguridad Social (€)</label><input id="ss" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field" data-casilla="0596"><label for="retenciones">Retenciones IRPF soportadas (€)</label><input id="retenciones" type="number" min="0" step=".01" value="0"></div>
-</div></section>
-<section class="irpf-section"><h2>4. Otros tipos de renta</h2>
-<div class="irpf-grid">
-<div class="irpf-field"><label for="capital">Capital mobiliario (intereses, dividendos…) (€)</label><input id="capital" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field"><label for="alquileres">Rendimientos netos de alquileres (€)</label><input id="alquileres" type="number" step=".01" value="0"></div>
-<div class="irpf-field"><label for="actividad">Rendimiento neto de actividades económicas (€)</label><input id="actividad" type="number" step=".01" value="0"></div>
-<div class="irpf-field"><label for="ganancias">Ganancias/pérdidas patrimoniales netas (€)</label><input id="ganancias" type="number" step=".01" value="0"></div>
-</div></section>
-<section class="irpf-section"><h2>5. Reducciones y deducciones</h2>
-<div class="irpf-grid">
-<div class="irpf-field"><label for="aportaciones">Aportaciones a sistemas de previsión social (€)</label><input id="aportaciones" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field"><label for="donativos">Donativos con derecho a deducción (€)</label><input id="donativos" type="number" min="0" step=".01" value="0"></div>
-</div><p class="irpf-small">Las deducciones estatales y autonómicas aplicables se incorporarán con sus requisitos, límites e incompatibilidades verificados para cada ejercicio.</p></section>
-<section class="irpf-section"><h2>6. Cálculo y resultado fiscal</h2><p class="irpf-small">El motor calcula ya un supuesto concreto del ejercicio 2025 con las escalas estatal y autonómica oficiales. Si los datos no encajan en el alcance implementado, bloqueará el resultado en lugar de inventarlo.</p><p class="irpf-result" id="resumen-ingresos">0,00 €</p><p id="resumen-texto" class="irpf-small">Suma informativa de importes introducidos.</p>
-<div class="irpf-status"><strong>Alcance legal del motor actual</strong><p>Calcula IRPF 2025 para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con rendimientos dinerarios del trabajo como única renta. Aplica gastos y reducción del trabajo, mínimo estatal y autonómico, escalas estatal y de la comunidad y retenciones.</p><p>No cubre todavía los demás tipos de renta, deducciones, tributación conjunta ni el ejercicio 2026. Para esos casos no ofrecerá un resultado fiscal.</p></div>
-<div class="irpf-actions"><button class="btn btn-primary" type="submit" disabled>Preparando cálculo seguro…</button><button class="btn btn-secondary" type="reset">Limpiar formulario</button></div>
-</section>
-</form>
-<section class="irpf-section"><h2>Fuentes oficiales de trabajo</h2><ul><li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2026-7041" target="_blank" rel="noopener">Modelo D-100 oficial del ejercicio 2025 · Orden HAC/277/2026 · BOE</a></li><li><a href="https://sede.agenciatributaria.gob.es/Sede/Ayuda/25Presentacion/100.html" target="_blank" rel="noopener">Guía oficial de cumplimentación del Modelo 100 · AEAT</a></li><li><a href="https://www3.agenciatributaria.gob.es/Sede/ayuda/disenos-registro/modelos-100-199.html" target="_blank" rel="noopener">Diccionario y esquema de datos del Modelo 100 · AEAT</a></li><li><a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-practico-renta-2025.html" target="_blank" rel="noopener">Manual práctico de Renta 2025 · Agencia Tributaria</a></li><li><a href="https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026.html" target="_blank" rel="noopener">Novedades normativas IRPF 2026 · Agencia Tributaria</a></li><li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764" target="_blank" rel="noopener">Ley 35/2006 del IRPF · BOE</a></li><li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820" target="_blank" rel="noopener">Reglamento del IRPF · BOE</a></li></ul></section>
-</main><footer>ITPRF Andalucía · Simulación informativa · No sustituye a la autoliquidación oficial</footer>
-<script src="app.js?v=security-20261208-10"></script><script src="irpf-modelo100-server.js?v=server-20261208-2"></script><script src="irpf-wizard.js"></script>
-<script src="premium-document-upload.js?v=20261208-5"></script>
-</body></html>
+<section class="tax-panel" id="calculadora-gratuita"><p class="eyebrow">HERRAMIENTA GRATUITA</p><h2>Calculadora rápida de ingresos y retenciones del trabajo</h2><p>Introduce importes anuales de tu certificado de empresa o nómina. Esta herramienta no calcula la cuota final del IRPF ni sustituye al Modelo 100: te ayuda a comprobar el neto y el porcentaje retenido.</p>
+<div class="tax-fields"><label>Retribuciones dinerarias anuales (€)<input id="free-irpf-salary" type="number" min="0" step=".01" value="0"></label><label>Retribuciones en especie (€)<input id="free-irpf-species" type="number" min="0" step=".01" value="0"></label><label>Cotizaciones a Seguridad Social (€)<input id="free-irpf-ss" type="number" min="0" step=".01" value="0"></label><label>Retenciones IRPF (€)<input id="free-irpf-withheld" type="number" min="0" step=".01" value="0"></label></div>
+<div class="tax-links"><button class="btn btn-primary" id="free-irpf-calc" type="button">Calcular resumen gratuito</button><button class="btn btn-secondary" id="free-irpf-reset" type="button">Limpiar</button></div><div class="tax-output" id="free-irpf-result" aria-live="polite" hidden></div></section>
+<section class="tax-panel"><h2>Qué incluye una declaración del Modelo 100</h2><div class="tax-fields"><div><h3>Rendimientos</h3><p class="tax-small">Trabajo, capital mobiliario e inmobiliario, actividades económicas y ganancias o pérdidas patrimoniales.</p></div><div><h3>Situación personal</h3><p class="tax-small">Estado civil, unidad familiar, descendientes, ascendientes, discapacidad y comunidad autónoma de residencia.</p></div><div><h3>Reducciones y deducciones</h3><p class="tax-small">Previsión social, vivienda cuando proceda, donativos y deducciones estatales y autonómicas sujetas a requisitos y límites.</p></div><div><h3>Liquidación</h3><p class="tax-small">Bases general y del ahorro, mínimos, cuotas estatal y autonómica, deducciones, retenciones, pagos a cuenta y resultado.</p></div></div><div class="tax-links"><a class="btn btn-secondary" href="tramitacion-irpf.html">Guía de documentación y tramitación</a><a class="btn btn-secondary" href="calculadora-130.html">Modelo 130</a><a class="btn btn-secondary" href="calculadora-modulos.html">Modelo 131</a></div></section>
+<section class="tax-panel"><h2>Información y límites del simulador Premium</h2><p>La versión avanzada disponible actualmente calcula un supuesto acotado del ejercicio 2025: contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con rendimientos dinerarios del trabajo como única renta. No es todavía una confección completa del Modelo 100. Si introduces circunstancias fuera de ese alcance, el sistema bloquea el resultado en lugar de inventarlo.</p><p class="tax-small">Para una declaración completa con otras rentas, deducciones o circunstancias personales, solicita revisión profesional y contrasta los datos con el manual y los datos fiscales de la AEAT.</p><a class="btn btn-primary" href="irpf-premium.html">Entrar en la simulación Premium</a></section>
+</main><footer>© ITPRF Andalucía · Herramientas orientativas · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a></footer><script src="app.js?v=security-20261208-10"></script><script src="irpf-gratis.js?v=20261208-1"></script></body></html>
