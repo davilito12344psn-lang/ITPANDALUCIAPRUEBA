@@ -422,19 +422,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!nav.querySelector('a[href="tramitacion-irpf.html"]')) { const link=document.createElement("a"); link.href="tramitacion-irpf.html"; link.textContent="Trámite IRPF"; const before=nav.querySelector('a[href="tarifas.html"]'); nav.insertBefore(link,before||null); }
     const mainLinks = [["servicios.html","Servicios"],["premium.html","Premium"]];
     mainLinks.forEach(([href,label])=>{if(!nav.querySelector('a[href="'+href+'"]')){const link=document.createElement("a");link.href=href;link.textContent=label;const before=nav.querySelector('a[href="tarifas.html"]');nav.insertBefore(link,before||null);}});
-    const fiscalLinks = [
-      ["calculadora-303.html", "Modelo 303"],
-      ["calculadora-modulos.html", "Módulos · 131"],
-      ["calculadora-130.html", "Modelo 130"]
-    ];
-    fiscalLinks.forEach(([href, label]) => {
-      if (!nav.querySelector('a[href="' + href + '"]')) {
-        const link = document.createElement("a");
-        link.href = href; link.textContent = label;
-        const before = nav.querySelector('a[href="tarifas.html"]');
-        nav.insertBefore(link, before || null);
-      }
-    });
     if (!nav.querySelector('a[href="cuenta.html"]')) {
       const accountLink = document.createElement("a");
       accountLink.href = "cuenta.html";
