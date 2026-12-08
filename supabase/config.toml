@@ -17,3 +17,6 @@ verify_jwt = true
 
 [functions.owner-manage-member]
 verify_jwt = true
+
+[functions.premium-modelo130-calculate]
+verify_jwt = true
