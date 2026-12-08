@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: authorization } }
   });
-  const { data: userResult, error: authError } = await supabase.auth.getUser();
+  const { data: userResult, error: authError } = await supabase.auth.getUser(authorization.slice(7));
   if (authError || !userResult.user) return reply({ error: "Invalid session" }, 401);
   const { data: profile, error: profileError } = await supabase
     .from("perfiles").select("nivel,es_admin").eq("id", userResult.user.id).maybeSingle();
