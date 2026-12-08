@@ -1,71 +1,91 @@
 <!doctype html>
+<!--
+ PERSONALIZACIÓN: edita SOLO el bloque CFG que hay al final del archivo (busca "const CFG").
+ Rellena nombre, NIF, teléfono, WhatsApp, correo, dirección y horario. Lo que dejes vacío no se muestra.
+ Cambia también los precios de la tabla de tarifas y el texto de "Quiénes somos".
+-->
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Transmisiones de vehículos · Gestión del ITP</title>
-<meta name="claude:search" content="Web de una gestoría especializada en transmisiones patrimoniales de vehículos usados en Andalucía. Incluye una calculadora del ITP (modelo 621), los pasos del cambio de titularidad, preguntas frecuentes y datos de contacto. Diseño sobrio en azul y naranja con modo claro y oscuro.">
+<title>ITP y cambio de titularidad de vehículos en Andalucía · Calculadora</title>
+<meta name="description" content="Gestión del ITP y cambio de titularidad de coches y motos de segunda mano en Andalucía. Calcula tu impuesto (modelo 621) y solicita presupuesto sin compromiso.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ITP y cambio de titularidad de vehículos en Andalucía">
+<meta property="og:description" content="Calcula el ITP de tu vehículo de segunda mano y solicita presupuesto para el cambio de titular.">
+<meta property="og:locale" content="es_ES">
 <style>
-:root{--bg:#F6F8FB;--card:#fff;--tx:#12202F;--mu:#52606F;--ac:#C2410C;--ac2:#12365F;--ln:#D8DEE6;--hero:#12365F;--ht:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--ht:#fff}}
-:root[data-theme="dark"]{--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--ht:#fff}
+:root{--bg:#F6F8FB;--card:#fff;--tx:#12202F;--mu:#52606F;--ac:#C2410C;--ac2:#12365F;--ln:#D8DEE6;--hero:#12365F;--ht:#fff;--wa:#128C4A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--wa:#25D366}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:var(--hero);color:var(--ht);padding:56px 20px 64px}
 .w{max-width:900px;margin:0 auto}
-nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:36px;font-size:15px}
-nav a{color:var(--ht);opacity:.9;text-decoration:none}nav a:hover{text-decoration:underline}
-h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:0 0 14px}
-header p{font-size:19px;max-width:620px;margin:0 0 24px;opacity:.95}
-.btn{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:13px 22px;border-radius:6px;text-decoration:none;min-height:24px;border:0;font-size:16px;cursor:pointer}
+header{background:var(--hero);color:var(--ht);padding:48px 20px 60px}
+nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;font-size:15px}
+nav a{color:var(--ht);opacity:.92;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 14px}
+header p{font-size:19px;max-width:640px;margin:0 0 22px}
+.btn{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:12px 20px;border-radius:6px;text-decoration:none;border:0;font:700 16px system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
 :root:not([data-theme="light"]) .btn{color:#12202F}
-section{padding:44px 20px}h2{font-size:28px;margin:0 0 8px;color:var(--ac2)}
-.lead{color:var(--mu);margin:0 0 22px;max-width:640px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.btn.wa{background:var(--wa);color:#fff}.btn.o{background:transparent;border:2px solid currentColor;color:var(--ht)}
+section{padding:42px 20px}.alt{background:var(--card)}
+h2{font-size:27px;margin:0 0 8px;color:var(--ac2)}h3{margin:0 0 6px;font-size:18px}
+.lead{color:var(--mu);margin:0 0 20px;max-width:660px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px}
-.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mu);font-size:15px}
+.alt .card{background:var(--bg)}.card p{margin:0;color:var(--mu);font-size:15px}
 .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;margin-bottom:8px}
-:root:not([data-theme="light"]) .n{color:#12202F}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
-input,select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-height:44px;box-sizing:border-box}
-.chk{flex-direction:row;align-items:center;gap:10px;color:var(--tx)}.chk input{min-height:auto;width:20px;height:20px}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ln)}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-height:44px;box-sizing:border-box;width:100%}
+.alt input,.alt select,.alt textarea{background:var(--card)}
+.chk{flex-direction:row;align-items:flex-start;gap:10px;color:var(--tx);font-size:14px}.chk input{min-height:auto;width:20px;height:20px;flex:none}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
 .tot{font-size:30px;font-weight:700;color:var(--ac);margin:10px 0 4px}
 .note{font-size:13px;color:var(--mu)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}
 details{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;margin-bottom:10px}
-summary{font-weight:700;cursor:pointer}details p{margin:10px 0 0;color:var(--mu)}
-footer{background:var(--hero);color:var(--ht);padding:36px 20px;font-size:14px}
+summary{font-weight:700;cursor:pointer}details p,details li{color:var(--mu)}
+footer{background:var(--hero);color:var(--ht);padding:32px 20px;font-size:14px}footer a{color:var(--ht)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--wa);color:#fff;border-radius:30px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;z-index:9}
+[hidden]{display:none!important}
+@media print{body.pd>:not(#docs){display:none!important}#docs .noprint{display:none}}
 </style></head><body>
 <header><div class="w">
-<nav><a href="#itp">¿Qué es el ITP?</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#faq">Preguntas</a><a href="#contacto">Contacto</a></nav>
-<h1>Transmisiones de vehículos sin sorpresas</h1>
-<p>Calcula el impuesto de transmisiones patrimoniales de tu coche o moto de segunda mano y haz el cambio de titular con una gestoría que se encarga de todo.</p>
-<a class="btn" href="#calc">Calcular mi ITP</a>
+<nav><a href="#itp">¿Qué es el ITP?</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#presupuesto">Presupuesto</a></nav>
+<h1>ITP y cambio de titularidad de vehículos en Andalucía</h1>
+<p>Calcula el impuesto de tu coche o moto de segunda mano y deja el cambio de titular en manos de una gestoría.</p>
+<a class="btn" href="#calc">Calcular mi ITP</a><a class="btn o" href="#presupuesto">Pedir presupuesto</a>
+<a class="btn wa" data-wa hidden>WhatsApp</a><a class="btn o" data-tel hidden>Llamar</a>
 </div></header>
 
 <section id="itp"><div class="w">
-<h2>El impuesto, explicado</h2>
-<p class="lead">Cuando compras un vehículo usado a un particular, pagas el Impuesto sobre Transmisiones Patrimoniales (ITP). Lo paga el comprador y se liquida antes de cambiar el titular en Tráfico.</p>
+<h2>ITP de un coche de segunda mano en Andalucía</h2>
+<p class="lead">Cuando compras un vehículo usado a un particular pagas el Impuesto sobre Transmisiones Patrimoniales. Lo paga el comprador y se liquida antes de cambiar el titular en Tráfico.</p>
 <div class="grid">
 <div class="card"><h3>No se calcula sobre el precio</h3><p>La base es el mayor entre el precio pactado y el valor que Hacienda asigna al modelo, rebajado según su antigüedad.</p></div>
 <div class="card"><h3>Tipos en Andalucía</h3><p>4 % con carácter general y 8 % para turismos y todoterrenos de más de 15 caballos fiscales. Los cero emisiones tienen un tipo reducido sujeto a requisitos.</p></div>
-<div class="card"><h3>Modelo y plazo</h3><p>En Andalucía se autoliquida con el modelo 621 ante la Agencia Tributaria de Andalucía. El plazo habitual es de dos meses.</p></div>
+<div class="card"><h3>Modelo y plazo</h3><p>Se autoliquida con el modelo 621 ante la Agencia Tributaria de Andalucía. El plazo habitual es de dos meses.</p></div>
 </div></div></section>
 
-<section id="calc" style="background:var(--card)"><div class="w">
-<h2>Calculadora del ITP</h2>
-<p class="lead">Estimación para Andalucía. Busca el valor de tablas de tu modelo en la orden anual del BOE e introdúcelo aquí.</p>
+<section id="calc" class="alt"><div class="w">
+<h2>Calculadora del ITP y coste total</h2>
+<p class="lead">Introduce el valor de tablas de tu modelo (orden anual del BOE) y obtén una estimación del impuesto y del coste total del trámite.</p>
 <div class="grid">
 <label>Precio pactado (€)<input type="number" id="precio" min="0" step="1" value="8000"></label>
 <label>Valor de tablas del modelo, nuevo (€)<input type="number" id="vt" min="0" step="1" value="20000"></label>
 <label>Fecha de primera matriculación<input type="date" id="fm" value="2020-06-15"></label>
+<label>Tipo de vehículo<select id="tv"><option value="t">Turismo</option><option value="o">Otro (moto, autocaravana, etc.)</option></select></label>
+<label>Coeficiente manual de depreciación (%)<input type="number" id="cm" min="0" max="100" step="0.01" placeholder="Solo si no es turismo"></label>
+<label>Tipo de gravamen<select id="ts"><option value="4">Andalucía general: 4 %</option><option value="8">Andalucía, más de 15 CV fiscales: 8 %</option><option value="x">Otro tipo (cero emisiones u otra comunidad)</option></select></label>
+<label id="tcw" hidden>Tipo personalizado (%)<input type="number" id="tc" min="0" max="30" step="0.01" value="4"></label>
+<label>Tasa de Tráfico (€)<input type="number" id="tasa" min="0" step="0.01" value="0"></label>
+<label>Honorarios de gestoría (€)<input type="number" id="hon" min="0" step="0.01" value="0"></label>
 </div>
-<p><label class="chk"><input type="checkbox" id="g15"> Turismo o todoterreno de más de 15 CV fiscales</label>
-<label class="chk"><input type="checkbox" id="ze"> Vehículo de cero emisiones</label></p>
-<div id="res" aria-live="polite"></div>
-<p class="note">Orientativo. Coeficientes de depreciación de turismos según la tabla habitual de la orden anual; verifica los de tu tipo de vehículo y el valor de tablas en el BOE. Los vehículos de otro tipo (motos, camiones, autocaravanas) usan tablas distintas.</p>
+<div id="res" aria-live="polite" style="margin-top:14px"></div>
+<p class="note">Orientativo. Los coeficientes del turismo siguen la tabla habitual de la orden anual; verifícalos y confirma el valor de tablas en el BOE. Para cero emisiones u otras comunidades, consulta el tipo vigente antes de liquidar. Consulta el importe actual de la tasa en la DGT.</p>
 </div></section>
 
 <section id="pasos"><div class="w">
-<h2>Cómo es el trámite</h2><p class="lead">Del contrato al cambio de titular, en cuatro pasos.</p>
+<h2>Cambio de titularidad paso a paso</h2><p class="lead">Del contrato al cambio de titular, en cuatro pasos.</p>
 <div class="grid">
 <div class="card"><span class="n">1</span><h3>Contrato</h3><p>Firmáis un contrato de compraventa con los datos del vehículo, el precio y la fecha.</p></div>
 <div class="card"><span class="n">2</span><h3>Liquidación del ITP</h3><p>El comprador presenta el modelo 621 y paga el impuesto dentro de plazo.</p></div>
@@ -73,39 +93,126 @@ footer{background:var(--hero);color:var(--ht);padding:36px 20px;font-size:14px}
 <div class="card"><span class="n">4</span><h3>Cambio de titular</h3><p>Se tramita en Tráfico con su tasa. Con la gestoría, no tienes que ir tú.</p></div>
 </div></div></section>
 
-<section id="faq" style="background:var(--card)"><div class="w">
-<h2>Preguntas frecuentes</h2>
+<section id="docs" class="alt"><div class="w">
+<h2>Lista de documentos</h2>
+<div class="card"><ul>
+<li>DNI o NIE del comprador y del vendedor</li><li>Permiso de circulación</li><li>Ficha técnica y tarjeta ITV en vigor</li>
+<li>Contrato de compraventa firmado</li><li>Justificante del ITP (modelo 621)</li><li>Justificante de pago de la tasa de Tráfico</li>
+<li>Si actúa un representante: autorización firmada</li></ul>
+<p class="noprint" style="margin-top:12px"><button class="btn" id="pr" type="button">Imprimir o guardar en PDF</button></p></div>
+</div></section>
+
+<section id="tarifas"><div class="w">
+<h2>Tarifas</h2><p class="lead">Precios orientativos de gestión. No incluyen impuestos ni tasas oficiales.</p>
+<div class="card"><table>
+<tr><th>Servicio</th><th>Precio</th></tr>
+<tr><td>Cambio de titularidad de turismo</td><td>[PRECIO] €</td></tr>
+<tr><td>Cambio de titularidad de moto</td><td>[PRECIO] €</td></tr>
+<tr><td>Liquidación del ITP (modelo 621)</td><td>[PRECIO] €</td></tr>
+<tr><td>Informe del vehículo</td><td>[PRECIO] €</td></tr></table></div>
+</div></section>
+
+<section id="guias" class="alt"><div class="w">
+<h2>Guías y preguntas frecuentes</h2>
 <details><summary>¿Quién paga el ITP?</summary><p>El comprador, salvo que ambas partes pacten otra cosa entre ellas. Frente a Hacienda, el obligado es quien adquiere.</p></details>
 <details><summary>¿Y si compro a un concesionario?</summary><p>Normalmente la venta lleva IVA y no se paga ITP. El ITP afecta a compraventas entre particulares.</p></details>
-<details><summary>¿Un coche muy antiguo paga menos?</summary><p>Su valor de tablas ya está rebajado por la antigüedad, y por eso la cuota baja. Aun así, el tipo se aplica sobre la base resultante.</p></details>
+<details><summary>¿Un coche muy antiguo paga menos?</summary><p>Su valor de tablas ya está rebajado por la antigüedad, así que la cuota baja. Aun así, el tipo se aplica sobre la base resultante.</p></details>
 <details><summary>¿Qué pasa si no pago en plazo?</summary><p>Se pueden aplicar recargos e intereses. Si ya has superado el plazo, consúltanos cuanto antes.</p></details>
+<details><summary>¿Qué es el informe del vehículo y por qué conviene pedirlo?</summary><p>Es un informe de la DGT que muestra datos del vehículo y posibles cargas o limitaciones, como embargos o reservas de dominio. Conviene pedirlo antes de pagar.</p></details>
+<details><summary>¿Puedo hacer el cambio de titular sin pagar el ITP?</summary><p>No. Tráfico exige el justificante de la liquidación del impuesto o de su exención antes de tramitar el cambio.</p></details>
 </div></section>
 
-<section id="contacto"><div class="w">
-<h2>Hablemos de tu vehículo</h2>
-<p class="lead">Cuéntanos la marca, modelo y matrícula, y te damos el presupuesto del trámite.</p>
-<div class="card"><p><b>Teléfono:</b> [TU TELÉFONO]<br><b>Correo:</b> [TU CORREO]<br><b>Dirección:</b> [TU DIRECCIÓN, CÓRDOBA]<br><b>Horario:</b> [TU HORARIO]</p></div>
+<section id="quienes"><div class="w">
+<h2>Quiénes somos</h2>
+<div class="card"><p>[ESCRIBE AQUÍ 2 O 3 FRASES SOBRE TU GESTORÍA: años de experiencia, zona en la que trabajas y qué te diferencia.]</p></div>
 </div></section>
-<footer><div class="w">[NOMBRE DE TU GESTORÍA] · [NIF] · Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente.</div></footer>
+
+<section id="presupuesto" class="alt"><div class="w">
+<h2>Pide tu presupuesto</h2>
+<p class="lead">Cuéntanos tu caso y te respondemos con el coste del trámite.</p>
+<form id="f" class="grid" style="align-items:end">
+<label>Nombre<input id="fn" required autocomplete="name"></label>
+<label>Teléfono<input id="ft" type="tel" required autocomplete="tel"></label>
+<label>Marca y modelo<input id="fv" required></label>
+<label>Matrícula<input id="fmt"></label>
+<label style="grid-column:1/-1">Mensaje<textarea id="fmsg" rows="3"></textarea></label>
+<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="fc" required><span>He leído la <a href="#privacidad">política de privacidad</a> y acepto que se usen mis datos para responder a esta solicitud.</span></label>
+<div style="grid-column:1/-1"><button class="btn" type="submit">Enviar por correo</button><a class="btn wa" data-wa hidden>Enviar por WhatsApp</a></div>
+</form>
+<p class="note" id="fmsgout"></p>
+</div></section>
+
+<section id="contacto"><div class="w"><h2>Contacto</h2><div class="card"><p id="ct"></p></div></div></section>
+
+<section id="legal" class="alt"><div class="w">
+<details id="aviso"><summary>Aviso legal (borrador)</summary><p id="avtx"></p></details>
+<details id="privacidad"><summary>Política de privacidad (borrador)</summary><p id="prtx"></p></details>
+<p class="note">Estos textos son borradores. Revísalos con un especialista en protección de datos antes de publicarlos como definitivos. Esta web no usa cookies de seguimiento ni analítica.</p>
+</div></section>
+
+<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente.</div></footer>
+<a class="fab" data-wa hidden>WhatsApp</a>
 
 <script>
-const C=[1,.84,.67,.56,.47,.39,.34,.28,.24,.19,.17,.13,.10];
+const CFG={
+ nombre:"[NOMBRE DE TU GESTORÍA]", nif:"[NIF]",
+ telefono:"",      // ejemplo: "600 000 000"
+ whatsapp:"",      // ejemplo: "34600000000" (prefijo + número, solo dígitos)
+ email:"",         // ejemplo: "info@tugestoria.es"
+ direccion:"", horario:"", ciudad:"", url:""
+};
 const $=id=>document.getElementById(id);
-const f=x=>x.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-function calc(){
- const p=Math.max(0,+$('precio').value||0),vt=Math.max(0,+$('vt').value||0),fm=new Date($('fm').value);
- const box=$('res');box.textContent='';
- if(isNaN(fm)){box.textContent='Indica la fecha de matriculación.';return}
- const now=new Date();let yrs=now.getFullYear()-fm.getFullYear();
- if(now.getMonth()<fm.getMonth()||(now.getMonth()===fm.getMonth()&&now.getDate()<fm.getDate()))yrs--;
- yrs=Math.max(0,yrs);const co=C[Math.min(yrs,12)];
- const vd=vt*co,base=Math.max(p,vd);
- const ze=$('ze').checked,g=$('g15').checked;
- const tipo=g?.08:.04;
- const rows=[['Antigüedad',yrs+' años'],['Coeficiente de depreciación',(co*100).toFixed(0)+' %'],['Valor de tablas depreciado',f(vd)],['Base imponible (el mayor con el precio)',f(base)],['Tipo aplicado',(tipo*100)+' %']];
- for(const [k,v] of rows){const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);box.append(d)}
- const t=document.createElement('div');t.className='tot';t.textContent='ITP estimado: '+f(base*tipo);box.append(t);
- if(ze){const n=document.createElement('div');n.className='note';n.textContent='Al ser cero emisiones puede aplicarse un tipo reducido con requisitos. Este cálculo usa el tipo general, así que confirma tu caso antes de liquidar.';box.append(n)}
+const dig=s=>(s||"").replace(/\D/g,"");
+const set=(q,fn)=>document.querySelectorAll(q).forEach(fn);
+/* Contacto */
+set("[data-wa]",a=>{if(dig(CFG.whatsapp)){a.href="https://wa.me/"+dig(CFG.whatsapp)+"?text="+encodeURIComponent("Hola, quiero información sobre el cambio de titularidad de un vehículo.");a.target="_blank";a.rel="noopener";a.hidden=false;if(a.classList.contains("fab"))a.style.display="block"}});
+set("[data-tel]",a=>{if(dig(CFG.telefono)){a.href="tel:"+dig(CFG.telefono);a.hidden=false}});
+const ct=[["Teléfono",CFG.telefono],["Correo",CFG.email],["Dirección",CFG.direccion],["Horario",CFG.horario]].filter(x=>x[1]);
+const p=$("ct");
+if(!ct.length){p.textContent="Configura tus datos de contacto en el bloque CFG del archivo."}
+else ct.forEach((x,i)=>{if(i)p.append(document.createElement("br"));const b=document.createElement("b");b.textContent=x[0]+": ";p.append(b,x[1])});
+$("ft2").textContent=CFG.nombre+" · "+CFG.nif+".";
+$("avtx").textContent="Titular del sitio web: "+CFG.nombre+", NIF "+CFG.nif+(CFG.direccion?", con domicilio en "+CFG.direccion:"")+(CFG.email?". Contacto: "+CFG.email:"")+". El contenido es informativo y no constituye asesoramiento fiscal personalizado.";
+$("prtx").textContent="Responsable del tratamiento: "+CFG.nombre+" ("+CFG.nif+"). Finalidad: atender las solicitudes de presupuesto o información que envíes. Base legal: tu consentimiento. No cedemos tus datos a terceros salvo obligación legal o proveedores necesarios para prestar el servicio. Conservación: el tiempo necesario para atender tu solicitud y cumplir obligaciones legales. Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a "+(CFG.email||"[CORREO DE CONTACTO]")+", y reclamar ante la Agencia Española de Protección de Datos.";
+/* Datos estructurados para buscadores */
+if(CFG.telefono||CFG.email||CFG.direccion){
+ const j={"@context":"https://schema.org","@type":"LocalBusiness",name:CFG.nombre,description:"Gestión del ITP y cambio de titularidad de vehículos en Andalucía."};
+ if(CFG.telefono)j.telephone=CFG.telefono;if(CFG.email)j.email=CFG.email;if(CFG.url)j.url=CFG.url;
+ if(CFG.direccion)j.address={"@type":"PostalAddress",streetAddress:CFG.direccion,addressLocality:CFG.ciudad||undefined,addressCountry:"ES"};
+ const s=document.createElement("script");s.type="application/ld+json";s.textContent=JSON.stringify(j);document.head.append(s);
 }
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+/* Formulario */
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();
+ const body="Nombre: "+$("fn").value+"\nTeléfono: "+$("ft").value+"\nVehículo: "+$("fv").value+"\nMatrícula: "+$("fmt").value+"\nMensaje: "+$("fmsg").value;
+ if(!CFG.email){$("fmsgout").textContent="Falta configurar el correo de destino en el bloque CFG.";return}
+ location.href="mailto:"+CFG.email+"?subject="+encodeURIComponent("Solicitud de presupuesto")+"&body="+encodeURIComponent(body);
+ $("fmsgout").textContent="Se abrirá tu aplicación de correo con el mensaje preparado. Pulsa enviar allí.";
+});
+/* Imprimir lista */
+$("pr").addEventListener("click",()=>{document.body.classList.add("pd");window.print();setTimeout(()=>document.body.classList.remove("pd"),500)});
+/* Calculadora */
+const C=[1,.84,.67,.56,.47,.39,.34,.28,.24,.19,.17,.13,.10];
+const f=x=>x.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const n=id=>Math.max(0,parseFloat($(id).value)||0);
+function calc(){
+ const box=$("res");box.textContent="";
+ $("tcw").hidden=$("ts").value!=="x";
+ const fm=new Date($("fm").value);
+ if(isNaN(fm)){box.textContent="Indica la fecha de matriculación.";return}
+ const now=new Date();let y=now.getFullYear()-fm.getFullYear();
+ if(now.getMonth()<fm.getMonth()||(now.getMonth()===fm.getMonth()&&now.getDate()<fm.getDate()))y--;
+ y=Math.max(0,y);
+ let co;const man=parseFloat($("cm").value);
+ if(!isNaN(man)&&man>0)co=man/100;
+ else if($("tv").value==="t")co=C[Math.min(y,12)];
+ else{box.textContent="Para este tipo de vehículo, introduce el coeficiente de depreciación de la tabla oficial.";return}
+ const p=n("precio"),vd=n("vt")*co,base=Math.max(p,vd);
+ const tipo=$("ts").value==="x"?n("tc"):+$("ts").value;
+ const itp=base*tipo/100,tasa=n("tasa"),hon=n("hon");
+ const rows=[["Antigüedad",y+" años"],["Coeficiente aplicado",(co*100).toFixed(2).replace(/\.00$/,"")+" %"],["Valor de tablas depreciado",f(vd)],["Base imponible (el mayor con el precio)",f(base)],["Tipo aplicado",tipo+" %"],["ITP estimado",f(itp)],["Tasa de Tráfico",f(tasa)],["Honorarios de gestoría",f(hon)]];
+ for(const [k,v] of rows){const d=document.createElement("div");d.className="row";const a=document.createElement("span");a.textContent=k;const b=document.createElement("b");b.textContent=v;d.append(a,b);box.append(d)}
+ const t=document.createElement("div");t.className="tot";t.textContent="Coste total estimado: "+f(itp+tasa+hon);box.append(t);
+}
+document.querySelectorAll("#calc input,#calc select").forEach(i=>{i.addEventListener("input",calc);i.addEventListener("change",calc)});calc();
 </script></body></html>
