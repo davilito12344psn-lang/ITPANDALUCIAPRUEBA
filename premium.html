@@ -25,4 +25,17 @@
 <article class="premium-card"><img src="https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1000&q=85" alt="Facturas y cálculo del IVA"><div><h2>Modelo 303 · IVA</h2><p>Estimación de IVA devengado, deducible y liquidación.</p><a class="btn btn-primary" href="calculadora-303.html">Abrir simulador</a></div></article>
 <article class="premium-card"><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85" alt="Contabilidad y gastos de actividad económica"><div><h2>Modelo 130 · Estimación directa</h2><p>Pagos fraccionados acumulados para actividades en estimación directa.</p><a class="btn btn-primary" href="calculadora-130.html">Abrir simulador</a></div></article>
 <article class="premium-card"><img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85" alt="Explotación agrícola para estimación objetiva"><div><h2>Modelo 131 · Módulos</h2><p>Pago fraccionado de IRPF, módulos y estimación de IVA simplificado.</p><a class="btn btn-primary" href="calculadora-modulos.html">Abrir simulador</a></div></article>
-</div><div class="service-note"><b>Nota importante:</b> estas herramientas ofrecen estimaciones orientativas y no son formularios oficiales de la AEAT. Las operaciones y reglas especiales deben revisarse antes de presentar. Para solicitar activación o consultar una membresía, accede a Mi cuenta.</div></main><footer>© ITPRF Andalucía · Área Premium · <a href="aviso-legal.html">Aviso legal</a></footer><script src="app.js"></script></body></html>
+</div><div class="service-note"><b>Nota importante:</b> estas herramientas ofrecen estimaciones orientativas y no son formularios oficiales de la AEAT. Las operaciones y reglas especiales deben revisarse antes de presentar. Para solicitar activación o consultar una membresía, accede a Mi cuenta.</div></main><footer>© ITPRF Andalucía · Área Premium · <a href="aviso-legal.html">Aviso legal</a></footer><script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const add=document.getElementById("add-premium-cart"),toggle=document.getElementById("open-premium-cart"),cart=document.getElementById("premium-cart"),count=document.getElementById("cart-count"),remove=document.getElementById("remove-premium-cart"),close=document.getElementById("close-premium-cart"),checkout=document.getElementById("premium-checkout");
+ if(!add||!toggle||!cart)return;
+ let inCart=false;
+ const render=()=>{count.textContent=inCart?"1":"0";cart.hidden=!inCart||cart.dataset.open!=="true";toggle.setAttribute("aria-expanded",cart.dataset.open==="true"&&inCart?"true":"false");add.textContent=inCart?"✓ Añadido al carrito":"🛒 Añadir al carrito";};
+ add.addEventListener("click",()=>{inCart=true;cart.dataset.open="true";render();});
+ toggle.addEventListener("click",()=>{cart.dataset.open=cart.dataset.open==="true"?"false":"true";render();});
+ close?.addEventListener("click",()=>{cart.dataset.open="false";render();});
+ remove?.addEventListener("click",()=>{inCart=false;cart.dataset.open="false";render();});
+ checkout?.addEventListener("click",()=>{alert("La pasarela de pago mediante Bizum estará disponible próximamente. Todavía no se pueden realizar pagos ni activar la suscripción desde esta web.");});
+ render();
+});
+</script><script src="app.js"></script></body></html>
