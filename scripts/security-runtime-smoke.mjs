@@ -33,3 +33,21 @@ for (const check of checks) {
   }
   console.log(`${check.name}: unauthenticated request rejected (HTTP ${response.status})`);
 }
+
+const assistantConfigCheck = await fetch(`${base}/itprf-site-assistant`, {
+  method: "POST",
+  headers: {
+    Origin: origin,
+    "Content-Type": "application/json",
+    apikey: "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL",
+  },
+  body: "{}",
+  signal: AbortSignal.timeout(20000),
+});
+if (assistantConfigCheck.status === 503) {
+  console.log("itprf-site-assistant: OPENAI_API_KEY is not configured in Supabase Edge Function Secrets.");
+} else if (assistantConfigCheck.status === 400) {
+  console.log("itprf-site-assistant: OPENAI_API_KEY is present; empty test payload was rejected before model invocation.");
+} else {
+  throw new Error(`itprf-site-assistant: unexpected configuration-check status HTTP ${assistantConfigCheck.status}`);
+}
