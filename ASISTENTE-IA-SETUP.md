@@ -29,7 +29,7 @@ La interfaz, la Edge Function y la búsqueda web están desplegadas. La función
 ## Estado
 
 - Interfaz compartida: integrada mediante `app.js` en las páginas principales.
-- Edge Function `itprf-site-assistant`: desplegada, versión 3.
+- Edge Function `itprf-site-assistant`: desplegada, versión 4.
 - Búsqueda web: configurada con `gpt-5-search-api`.
 - Auditoría estática y prueba de rechazo de llamadas sin clave: superadas en GitHub Actions.
 - Pendiente para declarar el agente plenamente operativo: configurar `OPENAI_API_KEY` y completar una prueba real de conversación en la web publicada.
