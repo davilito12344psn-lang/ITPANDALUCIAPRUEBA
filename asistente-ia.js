@@ -66,8 +66,9 @@
     addMessage("user", text);
     const waiting = addMessage("assistant", "Estoy revisando tu consulta…");
     history.push({role:"user",content:text});
+    let requestTimeout;
     try {
-      const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 45000);
+      const controller = new AbortController(); requestTimeout = setTimeout(() => controller.abort(), 45000);
       const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
@@ -80,8 +81,9 @@
       waiting.querySelector(".ia-message-text").textContent = answer;
       history.push({role:"assistant",content:answer});
     } catch (error) {
-      waiting.querySelector(".ia-message-text").textContent = error.message || "No se ha podido conectar. Inténtalo de nuevo más tarde.";
+      waiting.querySelector(".ia-message-text").textContent = error.name === "AbortError" ? "La consulta está tardando demasiado. Inténtalo de nuevo con una pregunta más concreta." : (error.message || "No se ha podido conectar. Inténtalo de nuevo más tarde.");
     } finally {
+      clearTimeout(requestTimeout);
       busy = false; input.disabled = false; form.querySelector("button").disabled = false; input.focus();
     }
   };
