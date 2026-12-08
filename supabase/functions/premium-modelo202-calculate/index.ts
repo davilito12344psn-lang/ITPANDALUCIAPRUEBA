@@ -24,7 +24,7 @@ Deno.serve(async(req:Request)=>{
   if(String(x.mode)!=="40.3")throw new Error("El cálculo Premium de este endpoint corresponde a la modalidad 40.3.");
   const period=n(x.period,"período",3);if(![1,2,3].includes(period))throw new Error("Selecciona el período 1/P, 2/P o 3/P.");if(x.noncalendar===true)throw new Error("Este simulador no cubre períodos impositivos que no coinciden con el año natural.");
   const turnover=n(x.turnover,"INCN");const base=n(x.base403,"base imponible acumulada");const rate=n(x.rate,"tipo de gravamen",35);
-  const credits=n(x.credits,"deducciones y bonificaciones");const withheld=n(x.withheld,"retenciones e ingresos a cuenta");const prior=n(x.prior,"pagos previos");const accounting=n(x.accounting,"resultado contable");
+  const credits=n(x.credits,"bonificaciones");const withheld=n(x.withheld,"retenciones e ingresos a cuenta");const prior=n(x.prior,"pagos previos");const accounting=n(x.accounting,"resultado contable");
   if(rate<=0)throw new Error("El tipo de gravamen debe ser superior a cero.");
   if(x.special===true)throw new Error("El régimen especial, grupo fiscal o exclusión indicada requiere un cálculo individual y no se liquida aquí.");
   if(turnover>=6000000&&String(x.mode)!=="40.3")throw new Error("Con INCN igual o superior a 6 millones de euros, debe aplicarse la modalidad 40.3.");
@@ -32,9 +32,10 @@ Deno.serve(async(req:Request)=>{
   const highTurnover=turnover>=10000000;
   const ratePercent=highTurnover?Math.ceil(rate*19/20):Math.floor(rate*5/7);
   const gross=Math.round(base*ratePercent/100*100)/100;
-  const percentagePayment=Math.max(0,Math.round((gross-credits-withheld-prior)*100)/100);
+  const afterBonifications=Math.max(0,Math.round((gross-credits-withheld)*100)/100);
+  const percentagePayment=Math.max(0,Math.round((afterBonifications-prior)*100)/100);
   const minimumPayment=highTurnover?Math.max(0,Math.round((accounting*.23-prior)*100)/100):0;
   const due=Math.max(percentagePayment,minimumPayment);
-  return reply({status:"calculated",mode:"Artículo 40.3 LIS",period,turnover,base,rate,ratePercent,credits,withheld,prior,accounting,gross,percentagePayment,minimumPayment,due,note:highTurnover?"INCN ≥ 10 millones: se ha aplicado el porcentaje 19/20 redondeado por exceso y el mínimo del 23% del resultado contable positivo, minorado por pagos previos. No se han modelado exclusiones del resultado contable ni regímenes especiales.":"INCN inferior a 10 millones: se ha aplicado el porcentaje 5/7 redondeado por defecto. No se aplica el mínimo específico de grandes empresas. Comprueba el tipo de gravamen y la base imponible acumulada conforme a la LIS."});
+  return reply({status:"calculated",mode:"Artículo 40.3 LIS",period,turnover,base,rate,ratePercent,credits,withheld,prior,accounting,gross,afterBonifications,percentagePayment,minimumPayment,due,note:highTurnover?"INCN ≥ 10 millones: se ha aplicado el porcentaje 19/20 redondeado por exceso y el mínimo del 23% del resultado contable positivo, minorado por pagos previos. Debes presentar además el anexo de datos adicionales del Modelo 202. No se han modelado exclusiones del resultado contable ni regímenes especiales.":"INCN inferior a 10 millones: se ha aplicado el porcentaje 5/7 redondeado por defecto. No se aplica el mínimo específico de grandes empresas. Comprueba el tipo de gravamen y la base imponible acumulada conforme a la LIS."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
