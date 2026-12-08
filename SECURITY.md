@@ -46,7 +46,7 @@ Do not publish service-role keys, database passwords, JWT signing secrets, payme
 - The vehicle ITP calculator calls `premium-itp-calculate`; client-side tax-rate and tax-amount calculation was removed. The endpoint refuses unsupported vehicle categories and non-Andalusian, non-private-sale or non-sale scenarios instead of guessing.
 - No Supabase Storage buckets or Storage object policies exist yet; the current site has no configured customer-document upload area.
 - Added `scripts/security-audit.mjs`, which checks CSP presence and inline-script hashes, blocks inline event handlers and unsafe dynamic code execution, scans source files for common secret patterns, and confirms that Premium checks use the server verification endpoint.
-- Added GitHub Actions workflow `.github/workflows/security-audit.yml` to run the audit on pushes and pull requests, plus weekly Dependabot checks for GitHub Actions.
+- Added GitHub Actions workflow `.github/workflows/security-audit.yml` to run static checks and live unauthenticated-request smoke tests against all three Premium Edge Functions on pushes and pull requests, plus weekly Dependabot checks for GitHub Actions.
 - The latest GitHub Actions security audit completed successfully (run #16, job “Static security checks”).
 
 The audit is static. It is not a penetration test, does not test the live website in a browser, and cannot prove that all business logic or third-party services are secure.
