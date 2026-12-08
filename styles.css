@@ -83,3 +83,11 @@ main.container>section.card{margin-top:20px;margin-bottom:20px}
 .itp-field input,.itp-field select{border-radius:11px;min-height:45px}
 .itp-result{border:1px solid #2e5669;box-shadow:0 12px 30px rgba(23,43,58,.13)}
 .account-tools h3{color:var(--navy)}
+
+/* Acceso: recuperación de contraseña y mensajes de estado */
+.auth-forgot{display:block;margin:12px auto 0;padding:7px 10px;border:0;background:transparent;color:#365e70;font:inherit;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-forgot:hover{color:#203746}
+.auth-field[hidden],.auth-tabs[hidden],.auth-forgot[hidden]{display:none!important}
+.auth-form-message{overflow-wrap:anywhere;line-height:1.5}
+.auth-form-message[data-type=error]{padding:10px 12px;border-radius:10px;background:#fff0ee;color:#8f3028}
+.auth-form-message[data-type=success]{padding:10px 12px;border-radius:10px;background:#edf7f0;color:#286342}
