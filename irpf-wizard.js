@@ -16,7 +16,7 @@ pages.forEach((page,i)=>{
  const title=heading?.textContent.replace(/^\d+\.\s*/,"")||names[i];
  const header=document.createElement("div");
  header.className="irpf-document-heading";
- header.innerHTML='<div class="irpf-document-brand"><strong>AGENCIA TRIBUTARIA</strong><span>IMPUESTO SOBRE LA RENTA DE LAS PERSONAS FÍSICAS</span></div><div class="irpf-document-model"><strong>MODELO</strong><b>100</b></div>';
+ header.innerHTML='<div class="irpf-document-brand"><strong>MINISTERIO DE HACIENDA · AGENCIA TRIBUTARIA</strong><span>IMPUESTO SOBRE LA RENTA DE LAS PERSONAS FÍSICAS</span></div><div class="irpf-document-model"><strong>MODELO</strong><b>100</b></div>';
  const titlebar=document.createElement("div");
  titlebar.className="irpf-document-title";
  titlebar.innerHTML='<span>APARTADO '+codes[i]+'</span><strong>'+title+'</strong><span>EJERCICIO <b class="irpf-year-stamp">2025</b></span>';
@@ -29,13 +29,13 @@ pages.forEach((page,i)=>{
   if(label){
    const ref=document.createElement("span");
    ref.className="irpf-field-ref";
-   ref.textContent="REF. "+codes[i]+"."+String(j+1).padStart(2,"0");
-   field.insertBefore(ref,label);
+   const official=field.dataset.casilla;
+   if(official){ref.textContent="CASILLA "+official;field.insertBefore(ref,label);}
   }
  });
  const foot=document.createElement("div");
  foot.className="irpf-document-foot";
- foot.innerHTML='<span>DOCUMENTO DE TRABAJO · NO PRESENTAR</span><span>PÁGINA '+(i+1)+' / '+pages.length+'</span>';
+ foot.innerHTML='<span>RECREACIÓN INTERACTIVA · NO ES EL IMPRESO OFICIAL</span><span>PÁGINA '+(i+1)+' / '+pages.length+'</span>';
  page.appendChild(foot);
 });
 const intro=document.createElement("section");
