@@ -99,12 +99,12 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -114,7 +114,7 @@ const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
 
@@ -163,6 +163,21 @@ try {
     if (!housingClient.includes(required)) fail(`calculadora-itp-viviendas-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${housingPath}: missing protected housing ITP calculation`); }
+
+
+const irpfPath = "supabase/functions/premium-irpf-calculate/index.ts";
+try {
+  const irpf = read(irpfPath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "regionalMinimum", "hasOwnProperty.call(regionalMinimum,community)", "workReduction(rnt)", 'year!=="2025"']) {
+    if (!irpf.includes(required)) fail(`${irpfPath}: missing server-side guard or supported-scope rule ${required}`);
+  }
+  const irpfPage = read("irpf.html");
+  if (!irpfPage.includes("irpf-modelo100-server.js") || !irpfPage.includes('type="submit" disabled') || irpfPage.includes('src="irpf-modelo100.js"')) fail("irpf.html: IRPF calculation must fail closed and use server client");
+  const irpfClient = read("irpf-modelo100-server.js");
+  for (const required of ["/functions/v1/premium-irpf-calculate", "auth.getSession()", "form.addEventListener(\"submit\""]) {
+    if (!irpfClient.includes(required)) fail(`irpf-modelo100-server.js: missing secure server integration ${required}`);
+  }
+} catch { fail(`${irpfPath}: missing protected IRPF calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
