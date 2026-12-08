@@ -135,6 +135,12 @@ try {
   }
 } catch { fail(`${documentPath}: missing document extraction security function`); }
 
+const modulesFix = read("modulos-annual-fix.js");
+for (const required of ['const amort = type === "forest" ? 0 : amortInput;', 'const reduction = year === 2026 ? 0.10 : 0.05;', 'const newReduction = quarter >= 4 ? 0.10 : 0.05;', "queueMicrotask"]) {
+  if (!modulesFix.includes(required)) fail(`modulos-annual-fix.js: missing normative correction ${required}`);
+}
+if (!read("calculadora-modulos.html").includes("modulos-annual-fix.js")) fail("calculadora-modulos.html: annual module corrections are not loaded");
+
 const notifyPath = "supabase/functions/notify-owner/index.ts";
 try {
   const notify = read(notifyPath);
