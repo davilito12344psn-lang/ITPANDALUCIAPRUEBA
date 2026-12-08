@@ -87,7 +87,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', "profile.nivel !== \"premium\"", "reader.cancel()", "const grossRaw = type === \"micro\""]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', "profile.nivel !== \"premium\"", "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   const clientSoc = read("calculadora-sociedades-premium.js");
@@ -102,7 +102,7 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !source.includes('currentLevel === "aal2"')) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "notify-owner", "extract-premium-document"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -115,6 +115,31 @@ const smoke = read("scripts/security-runtime-smoke.mjs");
 for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
+
+
+const documentPath = "supabase/functions/extract-premium-document/index.ts";
+try {
+  const extractor = read(documentPath);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
+    if (!extractor.includes(required)) fail(`${documentPath}: missing secure extraction control ${required}`);
+  }
+  const uploader = read("premium-document-upload.js");
+  for (const required of ["/functions/v1/premium-access", "/functions/v1/extract-premium-document", "admin_mfa_required", "storage.from(BUCKET).upload"]) {
+    if (!uploader.includes(required)) fail(`premium-document-upload.js: missing upload access control ${required}`);
+  }
+  const storageMigration = read("supabase/migrations/20261208120000_private_premium_document_upload_storage.sql");
+  for (const required of ["public=false", "premium_docs_read_own", "premium_docs_upload_own", "premium_docs_delete_own", "tiene_acceso_documentos_premium"]) {
+    if (!storageMigration.includes(required)) fail(`Storage migration: missing private bucket control ${required}`);
+  }
+} catch { fail(`${documentPath}: missing document extraction security function`); }
+
+const notifyPath = "supabase/functions/notify-owner/index.ts";
+try {
+  const notify = read(notifyPath);
+  for (const required of ["supabase.auth.getUser()", "mi_rango", "registrar_intento_email", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
+    if (!notify.includes(required)) fail(`${notifyPath}: missing authenticated email control ${required}`);
+  }
+} catch { fail(`${notifyPath}: missing owner notification function`); }
 
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
