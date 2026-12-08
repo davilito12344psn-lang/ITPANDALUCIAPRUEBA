@@ -74,8 +74,8 @@
     try {
       const verified = await supabaseClient.auth.mfa.verify({ factorId, challengeId, code: entered });
       if (verified.error) throw verified.error;
-      const refreshed = await supabaseClient.auth.refreshSession();
-      if (refreshed.error) throw refreshed.error;
+      const assurance = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error || assurance.data?.currentLevel !== "aal2") throw new Error("El código se ha verificado, pero la sesión aún no refleja AAL2. Vuelve a iniciar sesión y comprueba la aplicación autenticadora.");
       status.textContent = "MFA activado y verificado. Actualizando los permisos de administración…";
       qr.removeAttribute("src");
       secret.textContent = "";
