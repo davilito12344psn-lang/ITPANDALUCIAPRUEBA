@@ -1,0 +1,134 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+
+const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
+const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const MAX_BODY = 4096;
+function reply(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": SITE_ORIGIN,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Max-Age": "600", "Vary": "Origin",
+    "Cache-Control": "no-store, max-age=0", "Pragma": "no-cache",
+    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"
+  }});
+}
+async function readBody(req: Request) {
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Request body required");
+  const chunks: Uint8Array[] = []; let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY) { await reader.cancel(); throw new Error("Request too large"); }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total); let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid request");
+  return data as Record<string, unknown>;
+}
+function amount(value: unknown, name: string, min = 0, max = 1000000000) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error("Importe no válido: " + name);
+  return Math.round(value * 100) / 100;
+}
+const flag = (value: unknown) => value === true;
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  if (origin && origin !== SITE_ORIGIN) return reply({ error: "Origin not allowed" }, 403);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+    "Access-Control-Allow-Origin": SITE_ORIGIN, "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Max-Age": "600", "Vary": "Origin"
+  }});
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+  if (!URL || !KEY) return reply({ error: "Backend configuration unavailable" }, 503);
+  if (Number(req.headers.get("content-length") ?? "0") > MAX_BODY) return reply({ error: "Request too large" }, 413);
+  const authorization = req.headers.get("authorization") ?? "";
+  if (!authorization.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+  const supabase = createClient(URL, KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: authorization } }
+  });
+  const { data: userResult, error: authError } = await supabase.auth.getUser();
+  if (authError || !userResult.user) return reply({ error: "Invalid session" }, 401);
+  const { data: profile, error: profileError } = await supabase.from("perfiles").select("nivel,es_admin").eq("id", userResult.user.id).maybeSingle();
+  if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
+  if (profile.es_admin === true) {
+    const { data: assurance, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
+    if (error || assurance?.currentLevel !== "aal2") return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
+  } else if (profile.nivel !== "premium") return reply({ error: "Premium subscription required" }, 403);
+
+  let x: Record<string, unknown>;
+  try { x = await readBody(req); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid request";
+    return reply({ error: message }, message === "Request too large" ? 413 : 400);
+  }
+  try {
+    const mode = String(x.mode);
+    if (mode === "general") {
+      const regime = String(x.regime);
+      if (regime !== "general") return reply({ status: "unsupported_regime", message: "Esta función solo calcula el régimen general. Para módulos, REDA u otros regímenes utiliza su apartado específico." });
+      if (flag(x.rectifying)) return reply({ status: "unsupported_rectification", message: "No se calcula una autoliquidación rectificativa o complementaria: requiere analizar el período, las casillas y el formulario oficial." });
+      const output21 = amount(x.output21, "base repercutida al 21 %") * 0.21;
+      const output10 = amount(x.output10, "base repercutida al 10 %") * 0.10;
+      const output4 = amount(x.output4, "base repercutida al 4 %") * 0.04;
+      const otherOutput = amount(x.otherOutput, "otras cuotas devengadas", -1000000000);
+      const euOutput = amount(x.euOutput, "cuotas devengadas intracomunitarias");
+      const input21 = amount(x.input21, "base deducible al 21 %") * 0.21;
+      const input10 = amount(x.input10, "base deducible al 10 %") * 0.10;
+      const input4 = amount(x.input4, "base deducible al 4 %") * 0.04;
+      const imports = amount(x.imports, "IVA deducible de importaciones");
+      const euInput = amount(x.euInput, "IVA deducible intracomunitario");
+      const otherInput = amount(x.otherInput, "otras cuotas deducibles", -1000000000);
+      const regularization = amount(x.regularization, "regularización", -1000000000);
+      const carry = amount(x.carry, "cuotas pendientes de compensar");
+      const settlement = amount(x.settlement, "otros ajustes de liquidación", -1000000000);
+      const outputTotal = output21 + output10 + output4 + otherOutput + euOutput;
+      const inputTotal = input21 + input10 + input4 + imports + euInput + otherInput + regularization;
+      const result = Math.round((outputTotal - inputTotal - carry + settlement) * 100) / 100;
+      return reply({
+        status: "calculated", mode, outputTotal: Math.round(outputTotal * 100) / 100,
+        inputTotal: Math.round(inputTotal * 100) / 100, carry, settlement, result,
+        message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
+          : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
+          : "Resultado aritmético cero.",
+        note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina casillas especiales, prorrata, rectificaciones, sectores diferenciados ni regímenes especiales."
+      });
+    }
+    if (mode === "reda") {
+      const volume = amount(x.volume, "volumen de operaciones");
+      const holder = String(x.holder);
+      if (!["person", "entity"].includes(holder)) throw new Error("Tipo de titular no válido.");
+      const allNatural = flag(x.allNatural);
+      const simplified = flag(x.simplified), group = flag(x.group), cash = flag(x.cash);
+      const monthly = flag(x.monthly), redemeOnly = flag(x.redemeOnly), currentAccount = flag(x.currentAccount);
+      const action = String(x.action);
+      if (!["april", "july", "october", "annual"].includes(action)) throw new Error("Operación REDA no válida.");
+      const eligible = volume <= 85000 && (holder !== "entity" || allNatural)
+        && !simplified && !group && !cash && !(monthly && !redemeOnly) && !currentAccount;
+      if (!eligible) return reply({ status: "ineligible", totalLabel: "No elegible",
+        message: "Con los datos indicados no se cumplen los requisitos del régimen anual REDA. Comprueba el volumen de operaciones, la forma jurídica y las incompatibilidades del artículo 163 tricies de la Ley del IVA." });
+      const previousRaw = amount(x.previousQuota, "cuota anual de referencia", -1000000000);
+      const current = amount(x.currentAnnual, "resultado anual estimado", -1000000000);
+      const payment = Math.max(0, previousRaw) / 4;
+      const result = action === "annual" ? current - payment * 3 : payment;
+      return reply({ status: "calculated", mode, action, payment: Math.round(payment * 100) / 100,
+        result: Math.round(result * 100) / 100,
+        message: action === "annual"
+          ? "Cierre anual estimado: resultado anual actual menos los tres pagos a cuenta del ejercicio. Verifica las operaciones excluidas y los importes anuales."
+          : "Pago a cuenta estimado: una cuarta parte de la cuota anual positiva de referencia del ejercicio anterior. Si la referencia no fue positiva o se inicia actividad, el pago será cero.",
+        note: "Simulación orientativa del régimen REDA para 2027. La opción censal, el plazo transitorio y la vigencia del RDL 43/2026 deben comprobarse antes de acogerse. Esta función no opta ni presenta declaraciones." });
+    }
+    throw new Error("Modo de cálculo no válido.");
+  } catch (error) {
+    return reply({ error: error instanceof Error ? error.message : "Invalid calculation input" }, 400);
+  }
+});
