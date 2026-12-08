@@ -1,0 +1,46 @@
+document.addEventListener("DOMContentLoaded",()=>{"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(Number(n)||0);
+const num=id=>Math.max(0,Number($(id)?.value)||0);
+$("free-run")?.addEventListener("click",()=>{
+ const out21=num("free-out21")*.21,out10=num("free-out10")*.10,out4=num("free-out4")*.04;
+ const in21=num("free-in21")*.21,in10=num("free-in10")*.10,in4=num("free-in4")*.04;
+ const output=Math.round((out21+out10+out4)*100)/100;
+ const input=Math.round((in21+in10+in4)*100)/100;
+ const result=Math.round((output-input)*100)/100;
+ $("free-output-total").textContent=money(output);
+ $("free-input-total").textContent=money(input);
+ $("free-result-total").textContent=money(result);
+});
+$("print303-preview")?.addEventListener("click",()=>window.print());
+const map=[
+ ["box303-01","out4"],["box303-03","qout4"],["box303-04","out10"],["box303-06","qout10"],["box303-07","out21"],["box303-09","qout21"]
+];
+const updateForm=()=>{
+ const put=(id,value)=>{if($(id))$(id).textContent=value;};
+ for(const [target,source] of map){
+  const value=source.startsWith("q")?$(source)?.textContent:money(num(source));
+  put(target,value||"—");
+ }
+ const dedBases=num("in21")+num("in10")+num("in4");
+ const dedQuotas=num("in21")*.21+num("in10")*.10+num("in4")*.04+num("imports")+num("euInput")+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0);
+ const dev=num("out21")*.21+num("out10")*.10+num("out4")*.04+Number($("otherOutput")?.value||0)+num("euOutput");
+ const general=Math.round((dev-dedQuotas)*100)/100;
+ const carry=num("carry");
+ const total=Math.round((general-carry+Number($("settlement")?.value||0))*100)/100;
+ put("box303-28",money(dedBases));
+ put("box303-29",money(dedQuotas));
+ put("box303-46",money(general));
+ put("box303-64",money(general));
+ put("box303-66",money(general));
+ put("box303-78",money(carry));
+ put("box303-69",money(total));
+ put("box303-71",money(total));
+ if($("form303-year")&&$("year"))$("form303-year").value=$("year").value;
+ if($("form303-period")&&$("period"))$("form303-period").value=$("period").value;
+};
+const result=$("result303");
+if(result&&window.MutationObserver){new MutationObserver(updateForm).observe(result,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});}
+["out21","out10","out4","in21","in10","in4","imports","euInput","otherInput","regularization","otherOutput","euOutput","carry","settlement","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
+updateForm();
+});
