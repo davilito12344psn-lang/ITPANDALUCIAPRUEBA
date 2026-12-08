@@ -23,10 +23,10 @@ on conflict(id) do update set public=false,file_size_limit=10485760,allowed_mime
 
 drop policy if exists "premium_docs_read_own" on storage.objects;
 create policy "premium_docs_read_own" on storage.objects for select to authenticated
-using(bucket_id='premium-calculator-documents' and (storage.foldername(name))[1]=(select auth.uid())::text and (select private.tiene_acceso_documentos_premium()));
+using(bucket_id='premium-calculator-documents' and (storage.foldername(name))[1]=(select auth.uid())::text);
 drop policy if exists "premium_docs_upload_own" on storage.objects;
 create policy "premium_docs_upload_own" on storage.objects for insert to authenticated
 with check(bucket_id='premium-calculator-documents' and (storage.foldername(name))[1]=(select auth.uid())::text and (select private.tiene_acceso_documentos_premium()));
 drop policy if exists "premium_docs_delete_own" on storage.objects;
 create policy "premium_docs_delete_own" on storage.objects for delete to authenticated
-using(bucket_id='premium-calculator-documents' and (storage.foldername(name))[1]=(select auth.uid())::text and (select private.tiene_acceso_documentos_premium()));
+using(bucket_id='premium-calculator-documents' and (storage.foldername(name))[1]=(select auth.uid())::text);
