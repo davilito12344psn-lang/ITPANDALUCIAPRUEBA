@@ -107,6 +107,9 @@ Deno.serve(async (req: Request) => {
     const prevNet = n(x.prevNet, "rendimiento neto anterior");
     const prevNetProvided = flag(x.prevNetProvided);
     const turnover = n(x.turnover, "cifra de negocios anterior");
+    const turnoverStartedPrev = flag(x.turnoverStartedPrev);
+    const turnoverAnnualized = n(x.turnoverAnnualized, "cifra de negocios anualizada");
+    const turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover;
     const retentionRate = n(x.retentionRate, "porcentaje de retenciones", 0, 100);
     const home = n(x.home, "minoración por vivienda");
     const prevNetAuto = n(x.prevNetAuto, "rendimiento neto de referencia");
@@ -122,7 +125,7 @@ Deno.serve(async (req: Request) => {
 
     const agri = activity === "agri";
     const exemptionByRetention = (agri || professional) && retentionRate >= 70;
-    const exemption2027 = year >= 2027 && !agri && turnover < 85000 && priorPaymentsRefunded;
+    const exemption2027 = year >= 2027 && !agri && turnoverForThreshold < 85000 && priorPaymentsRefunded;
 
     if (exemptionByRetention || exemption2027) {
       const message = exemption2027
@@ -134,7 +137,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (year >= 2027 && !agri && autoSystem) {
-      if (!(turnover < 250000 && priorDiffNegative && prevNetAuto > 0 && avgRateAuto > 0)) {
+      if (!(turnoverForThreshold < 250000 && priorDiffNegative && prevNetAuto > 0 && avgRateAuto > 0)) {
         return reply({ status: "requirements_not_met", totalLabel: "No se acreditan requisitos",
           message: "Para la opción se exige INCN inferior a 250.000 €, cuota diferencial negativa y pagos fraccionados en el ejercicio de referencia, además de opción censal válida. Comprueba los requisitos y la resolución de la AEAT." });
       }
@@ -161,7 +164,7 @@ Deno.serve(async (req: Request) => {
         difficult = Math.min(preNet * percentage, cap);
       }
       net = Math.max(0, preNet - difficult);
-      rate = year >= 2027 ? (turnover === 0 || turnover < 250000 ? 19 : 20) : 20;
+      rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
       installment = net * rate / 100;
     }
 
@@ -182,7 +185,7 @@ Deno.serve(async (req: Request) => {
       message: amount > 0 ? "Estimación positiva a ingresar." : amount < 0
         ? "Resultado negativo: revisa su tratamiento y traslado conforme al modelo vigente."
         : "Resultado cero.",
-      note: year === 2027 ? "El RDL 43/2026 introduce las reglas de 2027; comprueba su vigencia y convalidación parlamentaria antes de presentar." : "Estimación orientativa. No presenta declaraciones."
+      note: year === 2027 ? "El RDL 43/2026 introduce las reglas de 2027; comprueba su vigencia y convalidación parlamentaria antes de presentar." : "Estimación orientativa. No presenta declaraciones.", turnoverAnnualizedUsed: turnoverStartedPrev
     });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Invalid calculation input" }, 400);
