@@ -208,6 +208,11 @@ async function renderClientWorkspace(profile) {
       else { noticeForm.reset(); await loadNotices(profile); }
     };
     const adminMessageForm = document.getElementById("admin-message-form");
+    const recipientSelect = adminMessageForm?.querySelector('select[name="recipient"]');
+    if (recipientSelect) {
+      const { data: users, error: usersError } = await supabaseClient.from("perfiles").select("id,email").order("email");
+      if (!usersError && users) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=user.email || user.id; recipientSelect.append(option); });
+    }
     if (adminMessageForm) adminMessageForm.onsubmit = async event => {
       event.preventDefault();
       const data = new FormData(adminMessageForm);
