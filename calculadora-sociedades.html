@@ -14,17 +14,20 @@
 <label>Razón social<input id="soc-company" type="text" maxlength="160" placeholder="Nombre de la sociedad"></label>
 <label>NIF<input id="soc-nif" type="text" maxlength="16" placeholder="NIF de la entidad"></label>
 <label>Ejercicio iniciado en<input value="2026" disabled></label>
-<label>Importe neto de cifra de negocios (€)<input id="soc-turnover" type="number" min="0" step="0.01" value="0"></label>
+<label>INCN de los 12 meses anteriores al inicio (€)<input id="soc-turnover" type="number" min="0" step="0.01" value="0"></label>
+<label>Duración del período impositivo (meses)<input id="soc-period-months" type="number" min="1" max="12" step="1" value="12"></label>
+<label>Régimen de la entidad<select id="soc-entity-regime"><option value="ordinary">Régimen común · entidad ordinaria</option><option value="patrimonial">Entidad patrimonial</option><option value="cooperative">Cooperativa</option><option value="group">Grupo fiscal / consolidación</option><option value="special">ZEC u otro régimen especial</option></select></label>
+<label>¿Puede afectar la tributación mínima del art. 30 bis LIS?<select id="soc-minimum-tax"><option value="no">No / no lo sé</option><option value="yes">Sí</option></select></label>
 <label>Tipo de entidad<select id="soc-rate"><option value="general">Tipo general · 25 %</option><option value="micro">Microempresa · 19 % primeros 50.000 € y 21 % resto</option><option value="small">Entidad de reducida dimensión · 23 %</option><option value="new">Nueva creación · 15 % (si cumple requisitos)</option><option value="manual">Tipo especial / manual</option></select></label>
 <label id="soc-manual-wrap" hidden>Tipo manual (%)<input id="soc-manual-rate" type="number" min="0" max="35" step="0.01" value="25"></label>
-</div><p class="soc-muted">La cifra de negocios y el tipo seleccionado no acreditan por sí solos el derecho al tipo reducido. Comprueba los requisitos de la entidad y del período.</p></section>
+</div><p class="soc-muted">La cifra de negocios es la de referencia de los 12 meses anteriores. El simulador aplica reglas ordinarias; si hay régimen especial, grupo fiscal o tributación mínima, deriva a revisión específica.</p></section>
 <section class="soc-box"><h2>2. Resultado contable y ajustes fiscales</h2><div class="soc-fields">
 <label>Resultado contable antes del Impuesto sobre Sociedades (€)<input id="soc-profit" type="number" step="0.01" value="0"></label>
 <label>Aumentos extracontables (+) (€)<input id="soc-increases" type="number" min="0" step="0.01" value="0"></label>
 <label>Disminuciones extracontables (−) (€)<input id="soc-decreases" type="number" min="0" step="0.01" value="0"></label>
 <label>Reserva de capitalización aplicada (€)<input id="soc-reserve" type="number" min="0" step="0.01" value="0"></label>
 <label>Bases imponibles negativas compensadas (€)<input id="soc-losses" type="number" min="0" step="0.01" value="0"></label>
-</div><p class="soc-muted">Incluye aquí el total de ajustes fiscales calculados en tu contabilidad y el importe de reservas/BIN cuya aplicación hayas comprobado. El simulador limita los importes para evitar una base negativa, pero no determina los límites legales aplicables a tu caso.</p></section>
+</div><p class="soc-muted">Incluye aquí el total de ajustes fiscales calculados en tu contabilidad y el importe de reservas/BIN cuya aplicación hayas comprobado. El servidor aplica el límite general de compensación (70 %, 50 % o 25 % según INCN) y el mínimo de 1.000.000 € prorrateado si el período es inferior al año. Las excepciones legales y los límites de reserva deben revisarse.</p></section>
 <section class="soc-box"><h2>3. Deducciones, bonificaciones y pagos</h2><div class="soc-fields">
 <label>Deducciones y bonificaciones aplicables (€)<input id="soc-credits" type="number" min="0" step="0.01" value="0"></label>
 <label>Retenciones e ingresos a cuenta (€)<input id="soc-withheld" type="number" min="0" step="0.01" value="0"></label>
