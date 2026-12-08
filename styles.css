@@ -91,3 +91,17 @@ main.container>section.card{margin-top:20px;margin-bottom:20px}
 .auth-form-message{overflow-wrap:anywhere;line-height:1.5}
 .auth-form-message[data-type=error]{padding:10px 12px;border-radius:10px;background:#fff0ee;color:#8f3028}
 .auth-form-message[data-type=success]{padding:10px 12px;border-radius:10px;background:#edf7f0;color:#286342}
+
+/* Modo oscuro global: se activa desde el botón de la navegación. */
+.theme-toggle{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--paper);color:var(--ink);font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+:root[data-theme="dark"]{--bg:#111a20;--paper:#1b2932;--navy:#e1edf2;--ink:#e5edf0;--muted:#b4c2c9;--gold:#e0bb83;--sage:#314a4a;--line:#3a4b55;--shadow:0 16px 38px rgba(0,0,0,.25);color-scheme:dark}
+:root[data-theme="dark"] body{background:#111a20;color:var(--ink)}
+:root[data-theme="dark"] .navbar{background:rgba(22,34,42,.96);border-color:var(--line)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .blog-card,:root[data-theme="dark"] .resource-card,:root[data-theme="dark"] .service-card,:root[data-theme="dark"] .detail-panel,:root[data-theme="dark"] .detail-aside,:root[data-theme="dark"] .profile-preferences,:root[data-theme="dark"] .itp-section,:root[data-theme="dark"] .price-table{background:var(--paper);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] p,:root[data-theme="dark"] li,:root[data-theme="dark"] label,:root[data-theme="dark"] summary{color:var(--ink)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#14212a!important;color:#edf4f6!important;border-color:#536570!important}
+:root[data-theme="dark"] .container table th{background:#263943;color:#edf4f6}
+:root[data-theme="dark"] .container table tbody tr:hover{background:#263943}
+:root[data-theme="dark"] footer{border-color:var(--line)}
+:root[data-theme="dark"] .btn-secondary{color:var(--ink)}
+@media(max-width:850px){.theme-toggle{margin-left:auto}}
