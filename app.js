@@ -225,7 +225,7 @@ async function updateProtectedAreas() {
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
           <h2>Este es el tramo avanzado de la calculadora</h2>
-          <p>La versión gratuita permite una operación matemática básica. Para continuar con las funciones avanzadas necesitas una cuenta Premium activa, verificada por el servidor. Precio previsto: 40 € al mes. La pasarela de pago todavía no está operativa.</p>
+          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una cuenta Premium activa, verificada por el servidor. Precio previsto: 40 € al mes. La pasarela de pago todavía no está operativa.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
             <a class="btn btn-secondary" href="premium.html#membership-shop">Ver Premium · 40 €/mes</a>
