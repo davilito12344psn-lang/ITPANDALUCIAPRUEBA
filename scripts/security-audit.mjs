@@ -67,7 +67,7 @@ if (!app.includes("currentProfile?.id !== profile.id")) fail("app.js: stale-sess
 const edgePath = "supabase/functions/premium-access/index.ts";
 try {
   const edge = read(edgePath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)']) {
+  for (const required of ["supabase.auth.getUser(auth.slice(7))", '.from("perfiles")', '.eq("id", userResult.user.id)']) {
     if (!edge.includes(required)) fail(`${edgePath}: missing authenticated profile check ${required}`);
   }
 } catch { fail(`${edgePath}: missing server-side Premium verification function`); }
