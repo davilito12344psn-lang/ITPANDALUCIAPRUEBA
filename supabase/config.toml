@@ -1,0 +1,7 @@
+project_id = "mlfdqdroqtzptfjbgbjt"
+
+[functions.premium-access]
+verify_jwt = true
+
+[functions.premium-itp-calculate]
+verify_jwt = true
