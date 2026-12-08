@@ -9,3 +9,5 @@ insert into public.owner_registry(user_id)
 select user_id from private.propietarios
 on conflict(user_id) do nothing;
 drop function if exists public.asignar_rango_miembro(uuid,text);
+drop policy if exists owner_registry_service_role_select on public.owner_registry;
+create policy owner_registry_service_role_select on public.owner_registry for select to service_role using (true);
