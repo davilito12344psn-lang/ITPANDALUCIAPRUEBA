@@ -7,7 +7,7 @@
   const page = location.pathname.split("/").pop() || "index.html";
   const title = document.querySelector("h1")?.textContent?.trim() || document.title;
   const headings = [...document.querySelectorAll("main h2, main h3")].slice(0, 24).map(x => x.textContent.trim()).filter(Boolean);
-  const visibleContent = (document.querySelector("main")?.innerText || document.body.innerText || "").replace(/\\s+/g, " ").slice(0, 2600);
+  const visibleContent = (document.querySelector("main")?.innerText || document.body.innerText || "").replace(/\s+/g, " ").slice(0, 2600);
   const routes = [
     ["ITP de vehículos","calculadora.html"],["ITP de vivienda","calculadora-itp-viviendas.html"],["Tramitación ITP","tramitacion-itp.html"],
     ["IRPF · Modelo 100","irpf.html"],["Tramitación IRPF","tramitacion-irpf.html"],["Sociedades · Modelo 200","sociedades.html"],["Simulador Sociedades","calculadora-sociedades.html"],
@@ -67,7 +67,8 @@
     const waiting = addMessage("assistant", "Estoy revisando tu consulta…");
     history.push({role:"user",content:text});
     try {
-      const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 45000);\n      const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
+      const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 45000);
+      const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
         body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,routes}})
