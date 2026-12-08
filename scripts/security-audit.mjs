@@ -16,6 +16,7 @@ const fail = (message) => errors.push(message);
 
 for (const path of htmlFiles) {
   const html = read(path);
+  if (!["documentos.html", "itp.html", "tramite.html"].includes(path) && !html.includes("app.js?v=assistant-20261208-3")) fail(`${path}: shared site assistant script not loaded`);
   const meta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0];
   if (!meta) { fail(`${path}: missing CSP meta policy`); continue; }
   const content = meta.match(/content="([^"]*)"/i)?.[1] ?? "";
