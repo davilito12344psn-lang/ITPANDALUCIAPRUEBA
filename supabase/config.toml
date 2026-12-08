@@ -26,3 +26,6 @@ verify_jwt = true
 
 [functions.premium-itp-housing-calculate]
 verify_jwt = true
+
+[functions.premium-modulos-calculate]
+verify_jwt = true
