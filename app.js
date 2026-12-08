@@ -131,18 +131,18 @@ async function updateProtectedAreas() {
   const profile = currentProfile;
   const allowed = !!profile && (profile.nivel === "premium" || profile.es_admin);
   document.querySelectorAll("[data-premium-area]").forEach(area => {
-    if (!area.dataset.premiumOriginal) {
-      area.dataset.premiumOriginal = area.innerHTML;
+    if (typeof area._premiumOriginalHTML === "undefined") {
+      area._premiumOriginalHTML = area.innerHTML;
     }
     if (allowed) {
-      if (area.dataset.premiumLocked === "true") {
-        area.innerHTML = area.dataset.premiumOriginal;
+      if (area._premiumLocked === true) {
+        area.innerHTML = area._premiumOriginalHTML;
       }
-      area.dataset.premiumLocked = "false";
+      area._premiumLocked = false;
       area.hidden = false;
       return;
     }
-    if (area.dataset.premiumLocked !== "true") {
+    if (area._premiumLocked !== true) {
       area.innerHTML = `
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
@@ -155,7 +155,7 @@ async function updateProtectedAreas() {
           </div>
         </section>`;
     }
-    area.dataset.premiumLocked = "true";
+    area._premiumLocked = true;
     area.hidden = false;
   });
   document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = !profile?.es_admin; });
