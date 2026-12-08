@@ -23,8 +23,19 @@
     </div>
     <button class="nav-menu-btn">☰</button>
   </nav>
-  <main class="container" aria-label="Contacto"></main>
+  <main class="container" aria-label="Contacto">
+<section class="detail-hero" style="background:linear-gradient(120deg,#173547,#426b7c);margin:24px 0"><div><p class="eyebrow">CONTACTO · CONSULTAS</p><h1>Escríbenos</h1><p>Tu consulta llegará directamente al equipo de ITPRF Andalucía.</p></div></section>
+<section class="detail-panel" style="max-width:820px;margin:24px auto">
+<p id="contact-auth-status" role="status">Comprobando tu cuenta…</p>
+<form id="owner-contact-form">
+<label>Asunto<input name="subject" required minlength="4" maxlength="120" placeholder="¿En qué podemos ayudarte?"></label>
+<label>Mensaje<textarea name="message" required minlength="15" maxlength="5000" rows="6" placeholder="Describe brevemente tu consulta. No adjuntes documentación sensible."></textarea></label>
+<label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="consent" required><span>He leído la <a href="privacidad.html">política de privacidad</a> y acepto el envío de esta consulta.</span></label>
+<button class="btn btn-primary" type="submit">Enviar consulta</button><p id="contact-send-status" role="status"></p>
+</form>
+<p class="auth-footnote">Para identificar el rango y evitar envíos anónimos, debes iniciar sesión con un correo verificado. La web no solicita contraseñas ni documentos sensibles por este formulario.</p>
+</section></main>
   <footer>ITPRF Andalucía · Información orientativa</footer>
-  <script src="app.js?v=security-20261208-3"></script>
+  <script src="app.js?v=security-20261208-4"></script><script src="contacto-form.js?v=20261208-1"></script>
 </body>
 </html>
