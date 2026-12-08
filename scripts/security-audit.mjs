@@ -99,12 +99,12 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -114,7 +114,7 @@ const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
 
@@ -133,6 +133,21 @@ try {
     if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${modelo130Path}: missing protected Model 130 calculation`); }
+
+
+const modelo303Path = "supabase/functions/premium-modelo303-calculate/index.ts";
+try {
+  const modelo303 = read(modelo303Path);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', 'mode === "general"', 'mode === "reda"', "volume <= 85000"]) {
+    if (!modelo303.includes(required)) fail(`${modelo303Path}: missing server-side access or calculation rule ${required}`);
+  }
+  const modelo303Page = read("calculadora-303.html");
+  if (!modelo303Page.includes('id="calc303" type="button" disabled') || !modelo303Page.includes('id="calcReda" type="button" disabled') || !modelo303Page.includes("calculadora-303-server.js")) fail("calculadora-303.html: standard and REDA calculations must fail closed and use server client");
+  const modelo303Client = read("calculadora-303-server.js");
+  for (const required of ["/functions/v1/premium-modelo303-calculate", "stopImmediatePropagation()", "auth.getSession()", 'mode: "reda"']) {
+    if (!modelo303Client.includes(required)) fail(`calculadora-303-server.js: missing secure server integration ${required}`);
+  }
+} catch { fail(`${modelo303Path}: missing protected Model 303/REDA calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
