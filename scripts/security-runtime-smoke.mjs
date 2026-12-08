@@ -6,6 +6,7 @@ const checks = [
   { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
   { name: "notify-owner", method: "POST", body: "{}" },
   { name: "extract-premium-document", method: "POST", body: "{}" },
+  { name: "owner-manage-member", method: "POST", body: "{}" },
 ];
 
 for (const check of checks) {
