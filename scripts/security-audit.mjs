@@ -87,7 +87,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id", userResult.user.id)', "profile.nivel !== \"premium\"", "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   const clientSoc = read("calculadora-sociedades-premium.js");
