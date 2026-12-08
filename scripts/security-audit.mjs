@@ -136,7 +136,7 @@ try {
 const notifyPath = "supabase/functions/notify-owner/index.ts";
 try {
   const notify = read(notifyPath);
-  for (const required of ["supabase.auth.getUser()", "mi_rango", "registrar_intento_email", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
+  for (const required of ["supabase.auth.getUser()", "mi_rango", "email_rate_events", "RESEND_API_KEY", "RESEND_FROM_EMAIL"]) {
     if (!notify.includes(required)) fail(`${notifyPath}: missing authenticated email control ${required}`);
   }
 } catch { fail(`${notifyPath}: missing owner notification function`); }
