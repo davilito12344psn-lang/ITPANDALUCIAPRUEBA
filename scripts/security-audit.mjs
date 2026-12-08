@@ -198,7 +198,7 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.opted403!==true"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
   const modelo202Page = read("calculadora-202.html");
