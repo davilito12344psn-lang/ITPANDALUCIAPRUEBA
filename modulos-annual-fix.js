@@ -15,6 +15,28 @@
   // set the general reduction at 10%; the qualifying Ceuta rule is also 10%.
   const ceutaControl = field("annualCeuta")?.closest(".tax-check");
   if (ceutaControl) ceutaControl.hidden = true;
+  const notice = document.querySelector(".tax-notice");
+  if (notice) {
+    notice.textContent = "Normativa 2026 y 2027: para 2026, la reducción general del rendimiento neto de módulos es del 10 %; en los pagos fraccionados del Modelo 131 se aplica el 5 % en los tres primeros trimestres y el 10 % en el cuarto trimestre. Para 2027, la reducción general es del 5 %. En actividades agrícolas y ganaderas, para 2026 pueden minorarse además el 35 % del gasóleo agrícola y el 15 % de fertilizantes necesarios, adquiridos y facturados en ese ejercicio. Comprueba los requisitos y el orden de aplicación.";
+  }
+  const moduleNote = document.querySelector("#m131modules > .tax-muted");
+  if (moduleNote) {
+    moduleNote.textContent = "El rendimiento neto de módulos introducido debe estar calculado conforme al anexo oficial. Para el Modelo 131 de 2026, la reducción general es del 5 % en los trimestres 1.º a 3.º y del 10 % en el 4.º; en 2027 es del 5 %. El porcentaje de pago fraccionado se determina según las reglas del ejercicio y el personal asalariado.";
+  }
+  const model131Button = field("calc131");
+  model131Button?.addEventListener("click", () => {
+    if (field("m131year")?.value !== "2026" || field("m131type")?.value !== "modules") return;
+    const quarter = Number(field("m131quarter")?.value ?? "1");
+    const input = field("moduleNet");
+    if (!input) return;
+    const ceuta = field("m131ceuta")?.checked === true;
+    const oldReduction = ceuta ? 0.15 : 0.10;
+    const newReduction = quarter >= 4 ? 0.10 : 0.05;
+    const original = Number(input.value);
+    if (!Number.isFinite(original) || original < 0) return;
+    input.value = String(original * (1 - newReduction) / (1 - oldReduction));
+    queueMicrotask(() => { input.value = String(original); });
+  }, true);
   const scopeText = panel?.querySelector(".tax-muted");
   if (scopeText) {
     scopeText.textContent = "Para 2026, la reducción general del rendimiento neto de módulos es del 10 %; también se aplica el 10 % a las actividades del anexo I y a los supuestos de Ceuta que cumplan los requisitos legales. Para 2027, la reducción general es del 5 %. En actividades agrícolas y ganaderas, solo para 2026, pueden minorarse además el 35 % del gasóleo agrícola y el 15 % de fertilizantes necesarios, adquiridos y facturados en ese ejercicio.";
