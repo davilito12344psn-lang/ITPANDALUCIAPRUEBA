@@ -79,7 +79,8 @@ try {
   if (!clientCalc.includes("/functions/v1/premium-itp-calculate")) fail("calculadora-premium.js: missing server calculation call");
   if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
 } catch { fail(`${premiumCalcPath}: missing server-side Premium calculation`); }
-\nif (errors.length) {
+
+if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
