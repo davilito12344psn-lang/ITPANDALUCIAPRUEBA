@@ -158,8 +158,9 @@
       brandSelect.disabled = !kinds.length || !vehicleMakes.length;
       modelSelect.replaceChildren(modelOption('Primero selecciona una marca'));
       modelSelect.disabled = true;
-      brandOther.hidden = true;
-      modelOther.hidden = true;
+      // Embarcaciones y clases sin catálogo se pueden seguir introduciendo manualmente.
+      brandOther.hidden = !!kinds.length;
+      modelOther.hidden = !!kinds.length;
       brandOther.value = '';
       modelOther.value = '';
     }
@@ -177,7 +178,7 @@
       const kinds = vehicleKindsByClass[$('itp-clase').value] || [];
       const matches = vehicleModels.filter(model => model[0] === makeSlug && kinds.includes(model[3]));
       matches.sort((a,b) => a[2].localeCompare(b[2], 'es', {numeric:true, sensitivity:'base'}));
-      matches.forEach(model => modelSelect.add(modelOption(model[2], model[1]));
+      matches.forEach(model => modelSelect.add(modelOption(model[2], model[1])));
       modelSelect.add(modelOption('Otro modelo / no aparece en el catálogo', '__other__'));
       modelSelect.disabled = !makeSlug;
     }
