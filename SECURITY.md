@@ -21,7 +21,7 @@
 - Database: PostgreSQL with RLS and parameterized PostgREST operations.
 - Authentication and password hashing: Supabase Auth. Do not store plaintext passwords or implement a custom password hashing scheme in browser code.
 - Transport encryption: HTTPS/TLS between the browser, GitHub Pages and Supabase. Supabase manages database-at-rest encryption at the platform layer.
-- No application-level encryption of personal case data has been implemented. Do not store identity documents or highly sensitive attachments until a private Storage bucket, per-user policies, retention rules and server-side encryption/key management have been designed.
+- No application-level encryption of permanent case documents has been implemented. The current private Storage bucket is only for short-lived calculator uploads and deletes extracted files; do not use it as a permanent identity-document repository or upload highly sensitive documents.
 
 ## Important limits / actions before production
 
@@ -50,6 +50,6 @@ Do not publish service-role keys, database passwords, JWT signing secrets, payme
 - Added GitHub Actions workflow `.github/workflows/security-audit.yml` to run static checks and live unauthenticated-request smoke tests against the Premium, notification, document-extraction and owner-management Edge Functions on pushes and pull requests, plus weekly Dependabot checks for GitHub Actions.
 - The latest verified GitHub Actions security audit completed successfully (run #325, including static checks and unauthenticated-request smoke tests for all six Edge Functions). Authenticated browser tests and a penetration test remain pending.
 
-The latest Supabase Security Advisor run still reports one intentional SECURITY DEFINER RPC warning: owner-only rank assignment, protected by an owner check and AAL2 MFA. The email rate limiter now runs in a private trigger and is not exposed as an RPC. It also reports leaked-password protection disabled. These warnings are not presented as cleared.
+The latest Supabase Security Advisor run reports no SECURITY DEFINER warnings. The only remaining warning is leaked-password protection disabled in Supabase Auth; enable it in the dashboard before production.
 
 The audit is static. It is not a penetration test, does not test the live website in a browser, and cannot prove that all business logic or third-party services are secure. The email-notification function is deployed but will return a configuration error until `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are added as Supabase Edge Function secrets; no email is currently sent. The website-contact form and privacy notice remain provisional until the site owner completes the legal controller details and provider configuration.
