@@ -7,15 +7,36 @@ document.addEventListener("DOMContentLoaded", () => {
   const number = id => Number($(id)?.value ?? 0) || 0;
   const checked = id => $(id)?.checked === true;
   const total = $("total130"), resultBox = $("result130"), breakdown = $("break130"), status = $("status130");
+  const turnoverStarted = $("turnoverStartedPrev130");
+  const turnoverStartWrap = turnoverStarted?.closest(".tax-check");
+  const turnoverAnnualizedWrap = $("turnoverAnnualizedWrap130");
+  const updateTurnoverFields = () => {
+    const is2027 = number("y130") >= 2027;
+    if (turnoverStartWrap) turnoverStartWrap.hidden = !is2027;
+    if (!is2027 && turnoverStarted) turnoverStarted.checked = false;
+    if (turnoverAnnualizedWrap) turnoverAnnualizedWrap.hidden = !is2027 || !checked("turnoverStartedPrev130");
+    resultBox.hidden = true;
+  };
+  $("y130")?.addEventListener("change", updateTurnoverFields);
+  turnoverStarted?.addEventListener("change", updateTurnoverFields);
+  $("turnoverAnnualized130")?.addEventListener("input", () => { resultBox.hidden = true; });
+
 
   // Fail closed: the old in-page calculation handler is intercepted below.
   button.disabled = false;
   button.textContent = "Calcular en servidor";
+  updateTurnoverFields();
 
   button.addEventListener("click", async event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    const invalid = [...document.querySelectorAll(".tax-shell input[type=number]")].find(input => !input.checkValidity());
+    const activity = $("type130").value, year = number("y130");
+    const fields = ["y130","q130","withheld130","paid130","previous130","prevnet130","turnoverPrev130","retentionRatePrev130","home130"];
+    if (activity === "direct") fields.push("income130","expenses130","extra130");
+    else fields.push("agriIncome130","agriWithheld130");
+    if (year >= 2027 && checked("turnoverStartedPrev130")) fields.push("turnoverAnnualized130");
+    if (year >= 2027 && checked("autoSystem130")) fields.push("prevNetAuto130","avgRateAuto130");
+    const invalid = fields.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     if (!window.supabaseClient && typeof supabaseClient === "undefined") {
       status.textContent = "No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.";
@@ -40,7 +61,8 @@ document.addEventListener("DOMContentLoaded", () => {
         agriIncome: number("agriIncome130"), agriWithheld: number("agriWithheld130"),
         withheld: number("withheld130"), paid: number("paid130"),
         prevNet: number("prevnet130"), prevNetProvided: $("prevnet130").value.trim() !== "",
-        turnover: number("turnoverPrev130"), retentionRate: number("retentionRatePrev130"),
+        turnover: number("turnoverPrev130"), turnoverStartedPrev: checked("turnoverStartedPrev130"),
+        turnoverAnnualized: number("turnoverAnnualized130"), retentionRate: number("retentionRatePrev130"),
         home: number("home130"), previous: number("previous130"),
         professional: checked("professional130"), ceuta: checked("ceuta130"), palma: checked("palma130"),
         priorPaymentsRefunded: checked("priorPaymentsRefunded130"),
@@ -87,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
         row.append(name, amount);
         breakdown.append(row);
       }
-      status.textContent = data.message + (data.note ? " " + data.note : "");
+      status.textContent = data.message + (data.turnoverAnnualizedUsed ? " Se ha utilizado la cifra de negocios anualizada que has indicado." : "") + (data.note ? " " + data.note : "");
     } catch (error) {
       total.textContent = "No calculado";
       status.textContent = error instanceof Error ? error.message : "Error de cálculo.";
