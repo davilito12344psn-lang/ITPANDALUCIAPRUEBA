@@ -260,10 +260,33 @@ async function renderClientWorkspace(profile) {
     };
     const adminMessageForm = document.getElementById("admin-message-form");
     const recipientSelect = adminMessageForm?.querySelector('select[name="recipient"]');
-    if (recipientSelect) {
-      const { data: users, error: usersError } = await supabaseClient.from("perfiles").select("id,email").order("email");
-      if (!usersError && users) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=user.email || user.id; recipientSelect.append(option); });
+    const membershipForm = document.getElementById("admin-membership-form");
+    const membershipSelect = membershipForm?.querySelector('select[name="user_id"]');
+    const { data: users, error: usersError } = await supabaseClient.from("perfiles").select("id,email,nivel").order("email");
+    if (!usersError && users) {
+      if (recipientSelect) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=user.email || user.id; recipientSelect.append(option); });
+      if (membershipSelect) users.forEach(user => { const option=document.createElement("option"); option.value=user.id; option.textContent=(user.email || user.id) + " · " + (user.nivel === "premium" ? "Premium" : "Estándar"); membershipSelect.append(option); });
     }
+    if (membershipForm) membershipForm.onsubmit = async event => {
+      event.preventDefault();
+      const data = new FormData(membershipForm);
+      const userId = String(data.get("user_id") || "");
+      const level = String(data.get("level") || "");
+      if (!userId || !["registrado","premium"].includes(level)) return;
+      const result = document.getElementById("admin-membership-status");
+      const { error } = await supabaseClient.from("perfiles").update({ nivel: level }).eq("id", userId);
+      if (result) result.textContent = error ? "No se pudo actualizar la membresía. Comprueba los permisos administrativos." : "Membresía actualizada. El usuario verá el cambio al actualizar su sesión.";
+      if (error) console.error("Error actualizando membresía:", error.message);
+      else {
+        const selected = membershipSelect?.value;
+        if (membershipSelect) {
+          const user = users?.find(item => item.id === selected);
+          const option = membershipSelect.querySelector('option[value="' + selected + '"]');
+          if (option && user) option.textContent = (user.email || user.id) + " · " + (level === "premium" ? "Premium" : "Estándar");
+        }
+        if (userId === profile.id) { await refreshProfile(); await updateProtectedAreas(); }
+      }
+    };
     if (adminMessageForm) adminMessageForm.onsubmit = async event => {
       event.preventDefault();
       const data = new FormData(adminMessageForm);
