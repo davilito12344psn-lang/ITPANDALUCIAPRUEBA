@@ -65,7 +65,9 @@ document.addEventListener("DOMContentLoaded", () => {
       row(box, "Pago previo a deducciones", result.payment);
       row(box, "Retenciones", result.withheld);
       row(box, "Minoración por rendimiento previo", result.minoration);
-      row(box, "Negativos y vivienda aplicados", Number(result.negativeApplied) + Number(result.homeApplied));
+      row(box, "Resultados negativos anteriores aplicados", result.negativeApplied);
+      row(box, "Deducción por vivienda aplicada", result.homeApplied);
+      row(box, "Importe de autoliquidación anterior", result.previous);
       $("status131").textContent = result.message + " " + result.note;
     } catch (error) {
       $("total131").textContent = "No calculado";
