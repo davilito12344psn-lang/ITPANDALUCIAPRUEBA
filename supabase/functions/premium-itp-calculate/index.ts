@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
   if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
   if (profile.nivel !== "premium" && profile.es_admin !== true) return reply({ error: "Premium subscription required" }, 403);
-  if (profile.es_admin === true && profile.nivel !== "premium") {
+  if (profile.es_admin === true) {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
     const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
     if (!adminMfaVerified) return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
