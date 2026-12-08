@@ -354,6 +354,7 @@ async function renderClientWorkspace(profile) {
       else { adminMessageForm.reset(); await loadMessages(profile); }
     };
   }
+  await renderCaseTracking(profile);
 }
 
 async function renderCaseTracking(profile) {
