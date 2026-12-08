@@ -23,6 +23,17 @@
 
 </div></section>
 </main>
+
+<style>
+/* Acceso directo al carrito desde la página inicial */
+.home-floating-cart{position:fixed;z-index:1100;right:24px;bottom:24px;display:flex;align-items:center;gap:12px;min-height:62px;padding:13px 22px;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#173f50,#245d6b);color:#fff;text-decoration:none;box-shadow:0 12px 32px rgba(13,31,43,.38);font-weight:850;font-size:1rem;transition:transform .18s,box-shadow .18s}
+.home-floating-cart:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(13,31,43,.46)}
+.home-floating-cart .home-cart-icon{font-size:1.55rem;line-height:1}
+.home-floating-cart .home-cart-price{padding:6px 10px;border-radius:20px;background:#f5c66b;color:#172f3d;font-weight:900;white-space:nowrap}
+.home-floating-cart:focus-visible{outline:3px solid #f1d7a8;outline-offset:4px}
+@media(max-width:700px){.home-floating-cart{left:12px;right:12px;bottom:12px;justify-content:center;min-height:58px;padding:11px 16px;font-size:.98rem}}
+</style>
+<a class="home-floating-cart" href="premium.html#membership-shop" aria-label="Ir al carrito de la suscripción Premium, 40 euros"><span class="home-cart-icon" aria-hidden="true">🛒</span><span>Carrito Premium</span><span class="home-cart-price">40 €</span></a>
 <footer>© ITPRF Andalucía · Información general y estimaciones orientativas · <a href="aviso-legal.html">Aviso legal</a></footer><script src="app.js"></script><script>
 document.addEventListener("DOMContentLoaded",()=>{const root=document.querySelector(".hero-slider");if(!root)return;const slides=[...root.querySelectorAll(".hero-slide")],dots=[...root.querySelectorAll(".hero-dot")],pauseButton=root.querySelector("[data-hero-pause]");let active=0,startX=0,timer=null,paused=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const updatePause=()=>{pauseButton.textContent=paused?"▶ Reanudar":"Ⅱ Pausar";pauseButton.setAttribute("aria-pressed",paused?"true":"false");pauseButton.setAttribute("aria-label",paused?"Reanudar avance automático":"Pausar avance automático")};const stopTimer=()=>{if(timer){window.clearInterval(timer);timer=null}};const startTimer=()=>{stopTimer();if(!paused)timer=window.setInterval(()=>show(active+1),6500)};const show=n=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle("is-active",i===active);s.setAttribute("aria-hidden",i===active?"false":"true")});dots.forEach((d,i)=>{d.classList.toggle("is-active",i===active);d.setAttribute("aria-current",i===active?"true":"false")})};const manualShow=n=>{show(n);startTimer()};root.querySelector("[data-hero-prev]").onclick=()=>manualShow(active-1);root.querySelector("[data-hero-next]").onclick=()=>manualShow(active+1);dots.forEach(d=>d.onclick=()=>manualShow(Number(d.dataset.heroTo)));pauseButton.onclick=()=>{paused=!paused;updatePause();startTimer()};root.addEventListener("mouseenter",stopTimer);root.addEventListener("mouseleave",startTimer);root.addEventListener("focusin",stopTimer);root.addEventListener("focusout",e=>{if(!root.contains(e.relatedTarget))startTimer()});document.addEventListener("visibilitychange",()=>document.hidden?stopTimer():startTimer());root.addEventListener("touchstart",e=>startX=e.changedTouches[0].clientX,{passive:true});root.addEventListener("touchend",e=>{const delta=e.changedTouches[0].clientX-startX;if(Math.abs(delta)>55)manualShow(active+(delta<0?1:-1))},{passive:true});updatePause();show(0);startTimer()});
 </script><style>
