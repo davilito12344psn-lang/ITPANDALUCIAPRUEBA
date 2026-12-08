@@ -81,6 +81,7 @@
     busy = true; input.disabled = true; form.querySelector("button").disabled = true;
     addMessage("user", text);
     const waiting = addMessage("assistant", "Estoy revisando tu consulta…");
+    const previousHistory = history.slice(-8);
     history.push({role:"user",content:text});
     let requestTimeout;
     try {
@@ -88,7 +89,7 @@
       const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
-        body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,visibleContent,routes}}), signal:controller.signal
+        body:JSON.stringify({message:text,history:previousHistory,page:{path:page,title,headings,visibleContent,routes}}), signal:controller.signal
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || (response.status === 401 ? "No se ha podido validar la conexión del asistente." : "El asistente no está disponible en este momento."));
