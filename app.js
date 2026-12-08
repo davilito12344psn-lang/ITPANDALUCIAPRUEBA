@@ -170,7 +170,7 @@ async function refreshProfile() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
   if (userError || !user) { currentProfile = null; return null; }
   const { data, error } = await supabaseClient.from("perfiles")
-    .select("id,email,es_admin,nivel").eq("id", user.id).maybeSingle();
+    .select("id,email,es_admin,nivel,rango").eq("id", user.id).maybeSingle();
   if (error) {
     console.error("Error consultando perfil:", error.message);
     currentProfile = { id: user.id, email: user.email, es_admin: false, nivel: "registrado" };
@@ -467,6 +467,10 @@ async function loadMessages(profile) {
   if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
   const { data: directory } = await supabaseClient.from("directorio_usuarios").select("user_id,alias").eq("visible", true);
   const aliases = new Map((directory || []).map(person => [person.user_id, person.alias]));
+  const participantIds=[...new Set(data.flatMap(item=>[item.sender_id,item.recipient_id]).filter(Boolean))];
+  const {data:rankRows}=await supabaseClient.rpc("rangos_de_mensajes",{p_user_ids:participantIds});
+  const ranks=new Map((rankRows||[]).map(row=>[row.user_id,row.rango]));
+  const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"};
   for (const item of data) {
     const article=document.createElement("article"); article.className="message-item";
     const title=document.createElement("h3"); title.textContent=item.asunto;
@@ -475,7 +479,10 @@ async function loadMessages(profile) {
     const direction=document.createElement("span"); direction.className="eyebrow";
     if (item.sender_id === profile.id) direction.textContent = item.recipient_id ? "ENVIADO A " + (aliases.get(item.recipient_id) || "OTRO USUARIO") : "ENVIADO A LA GESTORÍA";
     else direction.textContent = "DE " + (aliases.get(item.sender_id) || "USUARIO");
-    article.append(direction,title,body,meta);
+    const senderId=item.sender_id;
+    const rank=document.createElement("span");rank.className="membership-pill "+(ranks.get(senderId)==="premium"||ranks.get(senderId)==="administrador"||ranks.get(senderId)==="propietario"?"is-premium":"is-basic");
+    rank.textContent=rankLabels[ranks.get(senderId)]||"Rango no disponible";
+    article.append(direction,rank,title,body,meta);
     if (item.recipient_id===profile.id && !item.leido_en) {
       const button=document.createElement("button"); button.className="btn btn-quiet"; button.type="button"; button.textContent="Marcar como leído";
       button.onclick=async()=>{const {error:updateError}=await supabaseClient.from("mensajes_cliente").update({leido_en:new Date().toISOString()}).eq("id",item.id);if(!updateError)loadMessages(profile);};
@@ -534,6 +541,22 @@ function initBudgetRequestForm(profile) {
   };
 }
 
+async function renderOwnerMemberManagement(profile) {
+  const panel=document.getElementById("owner-member-management");
+  if(!panel)return;
+  if(profile?.rango!=="propietario"){panel.hidden=true;return;}
+  panel.hidden=false;
+  const select=document.getElementById("owner-user-select");
+  const status=document.getElementById("owner-rank-status");
+  const save=document.getElementById("owner-rank-save");
+  if(!select||!save)return;
+  const {data,error}=await supabaseClient.from("perfiles").select("id,email,rango").order("email",{ascending:true}).limit(500);
+  select.replaceChildren();
+  if(error||!data?.length){status.textContent="No se han podido cargar los miembros.";return;}
+  data.forEach(user=>{const option=document.createElement("option");option.value=user.id;option.textContent=(user.email||"Cuenta")+" · "+(user.rango||"registrado");select.append(option)});
+  save.onclick=async()=>{if(!select.value)return;save.disabled=true;status.textContent="Guardando…";const {error:assignError}=await supabaseClient.rpc("asignar_rango_miembro",{p_user_id:select.value,p_rango:document.getElementById("owner-rank-select").value});save.disabled=false;if(assignError){status.textContent="No se pudo asignar el rango. Comprueba que esta cuenta es la propietaria.";return;}status.textContent="Rango actualizado.";await renderOwnerMemberManagement(profile);};
+}
+
 async function initAuth() {
   if (!supabaseClient || authInitialized) return;
   authInitialized = true;
@@ -553,7 +576,7 @@ async function initAuth() {
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
             <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
-            <article class="account-stat"><span>Tipo de perfil</span><strong>${currentProfile.es_admin ? "Administración" : "Usuario"}</strong><small>Perfil asociado a tu correo</small></article>
+            <article class="account-stat"><span>Tipo de perfil</span><strong>${({visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"})[currentProfile.rango] || "Registrado"}</strong><small>Rango asignado por la administración</small></article>
           </div>
           <div class="account-actions">
             <a class="btn btn-primary" href="premium.html">${premium ? "Abrir área Premium" : "Consultar Premium"}</a>
@@ -573,14 +596,14 @@ async function initAuth() {
           <div class="account-empty"><p class="eyebrow">ÁREA PERSONAL</p><h2>Tu espacio en ITP Andalucía</h2><p>Inicia sesión para consultar tu perfil y el estado de tu membresía.</p><button class="btn btn-primary login-open" type="button">Iniciar sesión</button></div>`;
       }
     }
-    await renderClientWorkspace(currentProfile);
+    await renderOwnerMemberManagement(currentProfile);\n    await renderClientWorkspace(currentProfile);
     supabaseClient.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         openAuth("update-password");
         const passwordInput = document.querySelector('#auth-form input[name="password"]');
         passwordInput?.focus();
       }
-      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
+      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderOwnerMemberManagement(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
     console.error("No se pudo iniciar la sesión:", error);
