@@ -32,6 +32,7 @@ for (const path of htmlFiles) {
     const hash = createHash("sha256").update(source, "utf8").digest("base64");
     if (!scriptSrc.includes(`'sha256-${hash}'`)) fail(`${path}: inline script SHA-256 missing from CSP`);
     if (/\beval\s*\(|\bnew\s+Function\s*\(|document\.write\s*\(/.test(source)) fail(`${path}: unsafe dynamic code execution`);
+    try { new Function(source); } catch (error) { fail(`${path}: inline JavaScript syntax error: ${error.message}`); }
   }
 
   for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
@@ -42,6 +43,9 @@ for (const path of htmlFiles) {
       if (origin !== "https://davilito12344psn-lang.github.io" && !scriptSrc.includes(origin)) {
         fail(`${path}: external script origin absent from CSP: ${origin}`);
       }
+    } else if (!src.startsWith("//")) {
+      const localPath = src.split(/[?#]/)[0].replace(/^\/+/, "");
+      try { new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
     }
   }
 }
