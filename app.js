@@ -156,14 +156,31 @@ async function initAuth() {
     const bar = document.getElementById("account-area");
     if (bar) {
       if (currentProfile) {
-        bar.innerHTML = '<span>Sesión iniciada: <strong></strong></span><button class="btn btn-secondary" id="logout-button" type="button">Cerrar sesión</button>';
-        bar.querySelector("strong").textContent = currentProfile.email || "";
+        const premium = currentProfile.nivel === "premium";
+        bar.innerHTML = `
+          <div class="account-welcome">
+            <div><p class="eyebrow">ÁREA PERSONAL</p><h2>Hola, bienvenido/a</h2><p class="account-email"></p></div>
+            <span class="membership-pill ${premium ? "is-premium" : "is-basic"}">${premium ? "Membresía Premium" : "Cuenta registrada"}</span>
+          </div>
+          <div class="account-stat-grid">
+            <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
+            <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso al simulador Modelo 100" : "Acceso a contenidos generales"}</small></article>
+            <article class="account-stat"><span>Tipo de perfil</span><strong>${currentProfile.es_admin ? "Administración" : "Usuario"}</strong><small>Perfil asociado a tu correo</small></article>
+          </div>
+          <div class="account-actions">
+            <a class="btn btn-primary" href="irpf.html">${premium ? "Abrir simulador Modelo 100" : "Ver simulador Premium"}</a>
+            <a class="btn btn-secondary" href="index.html">Volver a la web</a>
+            <button class="btn btn-quiet" id="logout-button" type="button">Cerrar sesión</button>
+          </div>
+          <p class="account-note">${premium ? "Tu cuenta tiene Premium activo." : "Tu cuenta todavía no tiene Premium activo. El acceso al Modelo 100 está reservado a miembros Premium."}</p>`;
+        bar.querySelector(".account-email").textContent = currentProfile.email || "";
         bar.querySelector("#logout-button").addEventListener("click", async () => {
           await supabaseClient.auth.signOut();
           location.reload();
         });
       } else {
-        bar.innerHTML = '<button class="btn btn-secondary login-open" type="button">Iniciar sesión</button>';
+        bar.innerHTML = `
+          <div class="account-empty"><p class="eyebrow">ÁREA PERSONAL</p><h2>Tu espacio en ITP Andalucía</h2><p>Inicia sesión para consultar tu perfil y el estado de tu membresía.</p><button class="btn btn-primary login-open" type="button">Iniciar sesión</button></div>`;
       }
     }
     supabaseClient.auth.onAuthStateChange(() => {
