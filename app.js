@@ -129,21 +129,34 @@ async function refreshProfile() {
 
 async function updateProtectedAreas() {
   const profile = currentProfile;
-  const allowed = !!profile && profile.nivel === "premium";
+  const allowed = !!profile && (profile.nivel === "premium" || profile.es_admin);
   document.querySelectorAll("[data-premium-area]").forEach(area => {
-    if (allowed) {
-      area.hidden = false;
-    } else {
-      area.hidden = false;
-      area.innerHTML = `
-        <div class="card">
-          <h2>Acceso reservado a usuarios premium</h2>
-          <p>Inicia sesión con una cuenta Premium activa para utilizar este simulador.</p>
-          <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-          <a class="btn btn-secondary" href="premium.html">Ver área Premium</a>
-          <p class="auth-footnote">Si tu cuenta no tiene Premium activo, podrás consultar los servicios y solicitar información sobre la membresía.</p>
-        </div>`;
+    if (!area.dataset.premiumOriginal) {
+      area.dataset.premiumOriginal = area.innerHTML;
     }
+    if (allowed) {
+      if (area.dataset.premiumLocked === "true") {
+        area.innerHTML = area.dataset.premiumOriginal;
+      }
+      area.dataset.premiumLocked = "false";
+      area.hidden = false;
+      return;
+    }
+    if (area.dataset.premiumLocked !== "true") {
+      area.innerHTML = `
+        <section class="card premium-access-wall" aria-live="polite">
+          <p class="eyebrow">ÁREA EXCLUSIVA</p>
+          <h2>Este simulador está reservado a Premium</h2>
+          <p>Inicia sesión con una cuenta Premium activa para utilizar esta herramienta. Si aún no tienes membresía, puedes consultar los servicios y solicitar información.</p>
+          <div class="service-actions">
+            <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
+            <a class="btn btn-secondary" href="premium.html">Ver área Premium</a>
+            <a class="btn btn-secondary" href="tarifas.html">Consultar tarifas</a>
+          </div>
+        </section>`;
+    }
+    area.dataset.premiumLocked = "true";
+    area.hidden = false;
   });
   document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = !profile?.es_admin; });
 }
