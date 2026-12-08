@@ -40,7 +40,7 @@ function ensureAuthUI() {
         <button class="btn btn-primary auth-submit" type="submit">Entrar</button>
         <p id="auth-form-message" class="auth-form-message" aria-live="polite"></p>
       </form>
-      <p class="auth-footnote">El simulador IRPF está reservado a cuentas premium aprobadas por administración.</p>
+      <p class="auth-footnote">Los simuladores y herramientas fiscales están reservados a cuentas Premium activas.</p>
     </section>`;
   document.body.appendChild(panel);
 
@@ -138,9 +138,9 @@ async function updateProtectedAreas() {
       area.innerHTML = `
         <div class="card">
           <h2>Acceso reservado a usuarios premium</h2>
-          <p>Inicia sesión con una cuenta premium aprobada para utilizar el simulador IRPF.</p>
+          <p>Inicia sesión con una cuenta Premium activa para utilizar este simulador.</p>
           <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-          <p class="auth-footnote">Si tu cuenta no tiene Premium activo, no podrás acceder al simulador.</p>
+          <p class="auth-footnote">Si tu cuenta no tiene Premium activo, podrás consultar los servicios y solicitar información sobre la membresía.</p>
         </div>`;
     }
   });
@@ -348,18 +348,18 @@ async function initAuth() {
           </div>
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
-            <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso al simulador Modelo 100" : "Acceso a contenidos generales"}</small></article>
+            <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
             <article class="account-stat"><span>Tipo de perfil</span><strong>${currentProfile.es_admin ? "Administración" : "Usuario"}</strong><small>Perfil asociado a tu correo</small></article>
           </div>
           <div class="account-actions">
-            <a class="btn btn-primary" href="irpf.html">${premium ? "Abrir simulador Modelo 100" : "Ver simulador Premium"}</a>
+            <a class="btn btn-primary" href="premium.html">${premium ? "Abrir área Premium" : "Consultar Premium"}</a>
             <a class="btn btn-secondary" href="calculadora-303.html">Modelo 303</a>
             <a class="btn btn-secondary" href="calculadora-modulos.html">Módulos · Modelo 131</a>
             <a class="btn btn-secondary" href="calculadora-130.html">Modelo 130</a>
             <a class="btn btn-secondary" href="index.html">Volver a la web</a>
             <button class="btn btn-quiet" id="logout-button" type="button">Cerrar sesión</button>
           </div>
-          <p class="account-note">${premium ? "Tu cuenta tiene Premium activo." : "Tu cuenta todavía no tiene Premium activo. El acceso al Modelo 100 está reservado a miembros Premium."}</p>`;
+          <p class="account-note">${premium ? "Tu cuenta tiene Premium activo." : "Tu cuenta todavía no tiene Premium activo. Todos los simuladores fiscales están reservados a miembros Premium."}</p>`;
         bar.querySelector(".account-email").textContent = currentProfile.email || "";
         bar.querySelector("#logout-button").addEventListener("click", async () => {
           await supabaseClient.auth.signOut();
@@ -420,6 +420,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (oldTramite) { oldTramite.href = "tramitacion-itp.html"; oldTramite.textContent = "Trámite ITP"; }
     const oldDocs = nav.querySelector('a[href="documentos.html"]'); if (oldDocs) oldDocs.remove();
     if (!nav.querySelector('a[href="tramitacion-irpf.html"]')) { const link=document.createElement("a"); link.href="tramitacion-irpf.html"; link.textContent="Trámite IRPF"; const before=nav.querySelector('a[href="tarifas.html"]'); nav.insertBefore(link,before||null); }
+    const mainLinks = [["servicios.html","Servicios"],["premium.html","Premium"]];
+    mainLinks.forEach(([href,label])=>{if(!nav.querySelector('a[href="'+href+'"]')){const link=document.createElement("a");link.href=href;link.textContent=label;const before=nav.querySelector('a[href="tarifas.html"]');nav.insertBefore(link,before||null);}});
     const fiscalLinks = [
       ["calculadora-303.html", "Modelo 303"],
       ["calculadora-modulos.html", "Módulos · 131"],
