@@ -154,6 +154,8 @@ async function renderClientWorkspace(profile) {
   const status = document.getElementById("client-message-status");
   const messageForm = document.getElementById("client-message-form");
   const adminPanel = document.getElementById("admin-notice-tools");
+  const aliasForm = document.getElementById("profile-alias-form");
+  if (aliasForm) aliasForm.hidden = !profile;
   if (!noticeBox || !messageBox) return;
   if (!profile || !supabaseClient) {
     noticeBox.textContent = "Inicia sesión para consultar los avisos y fechas fiscales.";
@@ -195,7 +197,6 @@ async function renderClientWorkspace(profile) {
       recipientSelect.add(new Option(person.alias, person.user_id));
     });
   }
-  const aliasForm = document.getElementById("profile-alias-form");
   if (aliasForm) {
     const aliasInput = aliasForm.querySelector('input[name="alias"]');
     const { data: ownDirectory } = await supabaseClient.from("directorio_usuarios")
@@ -271,6 +272,16 @@ async function loadNotices(profile) {
   box.replaceChildren();
   if (error) { box.textContent = "No se han podido cargar los avisos."; console.error(error.message); return; }
   if (!data?.length) { box.textContent = "Todavía no hay avisos publicados. Aquí aparecerán las fechas fiscales y comunicaciones importantes."; return; }
+  data.sort((a,b) => {
+    if (!a.fecha_importante) return 1;
+    if (!b.fecha_importante) return -1;
+    const now = new Date(); now.setHours(0,0,0,0);
+    const da = new Date(a.fecha_importante + "T00:00:00");
+    const db = new Date(b.fecha_importante + "T00:00:00");
+    const ap = da >= now, bp = db >= now;
+    if (ap !== bp) return ap ? -1 : 1;
+    return ap ? da - db : db - da;
+  });
   data.forEach(item => {
     const article = document.createElement("article"); article.className = "notice-item";
     const tag = document.createElement("span"); tag.className = "eyebrow"; tag.textContent = item.categoria || "GENERAL";
