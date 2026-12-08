@@ -351,6 +351,14 @@ function initBudgetRequestForm(profile) {
   const status = form.querySelector("[data-budget-status]");
   const submit = form.querySelector('button[type="submit"]');
   const loggedIn = !!profile?.id;
+  if (form.dataset.privacyReady !== "true") {
+    submit.disabled = true;
+    if (status) {
+      status.textContent = "Formulario pendiente de activación: el titular debe completar y validar la política de privacidad.";
+      status.className = "budget-status error";
+    }
+    return;
+  }
   if (!loggedIn) {
     submit.disabled = true;
     if (status) {
