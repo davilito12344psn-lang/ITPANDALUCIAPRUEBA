@@ -123,7 +123,7 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "premium subscription required"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
   const modelo130Page = read("calculadora-130.html");
@@ -132,7 +132,7 @@ try {
   for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()"]) {
     if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
   }
-} catch { fail(${modelo130Path}: missing protected Model 130 calculation`); }
+} catch { fail(`${modelo130Path}: missing protected Model 130 calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
