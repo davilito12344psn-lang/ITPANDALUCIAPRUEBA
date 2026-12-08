@@ -14,40 +14,46 @@
 <meta property="og:description" content="Calcula el ITP de tu vehículo de segunda mano y solicita presupuesto para el cambio de titular.">
 <meta property="og:locale" content="es_ES">
 <style>
-:root{--bg:#F6F8FB;--card:#fff;--tx:#12202F;--mu:#52606F;--ac:#C2410C;--ac2:#12365F;--ln:#D8DEE6;--hero:#12365F;--ht:#fff;--wa:#128C4A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1620;--card:#16212E;--tx:#EAF0F6;--mu:#A5B2C0;--ac:#FB923C;--ac2:#8DB8EC;--ln:#2A394A;--hero:#0A2038;--wa:#25D366}}
+:root{--bg:#EFFAF3;--card:#fff;--tx:#0B2B1F;--mu:#4B6358;--ac:#F5B301;--acx:#8A5A00;--ac2:#047857;--ln:#CFE6D8;--hero:#064E3B;--ht:#fff;--wa:#128C4A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04130D;--card:#0A2018;--tx:#E8F7EE;--mu:#9FBFAE;--ac:#FFC933;--acx:#FFC933;--ac2:#34D399;--ln:#164332;--hero:#052E1F;--wa:#25D366}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:900px;margin:0 auto}
-header{background:var(--hero);color:var(--ht);padding:48px 20px 60px}
+header{position:relative;overflow:hidden;color:var(--ht);padding:48px 20px 90px;background:linear-gradient(180deg,rgba(2,30,20,.62),rgba(2,30,20,.86)),url(coche.jpg) center/cover no-repeat,url("https://images.unsplash.com/photo-1743044771480-773e60701321?fm=jpg&q=70&w=1920&auto=format&fit=crop&ixlib=rb-4.1.0") center/cover no-repeat,radial-gradient(circle at 85% 20%,rgba(245,179,1,.35),transparent 45%),linear-gradient(135deg,#047857,#064E3B 60%,#022C1E)}header .w{position:relative;z-index:1}
+.car{position:absolute;right:-10px;bottom:-6px;width:min(78%,560px);z-index:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+h2::after{content:"";display:block;width:60px;height:4px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#F5B301,#10B981)}
+.card{border-top:3px solid var(--ac)}
 nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:32px;font-size:15px}
 nav a{color:var(--ht);opacity:.92;text-decoration:none}nav a:hover{text-decoration:underline}
 h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 14px}
 header p{font-size:19px;max-width:640px;margin:0 0 22px}
-.btn{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:12px 20px;border-radius:6px;text-decoration:none;border:0;font:700 16px system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
-:root:not([data-theme="light"]) .btn{color:#12202F}
-.btn.wa{background:var(--wa);color:#fff}.btn.o{background:transparent;border:2px solid currentColor;color:var(--ht)}
+.btn{display:inline-block;background:linear-gradient(135deg,#FFD54A,#F5B301);color:#0B2B1F;font-weight:800;padding:12px 22px;border-radius:6px;text-decoration:none;border:0;font:700 16px system-ui,sans-serif;cursor:pointer;margin:0 8px 8px 0}
+.btn.wa{background:var(--wa);color:#fff}a{color:var(--ac2)}.btn.o{background:transparent;border:2px solid currentColor;color:var(--ht)}
 section{padding:42px 20px}.alt{background:var(--card)}
 h2{font-size:27px;margin:0 0 8px;color:var(--ac2)}h3{margin:0 0 6px;font-size:18px}
 .lead{color:var(--mu);margin:0 0 20px;max-width:660px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px}
 .alt .card{background:var(--bg)}.card p{margin:0;color:var(--mu);font-size:15px}
-.n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;margin-bottom:8px}
+.n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:linear-gradient(135deg,#FFD54A,#F5B301);color:#0B2B1F;font-weight:700;margin-bottom:8px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
 input,select,textarea{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-height:44px;box-sizing:border-box;width:100%}
 .alt input,.alt select,.alt textarea{background:var(--card)}
 .chk{flex-direction:row;align-items:flex-start;gap:10px;color:var(--tx);font-size:14px}.chk input{min-height:auto;width:20px;height:20px;flex:none}
 .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
-.tot{font-size:30px;font-weight:700;color:var(--ac);margin:10px 0 4px}
+.tot{font-size:30px;font-weight:800;color:var(--acx);margin:10px 0 4px}
 .note{font-size:13px;color:var(--mu)}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}
 details{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px 18px;margin-bottom:10px}
 summary{font-weight:700;cursor:pointer}details p,details li{color:var(--mu)}
-footer{background:var(--hero);color:var(--ht);padding:32px 20px;font-size:14px}footer a{color:var(--ht)}
+footer{background:linear-gradient(135deg,#064E3B,#022C1E);border-top:4px solid #F5B301;color:var(--ht);padding:32px 20px;font-size:14px}footer a{color:var(--ht)}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--wa);color:#fff;border-radius:30px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);display:none;z-index:9}
 [hidden]{display:none!important}
 @media print{body.pd>:not(#docs){display:none!important}#docs .noprint{display:none}}
+
+.carta{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:28px}
+.carta p{color:var(--tx);margin:0 0 14px}.carta li{margin-bottom:10px}.carta h3{color:var(--ac2);margin:22px 0 8px}
+.firma{margin-top:22px;font-weight:700}
 </style></head><body>
 <header><div class="w">
 <nav><a href="#itp">¿Qué es el ITP?</a><a href="#calc">Calculadora</a><a href="#pasos">Trámite</a><a href="#tarifas">Tarifas</a><a href="#guias">Guías</a><a href="#presupuesto">Presupuesto</a></nav>
@@ -55,7 +61,8 @@ footer{background:var(--hero);color:var(--ht);padding:32px 20px;font-size:14px}f
 <p>Calcula el impuesto de tu coche o moto de segunda mano y deja el cambio de titular en manos de una gestoría.</p>
 <a class="btn" href="#calc">Calcular mi ITP</a><a class="btn o" href="#presupuesto">Pedir presupuesto</a>
 <a class="btn wa" data-wa hidden>WhatsApp</a><a class="btn o" data-tel hidden>Llamar</a>
-</div></header>
+</div>
+</header>
 
 <section id="itp"><div class="w">
 <h2>ITP de un coche de segunda mano en Andalucía</h2>
@@ -144,13 +151,42 @@ footer{background:var(--hero);color:var(--ht);padding:32px 20px;font-size:14px}f
 
 <section id="contacto"><div class="w"><h2>Contacto</h2><div class="card"><p id="ct"></p></div></div></section>
 
+<section id="carta-javier"><div class="w">
+<h2>Carta a Javier</h2>
+<article class="carta">
+<p>Querido Javier:</p>
+<p>Te escribo para pedirte una oportunidad en <b>[PUESTO O COLABORACIÓN]</b>. Prefiero demostrarte lo que sé hacer antes que limitarme a contártelo, y esta web es parte de esa demostración.</p>
+<p>Vengo del mundo de la contabilidad y la fiscalidad, y hace muy poco di un paso nuevo: construir herramientas digitales con ayuda de inteligencia artificial. En muy poco tiempo, y partiendo de cero en esto, he conseguido lo siguiente.</p>
+<h3>Lo que he hecho y aprendido</h3>
+<ul>
+<li><b>Esta web.</b> Un sitio profesional especializado en el ITP de vehículos de segunda mano en Andalucía, con calculadora de impuesto y coste total, tarifas, formulario de presupuesto y textos legales. La he publicado yo mismo en internet, paso a paso, desde la creación del repositorio hasta activar la publicación.</li>
+<li><b>El impuesto, de verdad.</b> Entendí que el ITP no se calcula sobre el precio pactado, sino sobre el mayor entre ese precio y el valor de tablas depreciado por antigüedad; que en Andalucía se aplica el 4 % o el 8 % según los caballos fiscales; y que se liquida con el modelo 621.</li>
+<li><b>Un simulador de renta</b> capaz de leer documentos fiscales y estimar el IRPF, y <b>un sistema de recordatorios</b> de fechas fiscales que avisa antes de cada plazo.</li>
+<li><b>Visibilidad.</b> Aprendí cómo se verifica una web en Google Search Console y por qué conviene corregir el método cuando el primero no encaja.</li>
+<li><b>Cumplimiento.</b> Aprendí que no se pueden enviar promociones sin consentimiento previo, y en lugar de buscar un atajo preparé el camino legal: petición de consentimiento, baja en cada correo y registro de autorizaciones.</li>
+</ul>
+<h3>Por qué deberías contratarme</h3>
+<ul>
+<li><b>Aprendo rápido y lo demuestro.</b> No te hablo de intenciones: tienes delante una web publicada, funcionando y utilizable.</li>
+<li><b>Uso la inteligencia artificial como multiplicador, no como muleta.</b> Contrasto cifras con fuentes oficiales y esta web avisa de lo que debe verificarse. Me importa más acertar que parecer seguro.</li>
+<li><b>Sé de números y de impuestos.</b> Puedo detectar un tipo mal aplicado o una base mal calculada, y eso no lo suple ninguna herramienta.</li>
+<li><b>Pienso en el cliente.</b> Botón de WhatsApp, presupuesto en un paso y lista de documentos descargable: facilitar que alguien se ponga en contacto es parte del trabajo.</li>
+<li><b>Cuido los datos y la ley.</b> Lo pregunté antes de hacerlo, y eso evita problemas a quien trabaja conmigo.</li>
+<li><b>Soy honesto.</b> Si no sé algo, lo digo y lo compruebo. Prefiero que me corrijas hoy a que te falle mañana.</li>
+</ul>
+<p>Te propongo algo sencillo: dame una tarea concreta, aunque sea pequeña, y juzga el resultado. Si te aporta valor, hablamos de lo siguiente. Me encantaría contártelo en una conversación de unos 20 minutos.</p>
+<p>Gracias por tu tiempo.</p>
+<p class="firma">[TU NOMBRE]<br>[TU TELÉFONO O CORREO]</p>
+</article>
+</div></section>
+
 <section id="legal" class="alt"><div class="w">
 <details id="aviso"><summary>Aviso legal (borrador)</summary><p id="avtx"></p></details>
 <details id="privacidad"><summary>Política de privacidad (borrador)</summary><p id="prtx"></p></details>
 <p class="note">Estos textos son borradores. Revísalos con un especialista en protección de datos antes de publicarlos como definitivos. Esta web no usa cookies de seguimiento ni analítica.</p>
 </div></section>
 
-<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente.</div></footer>
+<footer><div class="w"><span id="ft2"></span> Información orientativa que no sustituye el asesoramiento profesional ni la normativa vigente. Foto de portada: <a href="https://unsplash.com/photos/a-classic-green-jaguar-is-on-the-road-Mh0o6dFH38A" target="_blank" rel="noopener">Geoff Oliver</a> en <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</div></footer>
 <a class="fab" data-wa hidden>WhatsApp</a>
 
 <script>
