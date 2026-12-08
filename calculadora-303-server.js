@@ -4,6 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const n = id => Number($(id)?.value ?? 0) || 0;
   const checked = id => $(id)?.checked === true;
+  const startedPrev = $("redaStartedPrev"), annualizedWrap = $("redaAnnualizedWrap");
+  const updateRedaAnnualized = () => {
+    if (annualizedWrap) annualizedWrap.hidden = !startedPrev?.checked;
+    if ($("resultReda")) $("resultReda").hidden = true;
+  };
+  startedPrev?.addEventListener("change", updateRedaAnnualized);
+  $("redaAnnualizedVolume")?.addEventListener("input", () => { $("resultReda").hidden = true; });
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
@@ -101,7 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
   redaButton.addEventListener("click", async event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    const invalid = ["redaVolume","redaPrevious","redaCurrent"].map($).find(input => !input || !input.checkValidity());
+    const redaFields = ["redaVolume","redaPrevious","redaCurrent"];
+    if (checked("redaStartedPrev")) redaFields.push("redaAnnualizedVolume");
+    const invalid = redaFields.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     busy(redaButton, true, "Verificando requisitos…");
     $("resultReda").hidden = false;
@@ -109,7 +118,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("statusReda").textContent = "El servidor está comprobando la elegibilidad REDA.";
     try {
       const result = await post({
-        mode: "reda", volume: n("redaVolume"), holder: $("redaHolder").value,
+        mode: "reda", volume: n("redaVolume"), startedPrev: checked("redaStartedPrev"),
+        annualizedVolume: n("redaAnnualizedVolume"), holder: $("redaHolder").value,
         previousQuota: n("redaPrevious"), currentAnnual: n("redaCurrent"), action: $("redaAction").value,
         allNatural: checked("redaAllNatural"), simplified: checked("redaSimplified"),
         group: checked("redaGroup"), cash: checked("redaCash"), monthly: checked("redaMonthly"),
