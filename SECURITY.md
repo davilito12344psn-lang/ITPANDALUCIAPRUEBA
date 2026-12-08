@@ -34,3 +34,15 @@
 ## Security response
 
 Do not publish service-role keys, database passwords, JWT signing secrets, payment secrets or encryption keys in GitHub, HTML, JavaScript or client-visible environment variables. Rotate any secret immediately if it is ever exposed.
+## Latest hardening and automated checks
+
+- A restrictive CSP meta policy is present on all 32 user-facing HTML pages (the Google Search Console verification token file is excluded). SHA-256 hashes for every inline script were recomputed and checked against the exact script contents.
+- A scan of those pages found no inline HTML event-handler attributes.
+- The frontend bundle URL was cache-busted after the server-verified session and stale-session guard changes.
+- Premium verification now rejects stale asynchronous responses when the active account changes during a request.
+- No Supabase Storage buckets or Storage object policies exist yet; the current site has no configured customer-document upload area.
+- Added `scripts/security-audit.mjs`, which checks CSP presence and inline-script hashes, blocks inline event handlers and unsafe dynamic code execution, scans source files for common secret patterns, and confirms that Premium checks use the server verification endpoint.
+- Added GitHub Actions workflow `.github/workflows/security-audit.yml` to run the audit on pushes and pull requests, plus weekly Dependabot checks for GitHub Actions.
+- The first GitHub Actions run completed successfully (run #2, job “Static security checks”).
+
+The audit is static. It is not a penetration test, does not test the live website in a browser, and cannot prove that all business logic or third-party services are secure.
