@@ -123,13 +123,13 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required"]) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
   const modelo130Page = read("calculadora-130.html");
-  if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js")) fail("calculadora-130.html: calculation must fail closed and use the server client");
+  if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130")) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
-  for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()"]) {
+  for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()", "turnoverStartedPrev: checked(\"turnoverStartedPrev130\")", "turnoverAnnualized: number(\"turnoverAnnualized130\")"]) {
     if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${modelo130Path}: missing protected Model 130 calculation`); }
