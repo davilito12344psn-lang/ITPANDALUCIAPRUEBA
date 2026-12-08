@@ -403,7 +403,7 @@ function initBudgetRequestForm(profile) {
       sender_id: profile.id,
       recipient_id: null,
       asunto: ("Solicitud de presupuesto · " + area).slice(0, 140),
-      cuerpo: ("Área: " + area + "\\n\\nConsulta: " + details).slice(0, 5000)
+      cuerpo: ("Área: " + area + "\n\nConsulta: " + details).slice(0, 5000)
     });
     if (error) {
       console.error("Error guardando solicitud de presupuesto:", error.message);
