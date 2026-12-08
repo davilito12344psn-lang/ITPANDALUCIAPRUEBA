@@ -24,6 +24,25 @@
     <button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button>
   </nav>
 
+  <section class="container itp-shell itp-section" aria-labelledby="vehicle-selector-title">
+      <h2 id="vehicle-selector-title">Identifica tu vehículo</h2>
+      <p class="itp-note">Puedes consultar marcas y modelos sin iniciar sesión. La calculadora y el cálculo tributario siguen siendo funciones Premium. La selección comercial no determina por sí sola el valor fiscal: también hacen falta versión, motor, año y datos de ficha técnica.</p>
+      <h2>2. Identificación y características</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-clase">Clase de vehículo</label><select id="itp-clase"><option value="turismo">Turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta / ciclomotor</option><option value="quad">Quad</option><option value="autocaravana">Autocaravana</option><option value="embarcacion">Embarcación</option><option value="otro">Otro / no incluido</option></select></div>
+        <div class="itp-field"><label for="itp-marca">Marca</label><select id="itp-marca"><option value="">Cargando catálogo de marcas…</option></select><input id="itp-marca-otro" type="text" placeholder="Escribe la marca" hidden><small>Selecciona la marca para mostrar únicamente sus modelos.</small></div>
+        <div class="itp-field"><label for="itp-modelo">Modelo</label><select id="itp-modelo" disabled><option value="">Primero selecciona una marca</option></select><input id="itp-modelo-otro" type="text" placeholder="Escribe el modelo" hidden><small>Si no aparece, selecciona «Otro modelo» y escríbelo manualmente.</small></div>
+        <div class="itp-field"><label for="itp-version">Versión / acabado / motorización (opcional)</label><input id="itp-version" type="text" placeholder="Ej. 1.5 TSI 150 CV Style DSG"><small>Completa aquí la versión exacta que figura en la ficha técnica o en las tablas fiscales.</small></div>
+        <div class="itp-field"><label for="itp-matricula">Matrícula (opcional)</label><input id="itp-matricula" type="text" placeholder="1234 ABC"></div>
+        <div class="itp-field"><label for="itp-fecha-matricula">Fecha de primera matriculación</label><input id="itp-fecha-matricula" type="date"></div>
+        <div class="itp-field"><label for="itp-potencia">Potencia fiscal (CVF)</label><input id="itp-potencia" type="number" min="0" step="0.01" placeholder="Dato de ficha técnica"><small>No confundas CVF (potencia fiscal) con CV o kW de potencia comercial.</small></div>
+        <div class="itp-field"><label for="itp-motor">Combustible / tecnología</label><select id="itp-motor"><option value="gasolina">Gasolina</option><option value="diesel">Diésel</option><option value="hibrido">Híbrido no enchufable</option><option value="phev">Híbrido enchufable</option><option value="electrico">Eléctrico puro</option><option value="glp">GLP / GNC</option><option value="otro">Otro</option></select></div>
+        <div class="itp-field"><label for="itp-etiqueta">Distintivo ambiental DGT</label><select id="itp-etiqueta"><option value="sin">Sin distintivo / no consta</option><option value="b">Etiqueta B</option><option value="c">Etiqueta C</option><option value="eco">Etiqueta ECO</option><option value="cero">Etiqueta 0 emisiones</option></select><small>El tipo reducido exige la clasificación oficial «0 emisiones» y acreditación mediante distintivo.</small></div>
+      </div>
+    </section>
+      <p id="itp-catalog-status" class="itp-note" role="status" aria-live="polite">Cargando catálogo local de marcas y modelos…</p>
+  </section>
+
   <main class="container itp-shell" data-premium-area hidden>
     <div class="itp-intro">
       <span class="itp-pill">ANDALUCÍA · EJERCICIO 2026</span>
@@ -43,20 +62,6 @@
       </div>
     </section>
 
-    <section class="itp-section">
-      <h2>2. Identificación y características</h2>
-      <div class="itp-grid">
-        <div class="itp-field"><label for="itp-clase">Clase de vehículo</label><select id="itp-clase"><option value="turismo">Turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta / ciclomotor</option><option value="quad">Quad</option><option value="autocaravana">Autocaravana</option><option value="embarcacion">Embarcación</option><option value="otro">Otro / no incluido</option></select></div>
-        <div class="itp-field"><label for="itp-marca">Marca</label><select id="itp-marca"><option value="">Cargando catálogo de marcas…</option></select><input id="itp-marca-otro" type="text" placeholder="Escribe la marca" hidden><small>Selecciona la marca para mostrar únicamente sus modelos.</small></div>
-        <div class="itp-field"><label for="itp-modelo">Modelo</label><select id="itp-modelo" disabled><option value="">Primero selecciona una marca</option></select><input id="itp-modelo-otro" type="text" placeholder="Escribe el modelo" hidden><small>Si no aparece, selecciona «Otro modelo» y escríbelo manualmente.</small></div>
-        <div class="itp-field"><label for="itp-version">Versión / acabado / motorización (opcional)</label><input id="itp-version" type="text" placeholder="Ej. 1.5 TSI 150 CV Style DSG"><small>Completa aquí la versión exacta que figura en la ficha técnica o en las tablas fiscales.</small></div>
-        <div class="itp-field"><label for="itp-matricula">Matrícula (opcional)</label><input id="itp-matricula" type="text" placeholder="1234 ABC"></div>
-        <div class="itp-field"><label for="itp-fecha-matricula">Fecha de primera matriculación</label><input id="itp-fecha-matricula" type="date"></div>
-        <div class="itp-field"><label for="itp-potencia">Potencia fiscal (CVF)</label><input id="itp-potencia" type="number" min="0" step="0.01" placeholder="Dato de ficha técnica"><small>No confundas CVF (potencia fiscal) con CV o kW de potencia comercial.</small></div>
-        <div class="itp-field"><label for="itp-motor">Combustible / tecnología</label><select id="itp-motor"><option value="gasolina">Gasolina</option><option value="diesel">Diésel</option><option value="hibrido">Híbrido no enchufable</option><option value="phev">Híbrido enchufable</option><option value="electrico">Eléctrico puro</option><option value="glp">GLP / GNC</option><option value="otro">Otro</option></select></div>
-        <div class="itp-field"><label for="itp-etiqueta">Distintivo ambiental DGT</label><select id="itp-etiqueta"><option value="sin">Sin distintivo / no consta</option><option value="b">Etiqueta B</option><option value="c">Etiqueta C</option><option value="eco">Etiqueta ECO</option><option value="cero">Etiqueta 0 emisiones</option></select><small>El tipo reducido exige la clasificación oficial «0 emisiones» y acreditación mediante distintivo.</small></div>
-      </div>
-    </section>
 
     <section class="itp-section">
       <h2>3. Precio y valoración fiscal</h2>
@@ -121,7 +126,7 @@
     </section>
   </main>
   <footer>ITPRF Andalucía · Simulación orientativa · Normativa comprobada para 2026</footer>
-  <script src="app.js"></script>
+  <script src="app.js?v=vehicle-selector-20261208"></script>
   <script>
   (() => {
     const $ = id => document.getElementById(id);
@@ -131,7 +136,7 @@
     const num = id => Math.max(0,Number($(id).value)||0);
 
     // Catálogo local y versionado: no depende de una API externa en cada visita.
-    const vehicleCatalogUrl = new URL('vehicles-catalog.json?v=20261208-2', document.baseURI);
+    const vehicleCatalogUrl = new URL('vehicles-catalog.json?v=20261208-3', document.baseURI);
     let vehicleMakes = [];
     let vehicleModels = [];
     const vehicleKindsByClass = {
@@ -199,13 +204,16 @@
       if (!isOther) modelOther.value = '';
     });
     $('itp-clase').addEventListener('change', refreshVehicleMakes);
-    fetch(vehicleCatalogUrl).then(response => {
+    fetch(vehicleCatalogUrl, { cache: 'no-store' }).then(response => {
       if (!response.ok) throw new Error('No se pudo cargar el catálogo de vehículos');
       return response.json();
     }).then(catalog => {
       vehicleMakes = Array.isArray(catalog.makes) ? catalog.makes : [];
       vehicleModels = Array.isArray(catalog.models) ? catalog.models : [];
+      if (!vehicleMakes.length || !vehicleModels.length) throw new Error('El catálogo recibido está vacío o incompleto');
       refreshVehicleMakes();
+      const status = $('itp-catalog-status');
+      if (status) status.textContent = `Catálogo listo: ${vehicleMakes.length.toLocaleString('es-ES')} marcas y ${vehicleModels.length.toLocaleString('es-ES')} modelos. Selecciona la clase, la marca y después el modelo.`;
     }).catch(error => {
       console.warn('Catálogo de vehículos no disponible:', error);
       brandSelect.replaceChildren(modelOption('Catálogo no disponible · introduce los datos manualmente'));
@@ -214,6 +222,8 @@
       modelSelect.disabled = true;
       brandOther.hidden = false;
       modelOther.hidden = false;
+      const status = $('itp-catalog-status');
+      if (status) status.textContent = 'No se pudo cargar el catálogo. Puedes escribir manualmente la marca y el modelo; revisa tu conexión si quieres usar el listado completo.';
     });
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click',()=>{
