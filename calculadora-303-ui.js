@@ -1,5 +1,21 @@
 document.addEventListener("DOMContentLoaded",()=>{"use strict";
 const $=id=>document.getElementById(id);
+const monitorStatus=$("boe-monitor-status");
+if(monitorStatus){
+ const publicKey="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sZmRxZHJvcXR6cHRmamJnYmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzYxNzQsImV4cCI6MjExMjI1MjE3NH0.c5wV4estwbJLYdUs7WR5IZVoTr7pVEAcA6uVbM2FQJg";
+ fetch("https://mlfdqdroqtzptfjbgbjt.supabase.co/rest/v1/rpc/modelo303_normative_status",{
+  method:"POST",headers:{apikey:publicKey,Authorization:"Bearer "+publicKey,"Content-Type":"application/json"},body:"{}"
+ }).then(response=>{if(!response.ok)throw new Error("No se pudo consultar el estado");return response.json();})
+ .then(status=>{
+  if(!status?.last_checked_at){monitorStatus.textContent="Sistema de vigilancia activado. La primera revisión diaria está programada; todavía no hay un historial de comprobaciones.";return;}
+  const date=new Date(status.last_checked_at);
+  const formatted=new Intl.DateTimeFormat("es-ES",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Madrid"}).format(date);
+  if(status.last_status==="error"){monitorStatus.textContent="Última revisión "+formatted+": el BOE no pudo consultarse correctamente. El sistema volverá a intentarlo en la siguiente ejecución.";return;}
+  const pending=Number(status.pending_review_count)||0;
+  monitorStatus.textContent="Última revisión completada: "+formatted+". Documentos generales examinados: "+(Number(status.documents_scanned)||0)+". "+pending+" coincidencia(s) normativa(s) pendiente(s) de revisión.";
+ }).catch(()=>{monitorStatus.textContent="La revisión diaria está programada en el servidor. No ha sido posible consultar ahora el estado de la última ejecución.";});
+}
+
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(Number(n)||0);
 const num=id=>Math.max(0,Number($(id)?.value)||0);
 $("free-run")?.addEventListener("click",()=>{
