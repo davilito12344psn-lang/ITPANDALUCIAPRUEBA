@@ -72,7 +72,7 @@
       const response = await fetch(SUPABASE_URL + "/functions/v1/itprf-site-assistant", {
         method:"POST",
         headers:{"Content-Type":"application/json","apikey":PUBLISHABLE_KEY},
-        body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,routes}})
+        body:JSON.stringify({message:text,history:history.slice(-8),page:{path:page,title,headings,visibleContent,routes}}), signal:controller.signal
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || (response.status === 401 ? "No se ha podido validar la conexión del asistente." : "El asistente no está disponible en este momento."));
