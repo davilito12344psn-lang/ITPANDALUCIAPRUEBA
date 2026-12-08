@@ -47,3 +47,5 @@ end;
 $$;
 revoke all on function public.asignar_rango_miembro(uuid,text) from public, anon, authenticated;
 grant execute on function public.asignar_rango_miembro(uuid,text) to authenticated;
+
+grant execute on function private.es_administrador() to authenticated;
