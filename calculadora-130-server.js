@@ -72,7 +72,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Porcentaje aplicado", Number(data.rate).toLocaleString("es-ES") + " %"],
         ["Gastos de difícil justificación estimados", data.difficult],
         ["Pago fraccionado tras ajustes territoriales", data.installment],
-        ["Retenciones y minoración", Number(data.withheld) + Number(data.lowIncomeReduction)]
+        ["Retenciones e ingresos a cuenta", data.withheld],
+        ["Minoración por rendimiento neto anterior", data.lowIncomeReduction],
+        ["Deducción por vivienda aplicada", data.homeApplied],
+        ["Pagos fraccionados anteriores", data.paid],
+        ["Resultado de autoliquidación anterior", data.previous]
       ];
       for (const [label, value] of rows) {
         const row = document.createElement("div");
