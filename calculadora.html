@@ -34,7 +34,7 @@
     <section class="itp-section">
       <h2>1. Datos de la operación</h2>
       <div class="itp-grid">
-        <div class="itp-field"><label for="itp-fecha">Fecha de compra / devengo</label><input id="itp-fecha" type="date" value="2026-12-08"><small>Determina la normativa y las tablas anuales que deben utilizarse.</small></div>
+        <div class="itp-field"><label for="itp-fecha">Fecha de compra / devengo</label><input id="itp-fecha" type="date" value="2026-12-08" min="2026-01-01" max="2026-12-31"><small>Determina la normativa y las tablas anuales que deben utilizarse.</small></div>
         <div class="itp-field"><label for="itp-residencia">Residencia habitual del comprador</label><select id="itp-residencia"><option value="andalucia">Andalucía</option><option value="otra">Otra comunidad autónoma</option></select><small>La calculadora aplica tipos andaluces únicamente si corresponde la competencia territorial de Andalucía.</small></div>
         <div class="itp-field"><label for="itp-vendedor">¿Quién vende el vehículo?</label><select id="itp-vendedor"><option value="particular">Particular (operación entre particulares)</option><option value="empresa">Empresa o profesional en su actividad</option><option value="revendedor">Compraventa / concesionario con régimen especial</option><option value="desconocido">No lo sé</option></select></div>
         <div class="itp-field"><label for="itp-operacion">Tipo de operación</label><select id="itp-operacion"><option value="compraventa">Compraventa onerosa</option><option value="donacion">Donación / transmisión gratuita</option><option value="herencia">Herencia</option><option value="otro">Otra operación</option></select><small>El simulador calcula compraventas onerosas; los demás supuestos requieren otro análisis tributario.</small></div>
@@ -108,7 +108,7 @@
     const num = id => Math.max(0,Number($(id).value)||0);
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click',()=>{
-      const invalid=[...document.querySelectorAll('.itp-shell input[type=number]')].find(x=>!x.checkValidity());
+      const invalid=[...document.querySelectorAll('.itp-shell input[type=number],#itp-fecha')].find(x=>!x.checkValidity());
       if(invalid){invalid.reportValidity();return;}
       const purchase=$('itp-fecha').value, registration=$('itp-fecha-matricula').value;
       if(purchase && registration && registration>purchase){$('itp-fecha-matricula').setCustomValidity('La primera matriculación no puede ser posterior a la fecha de compra/devengo.');$('itp-fecha-matricula').reportValidity();return;}
