@@ -481,7 +481,7 @@ function loadSupabase() {
   const script = document.createElement("script");
   script.id = "supabase-js-sdk";
   script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-  script.onload = () => {
+  script.onload = async () => {
     if (!window.supabase?.createClient) {
       setAuthMessage("No se pudo iniciar el servicio de acceso. El contenido Premium permanecerá bloqueado hasta recuperar la conexión.", "error");
       await updateProtectedAreas();
