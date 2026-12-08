@@ -719,8 +719,8 @@ function initializeSite() {
   });
   loadSupabase();
   // Asistente contextual compartido en todas las páginas del sitio.
-  if (!document.getElementById("itprf-assistant-style")) { const css=document.createElement("link"); css.id="itprf-assistant-style"; css.rel="stylesheet"; css.href="asistente-ia.css?v=3"; document.head.appendChild(css); }
-  if (!document.getElementById("itprf-assistant-script")) { const script=document.createElement("script"); script.id="itprf-assistant-script"; script.src="asistente-ia.js?v=3"; script.defer=true; document.body.appendChild(script); }
+  if (!document.getElementById("itprf-assistant-style")) { const css=document.createElement("link"); css.id="itprf-assistant-style"; css.rel="stylesheet"; css.href="asistente-ia.css?v=4"; document.head.appendChild(css); }
+  if (!document.getElementById("itprf-assistant-script")) { const script=document.createElement("script"); script.id="itprf-assistant-script"; script.src="asistente-ia.js?v=4"; script.defer=true; document.body.appendChild(script); }
 }
 
 // Funciona tanto si el script se carga antes como después de DOMContentLoaded.
