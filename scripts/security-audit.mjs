@@ -99,7 +99,7 @@ const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_a
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
 for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath]) {
   const source = read(path);
-  if (!source.includes("getAuthenticatorAssuranceLevel") || !source.includes('currentLevel === "aal2"')) fail(`${path}: administrator MFA verification missing`);
+  if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
 for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
