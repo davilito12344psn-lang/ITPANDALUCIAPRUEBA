@@ -552,7 +552,7 @@ function loadSupabase() {
   document.head.appendChild(script);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initializeSite() {
   ensureAuthUI();
   // El botón abre el formulario inmediatamente, sin esperar a que cargue Supabase.
   document.addEventListener("click", event => {
@@ -606,4 +606,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (a.getAttribute("href") === path) a.classList.add("active");
   });
   loadSupabase();
-});
+}
+
+// Funciona tanto si el script se carga antes como después de DOMContentLoaded.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeSite, { once: true });
+} else {
+  initializeSite();
+}
