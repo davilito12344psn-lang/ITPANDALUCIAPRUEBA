@@ -1,0 +1,132 @@
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
+  const n = id => Number($(id)?.value ?? 0) || 0;
+  const checked = id => $(id)?.checked === true;
+  const standardButton = $("calc303"), redaButton = $("calcReda");
+  if (!standardButton || !redaButton) return;
+
+  const standardInputs = ["out21","out10","out4","otherOutput","euOutput","in21","in10","in4","imports","euInput","otherInput","regularization","carry","settlement"];
+  for (const id of standardInputs) {
+    const input = $(id);
+    if (!input) continue;
+    for (const eventName of ["input", "change"]) {
+      input.addEventListener(eventName, event => {
+        $("result303").hidden = true;
+        event.stopImmediatePropagation();
+      }, true);
+    }
+  }
+
+  const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
+  async function post(payload) {
+    const sb = client();
+    if (!sb) throw new Error("No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.");
+    const { data, error } = await sb.auth.getSession();
+    const token = data?.session?.access_token;
+    if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
+    const response = await fetch(SUPABASE_URL + "/functions/v1/premium-modelo303-calculate", {
+      method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
+    return result;
+  }
+  function row(container, label, value) {
+    const line = document.createElement("div");
+    const name = document.createElement("span");
+    const amount = document.createElement("strong");
+    name.textContent = label;
+    amount.textContent = typeof value === "string" ? value : money(value);
+    line.append(name, amount);
+    container.append(line);
+  }
+  function busy(button, value, text) {
+    button.disabled = value;
+    button.textContent = text;
+  }
+
+  standardButton.disabled = false;
+  standardButton.textContent = "Calcular en servidor";
+  standardButton.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const invalid = standardInputs.map($).find(input => !input || !input.checkValidity());
+    if (invalid) { invalid.reportValidity(); return; }
+    busy(standardButton, true, "Verificando y calculando…");
+    $("result303").hidden = false;
+    $("total303").textContent = "—";
+    $("break303").replaceChildren();
+    $("status303").textContent = "El servidor está verificando tu acceso Premium.";
+    try {
+      const result = await post({
+        mode: "general", regime: $("regime").value, rectifying: checked("rectifying"),
+        output21: n("out21"), output10: n("out10"), output4: n("out4"),
+        otherOutput: n("otherOutput"), euOutput: n("euOutput"),
+        input21: n("in21"), input10: n("in10"), input4: n("in4"),
+        imports: n("imports"), euInput: n("euInput"), otherInput: n("otherInput"),
+        regularization: n("regularization"), carry: n("carry"), settlement: n("settlement")
+      });
+      if (result.status !== "calculated") {
+        $("total303").textContent = "—";
+        $("status303").textContent = result.message || "Este supuesto necesita revisión específica.";
+        return;
+      }
+      $("qout21").textContent = money(result.output21);
+      $("qout10").textContent = money(result.output10);
+      $("qout4").textContent = money(result.output4);
+      $("qin21").textContent = money(result.input21);
+      $("qin10").textContent = money(result.input10);
+      $("qin4").textContent = money(result.input4);
+      $("total303").textContent = money(result.result);
+      const breakdown = $("break303");
+      row(breakdown, "IVA devengado", result.outputTotal);
+      row(breakdown, "IVA deducible", result.inputTotal);
+      row(breakdown, "Cuotas a compensar de períodos anteriores", result.carry);
+      row(breakdown, "Otros ajustes de liquidación", result.settlement);
+      $("status303").textContent = result.message + " " + (result.note || "");
+    } catch (error) {
+      $("total303").textContent = "No calculado";
+      $("status303").textContent = error instanceof Error ? error.message : "Error de cálculo.";
+    } finally {
+      busy(standardButton, false, "Calcular en servidor");
+    }
+  }, true);
+
+  redaButton.disabled = false;
+  redaButton.textContent = "Comprobar REDA en servidor";
+  redaButton.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const invalid = ["redaVolume","redaPrevious","redaCurrent"].map($).find(input => !input || !input.checkValidity());
+    if (invalid) { invalid.reportValidity(); return; }
+    busy(redaButton, true, "Verificando requisitos…");
+    $("resultReda").hidden = false;
+    $("totalReda").textContent = "—";
+    $("statusReda").textContent = "El servidor está comprobando la elegibilidad REDA.";
+    try {
+      const result = await post({
+        mode: "reda", volume: n("redaVolume"), holder: $("redaHolder").value,
+        previousQuota: n("redaPrevious"), currentAnnual: n("redaCurrent"), action: $("redaAction").value,
+        allNatural: checked("redaAllNatural"), simplified: checked("redaSimplified"),
+        group: checked("redaGroup"), cash: checked("redaCash"), monthly: checked("redaMonthly"),
+        redemeOnly: checked("redaRedemeOnly"), currentAccount: checked("redaCurrentAccount")
+      });
+      if (result.status !== "calculated") {
+        $("totalReda").textContent = result.totalLabel || "No elegible";
+        $("statusReda").textContent = result.message || "No se cumplen los requisitos.";
+        return;
+      }
+      $("totalReda").textContent = money(result.result);
+      $("statusReda").textContent = result.message + " " + (result.note || "");
+    } catch (error) {
+      $("totalReda").textContent = "No calculado";
+      $("statusReda").textContent = error instanceof Error ? error.message : "Error de cálculo.";
+    } finally {
+      busy(redaButton, false, "Comprobar REDA en servidor");
+    }
+  }, true);
+});
