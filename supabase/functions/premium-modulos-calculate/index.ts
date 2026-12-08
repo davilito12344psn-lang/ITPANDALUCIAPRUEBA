@@ -89,7 +89,7 @@ Deno.serve(async(req:Request)=>{
    const moduleNet=beforeIndex*index;
    const reduction=year===2026?0.10:0.05;
    const result=moduleNet*(1-reduction);
-   return reply({status:"calculated",mode,result:Math.round(result*100)/100,diesel:Math.round(diesel*100)/100,fertilizer:Math.round(fertilizer*100)/100,amort:Math.round(amort*100)/100,amortIgnored:type==="forest"&&amortInput>0,moduleNet:Math.round(moduleNet*100)/100,reduction,note:"Estimación orientativa antes de integrar otros ajustes, reducciones personales y el resto de componentes de la declaración anual. Verifica importes, índices y orden de aplicación con el anexo oficial."});
+   return reply({status:"calculated",mode,result:Math.round(result*100)/100,diesel:Math.round(diesel*100)/100,fertilizer:Math.round(fertilizer*100)/100,amort:Math.round(amort*100)/100,amortIgnored:type==="forest"&&amortInput>0,agriInputsIgnored:!eligibleAgri&&(dieselInput>0||fertilizerInput>0),moduleNet:Math.round(moduleNet*100)/100,reduction,note:"Estimación orientativa antes de integrar otros ajustes, reducciones personales y el resto de componentes de la declaración anual. Verifica importes, índices y orden de aplicación con el anexo oficial."});
   }
   throw new Error("Modo de cálculo no válido.");
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
