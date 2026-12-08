@@ -17,7 +17,7 @@ Deno.serve(async(req:Request)=>{
  if(Number(req.headers.get("content-length")??"0")>8192)return reply({error:"Request too large"},413);
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Inicia sesión para enviar una consulta identificada."},401);
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
- const {data:userResult,error:authError}=await supabase.auth.getUser();const user=userResult?.user;
+ const {data:userResult,error:authError}=await supabase.auth.getUser(auth.slice(7));const user=userResult?.user;
  if(authError||!user||!user.email||!user.email_confirmed_at)return reply({error:"Necesitas una cuenta con correo verificado."},401);
  let input:Record<string,unknown>;try{input=await readEmailJson(req,8192);}catch(e){const message=e instanceof Error?e.message:"Formato de consulta no válido.";return reply({error:message},message==="Request too large"?413:400)}
  const subject=typeof input.subject==="string"?input.subject.replace(/[\u0000-\u001f\u007f]/g," ").trim():"";
