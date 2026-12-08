@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
   box.id = "tax-normative-watch";
   box.setAttribute("aria-live", "polite");
   box.style.cssText = "margin:18px auto;padding:16px 18px;border:1px solid #b8cbd1;border-left:5px solid #1d6575;border-radius:12px;background:#f2f7f8;color:#183746;line-height:1.5";
-  box.innerHTML = '<strong>Vigilancia normativa diaria · calculadoras fiscales</strong><p id="tax-normative-watch-status" style="margin:6px 0">Consultando la última revisión del BOE…</p><small>El sistema detecta posibles cambios en normativa estatal de IVA, IRPF, Sociedades, ITP/AJD y Sucesiones y Donaciones. Las alertas requieren revisión antes de modificar fórmulas. No se publican cambios fiscales automáticamente ni se garantiza aquí la revisión de normativa autonómica.</small>';
+  box.innerHTML = '<strong>Vigilancia normativa diaria · calculadoras fiscales</strong><p id="tax-normative-watch-status" style="margin:6px 0">Consultando la última revisión del BOE…</p><small>El sistema detecta posibles cambios en normativa estatal de IVA, IRPF, Sociedades, ITP/AJD y Sucesiones y Donaciones. Las alertas requieren revisión antes de modificar fórmulas. Este indicador no certifica que cada calculadora esté auditada para el ejercicio vigente. No se publican cambios fiscales automáticamente ni se garantiza aquí la revisión de normativa autonómica.</small>';
   const header = document.querySelector("header.navbar, nav.navbar");
   if (header?.parentNode) header.insertAdjacentElement("afterend", box);
   else main.insertAdjacentElement("afterbegin", box);
