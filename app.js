@@ -228,6 +228,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   document.querySelectorAll(".nav-links").forEach(nav => {
+    const oldTramite = nav.querySelector('a[href="tramite.html"]');
+    if (oldTramite) { oldTramite.href = "tramitacion-itp.html"; oldTramite.textContent = "Tramitación ITP"; }
+    const oldDocs = nav.querySelector('a[href="documentos.html"]'); if (oldDocs) oldDocs.remove();
+    if (!nav.querySelector('a[href="tramitacion-irpf.html"]')) { const link=document.createElement("a"); link.href="tramitacion-irpf.html"; link.textContent="Tramitación IRPF"; const before=nav.querySelector('a[href="tarifas.html"]'); nav.insertBefore(link,before||null); }
     if (!nav.querySelector('a[href="cuenta.html"]')) {
       const accountLink = document.createElement("a");
       accountLink.href = "cuenta.html";
