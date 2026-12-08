@@ -43,10 +43,10 @@ Deno.serve(async(req:Request)=>{
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
   }
   const taxable=Math.max(0,base-reduction),gross=tariff(taxable),coefficient=group==="I"||group==="II"?1:group==="III"?1.5:1.9,preBonus=Math.round(gross*coefficient*100)/100;
-  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true;
+  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,voluntary=x.voluntary===true;
   const cashSmallException=operation==="donation"&&giftCash&&date>="2026-01-01"&&base<=5000;
   const formalized=publicDeed||cashSmallException;
-  const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(!giftCash||fundsOrigin)?0.99:0)):0;
+  const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&voluntary&&(!giftCash||fundsOrigin)?0.99:0)):0;
   const due=Math.round(preBonus*(1-bonus)*100)/100;
   return reply({status:"calculated",op:operation,group,model,mass,estateBeforeLegacies,individual,base,reduction,taxable,gross,coefficient,preBonus,bonus,due,reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
