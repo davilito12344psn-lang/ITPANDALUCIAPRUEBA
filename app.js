@@ -598,7 +598,8 @@ async function initAuth() {
           <div class="account-empty"><p class="eyebrow">ÁREA PERSONAL</p><h2>Tu espacio en ITP Andalucía</h2><p>Inicia sesión para consultar tu perfil y el estado de tu membresía.</p><button class="btn btn-primary login-open" type="button">Iniciar sesión</button></div>`;
       }
     }
-    await renderOwnerMemberManagement(currentProfile);\n    await renderClientWorkspace(currentProfile);
+    await renderOwnerMemberManagement(currentProfile);
+    await renderClientWorkspace(currentProfile);
     supabaseClient.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         openAuth("update-password");
