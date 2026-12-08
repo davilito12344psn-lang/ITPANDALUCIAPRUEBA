@@ -99,12 +99,12 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -114,10 +114,25 @@ const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
 
+
+
+const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
+try {
+  const modelo130 = read(modelo130Path);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "premium subscription required"]) {
+    if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
+  }
+  const modelo130Page = read("calculadora-130.html");
+  if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js")) fail("calculadora-130.html: calculation must fail closed and use the server client");
+  const modelo130Client = read("calculadora-130-server.js");
+  for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()"]) {
+    if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
+  }
+} catch { fail(${modelo130Path}: missing protected Model 130 calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
