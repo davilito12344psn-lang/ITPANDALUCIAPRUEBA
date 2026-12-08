@@ -104,7 +104,7 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
@@ -193,6 +193,19 @@ try {
   const isdClient = read("sucesiones-donaciones.js");
   if (!isdClient.includes("/functions/v1/premium-isd-calculate") || !isdClient.includes("auth.getSession()")) fail("sucesiones-donaciones.js: missing protected Premium calculation call");
 } catch { fail(`${isdPath}: missing protected inheritance and gift calculation`); }
+
+
+const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
+try {
+  const modelo202 = read(modelo202Path);
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23"]) {
+    if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
+  }
+  const modelo202Page = read("calculadora-202.html");
+  if (!modelo202Page.includes("m202-free-calc") || !modelo202Page.includes("m202-premium-calc") || !modelo202Page.includes("data-premium-area")) fail("calculadora-202.html: missing free and Premium Model 202 calculators");
+  const modelo202Client = read("calculadora-202.js");
+  if (!modelo202Client.includes("/functions/v1/premium-modelo202-calculate") || !modelo202Client.includes("auth.getSession()")) fail("calculadora-202.js: missing protected Model 202 integration");
+} catch { fail(`${modelo202Path}: missing protected Model 202 calculation`); }
 
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
