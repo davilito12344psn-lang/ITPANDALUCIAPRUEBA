@@ -462,7 +462,7 @@ async function loadMessages(profile) {
   const box = document.getElementById("client-message-list");
   if (!box) return;
   const { data, error } = await supabaseClient.from("mensajes_cliente")
-    .select("id,sender_id,recipient_id,asunto,cuerpo,leido_en,creado_en")
+    .select("id,sender_id,recipient_id,sender_rank,asunto,cuerpo,leido_en,creado_en")
     .order("creado_en", { ascending: false }).limit(40);
   box.replaceChildren();
   if (error) { box.textContent = "No se han podido cargar los mensajes."; console.error(error.message); return; }
