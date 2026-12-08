@@ -1,0 +1,43 @@
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const button = $("house-calc");
+  if (!button) return;
+  const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
+  button.disabled = false;
+  button.textContent = "Calcular en servidor";
+  button.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const baseInput = $("house-base");
+    if (!baseInput.checkValidity() || Number(baseInput.value) <= 0) { baseInput.reportValidity(); return; }
+    button.disabled = true;
+    button.textContent = "Verificando y calculando…";
+    $("house-result").style.display = "block";
+    $("house-total").textContent = "—";
+    $("house-detail").textContent = "El servidor está verificando tu acceso Premium.";
+    try {
+      const client = typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
+      if (!client) throw new Error("No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.");
+      const { data, error } = await client.auth.getSession();
+      const token = data?.session?.access_token;
+      if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
+      const response = await fetch(SUPABASE_URL + "/functions/v1/premium-itp-housing-calculate", {
+        method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+        body: JSON.stringify({ base: Number(baseInput.value), use: $("house-use").value, profile: $("house-profile").value })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
+      if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
+      $("house-total").textContent = money(result.tax);
+      $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " " + result.note;
+    } catch (error) {
+      $("house-total").textContent = "No calculado";
+      $("house-detail").textContent = error instanceof Error ? error.message : "Error de cálculo.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Calcular en servidor";
+    }
+  }, true);
+});
