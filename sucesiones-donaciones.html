@@ -8,7 +8,7 @@
 <section class="isd-cards"><article class="isd-card"><p class="eyebrow">HERENCIAS · MODELO 660</p><h2>Datos comunes de la herencia</h2><p>Inventario de bienes y derechos, cargas, deudas, gastos deducibles, ajuar, bienes adicionables y legados.</p></article><article class="isd-card"><p class="eyebrow">HEREDERO · MODELO 650</p><h2>Autoliquidación individual</h2><p>Participación individual, seguros de vida, reducciones por parentesco, tarifa, coeficiente y bonificación.</p></article><article class="isd-card"><p class="eyebrow">DONACIÓN · MODELO 651</p><h2>Adquisición inter vivos</h2><p>Valor del bien o dinero recibido, cargas asumidas, parentesco, documento público y requisitos de bonificación.</p></article></section>
 <section class="isd-panel"><p class="eyebrow">CALCULADORA GRATUITA · SIN REGISTRO</p><h2>Simulador inicial de herencia o donación</h2><p>Selecciona el supuesto y completa los datos. En herencias puedes calcular primero la masa hereditaria común (modelo 660) y después la participación individual (modelo 650). En donaciones se realiza una estimación del modelo 651.</p>
 <div class="isd-grid">
-<label>Operación<select id="isd-operation"><option value="inheritance">Herencia · modelos 660 y 650</option><option value="donation">Donación · modelo 651</option></select></label>
+<label>Fecha de fallecimiento o donación<input id="isd-date" type="date" value="2026-12-08"></label><label>Operación<select id="isd-operation"><option value="inheritance">Herencia · modelos 660 y 650</option><option value="donation">Donación · modelo 651</option></select></label>
 <label>Grupo de parentesco<select id="isd-group"><option value="I">Grupo I · descendiente/adoptado menor de 21 años</option><option value="II">Grupo II · cónyuge, ascendiente o descendiente de 21 o más</option><option value="III">Grupo III · hermanos, tíos, sobrinos y afinidad</option><option value="IV">Grupo IV · otros parientes o extraños</option></select></label>
 <label>Valor de los bienes y derechos de la herencia (€)<input id="isd-assets" type="number" min="0" step=".01" value="0"></label>
 <label>Ajuar doméstico que corresponda (€)<input id="isd-household" type="number" min="0" step=".01" value="0"></label>
@@ -20,7 +20,7 @@
 <label>Porcentaje de participación hereditaria (%)<input id="isd-share" type="number" min="0" max="100" step=".01" value="100"></label>
 <label>Seguros de vida percibidos por el beneficiario (€)<input id="isd-insurance" type="number" min="0" step=".01" value="0"></label>
 <label>Valor del bien o dinero donado (€)<input id="isd-gift-value" type="number" min="0" step=".01" value="0"></label>
-<label>Cargas/deudas asumidas en la donación (€)<input id="isd-gift-charges" type="number" min="0" step=".01" value="0"></label>
+<label>Cargas/deudas asumidas en la donación (€)<input id="isd-gift-charges" type="number" min="0" step=".01" value="0"></label><label>Donaciones anteriores acumulables en el período legal (€)<input id="isd-previous-donations" type="number" min="0" step=".01" value="0"></label>
 </div>
 <div class="isd-check"><input id="isd-public-deed" type="checkbox"><label for="isd-public-deed">La donación se formaliza en documento público y se cumplen los requisitos formales.</label></div>
 <div class="isd-check"><input id="isd-funds-origin" type="checkbox"><label for="isd-funds-origin">Si se dona dinero o activos financieros, el origen de los fondos está justificado y se declara en el documento público.</label></div>
