@@ -22,12 +22,13 @@ Deno.serve(async(req:Request)=>{
  let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
  try{
   if(String(x.mode)!=="40.3")throw new Error("El cálculo Premium de este endpoint corresponde a la modalidad 40.3.");
-  const period=n(x.period,"período",3);if(![1,2,3].includes(period))throw new Error("Selecciona el período 1/P, 2/P o 3/P.");
+  const period=n(x.period,"período",3);if(![1,2,3].includes(period))throw new Error("Selecciona el período 1/P, 2/P o 3/P.");if(x.noncalendar===true)throw new Error("Este simulador no cubre períodos impositivos que no coinciden con el año natural.");
   const turnover=n(x.turnover,"INCN");const base=n(x.base403,"base imponible acumulada");const rate=n(x.rate,"tipo de gravamen",35);
   const credits=n(x.credits,"deducciones y bonificaciones");const withheld=n(x.withheld,"retenciones e ingresos a cuenta");const prior=n(x.prior,"pagos previos");const accounting=n(x.accounting,"resultado contable");
   if(rate<=0)throw new Error("El tipo de gravamen debe ser superior a cero.");
   if(x.special===true)throw new Error("El régimen especial, grupo fiscal o exclusión indicada requiere un cálculo individual y no se liquida aquí.");
   if(turnover>=6000000&&String(x.mode)!=="40.3")throw new Error("Con INCN igual o superior a 6 millones de euros, debe aplicarse la modalidad 40.3.");
+  if(turnover<6000000&&x.opted403!==true)throw new Error("Para INCN inferior a 6 millones, acredita que la entidad ha optado válidamente por la modalidad 40.3.");
   const highTurnover=turnover>=10000000;
   const ratePercent=highTurnover?Math.ceil(rate*19/20):Math.floor(rate*5/7);
   const gross=Math.round(base*ratePercent/100*100)/100;
