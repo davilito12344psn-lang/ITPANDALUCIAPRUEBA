@@ -119,7 +119,7 @@ async function submitAuth(event) {
     }
     if (authMode === "update-password") {
       const confirmPassword = String(data.get("confirmPassword") || "");
-      if (password.length < 6 || password !== confirmPassword) {
+      if (password.length < 12 || password !== confirmPassword) {
         setAuthMessage("Las contraseñas deben coincidir y tener al menos 6 caracteres.", "error");
         return;
       }
@@ -571,7 +571,9 @@ function loadSupabase() {
   if (document.getElementById("supabase-js-sdk")) return;
   const script = document.createElement("script");
   script.id = "supabase-js-sdk";
-  script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0";
+  script.crossOrigin = "anonymous";
+  script.referrerPolicy = "no-referrer";
   script.onload = async () => {
     if (!window.supabase?.createClient) {
       setAuthMessage("No se pudo iniciar el servicio de acceso. El contenido Premium permanecerá bloqueado hasta recuperar la conexión.", "error");
