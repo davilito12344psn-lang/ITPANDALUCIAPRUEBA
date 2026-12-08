@@ -7,7 +7,7 @@ set search_path = pg_catalog, public, private, auth
 as $$
  select auth.uid() is not null and exists (
    select 1 from public.perfiles p
-   where p.id=auth.uid() and (p.nivel='premium' or p.es_admin=true)
+   where p.id=auth.uid() and ((p.es_admin=true and coalesce(auth.jwt()->>'aal','aal1')='aal2') or (p.es_admin is not true and p.nivel='premium'))
  );
 $$;
 revoke all on function private.tiene_acceso_documentos_premium() from public, anon, authenticated;
