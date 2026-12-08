@@ -4,6 +4,8 @@ const checks = [
   { name: "premium-access", method: "GET" },
   { name: "premium-itp-calculate", method: "POST", body: "{}" },
   { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
+  { name: "notify-owner", method: "POST", body: "{}" },
+  { name: "extract-premium-document", method: "POST", body: "{}" },
 ];
 
 for (const check of checks) {
