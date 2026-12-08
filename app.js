@@ -355,6 +355,41 @@ async function renderClientWorkspace(profile) {
     };
   }
 }
+
+async function renderCaseTracking(profile) {
+  const panel=document.getElementById("case-tracking-panel");
+  if(!panel||!supabaseClient)return;
+  const list=document.getElementById("my-case-list"), notices=document.getElementById("my-notification-list");
+  const admin=document.getElementById("admin-case-tools");
+  if(!profile){if(list)list.textContent="Inicia sesión para consultar tus expedientes.";if(notices)notices.textContent="Inicia sesión para consultar tus notificaciones.";if(admin)admin.hidden=true;return;}
+  if(list)list.textContent="Cargando expedientes…";
+  const {data:cases,error}=await supabaseClient.from("expedientes").select("id,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion").eq("cliente_id",profile.id).order("fecha_actualizacion",{ascending:false});
+  if(list){list.replaceChildren();if(error){list.textContent="No se pudieron cargar los expedientes.";console.error(error.message);}else if(!cases?.length){list.textContent="Todavía no tienes expedientes asociados a esta cuenta.";}else{
+    for(const item of cases){
+      const card=document.createElement("article");card.className="notice-item";
+      const title=document.createElement("h3");title.textContent=item.titulo+" · "+item.codigo;
+      const meta=document.createElement("p");meta.className="eyebrow";meta.textContent=item.area+" · "+({recibido:"Recibido",documentacion_pendiente:"Documentación pendiente",en_revision:"En revisión",presentado:"Presentado",resuelto:"Resuelto",archivado:"Archivado"}[item.estado]||item.estado);
+      const summary=document.createElement("p");summary.textContent=item.resumen||"Sin observaciones iniciales.";
+      const date=document.createElement("small");date.textContent="Última actualización: "+new Date(item.fecha_actualizacion).toLocaleString("es-ES");
+      card.append(title,meta,summary,date);
+      const {data:movements}=await supabaseClient.from("expediente_movimientos").select("estado,nota,creado_en").eq("expediente_id",item.id).eq("visible_cliente",true).order("creado_en",{ascending:false}).limit(8);
+      if(movements?.length){const h=document.createElement("h4");h.textContent="Historial";card.append(h);for(const move of movements){const p=document.createElement("p");p.textContent=new Date(move.creado_en).toLocaleDateString("es-ES")+" · "+move.estado.replaceAll("_"," ")+": "+move.nota;card.append(p);}}
+      list.append(card);
+    }
+  }}
+  const {data:alerts,error:alertError}=await supabaseClient.from("notificaciones_cliente").select("id,titulo,cuerpo,creado_en,leida_en").eq("usuario_id",profile.id).order("creado_en",{ascending:false}).limit(30);
+  if(notices){notices.replaceChildren();if(alertError){notices.textContent="No se pudieron cargar las notificaciones.";}else if(!alerts?.length){notices.textContent="No tienes notificaciones nuevas.";}else for(const item of alerts){const card=document.createElement("article");card.className="notice-item";const h=document.createElement("h3");h.textContent=item.titulo;const p=document.createElement("p");p.textContent=item.cuerpo;const date=document.createElement("small");date.textContent=new Date(item.creado_en).toLocaleString("es-ES");card.append(h,p,date);if(!item.leida_en){const btn=document.createElement("button");btn.type="button";btn.className="btn btn-secondary";btn.textContent="Marcar como leída";btn.addEventListener("click",async()=>{const {error}=await supabaseClient.from("notificaciones_cliente").update({leida_en:new Date().toISOString()}).eq("id",item.id).eq("usuario_id",profile.id);if(!error)await renderCaseTracking(profile);});card.append(btn);}notices.append(card);}}
+  if(!profile.es_admin){if(admin)admin.hidden=true;return;}
+  if(admin)admin.hidden=false;
+  const {data:users}=await supabaseClient.from("perfiles").select("id,email").order("email");
+  const createForm=document.getElementById("admin-case-create-form"),clientSelect=createForm?.elements.client_id;
+  if(clientSelect){clientSelect.replaceChildren(new Option("Selecciona un cliente",""));(users||[]).filter(u=>u.id!==profile.id).forEach(u=>clientSelect.add(new Option(u.email||"Cliente",u.id)));}
+  const {data:allCases}=await supabaseClient.from("expedientes").select("id,codigo,titulo,cliente_id").order("fecha_actualizacion",{ascending:false});
+  const updateForm=document.getElementById("admin-case-update-form"),caseSelect=updateForm?.elements.case_id;
+  if(caseSelect){caseSelect.replaceChildren(new Option("Selecciona un expediente",""));(allCases||[]).forEach(x=>caseSelect.add(new Option(x.codigo+" · "+x.titulo,x.id)));}
+  if(createForm)createForm.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(createForm);const payload={cliente_id:String(f.get("client_id")),codigo:String(f.get("code")).trim(),area:String(f.get("area")),titulo:String(f.get("title")).trim(),resumen:String(f.get("summary")||"").trim(),creado_por:profile.id};const {error}=await supabaseClient.from("expedientes").insert(payload);const status=document.getElementById("admin-case-create-status");if(status)status.textContent=error?"No se pudo crear. Comprueba que el código no esté repetido.":"Expediente creado correctamente.";if(!error){createForm.reset();await renderCaseTracking(profile);}};
+  if(updateForm)updateForm.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(updateForm),id=String(f.get("case_id")),state=String(f.get("status")),note=String(f.get("note")).trim(),item=(allCases||[]).find(x=>x.id===id);if(!item)return;const {error:updateError}=await supabaseClient.from("expedientes").update({estado:state,fecha_actualizacion:new Date().toISOString()}).eq("id",id);if(updateError){document.getElementById("admin-case-update-status").textContent="No se pudo actualizar el expediente.";return;}const {error:moveError}=await supabaseClient.from("expediente_movimientos").insert({expediente_id:id,estado:state,nota,visible_cliente:true,creado_por:profile.id});const {error:noticeError}=await supabaseClient.from("notificaciones_cliente").insert({usuario_id:item.cliente_id,titulo:"Actualización de expediente "+item.codigo,cuerpo:note,expediente_id:id,creado_por:profile.id});const status=document.getElementById("admin-case-update-status");if(status)status.textContent=moveError||noticeError?"El estado se actualizó, pero hubo un problema guardando el historial o la notificación. Revisa antes de repetir.":"Actualización guardada y notificación interna enviada al área privada del cliente.";updateForm.reset();await renderCaseTracking(profile);};
+}
 async function loadNotices(profile) {
   const box = document.getElementById("client-notice-list");
   if (!box) return;
