@@ -127,7 +127,7 @@ try {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
   const modelo130Page = read("calculadora-130.html");
-  if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130")) fail("calculadora-130.html: calculation must fail closed and use the server client");
+  if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
   for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()", "turnoverStartedPrev: checked(\"turnoverStartedPrev130\")", "turnoverAnnualized: number(\"turnoverAnnualized130\")"]) {
     if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
@@ -142,7 +142,7 @@ try {
     if (!modelo303.includes(required)) fail(`${modelo303Path}: missing server-side access or calculation rule ${required}`);
   }
   const modelo303Page = read("calculadora-303.html");
-  if (!modelo303Page.includes('id="calc303" type="button" disabled') || !modelo303Page.includes('id="calcReda" type="button" disabled') || !modelo303Page.includes("calculadora-303-server.js") || !modelo303Page.includes("redaStartedPrev") || !modelo303Page.includes("redaAnnualizedVolume")) fail("calculadora-303.html: standard and REDA calculations must fail closed and use server client");
+  if (!modelo303Page.includes('id="calc303" type="button" disabled') || !modelo303Page.includes('id="calcReda" type="button" disabled') || !modelo303Page.includes("calculadora-303-server.js") || !modelo303Page.includes("redaStartedPrev") || !modelo303Page.includes("redaAnnualizedVolume") || !modelo303Page.includes('id="redaAnnualizedVolume" type="number" min="0" step=".01" required')) fail("calculadora-303.html: standard and REDA calculations must fail closed and use server client");
   const modelo303Client = read("calculadora-303-server.js");
   for (const required of ["/functions/v1/premium-modelo303-calculate", "stopImmediatePropagation()", "auth.getSession()", 'mode: "reda"', 'annualizedVolume: n("redaAnnualizedVolume")']) {
     if (!modelo303Client.includes(required)) fail(`calculadora-303-server.js: missing secure server integration ${required}`);
