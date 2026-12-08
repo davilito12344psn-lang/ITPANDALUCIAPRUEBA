@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
   // RLS restricts this lookup to the authenticated user's own profile.
   const { data: profile, error: profileError } = await supabase
     .from("perfiles")
-    .select("nivel, es_admin")
+    .select("nivel, es_admin, rango")
     .eq("id", userResult.user.id)
     .maybeSingle();
 
