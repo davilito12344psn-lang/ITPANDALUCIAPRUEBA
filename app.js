@@ -483,14 +483,16 @@ function loadSupabase() {
   script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
   script.onload = () => {
     if (!window.supabase?.createClient) {
-      setAuthMessage("No se pudo iniciar el servicio de acceso.", "error");
+      setAuthMessage("No se pudo iniciar el servicio de acceso. El contenido Premium permanecerá bloqueado hasta recuperar la conexión.", "error");
+      await updateProtectedAreas();
       return;
     }
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     initAuth();
   };
-  script.onerror = () => {
-    setAuthMessage("No se ha podido cargar el acceso. Comprueba tu conexión o inténtalo de nuevo.", "error");
+  script.onerror = async () => {
+    setAuthMessage("No se ha podido cargar el acceso. El contenido Premium permanecerá bloqueado hasta recuperar la conexión.", "error");
+    await updateProtectedAreas();
   };
   document.head.appendChild(script);
 }
