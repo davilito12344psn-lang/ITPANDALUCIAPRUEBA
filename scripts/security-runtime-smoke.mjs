@@ -2,6 +2,7 @@ const base = "https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1";
 const origin = "https://davilito12344psn-lang.github.io";
 const checks = [
   { name: "premium-access", method: "GET" },
+  { name: "itprf-site-assistant", method: "POST", body: "{}" },
   { name: "premium-itp-calculate", method: "POST", body: "{}" },
   { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
   { name: "premium-modelo130-calculate", method: "POST", body: "{}" },
