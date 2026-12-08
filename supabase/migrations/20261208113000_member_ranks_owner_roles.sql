@@ -11,7 +11,7 @@ revoke all on function private.es_propietario() from public, anon, authenticated
 create or replace function private.es_administrador()
 returns boolean language sql stable security definer
 set search_path = pg_catalog, public, private, auth
-as $$ select private.es_propietario() or exists(select 1 from public.perfiles p where p.id=auth.uid() and p.es_admin=true); $$;
+as $ select coalesce(auth.jwt()->>'aal','aal1')='aal2' and (private.es_propietario() or exists(select 1 from public.perfiles p where p.id=auth.uid() and p.es_admin=true)); $;
 revoke all on function private.es_administrador() from public, anon, authenticated;
 alter table public.perfiles add column if not exists rango text generated always as (
  case when es_admin then 'administrador' when nivel='premium' then 'premium' when nivel='cliente' then 'cliente' else 'registrado' end
