@@ -23,7 +23,7 @@ function ensureAuthUI() {
   panel.innerHTML = `
     <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <button class="auth-close" type="button" aria-label="Cerrar">×</button>
-      <p class="eyebrow">ITP ANDALUCÍA</p>
+      <p class="eyebrow">ITPRF ANDALUCÍA</p>
       <h2 id="auth-title">Accede a tu cuenta</h2>
       <p class="auth-intro">Inicia sesión o crea una cuenta para acceder a tu perfil.</p>
       <div class="auth-tabs">
@@ -34,24 +34,27 @@ function ensureAuthUI() {
         <label class="auth-field">Correo electrónico
           <input name="email" type="email" autocomplete="email" required>
         </label>
-        <label class="auth-field">Contraseña
+        <label class="auth-field auth-password-field">Contraseña
           <input name="password" type="password" minlength="6" autocomplete="current-password" required>
         </label>
+        <label class="auth-field auth-confirm-field" hidden>Repite la nueva contraseña
+          <input name="confirmPassword" type="password" minlength="6" autocomplete="new-password">
+        </label>
         <button class="btn btn-primary auth-submit" type="submit">Entrar</button>
+        <button class="auth-forgot" type="button">¿Has olvidado tu contraseña?</button>
         <p id="auth-form-message" class="auth-form-message" aria-live="polite"></p>
       </form>
       <p class="auth-footnote">Los simuladores y herramientas fiscales están reservados a cuentas Premium activas.</p>
     </section>`;
   document.body.appendChild(panel);
-
   panel.querySelector(".auth-close").addEventListener("click", closeAuth);
   panel.addEventListener("click", e => { if (e.target === panel) closeAuth(); });
   panel.querySelectorAll(".auth-tab").forEach(tab => {
     tab.addEventListener("click", () => setAuthMode(tab.dataset.mode));
   });
+  panel.querySelector(".auth-forgot").addEventListener("click", () => setAuthMode("recovery"));
   panel.querySelector("#auth-form").addEventListener("submit", submitAuth);
 }
-
 function openAuth(mode = "login") {
   ensureAuthUI();
   setAuthMode(mode);
@@ -65,53 +68,100 @@ function closeAuth() {
 }
 
 function setAuthMode(mode) {
-  authMode = mode === "signup" ? "signup" : "login";
+  authMode = ["signup", "recovery", "update-password"].includes(mode) ? mode : "login";
   const panel = document.getElementById("auth-panel");
   if (!panel) return;
-  panel.querySelectorAll(".auth-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.mode === authMode));
-  panel.querySelector(".auth-submit").textContent = authMode === "login" ? "Entrar" : "Crear cuenta";
-  panel.querySelector('input[name="password"]').autocomplete = authMode === "login" ? "current-password" : "new-password";
-  panel.querySelector("#auth-title").textContent = authMode === "login" ? "Accede a tu cuenta" : "Crea tu cuenta";
+  const isRecovery = authMode === "recovery";
+  const isUpdate = authMode === "update-password";
+  const isSignup = authMode === "signup";
+  panel.querySelectorAll(".auth-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.mode === authMode);
+    tab.hidden = isRecovery || isUpdate;
+  });
+  panel.querySelector(".auth-tabs").hidden = isRecovery || isUpdate;
+  panel.querySelector(".auth-password-field").hidden = isRecovery;
+  panel.querySelector(".auth-confirm-field").hidden = !isUpdate;
+  panel.querySelector('input[name="password"]').required = !isRecovery;
+  panel.querySelector('input[name="confirmPassword"]').required = isUpdate;
+  panel.querySelector(".auth-forgot").hidden = isRecovery || isUpdate || isSignup;
+  panel.querySelector(".auth-submit").textContent = isRecovery ? "Enviar enlace de recuperación" : isUpdate ? "Guardar nueva contraseña" : isSignup ? "Crear cuenta" : "Entrar";
+  panel.querySelector('input[name="password"]').autocomplete = isUpdate || isSignup ? "new-password" : "current-password";
+  panel.querySelector("#auth-title").textContent = isRecovery ? "Recuperar contraseña" : isUpdate ? "Crear nueva contraseña" : isSignup ? "Crea tu cuenta" : "Accede a tu cuenta";
+  panel.querySelector(".auth-intro").textContent = isRecovery
+    ? "Te enviaremos un enlace para restablecer tu contraseña."
+    : isUpdate ? "Elige una contraseña nueva para tu cuenta."
+    : isSignup ? "Regístrate con tu correo electrónico y una contraseña." : "Introduce tus datos para acceder a tu perfil.";
   setAuthMessage("");
 }
-
 async function submitAuth(event) {
   event.preventDefault();
-  const submit = document.querySelector(".auth-submit");
+  const form = event.currentTarget;
+  const submit = form.querySelector(".auth-submit");
   if (!supabaseClient) {
-    setAuthMessage("El servicio de acceso todavía está cargando. Comprueba tu conexión y vuelve a intentarlo en unos segundos.", "error");
+    setAuthMessage("El servicio de acceso está cargando. Espera unos segundos y vuelve a intentarlo.", "error");
     loadSupabase();
     return;
   }
-  const form = event.currentTarget;
   const data = new FormData(form);
   const email = String(data.get("email") || "").trim().toLowerCase();
   const password = String(data.get("password") || "");
   submit.disabled = true;
-  submit.textContent = "Conectando…";
+  const originalLabel = submit.textContent;
+  submit.textContent = "Procesando…";
   setAuthMessage("");
   try {
-    const result = authMode === "login"
-      ? await supabaseClient.auth.signInWithPassword({ email, password })
-      : await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (authMode === "recovery") {
+      const redirectTo = location.origin + location.pathname;
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      setAuthMessage("Si existe una cuenta con ese correo, recibirás un enlace para cambiar la contraseña. Revisa también la carpeta de spam.", "success");
+      return;
+    }
+    if (authMode === "update-password") {
+      const confirmPassword = String(data.get("confirmPassword") || "");
+      if (password.length < 6 || password !== confirmPassword) {
+        setAuthMessage("Las contraseñas deben coincidir y tener al menos 6 caracteres.", "error");
+        return;
+      }
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) throw error;
+      setAuthMessage("Contraseña actualizada. Ya puedes entrar con ella.", "success");
+      setTimeout(() => { setAuthMode("login"); }, 1200);
+      return;
+    }
+    const result = authMode === "signup"
+      ? await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (authMode === "signup" && !result.data.session) {
-      setAuthMessage("Registro creado. Revisa tu correo y confirma la cuenta antes de iniciar sesión.", "success");
+      setAuthMessage("Registro creado. Confirma tu correo desde el mensaje que te hemos enviado y después inicia sesión.", "success");
     } else {
       await refreshProfile();
-      setAuthMessage("Has iniciado sesión correctamente.", "success");
       await updateProtectedAreas();
+      setAuthMessage("Has iniciado sesión correctamente.", "success");
       setTimeout(() => { closeAuth(); location.reload(); }, 700);
     }
   } catch (error) {
-    const message = error?.message || "No se ha podido completar el acceso.";
+    const code = error?.code || error?.name || "";
+    const raw = String(error?.message || "");
+    let message = raw || "No se ha podido completar la operación.";
+    if (code === "invalid_credentials" || /invalid login credentials/i.test(raw)) {
+      message = "El correo o la contraseña no coinciden. Comprueba los datos o utiliza «¿Has olvidado tu contraseña?» para crear una nueva.";
+    } else if (code === "email_not_confirmed" || /email not confirmed/i.test(raw)) {
+      message = "Tu correo todavía no está confirmado. Busca el mensaje de confirmación en tu bandeja de entrada o en spam.";
+    } else if (code === "over_email_send_rate_limit" || /rate limit/i.test(raw)) {
+      message = "Se han solicitado demasiados correos en poco tiempo. Espera unos minutos antes de volver a intentarlo.";
+    } else if (/user already registered/i.test(raw)) {
+      message = "Este correo ya tiene una cuenta. Vuelve a «Iniciar sesión» o recupera la contraseña.";
+    } else if (/password should be at least/i.test(raw)) {
+      message = "La contraseña debe tener al menos 6 caracteres.";
+    }
     setAuthMessage(message, "error");
   } finally {
     submit.disabled = false;
-    submit.textContent = authMode === "login" ? "Entrar" : "Crear cuenta";
+    submit.textContent = originalLabel;
   }
 }
-
 async function refreshProfile() {
   if (!supabaseClient) return null;
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
@@ -461,7 +511,12 @@ async function initAuth() {
       }
     }
     await renderClientWorkspace(currentProfile);
-    supabaseClient.auth.onAuthStateChange(() => {
+    supabaseClient.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        openAuth("update-password");
+        const passwordInput = document.querySelector('#auth-form input[name="password"]');
+        passwordInput?.focus();
+      }
       setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
