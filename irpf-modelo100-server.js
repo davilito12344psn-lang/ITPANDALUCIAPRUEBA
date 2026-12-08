@@ -1,0 +1,103 @@
+(() => {
+  "use strict";
+  const form = document.getElementById("modelo100-form");
+  if (!form) return;
+  const $ = id => document.getElementById(id);
+  const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
+  const num = id => Number($(id)?.value ?? 0) || 0;
+  let panel = $("resultado-fiscal");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "resultado-fiscal";
+    panel.className = "irpf-status";
+    $("resumen-ingresos").parentElement.appendChild(panel);
+  }
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.disabled = false;
+
+  function updateSummary() {
+    const total = ["salario","especie","capital","alquileres","actividad","ganancias"].reduce((sum,id)=>sum+num(id),0);
+    $("resumen-ingresos").textContent = money(total);
+    $("resumen-texto").textContent = "Suma de importes introducidos. El cálculo fiscal se realiza en servidor y solo se habilita cuando el supuesto coincide con el alcance legal implementado.";
+    panel.hidden = true;
+  }
+  function showUnsupported(message) {
+    panel.replaceChildren();
+    const title = document.createElement("strong");
+    title.textContent = "Resultado fiscal no calculado";
+    const p = document.createElement("p");
+    p.textContent = message;
+    const note = document.createElement("p");
+    note.textContent = "El motor no completa ni estima los datos que aún no cubre.";
+    panel.append(title,p,note);
+    panel.hidden = false;
+  }
+  form.addEventListener("input", updateSummary);
+  form.addEventListener("change", updateSummary);
+  form.addEventListener("reset", () => queueMicrotask(updateSummary));
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    panel.replaceChildren();
+    const title = document.createElement("strong");
+    title.textContent = "Verificando y calculando en servidor…";
+    panel.append(title);
+    panel.hidden = false;
+    try {
+      const client = typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
+      if (!client) throw new Error("No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.");
+      const { data, error } = await client.auth.getSession();
+      const token = data?.session?.access_token;
+      if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
+      const payload = {
+        year: $("ejercicio").value, community: $("comunidad").value,
+        filing: $("situacion").value, age: num("edad"), children: num("hijos"),
+        disability: $("discapacidad").value, salary: num("salario"), species: num("especie"),
+        socialSecurity: num("ss"), withheld: num("retenciones"),
+        capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
+        gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos")
+      };
+      const response = await fetch(SUPABASE_URL + "/functions/v1/premium-irpf-calculate", {
+        method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
+      if (result.status === "unsupported") { showUnsupported(result.message); return; }
+      if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
+
+      panel.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = "Cálculo IRPF 2025 · supuesto de nómina simple";
+      panel.append(heading);
+      const lines = [
+        ["Rendimiento íntegro del trabajo", result.salary],
+        ["Seguridad Social deducible", -result.socialSecurity],
+        ["Otros gastos art. 19.2.f LIRPF", -result.otherExpenses],
+        ["Rendimiento neto del trabajo", result.net],
+        ["Reducción art. 20 LIRPF", -result.reduction],
+        ["Base liquidable general utilizada", result.taxable],
+        ["Cuota íntegra estatal", result.stateQuota],
+        ["Cuota íntegra autonómica · " + result.community, result.regionalQuota],
+        ["Cuota íntegra general conjunta", result.grossQuota],
+        ["Retenciones introducidas", -result.withheld]
+      ];
+      for (const [label,value] of lines) {
+        const p = document.createElement("p");
+        p.textContent = label + ": " + (Number(value)<0 ? "−" + money(Math.abs(Number(value))) : money(value));
+        panel.append(p);
+      }
+      const balance = document.createElement("p");
+      balance.className = "irpf-result";
+      balance.textContent = (result.balance >= 0 ? "Diferencia estimada a ingresar: " : "Diferencia estimada a devolver: ") + money(Math.abs(result.balance));
+      panel.append(balance);
+      const scope = document.createElement("p");
+      scope.textContent = result.message;
+      panel.append(scope);
+      panel.hidden = false;
+    } catch (error) {
+      showUnsupported(error instanceof Error ? error.message : "Error de cálculo.");
+    }
+  });
+  updateSummary();
+})();
