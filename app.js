@@ -227,6 +227,14 @@ document.addEventListener("DOMContentLoaded", () => {
       openAuth("login");
     }
   });
+  document.querySelectorAll(".nav-links").forEach(nav => {
+    if (!nav.querySelector('a[href="cuenta.html"]')) {
+      const accountLink = document.createElement("a");
+      accountLink.href = "cuenta.html";
+      accountLink.textContent = "Mi cuenta";
+      nav.appendChild(accountLink);
+    }
+  });
   const menuButton = document.querySelector(".nav-menu-btn");
   const links = document.querySelector(".nav-links");
   menuButton?.addEventListener("click", () => links?.classList.toggle("open"));
