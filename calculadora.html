@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora ITP · ITP Andalucía</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">ITP Andalucía</a>
+    <div class="nav-links">
+      <a href="itp.html">Qué es el ITP</a>
+      <a href="calculadora.html">Calculadora</a>
+      <a href="tramite.html">Trámite</a>
+      <a href="documentos.html">Documentos</a>
+      <a href="tarifas.html">Tarifas</a>
+      <a href="guias.html">Guías</a>
+      <a href="quienes.html">Quiénes somos</a>
+      <a href="presupuesto.html">Presupuesto</a>
+      <a href="contacto.html">Contacto</a>
+      <a href="carta-javier.html">Carta a Javier</a>
+      <a href="irpf.html">Simulador IRPF</a>
+    </div>
+    <button class="nav-menu-btn">☰</button>
+  </nav>
+
+  <div class="container">
+    <h1>Calculadora del ITP</h1>
+    <p class="lead">Introduce los datos para obtener una estimación orientativa.</p>
+    <div class="card">
+      <div class="form-group">
+        <label>Valor del vehículo (€)</label>
+        <input type="number" id="valor" placeholder="Ej: 8500">
+      </div>
+      <div class="form-group">
+        <label>Tipo de vehículo</label>
+        <select id="tipo">
+          <option value="turismo">Turismo</option>
+          <option value="moto">Moto</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Año de matriculación</label>
+        <input type="number" id="anio" placeholder="Ej: 2018" min="1980" max="2026">
+      </div>
+      <button class="btn btn-primary" onclick="calcular()">Calcular estimación</button>
+      <div id="resultado" class="card" style="display:none;margin-top:20px;background:#0e1116;"></div>
+      <p style="margin-top:16px;font-size:0.85rem;color:var(--muted);">
+        Estimación orientativa. No sustituye la comprobación oficial ni el asesoramiento fiscal.
+      </p>
+    </div>
+  </div>
+  <footer>ITP Andalucía · Información orientativa</footer>
+  <script src="app.js"></script>
+  <script>
+    function calcular() {
+      const valor = parseFloat(document.getElementById('valor').value) || 0;
+      const anio = parseInt(document.getElementById('anio').value) || 2020;
+      if (valor <= 0) { alert('Introduce un valor válido'); return; }
+
+      const antiguedad = Math.max(0, new Date().getFullYear() - anio);
+      let coef = 1;
+      if (antiguedad >= 1) coef = 0.84;
+      if (antiguedad >= 2) coef = 0.67;
+      if (antiguedad >= 3) coef = 0.56;
+      if (antiguedad >= 4) coef = 0.47;
+      if (antiguedad >= 5) coef = 0.39;
+      if (antiguedad >= 6) coef = 0.34;
+      if (antiguedad >= 7) coef = 0.28;
+      if (antiguedad >= 8) coef = 0.24;
+      if (antiguedad >= 9) coef = 0.19;
+      if (antiguedad >= 10) coef = 0.13;
+      if (antiguedad >= 12) coef = 0.10;
+
+      const base = valor * coef;
+      const tipo = 0.04;
+      const impuesto = base * tipo;
+
+      const box = document.getElementById('resultado');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <p><strong>Base imponible orientativa:</strong> ${base.toFixed(2)} €</p>
+        <p><strong>Tipo aplicado:</strong> 4 %</p>
+        <p><strong>ITP estimado:</strong> <span style="color:var(--accent);font-size:1.2rem;">${impuesto.toFixed(2)} €</span></p>
+      `;
+    }
+  </script>
+</body>
+</html>
