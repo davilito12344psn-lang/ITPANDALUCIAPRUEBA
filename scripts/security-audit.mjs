@@ -183,7 +183,7 @@ try {
 const modulesPath = "supabase/functions/premium-modulos-calculate/index.ts";
 try {
   const modules = read(modulesPath);
-  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'year===2026&&quarter===4', 'type==="forest"?0:amortInput']) {
+  for (const required of ["supabase.auth.getUser()", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'quarter===4?0.10:0.05', 'type==="forest"?0:amortInput']) {
     if (!modules.includes(required)) fail(`${modulesPath}: missing server-side access or calculation rule ${required}`);
   }
   const modulesPage = read("calculadora-modulos.html");
