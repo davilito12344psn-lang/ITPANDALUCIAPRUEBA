@@ -38,6 +38,8 @@
 Do not publish service-role keys, database passwords, JWT signing secrets, payment secrets or encryption keys in GitHub, HTML, JavaScript or client-visible environment variables. Rotate any secret immediately if it is ever exposed.
 ## Latest hardening and automated checks
 
+- Added a weekly GitHub CodeQL `security-extended` analysis for JavaScript/TypeScript, triggered on pushes, pull requests and manual dispatch. The CodeQL actions are pinned to a full commit SHA; results are uploaded to GitHub code scanning. This is complementary to the repository's custom static audit and unauthenticated Edge Function smoke tests.
+
 - A restrictive CSP meta policy is present on all 32 user-facing HTML pages (the Google Search Console verification token file is excluded). SHA-256 hashes for every inline script were recomputed and checked against the exact script contents.
 - A scan of those pages found no inline HTML event-handler attributes.
 - A test-created table confirmed the automatic trigger enables RLS and denies anonymous/authenticated access; a test-created public function confirmed default execution is denied to those roles.
