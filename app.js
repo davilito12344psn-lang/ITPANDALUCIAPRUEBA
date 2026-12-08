@@ -548,6 +548,7 @@ async function renderOwnerMemberManagement(profile) {
   if(!panel)return;
   if(profile?.rango!=="propietario"){panel.hidden=true;return;}
   panel.hidden=false;
+  if(verifiedAccess?.admin!==true){const status=document.getElementById("owner-rank-status");if(status)status.textContent="Activa y completa MFA para administrar cuentas y designar administradores.";const save=document.getElementById("owner-rank-save");if(save)save.disabled=true;return;}
   const select=document.getElementById("owner-user-select");
   const status=document.getElementById("owner-rank-status");
   const save=document.getElementById("owner-rank-save");
