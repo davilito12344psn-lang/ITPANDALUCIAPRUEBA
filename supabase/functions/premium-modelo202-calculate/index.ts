@@ -22,7 +22,7 @@ Deno.serve(async(req:Request)=>{
  let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
  try{
   if(String(x.mode)!=="40.3")throw new Error("El cálculo Premium de este endpoint corresponde a la modalidad 40.3.");
-  const period=n(x.period,"período",3);if(![1,2,3].includes(period))throw new Error("Selecciona el período 1/P, 2/P o 3/P.");if(x.noncalendar===true)throw new Error("Este simulador no cubre períodos impositivos que no coinciden con el año natural.");
+  const period=n(x.period,"período",3);if(![1,2,3].includes(period))throw new Error("Selecciona el período 1/P, 2/P o 3/P.");if(x.foral===true)throw new Error("La tributación conjunta con Hacienda Foral requiere un cálculo específico de reparto territorial.");if(x.noncalendar===true)throw new Error("Este simulador no cubre períodos impositivos que no coinciden con el año natural.");
   const turnover=n(x.turnover,"INCN");const base=n(x.base403,"base imponible acumulada");const rate=n(x.rate,"tipo de gravamen",35);
   const credits=n(x.credits,"bonificaciones");const withheld=n(x.withheld,"retenciones e ingresos a cuenta");const prior=n(x.prior,"pagos previos");const accounting=n(x.accounting,"resultado contable");
   if(rate<=0)throw new Error("El tipo de gravamen debe ser superior a cero.");
