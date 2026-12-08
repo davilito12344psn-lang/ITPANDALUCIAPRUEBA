@@ -1,0 +1,176 @@
+  (() => {
+    const $ = id => document.getElementById(id);
+    const money = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n);
+
+    const num = id => Math.max(0,Number($(id).value)||0);
+
+    // Catálogo local y versionado: no depende de una API externa en cada visita.
+    const vehicleCatalogUrl = new URL('vehicles-catalog.json?v=20261208-3', document.baseURI);
+    let vehicleMakes = [];
+    let vehicleModels = [];
+    const vehicleKindsByClass = {
+      turismo: ['car'],
+      todoterreno: ['car'],
+      motocicleta: ['motorcycle','moped'],
+      quad: [],
+      autocaravana: ['car','van'],
+      embarcacion: [],
+      otro: ['car','motorcycle','moped','van','truck','bus']
+    };
+    const brandSelect = $('itp-marca');
+    const modelSelect = $('itp-modelo');
+    const brandOther = $('itp-marca-otro');
+    const modelOther = $('itp-modelo-otro');
+    const modelOption = (label, value='') => new Option(label, value);
+    function refreshVehicleMakes() {
+      const kinds = vehicleKindsByClass[$('itp-clase').value] || [];
+      brandSelect.replaceChildren(modelOption(kinds.length ? 'Selecciona una marca' : 'Catálogo no disponible para esta clase'));
+      const available = vehicleMakes.filter(make => make[2].some(kind => kinds.includes(kind)));
+      available.sort((a,b) => a[1].localeCompare(b[1], 'es', {sensitivity:'base'}));
+      available.forEach(make => brandSelect.add(modelOption(make[1], make[0])));
+      if (kinds.length) brandSelect.add(modelOption('Otra marca / no aparece en el catálogo', '__other__'));
+      brandSelect.disabled = !kinds.length || !vehicleMakes.length;
+      modelSelect.replaceChildren(modelOption('Primero selecciona una marca'));
+      modelSelect.disabled = true;
+      // Embarcaciones y clases sin catálogo se pueden seguir introduciendo manualmente.
+      brandOther.hidden = !!kinds.length;
+      modelOther.hidden = !!kinds.length;
+      brandOther.value = '';
+      modelOther.value = '';
+    }
+    function refreshVehicleModels() {
+      const makeSlug = brandSelect.value;
+      modelSelect.replaceChildren(modelOption('Selecciona un modelo'));
+      modelOther.hidden = true;
+      modelOther.value = '';
+      if (makeSlug === '__other__') {
+        modelSelect.disabled = true;
+        modelSelect.replaceChildren(modelOption('Escribe el modelo en el campo manual'));
+        modelOther.hidden = false;
+        return;
+      }
+      const kinds = vehicleKindsByClass[$('itp-clase').value] || [];
+      const matches = vehicleModels.filter(model => model[0] === makeSlug && kinds.includes(model[3]));
+      matches.sort((a,b) => a[2].localeCompare(b[2], 'es', {numeric:true, sensitivity:'base'}));
+      matches.forEach(model => modelSelect.add(modelOption(model[2], model[1])));
+      modelSelect.add(modelOption('Otro modelo / no aparece en el catálogo', '__other__'));
+      modelSelect.disabled = !makeSlug;
+    }
+    brandSelect.addEventListener('change', () => {
+      const isOther = brandSelect.value === '__other__';
+      brandOther.hidden = !isOther;
+      if (isOther) {
+        modelSelect.disabled = true;
+        modelSelect.replaceChildren(modelOption('Escribe el modelo en el campo manual'));
+        modelOther.hidden = false;
+      } else {
+        refreshVehicleModels();
+      }
+    });
+    modelSelect.addEventListener('change', () => {
+      const isOther = modelSelect.value === '__other__';
+      modelOther.hidden = !isOther;
+      if (!isOther) modelOther.value = '';
+    });
+    $('itp-clase').addEventListener('change', refreshVehicleMakes);
+    fetch(vehicleCatalogUrl, { cache: 'no-store' }).then(response => {
+      if (!response.ok) throw new Error('No se pudo cargar el catálogo de vehículos');
+      return response.json();
+    }).then(catalog => {
+      vehicleMakes = Array.isArray(catalog.makes) ? catalog.makes : [];
+      vehicleModels = Array.isArray(catalog.models) ? catalog.models : [];
+      if (!vehicleMakes.length || !vehicleModels.length) throw new Error('El catálogo recibido está vacío o incompleto');
+      refreshVehicleMakes();
+      const status = $('itp-catalog-status');
+      if (status) status.textContent = `Catálogo listo: ${vehicleMakes.length.toLocaleString('es-ES')} marcas y ${vehicleModels.length.toLocaleString('es-ES')} modelos. Selecciona la clase, la marca y después el modelo.`;
+    }).catch(error => {
+      console.warn('Catálogo de vehículos no disponible:', error);
+      brandSelect.replaceChildren(modelOption('Catálogo no disponible · introduce los datos manualmente'));
+      brandSelect.disabled = true;
+      modelSelect.replaceChildren(modelOption('Introduce el modelo manualmente'));
+      modelSelect.disabled = true;
+      brandOther.hidden = false;
+      modelOther.hidden = false;
+      const status = $('itp-catalog-status');
+      if (status) status.textContent = 'No se pudo cargar el catálogo. Puedes escribir manualmente la marca y el modelo; revisa tu conexión si quieres usar el listado completo.';
+    });
+    const euro = id => $(id).value.trim()===''?0:num(id);
+    $('itp-calcular').addEventListener('click', async () => {
+      const button = $('itp-calcular'), result = $('itp-resultado');
+      const invalid = [...document.querySelectorAll('.itp-shell input[type=number],#itp-fecha')].find(x => !x.checkValidity());
+      if (invalid) { invalid.reportValidity(); return; }
+      const purchase = $('itp-fecha').value, registration = $('itp-fecha-matricula').value;
+      if (purchase && registration && registration > purchase) {
+        $('itp-fecha-matricula').setCustomValidity('La primera matriculación no puede ser posterior a la fecha de compra/devengo.');
+        $('itp-fecha-matricula').reportValidity(); return;
+      }
+      $('itp-fecha-matricula').setCustomValidity('');
+      const price = euro('itp-precio'), declared = euro('itp-declarado');
+      const tableDirect = euro('itp-tabla'), tableInitial = euro('itp-tabla-inicial'), adminValue = euro('itp-administracion');
+      if (!price && !declared && !tableDirect && !tableInitial && !adminValue) {
+        alert('Introduce al menos el precio del contrato, el valor declarado o el valor fiscal oficial.'); return;
+      }
+      if (!supabaseClient) {
+        result.style.display = 'block';
+        result.textContent = 'No se ha podido validar la sesión. Inicia sesión de nuevo; el cálculo Premium permanece bloqueado.'; return;
+      }
+      button.disabled = true; button.textContent = 'Verificando suscripción y calculando…';
+      result.style.display = 'block';
+      result.textContent = 'El servidor está verificando tu sesión Premium y calculando el resultado.';
+      try {
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (sessionError || !token) throw new Error('Inicia sesión con una cuenta Premium para continuar.');
+        const response = await fetch(SUPABASE_URL + '/functions/v1/premium-itp-calculate', {
+          method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            purchaseDate: purchase, registrationDate: registration || null,
+            seller: $('itp-vendedor').value, operation: $('itp-operacion').value,
+            region: $('itp-residencia').value, vehicleClass: $('itp-clase').value,
+            environmental: $('itp-etiqueta').value, price, declared, tableDirect,
+            tableInitial, adminValue, cvf: num('itp-potencia'),
+            tableConsulted: $('itp-tabla-consultada').checked,
+            previousUse: $('itp-uso').value, vehicleCondition: $('itp-estado').value,
+            hasCharges: $('itp-cargas').checked, relatedParties: $('itp-vinculadas').checked
+          })
+        });
+        const server = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(server.message || server.error || 'No se pudo completar el cálculo en el servidor.');
+        if (server.status !== 'calculated') throw new Error(server.message || 'El supuesto requiere revisión y no admite cálculo automático.');
+        const base = Number(server.base), tax = Number(server.tax), rate = Number(server.rate);
+        if (!Number.isFinite(base) || !Number.isFinite(tax) || !Number.isFinite(rate)) throw new Error('El servidor devolvió un resultado no válido.');
+        const table = Number(server.tableValue) || 0;
+        const age = Number.isInteger(server.ageYears) ? server.ageYears : null;
+        const dep = typeof server.depreciationFactor === 'number' ? server.depreciationFactor : null;
+        const op = $('itp-operacion').value;
+        const chosen = Array.isArray(server.selected) ? server.selected.join(' / ') : 'Importes facilitados';
+        const rateReason = String(server.rateReason || 'Tipo calculado en el servidor.');
+        const warnings = Array.isArray(server.warnings) ? server.warnings.filter(x => typeof x === 'string') : [];
+        const details = [];
+        if (table > 0 && price > table) details.push('El precio del contrato supera el valor fiscal de tablas introducido; se toma el mayor importe de los candidatos.');
+        if (table > 0 && declared > table) details.push('El valor declarado supera el valor fiscal de tablas; se compara con el contrato y con cualquier valoración administrativa.');
+        if (table === 0 && adminValue === 0) details.push('No se ha introducido un valor fiscal oficial de tablas/ATRIAN ni una valoración administrativa individual. La base queda pendiente de contrastar con la valoración fiscal oficial.');
+        if (adminValue > 0) details.push('El valor fiscal individual comunicado por la Administración se ha comparado en el servidor con el contrato, las tablas y el importe declarado.');
+        if (tableDirect > 0) details.push('Se utiliza el valor final de tablas introducido; el servidor no aplica una segunda depreciación.');
+        else if (tableInitial > 0 && dep !== null) details.push('Valor inicial de tablas ' + money(tableInitial) + ' × coeficiente de antigüedad ' + (dep * 100).toLocaleString('es-ES') + ' % = ' + money(table) + '. Verifica que modelo, versión, periodo comercial y uso coinciden exactamente con la Orden HAC/1501/2025.');
+        else if (tableInitial > 0) details.push('No se ha aplicado depreciación al precio inicial de tablas porque falta la fecha de primera matriculación.');
+        if ($('itp-estado').value !== 'normal') details.push('El estado especial se ha señalado para revisión; no se ha aplicado una reducción automática.');
+        if ($('itp-uso').value !== 'particular') details.push('El uso anterior se ha señalado para revisión de la valoración fiscal.');
+        if ($('itp-cargas').checked) details.push('Las deudas o financiación pendiente no se han descontado automáticamente de la base.');
+        if ($('itp-vinculadas').checked) details.push('Se ha señalado la vinculación entre las partes para revisión.');
+        if (!warnings.length && !details.length) details.push('El servidor ha aplicado las reglas generales configuradas para este supuesto. Contrasta los datos técnicos y la valoración en ATRIAN.');
+        const level = warnings.length ? 'Revisión necesaria antes de presentar' : 'Estimación orientativa calculada en servidor';
+        result.innerHTML = '<h2>' + level + '</h2><p class="itp-total">' + money(tax) + '</p><p>Cuota estimada antes de posibles intereses, recargos o ajustes.</p><div class="itp-breakdown"><div><span>Base simulada</span><strong>' + money(base) + '</strong></div><div><span>Tipo aplicado</span><strong>' + (rate * 100).toLocaleString('es-ES') + ' %</strong></div><div><span>Valor determinante</span><strong>' + chosen + '</strong></div></div><p><strong>Motivo del tipo:</strong> ' + rateReason + '</p><p><strong>Operación:</strong> ' + (op === 'compraventa' ? 'Compraventa onerosa' : 'Supuesto distinto de compraventa') + ' · <strong>Antigüedad:</strong> ' + (age === null ? 'No indicada' : age + ' años completos') + '</p>' + (details.length ? '<h3>Cómo se ha calculado</h3><ul>' + details.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + (warnings.length ? '<div class="itp-alert"><strong>Advertencias y comprobaciones pendientes</strong><ul>' + warnings.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="itp-alert itp-ok">No se han detectado alertas automáticas. Aun así, contrasta la valoración y los datos en la sede oficial.</div>') + '<h3>Antes de presentar</h3><ul><li>Verifica la ficha técnica: categoría, potencia fiscal, combustible y fecha de primera matriculación.</li><li>Compara el precio del contrato con el valor fiscal oficial de tablas/ATRIAN o el valor individual comunicado por la Administración; si declaras una cifra aún superior, también debe tenerse en cuenta.</li><li>Revisa quién es el sujeto pasivo, la residencia habitual y el plazo.</li><li>Conserva contrato, justificante de pago, permiso de circulación, ficha técnica y valoración.</li></ul><div class="itp-links"><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Abrir valoración oficial</a><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/transmisiones-actos/transmision-medios-transporte.html" target="_blank" rel="noopener">Modelo 621 y plazos</a></div>';
+        result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        result.textContent = error instanceof Error ? error.message : 'No se pudo calcular. Vuelve a iniciar sesión e inténtalo de nuevo.';
+      } finally {
+        button.disabled = false; button.textContent = 'Calcular y ver análisis fiscal';
+      }
+    });
+    document.querySelectorAll('.itp-shell input,.itp-shell select').forEach(x=>{x.addEventListener('input',()=>{$('itp-resultado').style.display='none';});x.addEventListener('change',()=>{$('itp-resultado').style.display='none';});});
+    $('itp-fecha-matricula').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
+    $('itp-fecha').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
+    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-08';$('itp-fecha-matricula').setCustomValidity('');$('itp-resultado').style.display='none';refreshVehicleMakes();});
+  })();
