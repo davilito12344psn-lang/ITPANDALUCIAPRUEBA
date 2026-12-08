@@ -97,6 +97,19 @@ try {
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
 } catch { fail(`${societyCalcPath}: missing server-side Corporation Tax calculation`); }
 
+const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
+try {
+  const assistant = read(assistantPath);
+  for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
+    if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
+  }
+  if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
+  const assistantClient = read("asistente-ia.js");
+  for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
+    if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
+  }
+} catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
+
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
 for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts"]) {
