@@ -168,7 +168,7 @@ async function submitAuth(event) {
 async function refreshProfile() {
   if (!supabaseClient) return null;
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !user) { currentProfile = null; return null; }
+  if (userError || !user) { currentProfile = null; window.dispatchEvent(new CustomEvent("itprf-auth-ready",{detail:{profile:null}})); return null; }
   const { data, error } = await supabaseClient.from("perfiles")
     .select("id,email,es_admin,nivel,rango").eq("id", user.id).maybeSingle();
   if (error) {
