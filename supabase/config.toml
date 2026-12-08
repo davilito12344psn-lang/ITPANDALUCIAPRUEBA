@@ -8,3 +8,9 @@ verify_jwt = true
 
 [functions.premium-sociedades-calculate]
 verify_jwt = true
+
+[functions.notify-owner]
+verify_jwt = true
+
+[functions.extract-premium-document]
+verify_jwt = true
