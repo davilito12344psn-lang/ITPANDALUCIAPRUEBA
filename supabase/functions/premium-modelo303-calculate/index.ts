@@ -107,7 +107,10 @@ Deno.serve(async (req: Request) => {
       });
     }
     if (mode === "reda") {
-      const volume = amount(x.volume, "volumen de operaciones");
+      const volumeActual = amount(x.volume, "volumen de operaciones");
+      const startedPrev = flag(x.startedPrev);
+      const annualizedVolume = amount(x.annualizedVolume, "volumen anualizado");
+      const volume = startedPrev ? annualizedVolume : volumeActual;
       const holder = String(x.holder);
       if (!["person", "entity"].includes(holder)) throw new Error("Tipo de titular no válido.");
       const allNatural = flag(x.allNatural);
@@ -123,7 +126,7 @@ Deno.serve(async (req: Request) => {
       const current = amount(x.currentAnnual, "resultado anual estimado", -1000000000);
       const payment = Math.max(0, previousRaw) / 4;
       const result = action === "annual" ? current - payment * 3 : payment;
-      return reply({ status: "calculated", mode, action, payment: Math.round(payment * 100) / 100,
+      return reply({ status: "calculated", mode, action, volumeUsed: volume, startedPrev, payment: Math.round(payment * 100) / 100,
         result: Math.round(result * 100) / 100,
         message: action === "annual"
           ? "Cierre anual estimado: resultado anual actual menos los tres pagos a cuenta del ejercicio. Verifica las operaciones excluidas y los importes anuales."
