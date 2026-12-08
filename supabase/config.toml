@@ -38,4 +38,6 @@ verify_jwt = true
 
 [functions.premium-modelo202-calculate]
 verify_jwt = true
-\n[functions.itprf-site-assistant]\nverify_jwt = false\n
+
+[functions.itprf-site-assistant]
+verify_jwt = false
