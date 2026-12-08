@@ -81,4 +81,28 @@ document.addEventListener("DOMContentLoaded",()=>{const root=document.querySelec
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{const $=id=>document.getElementById(id);const button=$("home-itp-calculate");if(!button)return;const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);button.addEventListener("click",()=>{const price=Math.max(0,Number($("home-itp-price").value)||0),table=Math.max(0,Number($("home-itp-table").value)||0),cvf=Math.max(0,Number($("home-itp-cvf").value)||0),kind=$("home-itp-class").value,zero=$("home-itp-zero").checked,result=$("home-itp-result");if(price<=0){$("home-itp-price").focus();result.hidden=false;result.textContent="Introduce el precio de compraventa para calcular la estimación.";return;}const base=Math.max(price,table),eligibleZero=["turismo","motocicleta"].includes(kind),rate=zero&&eligibleZero?.01:(["turismo","todoterreno"].includes(kind)&&cvf>15?.08:.04),tax=base*rate;result.hidden=false;result.innerHTML='<span>Cuota orientativa</span><strong class="home-itp-total">'+money(tax)+'</strong><span>Base utilizada: '+money(base)+' · Tipo aplicado: '+(rate*100).toLocaleString("es-ES")+' %</span>'+(table<=0?'<p><strong>Importante:</strong> no has introducido el valor oficial de tablas. Esta cifra es provisional y puede quedarse por debajo de la cuota correcta.</p>':'<p>Se ha tomado el mayor entre el precio y el valor de tablas que has introducido.</p>')+(zero&&!eligibleZero?'<p>El distintivo 0 emisiones no se ha aplicado al tipo reducido para esta clase de vehículo.</p>':'')+'<p>Para verificar la operación, la valoración y las posibles particularidades, continúa con el análisis completo.</p>';});});
-</script></body></html>
+</script>
+<style id="layout-polish">
+/* Portada: cuadrícula equilibrada y tarjetas de igual altura */
+.home-section{width:min(100%,1220px);padding:clamp(34px,5vw,66px) 22px clamp(48px,6vw,82px)}
+.section-heading{max-width:760px;margin:0 auto 30px}
+.service-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.service-choice{height:100%;min-height:270px;padding:26px;justify-content:flex-start}
+.service-choice .service-tag{display:inline-block;margin-bottom:12px}
+.service-choice h3{margin:0 0 10px}
+.service-choice p{margin:0;line-height:1.55}
+.service-choice strong{margin-top:auto;padding-top:18px}
+.home-secondary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.home-secondary-grid .tile.tile-photo{min-height:230px;height:100%}
+.home-itp-quick{width:100%;margin-inline:auto}
+@media(max-width:900px){
+ .service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-secondary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .home-section{padding:34px 14px 54px}
+ .service-choice-grid,.home-secondary-grid{grid-template-columns:1fr;gap:13px}
+ .service-choice{min-height:230px;padding:22px}
+ .home-secondary-grid .tile.tile-photo{min-height:205px}
+}
+</style></body></html>
