@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
   if (requestBuckets.size > 2000) for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
 
   const contentLength = Number(req.headers.get("content-length") || 0);
-  if (contentLength > 16_000) return json({ error: "La consulta es demasiado larga." }, 413);
+  if (contentLength > 20_000) return json({ error: "La consulta es demasiado larga." }, 413);
   try {
     const body = await req.json();
     const message = typeof body?.message === "string" ? body.message.trim() : "";
@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
     const page = body?.page && typeof body.page === "object" ? body.page : {};
     const history = Array.isArray(body?.history)
       ? body.history.slice(-8).filter((m: any) => ["user","assistant"].includes(m?.role) && typeof m?.content === "string")
-          .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1800) }))
+          .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1500) }))
       : [];
     const context = JSON.stringify({
       currentPage: {
