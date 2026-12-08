@@ -191,6 +191,7 @@ async function renderClientWorkspace(profile) {
 
   const recipientSelect = messageForm?.querySelector('select[name="recipient"]');
   if (recipientSelect) {
+    recipientSelect.replaceChildren(new Option("Gestoría (mensaje privado al equipo)", ""));
     const { data: directory, error: directoryError } = await supabaseClient.from("directorio_usuarios")
       .select("user_id,alias").eq("visible", true).order("alias");
     if (!directoryError && directory) directory.filter(person => person.user_id !== profile.id).forEach(person => {
