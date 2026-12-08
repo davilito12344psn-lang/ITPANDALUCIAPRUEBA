@@ -1,3 +1,34 @@
 :root{--bg:#f4f1e9;--paper:#fffdf8;--navy:#172b3a;--ink:#243746;--muted:#687783;--gold:#b58a45;--sage:#dce5dc;--line:#e4dfd4;--shadow:0 16px 42px rgba(23,43,58,.09)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.65}a{color:inherit}.navbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px max(5vw,20px);background:rgba(255,253,248,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav-logo{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--navy)}.nav-links{display:flex;gap:5px;flex-wrap:wrap}.nav-links a{font-size:.88rem;text-decoration:none;padding:7px 10px;border-radius:20px;color:var(--muted)}.nav-links a:hover,.nav-links a.active{background:var(--sage);color:var(--navy)}.nav-menu-btn{display:none;border:0;background:none;font-size:1.5rem;color:var(--navy)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;cursor:pointer;transition:.2s}.btn-primary{background:var(--navy);color:white}.btn-primary:hover{background:#28485c;transform:translateY(-2px)}.btn-secondary{border-color:var(--gold);color:var(--navy);background:transparent}.btn-secondary:hover{background:#f4ead7}.container{max-width:1050px;margin:0 auto;padding:52px 22px 76px}h1,h2,h3{color:var(--navy);line-height:1.2}h1{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 12px}h2{font-size:1.65rem}.lead{color:var(--muted);font-size:1.08rem;max-width:720px}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:26px;margin:18px 0;box-shadow:var(--shadow)}.form-group{margin:16px 0}.form-group label{display:block;font-weight:650;margin-bottom:7px}.form-group input,.form-group textarea,.form-group select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:inherit}.form-group textarea{min-height:120px}p,li{color:#53636e}footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line)}.nav-links a.active{font-weight:700}.auth-backdrop{display:none;position:fixed;inset:0;z-index:100;background:#102333aa;align-items:center;justify-content:center;padding:18px}.auth-backdrop.open{display:flex}.auth-dialog{position:relative;background:var(--paper);border-radius:22px;padding:30px;width:min(100%,440px);box-shadow:var(--shadow)}.auth-close{position:absolute;right:18px;top:12px;border:0;background:none;font-size:1.8rem;cursor:pointer;color:var(--muted)}.eyebrow{letter-spacing:.15em;font-size:.75rem;color:var(--gold);font-weight:800}.auth-intro,.auth-footnote{color:var(--muted);font-size:.9rem}.auth-tabs{display:flex;gap:8px;margin:22px 0}.auth-tab{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--muted);cursor:pointer}.auth-tab.active{background:var(--navy);color:white}.auth-field{display:block;font-weight:650;margin:13px 0}.auth-field input{display:block;width:100%;padding:12px;margin-top:6px;border:1px solid var(--line);border-radius:10px;font:inherit}.auth-submit{width:100%;margin-top:8px}.auth-form-message{font-size:.9rem}.auth-form-message[data-type=error]{color:#a33}.auth-form-message[data-type=success]{color:#26734a}.auth-notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:110;background:var(--navy);color:white;padding:12px 18px;border-radius:12px;max-width:90vw}.auth-notice[hidden]{display:none}
 @media(max-width:850px){.navbar{flex-wrap:wrap}.nav-links{display:none;width:100%;flex-direction:column}.nav-links.open{display:flex}.nav-menu-btn{display:block}.container{padding-top:34px}}
+
+
+/* Identidad visual profesional: azul petróleo, pizarra y tonos cálidos */
+:root{--bg:#e9edf0;--paper:#f7f8f8;--navy:#203746;--ink:#293b46;--muted:#667782;--gold:#b58a57;--sage:#dce7e5;--line:#d5dde1;--shadow:0 14px 36px rgba(28,48,61,.10)}
+body{background:linear-gradient(180deg,#e7ecef 0%,#eef1f2 45%,#e9edef 100%);color:var(--ink)}
+.navbar{background:rgba(32,55,70,.97);border-bottom:1px solid #405866}
+.nav-logo{color:#f4f2ec}.nav-links a{color:#d5dfe3}.nav-links a:hover,.nav-links a.active{background:#405966;color:#fff}
+.nav-menu-btn{color:#fff}.card,.tile,.auth-dialog{background:#f8f9f8;border-color:#d6dfe2}
+.btn-primary{background:#29495a}.btn-primary:hover{background:#365e70}
+.btn-secondary{border-color:#a9b8bf;color:#294453;background:#edf1f2}
+.btn-secondary:hover{background:#dfe8eb}
+.form-group input,.form-group textarea,.form-group select,.auth-field input,.auth-tab{background:#f0f3f4;border-color:#d1dade}
+.auth-tab.active{background:#29495a}
+footer{background:#e2e8eb;border-color:#d2dbe0}
+.account-shell{max-width:1040px;margin:0 auto;padding:54px 22px 80px}
+.account-panel{background:linear-gradient(135deg,#f8f9f8 0%,#e4ebed 100%);border:1px solid #d2dce0;border-radius:24px;padding:clamp(22px,4vw,42px);box-shadow:var(--shadow)}
+.account-welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.account-welcome h2,.account-empty h2{margin:4px 0 6px;font-size:clamp(1.7rem,3vw,2.25rem)}
+.account-email{margin:0;color:var(--muted)}
+.membership-pill{display:inline-flex;align-items:center;border-radius:999px;padding:9px 15px;font-size:.84rem;font-weight:800;letter-spacing:.02em}
+.membership-pill.is-premium{background:#dcebe4;color:#245b46;border:1px solid #b8d5c7}
+.membership-pill.is-basic{background:#e5e9ec;color:#4d626e;border:1px solid #cbd5da}
+.account-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}
+.account-stat{padding:20px;border:1px solid #d5dfe2;border-radius:16px;background:rgba(255,255,255,.55)}
+.account-stat span,.account-stat small{display:block;color:var(--muted);font-size:.88rem}
+.account-stat strong{display:block;margin:8px 0;font-size:1.35rem;color:var(--navy)}
+.account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn-quiet{background:transparent;color:#586b75;border-color:#c5d0d5}
+.account-note{margin:22px 0 0;padding:14px 17px;border-radius:12px;background:#e5ebed;color:#4c606b}
+.account-empty{padding:12px 0}.account-empty p:not(.eyebrow){max-width:600px;color:var(--muted)}
+@media(max-width:680px){.account-stat-grid{grid-template-columns:1fr}.account-actions>*{width:100%}}
