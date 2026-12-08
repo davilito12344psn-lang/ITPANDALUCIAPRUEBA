@@ -139,7 +139,9 @@
       if(table>0 && price>table) details.push('El precio pactado supera el valor de tablas introducido; se toma el importe superior para esta simulación.');
       if(table>0 && declared>table) details.push('El valor declarado supera el valor de tablas introducido; se toma el importe superior.');
       if(table===0) details.push('No se ha facilitado el valor de tablas. Se utiliza el mayor importe declarado entre precio, valor declarado y tasación aportada, pero esto no acredita que coincida con el valor fiscal de mercado.');
-      if(tableDirect>0) details.push('Se utiliza el valor final de tablas que has introducido; no se aplica una segunda depreciación.');\n      else if(tableInitial>0 && dep!==null) details.push('Valor inicial de tablas '+money(tableInitial)+' × coeficiente de antigüedad '+(dep*100).toLocaleString('es-ES')+' % = '+money(table)+'. Verifica que el modelo, versión, periodo comercial y uso coinciden exactamente con el anexo I y IV de la Orden HAC/1501/2025.');\n      else if(tableInitial>0) warnings.push('No se puede depreciar el valor inicial de tablas sin fecha de primera matriculación.');
+      if(tableDirect>0) details.push('Se utiliza el valor final de tablas que has introducido; no se aplica una segunda depreciación.');
+      else if(tableInitial>0 && dep!==null) details.push('Valor inicial de tablas '+money(tableInitial)+' × coeficiente de antigüedad '+(dep*100).toLocaleString('es-ES')+' % = '+money(table)+'. Verifica que el modelo, versión, periodo comercial y uso coinciden exactamente con el anexo I y IV de la Orden HAC/1501/2025.');
+      else if(tableInitial>0) warnings.push('No se puede depreciar el valor inicial de tablas sin fecha de primera matriculación.');
       const tax=base*rate;
       const date=$('itp-fecha').value;
       const filingDate=date?new Date(new Date(date+'T12:00:00').getTime()+1):null;
