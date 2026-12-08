@@ -193,6 +193,7 @@ async function getVerifiedServerAccess(profile) {
   });
   if (!response.ok) throw new Error("El servidor no pudo verificar los permisos de la cuenta.");
   const access = await response.json();
+  if (currentProfile?.id !== profile.id) return null;
   if (access.user_id !== profile.id || access.authenticated !== true) throw new Error("La identidad de la sesión no coincide.");
   return access;
 }
@@ -207,6 +208,7 @@ async function updateProtectedAreas() {
       console.warn("Verificación Premium en servidor no disponible; se bloquea el acceso.", error?.message || "");
     }
   }
+  if ((currentProfile?.id || null) !== (profile?.id || null)) return;
   const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
