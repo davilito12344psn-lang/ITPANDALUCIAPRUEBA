@@ -1,256 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador IRPF · ITP Andalucía</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Área privada del simulador IRPF de ITP Andalucía.">
+  <title>Simulador IRPF | ITP Andalucía</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="navbar">
-    <a href="index.html" class="nav-logo">ITP Andalucía</a>
-    <div class="nav-links">
-      <a href="itp.html">Qué es el ITP</a>
-      <a href="calculadora.html">Calculadora</a>
-      <a href="tramite.html">Trámite</a>
-      <a href="documentos.html">Documentos</a>
-      <a href="tarifas.html">Tarifas</a>
-      <a href="guias.html">Guías</a>
-      <a href="quienes.html">Quiénes somos</a>
-      <a href="presupuesto.html">Presupuesto</a>
+  <header class="navbar">
+    <a class="nav-logo" href="index.html">ITP ANDALUCÍA</a>
+    <nav class="nav-links">
+      <a href="itp.html">Qué es el ITP</a><a href="calculadora.html">Calculadora</a>
+      <a href="tramite.html">Trámites</a><a href="documentos.html">Documentos</a>
+      <a href="guias.html">Guías</a><a href="tarifas.html">Tarifas</a>
+      <a href="irpf.html">IRPF</a><a href="quienes.html">Quiénes somos</a>
       <a href="contacto.html">Contacto</a>
-      <a href="carta-javier.html">Carta a Javier</a>
-      <a href="irpf.html">Simulador IRPF</a>
-    </div>
-    <button class="nav-menu-btn">☰</button>
-  </nav>
-
-  <div class="container">
+    </nav>
+    <button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button>
+    <button class="btn btn-secondary login-open" type="button">Iniciar sesión</button>
+  </header>
+  <main class="container">
+    <p class="eyebrow">ÁREA PRIVADA</p>
     <h1>Simulador de Declaración de la Renta · IRPF</h1>
-    <p class="lead">El simulador requiere una cuenta. Las cuentas nuevas quedan pendientes de aprobación premium (manual).</p>
-
-    <!-- Barra de usuario -->
-    <div id="userBar" class="user-bar" style="margin-bottom:24px;display:none;">
-      <span>Hola, <strong id="userName"></strong></span>
-      <span id="premiumBadge" style="display:none;background:var(--success);color:#fff;padding:3px 10px;border-radius:20px;font-size:0.8rem;">Premium</span>
-      <button class="btn btn-secondary" style="padding:6px 14px;font-size:0.85rem;" onclick="cerrarSesion()">Cerrar sesión</button>
-    </div>
-
-    <!-- Zona sin login -->
-    <div id="zonaSinLogin" class="card">
-      <p style="margin-bottom:18px;">Para usar el simulador necesitas iniciar sesión o crear una cuenta.</p>
-      <button class="btn btn-primary" onclick="abrirModal()">Iniciar sesión / Crear cuenta</button>
-      <p style="margin-top:18px;font-size:0.85rem;color:var(--muted);">
-        No hay pasarela de pago. La membresía premium se concede manualmente. El registro por sí solo no desbloquea el simulador.
-      </p>
-    </div>
-
-    <!-- Zona con login pero sin premium -->
-    <div id="zonaPendiente" class="card" style="display:none;">
-      <p><strong>Cuenta registrada correctamente.</strong></p>
-      <p style="margin-top:10px;color:var(--muted);">Tu cuenta está pendiente de aprobación premium. Cuando el administrador la active podrás usar el simulador.</p>
-      <p style="margin-top:14px;font-size:0.85rem;color:var(--muted);">
-        (Demo: pulsa el botón de abajo para simular la aprobación manual)
-      </p>
-      <button class="btn btn-secondary" style="margin-top:12px;" onclick="simularAprobacion()">Simular aprobación premium (demo)</button>
-    </div>
-
-    <!-- Simulador (solo premium) -->
-    <div id="zonaSimulador" style="display:none;">
+    <p class="lead">Herramienta reservada a usuarios premium cuya membresía haya sido aprobada por administración.</p>
+    <div id="account-area" class="card"></div>
+    <section data-premium-area class="card">
+      <h2>Bienvenido al área premium</h2>
+      <p>Tu cuenta tiene acceso premium.</p>
       <div class="card">
-        <h3 style="margin-top:0;">Simulador orientativo IRPF</h3>
-        <div class="form-group">
-          <label>Rendimientos del trabajo (€ anuales)</label>
-          <input type="number" id="rendimientos" placeholder="Ej: 28000">
-        </div>
-        <div class="form-group">
-          <label>Otras rentas (€)</label>
-          <input type="number" id="otras" placeholder="0" value="0">
-        </div>
-        <div class="form-group">
-          <label>Situación familiar</label>
-          <select id="situacion">
-            <option value="1">Soltero / sin hijos</option>
-            <option value="2">Casado / con hijos</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" onclick="calcularIRPF()">Calcular</button>
-        <div id="resultadoIRPF" class="card" style="display:none;margin-top:18px;background:#0e1116;"></div>
-        <p style="margin-top:14px;font-size:0.85rem;color:var(--muted);">Cálculo muy simplificado solo con fines demostrativos.</p>
+        <h3>Simulador IRPF</h3>
+        <p>El motor de cálculo fiscal está en preparación. No introduzcas datos fiscales todavía; habilitaremos esta herramienta cuando estén incorporadas y verificadas las reglas tributarias aplicables.</p>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL LOGIN / REGISTRO -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <button class="close-btn" onclick="cerrarModal()">×</button>
-      <h2 id="modalTitle">Iniciar sesión</h2>
-      <div class="tabs">
-        <div class="tab active" id="tabLogin" onclick="cambiarTab('login')">Entrar</div>
-        <div class="tab" id="tabRegistro" onclick="cambiarTab('registro')">Crear cuenta</div>
-      </div>
-
-      <!-- Formulario Login -->
-      <div id="formLogin">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="loginEmail" placeholder="tu@email.com">
-        </div>
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="loginPass" placeholder="••••••••">
-        </div>
-        <button class="btn btn-primary btn-full" onclick="hacerLogin()">Entrar</button>
-      </div>
-
-      <!-- Formulario Registro -->
-      <div id="formRegistro" style="display:none;">
-        <div class="form-group">
-          <label>Nombre</label>
-          <input type="text" id="regNombre" placeholder="Tu nombre">
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="regEmail" placeholder="tu@email.com">
-        </div>
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="regPass" placeholder="Mínimo 6 caracteres">
-        </div>
-        <button class="btn btn-primary btn-full" onclick="hacerRegistro()">Crear cuenta</button>
-      </div>
-
-      <div class="msg" id="msgAuth"></div>
-    </div>
-  </div>
-
+    </section>
+  </main>
   <footer>ITP Andalucía · Información orientativa</footer>
   <script src="app.js"></script>
-  <script>
-    // ========== UI del simulador IRPF ==========
-    function actualizarUI() {
-      const user = Auth.getCurrent();
-      const zonaSin = document.getElementById('zonaSinLogin');
-      const zonaPend = document.getElementById('zonaPendiente');
-      const zonaSim = document.getElementById('zonaSimulador');
-      const userBar = document.getElementById('userBar');
-
-      if (!user) {
-        zonaSin.style.display = 'block';
-        zonaPend.style.display = 'none';
-        zonaSim.style.display = 'none';
-        userBar.style.display = 'none';
-        return;
-      }
-
-      userBar.style.display = 'flex';
-      document.getElementById('userName').textContent = user.nombre || user.email;
-      zonaSin.style.display = 'none';
-
-      if (user.premium) {
-        zonaPend.style.display = 'none';
-        zonaSim.style.display = 'block';
-        document.getElementById('premiumBadge').style.display = 'inline';
-      } else {
-        zonaPend.style.display = 'block';
-        zonaSim.style.display = 'none';
-        document.getElementById('premiumBadge').style.display = 'none';
-      }
-    }
-
-    function abrirModal() {
-      document.getElementById('modal').classList.add('open');
-      document.getElementById('msgAuth').className = 'msg';
-      document.getElementById('msgAuth').textContent = '';
-    }
-    function cerrarModal() {
-      document.getElementById('modal').classList.remove('open');
-    }
-
-    function cambiarTab(tipo) {
-      document.getElementById('tabLogin').classList.toggle('active', tipo === 'login');
-      document.getElementById('tabRegistro').classList.toggle('active', tipo === 'registro');
-      document.getElementById('formLogin').style.display = tipo === 'login' ? 'block' : 'none';
-      document.getElementById('formRegistro').style.display = tipo === 'registro' ? 'block' : 'none';
-      document.getElementById('modalTitle').textContent = tipo === 'login' ? 'Iniciar sesión' : 'Crear cuenta';
-      document.getElementById('msgAuth').className = 'msg';
-    }
-
-    function mostrarMsg(texto, tipo) {
-      const el = document.getElementById('msgAuth');
-      el.textContent = texto;
-      el.className = 'msg ' + tipo;
-    }
-
-    function hacerLogin() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      if (!email || !pass) return mostrarMsg('Rellena todos los campos', 'error');
-      const res = Auth.login(email, pass);
-      if (res.ok) {
-        mostrarMsg(res.msg, 'success');
-        setTimeout(() => { cerrarModal(); actualizarUI(); }, 700);
-      } else {
-        mostrarMsg(res.msg, 'error');
-      }
-    }
-
-    function hacerRegistro() {
-      const nombre = document.getElementById('regNombre').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
-      const pass = document.getElementById('regPass').value;
-      if (!nombre || !email || !pass) return mostrarMsg('Rellena todos los campos', 'error');
-      if (pass.length < 6) return mostrarMsg('La contraseña debe tener al menos 6 caracteres', 'error');
-      const res = Auth.register(email, pass, nombre);
-      if (res.ok) {
-        mostrarMsg(res.msg, 'success');
-        setTimeout(() => { cerrarModal(); actualizarUI(); }, 900);
-      } else {
-        mostrarMsg(res.msg, 'error');
-      }
-    }
-
-    function cerrarSesion() {
-      Auth.logout();
-      actualizarUI();
-    }
-
-    function simularAprobacion() {
-      const user = Auth.getCurrent();
-      if (user) {
-        Auth.aprobarPremium(user.email);
-        actualizarUI();
-        alert('¡Cuenta aprobada como Premium! Ya puedes usar el simulador.');
-      }
-    }
-
-    function calcularIRPF() {
-      const rend = parseFloat(document.getElementById('rendimientos').value) || 0;
-      const otras = parseFloat(document.getElementById('otras').value) || 0;
-      const sit = document.getElementById('situacion').value;
-      if (rend <= 0) { alert('Introduce los rendimientos'); return; }
-
-      const total = rend + otras;
-      // Escala muy simplificada
-      let tipo = 0.19;
-      if (total > 20000) tipo = 0.24;
-      if (total > 35000) tipo = 0.30;
-      if (total > 60000) tipo = 0.37;
-      if (sit === '2') tipo -= 0.02;
-
-      const cuota = total * tipo;
-      const box = document.getElementById('resultadoIRPF');
-      box.style.display = 'block';
-      box.innerHTML = `
-        <p><strong>Base orientativa:</strong> ${total.toFixed(2)} €</p>
-        <p><strong>Tipo medio estimado:</strong> ${(tipo*100).toFixed(1)} %</p>
-        <p><strong>Cuota orientativa:</strong> <span style="color:var(--accent);font-size:1.15rem;">${cuota.toFixed(2)} €</span></p>
-      `;
-    }
-
-    // Inicializar
-    document.addEventListener('DOMContentLoaded', actualizarUI);
-  </script>
 </body>
 </html>
