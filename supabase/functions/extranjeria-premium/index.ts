@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const ORIGIN = "https://davilito12344psn-lang.github.io";
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const MAX_BODY = 24 * 1024;
 const STATUSES = new Set(["not_started","requested","received","expired","needs_correction","not_applicable"]);
@@ -37,11 +37,11 @@ Deno.serve(async(req:Request)=>{
     "Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin"
   }});
   if(!["GET","POST"].includes(req.method))return reply({error:"Method not allowed"},405);
-  if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
+  if(!SUPABASE_URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
   const authorization=req.headers.get("authorization")??"";
   if(!authorization.startsWith("Bearer "))return reply({error:"Authentication required",code:"AUTH_REQUIRED"},401);
   const token=authorization.slice(7);
-  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:authorization}}});
+  const supabase=createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:authorization}}});
   const {data:userData,error:userError}=await supabase.auth.getUser(token);
   const user=userData?.user;if(userError||!user)return reply({error:"Invalid session",code:"AUTH_INVALID"},401);
   const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
