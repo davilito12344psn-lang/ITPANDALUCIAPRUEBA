@@ -118,7 +118,7 @@ Deno.serve(async(req:Request)=>{
     if(sessionError||!session)return reply({error:"Session not found"},404);
     const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
     if(docError||!doc)return reply({error:"Document does not belong to this procedure"},404);
-    const storage=supabase.storage.from("premium-calculator-documents");
+    const storage=supabase.storage.from("immigration-case-documents");
     const {data:signed,error:signedError}=await storage.createSignedUrl(path,60);
     if(signedError||!signed?.signedUrl)return reply({error:"The uploaded private file could not be verified"},400);
     const {data:current}=await supabase.from("ext_document_status").select("status,notes,expires_on").eq("session_id",session.id).eq("document_id",doc.id).eq("user_id",user.id).maybeSingle();
@@ -133,7 +133,7 @@ Deno.serve(async(req:Request)=>{
     if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
     const {data:current,error:currentError}=await supabase.from("ext_document_status").select("id,file_path").eq("session_id",input.session_id).eq("document_id",input.document_id).eq("user_id",user.id).maybeSingle();
     if(currentError||!current)return reply({error:"Document status not found"},404);
-    if(current.file_path){const {error:removeError}=await supabase.storage.from("premium-calculator-documents").remove([current.file_path]);if(removeError)return reply({error:"Could not remove the private file"},500);}
+    if(current.file_path){const {error:removeError}=await supabase.storage.from("immigration-case-documents").remove([current.file_path]);if(removeError)return reply({error:"Could not remove the private file"},500);}
     const {error:updateError}=await supabase.from("ext_document_status").update({file_path:null,file_name:null,file_size:null,file_mime:null,uploaded_at:null,updated_at:new Date().toISOString()}).eq("id",current.id);
     if(updateError)return reply({error:"Could not clear private file metadata"},500);
     return reply({success:true});
