@@ -719,7 +719,7 @@ function initializeSite() {
   });
   loadSupabase();
   // Asistente contextual compartido en todas las páginas del sitio.
-  if (!document.getElementById("itprf-assistant-style")) { const css=document.createElement("link"); css.id="itprf-assistant-style"; css.rel="stylesheet"; css.href="asistente-ia.css?v=4"; document.head.appendChild(css); }
+  if (!document.getElementById("itprf-assistant-style")) { const css=document.createElement("link"); css.id="itprf-assistant-style"; css.rel="stylesheet"; css.href="asistente-ia.css?v=5"; document.head.appendChild(css); }
   if (!document.getElementById("itprf-assistant-script")) { const script=document.createElement("script"); script.id="itprf-assistant-script"; script.src="asistente-ia.js?v=8"; script.defer=true; document.body.appendChild(script); }
 }
 
