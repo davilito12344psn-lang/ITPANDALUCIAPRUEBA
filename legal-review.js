@@ -108,6 +108,17 @@
    const procedureCitations=(citations||[]).filter(c=>c.procedure_id===item.id),reqs=(requirements||[]).filter(x=>x.procedure_id===item.id),activeReqs=reqs.filter(x=>x.active),procedureSteps=(steps||[]).filter(x=>x.procedure_id===item.id),docs=(documents||[]).filter(x=>x.procedure_id===item.id),related=[...procedureCitations,...docs.flatMap(d=>d.citations||[])],approved=related.filter(c=>c.legal_review_status==="approved").length,approvedDocs=docs.filter(x=>x.review_status==="approved").length;
    const card=el("article","legal-item"),h=el("h3","",item.name),p=el("p","",item.description||"Sin descripción"),meta=el("div","legal-meta","Estado: "+item.legal_review_status+" · "+(item.enabled?"ACTIVO":"DESACTIVADO")+" · Citas: "+approved+"/"+related.length+" · Preguntas activas: "+activeReqs.length+"/"+reqs.length+" · Pasos: "+procedureSteps.length+" · Documentos aprobados: "+approvedDocs+"/"+docs.length+" · Versión "+item.version+" · Última revisión: "+(item.legal_reviewed_at?new Date(item.legal_reviewed_at).toLocaleDateString("es-ES"):"Pendiente"));
    card.append(h,p,meta);
+   const citationBlockers=related.filter(x=>x.legal_review_status!=="approved"||!x.hash_current||!x.quote_current||!x.exact_quote||String(x.exact_quote).trim().length<15).length;
+   const pendingDocs=docs.filter(x=>x.active&&x.review_status!=="approved").length;
+   const blockers=[];
+   if(!related.length)blockers.push("No hay citas vinculadas");
+   if(citationBlockers)blockers.push(citationBlockers+" citas sin aprobar y cotejar con la fuente vigente");
+   if(!docs.some(x=>x.active))blockers.push("No hay documentos activos");
+   if(pendingDocs)blockers.push(pendingDocs+" documentos activos pendientes de aprobación");
+   if(!activeReqs.length)blockers.push("No hay preguntas activas");
+   if(!procedureSteps.some(x=>x.active))blockers.push("No hay pasos activos");
+   const blockerBox=el("div",blockers.length?"legal-status error":"legal-status success",blockers.length?"ACTIVACIÓN BLOQUEADA: "+blockers.join("; ")+".":"Requisitos técnicos de activación superados; la decisión jurídica sigue siendo manual.");
+   card.append(blockerBox);
    const rq=el("details","legal-review-detail"),rqTitle=el("summary","","Ver requisitos y preguntas ("+reqs.length+")");rq.append(rqTitle);
    for(const q of reqs){const line=el("div","legal-review-line");line.append(el("strong","",q.sort_order+". "+q.question),el("span","legal-pill",q.active?"Activa":"Inactiva"),el("p","",q.explanation||"Sin explicación"),el("small","legal-meta","Clave: "+q.requirement_key+" · Tipo: "+q.answer_type+" · Obligatoria para evaluación: "+(q.required_for_assessment?"Sí":"No")));rq.append(line);}card.append(rq);
    const st=el("details","legal-review-detail"),stTitle=el("summary","","Ver pasos del procedimiento ("+procedureSteps.length+")");st.append(stTitle);
