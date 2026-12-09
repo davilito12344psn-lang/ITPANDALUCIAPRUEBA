@@ -54,16 +54,16 @@
       case "aragon": {const t=progressive(base,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);return {tax:t,rate:effective(t,base),label:"Escala general aragonesa por valor del inmueble",source:"D. Legislativo 1/2005, art. 121-1"};}
       case "asturias": {const r=base<=300000?.08:base<=500000?.09:.10;return {tax:base*r,rate:r,label:"Tipo según valor íntegro del inmueble",source:"D. Legislativo 2/2014, art. 26"};}
       case "baleares": {const t=progressive(base,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala balear",source:"D. Legislativo 1/2014, art. 10"};}
-      case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %",source:"D. Legislativo 1/2009, art. 31"};
+      case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %; no se aplica el 5 % reducido sin verificar los requisitos",source:"D. Legislativo 1/2009, arts. 31 a 38"};
       case "cantabria": return {tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};
       case "castilla-la-mancha": return {tax:base*.09,rate:.09,label:"Tipo general del 9 %",source:"Ley 8/2013, art. 19"};
       case "castilla-leon": {const t=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;return {tax:t,rate:effective(t,base),label:"8 % hasta 250.000 € y 10 % sobre el exceso",source:"D. Legislativo 1/2013, art. 25"};}
       case "cataluna": {const t=progressive(base,[[1000000,.10],[Infinity,.11]]);return {tax:t,rate:effective(t,base),label:"10 % hasta 1.000.000 € y 11 % sobre el exceso (tarifa general vigente desde 14-7-2026)",source:"D. Legislativo 1/2024, art. 641-1, redacción de Ley 11/2026"};}
       case "extremadura": {const t=progressive(base,[[360000,.08],[600000,.10],[Infinity,.11]]);return {tax:t,rate:effective(t,base),label:"Escala general extremeña por tramos",source:"D. Legislativo 1/2018, art. 36"};}
-      case "galicia": return {tax:base*.08,rate:.08,label:"Tipo general gallego del 8 %",source:"D. Legislativo 1/2011, art. 14"};
+      case "galicia": return {tax:base*.08,rate:.08,label:"Tipo general gallego del 8 %; posible 7 % para vivienda habitual con límites de precio y patrimonio",source:"D. Legislativo 1/2011, art. 14, redacción 27-3-2026"};
       case "madrid": return {tax:base*.06,rate:.06,label:"Tipo general madrileño del 6 %",source:"D. Legislativo 1/2010, art. 28"};
-      case "murcia": return {tax:base*.0775,rate:.0775,label:"Tipo general murciano del 7,75 %",source:"D. Legislativo 1/2010, art. 6"};
-      case "rioja": return {tax:base*.07,rate:.07,label:"Tipo general riojano del 7 %",source:"Ley 10/2017, art. 44"};
+      case "murcia": return {tax:base*.0775,rate:.0775,label:"Tipo general murciano del 7,75 %; existen tipos del 3 % para jóvenes hasta 40 años y familias numerosas sujetos a renta",source:"D. Legislativo 1/2010, art. 6.1, 6.5 y 6.6"};
+      case "rioja": return {tax:base*.07,rate:.07,label:"Tipo general riojano del 7 %; tipos reducidos del 3 %, 4 % y 5 % en supuestos tasados",source:"Ley 10/2017, arts. 44 y 45"};
       case "valencia": {const r=devengo>="2026-06-01"?(base>1000000?.11:.09):.10;return {tax:base*r,rate:r,label:devengo>="2026-06-01"?(r===.11?"Tipo del 11 % por valor superior a 1.000.000 €":"Tipo general del 9 % desde 1-6-2026"):"Tipo general anterior al 1-6-2026: 10 %",source:"Ley 13/1997, art. 13.Uno"};}
       case "navarra": return {tax:base*.06,rate:.06,label:"Tipo general navarro del 6 % (sin beneficio especial acreditado)",source:"DFL 129/1999, art. 8"};
       case "pais-vasco": {
@@ -110,7 +110,7 @@
         result.note="No se ha aplicado el 2,5 %: confirma los requisitos adicionales de titularidad y declaración en escritura.";
       }
     }
-    if(region!=="andalucia" && region!=="pais-vasco" && region!=="cantabria" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
+    if(["aragon","baleares","canarias","extremadura","galicia","murcia","rioja","valencia"].includes(region)&&profile!=="none") result.note="No se ha aplicado un tipo reducido: los beneficios de este territorio requieren comprobar requisitos adicionales de renta, patrimonio, valor, titularidad, familia, VPO o municipio que aún no se han validado para esta operación.";
     if(region==="cantabria"&&profile!=="none"&&(use!=="habitual"||!["under36","family","singleParent","disability33to65","disability65","rural","vpo"].includes(profile))) result.note="No se ha aplicado un tipo reducido cántabro: el 4 % exige vivienda habitual y familia numerosa/monoparental o discapacidad del 33 % al 64 %.";
     if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
     return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date,sourceUrl:region==="pais-vasco"?(province==="alava"?"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados":province==="bizkaia"?"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf":"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf"):sourceUrls[region]};
