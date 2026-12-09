@@ -18,7 +18,17 @@
  async function reviewCitation(id,review_status){try{await api("POST",{action:"review_citation",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
  async function reviewDocumentCitation(id,review_status){try{await api("POST",{action:"review_document_citation",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
  async function reviewDocument(id,review_status){const confirmed=review_status!=="approved"||confirm("¿Has comprobado que el documento es aplicable, que su fundamento legal está vigente y que la fuente oficial respalda su exigencia?");if(!confirmed)return;try{await api("POST",{action:"review_document",id,status:review_status,confirmed:review_status==="approved"});await load();}catch(e){status(e.message,"error");}}
- async function reviewProcedure(id,decision){const confirmText=decision==="approve"?"¿Confirmas que has revisado todas las citas, requisitos, excepciones y vigencia de este procedimiento?":"¿Confirmas que deseas cambiar el estado de este procedimiento?";if(!confirm(confirmText))return;try{await api("POST",{action:"review_procedure",id,decision});await load();}catch(e){status(e.message,"error");}}
+ async function reviewProcedure(id,decision){const confirmText=decision==="approve"?"¿Confirmas que has revisado todas las citas, requisitos, excepciones y vigencia de este procedimiento?":"¿Confirmas que deseas cambiar el estado de este procedimiento?";if(!confirm(confirmText))return;try{await api("POST",{action:"review_procedure",id,decision,confirmed:true});await load();}catch(e){status(e.message,"error");}}
+ function citationEditor(parent,citation){
+  const box=el("div","legal-review-detail"),heading=el("strong","","Editar referencia (guardar no equivale a aprobar)");
+  const article=el("input","");article.value=citation.article_ref||"";article.maxLength=300;article.placeholder="Artículo y apartado exacto";
+  const quote=el("textarea","");quote.rows=4;quote.maxLength=5000;quote.value=citation.exact_quote||"";quote.placeholder="Copia el extracto literal de la publicación oficial";
+  const effect=el("textarea","");effect.rows=3;effect.maxLength=3000;effect.value=citation.legal_effect||"";effect.placeholder="Explica el efecto jurídico concreto en este requisito";
+  const url=el("input","");url.type="url";url.value=citation.source_url||"";url.maxLength=1000;url.placeholder="URL HTTPS de la publicación oficial";
+  const save=el("button","primary","Guardar referencia como pendiente");save.type="button";save.addEventListener("click",async()=>{try{await api("POST",{action:"save_citation",id:citation.id,article_ref:article.value,exact_quote:quote.value,legal_effect:effect.value,source_url:url.value});await load();}catch(e){status(e.message,"error");}});
+  const verify=el("button","","Confirmo que he cotejado el artículo y el texto literal en la fuente oficial");verify.type="button";verify.addEventListener("click",async()=>{if(!confirm("Confirma que has abierto la publicación oficial, comprobado artículo, apartado, redacción vigente, modificaciones y aplicabilidad al procedimiento/documento."))return;try{await api("POST",{action:"verify_citation",id:citation.id,confirmed:true,note:"Cotejo manual confirmado desde el panel de revisión."});await load();}catch(e){status(e.message,"error");}});
+  box.append(heading,el("label","","Artículo / referencia"),article,el("label","","Extracto literal"),quote,el("label","","Efecto jurídico"),effect,el("label","","Fuente oficial"),url,save,verify);parent.append(box);
+ }
  function renderEvents(items){
   const box=$("legal-events");box.replaceChildren();
   if(!items?.length){box.append(el("div","legal-empty","No hay novedades registradas."));return;}
@@ -40,7 +50,7 @@
   for(const item of pending){
    const card=el("article","legal-item"),meta=el("div","legal-meta",item.procedure_id+" · "+item.source_id+" · "+item.legal_review_status),h=el("h3","",item.article_ref),p=el("p","",item.legal_effect);
    card.append(meta,h,p,el("div",item.hash_current&&item.quote_current?"legal-status success":"legal-status error",item.hash_current&&item.quote_current?"Texto vigente: huella y cita coinciden con el último artículo monitorizado.":"ATENCIÓN: no coincide con el último texto monitorizado; no aprobar hasta actualizar la cita."));
-   if(item.exact_quote)card.append(el("blockquote","",item.exact_quote));
+   if(item.exact_quote)card.append(el("blockquote","",item.exact_quote));\n   citationEditor(card,item);
    card.append(link(item.source_url,"Consultar fuente oficial"));
    const actions=el("div","legal-actions");
    actionButton(actions,"Aprobar cita",()=>reviewCitation(item.id,"approved"),true);
@@ -62,6 +72,11 @@
    if(item.risk_if_missing)card.append(el("p","","Riesgo: "+item.risk_if_missing));
    if(item.evidence_notes)card.append(el("p","","Notas: "+item.evidence_notes));
    if(item.official_url)card.append(link(item.official_url,"Abrir fuente indicada"));
+   const edit=el("details","legal-review-detail"),editSummary=el("summary","","Editar ficha documental");edit.append(editSummary);
+   const fields=[["document_name","Nombre",item.document_name],["purpose","Finalidad",item.purpose],["provided_by","Quién lo aporta",item.provided_by],["applicability","Aplicabilidad",item.applicability],["how_to_obtain","Cómo obtenerlo",item.how_to_obtain],["format_validity","Formato y validez",item.format_validity],["legal_basis","Fundamento legal",item.legal_basis],["risk_if_missing","Riesgo si falta",item.risk_if_missing],["evidence_notes","Notas",item.evidence_notes],["official_url","URL oficial",item.official_url]];
+   const inputs={};for(const [key,label,value] of fields){const l=el("label","",label);const input=key==="purpose"||key==="how_to_obtain"||key==="risk_if_missing"||key==="evidence_notes"?el("textarea",""):el("input","");if(input.tagName==="TEXTAREA")input.rows=2;input.value=value||"";inputs[key]=input;edit.append(l,input);}
+   actionButton(edit,"Guardar ficha como pendiente",async()=>{try{await api("POST",{action:"save_document",id:item.id,...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]))});await load();}catch(e){status(e.message,"error");}});
+   card.append(edit);
    const citationHeading=el("h4","","Citas legales vinculadas (requieren revisión individual)");
    card.append(citationHeading);
    for(const citation of item.citations||[]){
@@ -69,7 +84,7 @@
     citationBox.append(el("div","legal-meta",citation.article_ref+" · "+citation.review_status+" · "+citation.source_id));
     citationBox.append(el("div",citation.hash_current&&citation.quote_current?"legal-status success":"legal-status error",citation.hash_current&&citation.quote_current?"Texto vigente: huella y cita coinciden con el último artículo monitorizado.":"ATENCIÓN: cita desactualizada o extracto distinto al texto monitorizado."));
     citationBox.append(el("blockquote","",citation.exact_quote));
-    citationBox.append(el("p","",citation.legal_effect||""));
+    citationBox.append(el("p","",citation.legal_effect||""));\n    citationEditor(citationBox,citation);
     if(citation.source_url)citationBox.append(link(citation.source_url,"Abrir artículo en el BOE"));
     const citationActions=el("div","legal-actions");
     actionButton(citationActions,"Aprobar cita",()=>reviewDocumentCitation(citation.id,"approved"),true);
@@ -77,7 +92,7 @@
     actionButton(citationActions,"Devolver a pendiente",()=>reviewDocumentCitation(citation.id,"pending_review"));
     citationBox.append(citationActions);card.append(citationBox);
    }
-   if(!(item.citations||[]).length)card.append(el("p","legal-status error","Bloqueado: no hay citas normativas vinculadas."));
+   if(!(item.citations||[]).length)card.append(el("p","legal-status error","Bloqueado: no hay citas normativas vinculadas al documento."));
    const actions=el("div","legal-actions");
    actionButton(actions,"Aprobar documento",()=>reviewDocument(item.id,"approved"),true);
    actionButton(actions,"Rechazar",()=>reviewDocument(item.id,"rejected"));
