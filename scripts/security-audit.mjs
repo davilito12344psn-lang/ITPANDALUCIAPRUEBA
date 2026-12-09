@@ -169,6 +169,13 @@ try {
 } catch { fail(`${modelo303Path}: missing protected Model 303/REDA calculation`); }
 
 
+const housingFreeEnginePath = "itp-vivienda-territorios.js";
+try {
+  const freeHousing = read(housingFreeEnginePath);
+  if (freeHousing.includes('["under35","violence","rural"].includes(profile)')) fail(`${housingFreeEnginePath}: rural 3.5% must not be granted from a self-declared profile without official municipality validation`);
+  if (!freeHousing.includes("No se aplica aquí el 3,5 % rural")) fail(`${housingFreeEnginePath}: missing warning that the 2026 rural municipality list is not automatically verified`);
+} catch { fail(`${housingFreeEnginePath}: missing free housing territorial engine`); }
+
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
 try {
   const housing = read(housingPath);
