@@ -103,8 +103,10 @@
     if(propertyValue+0.01<base)throw new Error("El valor total del inmueble no puede ser inferior a la base imponible de tu participación.");
     const use=$("house-use")?.value||"other";
     const profile=$("house-profile")?.value||"none";
-    const date=$("m600-date")?.value||"2026-12-09";
-    if(!/^2026-/.test(date)) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
+    const date=$("m600-date")?.value||"";
+    if(!date)throw new Error("Indica la fecha real de devengo de la compraventa.");
+    if(!/^2026-\d{2}-\d{2}$/.test(date)||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("La fecha de devengo no es válida.");
+    if(!date.startsWith("2026-")) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
     let result=standard(region,base,date,province,propertyValue);
     if(region==="asturias" && use==="habitual") {
       const age=Number($("house-asturias-free-age")?.value||0);
@@ -175,6 +177,8 @@
   }
   document.addEventListener("DOMContentLoaded",()=>{
     const region=$("house-region"),province=$("house-province"),area=$("house-area"),profile=$("house-profile");
+    const accrualDate=$("m600-date");
+    if(accrualDate&&!accrualDate.value){const now=new Date();accrualDate.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
     const provinceWrap=$("house-province-wrap"),areaWrap=$("house-area-wrap"),profileWrap=profile?.closest(".house-field");
     if(!region)return;
     const sync=()=>{
