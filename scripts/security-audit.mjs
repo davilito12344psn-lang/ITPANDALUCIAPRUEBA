@@ -298,7 +298,7 @@ for (const required of ["ext_procedures", "ext_requirements", "ext_steps", "ext_
   if (!immigrationMigration.includes(required)) fail(`Immigration migration: missing schema or RLS control ${required}`);
 }
 const immigrationPage = read("extranjeria.html");
-if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !immigrationPage.includes('src="extranjeria-premium.js?v=7"')) fail("extranjeria.html: missing simulator scripts");
+if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !immigrationPage.includes('src="extranjeria-premium.js?v=8"')) fail("extranjeria.html: missing simulator scripts");
 try { new Function(read("extranjeria-orientador.js")); } catch (error) { fail(`extranjeria-orientador.js: syntax error: ${error.message}`); }
 try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-review.js: syntax error: ${error.message}`); }
 const legalPage = read("legal-review.html");
