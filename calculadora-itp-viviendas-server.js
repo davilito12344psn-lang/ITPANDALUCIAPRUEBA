@@ -1,6 +1,8 @@
 const initHousingPremium = () => {
   "use strict";
   const $ = id => document.getElementById(id);
+  const premiumAccrualDate=$("house-premium-date");
+  if(premiumAccrualDate&&!premiumAccrualDate.value){const now=new Date();premiumAccrualDate.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
   const panel = $("house-premium-panel");
   const content = $("house-premium-content");
   const toggle = $("house-premium-toggle");
