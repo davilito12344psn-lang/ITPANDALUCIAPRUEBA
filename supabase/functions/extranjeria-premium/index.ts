@@ -148,7 +148,8 @@ Deno.serve(async(req:Request)=>{
     if(sessionError||!session)return reply({error:"Session not found"},404);
     const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
     if(docError||!doc)return reply({error:"Document does not belong to this procedure"},404);
-    const payload={session_id:session.id,document_id:doc.id,user_id:user.id,status:input.status,notes,expires_on:expires,updated_at:new Date().toISOString()};
+    const {data:current}=await supabase.from("ext_document_status").select("file_path,file_name,file_size,file_mime,uploaded_at").eq("session_id",session.id).eq("document_id",doc.id).eq("user_id",user.id).maybeSingle();
+    const payload={session_id:session.id,document_id:doc.id,user_id:user.id,status:input.status,notes,expires_on:expires,updated_at:new Date().toISOString(),file_path:current?.file_path??null,file_name:current?.file_name??null,file_size:current?.file_size??null,file_mime:current?.file_mime??null,uploaded_at:current?.uploaded_at??null};
     const {data:saved,error}=await supabase.from("ext_document_status").upsert(payload,{onConflict:"session_id,document_id"}).select("id,session_id,document_id,status,notes,expires_on,updated_at").single();
     if(error)return reply({error:"Could not save document status"},500);
     return reply({success:true,document:saved});
