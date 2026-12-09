@@ -81,7 +81,16 @@ Deno.serve(async(req:Request)=>{
   if(profile.es_admin===true&&!admin)return reply({error:"Administrator MFA required",code:"MFA_REQUIRED",mfa_required:true},403);
 
   if(req.method==="GET"){
-    const sessionId=new URLSearchParams(new URL(req.url).search).get("session_id");
+    const params=new URLSearchParams(new URL(req.url).search);
+    if(params.get("sessions")==="1"){
+      const {data:sessions,error:sessionsError}=await supabase.from("ext_sessions").select("id,procedure_id,procedure_version,answers,assessment,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);
+      if(sessionsError)return reply({error:"Unable to load saved cases"},500);
+      const ids=[...new Set((sessions??[]).map(x=>x.procedure_id))];
+      const {data:procedures}=ids.length?await supabase.from("ext_procedures").select("id,name,slug").in("id",ids):{data:[]};
+      const names=new Map((procedures??[]).map(p=>[p.id,p.name]));
+      return reply({sessions:(sessions??[]).map(x=>({...x,procedure_name:names.get(x.procedure_id)??"Procedimiento anterior"}))});
+    }
+    const sessionId=params.get("session_id");
     if(sessionId){
       if(!validId(sessionId))return reply({error:"Invalid session id"},400);
       const {data:session,error}=await supabase.from("ext_sessions").select("id,user_id,procedure_id,procedure_version,answers,assessment,created_at").eq("id",sessionId).eq("user_id",user.id).maybeSingle();
