@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
   const enhance = select => {
-    if (!(select instanceof HTMLSelectElement) || select.dataset.choiceEnhanced === "true" || select.disabled || select.multiple) return;
+    if (!(select instanceof HTMLSelectElement) || select.dataset.choiceEnhanced === "true" || select.disabled || select.multiple || select.classList.contains("imm-native-answer")) return;
     if (!select.closest(".house-field,.tax-grid,.itp-field,.form-group,.form-grid")) return;
     const options = [...select.options].filter(option => !option.disabled && option.value !== "");
     if (options.length < 2 || options.length > 7) return;
@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       group.append(button);
     });
-    select.classList.add("ui-choice-source");
+    select.classList.add("ui-choice-source");\n    select.tabIndex = -1;
     select.dataset.choiceEnhanced = "true";
     select.insertAdjacentElement("afterend", group);
     select.addEventListener("change", () => {
