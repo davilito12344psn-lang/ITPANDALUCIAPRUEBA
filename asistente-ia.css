@@ -42,3 +42,22 @@
   #itprf-assistant{left:12px;right:auto;bottom:12px}
   #itprf-assistant .ia-panel{left:0;right:auto;bottom:64px}
 }
+
+
+/* Posición definitiva del botón de ayuda: esquina inferior izquierda, separado del carrito */
+#itprf-assistant{
+  position:fixed!important;
+  left:16px!important;
+  right:auto!important;
+  bottom:18px!important;
+  z-index:1201!important;
+  transform:none!important;
+}
+#itprf-assistant .ia-panel{
+  left:0!important;
+  right:auto!important;
+}
+@media(max-width:600px){
+  #itprf-assistant{left:12px!important;right:auto!important;bottom:12px!important}
+  #itprf-assistant .ia-panel{left:0!important;right:auto!important;bottom:64px!important}
+}
