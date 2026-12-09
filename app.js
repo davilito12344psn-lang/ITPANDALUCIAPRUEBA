@@ -577,6 +577,8 @@ async function initAuth() {
   try {
     await refreshProfile();
     await updateProtectedAreas();
+    window.ITPRF_AUTH_INITIALIZED = true;
+    window.dispatchEvent(new Event("itprf-auth-initialized"));
     initBudgetRequestForm(currentProfile);
     const bar = document.getElementById("account-area");
     if (bar) {
@@ -630,6 +632,7 @@ function loadSupabase() {
   if (supabaseClient) { initAuth(); return; }
   if (window.supabase?.createClient) {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    window.supabaseClient = supabaseClient;
     initAuth();
     return;
   }
@@ -646,6 +649,7 @@ function loadSupabase() {
       return;
     }
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    window.supabaseClient = supabaseClient;
     initAuth();
   };
   script.onerror = async () => {
