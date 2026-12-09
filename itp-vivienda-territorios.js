@@ -139,7 +139,7 @@
       else if(profile==="violence"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por víctima de violencia doméstica o terrorismo y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="rural"&&propertyValue<=150000&&/^2026-/.test(date)&&ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality))){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por vivienda habitual en municipio incluido en el anexo oficial de despoblación 2026 y valor ≤150.000 €.";reducedSource="Ley 5/2021, arts. 8 y 43.g; Resolución BOJA de 15-12-2025";}
       else if((["disability33to65","disability65"].includes(profile)||$("house-andalucia-family-disability")?.checked===true)&&propertyValue<=250000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por discapacidad igual o superior al 33 % del adquirente o integrante del núcleo familiar, y valor ≤250.000 €.";reducedSource="Ley 5/2021, art. 43.c, redacción Ley 8/2025";}
-      else if(profile==="family"&&propertyValue<=250000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % para miembro de familia numerosa y vivienda habitual de valor ≤250.000 €.";}
+      else if(profile==="family"&&$("house-andalucia-family-title-free")?.checked===true&&propertyValue<=250000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % para miembro de familia numerosa y vivienda habitual de valor ≤250.000 €.";}
       else if(propertyValue<=150000){reducedRate=.06;reducedLabel="Tipo reducido andaluz del 6 % para vivienda habitual de valor ≤150.000 €.";}
       if(reducedRate>0){
         const eligibleShare=married?1:shareRaw/100;
@@ -150,6 +150,7 @@
       } else if(profile==="under35"&&!(andaluciaAge>0&&andaluciaAge<35)){result.note="No se aplica el tipo andaluz del 3,5 % por edad: indica una edad inferior a 35 años y acredita el requisito. Si el valor total del inmueble no supera 150.000 €, puede corresponder el tipo habitual general del 6 %.";} else if(profile==="disability"){
         result.note="No se aplica el 3,5 % por discapacidad sin acreditar un grado legal igual o superior al 33 %. Selecciona el tramo correcto o comprueba el supuesto con el simulador Premium.";
       }
+      if(profile==="family"&&$("house-andalucia-family-title-free")?.checked!==true)result.note="No se aplica el 3,5 % por familia numerosa sin título oficial vigente. Si la vivienda cumple los requisitos generales y su valor total no supera 150.000 €, puede corresponder el 6 %.";
     }
     if(region==="pais-vasco" && province) {
       const homesRaw=$("house-homes-count")?.value ?? "";
@@ -199,7 +200,7 @@
       };
       for(const id of ["house-declared-value","house-market-value","m600-price","m600-reference"])if($(id))$(id).oninput=refreshBase;
       refreshBase();
-      const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields"),andaluciaFields=$("house-andalucia-free-fields");
+      const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields"),andaluciaFields=$("house-andalucia-free-fields");const andaluciaFamilyTitleField=$("house-andalucia-family-title-free-wrap");if(andaluciaFamilyTitleField)andaluciaFamilyTitleField.hidden=!(region.value==="andalucia"&&profile.value==="family");
       if(astFields)astFields.hidden=region.value!=="asturias";
       if(canaryFields)canaryFields.hidden=region.value!=="canarias";
       if(andaluciaFields)andaluciaFields.hidden=region.value!=="andalucia";
