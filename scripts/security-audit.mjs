@@ -183,12 +183,13 @@ try {
   if (freeHousing.includes('["disability","disability33to65","disability65"].includes(profile)')) fail(`${housingFreeEnginePath}: Andalusian disability reduction must require at least 33% disability`);
   if (!freeHousing.includes("house-andalucia-eligible-share-free") || !freeHousing.includes("house-andalucia-married-free")) fail(`${housingFreeEnginePath}: missing Andalusian multiple-buyer allocation and marriage exception inputs`);
   if (!freeHousing.includes("declaredPropertyValue>0?declaredPropertyValue") || !freeHousing.includes("married&&shareRaw<=0") || !freeHousing.includes("base*reducedRate*eligibleShare+base*.07*(1-eligibleShare)")) fail(`${housingFreeEnginePath}: Andalucía must use full-property value for thresholds, reject marriage exception without an eligible buyer, and prorate reduced/general tax correctly`);
+  if (!freeHousing.includes('const date=$("m600-date")?.value||""') || !freeHousing.includes("Indica la fecha real de devengo") || !freeHousing.includes("accrualDate.value=")) fail(`${housingFreeEnginePath}: free calculator must require and default the actual accrual date, not use a hardcoded date`);
 } catch { fail(`${housingFreeEnginePath}: missing free housing territorial engine`); }
 
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
 try {
   const housing = read(housingPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "supabase.auth.mfa.getAuthenticatorAssuranceLevel", 'assurance?.currentLevel==="aal2"', 'profile==="rural"', "propertyValue<=250000", 'andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0', 'const andaluciaShare=andaluciaMarriedOrRegistered?1:eligibleBuyerShare']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "supabase.auth.mfa.getAuthenticatorAssuranceLevel", 'assurance?.currentLevel==="aal2"', 'profile==="rural"', "propertyValue<=250000", 'andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0', 'const andaluciaShare=andaluciaMarriedOrRegistered?1:eligibleBuyerShare', 'date=String(x.date??"")', 'if(!date.startsWith("2026-"))']) {
     if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
   }
   if (!housing.includes('if(province==="alava"){tax=base*.04') || !housing.includes('province!=="alava"&&(homesRaw.trim()===""||!Number.isInteger(homes)||homes<0)')) fail(`${housingPath}: Álava 4% housing rule must not inherit Bizkaia/Gipuzkoa five-home declaration requirement`);
