@@ -569,3 +569,5 @@ input,select,textarea{accent-color:#087f83}
 :root[data-theme="dark"] :where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) input,
 :root[data-theme="dark"] :where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) textarea{background-color:#22343e;color:#edf5f6;border-color:#49606b}
 :root[data-theme="dark"] .ui-choice-card{background:#22343e;color:#edf5f6;border-color:#49606b}
+
+.itprf-native-select:focus{position:static!important;width:100%!important;height:46px!important;clip:auto!important;clip-path:none!important;overflow:visible!important;margin:8px 0!important}
