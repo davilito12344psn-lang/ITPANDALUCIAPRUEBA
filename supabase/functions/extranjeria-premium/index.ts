@@ -58,6 +58,22 @@ Deno.serve(async(req:Request)=>{
   const user=userData?.user;if(userError||!user)return reply({error:"Invalid session",code:"AUTH_INVALID"},401);
   const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
   if(profileError||!profile)return reply({error:"Account entitlement unavailable",code:"ENTITLEMENT_UNAVAILABLE"},403);
+  const previewRequested=req.method==="GET"&&new URLSearchParams(new URL(req.url).search).get("preview")==="1";
+  if(previewRequested){
+    const {data:procedures,error}=await supabase.from("ext_procedures").select("*").eq("legal_review_status","draft").eq("enabled",false).order("name");
+    if(error)return reply({error:"Unable to load draft preview"},500);
+    const result=[];
+    for(const p of procedures??[]){
+      const [questions,steps,documents,citations]=await Promise.all([
+        supabase.from("ext_requirements").select("*").eq("procedure_id",p.id).order("sort_order"),
+        supabase.from("ext_steps").select("*").eq("procedure_id",p.id).order("step_order"),
+        supabase.from("ext_documents").select("*").eq("procedure_id",p.id).order("sort_order"),
+        supabase.from("ext_citations").select("*").eq("procedure_id",p.id).order("created_at")
+      ]);
+      result.push({...p,questions:questions.data??[],steps:steps.data??[],documents:documents.data??[],citations:citations.data??[]});
+    }
+    return reply({procedures:result,notice:"Vista previa de borradores: no están aprobados, no constituyen orientación jurídica validada y no permiten crear expedientes."});
+  }
   let admin=false;
   if(profile.es_admin===true){const {data:aal,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);admin=!error&&aal?.currentLevel==="aal2";}
   const premium=profile.nivel==="premium";
