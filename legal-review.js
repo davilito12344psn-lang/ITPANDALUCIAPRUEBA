@@ -117,7 +117,7 @@
    if(pendingDocs)blockers.push(pendingDocs+" documentos activos pendientes de aprobación");
    if(!activeReqs.length)blockers.push("No hay preguntas activas");
    if(!procedureSteps.some(x=>x.active))blockers.push("No hay pasos activos");
-   const blockerBox=el("div",blockers.length?"legal-status error":"legal-status success",blockers.length?"ACTIVACIÓN BLOQUEADA: "+blockers.join("; ")+".":"Requisitos técnicos de activación superados; la decisión jurídica sigue siendo manual.");
+   const blockerBox=el("div",blockers.length?"legal-status error":"legal-status success",blockers.length?"OBSERVACIONES (NO BLOQUEAN LA APROBACIÓN MANUAL): "+blockers.join("; ")+".":"No hay observaciones técnicas pendientes.");
    card.append(blockerBox);
    const rq=el("details","legal-review-detail"),rqTitle=el("summary","","Ver requisitos y preguntas ("+reqs.length+")");rq.append(rqTitle);
    for(const q of reqs){const line=el("div","legal-review-line");line.append(el("strong","",q.sort_order+". "+q.question),el("span","legal-pill",q.active?"Activa":"Inactiva"),el("p","",q.explanation||"Sin explicación"),el("small","legal-meta","Clave: "+q.requirement_key+" · Tipo: "+q.answer_type+" · Obligatoria para evaluación: "+(q.required_for_assessment?"Sí":"No")));rq.append(line);}card.append(rq);
