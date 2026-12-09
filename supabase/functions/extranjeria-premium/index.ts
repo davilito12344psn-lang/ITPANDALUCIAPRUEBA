@@ -28,6 +28,18 @@ async function body(req:Request) {
 }
 function validId(value:unknown){return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(value);}
 function safeText(value:unknown,max:number){return typeof value==="string"?value.slice(0,max):"";}
+function conditionMet(condition:unknown,answers:Record<string,unknown>):boolean{
+ if(!condition||typeof condition!=="object"||Array.isArray(condition)||!Object.keys(condition).length)return true;
+ const c=condition as Record<string,unknown>;
+ if(Array.isArray(c.all))return c.all.every(item=>conditionMet(item,answers));
+ if(Array.isArray(c.any))return c.any.some(item=>conditionMet(item,answers));
+ if(typeof c.key!=="string")return false;
+ const value=answers[c.key];
+ if(Object.prototype.hasOwnProperty.call(c,"equals"))return String(value??"")===String(c.equals);
+ if(Array.isArray(c.in))return c.in.map(String).includes(String(value??""));
+ if(Object.prototype.hasOwnProperty.call(c,"not_equals"))return String(value??"")!==String(c.not_equals);
+ return false;
+}
 
 Deno.serve(async(req:Request)=>{
   const origin=req.headers.get("origin");
@@ -104,8 +116,18 @@ Deno.serve(async(req:Request)=>{
   const submitted=input.answers as Record<string,unknown>;
   const known=new Set((requirements??[]).map(r=>r.requirement_key));
   if(Object.keys(submitted).some(k=>!known.has(k)))return reply({error:"Unknown answer field"},400);
-  const missing=(requirements??[]).filter(r=>r.required_for_assessment&&!(typeof submitted[r.requirement_key]==="string"&&String(submitted[r.requirement_key]).trim())).map(r=>r.question);
+  const visible=(requirements??[]).filter(r=>conditionMet(r.visibility_condition,submitted));
+  const missing=visible.filter(r=>r.required_for_assessment&&!(typeof submitted[r.requirement_key]==="string"&&String(submitted[r.requirement_key]).trim())).map(r=>r.question);
   if(missing.length)return reply({error:"Complete the required questions",missing},422);
+  for(const r of visible){
+   const value=submitted[r.requirement_key];if(value===undefined||value==="")continue;
+   if(typeof value!=="string"||value.length>2000)return reply({error:"Invalid answer value",field:r.requirement_key},400);
+   if(r.answer_type==="yes_no"&&!["yes","no"].includes(value))return reply({error:"Invalid yes/no answer",field:r.requirement_key},400);
+   if(r.answer_type==="select"&&!(Array.isArray(r.options)&&r.options.some((option:any)=>String(typeof option==="string"?option:option?.value)===value)))return reply({error:"Invalid selection",field:r.requirement_key},400);
+   if(r.answer_type==="date"&&!/^\d{4}-\d{2}-\d{2}$/.test(value))return reply({error:"Invalid date answer",field:r.requirement_key},400);
+   if(r.answer_type==="number"&&(!/^\d+(?:[.,]\d+)?$/.test(value)||!Number.isFinite(Number(value.replace(",",".")))))return reply({error:"Invalid numeric answer",field:r.requirement_key},400);
+  }
+  const cleanAnswers=Object.fromEntries(visible.filter(r=>typeof submitted[r.requirement_key]==="string").map(r=>[r.requirement_key,submitted[r.requirement_key]]));
   const {data:steps}=await supabase.from("ext_steps").select("step_order,title,instructions,responsible_party,official_destination,deadline_rule,warning").eq("procedure_id",procedure.id).eq("active",true).order("step_order");
   const {data:documents}=await supabase.from("ext_documents").select("id,document_code,document_name,purpose,provided_by,applicability,how_to_obtain,format_validity,legal_basis,risk_if_missing,evidence_notes,official_url").eq("procedure_id",procedure.id).eq("active",true).eq("review_status","approved").order("sort_order");
   const {data:citations}=await supabase.from("ext_citations").select("article_ref,legal_effect,source_url").eq("procedure_id",procedure.id).eq("legal_review_status","approved");
@@ -120,7 +142,7 @@ Deno.serve(async(req:Request)=>{
     review_status:"information_only"
   };
   const {data:session,error:saveError}=await supabase.from("ext_sessions").insert({
-    user_id:user.id,procedure_id:procedure.id,procedure_version:procedure.version,answers:submitted,assessment,disclaimer_acknowledged:true
+    user_id:user.id,procedure_id:procedure.id,procedure_version:procedure.version,answers:cleanAnswers,assessment,disclaimer_acknowledged:true
   }).select("id,procedure_id,procedure_version,created_at").single();
   if(saveError)return reply({error:"Could not create private case file"},500);
   return reply({session,assessment});
