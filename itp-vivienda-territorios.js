@@ -97,6 +97,7 @@
       if(!Number.isFinite(base)||base<=0) throw new Error("En Navarra y País Vasco introduce la base imponible determinada conforme a la normativa foral.");
     }
     const province=$("house-province")?.value||"";
+    if(region==="andalucia"&&$("house-andalucia-storm-replacement-free")?.checked===true)throw new Error("Andalucía: has indicado una adquisición de sustitución por daños de las borrascas de 2026. No mostramos una cuota ordinaria porque puede corresponder un tipo extraordinario del 0 % o del 3,5 % sujeto a requisitos territoriales y documentales. Revisa la norma y solicita una comprobación documental antes de liquidar.");
     const declaredPropertyValue=Number($("house-property-value")?.value||0);
     if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
     if(region==="andalucia"&&declaredPropertyValue<=0)throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente. Es necesario para comprobar correctamente los límites de 150.000 € y 250.000 €, aunque compres solo una parte.");
