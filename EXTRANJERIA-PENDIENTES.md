@@ -225,3 +225,18 @@ Se ha cotejado el texto oficial del RD 316/2026 (BOE-A-2026-8284) y se han aplic
 **Cambios de datos:** se actualizaron en Supabase las citas de los arts. 125.1, 126.h) y 127.c), incorporando extractos literales y efectos jurídicos delimitados. Verificación posterior: las tres filas reflejan los nuevos artículos y tienen extractos; continúan `pending_review`, sin hash ni aprobación.
 
 **Estado:** commit del orientador `fd0053352fc9f2c7c859ce7a782423f28e76bab1`. No se han activado procedimientos ni se ha sustituido la revisión jurídica profesional.
+
+
+## Ampliación del filtro de arraigo: protección internacional y cómputo — 9 de diciembre de 2026
+
+El cotejo del art. 126 del RD 1155/2024 ha permitido precisar dos filtros distintos que deben preguntarse antes de orientar hacia arraigo:
+
+- Art. 126.a): no tener la condición de solicitante de protección internacional en el momento de presentar ni durante la tramitación, en los términos de la definición reglamentaria.
+- Art. 126.b): regla general de permanencia continuada de dos años; el tiempo durante la tramitación de protección internacional no computa hasta resolución firme administrativa y, en su caso, judicial. El propio precepto exceptúa al arraigo familiar del requisito de permanencia mínima.
+- Art. 126.h), añadido por RD 316/2026: filtro adicional por titularidad de otra autorización o participación en procedimientos de concesión, prórroga, renovación o modificación.
+
+Se actualizó la cita de Supabase que estaba destinada a pruebas de permanencia para reflejar los apartados 126.a) y b), y se añadió una pregunta explícita sobre solicitud de protección internacional pendiente en el orientador. El texto de advertencia diferencia esta exclusión del nuevo apartado 126.h).
+
+**Fuente BOE:** https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099&p=20260922&tn=0 (art. 126) y https://www.boe.es/eli/es/rd/2026/04/14/316 (nuevo art. 126.h).
+
+**Estado:** cita pendiente de revisión; sin hash ni aprobación. Commit del orientador: `709da35c1d273c49f94ad7b8839ffc1dd277d75a`. No se activan procedimientos.
