@@ -77,6 +77,7 @@ Deno.serve(async(req:Request)=>{
      const {error:updateError}=await client.from("ext_sources").update(update).eq("id",source.id);if(updateError)throw updateError;
      if(previous&&previous!==hash){
       changed++;
+      await client.from("ext_citations").update({hash_current:false,quote_current:false,verified_source_hash:null,legal_review_status:"pending_review"}).eq("source_id",source.id);
       const {error:eventError}=await client.from("ext_legal_events").insert({source_id:source.id,title:"Cambio detectado en fuente oficial: "+source.title,summary:"El contenido público de la fuente ha cambiado desde la última comprobación. Este detector compara huellas del documento completo; no determina el alcance jurídico ni actualiza procedimientos. Requiere revisión manual.",source_url:source.source_url,review_status:"pending_review"});
       if(eventError)throw eventError;
      }
