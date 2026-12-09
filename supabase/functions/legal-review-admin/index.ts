@@ -38,7 +38,20 @@ async function load(client:any){
 async function updateCitation(client:any,id:string,status:string,userId:string){
  const {data:c,error}=await client.from("ext_citations").select("id,exact_quote,source_url,source_id,hash_current,quote_current,verified_source_hash").eq("id",id).single();
  if(error||!c)throw new Error("Cita no encontrada.");
- if(status==="approved"){const {data:source}=await client.from("ext_sources").select("last_content_hash").eq("id",c.source_id).maybeSingle();if(!c.exact_quote||c.exact_quote.trim().length<15||!c.source_url||!c.hash_current||!c.quote_current||!c.verified_source_hash||!source?.last_content_hash||c.verified_source_hash!==source.last_content_hash)throw new Error("No se puede aprobar: el extracto literal no está cotejado con la última huella monitorizada de su fuente.");}
+ if(status==="approved"){
+  const {data:source}=await client.from("ext_sources").select("last_content_hash").eq("id",c.source_id).maybeSingle();
+  if(!c.exact_quote||c.exact_quote.trim().length<15||!c.source_url||!c.hash_current||!c.quote_current||!c.verified_source_hash||!source?.last_content_hash||c.verified_source_hash!==source.last_content_hash)throw new Error("No se puede aprobar: el extracto literal no está cotejado con la última huella monitorizada de su fuente.");
+  const response=await fetch(c.source_url,{headers:{"User-Agent":"ITPRF-Legal-Review/1.0","Accept":"text/html,application/xml"},redirect:"error",signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error("No se pudo volver a verificar la fuente oficial antes de aprobar.");
+  const raw=await response.text();if(raw.length>2*1024*1024)throw new Error("La fuente supera el límite de verificación.");
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
+  const currentHash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  const normalize=(v:string)=>v.replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;|&#xA0;/gi," ").replace(/&quot;/gi,'"').replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/[\s\u00a0]+/g," ").trim().toLocaleLowerCase("es");
+  if(currentHash!==source.last_content_hash||!normalize(raw).includes(normalize(c.exact_quote))){
+   await client.from("ext_citations").update({hash_current:false,quote_current:false,verified_source_hash:null,legal_review_status:"pending_review"}).eq("id",id);
+   throw new Error("La fuente o el extracto ha cambiado. La cita vuelve a pendiente y debe cotejarse de nuevo.");
+  }
+ }
  const {error:updateError}=await client.from("ext_citations").update({legal_review_status:status,reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);
  if(updateError)throw new Error("No se pudo actualizar la cita.");
 }
