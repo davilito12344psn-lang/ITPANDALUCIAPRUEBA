@@ -96,7 +96,9 @@
       if(["bizkaia","gipuzkoa"].includes(province) && (homesRaw.trim()===""||!Number.isInteger(homes)||homes<0)) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
       if(["bizkaia","gipuzkoa"].includes(province) && homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
       const areaValue=Number($("house-area")?.value);
-      const eligibleSurface=areaValue>0&&areaValue<=120;
+      const houseType=$("house-type")?.value||"piso";
+      const plot=Number($("house-plot")?.value||0);
+      const eligibleSurface=areaValue>0&&areaValue<=120&&(houseType!=="unifamiliar"||(plot>0&&plot<=300));
       const eligibleFamily=profile==="family";
       const otherOk=$("house-no-other-home")?.checked===true;
       const deedOk=$("house-deed-declaration")?.checked===true;
@@ -119,7 +121,10 @@
       const isBasque=region.value==="pais-vasco";
       if(provinceWrap)provinceWrap.hidden=!isBasque;
       if(areaWrap)areaWrap.hidden=!isBasque;
-      const homesWrap=$("house-homes-wrap"),checks=$("house-foral-checks");
+      const homesWrap=$("house-homes-wrap"),checks=$("house-foral-checks"),typeWrap=$("house-type-wrap"),plotWrap=$("house-plot-wrap"),foralNote=$("house-foral-note");
+      if(typeWrap)typeWrap.hidden=!isBasque;
+      if(plotWrap)plotWrap.hidden=!(isBasque&&$("house-type")?.value==="unifamiliar");
+      if(foralNote)foralNote.hidden=!["pais-vasco","navarra"].includes(region.value);
       if(homesWrap)homesWrap.hidden=!(isBasque && ["bizkaia","gipuzkoa"].includes(province?.value));
       if(checks)checks.hidden=!isBasque;
       if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco");
@@ -127,7 +132,7 @@
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
       const result=$("house-free-result");if(result)result.hidden=true;
     };
-    region.addEventListener("change",sync);province?.addEventListener("change",sync);sync();
+    region.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);sync();
     const button=$("house-free-calc");
     button?.addEventListener("click",e=>{
       e.preventDefault();e.stopImmediatePropagation();
@@ -139,7 +144,7 @@
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
     },true);
-    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
+    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-type"))$("house-type").value="piso";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
     window.ITPRFHouseTerritory={calculate,regions};
   });
 })();
