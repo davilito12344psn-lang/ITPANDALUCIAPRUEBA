@@ -109,8 +109,7 @@ try {
   }
   if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
   const assistantConfig = read("supabase/config.toml");
-  if (!assistantConfig.includes("[functions.itprf-site-assistant]
-verify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
+  if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
