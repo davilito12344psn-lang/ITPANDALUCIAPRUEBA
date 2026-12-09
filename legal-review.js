@@ -84,12 +84,16 @@
    card.append(actions);box.append(card);
   }
  }
- function renderProcedures(items,citations){
+ function renderProcedures(items,citations,requirements,steps,documents){
   const box=$("legal-procedures");box.replaceChildren();
   for(const item of items||[]){
-   const related=(citations||[]).filter(c=>c.procedure_id===item.id),approved=related.filter(c=>c.legal_review_status==="approved").length;
-   const card=el("article","legal-item"),h=el("h3","",item.name),p=el("p","",item.description||"Sin descripción"),meta=el("div","legal-meta","Estado: "+item.legal_review_status+" · "+(item.enabled?"ACTIVO":"DESACTIVADO")+" · Citas aprobadas: "+approved+"/"+related.length+" · Versión "+item.version);
+   const related=(citations||[]).filter(c=>c.procedure_id===item.id),approved=related.filter(c=>c.legal_review_status==="approved").length,reqs=(requirements||[]).filter(x=>x.procedure_id===item.id),activeReqs=reqs.filter(x=>x.active),procedureSteps=(steps||[]).filter(x=>x.procedure_id===item.id),docs=(documents||[]).filter(x=>x.procedure_id===item.id),approvedDocs=docs.filter(x=>x.review_status==="approved").length;
+   const card=el("article","legal-item"),h=el("h3","",item.name),p=el("p","",item.description||"Sin descripción"),meta=el("div","legal-meta","Estado: "+item.legal_review_status+" · "+(item.enabled?"ACTIVO":"DESACTIVADO")+" · Citas: "+approved+"/"+related.length+" · Preguntas activas: "+activeReqs.length+"/"+reqs.length+" · Pasos: "+procedureSteps.length+" · Documentos aprobados: "+approvedDocs+"/"+docs.length+" · Versión "+item.version);
    card.append(h,p,meta);
+   const rq=el("details","legal-review-detail"),rqTitle=el("summary","","Ver requisitos y preguntas ("+reqs.length+")");rq.append(rqTitle);
+   for(const q of reqs){const line=el("div","legal-review-line");line.append(el("strong","",q.sort_order+". "+q.question),el("span","legal-pill",q.active?"Activa":"Inactiva"),el("p","",q.explanation||"Sin explicación"),el("small","legal-meta","Clave: "+q.requirement_key+" · Tipo: "+q.answer_type+" · Obligatoria para evaluación: "+(q.required_for_assessment?"Sí":"No")));rq.append(line);}card.append(rq);
+   const st=el("details","legal-review-detail"),stTitle=el("summary","","Ver pasos del procedimiento ("+procedureSteps.length+")");st.append(stTitle);
+   for(const step of procedureSteps){const line=el("div","legal-review-line");line.append(el("strong","",step.step_order+". "+step.title),el("p","",step.instructions),el("small","legal-meta","Responsable: "+(step.responsible_party||"No indicado")+" · Destino: "+(step.official_destination||"No indicado")+" · Plazo: "+(step.deadline_rule||"No indicado")));if(step.warning)line.append(el("p","legal-status error",step.warning));st.append(line);}card.append(st);
    const actions=el("div","legal-actions");
    actionButton(actions,"Aprobar y activar",()=>reviewProcedure(item.id,"approve"),true);
    actionButton(actions,"Suspender",()=>reviewProcedure(item.id,"suspend"));
@@ -123,10 +127,12 @@
    $("legal-admin-content").hidden=false;
    const pendingEvents=(data.events||[]).filter(x=>x.review_status==="pending_review").length;
    const pendingCitations=(data.citations||[]).filter(x=>x.legal_review_status==="pending_review").length;
+   const pendingDocumentCitations=(data.documents||[]).flatMap(x=>x.citations||[]).filter(x=>x.review_status==="pending_review").length;
+   const pendingDocuments=(data.documents||[]).filter(x=>x.review_status!=="approved").length;
    const activeProcedures=(data.procedures||[]).filter(x=>x.enabled).length;
    const stats=$("legal-admin-stats");stats.replaceChildren();
-   [[pendingEvents,"Novedades pendientes"],[pendingCitations,"Citas pendientes"],[activeProcedures,"Procedimientos activos"],[(data.sources||[]).filter(x=>x.enabled).length,"Fuentes monitorizadas"]].forEach(([n,t])=>{const card=el("div","legal-stat");card.append(el("strong","",n),el("span","",t));stats.append(card);});
-   renderEvents(data.events);renderCitations(data.citations);renderDocuments(data.documents);renderProcedures(data.procedures,data.citations);renderSources(data.sources);renderRuns(data.runs);
+   [[pendingEvents,"Novedades pendientes"],[pendingCitations,"Citas de procedimientos pendientes"],[pendingDocumentCitations,"Citas documentales pendientes"],[pendingDocuments,"Documentos pendientes"],[activeProcedures,"Procedimientos activos"],[(data.sources||[]).filter(x=>x.enabled).length,"Fuentes monitorizadas"]].forEach(([n,t])=>{const card=el("div","legal-stat");card.append(el("strong","",n),el("span","",t));stats.append(card);});
+   renderEvents(data.events);renderCitations(data.citations);renderDocuments(data.documents);renderProcedures(data.procedures,data.citations,data.requirements,data.steps,data.documents);renderSources(data.sources);renderRuns(data.runs);
    status("Acceso de administración verificado con autenticación multifactor (AAL2). No se publica ningún cambio automáticamente.","success");
   }catch(e){
    $("legal-admin-content").hidden=true;
