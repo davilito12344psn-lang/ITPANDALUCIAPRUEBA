@@ -205,3 +205,19 @@ footer{line-height:1.8}
   font-family:inherit;font-size:.8rem;line-height:1.3;font-weight:800;color:#f1d7a8
 }
 .home-discover .home-secondary-grid .tile-photo h3{margin:0 0 8px}
+
+
+/* Portada: pequeño aumento de legibilidad en todas las tarjetas */
+.home-discover .service-choice .service-tag{font-size:.76rem;line-height:1.3}
+.home-discover .service-choice h3,
+.home-discover .home-secondary-grid .tile-photo h3{font-size:1.3rem;line-height:1.24}
+.home-discover .service-choice p,
+.home-discover .home-secondary-grid .tile-photo p{font-size:.9rem;line-height:1.55}
+.home-discover .service-choice strong{font-size:.86rem;line-height:1.35}
+@media(max-width:560px){
+  .home-discover .service-choice .service-tag{font-size:.74rem}
+  .home-discover .service-choice h3,
+  .home-discover .home-secondary-grid .tile-photo h3{font-size:1.28rem}
+  .home-discover .service-choice p,
+  .home-discover .home-secondary-grid .tile-photo p{font-size:.9rem}
+}
