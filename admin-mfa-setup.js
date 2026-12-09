@@ -58,10 +58,13 @@
           const qrCode = factor.totp?.qr_code;
           const manualSecret = factor.totp?.secret;
           if (!qrCode || !manualSecret) throw new Error("Supabase no devolvió los datos de configuración. Inténtalo de nuevo.");
-          qr.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrCode);
+          // Supabase entrega qr_code listo para usar como src (normalmente data:image/svg+xml).
+          // No volver a codificarlo: eso convierte una data URL en una cadena SVG inválida.
+          qr.src = /^data:image\//i.test(qrCode) ? qrCode : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrCode);
           qr.hidden = false;
           secret.textContent = manualSecret;
-          instructions.textContent = "Escanea este nuevo código QR con tu aplicación autenticadora. No reutilices códigos QR anteriores. Después introduce el código de seis dígitos.";
+          instructions.textContent = "Escanea este nuevo código QR con tu aplicación autenticadora. Si no puedes escanearlo, introduce la clave manual. Después introduce el código de seis dígitos.";
+          stage.hidden = false;
         }
       }
       factorId = factor.id;
@@ -71,10 +74,14 @@
         qr.removeAttribute("src");
         secret.textContent = "";
       }
-      const challenge = await supabaseClient.auth.mfa.challenge({ factorId });
-      if (challenge.error) throw challenge.error;
-      challengeId = challenge.data.id;
+      // Mostrar el QR aunque el endpoint de challenge falle, para no perder la clave recién emitida.
       stage.hidden = false;
+      const challenge = await supabaseClient.auth.mfa.challenge({ factorId });
+      if (challenge.error) {
+        status.textContent = "El QR se ha generado, pero Supabase no pudo iniciar la verificación: " + challenge.error.message + ". Conserva esta pantalla y vuelve a pulsar Configurar o verificar MFA para reintentar.";
+        return;
+      }
+      challengeId = challenge.data.id;
       code.value = "";
       code.focus();
       status.textContent = factor.status === "verified"
