@@ -184,6 +184,7 @@ try {
   if (!freeHousing.includes("house-andalucia-eligible-share-free") || !freeHousing.includes("house-andalucia-married-free")) fail(`${housingFreeEnginePath}: missing Andalusian multiple-buyer allocation and marriage exception inputs`);
   if (!freeHousing.includes("declaredPropertyValue>0?declaredPropertyValue") || !freeHousing.includes("married&&shareRaw<=0") || !freeHousing.includes("base*reducedRate*eligibleShare+base*.07*(1-eligibleShare)")) fail(`${housingFreeEnginePath}: Andalucía must use full-property value for thresholds, reject marriage exception without an eligible buyer, and prorate reduced/general tax correctly`);
   if (!freeHousing.includes('const date=$("m600-date")?.value||""') || !freeHousing.includes("Indica la fecha real de devengo") || !freeHousing.includes("accrualDate.value=")) fail(`${housingFreeEnginePath}: free calculator must require and default the actual accrual date, not use a hardcoded date`);
+  if (!freeHousing.includes("3,5 % TPO a otros inmuebles de sustitución") || !freeHousing.includes("límite de 150.000 €") || !freeHousing.includes("beneficio es provisional")) fail(`${housingFreeEnginePath}: Andalucía storm relief must document the non-habitual replacement rate, cap, and provisional administrative condition`);
 } catch { fail(`${housingFreeEnginePath}: missing free housing territorial engine`); }
 
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
