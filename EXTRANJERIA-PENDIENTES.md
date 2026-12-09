@@ -273,3 +273,37 @@ Al cotejar el texto vigente del art. 190, se corrigió una imprecisión del orie
 **Fuentes oficiales cotejadas:** RD 1155/2024 (arts. 35, 36, 52–55, 94–96, 126–127, 130.2 y 190): https://www.boe.es/eli/es/rd/2024/11/19/1155 ; RD 316/2026: https://www.boe.es/eli/es/rd/2026/04/14/316 ; STS BOE-A-2026-19632: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-19632.
 
 **Commits del orientador:** `a86f0ad396af29045ca005e3f60915f8630de8ff` (corrección art. 190.7), además de `709da35c1d273c49f94ad7b8839ffc1dd277d75a` (pregunta de protección internacional y filtros de arraigo).
+
+
+## Segunda revisión del catálogo documental: nacionalidad, otros trámites, renovaciones y trabajo — 9 de diciembre de 2026
+
+Se han revisado y actualizado las 16 fichas restantes del catálogo, con especial cuidado en no convertir documentos condicionales en requisitos generales:
+
+### Nacionalidad por residencia (4 fichas)
+- CCSE/DELE: Código Civil art. 22.4, RD 1004/2015 art. 6 y Orden JUS/1625/2016 art. 10; se reflejan exenciones y dispensas.
+- Estado civil: Código Civil art. 22.2 y RD 1004/2015 art. 5.1.f), solo cuando se invoca una circunstancia que lo requiera.
+- Historial de residencia: Código Civil art. 22.1-3; distingue plazos de diez, cinco, dos y un año, y residencia legal, continuada e inmediatamente anterior.
+- Nacimiento/antecedentes: RD 1004/2015 art. 5.1.b)-c) y 5.3, con excepciones para refugiados/apátridas y regla especial para nacionales UE.
+
+### Otros trámites (4 fichas)
+- Se ha eliminado la idea de que existe una base jurídica única para NIE/TIE, tasas, representación o notificaciones.
+- Identidad: se distingue NIE, TIE, pasaporte y documentos equivalentes.
+- Tasas: se exige identificar el modelo y código del procedimiento concreto, así como posibles exenciones.
+- Representación: Ley 39/2015 arts. 5 y 6; no se exige poder notarial universal.
+- Notificaciones: Ley 39/2015 arts. 40-44, 68 y 121-124; conservar acto íntegro y fecha de notificación para calcular plazos.
+
+### Renovación/modificación (4 fichas)
+- Vida laboral/cotizaciones: RD 1155/2024 arts. 80-81, 86-87, 132 y 190, según autorización.
+- Medios económicos: referencias separadas a arts. 62, 67-68, 127.c) y 190.5 cuando corresponden.
+- TIE/resolución actual: se marca como instrumento de clasificación de la autorización de origen; no hay plazo único de renovación.
+- Continuidad: se enumeran bases por tipo de autorización y se prohíbe usar una lista documental universal.
+
+### Residencia y trabajo (4 fichas)
+- Pasaporte: reglas diferenciadas de arts. 35.b), 38.d) y 130.1.a).
+- Contrato/actividad: arts. 73-75 para cuenta ajena y 83-84 para cuenta propia.
+- Empresa empleadora: arts. 74, 76 y 77; incluye obligaciones fiscales/Seguridad Social, medios empresariales y documentos concretos.
+- Cualificación: arts. 74.1.f), 77.2.e) y 84.b), solo cuando la profesión/actividad lo requiera.
+
+**Fuentes oficiales de cotejo:** Código Civil art. 22; RD 1004/2015 (arts. 5, 6 y 12); Orden JUS/1625/2016; Ley 39/2015; RD 1155/2024 (texto consolidado con actualización de 15/04/2026): https://www.boe.es/eli/es/rd/2024/11/19/1155/con.
+
+**Estado global del catálogo:** las 28 fichas han recibido revisión editorial y referencias de aplicabilidad. Esto no equivale a aprobación jurídica: las 28 permanecen `pending_review`, sin revisor ni fecha de aprobación registrados. Los siete procedimientos siguen desactivados.
