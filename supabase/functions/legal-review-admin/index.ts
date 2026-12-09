@@ -36,9 +36,9 @@ async function load(client:any){
  return {events:events.data??[],citations:(citations.data??[]).filter((c:any)=>!c.document_id),documents:documentsWithCitations,procedures:procedures.data??[],requirements:requirements.data??[],steps:steps.data??[],sources:sources.data??[],runs:runs.data??[]};
 }
 async function updateCitation(client:any,id:string,status:string,userId:string){
- const {data:c,error}=await client.from("ext_citations").select("id,exact_quote,source_url,hash_current,quote_current").eq("id",id).single();
+ const {data:c,error}=await client.from("ext_citations").select("id,exact_quote,source_url,source_id,hash_current,quote_current,verified_source_hash").eq("id",id).single();
  if(error||!c)throw new Error("Cita no encontrada.");
- if(status==="approved"&&(!c.exact_quote||c.exact_quote.trim().length<15||!c.source_url||!c.hash_current||!c.quote_current))throw new Error("No se puede aprobar: guarda el extracto literal, verifica el texto oficial vigente y confirma el cotejo antes.");
+ if(status==="approved"){const {data:source}=await client.from("ext_sources").select("last_content_hash").eq("id",c.source_id).maybeSingle();if(!c.exact_quote||c.exact_quote.trim().length<15||!c.source_url||!c.hash_current||!c.quote_current||!c.verified_source_hash||!source?.last_content_hash||c.verified_source_hash!==source.last_content_hash)throw new Error("No se puede aprobar: el extracto literal no está cotejado con la última huella monitorizada de su fuente.");}
  const {error:updateError}=await client.from("ext_citations").update({legal_review_status:status,reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);
  if(updateError)throw new Error("No se pudo actualizar la cita.");
 }
@@ -63,7 +63,7 @@ Deno.serve(async(req:Request)=>{
     try{
      const parsed=new URL(source.source_url);
      if(parsed.protocol!=="https:"||!["boe.es","www.boe.es","inclusion.gob.es","www.inclusion.gob.es","sede.administracionespublicas.gob.es","www.mjusticia.gob.es","mjusticia.gob.es"].includes(parsed.hostname))throw new Error("Dominio fuera de la lista permitida.");
-     const response=await fetch(source.source_url,{headers:{"User-Agent":"ITPRF-Legal-Monitor/1.0","Accept":"text/html,application/xml,application/json;q=0.9,*/*;q=0.5"},signal:AbortSignal.timeout(12000),redirect:"follow"});
+     const response=await fetch(source.source_url,{headers:{"User-Agent":"ITPRF-Legal-Monitor/1.0","Accept":"text/html,application/xml,application/json;q=0.9,*/*;q=0.5"},signal:AbortSignal.timeout(12000),redirect:"error"});
      checked++;
      if(!response.ok)throw new Error("HTTP "+response.status);
      const reader=response.body?.getReader();let total=0;const chunks:Uint8Array[]=[];
@@ -95,9 +95,27 @@ Deno.serve(async(req:Request)=>{
    const {error}=await client.from("ext_citations").update(payload).eq("id",id);if(error)throw error;
   }else if(action==="verify_citation"){
    if(!idOk(id)||input.confirmed!==true)throw new Error("Confirma el cotejo manual con la publicación oficial.");
-   const {data:c,error}=await client.from("ext_citations").select("exact_quote,source_url").eq("id",id).single();
+   const {data:c,error}=await client.from("ext_citations").select("exact_quote,source_url,source_id").eq("id",id).single();
    if(error||!c?.exact_quote||c.exact_quote.trim().length<15||!/^https:\/\//.test(c.source_url))throw new Error("Guarda primero el artículo, el extracto y la fuente oficial.");
-   const {error:updateError}=await client.from("ext_citations").update({hash_current:true,quote_current:true,review_note:text(input.note,1000),reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);if(updateError)throw updateError;
+   const parsed=new URL(c.source_url);
+   if(!["boe.es","www.boe.es","inclusion.gob.es","www.inclusion.gob.es","sede.administracionespublicas.gob.es","www.mjusticia.gob.es","mjusticia.gob.es"].includes(parsed.hostname))throw new Error("La fuente no pertenece a un dominio oficial permitido.");
+   const response=await fetch(c.source_url,{headers:{"User-Agent":"ITPRF-Legal-Review/1.0","Accept":"text/html,application/xml"},redirect:"error",signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw new Error("La fuente oficial no responde correctamente: HTTP "+response.status);
+   const raw=await response.text();if(raw.length>2*1024*1024)throw new Error("La fuente supera el límite de verificación.");
+   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
+   const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+   const normalize=(v:string)=>v.replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;|&#xA0;/gi," ").replace(/&quot;/gi,'"').replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/[\\s\\u00a0]+/g," ").trim().toLocaleLowerCase("es");
+   if(!normalize(raw).includes(normalize(c.exact_quote)))throw new Error("El extracto literal no aparece en la fuente consultada. Comprueba artículo, texto y URL; no se ha marcado como vigente.");
+   const {data:source,error:sourceError}=await client.from("ext_sources").select("last_content_hash").eq("id",c.source_id).maybeSingle();
+   if(sourceError||!source)throw new Error("No se encuentra la fuente en el registro de monitorización.");
+   if(source.last_content_hash&&source.last_content_hash!==hash){
+    await client.from("ext_citations").update({hash_current:false,quote_current:false,verified_source_hash:null,legal_review_status:"pending_review"}).eq("source_id",c.source_id);
+    await client.from("ext_sources").update({last_content_hash:hash,last_checked_at:new Date().toISOString(),last_http_status:response.status,last_error:null}).eq("id",c.source_id);
+    await client.from("ext_legal_events").insert({source_id:c.source_id,title:"Cambio detectado durante el cotejo de una cita",summary:"La huella de la fuente difiere de la última monitorización. Las citas de esta fuente se han devuelto a revisión.",source_url:c.source_url,review_status:"pending_review"});
+    throw new Error("La fuente ha cambiado desde la última monitorización. Se han invalidado las citas vinculadas; vuelve a revisarlas.");
+   }
+   if(!source.last_content_hash){const {error:baselineError}=await client.from("ext_sources").update({last_content_hash:hash,last_checked_at:new Date().toISOString(),last_http_status:response.status,last_error:null}).eq("id",c.source_id);if(baselineError)throw baselineError;}
+   const {error:updateError}=await client.from("ext_citations").update({hash_current:true,quote_current:true,verified_source_hash:hash,review_note:text(input.note,1000),reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);if(updateError)throw updateError;
   }else if(action==="review_citation"||action==="review_document_citation"){
    if(!idOk(id)||!["approved","rejected","superseded","pending_review"].includes(text(input.status)))throw new Error("Invalid citation review.");
    await updateCitation(client,id,String(input.status),userId);
