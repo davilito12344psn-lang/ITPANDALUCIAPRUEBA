@@ -27,18 +27,18 @@
   const response=await fetch(URL+"/functions/v1/extranjeria-premium?sessions=1",{headers:{apikey:KEY,Authorization:"Bearer "+token},cache:"no-store"});
   const data=await response.json();if(!response.ok||!data.sessions?.length)return;
   const section=document.createElement("section");section.className="premium-procedure";const heading=document.createElement("h3");heading.textContent="Mis expedientes guardados";section.append(heading);
-  data.sessions.forEach(item=>{const row=document.createElement("div");row.className="premium-saved-case";const title=document.createElement("strong");title.textContent=item.procedure_name;const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("es-ES")+" · versión "+item.procedure_version;const open=document.createElement("button");open.type="button";open.className="btn btn-secondary";open.textContent="Abrir expediente";open.addEventListener("click",()=>openSavedSession(item.id));row.append(title,date,open);section.append(row);});
+  data.sessions.forEach(item=>{const row=document.createElement("div");row.className="premium-saved-case";const title=document.createElement("strong");title.textContent=item.procedure_name;const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("es-ES")+" · versión "+item.procedure_version;const open=document.createElement("button");open.type="button";open.className="btn btn-secondary";open.textContent="Abrir expediente";open.addEventListener("click",()=>openSavedSession(item.id,item.procedure_name));row.append(title,date,open);section.append(row);});
   list.append(section);
  }catch(_){}
 }
-async function openSavedSession(sessionId){
+async function openSavedSession(sessionId,procedureName){
  try{
   const {data:auth}=await client.auth.getSession();if(!auth?.session?.access_token)throw new Error("Tu sesión ha caducado.");
   const response=await fetch(URL+"/functions/v1/extranjeria-premium?session_id="+encodeURIComponent(sessionId),{headers:{apikey:KEY,Authorization:"Bearer "+auth.session.access_token},cache:"no-store"});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo abrir el expediente.");
   const session=data.session,assessment=session.assessment||{},statuses=new Map((data.documents||[]).map(x=>[x.document_id,x]));
   panel.hidden=false;panel.replaceChildren();
-  const heading=document.createElement("h3");heading.textContent="Expediente · "+(session.procedure_name||"Extranjería");
+  const heading=document.createElement("h3");heading.textContent="Expediente · "+(procedureName||"Extranjería");
   const reference=document.createElement("p");reference.textContent="Referencia: "+session.id+" · Creado: "+new Date(session.created_at).toLocaleString("es-ES");
   const print=document.createElement("button");print.type="button";print.className="btn btn-secondary";print.textContent="Imprimir / guardar PDF";print.addEventListener("click",()=>{document.body.classList.add("print-extranjeria-case");const cleanup=()=>document.body.classList.remove("print-extranjeria-case");window.addEventListener("afterprint",cleanup,{once:true});window.print();setTimeout(cleanup,1500);});
   const back=document.createElement("button");back.type="button";back.className="btn btn-secondary";back.textContent="Volver a mis procedimientos";back.addEventListener("click",()=>{panel.hidden=true;list.scrollIntoView({behavior:"smooth",block:"start"});});
