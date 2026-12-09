@@ -1,0 +1,127 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+
+const ORIGIN = "https://davilito12344psn-lang.github.io";
+const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const MAX_BODY = 24 * 1024;
+const STATUSES = new Set(["not_started","requested","received","expired","needs_correction","not_applicable"]);
+
+function reply(body: unknown, status=200) {
+  return new Response(JSON.stringify(body), { status, headers: {
+    "Content-Type":"application/json; charset=utf-8",
+    "Access-Control-Allow-Origin":ORIGIN,
+    "Access-Control-Allow-Methods":"GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers":"authorization, apikey, content-type",
+    "Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0",
+    "X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer",
+    "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"
+  }});
+}
+async function body(req:Request) {
+  const reader=req.body?.getReader(); if(!reader) throw new Error("Request body required");
+  const chunks:Uint8Array[]=[]; let total=0;
+  while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}
+  const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
+  const value=JSON.parse(new TextDecoder().decode(bytes));
+  if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Invalid request");
+  return value as Record<string,unknown>;
+}
+function validId(value:unknown){return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(value);}
+function safeText(value:unknown,max:number){return typeof value==="string"?value.slice(0,max):"";}
+
+Deno.serve(async(req:Request)=>{
+  const origin=req.headers.get("origin");
+  if(origin&&origin!==ORIGIN)return reply({error:"Origin not allowed"},403);
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{
+    "Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin"
+  }});
+  if(!["GET","POST"].includes(req.method))return reply({error:"Method not allowed"},405);
+  if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
+  const authorization=req.headers.get("authorization")??"";
+  if(!authorization.startsWith("Bearer "))return reply({error:"Authentication required",code:"AUTH_REQUIRED"},401);
+  const token=authorization.slice(7);
+  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:authorization}}});
+  const {data:userData,error:userError}=await supabase.auth.getUser(token);
+  const user=userData?.user;if(userError||!user)return reply({error:"Invalid session",code:"AUTH_INVALID"},401);
+  const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
+  if(profileError||!profile)return reply({error:"Account entitlement unavailable",code:"ENTITLEMENT_UNAVAILABLE"},403);
+  let admin=false;
+  if(profile.es_admin===true){const {data:aal,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);admin=!error&&aal?.currentLevel==="aal2";}
+  const premium=profile.nivel==="premium";
+  if(!premium&&!admin)return reply({error:"Premium access required",code:"PREMIUM_REQUIRED"},403);
+  if(profile.es_admin===true&&!admin)return reply({error:"Administrator MFA required",code:"MFA_REQUIRED",mfa_required:true},403);
+
+  if(req.method==="GET"){
+    const sessionId=new URLSearchParams(new URL(req.url).search).get("session_id");
+    if(sessionId){
+      if(!validId(sessionId))return reply({error:"Invalid session id"},400);
+      const {data:session,error}=await supabase.from("ext_sessions").select("id,user_id,procedure_id,procedure_version,answers,assessment,created_at").eq("id",sessionId).eq("user_id",user.id).maybeSingle();
+      if(error||!session)return reply({error:"Session not found"},404);
+      const {data:statuses}=await supabase.from("ext_document_status").select("document_id,status,notes,expires_on,updated_at").eq("session_id",sessionId).eq("user_id",user.id);
+      return reply({session,documents:statuses??[]});
+    }
+    const {data:procedures,error}=await supabase.from("ext_procedures").select("*").order("name");
+    if(error)return reply({error:"Unable to load procedures"},500);
+    const result=[];
+    for(const p of procedures??[]){
+      const [requirements,steps,citations,documents]=await Promise.all([
+        supabase.from("ext_requirements").select("*").eq("procedure_id",p.id).eq("active",true).order("sort_order"),
+        supabase.from("ext_steps").select("*").eq("procedure_id",p.id).eq("active",true).order("step_order"),
+        supabase.from("ext_citations").select("*").eq("procedure_id",p.id).eq("legal_review_status","approved"),
+        supabase.from("ext_documents").select("*").eq("procedure_id",p.id).eq("review_status","approved").eq("active",true).order("sort_order")
+      ]);
+      result.push({...p,legal_advice_requirements:requirements.data??[],legal_advice_steps:steps.data??[],legal_advice_citations:citations.data??[],legal_advice_documents:documents.data??[]});
+    }
+    return reply({procedures:result,notice:"Solo se muestran procedimientos activados tras revisión jurídica. La orientación no predice ni garantiza una resolución."});
+  }
+
+  let input:Record<string,unknown>;
+  try{input=await body(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
+  if(input.action==="update_document_status"){
+    if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
+    if(typeof input.status!=="string"||!STATUSES.has(input.status))return reply({error:"Invalid document status"},400);
+    const notes=safeText(input.notes,1000);
+    const expires= input.expires_on===null||input.expires_on===""?null:input.expires_on;
+    if(expires!==null&&(typeof expires!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(expires)||Number.isNaN(Date.parse(expires))))return reply({error:"Invalid expiry date"},400);
+    const {data:session,error:sessionError}=await supabase.from("ext_sessions").select("id,procedure_id").eq("id",input.session_id).eq("user_id",user.id).maybeSingle();
+    if(sessionError||!session)return reply({error:"Session not found"},404);
+    const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
+    if(docError||!doc)return reply({error:"Document does not belong to this procedure"},404);
+    const payload={session_id:session.id,document_id:doc.id,user_id:user.id,status:input.status,notes,expires_on:expires,updated_at:new Date().toISOString()};
+    const {data:saved,error}=await supabase.from("ext_document_status").upsert(payload,{onConflict:"session_id,document_id"}).select("id,session_id,document_id,status,notes,expires_on,updated_at").single();
+    if(error)return reply({error:"Could not save document status"},500);
+    return reply({success:true,document:saved});
+  }
+
+  if(!validId(input.procedure_id))return reply({error:"Procedure id is required"},400);
+  if(input.disclaimer_acknowledged!==true)return reply({error:"The information disclaimer must be accepted"},400);
+  if(!input.answers||typeof input.answers!=="object"||Array.isArray(input.answers))return reply({error:"Answers are required"},400);
+  const {data:procedure,error:procedureError}=await supabase.from("ext_procedures").select("id,slug,name,version,enabled,legal_review_status").eq("id",input.procedure_id).maybeSingle();
+  if(procedureError||!procedure||!procedure.enabled||procedure.legal_review_status!=="approved")return reply({error:"This procedure is not published"},409);
+  const {data:requirements,error:reqError}=await supabase.from("ext_requirements").select("requirement_key,question,required_for_assessment,answer_type,options,visibility_condition").eq("procedure_id",procedure.id).eq("active",true).order("sort_order");
+  if(reqError)return reply({error:"Unable to validate answers"},500);
+  const submitted=input.answers as Record<string,unknown>;
+  const known=new Set((requirements??[]).map(r=>r.requirement_key));
+  if(Object.keys(submitted).some(k=>!known.has(k)))return reply({error:"Unknown answer field"},400);
+  const missing=(requirements??[]).filter(r=>r.required_for_assessment&&!(typeof submitted[r.requirement_key]==="string"&&String(submitted[r.requirement_key]).trim())).map(r=>r.question);
+  if(missing.length)return reply({error:"Complete the required questions",missing},422);
+  const {data:steps}=await supabase.from("ext_steps").select("step_order,title,instructions,responsible_party,official_destination,deadline_rule,warning").eq("procedure_id",procedure.id).eq("active",true).order("step_order");
+  const {data:documents}=await supabase.from("ext_documents").select("id,document_code,document_name,purpose,provided_by,applicability,how_to_obtain,format_validity,legal_basis,risk_if_missing,evidence_notes,official_url").eq("procedure_id",procedure.id).eq("active",true).eq("review_status","approved").order("sort_order");
+  const {data:citations}=await supabase.from("ext_citations").select("article_ref,legal_effect,source_url").eq("procedure_id",procedure.id).eq("legal_review_status","approved");
+  const assessment={
+    disclaimer:"Orientación informativa. No determina elegibilidad, no comprueba registros oficiales ni sustituye una revisión individual del expediente.",
+    flags:["La respuesta no acredita por sí sola el cumplimiento de los requisitos. Verifica cada dato con documentos y normativa vigente."],
+    positive_indicators:[],
+    next_steps:(steps??[]).map(s=>s.title),
+    route_steps:steps??[],
+    document_checklist:documents??[],
+    citations:citations??[],
+    review_status:"information_only"
+  };
+  const {data:session,error:saveError}=await supabase.from("ext_sessions").insert({
+    user_id:user.id,procedure_id:procedure.id,procedure_version:procedure.version,answers:submitted,assessment,disclaimer_acknowledged:true
+  }).select("id,procedure_id,procedure_version,created_at").single();
+  if(saveError)return reply({error:"Could not create private case file"},500);
+  return reply({session,assessment});
+});
