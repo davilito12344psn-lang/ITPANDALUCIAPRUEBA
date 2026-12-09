@@ -99,6 +99,7 @@
     const province=$("house-province")?.value||"";
     const declaredPropertyValue=Number($("house-property-value")?.value||0);
     if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
+    if(region==="andalucia"&&declaredPropertyValue<=0)throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente. Es necesario para comprobar correctamente los límites de 150.000 € y 250.000 €, aunque compres solo una parte.");
     const propertyValue=declaredPropertyValue>0?declaredPropertyValue:base;
     if(propertyValue+0.01<base)throw new Error("El valor total del inmueble no puede ser inferior a la base imponible de tu participación.");
     const use=$("house-use")?.value||"other";
