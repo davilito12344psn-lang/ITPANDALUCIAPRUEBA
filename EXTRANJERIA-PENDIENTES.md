@@ -186,3 +186,27 @@ Fuentes oficiales de cotejo:
 - Instrucciones de Migraciones: https://www.inclusion.gob.es/es/web/migraciones/instrucciones
 
 El texto consolidado del BOE advierte que tiene carácter informativo; para aprobación jurídica final deben cotejarse también las publicaciones oficiales modificativas y cualquier corrección o resolución posterior aplicable.
+
+
+## Corrección de alcance de la STS 868/2026 tras cotejo del fallo íntegro — 9 de diciembre de 2026
+
+**Corrección importante de una anotación anterior:** el resumen previo que afirmaba que la sentencia solo anuló el párrafo tercero del art. 101.1 era incompleto e incorrecto. Se ha vuelto a cotejar el fallo íntegro publicado en el BOE (BOE-A-2026-19632) y se han corregido los dos registros de cita correspondientes en Supabase.
+
+El ordinal segundo declara la nulidad de:
+- Art. 101.1, párrafo tercero, en cuanto a la prohibición relativa a empresas de trabajo temporal.
+- Inciso del art. 94.1.f) sobre constitución de la relación conforme al ordenamiento jurídico español.
+- Inciso del art. 196.b) que exigía que la dependencia económica del ascendiente se produjera en el país de origen/procedencia, en la medida descrita en el fallo.
+- Incisos de los arts. 97.4 y 98.1 que imponían denegación automática por antecedentes penales sin ponderación individualizada en supuestos comprendidos en el art. 20 TFUE.
+- Incisos «solteras» del art. 159.1 y «solteros» del art. 160.1.
+- Inciso del art. 159.1 sobre no haberse ausentado del territorio nacional desde el nacimiento.
+- Inciso del art. 160.2 sobre constitución de la relación conforme al ordenamiento jurídico español.
+- Inciso «en su caso» del art. 166.1, con el alcance imperativo indicado por el fallo.
+- Art. 197.2 íntegro.
+
+El ordinal tercero desestima las restantes pretensiones anulatorias. El auto de rectificación de 1/09/2026 añade al fallo la interpretación de residencia efectiva habitual en España del menor para el art. 159.1, sin que ausencias temporales y justificadas determinen por sí mismas la inaplicación. El auto no reabre ni estima la impugnación del plazo de seis meses: la desestima expresamente.
+
+**Fuente primaria cotejada:** https://www.boe.es/buscar/doc.php?id=BOE-A-2026-19632 (publicación íntegra del fallo y auto, BOE de 22/09/2026).
+
+**Cambios en Supabase:** actualizados los registros de cita `bd3acc36-601d-4c8f-81c1-3ca088e46d9f` y `90da9c5f-acda-4664-89e8-85dd083e3d34` con el alcance completo de la nulidad, extractos y URL oficial. Permanecen `pending_review`; no se ha marcado hash ni aprobación.
+
+Esta corrección debe propagarse a las reglas y textos de los recorridos afectados antes de publicar: familiares de españoles, menores, dependencia económica, antecedentes penales, temporada/ETT y presentación electrónica. La revisión de aplicación a cada procedimiento sigue pendiente.
