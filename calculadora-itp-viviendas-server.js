@@ -24,6 +24,9 @@ const initHousingPremium = () => {
   });
   const baseInput = $("house-premium-base");
   const regionInput = $("house-premium-region");
+  const refreshAndaluciaFields=()=>{const show=regionInput?.value==="andalucia";for(const id of ["house-premium-andalucia-rural-note","house-premium-andalucia-storm-wrap","house-premium-andalucia-married-wrap","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-storm-note"]){const field=$(id);if(field)field.hidden=!show;}};
+  regionInput?.addEventListener("change",refreshAndaluciaFields);
+  refreshAndaluciaFields();
   const declaredInput = $("house-premium-declared-value");
   const priceInput = $("house-premium-price");
   const marketInput = $("house-premium-market-value");
