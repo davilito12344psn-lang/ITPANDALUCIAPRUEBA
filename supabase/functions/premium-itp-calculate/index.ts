@@ -201,6 +201,9 @@ Deno.serve(async (req: Request) => {
 
     const warnings: string[] = [];
     if (!zeroEmissionEligible && ["turismo", "todoterreno"].includes(String(vehicleClass)) && cvf <= 0) warnings.push("Falta la potencia fiscal CVF: no se puede descartar el tipo incrementado del 8 % para turismos y todoterrenos que superen 15 CVF.");
+    if (tableDirect > 0) warnings.push("El valor final de tablas/ATRIAN se ha introducido manualmente. El servidor no consulta ATRIAN ni verifica automáticamente que el importe corresponda a la versión exacta del vehículo.");
+    else if (tableInitial > 0 && registration) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
+    if (adminValue > 0) warnings.push("La valoración administrativa individual se ha introducido manualmente; comprueba que corresponde a este vehículo y a la fecha de devengo.");
     if (!input.tableConsulted) warnings.push("No se ha confirmado la consulta de las tablas/valoración oficial. La base no queda validada.");
     if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas/ATRIAN o una valoración administrativa individual.");
     if (!registration) warnings.push("Falta la fecha de primera matriculación; no se ha podido contrastar la antigüedad ni depreciar el valor inicial de tablas.");
