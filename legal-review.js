@@ -55,6 +55,7 @@
   for(const item of pending){
    const card=el("article","legal-item"),meta=el("div","legal-meta",item.procedure_id+" · "+item.document_code+" · "+item.review_status),h=el("h3","",item.document_name),p=el("p","",item.purpose);
    card.append(meta,h,p,el("p","","Quién lo aporta: "+item.provided_by),el("p","","Aplicabilidad: "+item.applicability));
+   if(item.how_to_obtain)card.append(el("p","","Cómo conseguirlo: "+item.how_to_obtain));
    if(item.format_validity)card.append(el("p","","Formato: "+item.format_validity));
    if(item.legal_basis)card.append(el("p","","Fundamento propuesto: "+item.legal_basis));
    if(item.risk_if_missing)card.append(el("p","","Riesgo: "+item.risk_if_missing));
