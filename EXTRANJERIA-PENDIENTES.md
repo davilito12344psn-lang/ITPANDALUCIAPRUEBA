@@ -41,13 +41,13 @@ Guía de despliegue: [EXTRANJERIA-DESPLIEGUE-SUPABASE.md](EXTRANJERIA-DESPLIEGUE
 ## Pendiente antes de considerar el simulador terminado
 
 ### Bloqueo técnico: despliegue en Supabase
-- [ ] Aplicar las migraciones al proyecto Supabase.
-- [ ] Desplegar `extranjeria-premium` y `legal-review-admin`.
+- [x] Aplicar las 11 migraciones de Extranjería al proyecto Supabase (registradas en el historial remoto).
+- [x] Desplegar `extranjeria-premium` (versión 33) y `legal-review-admin` (versión 11).
 - [ ] Confirmar que las variables de entorno de Supabase están disponibles para ambas funciones.
-- [ ] Verificar el bucket privado y sus políticas en el proyecto real.
+- [x] Verificar el bucket privado `immigration-case-documents` (10 MB) y sus políticas de lectura, carga y borrado por propietario.
 - [ ] Probar con cuenta Premium, cuenta básica y administrador con MFA AAL2.
 - [ ] Ejecutar pruebas de aislamiento RLS: un usuario no debe poder leer, descargar, actualizar ni borrar expedientes o archivos de otro usuario.
-- [ ] Confirmar que GitHub Pages está sirviendo la última versión de la página y los scripts.
+- [x] Confirmar compilación/despliegue de GitHub Pages en el último commit comprobado.
 
 ### Bloqueo jurídico: revisión profesional
 - [ ] Completar para cada cita el artículo/apartado exacto y el extracto literal de la publicación oficial.
@@ -82,3 +82,25 @@ Solo se considerará terminado cuando:
 3. Cada documento y cita tenga fundamento oficial vigente y revisión humana registrada.
 4. Cada procedimiento aprobado se active expresamente desde el panel jurídico.
 5. Se haya verificado el flujo completo de cuenta Premium, expediente, adjuntos privados y PDF.
+
+
+## Actualización de despliegue real — 9 de diciembre de 2026
+
+Proyecto Supabase: `mlfdqdroqtzptfjbgbjt` (ITP ANDALUCIA, `eu-north-1`).
+
+- [x] Se corrigió el error SQL de la semilla documental: faltaban los valores `sort_order` en 14 registros y había una coma final sobrante.
+- [x] Se aplicaron y registraron las 11 migraciones de Extranjería: tablas `ext_*`, preguntas condicionales, catálogo documental, citas en borrador, auditoría y almacenamiento privado.
+- [x] Verificadas 7 rutas, 45 preguntas, 28 pasos, 28 documentos, 47 referencias y 8 fuentes.
+- [x] Verificado el bucket privado `immigration-case-documents`, con máximo 10 MB y políticas de propietario.
+- [x] Desplegada `extranjeria-premium` versión 33 y `legal-review-admin` versión 11, ambas con JWT obligatorio.
+- [x] Se endureció `private.ext_is_premium()` para que un perfil administrador no obtenga acceso Premium por esa función sin pasar el control MFA AAL2 específico.
+- [x] El control de seguridad de GitHub pasó y GitHub Pages terminó correctamente el despliegue del commit `87da822a69f2db8d62d1a37e942c985b29a7be04`.
+
+### Pendiente de pruebas reales con usuarios
+- [ ] Ejecutar pruebas de extremo a extremo con cuenta Premium, cuenta básica y administrador con MFA AAL2.
+- [ ] Probar aislamiento RLS y adjuntos con dos usuarios de prueba distintos.
+- [ ] Confirmar acceso REST/Data API a las tablas nuevas desde las funciones con JWT de usuario.
+- [ ] Revisar avisos de seguridad preexistentes del proyecto: función `public.modelo303_normative_status()` ejecutable por roles cliente y protección de contraseñas filtradas desactivada. No son fallos introducidos por las migraciones de Extranjería.
+- [ ] Completar revisión jurídica humana. Los siete procedimientos permanecen en `draft`, desactivados y sin citas/documentos aprobados.
+
+La migración correctiva de permisos se registró como `20261209034249_restrict_ext_premium_helper_to_premium_accounts`.
