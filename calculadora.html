@@ -42,7 +42,33 @@
       <p id="itp-catalog-status" class="itp-note" role="status" aria-live="polite">Cargando catálogo local de marcas y modelos…</p>
   </section>
 
-  <section class="free-preview" id="free-preview"><span class="free-kicker">VERSIÓN GRATUITA</span><h2>Prueba una estimación básica</h2><p>Introduce una base fiscal que ya hayas comprobado y el porcentaje que corresponda a tu operación. La versión avanzada incorpora más comprobaciones del vehículo y de la operación.</p><div class="free-preview-grid"><label>Base o importe (€)<input id="free-base" type="number" min="0" step="0.01" placeholder="Introduce un importe"></label><label>Porcentaje que ya has comprobado (%)<input id="free-rate" type="number" min="0" max="100" step="0.01" value="25"></label></div><button class="btn btn-primary" type="button" id="free-run">Calcular parte gratuita</button><p class="free-output" id="free-output" aria-live="polite">Introduce los datos para obtener una operación matemática orientativa.</p><p class="free-legal">Esta versión gratuita solo realiza la operación aritmética base × porcentaje. No determina qué tipo tributario corresponde, ni calcula reducciones, exenciones, límites o ajustes. Comprueba el tipo aplicable en la fuente oficial antes de usar el resultado.</p><a class="btn btn-secondary" href="#premium-calculator" aria-label="Abrir el simulador avanzado ITP Premium">Abrir simulador avanzado · Premium</a></section><style>.free-preview{margin:24px auto 30px;padding:24px;border:2px solid #d5b879;border-radius:18px;background:linear-gradient(135deg,#fffdf7,#f3f6f7);box-shadow:0 12px 28px #17354712}.free-preview h2{margin:6px 0}.free-kicker{font-size:.72rem;font-weight:900;letter-spacing:.13em;color:#89672f}.free-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.free-preview-grid label{display:grid;gap:7px;font-weight:700}.free-preview input{width:100%;padding:12px;border:1px solid #b9c6cb;border-radius:9px;font:inherit}.free-output{padding:13px;border-radius:10px;background:#eaf1f3;font-weight:800}.free-legal{font-size:.83rem;color:#596970}.free-preview .btn{margin:5px 8px 5px 0}@media(max-width:600px){.free-preview-grid{grid-template-columns:1fr}}</style><script>(()=>{const b=document.getElementById("free-base"),r=document.getElementById("free-rate"),o=document.getElementById("free-output"),x=document.getElementById("free-run");if(!b||!r||!o||!x)return;x.addEventListener("click",()=>{const base=Number(b.value),rate=Number(r.value);if(!Number.isFinite(base)||base<=0||!Number.isFinite(rate)||rate<0||rate>100){o.textContent="Introduce un importe positivo y un porcentaje entre 0 y 100.";return;}o.textContent="Resultado aritmético orientativo: "+(base*rate/100).toLocaleString("es-ES",{style:"currency",currency:"EUR"});});})();</script>
+  <section class="free-preview" id="free-preview">
+  <span class="free-kicker">VERSIÓN GRATUITA · ANDALUCÍA · 2026</span>
+  <h2>Calcula una estimación sencilla del ITP de tu vehículo</h2>
+  <p>Introduce el precio del contrato y, si ya lo tienes, el valor fiscal oficial de ATRIAN o de las tablas de Hacienda. No tienes que calcular ni escribir ningún porcentaje: la herramienta aplica el tipo básico según los datos que indiques.</p>
+  <div class="free-preview-grid">
+    <label>Precio de compraventa (€)<input id="free-price" type="number" min="0" step="0.01" placeholder="Ej. 8.500"></label>
+    <label>Valor fiscal oficial ATRIAN / tablas (€)<input id="free-table" type="number" min="0" step="0.01" placeholder="Si ya lo has consultado"></label>
+    <label>Valor que vas a declarar (€)<input id="free-declared" type="number" min="0" step="0.01" placeholder="Opcional"></label>
+    <label>Potencia fiscal (CVF)<input id="free-cvf" type="number" min="0" step="0.01" placeholder="Dato de la ficha técnica"></label>
+    <label>Clase de vehículo<select id="free-class"><option value="turismo">Turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta / ciclomotor</option></select></label>
+    <label>Distintivo ambiental DGT<select id="free-environment"><option value="sin">Sin distintivo / no consta</option><option value="b">B</option><option value="c">C</option><option value="eco">ECO</option><option value="cero">0 emisiones</option></select></label>
+  </div>
+  <button class="btn btn-primary" type="button" id="free-run">Calcular mi estimación</button>
+  <p class="free-output" id="free-output" aria-live="polite">Completa los datos para ver la estimación.</p>
+  <p class="free-legal">Estimación básica para una compraventa entre particulares sujeta al ITP en Andalucía. La base toma el mayor de los importes facilitados. Si no introduces el valor fiscal oficial, el resultado puede cambiar tras consultar ATRIAN. No calcula supuestos especiales, depreciaciones, usos anteriores ni operaciones distintas de compraventa.</p>
+  <a class="btn btn-secondary" href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Consultar valoración oficial ATRIAN</a>
+  <a class="btn btn-secondary" href="#premium-calculator" aria-label="Abrir el simulador avanzado ITP Premium">Abrir simulador avanzado · Premium</a>
+</section>
+<style>
+.free-preview{margin:24px auto 30px;padding:24px;border:2px solid #d5b879;border-radius:18px;background:linear-gradient(135deg,#fffdf7,#f3f6f7);box-shadow:0 12px 28px #17354712}
+.free-preview h2{margin:6px 0}.free-kicker{font-size:.72rem;font-weight:900;letter-spacing:.13em;color:#89672f}
+.free-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.free-preview-grid label{display:grid;gap:7px;font-weight:700}.free-preview input,.free-preview select{width:100%;padding:12px;border:1px solid #b9c6cb;border-radius:9px;font:inherit}
+.free-output{padding:13px;border-radius:10px;background:#eaf1f3;font-weight:800}.free-legal{font-size:.83rem;color:#596970}.free-preview .btn{margin:5px 8px 5px 0}
+@media(max-width:600px){.free-preview-grid{grid-template-columns:1fr}}
+</style>
+<script src="itp-vehiculos-gratis.js?v=20261210-1" defer></script>
 <main id="premium-calculator" class="container itp-shell" data-premium-area hidden>
     <div class="itp-intro">
       <span class="itp-pill">ANDALUCÍA · EJERCICIO 2026</span>
@@ -80,7 +106,7 @@
     <section class="itp-section">
       <h2>4. Circunstancias especiales</h2>
       <div class="itp-grid">
-        <div class="itp-field"><label for="itp-uso">Uso anterior del vehículo</label><select id="itp-uso"><option value="particular">Uso particular</option><option value="taxi">Taxi / auto-taxi</option><option value="alquiler">Alquiler sin conductor</option><option value="autoescuela">Autoescuela</option><option value="industrial">Actividad profesional / industrial</option><option value="desconocido">Desconocido</option></select><small>Puede afectar a la valoración conforme a las instrucciones de las tablas; comprueba el supuesto concreto.</small></div>
+        <div class="itp-field"><label for="itp-uso">Uso anterior del vehículo</label><select id="itp-uso"><option value="particular">Uso particular</option><option value="taxi">Taxi / auto-taxi</option><option value="alquiler">Alquiler sin conductor</option><option value="autoescuela">Autoescuela</option><option value="industrial">Actividad profesional / industrial</option><option value="desconocido">Desconocido</option></select><small>Puede afectar a la valoración conforme a las instrucciones de las tablas; comprueba el supuesto concreto.</small></div>\n      <label class="itp-check"><input id="itp-uso-exclusivo" type="checkbox"><span>El vehículo estuvo dedicado de forma exclusiva durante más de seis meses desde su primera matriculación a taxi/autotaxi, autoescuela o alquiler sin conductor. Puedo acreditar ese uso.</span></label>
         <div class="itp-field"><label for="itp-estado">Estado del vehículo</label><select id="itp-estado"><option value="normal">Estado normal de uso</option><option value="danos">Daños relevantes / avería</option><option value="siniestro">Accidentado / siniestro</option><option value="baja">Baja temporal o definitiva</option><option value="sinmatricula">Sin matrícula / no matriculable</option></select></div>
       </div>
       <label class="itp-check"><input id="itp-cargas" type="checkbox"><span>La operación incluye cargas, deudas o financiación pendiente. <strong>Ojo:</strong> las deudas no se descuentan automáticamente de la base imponible.</span></label>
