@@ -243,3 +243,33 @@ Se actualizó la cita de Supabase que estaba destinada a pruebas de permanencia 
 
 
 La misma comprobación se ha propagado también a las preguntas estructuradas de `ext_requirements` en Supabase: `protection_status` ahora explica la exclusión y el cómputo del art. 126.a)-b), y `residence_authorization` pregunta además por procedimientos pendientes conforme al nuevo art. 126.h). Ambas siguen siendo preguntas obligatorias para la evaluación, no decisiones automáticas de concesión o denegación.
+
+
+## Revisión documental por bloques: arraigo, estudios y familiares — 9 de diciembre de 2026
+
+Se han revisado individualmente las 12 fichas de estos tres procedimientos en `ext_documents` y se han actualizado finalidad, aplicabilidad, obtención, base jurídica y advertencias cuando correspondía. Todas permanecen `pending_review`; no se ha atribuido aprobación ni identidad de revisor.
+
+### Arraigo (4 fichas)
+- Antecedentes penales: art. 130.2 RD 1155/2024, con las dos excepciones expresas de acreditación de antecedentes de tercer país y diferenciación del informe policial, que no genera denegación automática por sí solo.
+- Protección internacional: documento condicionado a que exista solicitud; se usa para comprobar el art. 126.a)-b) y firmeza, no como requisito universal. Se anota que el plazo de la DA 20.ª del RD 316/2026 finalizó el 30/06/2026.
+- Permanencia: art. 126.b), con excepción de arraigo familiar y regla de no cómputo de tramitación de protección internacional.
+- Prueba de modalidad: art. 127.a)-e), especificando que contratos, matrícula, vínculos e informe de integración dependen del subtipo; no se muestran como documentos universales.
+
+### Estudios (4 fichas)
+- Admisión/matrícula: arts. 52 y 53.1, distinguiendo estudios superiores, secundaria, movilidad, voluntariado y actividades formativas.
+- Medios y seguro: arts. 35.h)-i) y 54; se separan los requisitos de visado de las reglas de presentación desde España.
+- Antecedentes: art. 35.j) para visado (mayoría de edad penal y estancia superior a seis meses), y arts. 53.2 y 54.4 para comprobaciones de oficio en España; no confundir certificado extranjero con informe policial.
+- Certificado médico: art. 35.l), aplicable al procedimiento de visado; no debe presentarse como exigencia universal de toda solicitud dentro de España.
+
+### Familiares (4 fichas)
+- Documento del familiar español: art. 96.a).1.º, limitado a ese régimen y no trasladado al régimen UE o reagrupación general.
+- Identidad y pasaportes: art. 96.a)-b), con diferenciación del familiar español y del familiar extranjero.
+- Prueba del vínculo: art. 96.b).2.º y corrección por STS BOE-A-2026-19632: no exigir que la relación del art. 94.1.f) se haya constituido conforme al ordenamiento español.
+- Dependencia: arts. 96.b).3.º-.4.º, 94.1 y 196, con anotación de que la STS anuló la limitación territorial del art. 196.2.b) en el alcance señalado por el fallo; valorar la dependencia sin imponer esa condición anulada.
+
+### Corrección adicional de estudios
+Al cotejar el texto vigente del art. 190, se corrigió una imprecisión del orientador: el art. 190.6 regula la ventana temporal de solicitud (dos meses antes o tres después en los supuestos previstos); el efecto del art. 190.7 no es una mera prórroga de la estancia anterior, sino que, una vez admitida a trámite, la autorización adquiere carácter provisional de residencia y trabajo hasta la resolución. La denegación extingue automáticamente esa situación provisional.
+
+**Fuentes oficiales cotejadas:** RD 1155/2024 (arts. 35, 36, 52–55, 94–96, 126–127, 130.2 y 190): https://www.boe.es/eli/es/rd/2024/11/19/1155 ; RD 316/2026: https://www.boe.es/eli/es/rd/2026/04/14/316 ; STS BOE-A-2026-19632: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-19632.
+
+**Commits del orientador:** `a86f0ad396af29045ca005e3f60915f8630de8ff` (corrección art. 190.7), además de `709da35c1d273c49f94ad7b8839ffc1dd277d75a` (pregunta de protección internacional y filtros de arraigo).
