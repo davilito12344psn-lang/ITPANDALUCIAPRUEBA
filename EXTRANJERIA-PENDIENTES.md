@@ -210,3 +210,18 @@ El ordinal tercero desestima las restantes pretensiones anulatorias. El auto de 
 **Cambios en Supabase:** actualizados los registros de cita `bd3acc36-601d-4c8f-81c1-3ca088e46d9f` y `90da9c5f-acda-4664-89e8-85dd083e3d34` con el alcance completo de la nulidad, extractos y URL oficial. Permanecen `pending_review`; no se ha marcado hash ni aprobación.
 
 Esta corrección debe propagarse a las reglas y textos de los recorridos afectados antes de publicar: familiares de españoles, menores, dependencia económica, antecedentes penales, temporada/ETT y presentación electrónica. La revisión de aplicación a cada procedimiento sigue pendiente.
+
+
+## Actualización del orientador de arraigo y estudios — 9 de diciembre de 2026
+
+Se ha cotejado el texto oficial del RD 316/2026 (BOE-A-2026-8284) y se han aplicado estas correcciones:
+
+- En el recorrido de arraigo se pregunta ahora expresamente si la persona ya tiene una autorización de estancia/residencia o está interesada en un procedimiento para obtenerla, prorrogarla, renovarla o modificarla. Es una comprobación del requisito del art. 126.h), no una petición automática de justificante de protección internacional.
+- Se incorpora al aviso del arraigo social el análisis específico del art. 127.c): vínculos familiares definidos por el precepto, medios económicos disponibles en España (mínimo del 100 % del IPREM en el supuesto descrito) o, si no se acreditan esos vínculos, informe favorable de integración. No se generaliza a todas las modalidades.
+- En estudios se añade una advertencia acotada sobre el art. 190.6 para la modificación desde estancia por estudios: dos meses previos o tres posteriores en los supuestos regulados, con prórroga de la autorización anterior durante la tramitación. Se advierte que no es un plazo universal para cualquier trámite de estudios.
+
+**Base de cotejo:** RD 316/2026, publicación oficial https://www.boe.es/eli/es/rd/2026/04/14/316; Reglamento RD 1155/2024, arts. 125 y 127, texto BOE https://www.boe.es/eli/es/rd/2024/11/19/1155/con.
+
+**Cambios de datos:** se actualizaron en Supabase las citas de los arts. 125.1, 126.h) y 127.c), incorporando extractos literales y efectos jurídicos delimitados. Verificación posterior: las tres filas reflejan los nuevos artículos y tienen extractos; continúan `pending_review`, sin hash ni aprobación.
+
+**Estado:** commit del orientador `fd0053352fc9f2c7c859ce7a782423f28e76bab1`. No se han activado procedimientos ni se ha sustituido la revisión jurídica profesional.
