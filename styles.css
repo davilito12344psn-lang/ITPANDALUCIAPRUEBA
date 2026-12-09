@@ -255,3 +255,10 @@ footer{line-height:1.8}
  .btn-calculadoras{justify-content:flex-start!important}
 }
 @media(prefers-reduced-motion:reduce){.btn-calculadoras{transition:none}.btn-calculadoras:hover{transform:none}}
+
+/* Seguimiento privado de documentos del simulador de Extranjería */
+.premium-document-tracking{display:grid;gap:10px;margin-top:16px;padding:14px;border:1px solid #d6e0e5;border-radius:14px;background:#f5f8fa}
+.premium-document-tracking label{display:grid;gap:6px;font-weight:650;font-size:.92rem}
+.premium-document-tracking select,.premium-document-tracking textarea{width:100%;max-width:100%;padding:10px 12px;border:1px solid #bdcbd3;border-radius:9px;background:#fff;color:#203744;font:inherit}
+.premium-document-tracking textarea{resize:vertical;min-height:64px}
+.premium-document-tracking .btn{justify-self:start}
