@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const ORIGIN="https://davilito12344psn-lang.github.io";
-const URL=Deno.env.get("SUPABASE_URL")??"";
+const SUPABASE_URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
 function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
 async function readBody(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>12000){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}const parsed=JSON.parse(new TextDecoder().decode(bytes));if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("Invalid request");return parsed as Record<string,unknown>;}
@@ -8,7 +8,7 @@ const idOk=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.tes
 const text=(v:unknown,max=5000)=>typeof v==="string"?v.trim().slice(0,max):"";
 async function adminClient(req:Request){
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))throw Object.assign(new Error("Authentication required"),{status:401});
- const token=auth.slice(7);const client=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
+ const token=auth.slice(7);const client=createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
  const {data:userData,error:userError}=await client.auth.getUser(token);if(userError||!userData.user)throw Object.assign(new Error("Invalid session"),{status:401});
  const {data:profile,error}=await client.from("perfiles").select("es_admin").eq("id",userData.user.id).maybeSingle();
  if(error||profile?.es_admin!==true)throw Object.assign(new Error("Administrator access required"),{status:403});
@@ -46,7 +46,7 @@ Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin");if(origin&&origin!==ORIGIN)return reply({error:"Origin not allowed"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin"}});
  if(!["GET","POST"].includes(req.method))return reply({error:"Method not allowed"},405);
- if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
+ if(!SUPABASE_URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
  let ctx;try{ctx=await adminClient(req);}catch(e){const err=e as Error&{status?:number;code?:string};return reply({error:err.message,code:err.code},err.status??401);}
  const {client,userId}=ctx;
  if(req.method==="GET"){try{return reply(await load(client));}catch(e){return reply({error:e instanceof Error?e.message:"Load failed"},500);}}
