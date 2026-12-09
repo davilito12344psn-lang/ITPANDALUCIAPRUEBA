@@ -4,8 +4,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const button = $("house-premium-calc");
   if (!button) return;
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
-  button.disabled = false;
-  button.textContent = "Calcular en servidor";
+  button.disabled = !window.ITPRF_AUTH_INITIALIZED;
+  button.textContent = window.ITPRF_AUTH_INITIALIZED ? "Calcular en servidor" : "Preparando acceso seguro…";
+  window.addEventListener("itprf-auth-initialized", () => { button.disabled = false; button.textContent = "Calcular en servidor"; }, { once: true });
   button.addEventListener("click", async event => {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -17,8 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("house-total").textContent = "—";
     $("house-detail").textContent = "El servidor está verificando tu acceso Premium.";
     try {
-      const client = typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
-      if (!client) throw new Error("No se ha podido iniciar la sesión. Recarga la página e inicia sesión con Premium.");
+      const client = window.supabaseClient || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+      if (!client) throw new Error("No se ha podido inicializar Supabase. Recarga la página; si continúa, contacta con soporte.");
       const { data, error } = await client.auth.getSession();
       const token = data?.session?.access_token;
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
@@ -28,7 +29,10 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({ base: Number(baseInput.value), use: $("house-use").value, profile: $("house-profile").value, region: $("house-region")?.value || "andalucia", province: $("house-province")?.value || "", area: Number($("house-area")?.value || 0), houseType: $("house-type")?.value || "piso", plot: Number($("house-plot")?.value || 0), homesCount: $("house-homes-count")?.value ?? "", noOtherHome: $("house-no-other-home")?.checked === true, deedDeclaration: $("house-deed-declaration")?.checked === true, date: $("m600-date")?.value || "2026-12-09" })
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
+      if (!response.ok) {
+        const reason = result.error || result.message || result.msg || result.code || ("HTTP " + response.status);
+        throw new Error("El servidor rechazó el cálculo (" + response.status + "): " + reason);
+      }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
       $("house-total").textContent = money(result.tax);
       $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Territorio: " + ($("house-region")?.selectedOptions?.[0]?.textContent || result.region) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " · Norma: " + (result.source || "Normativa territorial 2026") + " · " + (result.note || "");
