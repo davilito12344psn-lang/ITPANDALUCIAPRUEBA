@@ -16,7 +16,7 @@ const fail = (message) => errors.push(message);
 
 for (const path of htmlFiles) {
   const html = read(path);
-  if (!["documentos.html", "itp.html", "tramite.html"].includes(path) && !html.includes("app.js?v=assistant-20261208-3")) fail(`${path}: shared site assistant script not loaded`);
+  if (!["documentos.html", "itp.html", "tramite.html"].includes(path) && !/<script\\b[^>]*\\bsrc=["'][^"']*app\\.js(?:\\?[^"']*)?["']/i.test(html)) fail(`${path}: shared site application script not loaded`);
   const meta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0];
   if (!meta) { fail(`${path}: missing CSP meta policy`); continue; }
   const content = meta.match(/content="([^"]*)"/i)?.[1] ?? "";
@@ -31,7 +31,7 @@ for (const path of htmlFiles) {
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((match) => match[1]);
   for (const source of inlineScripts) {
     const hash = createHash("sha256").update(source, "utf8").digest("base64");
-    if (!scriptSrc.includes(`'sha256-${hash}'`)) fail(`${path}: inline script SHA-256 missing from CSP`);
+    if (!scriptSrc.includes(`'sha256-${hash}'`)) fail(`${path}: inline script SHA-256 missing from CSP (expected 'sha256-${hash}')`);
     if (/\beval\s*\(|\bnew\s+Function\s*\(|document\.write\s*\(/.test(source)) fail(`${path}: unsafe dynamic code execution`);
     try { new Function(source); } catch (error) { fail(`${path}: inline JavaScript syntax error: ${error.message}`); }
   }
@@ -110,7 +110,7 @@ try {
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
-  if (!siteApp.includes("asistente-ia.js?v=4") || !siteApp.includes("asistente-ia.css?v=4")) fail("app.js: assistant assets are not loaded at the current version");
+  if (!siteApp.includes("asistente-ia.js?v=8") || !siteApp.includes("asistente-ia.css?v=4")) fail("app.js: assistant assets are not loaded at the current version");
   for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
     if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
   }
