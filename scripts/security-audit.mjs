@@ -184,7 +184,7 @@ try {
   }
   if (!housing.includes('if(province==="alava"){tax=base*.04') || !housing.includes('province!=="alava"&&(homesRaw.trim()===\"\"||!Number.isInteger(homes)||homes<0)')) fail(`${housingPath}: Álava 4% housing rule must not inherit Bizkaia/Gipuzkoa five-home declaration requirement`);
   if (!housing.includes("ANDALUSIA_RURAL_2026") || !housing.includes("normalizeMunicipality(municipality)") || !housing.includes("municipality=String(x.municipality")) fail(`${housingPath}: Andalucía rural reduction must validate municipality against BOJA 2026 allowlist`);
-  if (!housing.includes('if(region==="navarra"&&use==="habitual"&&navarraRural)throw new Error("Navarra:')) fail(`${housingPath}: Navarra rural reduction must remain blocked until the complete legal municipal annex is verified`);
+  if (!housing.includes("NAVARRA_RISK_2026") || !housing.includes("NAVARRA_RISK_2026.has(normalizeMunicipality(municipality))") || !housing.includes("date<\"2026-01-01\"")) fail(`${housingPath}: Navarra rural reduction must validate municipality and 2026 date against Order 8/2023 categories 1–5`);
   const housingPage = read("calculadora-itp-viviendas.html");
   if (!housingPage.includes('id="house-premium-calc" type="button" disabled') || !housingPage.includes('id="house-free-calc"') || !housingPage.includes("calculadora-itp-viviendas-server.js")) fail("calculadora-itp-viviendas.html: calculation must fail closed and use server client");
   const housingClient = read("calculadora-itp-viviendas-server.js");
