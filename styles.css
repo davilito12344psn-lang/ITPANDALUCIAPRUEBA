@@ -508,3 +508,25 @@ input,select,textarea{accent-color:#087f83}
 .imm-answer-choice:focus-visible{outline:3px solid rgba(11,133,135,.3);outline-offset:3px}
 .imm-question-help{display:block;margin-top:13px;padding:12px 14px;border-left:3px solid #8bbfba;border-radius:0 10px 10px 0;background:#f3f8f7;color:#526b72;font-size:.91rem;line-height:1.55}
 @media(max-width:600px){.imm-answer-options{grid-template-columns:1fr;gap:9px}.imm-answer-choice{min-height:56px}}
+
+
+/* ITPRF Andalucía · controles visuales comunes de simulación */
+.itprf-native-select{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.itprf-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+.itprf-choice{
+ display:flex;align-items:center;gap:11px;min-height:54px;width:100%;padding:12px 15px;
+ border:1px solid #d5e0e3;border-radius:14px;background:linear-gradient(145deg,#fff,#f6f9fa);
+ color:#294858;text-align:left;font:inherit;font-weight:650;line-height:1.35;cursor:pointer;
+ box-shadow:0 3px 10px rgba(23,57,75,.035);
+ transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.itprf-choice:before{content:"";flex:0 0 16px;width:16px;height:16px;border:2px solid #b8cacc;border-radius:50%;background:#fff;transition:all .18s ease}
+.itprf-choice:hover{transform:translateY(-2px);border-color:#86bdbc;background:#f1f9f8;box-shadow:0 9px 20px rgba(23,90,94,.08)}
+.itprf-choice.is-selected{border-color:#168b8b;background:linear-gradient(135deg,#eaf7f5,#f7fbfa);color:#145c63;box-shadow:0 0 0 2px rgba(11,133,135,.10),0 8px 18px rgba(23,90,94,.08)}
+.itprf-choice.is-selected:before{border:5px solid #0b8587;background:#fff}
+.itprf-choice:focus-visible{outline:3px solid rgba(11,133,135,.3);outline-offset:3px}
+@media(max-width:600px){.itprf-choice-grid{grid-template-columns:1fr;gap:8px}.itprf-choice{min-height:50px;padding:11px 13px}}
+@media(prefers-reduced-motion:reduce){.itprf-choice{transition:none}.itprf-choice:hover{transform:none}}
