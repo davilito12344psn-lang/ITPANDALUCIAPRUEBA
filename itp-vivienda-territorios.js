@@ -16,7 +16,7 @@
   ];
   const provinces = [["alava","Álava"],["bizkaia","Bizkaia"],["gipuzkoa","Gipuzkoa"]];
   const sourceUrls = {
-    andalucia:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",
+    andalucia:"https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-transmisiones.html",
     aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
     asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945",
     baleares:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925",
@@ -90,10 +90,10 @@
       const declaredPrice=Number($("m600-price")?.value||0);
       const cadastralReference=Number($("m600-reference")?.value||0);
       const propertyValue=Math.max(base,Number.isFinite(declaredPrice)?declaredPrice:0,Number.isFinite(cadastralReference)?cadastralReference:0);
-      if(["under35","violence"].includes(profile)&&propertyValue<=150000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (colectivo y límite de valor), sujeto a acreditación",source:"Ley 5/2021, art. 43",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia. Comprueba el requisito personal y la documentación oficial."};}
-      else if(["disability","disability33to65","disability65","family"].includes(profile)&&propertyValue<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia. Comprueba el requisito personal y la documentación oficial."};}
-      else if(propertyValue<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia."};}
-      if(profile==="rural") result.note="No se aplica automáticamente el 3,5 % por despoblación: debe comprobarse que el municipio figura en la resolución oficial vigente para el ejercicio 2026.";
+      if(["under35","violence","rural"].includes(profile)&&propertyValue<=150000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % para menor de 35 años, víctima legalmente reconocida o vivienda en municipio incluido en la lista oficial 2026",source:"Ley 5/2021, art. 43.b; Resolución BOJA 15-12-2025",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia. Para el supuesto rural, verifica que el municipio figura en el anexo oficial de 2026."};}
+      else if((["disability","disability33to65","disability65"].includes(profile)||$("house-andalucia-family-disability")?.checked===true||profile==="family")&&propertyValue<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % por discapacidad del adquirente o de integrante del núcleo familiar, o familia numerosa",source:"Ley 5/2021, art. 43.c y d; Ley 8/2025, disposición final novena",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia. La discapacidad de familiar debe corresponder al núcleo definido legalmente y, en su caso, la persona debe destinarse a la vivienda habitual."};}
+      else if(propertyValue<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43.a",note:"El límite de valor se contrasta de forma conservadora con el mayor entre base imponible, precio declarado y valor de referencia."};}
+      
     }
     if(region==="pais-vasco" && province) {
       const homesRaw=$("house-homes-count")?.value ?? "";
