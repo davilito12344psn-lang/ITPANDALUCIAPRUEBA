@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   button.addEventListener("click", () => {
     const price = amount("free-price"), table = amount("free-table"), declared = amount("free-declared"), cvf = amount("free-cvf");
     if ([price, table, declared, cvf].some(Number.isNaN) || Math.max(price, table, declared) <= 0) {
-      output.textContent = "Introduce al menos el precio del contrato y comprueba que los importes sean positivos.";
+      output.textContent = "Introduce al menos uno de estos importes: precio del contrato, valor fiscal oficial o valor declarado. Comprueba que no sean negativos.";
       return;
     }
     const base = Math.max(price, table, declared);
