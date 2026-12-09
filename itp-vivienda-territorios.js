@@ -88,7 +88,7 @@
     if(region==="cantabria") { if(use==="habitual") { result={tax:Math.min(base,300000)*.07+Math.max(0,base-300000)*.09,rate:effective(Math.min(base,300000)*.07+Math.max(0,base-300000)*.09,base),label:"Vivienda habitual cántabra: 7 % hasta 300.000 € y 9 % sobre el exceso",source:"D. Legislativo 62/2008, art. 9"}; if(["family","singleParent","disability33to65"].includes(profile)){const t=Math.min(base,300000)*.04+Math.max(0,base-300000)*.09;result={tax:t,rate:effective(t,base),label:"Tipo reducido cántabro: 4 % hasta 300.000 € y 9 % sobre el exceso, sujeto a requisitos",source:"D. Legislativo 62/2008, art. 9"};}} else {result={tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};} }
     if(region==="andalucia" && use==="habitual") {
       if(["under35","violence","rural"].includes(profile)&&base<=150000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (colectivo y límite de valor), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
-      else if(["disability","family"].includes(profile)&&base<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
+      else if(["disability","disability33to65","disability65","family"].includes(profile)&&base<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
       else if(base<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43"};}
     }
     if(region==="pais-vasco" && province) {
@@ -110,7 +110,8 @@
         result.note="No se ha aplicado el 2,5 %: confirma los requisitos adicionales de titularidad y declaración en escritura.";
       }
     }
-    if(region!=="andalucia" && region!=="pais-vasco" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
+    if(region!=="andalucia" && region!=="pais-vasco" && region!=="cantabria" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
+    if(region==="cantabria"&&profile!=="none"&&(use!=="habitual"||!["family","singleParent","disability33to65"].includes(profile))) result.note="No se ha aplicado un tipo reducido cántabro: el 4 % exige vivienda habitual y familia numerosa/monoparental o discapacidad del 33 % al 64 %.";
     if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
     return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date,sourceUrl:region==="pais-vasco"?(province==="alava"?"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados":province==="bizkaia"?"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf":"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf"):sourceUrls[region]};
   }
