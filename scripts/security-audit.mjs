@@ -182,6 +182,7 @@ try {
   if (!freeHousing.includes("ANDALUSIA_RURAL_2026") || !freeHousing.includes("ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality))") || !freeHousing.includes('/^2026-/.test(date)')) fail(`${housingFreeEnginePath}: Andalucía rural 3.5% must validate the official BOJA 2026 municipality list and devengo`);
   if (freeHousing.includes('["disability","disability33to65","disability65"].includes(profile)')) fail(`${housingFreeEnginePath}: Andalusian disability reduction must require at least 33% disability`);
   if (!freeHousing.includes("house-andalucia-eligible-share-free") || !freeHousing.includes("house-andalucia-married-free")) fail(`${housingFreeEnginePath}: missing Andalusian multiple-buyer allocation and marriage exception inputs`);
+  if (!freeHousing.includes("declaredPropertyValue>0?declaredPropertyValue") || !freeHousing.includes("married&&shareRaw<=0") || !freeHousing.includes("base*reducedRate*eligibleShare+base*.07*(1-eligibleShare)")) fail(`${housingFreeEnginePath}: Andalucía must use full-property value for thresholds, reject marriage exception without an eligible buyer, and prorate reduced/general tax correctly`);
 } catch { fail(`${housingFreeEnginePath}: missing free housing territorial engine`); }
 
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
