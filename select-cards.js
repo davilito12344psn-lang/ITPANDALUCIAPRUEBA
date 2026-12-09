@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const eligible = select => {
-    if (!(select instanceof HTMLSelectElement) || select.multiple || select.size > 1) return false;
+    if (!(select instanceof HTMLSelectElement) || select.multiple || select.size > 1 || select.classList.contains("imm-native-answer")) return false;
     if (select.closest("nav,.navbar,.admin-tools,.account-tools,.profile-preferences,#owner-member-management")) return false;
     if (!select.closest(".house-field,.itp-field,.tax-fields,.isd-grid,.soc-grid,.detail-panel,.form-group,.premium-question-form,.imm-question-card,.tax-panel,.isd-panel,.soc-panel")) return false;
     const options = [...select.options].filter(o => o.value !== "" && !o.disabled);
