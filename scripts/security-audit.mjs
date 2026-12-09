@@ -282,6 +282,7 @@ try {
   for (const required of ["auth.getUser(token)", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel==="aal2"', '.from("ext_sessions")', '.from("ext_document_status")', 'disclaimer_acknowledged:true']) {
     if (!immigrationApi.includes(required)) fail(`${immigrationApiPath}: missing authenticated case-file control ${required}`);
   }
+  for (const required of ["attach_document", "delete_document_file", "storage.download(path)", "10*1024*1024"]) { if (!immigrationApi.includes(required)) fail(`${immigrationApiPath}: missing private attachment control ${required}`); }
   if (immigrationApi.includes("SUPABASE_SERVICE_ROLE_KEY")) fail(`${immigrationApiPath}: user-scoped RLS client required; service role must not bypass ownership`);
 } catch { fail(`${immigrationApiPath}: missing Premium immigration API`); }
 
@@ -297,6 +298,8 @@ const immigrationMigration = read("supabase/migrations/20261209150000_extranjeri
 for (const required of ["ext_procedures", "ext_requirements", "ext_steps", "ext_documents", "ext_citations", "ext_sessions", "ext_document_status", "enable row level security", "ext_is_admin_aal2"]) {
   if (!immigrationMigration.includes(required)) fail(`Immigration migration: missing schema or RLS control ${required}`);
 }
+const attachmentMigration = read("supabase/migrations/20261209164000_extranjeria_private_storage_bucket.sql");
+for (const required of ["immigration-case-documents", "public=false", "immigration_case_docs_read_own", "immigration_case_docs_upload_own", "immigration_case_docs_delete_own", "premium"]) { if (!attachmentMigration.includes(required)) fail(`Private immigration storage migration: missing control ${required}`); }
 const immigrationPage = read("extranjeria.html");
 if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !immigrationPage.includes('src="extranjeria-premium.js?v=10"')) fail("extranjeria.html: missing simulator scripts");
 try { new Function(read("extranjeria-orientador.js")); } catch (error) { fail(`extranjeria-orientador.js: syntax error: ${error.message}`); }
