@@ -41,19 +41,15 @@
         }
       }
       if (!factor) {
-        let enrolled = await supabaseClient.auth.mfa.enroll({
+        // Use a fresh friendly name on every enrollment attempt. Supabase can retain
+        // a previous friendly-name reservation even when the factor is not listed.
+        const uniqueFriendlyName = "ITPRF Andalucía · Administración · " + Date.now();
+        const enrolled = await supabaseClient.auth.mfa.enroll({
           factorType: "totp",
-          friendlyName: "ITPRF Andalucía · Administración"
+          friendlyName: uniqueFriendlyName
         });
-        if (enrolled.error && /friendly name.*already exists/i.test(enrolled.error.message || "")) {
-          // Recover from a stale/hidden factor-name reservation by creating a clearly
-          // labelled replacement factor. The existing factor is not deleted.
-          enrolled = await supabaseClient.auth.mfa.enroll({
-            factorType: "totp",
-            friendlyName: "ITPRF Andalucía · Administración (nuevo)"
-          });
-        }
         if (enrolled.error) {
+          // Re-check in case a verified factor appeared between list and enroll.
           factors = await listTotpFactors();
           factor = factors.find(item => item.status === "verified");
           if (!factor) throw enrolled.error;
@@ -65,7 +61,7 @@
           qr.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrCode);
           qr.hidden = false;
           secret.textContent = manualSecret;
-          instructions.textContent = "Escanea el nuevo código QR con tu aplicación autenticadora. El factor anterior no se ha eliminado. Después introduce el código de seis dígitos.";
+          instructions.textContent = "Escanea este nuevo código QR con tu aplicación autenticadora. No reutilices códigos QR anteriores. Después introduce el código de seis dígitos.";
         }
       }
       factorId = factor.id;
