@@ -180,6 +180,6 @@ footer{line-height:1.8}
 /* Fondo de casa exclusivo para ITP de vivienda; evita la imagen de coche de ITP vehículos. */
 .service-choice-vivienda-photo:before{background-image:url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85")}
 
-/* ITP vivienda: la foto va en el fondo de la tarjeta y se anula la capa heredada del coche. */
-.service-choice-vivienda-photo{background-image:linear-gradient(90deg,rgba(8,24,31,.72),rgba(8,24,31,.18)),url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=90")!important;background-size:cover!important;background-position:center!important}
-.service-choice-vivienda-photo:before{background-image:none!important;content:none!important}
+/* ITP vivienda: la imagen se pinta en la capa visual de la tarjeta, sustituyendo el coche heredado. */
+.service-choice-vivienda-photo:before{content:""!important;position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,rgba(8,24,31,.72),rgba(8,24,31,.18)),url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=90")!important;background-size:cover!important;background-position:center!important}
+.service-choice-vivienda-photo:after{background:linear-gradient(0deg,rgba(8,24,31,.42),rgba(8,24,31,.06))!important}
