@@ -110,7 +110,7 @@ try {
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
-  if (!siteApp.includes("asistente-ia.js?v=4") || !siteApp.includes("asistente-ia.css?v=4")) fail("app.js: assistant assets are not loaded at the current version");
+  if (!siteApp.includes("asistente-ia.js?v=4") || !siteApp.includes("asistente-ia.css?v=5")) fail("app.js: assistant assets are not loaded at the current version");
   for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
     if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
   }
