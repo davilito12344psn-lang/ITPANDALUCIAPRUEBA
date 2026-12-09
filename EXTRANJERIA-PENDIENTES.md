@@ -307,3 +307,20 @@ Se han revisado y actualizado las 16 fichas restantes del catálogo, con especia
 **Fuentes oficiales de cotejo:** Código Civil art. 22; RD 1004/2015 (arts. 5, 6 y 12); Orden JUS/1625/2016; Ley 39/2015; RD 1155/2024 (texto consolidado con actualización de 15/04/2026): https://www.boe.es/eli/es/rd/2024/11/19/1155/con.
 
 **Estado global del catálogo:** las 28 fichas han recibido revisión editorial y referencias de aplicabilidad. Esto no equivale a aprobación jurídica: las 28 permanecen `pending_review`, sin revisor ni fecha de aprobación registrados. Los siete procedimientos siguen desactivados.
+
+
+## Segunda pasada de referencias jurídicas de las 47 citas — 9 de diciembre de 2026
+
+Se han corregido las referencias que todavía estaban marcadas como «pendiente de artículo» y se han alineado las citas documentales con los fundamentos de las fichas del catálogo. Entre otras, se concretaron:
+
+- Estudios: arts. 35.j), 35.l), 35.h)-i), 52–54 y 53.1 del RD 1155/2024.
+- Nacionalidad: Código Civil arts. 21–23; RD 1004/2015 arts. 5, 6 y 12; Orden JUS/1625/2016.
+- Representación, notificaciones y subsanación: Ley 39/2015 arts. 5–6, 16, 40–44, 68 y 121–124.
+- Renovaciones: artículos específicos de cada régimen (64, 71, 80–81, 86–87, 132 y 190).
+- Trabajo inicial: arts. 73–77 para cuenta ajena y 83–85 para cuenta propia.
+- Identificación: arts. 204–209, distinguiendo NIE, TIE y autorización sustantiva.
+- Protección internacional: art. 126.a)-b), como comprobación condicional, no documento universal.
+
+**Comprobación de estado tras los cambios en Supabase:** 47 citas totales; 11 con extracto literal; 0 referencias de artículo que sigan expresamente marcadas como pendientes; 0 citas con hash/quote verificados; 0 citas aprobadas. La ausencia de una referencia pendiente no equivale a aprobación: las 36 citas sin extracto siguen necesitando cotejo literal, y las 47 continúan en revisión pendiente.
+
+El control de seguridad de GitHub para el último cambio de código (commit `a86f0ad396af29045ca005e3f60915f8630de8ff`) terminó con éxito. CodeQL seguía ejecutándose en la última consulta.
