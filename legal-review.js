@@ -16,6 +16,7 @@
  function actionButton(parent,label,fn,primary=false){const b=el("button",primary?"primary":"",label);b.type="button";b.addEventListener("click",fn);parent.append(b);return b;}
  async function reviewEvent(id,review_status){try{await api("POST",{action:"review_event",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
  async function reviewCitation(id,review_status){try{await api("POST",{action:"review_citation",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
+ async function reviewDocument(id,review_status){const confirmed=review_status!=="approved"||confirm("¿Has comprobado que el documento es aplicable, que su fundamento legal está vigente y que la fuente oficial respalda su exigencia?");if(!confirmed)return;try{await api("POST",{action:"review_document",id,status:review_status,confirmed:review_status==="approved"});await load();}catch(e){status(e.message,"error");}}
  async function reviewProcedure(id,decision){const confirmText=decision==="approve"?"¿Confirmas que has revisado todas las citas, requisitos, excepciones y vigencia de este procedimiento?":"¿Confirmas que deseas cambiar el estado de este procedimiento?";if(!confirm(confirmText))return;try{await api("POST",{action:"review_procedure",id,decision});await load();}catch(e){status(e.message,"error");}}
  function renderEvents(items){
   const box=$("legal-events");box.replaceChildren();
@@ -44,6 +45,25 @@
    actionButton(actions,"Aprobar cita",()=>reviewCitation(item.id,"approved"),true);
    actionButton(actions,"Rechazar",()=>reviewCitation(item.id,"rejected"));
    actionButton(actions,"Marcar sustituida",()=>reviewCitation(item.id,"superseded"));
+   card.append(actions);box.append(card);
+  }
+ }
+ function renderDocuments(items){
+  const box=$("legal-documents");box.replaceChildren();
+  const pending=(items||[]).filter(x=>x.review_status!=="approved");
+  if(!pending.length){box.append(el("div","legal-empty","No hay documentos pendientes de revisión."));return;}
+  for(const item of pending){
+   const card=el("article","legal-item"),meta=el("div","legal-meta",item.procedure_id+" · "+item.document_code+" · "+item.review_status),h=el("h3","",item.document_name),p=el("p","",item.purpose);
+   card.append(meta,h,p,el("p","","Quién lo aporta: "+item.provided_by),el("p","","Aplicabilidad: "+item.applicability));
+   if(item.format_validity)card.append(el("p","","Formato: "+item.format_validity));
+   if(item.legal_basis)card.append(el("p","","Fundamento propuesto: "+item.legal_basis));
+   if(item.risk_if_missing)card.append(el("p","","Riesgo: "+item.risk_if_missing));
+   if(item.evidence_notes)card.append(el("p","","Notas: "+item.evidence_notes));
+   if(item.official_url)card.append(link(item.official_url,"Abrir fuente indicada"));
+   const actions=el("div","legal-actions");
+   actionButton(actions,"Aprobar documento",()=>reviewDocument(item.id,"approved"),true);
+   actionButton(actions,"Rechazar",()=>reviewDocument(item.id,"rejected"));
+   actionButton(actions,"Devolver a pendiente",()=>reviewDocument(item.id,"pending_review"));
    card.append(actions);box.append(card);
   }
  }
@@ -89,7 +109,7 @@
    const activeProcedures=(data.procedures||[]).filter(x=>x.enabled).length;
    const stats=$("legal-admin-stats");stats.replaceChildren();
    [[pendingEvents,"Novedades pendientes"],[pendingCitations,"Citas pendientes"],[activeProcedures,"Procedimientos activos"],[(data.sources||[]).filter(x=>x.enabled).length,"Fuentes monitorizadas"]].forEach(([n,t])=>{const card=el("div","legal-stat");card.append(el("strong","",n),el("span","",t));stats.append(card);});
-   renderEvents(data.events);renderCitations(data.citations);renderProcedures(data.procedures,data.citations);renderSources(data.sources);renderRuns(data.runs);
+   renderEvents(data.events);renderCitations(data.citations);renderDocuments(data.documents);renderProcedures(data.procedures,data.citations);renderSources(data.sources);renderRuns(data.runs);
    status("Acceso de administración verificado con autenticación multifactor (AAL2). No se publica ningún cambio automáticamente.","success");
   }catch(e){
    $("legal-admin-content").hidden=true;
