@@ -123,11 +123,12 @@
     if(region==="andalucia" && use==="habitual") {
       const declaredPrice=Number($("m600-price")?.value||0);
       const cadastralReference=Number($("m600-reference")?.value||0);
-      const propertyValue=Math.max(base,Number.isFinite(declaredPrice)?declaredPrice:0,Number.isFinite(cadastralReference)?cadastralReference:0);
+      const propertyValue=declaredPropertyValue>0?declaredPropertyValue:Math.max(base,Number.isFinite(declaredPrice)?declaredPrice:0,Number.isFinite(cadastralReference)?cadastralReference:0);
       const municipality=$("m600-municipality")?.value||"";
       const shareRaw=Number($("house-andalucia-eligible-share-free")?.value??100);
       if(!Number.isFinite(shareRaw)||shareRaw<0||shareRaw>100)throw new Error("Andalucía: la participación de adquirentes que cumplen los requisitos debe estar entre 0 y 100 %.");
       const married=$("house-andalucia-married-free")?.checked===true;
+      if(married&&shareRaw<=0)throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita exige que al menos uno de los adquirentes cumpla realmente el requisito del tipo reducido.");
       let reducedRate=0,reducedLabel="",reducedSource="Ley 5/2021, art. 43";
       if(profile==="under35"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por adquirente menor de 35 años y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="violence"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por víctima de violencia doméstica o terrorismo y vivienda habitual de valor ≤150.000 €.";}
