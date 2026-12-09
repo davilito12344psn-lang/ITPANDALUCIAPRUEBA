@@ -24,7 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       group.append(button);
     });
-    select.classList.add("ui-choice-source");\n    select.tabIndex = -1;
+    select.classList.add("ui-choice-source");
+    select.tabIndex = -1;
     select.dataset.choiceEnhanced = "true";
     select.insertAdjacentElement("afterend", group);
     select.addEventListener("change", () => {
