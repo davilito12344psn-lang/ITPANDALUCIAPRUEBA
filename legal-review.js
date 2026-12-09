@@ -108,11 +108,13 @@
    const procedureCitations=(citations||[]).filter(c=>c.procedure_id===item.id),reqs=(requirements||[]).filter(x=>x.procedure_id===item.id),activeReqs=reqs.filter(x=>x.active),procedureSteps=(steps||[]).filter(x=>x.procedure_id===item.id),docs=(documents||[]).filter(x=>x.procedure_id===item.id),related=[...procedureCitations,...docs.flatMap(d=>d.citations||[])],approved=related.filter(c=>c.legal_review_status==="approved").length,approvedDocs=docs.filter(x=>x.review_status==="approved").length;
    const card=el("article","legal-item"),h=el("h3","",item.name),p=el("p","",item.description||"Sin descripción"),meta=el("div","legal-meta","Estado: "+item.legal_review_status+" · "+(item.enabled?"ACTIVO":"DESACTIVADO")+" · Citas: "+approved+"/"+related.length+" · Preguntas activas: "+activeReqs.length+"/"+reqs.length+" · Pasos: "+procedureSteps.length+" · Documentos aprobados: "+approvedDocs+"/"+docs.length+" · Versión "+item.version+" · Última revisión: "+(item.legal_reviewed_at?new Date(item.legal_reviewed_at).toLocaleDateString("es-ES"):"Pendiente"));
    card.append(h,p,meta);
-   const citationBlockers=related.filter(x=>x.legal_review_status!=="approved"||!x.hash_current||!x.quote_current||!x.exact_quote||String(x.exact_quote).trim().length<15).length;
+   const citationsUnapproved=related.filter(x=>x.legal_review_status!=="approved").length;
+   const citationsPendingCheck=related.filter(x=>!x.hash_current||!x.quote_current||!x.exact_quote||String(x.exact_quote).trim().length<15).length;
    const pendingDocs=docs.filter(x=>x.active&&x.review_status!=="approved").length;
    const blockers=[];
    if(!related.length)blockers.push("No hay citas vinculadas");
-   if(citationBlockers)blockers.push(citationBlockers+" citas sin aprobar y cotejar con la fuente vigente");
+   if(citationsUnapproved)blockers.push(citationsUnapproved+" citas pendientes de aprobación");
+   if(citationsPendingCheck)blockers.push(citationsPendingCheck+" citas con cotejo técnico de fuente pendiente (no bloquea la aprobación manual)");
    if(!docs.some(x=>x.active))blockers.push("No hay documentos activos");
    if(pendingDocs)blockers.push(pendingDocs+" documentos activos pendientes de aprobación");
    if(!activeReqs.length)blockers.push("No hay preguntas activas");
