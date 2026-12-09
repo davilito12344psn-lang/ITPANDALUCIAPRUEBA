@@ -84,7 +84,7 @@ try {
   for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70", "no se puede descartar el tipo incrementado del 8 %"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
   const vehiclePage = read("calculadora.html");
   if (!vehiclePage.includes("itp-vehiculos-gratis.js") || vehiclePage.includes("free-rate")) fail("calculadora.html: free vehicle calculator must select the legal rate automatically, not ask the user for a percentage");
-  const clientCalc = read("calculadora-premium.js");
+  if (!premiumCalc.includes("El valor final de tablas/ATRIAN se ha introducido manualmente") || !premiumCalc.includes("no consulta ATRIAN ni verifica automáticamente")) fail(`${premiumCalcPath}: manually supplied valuation values must be clearly disclosed as unverified`);\n  const freeVehicle = read("itp-vehiculos-gratis.js");\n  if (!freeVehicle.includes("const rate = zeroEmission ? 0.01 : highPower ? 0.08 : 0.04")) fail("itp-vehiculos-gratis.js: automatic 1/4/8 percent rate selection is missing");\n  const clientCalc = read("calculadora-premium.js");
   if (!clientCalc.includes("/functions/v1/premium-itp-calculate")) fail("calculadora-premium.js: missing server calculation call");
   if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
 } catch { fail(`${premiumCalcPath}: missing server-side Premium calculation`); }
