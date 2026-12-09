@@ -102,7 +102,21 @@ async function submitAuth(event) {
   const submit = form.querySelector(".auth-submit");
   if (!supabaseClient) {
     setAuthMessage("El servicio de acceso está cargando. Espera unos segundos y vuelve a intentarlo.", "error");
-    loadSupabase();
+    document.querySelectorAll(".service-choice[data-href]").forEach(card => {
+    card.addEventListener("click", event => {
+      if (event.target.closest("a,button")) return;
+      const destination = card.dataset.href;
+      if (destination) location.href = destination;
+    });
+    card.addEventListener("keydown", event => {
+      if ((event.key === "Enter" || event.key === " ") && !event.target.closest("a,button")) {
+        event.preventDefault();
+        const destination = card.dataset.href;
+        if (destination) location.href = destination;
+      }
+    });
+  });
+  loadSupabase();
     return;
   }
   const data = new FormData(form);
