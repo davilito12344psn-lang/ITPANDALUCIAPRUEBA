@@ -175,50 +175,7 @@ function calc(x:Record<string,unknown>){
  case "navarra": {tax=base*.06;reason="Tipo general navarro del 6 %";source="DFL 129/1999, art. 8";if(use==="habitual"&&fullOwnership&&navarraRural&&residenceCommitment){tax=base*.04;reason="Tipo navarro del 4 % para vivienda habitual en municipio incluido en la orden foral vigente de riesgo de despoblación y adquisición del pleno dominio";}else if(use==="habitual"&&fullOwnership&&children>=2&&navarraNoOtherHome&&residenceCommitment){const reduced=Math.min(base,180304)*.05+Math.max(0,base-180304)*.06;tax=reduced;reason="Tipo navarro del 5 % sobre los primeros 180.304 € y 6 % sobre el exceso: unidad familiar con dos o más hijos, vivienda habitual, pleno dominio y ningún miembro titular de otra vivienda en Navarra en porcentaje superior al 25 %";}break;}
  case "pais-vasco":
   if(!provinces.includes(province))throw new Error("Selecciona Álava, Bizkaia o Gipuzkoa.");
-  if(homesRaw.trim()===""||!Number.isInteger(homes)||homes<0)throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
-  tax=base*.06;reason="Tipo del 6 %: no consta la declaración responsable necesaria para aplicar el tipo del 4 % o se supera el límite de titularidad de cinco viviendas";if(homes<=5&&foralGeneralDeclaration){tax=base*.04;reason="Tipo general para transmisión de vivienda del 4 %, con declaración responsable de no ser titular de más de cinco viviendas en más del 50 %";}
-  source=province==="bizkaia"?"Norma Foral 1/2011, art. 13, texto vigente 20-4-2026":province==="alava"?"Norma Foral 11/2003, art. 43, texto vigente 2026":"Norma Foral 18/1987, art. 11, redacción NF 1/2025";
-  if(homes>5){tax=base*.06;reason="Tipo general del 6 % por superar el límite de cinco viviendas con titularidad superior al 50 %; se comprueba por separado la posible aplicación del tipo reducido del 2,5 %.";}
-  const builtWithinLimit=area>0&&area<=120;
-  const usefulWithinLimit=province==="gipuzkoa"&&usefulArea>0&&usefulArea<=96;
-  const eligibleSurface=houseType!==""&&(houseType!=="unifamiliar"?(builtWithinLimit||usefulWithinLimit):((builtWithinLimit||usefulWithinLimit)&&plot>0&&plot<=300));
-  const eligibleFamily=profile==="family"&&foralFamilyTitle;
-  const priorHomeRule=province==="alava"?noOtherHome:(noOtherHome||foralPriorHomeSold);
-  const deedRule=province==="alava"?deedDeclaration:true;
-  if(use==="habitual"&&(eligibleSurface||eligibleFamily)&&priorHomeRule&&deedRule){
-    tax=base*.025;
-    reason="Tipo reducido foral del 2,5 % por vivienda de superficie legal o familia numerosa acreditada, vivienda habitual y requisitos de titularidad previa. En Bizkaia/Gipuzkoa, si existía otra vivienda en más del 25 % en el mismo municipio, debe transmitirse dentro de dos años; en Álava se exige no superar ese porcentaje y declaración en escritura.";
-  }else if(use==="habitual"&&(eligibleSurface||profile==="family")){
-    reason+=". No se aplica el 2,5 %: comprueba superficie construida/útil, título de familia numerosa, titularidad de otra vivienda en el municipio y, en Álava, declaración en escritura.";
-  }
-  break;
- case "ceuta":case "melilla": tax=base*.06*.5;reason="Tipo estatal del 6 % con bonificación del 50 % en TPO para inmuebles situados en la ciudad";source="RDL 1/1993, art. 57 bis.3.a";break;
- }
- let note="";
-  if(region==="cantabria"&&use==="habitual"&&profile==="under40"&&!(age>0&&age<40&&cantabriaAllBuyers))note="No se ha aplicado el 4 % cántabro para menores de 40 años: confirma la edad, el cumplimiento de los adquirentes y la acreditación correspondiente.";if(region==="cantabria"&&use==="habitual"&&["family","singleParent","disability33to65","rural"].includes(profile)&&!cantabriaAllBuyers)note="No se ha aplicado el 4 % cántabro: confirma que todos los adquirentes cumplen o que la participación individual se ha comprobado conforme a la norma.";if(region==="cantabria"&&use==="habitual"&&profile==="disability65"&&!cantabriaAllBuyers)note="No se ha aplicado el tipo especial cántabro por discapacidad igual o superior al 65 %: debe comprobarse la participación de los adquirentes.";if(region==="cantabria"&&cantabriaRehabPrice>0&&!(cantabriaRehabCost>=cantabriaRehabPrice*.25&&cantabriaRehabDeclared&&cantabriaRehabQualifying&&cantabriaRehabProfessional&&cantabriaRehabPaid&&cantabriaRehabDeadline&&cantabriaRehabResidential&&cantabriaRehabDocs))note="No se ha aplicado el 5 % por rehabilitación inmediata: falta acreditar uno o varios requisitos documentales, económicos o de plazo.";
- if(region==="navarra"&&use==="habitual"&&!(fullOwnership&&children>=2&&navarraNoOtherHome)&&!(fullOwnership&&navarraRural))note="No se ha aplicado tipo especial navarro: comprueba pleno dominio, dos o más hijos y titularidad previa; o inclusión del municipio en la orden foral de riesgo de despoblación.";
- if(region==="pais-vasco"&&use==="habitual"&&area>0&&area<=120)note="El tipo reducido requiere además cumplir todas las condiciones forales (incluida la titularidad previa y los requisitos de vivienda habitual).";
- if(region==="pais-vasco"&&use==="habitual"&&(area>120||area===0)&&profile!=="family")note="No se ha aplicado el 2,5 %: comprueba si concurre otra vía legal, como familia numerosa, y todos los requisitos forales.";
- const sourceUrl=region==="pais-vasco"?(province==="alava"?"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados":province==="bizkaia"?"https://www.bizkaia.eus/ogasuna/faq/faq_detalle.asp?Estado=C&IdEtiquetaBuscar2=77&Idioma=CA&Pagina=311&Previsualizar=SI&Tem_Codigo=7120&Tem_CodigoPrev=5758&Version=1&idregistro=900000051&pant=listado":"https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2025/05/15/c2503564.pdf"):({"andalucia":"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915","aragon":"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006","asturias":"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1","baleares":"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925","canarias":"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008","cantabria":"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028","castilla-la-mancha":"https://www.boe.es/eli/es-cm/l/2026/03/26/1","castilla-leon":"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254","cataluna":"https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/","extremadura":"https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159","galicia":"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161","madrid":"https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068","murcia":"https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542","rioja":"https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750","valencia":"https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202","navarra":"https://www.boe.es/buscar/act.php?id=BON-n-1999-90001","ceuta":"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359","melilla":"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359"})[region];
- return {status:"calculated",base,rate:tax/base,tax:Math.round(tax*100)/100,reason,note,region,province,date,source,sourceUrl};
-}
-Deno.serve(async(req:Request)=>{
- const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
- if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
- if(req.method!=="POST")return reply({error:"Method not allowed"},405);
- if(!URL||!KEY)return reply({error:"Backend configuration unavailable"},503);
- const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Authentication required"},401);
- const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
- const {data:userResult,error:authError}=await supabase.auth.getUser(auth.slice(7));if(authError||!userResult.user)return reply({error:"Invalid session"},401);
- const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
- if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
- const premiumActive=profile.nivel==="premium";
- let adminAllowed=false;
- if(profile.es_admin===true){
-  const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
-  adminAllowed=!assuranceError&&assurance?.currentLevel==="aal2";
- }
- if(!premiumActive&&!adminAllowed)return reply({error:profile.es_admin===true?"Administrator access requires verified MFA":"Premium subscription required"},403);
- let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
- try{return reply(calc(x));}catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
-});
+  if(province!=="alava"&&(homesRaw.trim()===""||!Number.isInteger(homes)||homes<0))throw new Error("Bizkaia y Gipuzkoa: indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
+  if(province==="alava"){tax=base*.04;reason="Tipo general alavés del 4 % para transmisión de vivienda; no se exige el límite de cinco viviendas ni la declaración responsable prevista en Bizkaia y Gipuzkoa.";}else{tax=base*.06;reason="Tipo del 6 %: no consta la declaración responsable necesaria para aplicar el tipo del 4 % o se supera el límite de titularidad de cinco viviendas";if(homes<=5&&foralGeneralDeclaration){tax=base*.04;reason="Tipo general para transmisión de vivienda del 4 %, con declaración responsable de no ser titular de más de cinco viviendas en más del 50 %";}if(homes>5){tax=base*.06;reason="Tipo general del 6 % por superar el límite de cinco viviendas con titularidad superior al 50 %; se comprueba por separado la posible aplicación del tipo reducido del 2,5 %.";}}
+   source=province==="bizkaia"?"Norma Foral 1/2011, art. 13, texto vigente 2026":province==="alava"?"Norma Foral 11/2003, art. 43, texto vigente 2026":"Norma Foral 18/1987, art. 11, redacción NF 1/2025";
+;
