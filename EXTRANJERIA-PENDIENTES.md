@@ -36,7 +36,7 @@
 - [x] Instrucciones SEM y fuentes de Justicia.
 - [x] Referencias iniciales por procedimiento y por documento, todas en estado pendiente de revisión.
 
-## Pendiente antes de considerar el simulador terminado
+Guía de despliegue: [EXTRANJERIA-DESPLIEGUE-SUPABASE.md](EXTRANJERIA-DESPLIEGUE-SUPABASE.md).\n\n## Pendiente antes de considerar el simulador terminado
 
 ### Bloqueo técnico: despliegue en Supabase
 - [ ] Aplicar las migraciones al proyecto Supabase.
