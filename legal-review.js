@@ -156,6 +156,8 @@
    else status(e.message,"error");
   }
  }
+ const monitorButton=$("legal-run-monitor");
+ if(monitorButton)monitorButton.addEventListener("click",async()=>{monitorButton.disabled=true;monitorButton.textContent="Consultando fuentes…";status("Comprobando fuentes oficiales y comparando huellas…");try{await api("POST",{action:"run_monitor"});await load();}catch(e){status(e.message,"error");}finally{monitorButton.disabled=false;monitorButton.textContent="Comprobar fuentes oficiales ahora";}});
  window.addEventListener("itprf-auth-ready",event=>{
   const profile=event.detail?.profile;
   if(!profile){status("Inicia sesión con la cuenta de administración para acceder a este panel.");return;}
