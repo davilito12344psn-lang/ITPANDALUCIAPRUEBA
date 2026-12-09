@@ -221,3 +221,10 @@ footer{line-height:1.8}
   .home-discover .service-choice p,
   .home-discover .home-secondary-grid .tile-photo p{font-size:.9rem}
 }
+
+
+/* Acceso destacado al centro de calculadoras en la ficha de trámite */
+.btn-calculadoras{background:#e8c879;color:#203746;border-color:#c49a3a;box-shadow:0 3px 10px rgba(32,55,70,.14)}
+.btn-calculadoras:hover{background:#f0d998;color:#172d3a;transform:translateY(-2px)}
+.btn-calculadoras span{font-size:1.05rem;line-height:1}
+@media(max-width:520px){.hero-actions{display:flex;flex-wrap:wrap;gap:10px}.hero-actions .btn{width:100%}}
