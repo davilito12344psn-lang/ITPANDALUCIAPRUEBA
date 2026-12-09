@@ -71,8 +71,9 @@
       else if(base<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43"};}
     }
     if(region==="pais-vasco" && province) {
-      const homes=Number($("house-homes-count")?.value);
-      if(["bizkaia","gipuzkoa"].includes(province) && (!Number.isInteger(homes)||homes<0)) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
+      const homesRaw=$("house-homes-count")?.value ?? "";
+      const homes=province==="alava"?0:Number(homesRaw);
+      if(["bizkaia","gipuzkoa"].includes(province) && (homesRaw.trim()===""||!Number.isInteger(homes)||homes<0)) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
       if(["bizkaia","gipuzkoa"].includes(province) && homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
       const areaValue=Number($("house-area")?.value);
       const eligibleSurface=areaValue>0&&areaValue<=120;
