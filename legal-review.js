@@ -39,7 +39,7 @@
   if(!pending.length){box.append(el("div","legal-empty","No hay citas pendientes. Las referencias aprobadas se muestran en el detalle del procedimiento."));return;}
   for(const item of pending){
    const card=el("article","legal-item"),meta=el("div","legal-meta",item.procedure_id+" · "+item.source_id+" · "+item.legal_review_status),h=el("h3","",item.article_ref),p=el("p","",item.legal_effect);
-   card.append(meta,h,p);
+   card.append(meta,h,p,el("div",item.hash_current&&item.quote_current?"legal-status success":"legal-status error",item.hash_current&&item.quote_current?"Texto vigente: huella y cita coinciden con el último artículo monitorizado.":"ATENCIÓN: no coincide con el último texto monitorizado; no aprobar hasta actualizar la cita."));
    if(item.exact_quote)card.append(el("blockquote","",item.exact_quote));
    card.append(link(item.source_url,"Consultar fuente oficial"));
    const actions=el("div","legal-actions");
@@ -67,6 +67,7 @@
    for(const citation of item.citations||[]){
     const citationBox=el("div","legal-citation-review");
     citationBox.append(el("div","legal-meta",citation.article_ref+" · "+citation.review_status+" · "+citation.source_id));
+    citationBox.append(el("div",citation.hash_current&&citation.quote_current?"legal-status success":"legal-status error",citation.hash_current&&citation.quote_current?"Texto vigente: huella y cita coinciden con el último artículo monitorizado.":"ATENCIÓN: cita desactualizada o extracto distinto al texto monitorizado."));
     citationBox.append(el("blockquote","",citation.exact_quote));
     citationBox.append(el("p","",citation.legal_effect||""));
     if(citation.source_url)citationBox.append(link(citation.source_url,"Abrir artículo en el BOE"));
