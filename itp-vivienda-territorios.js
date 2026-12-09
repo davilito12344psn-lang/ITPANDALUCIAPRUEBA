@@ -133,7 +133,8 @@
       const married=$("house-andalucia-married-free")?.checked===true;
       if(married&&shareRaw<=0)throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita exige que al menos uno de los adquirentes cumpla realmente el requisito del tipo reducido.");
       let reducedRate=0,reducedLabel="",reducedSource="Ley 5/2021, art. 43";
-      if(profile==="under35"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por adquirente menor de 35 años y vivienda habitual de valor ≤150.000 €.";}
+      const andaluciaAge=Number($("house-andalucia-free-age")?.value||0);
+      if(profile==="under35"&&andaluciaAge>0&&andaluciaAge<35&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por adquirente menor de 35 años y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="violence"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por víctima de violencia doméstica o terrorismo y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="rural"&&propertyValue<=150000&&/^2026-/.test(date)&&ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality))){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por vivienda habitual en municipio incluido en el anexo oficial de despoblación 2026 y valor ≤150.000 €.";reducedSource="Ley 5/2021, arts. 8 y 43.g; Resolución BOJA de 15-12-2025";}
       else if((["disability33to65","disability65"].includes(profile)||$("house-andalucia-family-disability")?.checked===true)&&propertyValue<=250000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por discapacidad igual o superior al 33 % del adquirente o integrante del núcleo familiar, y valor ≤250.000 €.";reducedSource="Ley 5/2021, art. 43.c, redacción Ley 8/2025";}
@@ -145,7 +146,7 @@
         result={tax,rate:tax/base,label:reducedLabel+" Participación con derecho al tipo reducido: "+(eligibleShare*100).toLocaleString("es-ES")+" %.",source:reducedSource,note:"El límite se comprueba sobre el valor del 100 % del inmueble y, en su caso, anejos adquiridos conjuntamente. Si hay varios compradores, indica el porcentaje de quienes cumplen los requisitos. La regla especial de matrimonio o pareja inscrita solo debe marcarse cuando la adquisición conjunta se realiza como tal y al menos uno cumple el requisito legal."};
       } else if(profile==="rural"){
         result.note="No se ha aplicado el 3,5 % rural: el municipio debe figurar en el anexo oficial de 2026 y el valor total del inmueble no puede superar 150.000 €. Comprueba la denominación oficial y la fecha de devengo.";
-      } else if(profile==="disability"){
+      } else if(profile==="under35"&&!(andaluciaAge>0&&andaluciaAge<35)){result.note="No se aplica el tipo andaluz del 3,5 % por edad: indica una edad inferior a 35 años y acredita el requisito. Si el valor total del inmueble no supera 150.000 €, puede corresponder el tipo habitual general del 6 %.";} else if(profile==="disability"){
         result.note="No se aplica el 3,5 % por discapacidad sin acreditar un grado legal igual o superior al 33 %. Selecciona el tramo correcto o comprueba el supuesto con el simulador Premium.";
       }
     }
@@ -212,10 +213,11 @@
       if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco" || region.value==="cantabria" || region.value==="asturias");
       if(province)province.required=isBasque;
       if($("house-type"))$("house-type").required=isBasque;
+      const andalusiaAgeField=$("house-andalucia-age-field");if(andalusiaAgeField)andalusiaAgeField.hidden=!(region.value==="andalucia"&&profile.value==="under35");
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
       const result=$("house-free-result");if(result)result.hidden=true;
     };
-    region.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);sync();
+    region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);sync();
     const button=$("house-free-calc");
     button?.addEventListener("click",e=>{
       e.preventDefault();e.stopImmediatePropagation();
