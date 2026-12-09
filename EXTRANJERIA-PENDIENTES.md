@@ -240,3 +240,6 @@ Se actualizó la cita de Supabase que estaba destinada a pruebas de permanencia 
 **Fuente BOE:** https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099&p=20260922&tn=0 (art. 126) y https://www.boe.es/eli/es/rd/2026/04/14/316 (nuevo art. 126.h).
 
 **Estado:** cita pendiente de revisión; sin hash ni aprobación. Commit del orientador: `709da35c1d273c49f94ad7b8839ffc1dd277d75a`. No se activan procedimientos.
+
+
+La misma comprobación se ha propagado también a las preguntas estructuradas de `ext_requirements` en Supabase: `protection_status` ahora explica la exclusión y el cómputo del art. 126.a)-b), y `residence_authorization` pregunta además por procedimientos pendientes conforme al nuevo art. 126.h). Ambas siguen siendo preguntas obligatorias para la evaluación, no decisiones automáticas de concesión o denegación.
