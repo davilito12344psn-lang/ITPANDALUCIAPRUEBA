@@ -166,7 +166,7 @@
         const max=Math.max(...vals);
         if(baseInput)baseInput.value=max>0?max.toFixed(2):"";
       };
-      for(const id of ["house-declared-value","house-market-value","m600-price","m600-reference"])$(id)?.addEventListener("input",refreshBase);
+      for(const id of ["house-declared-value","house-market-value","m600-price","m600-reference"])if($(id))$(id).oninput=refreshBase;
       refreshBase();
       const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields");
       if(astFields)astFields.hidden=region.value!=="asturias";
