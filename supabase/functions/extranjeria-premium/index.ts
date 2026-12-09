@@ -121,8 +121,8 @@ Deno.serve(async(req:Request)=>{
     const allowedMime=new Set(["application/pdf","text/plain","text/csv","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
     if(!path.startsWith(user.id+"/")||path.includes("..")||path.includes("\\")||!name||!allowedMime.has(mime)||!Number.isInteger(size)||size<1||size>10*1024*1024)return reply({error:"Invalid private document metadata"},400);
     const extension=name.split(".").pop()?.toLowerCase();
-    const extensions=new Set(["pdf","txt","csv","docx","xlsx"]);
-    if(!extension||!extensions.has(extension))return reply({error:"File extension not allowed"},400);
+    const mimeByExtension:Record<string,string>={pdf:"application/pdf",txt:"text/plain",csv:"text/csv",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"};
+    if(!extension||mimeByExtension[extension]!==mime)return reply({error:"File extension and MIME type do not match"},400);
     const {data:session,error:sessionError}=await supabase.from("ext_sessions").select("id,procedure_id").eq("id",input.session_id).eq("user_id",user.id).maybeSingle();
     if(sessionError||!session)return reply({error:"Session not found"},404);
     const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
