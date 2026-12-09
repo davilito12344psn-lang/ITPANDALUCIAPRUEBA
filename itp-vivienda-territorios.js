@@ -18,7 +18,7 @@
   const sourceUrls = {
     andalucia:"https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-transmisiones.html",
     aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
-    asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945",
+    asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1",
     baleares:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925",
     canarias:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",
     cantabria:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",
@@ -54,7 +54,7 @@
       case "aragon": {const t=progressive(base,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);return {tax:t,rate:effective(t,base),label:"Escala general aragonesa por valor del inmueble",source:"D. Legislativo 1/2005, art. 121-1"};}
       case "asturias": {const r=base<=300000?.08:base<=500000?.09:.10;return {tax:base*r,rate:r,label:"Tipo según valor íntegro del inmueble",source:"D. Legislativo 2/2014, art. 26"};}
       case "baleares": {const t=progressive(base,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala balear",source:"D. Legislativo 1/2014, art. 10"};}
-      case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %; no se aplica el 5 % reducido sin verificar los requisitos",source:"D. Legislativo 1/2009, arts. 31 a 38"};
+      case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %",source:"D. Legislativo 1/2009, art. 31, redacción Ley 9/2025"};
       case "cantabria": return {tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};
       case "castilla-la-mancha": return {tax:base*.09,rate:.09,label:"Tipo general del 9 %",source:"Ley 8/2013, art. 19"};
       case "castilla-leon": {const t=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;return {tax:t,rate:effective(t,base),label:"8 % hasta 250.000 € y 10 % sobre el exceso",source:"D. Legislativo 1/2013, art. 25"};}
@@ -85,6 +85,19 @@
     const date=$("m600-date")?.value||"2026-12-09";
     if(!/^2026-/.test(date)) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
     let result=standard(region,base,date,province);
+    if(region==="asturias" && use==="habitual") {
+      const age=Number($("house-asturias-free-age")?.value||0);
+      const eligible=(profile==="under36"&&age>0&&age<=35)||(profile==="family"&&$("house-asturias-free-family-title")?.checked===true)||(profile==="singleParent"&&$("house-asturias-free-single-parent")?.checked===true)||(profile==="violence"&&$("house-asturias-free-vawg")?.checked===true)||(profile==="rural"&&$("house-asturias-free-rural")?.checked===true);
+      if(eligible&&$("house-asturias-free-occupation")?.checked===true&&$("house-asturias-free-all-buyers")?.checked===true) {
+        const rate=base<=150000?.04:.06;
+        result={tax:base*rate,rate,label:"Tipo reducido asturiano del "+(rate*100)+" % para vivienda habitual: colectivo o concejo elegible y compromiso de ocupación en seis meses y permanencia de tres años",source:"D. Legislativo 2/2014, art. 32 bis",note:"El tipo se aplica también, dentro de los límites legales, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente. Verifica los datos del concejo y la acreditación del colectivo."};
+      } else {
+        result.note="Asturias contempla el 4 % hasta 150.000 € y el 6 % por encima para vivienda habitual de jóvenes hasta 35 años, familias numerosas, familias monoparentales, mujeres víctimas de violencia de género y viviendas en concejos que cumplan el art. 32 bis.4. No se aplica sin acreditar los requisitos y el compromiso de ocupación.";
+      }
+    }
+    if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000) {
+      result={tax:base*.05,rate:.05,label:"Tipo canario del 5 % para vivienda habitual con base imponible total ≤200.000 € y requisitos de todos los adquirentes y titularidad previa",source:"D. Legislativo 1/2009, art. 31.1.a, redacción Ley 9/2025",note:"Todos los adquirentes deben ser personas físicas y destinarla a vivienda habitual. Si alguno es titular de otra vivienda, debe transmitirla en escritura pública dentro de dos años. Incluye garajes y anexos transmitidos conjuntamente en el límite."};
+    }
     if(region==="cantabria") { const source="D. Legislativo 62/2008, art. 9, apartados 2 a 7"; let tax=base*.09,label="Tipo general cántabro del 9 %"; if(use==="habitual"){tax=Math.min(base,300000)*.07+Math.max(0,base-300000)*.09;label="Vivienda habitual: 7 % hasta 300.000 € y 9 % sobre el exceso";} result={tax,rate:effective(tax,base),label,source,note:profile!=="none"?"La calculadora gratuita no aplica tipos especiales cántabros: requieren verificar edad, acreditaciones, límites y participación de cada adquirente en el simulador avanzado.":""}; }
     if(region==="andalucia" && use==="habitual") {
       const declaredPrice=Number($("m600-price")?.value||0);
@@ -126,6 +139,9 @@
     if(!region)return;
     const sync=()=>{
       const isBasque=region.value==="pais-vasco";
+      const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields");
+      if(astFields)astFields.hidden=region.value!=="asturias";
+      if(canaryFields)canaryFields.hidden=region.value!=="canarias";
       if(provinceWrap)provinceWrap.hidden=!isBasque;
       if(areaWrap)areaWrap.hidden=!isBasque;
       const homesWrap=$("house-homes-wrap"),generalDeclarationWrap=$("house-foral-general-declaration-wrap"),checks=$("house-foral-checks"),typeWrap=$("house-type-wrap"),plotWrap=$("house-plot-wrap"),foralNote=$("house-foral-note");
@@ -153,7 +169,7 @@
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
     },true);
-    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-type"))$("house-type").value="";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-foral-general-declaration"))$("house-foral-general-declaration").checked=false;if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
+    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-type"))$("house-type").value="";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-foral-general-declaration"))$("house-foral-general-declaration").checked=false;if($("house-asturias-free-age"))$("house-asturias-free-age").value="";for(const id of ["house-asturias-free-occupation","house-asturias-free-all-buyers","house-asturias-free-family-title","house-asturias-free-single-parent","house-asturias-free-vawg","house-asturias-free-rural","house-canarias-free-all-buyers","house-canarias-free-no-home"])if($(id))$(id).checked=false;if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
     window.ITPRFHouseTerritory={calculate,regions};
   });
 })();
