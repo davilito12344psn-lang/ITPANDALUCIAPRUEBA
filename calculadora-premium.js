@@ -131,7 +131,7 @@
             environmental: $('itp-etiqueta').value, price, declared, tableDirect,
             tableInitial, adminValue, cvf: num('itp-potencia'),
             tableConsulted: $('itp-tabla-consultada').checked,
-            previousUse: $('itp-uso').value, vehicleCondition: $('itp-estado').value,
+            previousUse: $('itp-uso').value, specialUseOver6Months: $('itp-uso-exclusivo').checked, vehicleCondition: $('itp-estado').value,
             hasCharges: $('itp-cargas').checked, relatedParties: $('itp-vinculadas').checked
           })
         });
