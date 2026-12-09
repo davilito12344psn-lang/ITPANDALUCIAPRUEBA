@@ -18,6 +18,11 @@
   ];
   const root = document.createElement("section");
   root.id = "itprf-assistant";
+  root.style.setProperty("position","fixed","important");
+  root.style.setProperty("left","16px","important");
+  root.style.setProperty("right","auto","important");
+  root.style.setProperty("bottom","18px","important");
+  root.style.setProperty("z-index","1201","important");
   root.innerHTML = `
     <button class="ia-launch" type="button" aria-expanded="false" aria-controls="ia-panel"><span aria-hidden="true">✦</span><span class="ia-launch-label">¿Necesitas ayuda?</span></button>
     <section class="ia-panel" id="ia-panel" role="dialog" aria-label="Asistente IA de ITPRF Andalucía" aria-modal="false" hidden>
