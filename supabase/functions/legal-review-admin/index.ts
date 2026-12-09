@@ -69,7 +69,8 @@ Deno.serve(async(req:Request)=>{
      const reader=response.body?.getReader();let total=0;const chunks:Uint8Array[]=[];
      if(reader){while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>2*1024*1024){await reader.cancel();throw new Error("Fuente supera el límite de 2 MB.");}chunks.push(value);}}
      const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
-     const monitorBytes=new TextEncoder().encode(new TextDecoder().decode(bytes));\n     const digest=await crypto.subtle.digest("SHA-256",monitorBytes);
+     const monitorBytes=new TextEncoder().encode(new TextDecoder().decode(bytes));
+     const digest=await crypto.subtle.digest("SHA-256",monitorBytes);
      const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
      const previous=source.last_content_hash;
      const update={last_checked_at:new Date().toISOString(),last_http_status:response.status,last_error:null,last_content_hash:hash,last_etag:response.headers.get("etag"),last_modified:response.headers.get("last-modified")};
