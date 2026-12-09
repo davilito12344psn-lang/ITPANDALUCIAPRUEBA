@@ -153,7 +153,7 @@
         if (table === 0 && adminValue === 0) details.push('No se ha introducido un valor fiscal oficial de tablas/ATRIAN ni una valoración administrativa individual. La base queda pendiente de contrastar con la valoración fiscal oficial.');
         if (adminValue > 0) details.push('El valor fiscal individual comunicado por la Administración se ha comparado en el servidor con el contrato, las tablas y el importe declarado.');
         if (tableDirect > 0) details.push('Se utiliza el valor final de tablas introducido; el servidor no aplica una segunda depreciación.');
-        else if (tableInitial > 0 && dep !== null) details.push('Valor inicial de tablas ' + money(tableInitial) + ' × coeficiente de antigüedad ' + (dep * 100).toLocaleString('es-ES') + ' % = ' + money(table) + '. Verifica que modelo, versión, periodo comercial y uso coinciden exactamente con la Orden HAC/1501/2025.');
+        else if (tableInitial > 0 && dep !== null) details.push('Valor inicial de tablas ' + money(tableInitial) + ' × coeficiente total de antigüedad y uso especial, si procede ' + (dep * 100).toLocaleString('es-ES') + ' % = ' + money(table) + '. Verifica que modelo, versión, periodo comercial y uso coinciden exactamente con la Orden HAC/1501/2025.');
         else if (tableInitial > 0) details.push('No se ha aplicado depreciación al precio inicial de tablas porque falta la fecha de primera matriculación.');
         if ($('itp-estado').value !== 'normal') details.push('El estado especial se ha señalado para revisión; no se ha aplicado una reducción automática.');
         if ($('itp-uso').value !== 'particular') details.push('El uso anterior se ha señalado para revisión de la valoración fiscal.');
