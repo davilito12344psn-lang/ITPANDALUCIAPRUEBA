@@ -16,7 +16,7 @@
   ];
   const provinces = [["alava","Álava"],["bizkaia","Bizkaia"],["gipuzkoa","Gipuzkoa"]];
   const sourceUrls = {
-    andalucia:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-13663",
+    andalucia:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",
     aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
     asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945",
     baleares:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925",
