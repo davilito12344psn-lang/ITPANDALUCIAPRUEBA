@@ -86,7 +86,7 @@ Deno.serve(async(req:Request)=>{
       if(!validId(sessionId))return reply({error:"Invalid session id"},400);
       const {data:session,error}=await supabase.from("ext_sessions").select("id,user_id,procedure_id,procedure_version,answers,assessment,created_at").eq("id",sessionId).eq("user_id",user.id).maybeSingle();
       if(error||!session)return reply({error:"Session not found"},404);
-      const {data:statuses}=await supabase.from("ext_document_status").select("document_id,status,notes,expires_on,updated_at").eq("session_id",sessionId).eq("user_id",user.id);
+      const {data:statuses}=await supabase.from("ext_document_status").select("document_id,status,notes,expires_on,updated_at,file_path,file_name,file_size,file_mime,uploaded_at").eq("session_id",sessionId).eq("user_id",user.id);
       return reply({session,documents:statuses??[]});
     }
     const {data:procedures,error}=await supabase.from("ext_procedures").select("*").order("name");
@@ -106,6 +106,38 @@ Deno.serve(async(req:Request)=>{
 
   let input:Record<string,unknown>;
   try{input=await body(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
+  if(input.action==="attach_document"){
+    if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
+    const path=safeText(input.file_path,500),name=safeText(input.file_name,150),mime=safeText(input.file_mime,120),size=Number(input.file_size);
+    const allowedMime=new Set(["application/pdf","text/plain","text/csv","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
+    if(!path.startsWith(user.id+"/")||path.includes("..")||path.includes("\\\\")||!name||!allowedMime.has(mime)||!Number.isInteger(size)||size<1||size>10*1024*1024)return reply({error:"Invalid private document metadata"},400);
+    const extension=name.split(".").pop()?.toLowerCase();
+    const extensions=new Set(["pdf","txt","csv","docx","xlsx"]);
+    if(!extension||!extensions.has(extension))return reply({error:"File extension not allowed"},400);
+    const {data:session,error:sessionError}=await supabase.from("ext_sessions").select("id,procedure_id").eq("id",input.session_id).eq("user_id",user.id).maybeSingle();
+    if(sessionError||!session)return reply({error:"Session not found"},404);
+    const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
+    if(docError||!doc)return reply({error:"Document does not belong to this procedure"},404);
+    const storage=supabase.storage.from("premium-calculator-documents");
+    const {data:signed,error:signedError}=await storage.createSignedUrl(path,60);
+    if(signedError||!signed?.signedUrl)return reply({error:"The uploaded private file could not be verified"},400);
+    const {data:current}=await supabase.from("ext_document_status").select("status,notes,expires_on").eq("session_id",session.id).eq("document_id",doc.id).eq("user_id",user.id).maybeSingle();
+    const {data:saved,error:saveError}=await supabase.from("ext_document_status").upsert({
+      session_id:session.id,document_id:doc.id,user_id:user.id,status:current?.status??"not_started",notes:current?.notes??"",expires_on:current?.expires_on??null,
+      file_path:path,file_name:name,file_size:size,file_mime:mime,uploaded_at:new Date().toISOString(),updated_at:new Date().toISOString()
+    },{onConflict:"session_id,document_id"}).select("document_id,file_name,file_size,file_mime,uploaded_at").single();
+    if(saveError)return reply({error:"Could not attach the private document"},500);
+    return reply({success:true,document:saved});
+  }
+  if(input.action==="delete_document_file"){
+    if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
+    const {data:current,error:currentError}=await supabase.from("ext_document_status").select("id,file_path").eq("session_id",input.session_id).eq("document_id",input.document_id).eq("user_id",user.id).maybeSingle();
+    if(currentError||!current)return reply({error:"Document status not found"},404);
+    if(current.file_path){const {error:removeError}=await supabase.storage.from("premium-calculator-documents").remove([current.file_path]);if(removeError)return reply({error:"Could not remove the private file"},500);}
+    const {error:updateError}=await supabase.from("ext_document_status").update({file_path:null,file_name:null,file_size:null,file_mime:null,uploaded_at:null,updated_at:new Date().toISOString()}).eq("id",current.id);
+    if(updateError)return reply({error:"Could not clear private file metadata"},500);
+    return reply({success:true});
+  }
   if(input.action==="update_document_status"){
     if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
     if(typeof input.status!=="string"||!STATUSES.has(input.status))return reply({error:"Invalid document status"},400);
