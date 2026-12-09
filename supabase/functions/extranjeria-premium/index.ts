@@ -110,7 +110,7 @@ Deno.serve(async(req:Request)=>{
     if(!validId(input.session_id)||!validId(input.document_id))return reply({error:"Invalid session or document id"},400);
     const path=safeText(input.file_path,500),name=safeText(input.file_name,150),mime=safeText(input.file_mime,120),size=Number(input.file_size);
     const allowedMime=new Set(["application/pdf","text/plain","text/csv","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
-    if(!path.startsWith(user.id+"/")||path.includes("..")||path.includes("\\\\")||!name||!allowedMime.has(mime)||!Number.isInteger(size)||size<1||size>10*1024*1024)return reply({error:"Invalid private document metadata"},400);
+    if(!path.startsWith(user.id+"/")||path.includes("..")||path.includes("\\")||!name||!allowedMime.has(mime)||!Number.isInteger(size)||size<1||size>10*1024*1024)return reply({error:"Invalid private document metadata"},400);
     const extension=name.split(".").pop()?.toLowerCase();
     const extensions=new Set(["pdf","txt","csv","docx","xlsx"]);
     if(!extension||!extensions.has(extension))return reply({error:"File extension not allowed"},400);
