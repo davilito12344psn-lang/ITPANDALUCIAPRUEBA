@@ -85,6 +85,7 @@
     const date=$("m600-date")?.value||"2026-12-09";
     if(!/^2026-/.test(date)) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
     let result=standard(region,base,date,province);
+    if(region==="cantabria") { if(use==="habitual") { result={tax:Math.min(base,300000)*.07+Math.max(0,base-300000)*.09,rate:effective(Math.min(base,300000)*.07+Math.max(0,base-300000)*.09,base),label:"Vivienda habitual cántabra: 7 % hasta 300.000 € y 9 % sobre el exceso",source:"D. Legislativo 62/2008, art. 9"}; if(["family","singleParent","disability33to65"].includes(profile)){const t=Math.min(base,300000)*.04+Math.max(0,base-300000)*.09;result={tax:t,rate:effective(t,base),label:"Tipo reducido cántabro: 4 % hasta 300.000 € y 9 % sobre el exceso, sujeto a requisitos",source:"D. Legislativo 62/2008, art. 9"};}} else {result={tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};} }
     if(region==="andalucia" && use==="habitual") {
       if(["under35","violence","rural"].includes(profile)&&base<=150000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (colectivo y límite de valor), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
       else if(["disability","family"].includes(profile)&&base<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
