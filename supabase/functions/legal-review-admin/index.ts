@@ -153,7 +153,7 @@ Deno.serve(async(req:Request)=>{
     const {data:citations,error:ce}=await client.from("ext_citations").select("id,legal_review_status,hash_current,quote_current,exact_quote").eq("document_id",id);
     if(ce||!citations?.length||citations.some((c:any)=>c.legal_review_status!=="approved"||!c.hash_current||!c.quote_current||!c.exact_quote))throw new Error("Bloqueado: el documento necesita al menos una cita propia cotejada y aprobada.");
    }
-   const {error:updateError}=await client.from("ext_documents").update({review_status:input.status}).eq("id",id);if(updateError)throw updateError;
+   const {error:updateError}=await client.from("ext_documents").update({review_status:input.status,reviewed_by:userId,reviewed_at:new Date().toISOString(),review_note:text(input.review_note,1000)}).eq("id",id);if(updateError)throw updateError;
   }else if(action==="review_procedure"){
    if(!idOk(id)||!["approve","suspend","draft"].includes(text(input.decision)))throw new Error("Invalid procedure decision.");
    if(input.confirmed!==true)throw new Error("La confirmación de revisión es obligatoria.");
@@ -168,7 +168,7 @@ Deno.serve(async(req:Request)=>{
     if(!c.data?.length||c.data.some((x:any)=>x.legal_review_status!=="approved"||!x.hash_current||!x.quote_current||!x.exact_quote))throw new Error("Bloqueado: todas las citas, incluidas las documentales, deben estar cotejadas y aprobadas.");
     if(!d.data?.length||d.data.some((x:any)=>x.review_status!=="approved"))throw new Error("Bloqueado: todos los documentos activos deben estar aprobados.");
     if(!r.data?.length||!s.data?.length)throw new Error("Bloqueado: faltan preguntas o pasos activos.");
-    const {error}=await client.from("ext_procedures").update({legal_review_status:"approved",enabled:true,version:1,updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;
+    const {data:currentProcedure,error:procedureError}=await client.from("ext_procedures").select("version").eq("id",id).single();if(procedureError||!currentProcedure)throw new Error("No se pudo leer la versión jurídica actual.");const reviewedAt=new Date().toISOString();const {error}=await client.from("ext_procedures").update({legal_review_status:"approved",enabled:true,version:(currentProcedure.version||0)+1,legal_reviewed_at:reviewedAt,legal_reviewed_by:userId,legal_review_note:text(input.review_note,2000),updated_at:reviewedAt}).eq("id",id);if(error)throw error;
    }else{
     const status=input.decision==="suspend"?"suspended":"draft";
     const {error}=await client.from("ext_procedures").update({legal_review_status:status,enabled:false,updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;
