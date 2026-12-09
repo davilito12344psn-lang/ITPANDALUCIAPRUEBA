@@ -530,3 +530,42 @@ input,select,textarea{accent-color:#087f83}
 .itprf-choice:focus-visible{outline:3px solid rgba(11,133,135,.3);outline-offset:3px}
 @media(max-width:600px){.itprf-choice-grid{grid-template-columns:1fr;gap:8px}.itprf-choice{min-height:50px;padding:11px 13px}}
 @media(prefers-reduced-motion:reduce){.itprf-choice{transition:none}.itprf-choice:hover{transform:none}}
+
+
+/* SISTEMA COMÚN DE CONTROLES · CALCULADORAS, MODELOS Y SIMULADORES */
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) select,
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) input:not([type=checkbox]):not([type=radio]):not([type=file]),
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) textarea{
+  min-height:48px;border:1px solid #d3dfe4;border-radius:13px;
+  background-color:#fbfdfd;color:#203b49;padding:11px 14px;
+  font:inherit;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) select{
+  appearance:none;padding-right:42px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233d6675' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:18px;
+}
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) select:hover,
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) input:hover,
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) textarea:hover{border-color:#9bb8c2;background-color:#fff}
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) select:focus,
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) input:focus,
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) textarea:focus{
+  outline:0;border-color:#168b8c;box-shadow:0 0 0 4px rgba(22,139,140,.13);background:#fff
+}
+:where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) label{
+  color:#254555;font-weight:720;letter-spacing:-.01em
+}
+.ui-choice-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.ui-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.ui-choice-card{display:flex;align-items:center;gap:11px;min-height:58px;padding:12px 14px;border:1px solid #d7e2e6;border-radius:14px;background:linear-gradient(145deg,#fff,#f6f9fa);color:#294654;text-align:left;font:inherit;font-weight:650;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.ui-choice-card:before{content:"";width:17px;height:17px;flex:0 0 17px;border:2px solid #a9bdc5;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #fff}
+.ui-choice-card:hover{transform:translateY(-2px);border-color:#8eb2bc;box-shadow:0 8px 18px rgba(28,66,82,.08)}
+.ui-choice-card[aria-pressed=true]{border-color:#168b8c;background:linear-gradient(135deg,#e9f7f5,#f8fbfb);box-shadow:0 0 0 2px rgba(22,139,140,.12);color:#174c56}
+.ui-choice-card[aria-pressed=true]:before{border-color:#168b8c;background:#168b8c;box-shadow:inset 0 0 0 4px #fff}
+.ui-choice-card:focus-visible{outline:3px solid #c6a36a;outline-offset:3px}
+@media(max-width:600px){.ui-choice-grid{grid-template-columns:1fr}.ui-choice-card{min-height:52px}}
+:root[data-theme="dark"] :where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) select,
+:root[data-theme="dark"] :where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) input,
+:root[data-theme="dark"] :where(.form-group,.tax-grid,.tax-panel,.itp-field,.house-field,.premium-question-form,.form-grid) textarea{background-color:#22343e;color:#edf5f6;border-color:#49606b}
+:root[data-theme="dark"] .ui-choice-card{background:#22343e;color:#edf5f6;border-color:#49606b}
