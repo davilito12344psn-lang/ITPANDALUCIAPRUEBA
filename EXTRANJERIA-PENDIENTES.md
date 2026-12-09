@@ -162,3 +162,27 @@ Se corrigieron dos registros de cita que describían de forma demasiado amplia e
 - Se registraron extractos cortos del fallo/auto para orientar la revisión.
 
 **Alcance:** esta corrección de contenido no supone aprobación jurídica ni validación de hash de fuente. Las dos citas siguen pendientes de revisión formal; no se han activado procedimientos.
+
+
+## Segunda tanda de cotejo documental — 9 de diciembre de 2026
+
+Se ha contrastado directamente con el texto consolidado del BOE (última actualización publicada 15/04/2026) el fundamento documental de cinco citas de los recorridos de arraigo y familiares, y se han corregido en Supabase sus referencias y extractos:
+
+- Arraigo — antecedentes penales: RD 1155/2024, art. 130.2. La exigencia se limita a los supuestos enumerados en el precepto y a personas mayores de edad penal; el certificado se refiere a los países de residencia durante los cinco años anteriores a la entrada en España, con las excepciones previstas en el propio apartado.
+- Familiares de españoles — identificación del familiar español: art. 96.a).1.º.
+- Familiares de españoles — identificación del familiar extranjero: art. 96.b).1.º.
+- Familiares de españoles — acreditación del vínculo: art. 96.b).2.º.
+- Familiares de españoles — dependencia/cargo: art. 96.b).3.º y 4.º; se ha marcado expresamente como exigencia condicionada, no universal.
+
+También se han actualizado los campos `legal_basis` de los cinco documentos correspondientes en el catálogo. Las citas y documentos continúan en `pending_review`; no se ha escrito ninguna aprobación ni se han activado procedimientos.
+
+**Verificación posterior en base de datos:** 47 citas totales; 7 con algún extracto literal; 0 con hash y cita marcados como verificados; 0 aprobadas. Catálogo: 28 documentos; 0 aprobados. Los siete extractos existentes son material de cotejo pendiente, no equivalen a verificación de huella ni aprobación jurídica.
+
+**Importante sobre el estado anterior:** la auditoría inicial indicaba que ninguna cita tenía extracto. Esa cifra describía el estado previo a las dos citas de la STS 868/2026 y a esta segunda tanda; la cifra vigente tras esta actualización es 7/47.
+
+Fuentes oficiales de cotejo:
+- Reglamento consolidado: https://www.boe.es/eli/es/rd/2024/11/19/1155/con
+- RD 316/2026: https://www.boe.es/eli/es/rd/2026/04/14/316
+- Instrucciones de Migraciones: https://www.inclusion.gob.es/es/web/migraciones/instrucciones
+
+El texto consolidado del BOE advierte que tiene carácter informativo; para aprobación jurídica final deben cotejarse también las publicaciones oficiales modificativas y cualquier corrección o resolución posterior aplicable.
