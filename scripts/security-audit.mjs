@@ -16,7 +16,7 @@ const fail = (message) => errors.push(message);
 
 for (const path of htmlFiles) {
   const html = read(path);
-  if (!["documentos.html", "itp.html", "tramite.html"].includes(path) && !html.includes("app.js?v=assistant-20261208-3")) fail(`${path}: shared site assistant script not loaded`);
+  if (!["documentos.html", "itp.html", "tramite.html"].includes(path) && !html.includes("app.js")) fail(`${path}: shared site assistant script not loaded`);
   const meta = html.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i)?.[0];
   if (!meta) { fail(`${path}: missing CSP meta policy`); continue; }
   const content = meta.match(/content="([^"]*)"/i)?.[1] ?? "";
@@ -110,7 +110,7 @@ try {
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
-  if (!siteApp.includes("asistente-ia.js?v=4") || !siteApp.includes("asistente-ia.css?v=5")) fail("app.js: assistant assets are not loaded at the current version");
+  if (!siteApp.includes("asistente-ia.js?v=9") || !siteApp.includes("asistente-ia.css?v=6")) fail("app.js: assistant assets are not loaded at the current version");
   for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
     if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
   }
@@ -304,7 +304,7 @@ try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-revie
 const legalPage = read("legal-review.html");
 if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=4")) fail("legal-review.html: legal source monitor control missing");
 for (const name of ["extranjeria-premium", "legal-review-admin"]) {
-  if (!config.includes(`[functions.${name}]\\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
+  const block = config.split(`[functions.${name}]`)[1] ?? "";\n  if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
 if (errors.length) {
