@@ -305,7 +305,7 @@ if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !immigra
 try { new Function(read("extranjeria-orientador.js")); } catch (error) { fail(`extranjeria-orientador.js: syntax error: ${error.message}`); }
 try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-review.js: syntax error: ${error.message}`); }
 const legalPage = read("legal-review.html");
-if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=5")) fail("legal-review.html: legal source monitor control missing");
+if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=6")) fail("legal-review.html: legal source monitor control missing");
 for (const name of ["extranjeria-premium", "legal-review-admin"]) {
   const block = config.split(`[functions.${name}]`)[1] ?? "";
   if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
