@@ -62,7 +62,7 @@
       case "extremadura": {const t=progressive(base,[[360000,.08],[600000,.10],[Infinity,.11]]);return {tax:t,rate:effective(t,base),label:"Escala general extremeña por tramos",source:"D. Legislativo 1/2018, art. 36"};}
       case "galicia": return {tax:base*.08,rate:.08,label:"Tipo general gallego del 8 %; posible 7 % para vivienda habitual con límites de precio y patrimonio",source:"D. Legislativo 1/2011, art. 14, redacción 27-3-2026"};
       case "madrid": return {tax:base*.06,rate:.06,label:"Tipo general madrileño del 6 %",source:"D. Legislativo 1/2010, art. 28"};
-      case "murcia": return {tax:base*.0775,rate:.0775,label:"Tipo general murciano del 7,75 %; existen tipos del 3 % para jóvenes hasta 40 años y familias numerosas sujetos a renta",source:"D. Legislativo 1/2010, art. 6.1, 6.5 y 6.6"};
+      case "murcia": return {tax:base*.08,rate:.08,label:"Tipo general murciano del 8 %; existen tipos reducidos del 3 % para jóvenes hasta 40 años, personas con discapacidad ≥65 % y familias numerosas, sujetos a requisitos",source:"D. Legislativo 1/2010, art. 6, texto vigente 2026"};
       case "rioja": return {tax:base*.07,rate:.07,label:"Tipo general riojano del 7 %; tipos reducidos del 3 %, 4 % y 5 % en supuestos tasados",source:"Ley 10/2017, arts. 44 y 45"};
       case "valencia": {const r=devengo>="2026-06-01"?(base>1000000?.11:.09):.10;return {tax:base*r,rate:r,label:devengo>="2026-06-01"?(r===.11?"Tipo del 11 % por valor superior a 1.000.000 €":"Tipo general del 9 % desde 1-6-2026"):"Tipo general anterior al 1-6-2026: 10 %",source:"Ley 13/1997, art. 13.Uno"};}
       case "navarra": return {tax:base*.06,rate:.06,label:"Tipo general navarro del 6 % (sin beneficio especial acreditado)",source:"DFL 129/1999, art. 8"};
