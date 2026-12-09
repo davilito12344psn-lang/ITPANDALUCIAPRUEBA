@@ -27,7 +27,7 @@ function render(){
  const actions=el("div","imm-step-actions");
  if(step>0){const back=el("button","btn btn-secondary","Anterior");back.type="button";back.addEventListener("click",()=>{capture();step--;render();});actions.append(back);}
  if(step<2){const next=el("button","btn btn-primary",step===1?"Generar mi hoja de ruta":"Continuar");next.type="button";next.addEventListener("click",()=>{capture();if(step===0&&!answers.location){out.prepend(el("p","tax-alert","Selecciona dónde te encuentras."));return;}if(step===1&&route.questions.some(q=>!answers[q[0]])){out.prepend(el("p","tax-alert","Completa las preguntas para generar el resultado."));return;}step++;render();});actions.append(next);}
- else{const again=el("button","btn btn-secondary","Nueva consulta");again.type="button";again.addEventListener("click",()=>{answers={};step=0;render();});const print=el("button","btn btn-primary","Imprimir / guardar PDF");print.type="button";print.addEventListener("click",()=>window.print());actions.append(again,print);}
+ else{const again=el("button","btn btn-secondary","Nueva consulta");again.type="button";again.addEventListener("click",()=>{answers={};step=0;render();});const print=el("button","btn btn-primary","Imprimir / guardar PDF");print.type="button";print.addEventListener("click",()=>{document.body.classList.add("print-extranjeria-guide");const cleanup=()=>document.body.classList.remove("print-extranjeria-guide");window.addEventListener("afterprint",cleanup,{once:true});window.print();setTimeout(cleanup,1500);});actions.append(again,print);}
  out.append(actions);
 }
 function result(){
