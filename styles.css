@@ -281,3 +281,141 @@ footer{line-height:1.8}
  .home-discover .service-choice-grid,.home-discover .home-secondary-grid{grid-template-columns:minmax(0,1fr)}
  .home-discover .service-choice-grid>.service-choice{min-height:225px}
 }
+
+
+/* =========================================================
+   ITPRF ANDALUCÍA · REFRESCO VISUAL 2026
+   Capa transversal: más aire, contraste amable y microinteracción.
+   No altera formularios, cálculos, permisos ni flujos funcionales.
+   ========================================================= */
+:root{
+ --bg:#f4f7f8;--paper:#ffffff;--navy:#17394b;--ink:#243b49;
+ --muted:#687d88;--gold:#c5a36b;--sage:#e3efed;--line:#e1e9ec;
+ --shadow:0 12px 32px rgba(23,57,75,.075);
+ --shadow-hover:0 18px 42px rgba(23,57,75,.13);
+ --accent:#0b8587;--accent-soft:#e5f4f2;
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(11,133,135,.055),transparent 34%),
+ linear-gradient(180deg,#f7f9fa 0%,#f1f5f6 100%);
+ color:var(--ink);line-height:1.62;
+}
+::selection{background:#c9e8e4;color:#17394b}
+a{transition:color .18s ease}
+.navbar{
+ min-height:72px;padding:12px clamp(18px,4vw,58px);
+ background:rgba(20,49,65,.96);border-bottom:1px solid rgba(255,255,255,.1);
+ box-shadow:0 5px 24px rgba(16,43,57,.12);
+}
+.nav-logo{font-size:.94rem;letter-spacing:.09em}
+.nav-links{gap:4px}
+.nav-links a{border-radius:11px;padding:8px 11px;font-weight:600;transition:background .2s ease,color .2s ease,transform .2s ease}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.13);color:#fff;transform:translateY(-1px)}
+.nav-menu-btn{border-radius:10px;padding:7px 10px}
+.container,.account-shell{max-width:1180px}
+.container{padding-top:clamp(28px,5vw,58px)}
+h1,h2,h3{letter-spacing:-.025em}
+h1{font-weight:780;line-height:1.1}
+h2{font-weight:750;line-height:1.2}
+p,li{line-height:1.68}
+.lead{font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.7}
+.eyebrow{letter-spacing:.13em;color:#9a7848}
+.card,.tile,.detail-panel,.detail-aside,.account-panel,.account-tools{
+ border-color:var(--line);border-radius:20px;box-shadow:var(--shadow);
+}
+.card{padding:clamp(19px,3vw,28px);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:#cbdcde}
+.btn{
+ min-height:44px;border-radius:13px;padding:11px 18px;font-weight:720;
+ transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease;
+}
+.btn-primary{background:linear-gradient(135deg,#17475a,#087f83);box-shadow:0 6px 15px rgba(8,105,111,.16)}
+.btn-primary:hover{background:linear-gradient(135deg,#1d566a,#079093);transform:translateY(-2px);box-shadow:0 10px 22px rgba(8,105,111,.22)}
+.btn-secondary{border-color:#d2dfe2;background:#fff;color:#294858}
+.btn-secondary:hover{background:#edf6f5;border-color:#a9c9c8;transform:translateY(-2px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid rgba(11,133,135,.35);outline-offset:3px
+}
+.form-group input,.form-group textarea,.form-group select,
+.auth-field input,.message-compose input,.message-compose textarea{
+ border:1px solid #d5e0e4;border-radius:12px;background:#fff;
+ transition:border-color .18s ease,box-shadow .18s ease;
+}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus,
+.auth-field input:focus,.message-compose input:focus,.message-compose textarea:focus{
+ border-color:#53a7a5;box-shadow:0 0 0 4px rgba(11,133,135,.09);outline:0
+}
+.detail-hero{
+ border-radius:24px;overflow:hidden;min-height:300px;
+ box-shadow:0 18px 42px rgba(17,48,64,.15);
+}
+.detail-hero:before{background:linear-gradient(90deg,rgba(13,39,53,.88),rgba(13,39,53,.42) 65%,rgba(13,39,53,.12))}
+.detail-hero h1,.detail-hero p{color:#fff}
+.detail-layout{gap:24px}
+.detail-panel,.detail-aside{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.7vw,28px)}
+details{
+ border:1px solid #e1e9ec;border-radius:14px;background:#fff;
+ padding:14px 17px;margin:12px 0;transition:border-color .2s ease,box-shadow .2s ease;
+}
+details[open]{border-color:#c4dcda;box-shadow:0 8px 20px rgba(23,57,75,.055)}
+details summary{font-weight:720;color:#254657;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:"＋";float:right;color:var(--accent);font-weight:800;transition:transform .2s ease}
+details[open] summary:after{content:"−"}
+.account-panel{background:linear-gradient(145deg,#fff 0%,#f1f7f7 100%)}
+.account-stat{border-radius:16px;background:#fff;transition:transform .2s ease,box-shadow .2s ease}
+.account-stat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.account-stat strong{color:#087f83}
+.account-note{background:#eaf4f3;border:1px solid #d6e9e6}
+.membership-pill.is-premium{background:#e1f3eb;color:#216548;border-color:#c5e5d6}
+footer{background:transparent}
+.home-section{padding-left:clamp(18px,4vw,56px);padding-right:clamp(18px,4vw,56px)}
+.home-discover .section-heading{max-width:1180px}
+.home-discover .section-heading h2{font-size:clamp(1.7rem,3vw,2.35rem)}
+.home-discover .service-choice{
+ border:1px solid rgba(255,255,255,.15);border-radius:20px;
+ box-shadow:0 12px 28px rgba(19,43,57,.14);
+ transition:transform .24s ease,box-shadow .24s ease,filter .24s ease;
+}
+.home-discover .service-choice:hover{
+ transform:translateY(-6px);box-shadow:0 20px 38px rgba(19,43,57,.22);filter:saturate(1.08)
+}
+.home-discover .home-itp-quick,.home-calculator-banner{
+ border-radius:22px;box-shadow:var(--shadow)
+}
+.home-itp-fields input,.home-itp-fields select{border-radius:12px}
+.tile-photo,.service-choice{overflow:hidden}
+.hero-slide .hero-inner{animation:itprf-rise .65s both}
+@keyframes itprf-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.premium-question-form,.premium-document-tracking{border-radius:16px}
+.premium-question-form button,.premium-question-form input,.premium-question-form select{transition:all .18s ease}
+.premium-question-form button:hover{transform:translateY(-1px)}
+.premium-document-tracking{background:#f5f9fa;border-color:#dce8eb}
+.auth-dialog{border:1px solid var(--line);box-shadow:0 24px 70px rgba(12,37,51,.24)}
+.auth-tabs{padding:4px;background:#edf3f4;border-radius:14px}
+.auth-tab{border-color:transparent;border-radius:10px}
+.auth-tab.active{background:linear-gradient(135deg,#17475a,#087f83);box-shadow:0 4px 12px rgba(8,105,111,.16)}
+/* Paneles de gestión: conservar densidad informativa, suavizar la presentación */
+table{border-collapse:separate;border-spacing:0}
+th{background:#eff5f6;color:#254657}
+td,th{border-color:#e1e9ec}
+@media(max-width:850px){
+ .navbar{padding:12px 18px}
+ .nav-links{padding:8px 0 12px}
+ .nav-links a{padding:10px 12px}
+ .container{padding-left:18px;padding-right:18px}
+ .detail-layout{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .navbar{min-height:64px}
+ .nav-logo{font-size:.82rem}
+ .btn{width:auto;max-width:100%}
+ .card{margin:13px 0}
+ .detail-hero{min-height:260px;border-radius:18px}
+ .account-shell{padding:28px 16px 54px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .card:hover,.btn:hover,.service-choice:hover,.account-stat:hover{transform:none}
+}
