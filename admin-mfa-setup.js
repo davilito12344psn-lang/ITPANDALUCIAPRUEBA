@@ -41,13 +41,19 @@
         }
       }
       if (!factor) {
-        const enrolled = await supabaseClient.auth.mfa.enroll({
+        let enrolled = await supabaseClient.auth.mfa.enroll({
           factorType: "totp",
           friendlyName: "ITPRF Andalucía · Administración"
         });
+        if (enrolled.error && /friendly name.*already exists/i.test(enrolled.error.message || "")) {
+          // Recover from a stale/hidden factor-name reservation by creating a clearly
+          // labelled replacement factor. The existing factor is not deleted.
+          enrolled = await supabaseClient.auth.mfa.enroll({
+            factorType: "totp",
+            friendlyName: "ITPRF Andalucía · Administración (nuevo)"
+          });
+        }
         if (enrolled.error) {
-          // A duplicate friendly name can mean the factor already exists but was omitted
-          // from the first response shape. Re-list and reuse it rather than enrolling again.
           factors = await listTotpFactors();
           factor = factors.find(item => item.status === "verified");
           if (!factor) throw enrolled.error;
@@ -59,7 +65,7 @@
           qr.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrCode);
           qr.hidden = false;
           secret.textContent = manualSecret;
-          instructions.textContent = "Escanea este código QR con Google Authenticator, Microsoft Authenticator, 1Password u otra aplicación TOTP. Después introduce el código de seis dígitos.";
+          instructions.textContent = "Escanea el nuevo código QR con tu aplicación autenticadora. El factor anterior no se ha eliminado. Después introduce el código de seis dígitos.";
         }
       }
       factorId = factor.id;
