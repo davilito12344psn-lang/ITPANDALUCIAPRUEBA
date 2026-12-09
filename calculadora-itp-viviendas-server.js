@@ -1,6 +1,25 @@
-document.addEventListener("DOMContentLoaded", () => {
+const initHousingPremium = () => {
   "use strict";
   const $ = id => document.getElementById(id);
+  const panel = $("house-premium-panel");
+  const content = $("house-premium-content");
+  const toggle = $("house-premium-toggle");
+  const openTop = $("house-premium-open-top");
+  const openPanel = () => {
+    if (content) {
+      content.hidden = false;
+      if (toggle) { toggle.setAttribute("aria-expanded", "true"); toggle.textContent = "Ocultar formulario Premium"; }
+    }
+    panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  openTop?.addEventListener("click", openPanel);
+  toggle?.addEventListener("click", () => {
+    if (!content) return;
+    content.hidden = !content.hidden;
+    toggle.setAttribute("aria-expanded", String(!content.hidden));
+    toggle.textContent = content.hidden ? "Desplegar formulario y cálculo Premium" : "Ocultar formulario Premium";
+    if (!content.hidden) content.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   const button = $("house-premium-calc");
   if (!button) return;
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
@@ -45,4 +64,10 @@ document.addEventListener("DOMContentLoaded", () => {
       button.textContent = "Calcular en servidor";
     }
   }, true);
-});
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initHousingPremium, { once: true });
+} else {
+  initHousingPremium();
+}
