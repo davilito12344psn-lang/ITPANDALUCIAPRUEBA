@@ -22,6 +22,7 @@ function calc(x:Record<string,unknown>){
 
  if(typeof base!=="number"||!Number.isFinite(base)||base<=0||base>1e9)throw new Error("Introduce una base imponible válida.");
  if(!Number.isFinite(eligibleBuyerShare)||eligibleBuyerShare<0||eligibleBuyerShare>1)throw new Error("El porcentaje de participación de compradores que cumplen los requisitos debe estar entre 0 y 100.");
+ if(region==="andalucia"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, para comprobar los límites legales.");
  if(region==="andalucia"&&andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0)throw new Error("Andalucía: la regla especial para matrimonio o pareja inscrita exige que al menos uno de los adquirentes cumpla realmente el requisito personal del tipo reducido. Indica una participación elegible superior a 0 % y acredita la condición correspondiente.");
  if(!isForalTerritory&&[declaredValue,agreedPrice,marketValue,referenceValue].some(v=>!Number.isFinite(v)||v<0||v>1e9))throw new Error("Los valores del inmueble deben ser importes válidos.");
  if(!isForalTerritory&&referenceValue<=0&&declaredValue<=0&&agreedPrice<=0&&marketValue<=0)throw new Error("Introduce el valor declarado, el precio pactado o el valor de mercado para determinar la base imponible.");
