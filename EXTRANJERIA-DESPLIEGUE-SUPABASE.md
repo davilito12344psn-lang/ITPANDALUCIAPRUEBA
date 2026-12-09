@@ -31,6 +31,7 @@ Las migraciones de Extranjería están en `supabase/migrations/` y usan los nomb
 - `20261209162000_extranjeria_authenticated_draft_preview.sql`
 - `20261209163000_extranjeria_private_document_attachments.sql`
 - `20261209164000_extranjeria_private_storage_bucket.sql`
+- `20261209165000_extranjeria_legal_review_audit_fields.sql`
 
 Antes de aplicar, revisa el SQL y el estado de migraciones del proyecto. Después:
 
