@@ -53,7 +53,39 @@ Deno.serve(async(req:Request)=>{
  let input:Record<string,unknown>;try{input=await readBody(req);}catch(e){return reply({error:e instanceof Error?e.message:"Invalid request"},400);}
  const action=text(input.action,50),id=text(input.id,80);
  try{
-  if(action==="review_event"){
+  if(action==="run_monitor"){
+   const {data:sources,error:sourceError}=await client.from("ext_sources").select("*").eq("enabled",true).limit(12);
+   if(sourceError)throw new Error("No se pudieron cargar las fuentes.");
+   const {data:run,error:runError}=await client.from("ext_monitor_runs").insert({status:"running",sources_checked:0,sources_changed:0,errors:[]}).select("id").single();
+   if(runError||!run)throw new Error("No se pudo iniciar el registro de monitorización.");
+   let checked=0,changed=0;const errors:string[]=[];
+   for(const source of sources??[]){
+    try{
+     const parsed=new URL(source.source_url);
+     if(parsed.protocol!=="https:"||!["boe.es","www.boe.es","inclusion.gob.es","www.inclusion.gob.es","sede.administracionespublicas.gob.es","www.mjusticia.gob.es","mjusticia.gob.es"].includes(parsed.hostname))throw new Error("Dominio fuera de la lista permitida.");
+     const response=await fetch(source.source_url,{headers:{"User-Agent":"ITPRF-Legal-Monitor/1.0","Accept":"text/html,application/xml,application/json;q=0.9,*/*;q=0.5"},signal:AbortSignal.timeout(12000),redirect:"follow"});
+     checked++;
+     if(!response.ok)throw new Error("HTTP "+response.status);
+     const reader=response.body?.getReader();let total=0;const chunks:Uint8Array[]=[];
+     if(reader){while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>2*1024*1024){await reader.cancel();throw new Error("Fuente supera el límite de 2 MB.");}chunks.push(value);}}
+     const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}
+     const digest=await crypto.subtle.digest("SHA-256",bytes);
+     const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+     const previous=source.last_content_hash;
+     const update={last_checked_at:new Date().toISOString(),last_http_status:response.status,last_error:null,last_content_hash:hash,last_etag:response.headers.get("etag"),last_modified:response.headers.get("last-modified")};
+     const {error:updateError}=await client.from("ext_sources").update(update).eq("id",source.id);if(updateError)throw updateError;
+     if(previous&&previous!==hash){
+      changed++;
+      const {error:eventError}=await client.from("ext_legal_events").insert({source_id:source.id,title:"Cambio detectado en fuente oficial: "+source.title,summary:"El contenido público de la fuente ha cambiado desde la última comprobación. Este detector compara huellas del documento completo; no determina el alcance jurídico ni actualiza procedimientos. Requiere revisión manual.",source_url:source.source_url,review_status:"pending_review"});
+      if(eventError)throw eventError;
+     }
+    }catch(e){
+     const message=e instanceof Error?e.message:"Error de consulta";errors.push(source.id+": "+message);
+     await client.from("ext_sources").update({last_checked_at:new Date().toISOString(),last_error:message}).eq("id",source.id);
+    }
+   }
+   await client.from("ext_monitor_runs").update({finished_at:new Date().toISOString(),status:errors.length?"completed_with_errors":"completed",sources_checked:checked,sources_changed:changed,errors}).eq("id",run.id);
+  }else if(action==="review_event"){
    if(!idOk(id)||!["reviewed","not_relevant","pending_review"].includes(text(input.status)))throw new Error("Invalid event review.");
    const {error}=await client.from("ext_legal_events").update({review_status:input.status}).eq("id",id);if(error)throw error;
   }else if(action==="save_citation"){
