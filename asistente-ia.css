@@ -34,3 +34,11 @@
 :root[data-theme="dark"] #itprf-assistant .ia-privacy{background:#22343e;color:#c1cdd2}
 @media(max-width:600px){#itprf-assistant{right:12px;bottom:12px}#itprf-assistant .ia-launch{padding:12px 16px}#itprf-assistant .ia-panel{bottom:64px}}
 \n#itprf-assistant .ia-message-text a{color:#17627d;text-decoration:underline;overflow-wrap:anywhere}\n#itprf-assistant .ia-message-text a:hover{text-decoration-thickness:2px}\n
+
+/* El acceso al asistente queda en la esquina inferior izquierda */
+#itprf-assistant{left:22px;right:auto}
+#itprf-assistant .ia-panel{left:0;right:auto}
+@media(max-width:600px){
+  #itprf-assistant{left:12px;right:auto;bottom:12px}
+  #itprf-assistant .ia-panel{left:0;right:auto;bottom:64px}
+}
