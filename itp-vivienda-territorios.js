@@ -92,7 +92,7 @@
         const rate=base<=150000?.04:.06;
         result={tax:base*rate,rate,label:"Tipo reducido asturiano del "+(rate*100)+" % para vivienda habitual: colectivo o concejo elegible y compromiso de ocupación en seis meses y permanencia de tres años",source:"D. Legislativo 2/2014, art. 32 bis",note:"El tipo se aplica también, dentro de los límites legales, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente. Verifica los datos del concejo y la acreditación del colectivo."};
       } else {
-        result.note="Asturias contempla el 4 % hasta 150.000 € y el 6 % por encima para vivienda habitual de jóvenes hasta 35 años, familias numerosas, familias monoparentales, mujeres víctimas de violencia de género y viviendas en concejos que cumplan el art. 32 bis.4. No se aplica sin acreditar los requisitos y el compromiso de ocupación.";
+        result.note="Asturias contempla el 4 % hasta 150.000 € y el 6 % por encima para vivienda habitual de jóvenes hasta 35 años, familias numerosas, familias monoparentales, mujeres víctimas de violencia de género y viviendas situadas en concejos oficialmente clasificados en riesgo de despoblamiento o en crisis demográfica. La clasificación debe comprobarse en la zonificación oficial vigente en la fecha del devengo; no deben utilizarse los antiguos umbrales de población y pérdida demográfica. También deben acreditarse los requisitos y el compromiso de ocupación.";
       }
     }
     if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000) {
