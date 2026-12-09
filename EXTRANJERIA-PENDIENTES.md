@@ -150,3 +150,15 @@ Pruebas de permisos ejecutadas en transacciones de solo lectura y revertidas:
 
 ### Autorización del propietario
 El propietario ha confirmado que desea que se complete todo el trabajo, incluida la parte jurídica. Esta autorización permite continuar con las tareas técnicas y la preparación editorial, pero no sustituye la verificación de fuentes, el control MFA AAL2 ni una aprobación profesional de contenido jurídico.
+
+
+## Corrección jurídica puntual incorporada en Supabase — 9/12/2026
+
+Se corrigieron dos registros de cita que describían de forma demasiado amplia el alcance de la STS 868/2026 (BOE-A-2026-19632):
+
+- La nulidad declarada en el fallo se limita al párrafo tercero del art. 101.1 en cuanto a la prohibición relativa a ETT en autorizaciones de temporada/cambio de empleador/cadena de contratos.
+- El fallo desestima las restantes pretensiones anulatorias; no se debe describir como anulados los arts. 94.1.f), 97.4, 98.1, 159.1, 160.1 y 2, 166.1 ni 196.b).
+- El auto de rectificación de 1/09/2026 incorpora interpretación del art. 159.1 sobre residencia efectiva habitual de menores y ausencias temporales justificadas.
+- Se registraron extractos cortos del fallo/auto para orientar la revisión.
+
+**Alcance:** esta corrección de contenido no supone aprobación jurídica ni validación de hash de fuente. Las dos citas siguen pendientes de revisión formal; no se han activado procedimientos.
