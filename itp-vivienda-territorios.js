@@ -76,9 +76,24 @@
     }
   }
   function calculate() {
-    const base=Number($("house-base")?.value);
-    if(!Number.isFinite(base)||base<=0) throw new Error("Introduce una base imponible válida y superior a cero.");
     const region=$("house-region")?.value||"andalucia";
+    const baseInput=$("house-base");
+    let base=Number(baseInput?.value);
+    if(region!=="navarra"&&region!=="pais-vasco") {
+      const declared=Number($("house-declared-value")?.value||0);
+      const price=Number($("m600-price")?.value||0);
+      const reference=Number($("m600-reference")?.value||0);
+      const market=Number($("house-market-value")?.value||0);
+      for(const [name,value] of [["valor declarado",declared],["precio",price],["valor de referencia",reference],["valor de mercado",market]]) {
+        if(!Number.isFinite(value)||value<0) throw new Error("Revisa el "+name+": no puede ser negativo.");
+      }
+      const candidates=reference>0?[reference,declared,price]:[declared,price,market];
+      base=Math.max(...candidates);
+      if(base<=0) throw new Error(reference>0?"Introduce el valor de referencia o el valor/precio declarado.":"Sin valor de referencia, introduce el valor declarado, el precio o el valor de mercado para determinar la base.");
+      if(baseInput)baseInput.value=base.toFixed(2);
+    } else {
+      if(!Number.isFinite(base)||base<=0) throw new Error("En Navarra y País Vasco introduce la base imponible determinada conforme a la normativa foral.");
+    }
     const province=$("house-province")?.value||"";
     const use=$("house-use")?.value||"other";
     const profile=$("house-profile")?.value||"none";
@@ -140,6 +155,19 @@
     if(!region)return;
     const sync=()=>{
       const isBasque=region.value==="pais-vasco";
+      const isForal=isBasque||region.value==="navarra";
+      const baseInput=$("house-base"),baseHelp=$("house-base-help");
+      if(baseInput)baseInput.readOnly=!isForal;
+      if(baseHelp)baseHelp.textContent=isForal?"Territorio foral: introduce la base determinada conforme a la normativa de Navarra o del territorio histórico correspondiente.":"La base se calcula automáticamente: valor de referencia, salvo que el valor declarado o el precio sean superiores; si no existe referencia, se toma el mayor entre valor declarado, precio y valor de mercado.";
+      const refreshBase=()=>{
+        if(isForal)return;
+        const declared=Number($("house-declared-value")?.value||0),price=Number($("m600-price")?.value||0),reference=Number($("m600-reference")?.value||0),market=Number($("house-market-value")?.value||0);
+        const vals=reference>0?[reference,declared,price]:[declared,price,market];
+        const max=Math.max(...vals);
+        if(baseInput)baseInput.value=max>0?max.toFixed(2):"";
+      };
+      for(const id of ["house-declared-value","house-market-value","m600-price","m600-reference"])$(id)?.addEventListener("input",refreshBase);
+      refreshBase();
       const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields");
       if(astFields)astFields.hidden=region.value!=="asturias";
       if(canaryFields)canaryFields.hidden=region.value!=="canarias";
