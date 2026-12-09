@@ -69,6 +69,7 @@
     citationBox.append(el("div","legal-meta",citation.article_ref+" · "+citation.review_status+" · "+citation.source_id));
     citationBox.append(el("blockquote","",citation.exact_quote));
     citationBox.append(el("p","",citation.legal_effect||""));
+    if(citation.source_url)citationBox.append(link(citation.source_url,"Abrir artículo en el BOE"));
     const citationActions=el("div","legal-actions");
     actionButton(citationActions,"Aprobar cita",()=>reviewDocumentCitation(citation.id,"approved"),true);
     actionButton(citationActions,"Rechazar cita",()=>reviewDocumentCitation(citation.id,"rejected"));
