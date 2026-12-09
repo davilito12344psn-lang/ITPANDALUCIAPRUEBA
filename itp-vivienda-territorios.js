@@ -15,6 +15,26 @@
     ["pais-vasco","País Vasco"],["ceuta","Ceuta"],["melilla","Melilla"]
   ];
   const provinces = [["alava","Álava"],["bizkaia","Bizkaia"],["gipuzkoa","Gipuzkoa"]];
+  const sourceUrls = {
+    andalucia:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-13663",
+    aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
+    asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945",
+    baleares:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925",
+    canarias:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",
+    cantabria:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",
+    "castilla-la-mancha":"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
+    "castilla-leon":"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",
+    cataluna:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
+    extremadura:"https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159",
+    galicia:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",
+    madrid:"https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068",
+    murcia:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542",
+    rioja:"https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750",
+    valencia:"https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202",
+    navarra:"https://www.boe.es/buscar/act.php?id=BON-n-1999-90001",
+    ceuta:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+    melilla:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359"
+  };
   const money = n => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
   const progressive = (base, brackets) => {
     let previous=0,tax=0;
@@ -89,7 +109,7 @@
     }
     if(region!=="andalucia" && region!=="pais-vasco" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
     if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
-    return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date};
+    return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date,sourceUrl:region==="pais-vasco"?(province==="alava"?"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados":province==="bizkaia"?"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf":"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf"):sourceUrls[region]};
   }
   document.addEventListener("DOMContentLoaded",()=>{
     const region=$("house-region"),province=$("house-province"),area=$("house-area"),profile=$("house-profile");
@@ -115,6 +135,7 @@
         const r=calculate();
         $("house-free-total").textContent=money(r.tax);
         $("house-free-detail").textContent="Base: "+money(r.base)+" · Tipo efectivo: "+(r.rate*100).toLocaleString("es-ES",{maximumFractionDigits:4})+" % · "+r.label+". Norma: "+r.source+". Devengo: "+r.date+". "+(r.note||"");
+        const source=$("house-free-source");if(source)source.href=r.sourceUrl;
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
     },true);
