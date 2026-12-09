@@ -172,5 +172,5 @@
     document.querySelectorAll('.itp-shell input,.itp-shell select').forEach(x=>{x.addEventListener('input',()=>{$('itp-resultado').style.display='none';});x.addEventListener('change',()=>{$('itp-resultado').style.display='none';});});
     $('itp-fecha-matricula').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
     $('itp-fecha').addEventListener('input',()=> $('itp-fecha-matricula').setCustomValidity(''));
-    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-08';$('itp-fecha-matricula').setCustomValidity('');$('itp-resultado').style.display='none';refreshVehicleMakes();});
+    $('itp-limpiar').addEventListener('click',()=>{document.querySelectorAll('.itp-shell input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});document.querySelectorAll('.itp-shell select').forEach(x=>x.selectedIndex=0);$('itp-fecha').value='2026-12-10';$('itp-fecha-matricula').setCustomValidity('');$('itp-resultado').style.display='none';refreshVehicleMakes();});
   })();
