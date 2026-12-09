@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests">
+<title>Revisión jurídica | ITPRF Andalucía</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.legal-admin{max-width:1180px;margin:36px auto;padding:0 20px}.legal-admin-hero{background:linear-gradient(135deg,#102f40,#1d5965);color:white;border-radius:22px;padding:30px}.legal-admin-hero h1,.legal-admin-hero p{color:white}.legal-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}.legal-stat,.legal-section{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.legal-stat strong{font-size:1.6rem;display:block;color:var(--navy)}.legal-section{margin:18px 0}.legal-section h2{margin-top:0}.legal-list{display:grid;gap:12px}.legal-item{border:1px solid var(--line);border-radius:13px;padding:15px;background:rgba(127,127,127,.035)}.legal-item h3{margin:4px 0 8px;font-size:1rem}.legal-item p{line-height:1.55}.legal-meta{font-size:.82rem;color:var(--muted)}.legal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.legal-actions button{border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;background:#edf3f4;color:#163849;font-weight:700}.legal-actions button.primary{background:#173f50;color:white}.legal-status{padding:12px;border-radius:10px;background:#f1f5f6;margin:12px 0}.legal-status.error{background:#fff0ed;color:#8b2f20}.legal-status.success{background:#eaf6ef;color:#185a37}.legal-muted{color:var(--muted)}.legal-pill{display:inline-block;border-radius:99px;background:#e8eff2;color:#234655;padding:4px 9px;font-size:.75rem;font-weight:750}.legal-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.legal-source{padding:12px;border:1px solid var(--line);border-radius:10px}.legal-source small{display:block;color:var(--muted);margin-top:5px}.legal-item a{overflow-wrap:anywhere}.legal-empty{padding:16px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}@media(max-width:600px){.legal-admin{padding:0 12px}.legal-admin-hero{padding:22px}}
+</style>
+</head>
+<body>
+<header class="site-header"><nav class="navbar container"><a class="brand" href="index.html">ITPRF Andalucía</a><button class="nav-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button><div class="nav-links"><a href="index.html">Inicio</a><a href="extranjeria.html">Extranjería</a><a href="cuenta.html">Mi cuenta</a></div></nav></header>
+<main class="legal-admin">
+<section class="legal-admin-hero"><p class="eyebrow">ÁREA PRIVADA · ADMINISTRACIÓN</p><h1>Centro de revisión jurídica</h1><p>Revisión de novedades oficiales, citas legales y procedimientos del simulador Premium. Los cambios normativos se detectan automáticamente; la validación jurídica sigue siendo manual.</p></section>
+<div id="legal-admin-status" class="legal-status" role="status">Comprobando sesión y nivel de seguridad…</div>
+<div id="legal-admin-content" hidden>
+<div class="legal-admin-grid" id="legal-admin-stats"></div>
+<section class="legal-section"><h2>Novedades detectadas por el BOE</h2><p class="legal-muted">Cada publicación requiere comprobar su relevancia y alcance antes de modificar el asesoramiento.</p><div id="legal-events" class="legal-list"></div></section>
+<section class="legal-section"><h2>Referencias jurídicas pendientes</h2><p class="legal-muted">Aprobar una cita significa validar su artículo, alcance, vigencia y relación con el procedimiento.</p><div id="legal-citations" class="legal-list"></div></section>
+<section class="legal-section"><h2>Procedimientos del simulador</h2><p class="legal-muted">Solo se puede activar un procedimiento cuando todas sus citas están aprobadas y dispone de preguntas y pasos activos.</p><div id="legal-procedures" class="legal-list"></div></section>
+<section class="legal-section"><h2>Fuentes oficiales y monitorización</h2><div id="legal-sources" class="legal-source-grid"></div><h3>Últimas ejecuciones</h3><div id="legal-runs" class="legal-list"></div></section>
+</div>
+</main>
+<footer class="site-footer"><div class="container"><p>ITPRF Andalucía · Herramientas de revisión interna</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js?v=20261209"></script>
+<script src="legal-review.js?v=1"></script>
+</body></html>
