@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch(SUPABASE_URL + "/functions/v1/premium-itp-housing-calculate", {
         method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
         headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
-        body: JSON.stringify({ base: Number(baseInput.value), use: $("house-use").value, profile: $("house-profile").value, region: $("house-region")?.value || "andalucia", province: $("house-province")?.value || "", area: Number($("house-area")?.value || 0), homesCount: $("house-homes-count")?.value ?? "", noOtherHome: $("house-no-other-home")?.checked === true, deedDeclaration: $("house-deed-declaration")?.checked === true, date: $("m600-date")?.value || "2026-12-09" })
+        body: JSON.stringify({ base: Number(baseInput.value), use: $("house-use").value, profile: $("house-profile").value, region: $("house-region")?.value || "andalucia", province: $("house-province")?.value || "", area: Number($("house-area")?.value || 0), houseType: $("house-type")?.value || "piso", plot: Number($("house-plot")?.value || 0), homesCount: $("house-homes-count")?.value ?? "", noOtherHome: $("house-no-other-home")?.checked === true, deedDeclaration: $("house-deed-declaration")?.checked === true, date: $("m600-date")?.value || "2026-12-09" })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
