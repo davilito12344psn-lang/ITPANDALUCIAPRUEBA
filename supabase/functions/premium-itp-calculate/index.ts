@@ -200,6 +200,7 @@ Deno.serve(async (req: Request) => {
         : "Tipo general del 4 % para bienes muebles.";
 
     const warnings: string[] = [];
+    if (["turismo", "todoterreno"].includes(String(vehicleClass)) && cvf <= 0) warnings.push("Falta la potencia fiscal CVF: no se puede descartar el tipo incrementado del 8 % para turismos y todoterrenos que superen 15 CVF.");
     if (!input.tableConsulted) warnings.push("No se ha confirmado la consulta de las tablas/valoración oficial. La base no queda validada.");
     if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas/ATRIAN o una valoración administrativa individual.");
     if (!registration) warnings.push("Falta la fecha de primera matriculación; no se ha podido contrastar la antigüedad ni depreciar el valor inicial de tablas.");
