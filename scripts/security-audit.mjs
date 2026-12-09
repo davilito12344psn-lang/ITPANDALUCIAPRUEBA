@@ -179,7 +179,7 @@ try {
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
 try {
   const housing = read(housingPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '["under35","violence","rural"].includes(profileType)', "base<=250000"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '["under35","violence","rural"].includes(profileType)', "base<=250000", 'andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0', 'const andaluciaShare=andaluciaMarriedOrRegistered?1:eligibleBuyerShare']) {
     if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
   }
   const housingPage = read("calculadora-itp-viviendas.html");
