@@ -35,6 +35,11 @@
 <div class="house-field"><label><input id="house-premium-ext-all-buyers" type="checkbox"> Extremadura: soy el único adquirente o todos los adquirentes cumplen los requisitos de renta y colectivo.</label></div>
 <div class="house-field"><label><input id="house-premium-ext-rural" type="checkbox"> En Extremadura: municipio o entidad local menor con menos de 3.000 habitantes.</label></div>
 <div class="house-field"><label><input id="house-premium-cantabria-all-buyers" type="checkbox"> Cantabria: soy el único adquirente o todos los adquirentes a quienes se aplica el tipo reducido cumplen sus requisitos.</label></div>
+<div class="house-field"><label><input id="house-premium-cantabria-family-title" type="checkbox"> Cantabria: dispongo de título oficial de familia numerosa.</label></div>
+<div class="house-field"><label><input id="house-premium-cantabria-single-parent-title" type="checkbox"> Cantabria: dispongo del reconocimiento oficial de familia monoparental.</label></div>
+<div class="house-field"><label><input id="house-premium-cantabria-rural-listed" type="checkbox"> Cantabria: el municipio figura en la orden oficial de riesgo de despoblamiento.</label></div>
+<div class="house-field"><label><input id="house-premium-cantabria-disability-33-proof" type="checkbox"> Cantabria: tengo acreditada discapacidad entre el 33 % y el 64 %.</label></div>
+<div class="house-field"><label><input id="house-premium-cantabria-disability-65-proof" type="checkbox"> Cantabria: tengo acreditada discapacidad igual o superior al 65 %.</label></div>
 <div class="house-field"><label for="house-premium-cantabria-rehab-price">Cantabria: precio de compra que figura en la escritura (€)</label><input id="house-premium-cantabria-rehab-price" type="number" min="0" step="0.01"></div>
 <div class="house-field"><label for="house-premium-cantabria-rehab-cost">Cantabria: coste de las obras de rehabilitación computable (€)</label><input id="house-premium-cantabria-rehab-cost" type="number" min="0" step="0.01"></div>
 <div class="house-field"><label><input id="house-premium-cantabria-rehab-declared" type="checkbox"> Cantabria: la rehabilitación inmediata consta expresamente en la escritura o documento de compra.</label></div>
@@ -53,6 +58,7 @@
 <div class="house-field"><label for="house-premium-rioja-family-income">La Rioja: suma de bases IRPF de quienes habitarán la vivienda, tras mínimos personales y familiares (€)</label><input id="house-premium-rioja-family-income" type="number" min="0" step="0.01" placeholder="Máximo 30.600 € para el 3 %"></div>
 <div class="house-field"><label><input id="house-premium-rioja-family-title" type="checkbox"> La Rioja: tengo título oficial de familia numerosa en vigor.</label></div>
 <div class="house-field"><label><input id="house-premium-rioja-vpo-first-home" type="checkbox"> La Rioja: la vivienda protegida es mi primera vivienda habitual.</label></div>
+<div class="house-field"><label><input id="house-premium-rioja-vpo-certificate" type="checkbox"> La Rioja: dispongo de calificación oficial de vivienda protegida.</label></div>
 <div class="house-field"><label for="house-premium-rioja-vpo-income">La Rioja: base liquidable general sometida a tributación (€)</label><input id="house-premium-rioja-vpo-income" type="number" min="0" step="0.01" placeholder="Máximo 18.030 € individual / 30.050 € conjunta"></div>
 <div class="house-field"><label for="house-premium-rioja-vpo-savings">La Rioja: base liquidable del ahorro sometida a tributación (€)</label><input id="house-premium-rioja-vpo-savings" type="number" min="0" step="0.01" placeholder="Máximo 1.800 €"></div>
 <div class="house-field"><label><input id="house-premium-rioja-joint" type="checkbox"> La Rioja: tributación conjunta del IRPF.</label></div>
@@ -71,6 +77,8 @@
 <div class="house-field"><label><input id="house-premium-canarias-no-home" type="checkbox"> En Canarias: no soy propietario, nudo propietario ni usufructuario de otra vivienda (o la transmitiré en escritura dentro de dos años).</label></div>
 <div class="house-field"><label for="house-premium-canarias-income">Canarias: suma de rentas IRPF de los adquirentes (€)</label><input id="house-premium-canarias-income" type="number" min="0" step="0.01" placeholder="Último ejercicio anterior al devengo"></div>
 <div class="house-field"><label for="house-premium-canarias-family-extra">Canarias: hijos que exceden el mínimo legal de familia numerosa</label><input id="house-premium-canarias-family-extra" type="number" min="0" max="20" step="1" value="0"></div>
+<div class="house-field"><label><input id="house-premium-canarias-family-title" type="checkbox"> Canarias: tengo título oficial de familia numerosa vigente.</label></div>
+<div class="house-field"><label><input id="house-premium-canarias-vpo-certificate" type="checkbox"> Canarias: dispongo de calificación oficial de vivienda protegida.</label></div>
 <div class="house-field"><label><input id="house-premium-canarias-vawg" type="checkbox"> Canarias: soy mujer víctima de violencia de género y dispongo de acreditación oficial (orden de protección o sentencia firme).</label></div>
 <div class="house-field"><label for="house-premium-balearic-income">Illes Balears: base imponible total IRPF (€)</label><input id="house-premium-balearic-income" type="number" min="0" step="0.01" placeholder="Último ejercicio cuyo plazo terminó"></div>
 <div class="house-field"><label><input id="house-premium-balearic-joint" type="checkbox"> Illes Balears: tributación conjunta (límite 84.480 €; individual 52.800 €).</label></div>
@@ -80,6 +88,7 @@
 <div class="house-field"><label for="house-premium-murcia-general">Murcia: base general IRPF menos mínimo personal y familiar (€)</label><input id="house-premium-murcia-general" type="number" min="0" step="0.01" placeholder="Importe neto"></div>
 <div class="house-field"><label for="house-premium-murcia-savings">Murcia: base imponible del ahorro (€)</label><input id="house-premium-murcia-savings" type="number" min="0" step="0.01" placeholder="Último IRPF presentado"></div>
 <div class="house-field"><label for="house-premium-murcia-family-income">Murcia: suma de bases generales menos mínimos personales y familiares de quienes habitarán la vivienda (€)</label><input id="house-premium-murcia-family-income" type="number" min="0" step="0.01" placeholder="Suma de la unidad familiar ocupante"></div>
+<div class="house-field"><label><input id="house-premium-murcia-family-title" type="checkbox"> Murcia: tengo título oficial de familia numerosa en vigor.</label></div>
 <div class="house-field"><label for="house-premium-murcia-family-extra">Murcia: hijos que exceden el mínimo para ser familia numerosa</label><input id="house-premium-murcia-family-extra" type="number" min="0" max="20" step="1" value="0"></div>
 <div class="house-field"><label><input id="house-premium-murcia-prior-home-sold" type="checkbox"> Murcia: si no es primera vivienda habitual, la anterior se vendió dentro de los dos años anteriores o se venderá dentro de los dos años posteriores.</label></div>
 <div class="house-field"><label for="house-premium-murcia-new-surface">Murcia: superficie útil de la nueva vivienda (m²)</label><input id="house-premium-murcia-new-surface" type="number" min="0" step="0.01" placeholder="Superficie útil"></div>
@@ -89,6 +98,7 @@
 <div class="house-field"><label><input id="house-premium-galicia-disability-all-buyers" type="checkbox"> Galicia: soy el único adquirente o todos los adquirentes que aplican el tipo del 3 % acreditan discapacidad igual o superior al 65 %.</label></div>
 <div class="house-field"><label for="house-premium-galicia-family-extra">Galicia: miembros que exceden el mínimo legal de familia numerosa</label><input id="house-premium-galicia-family-extra" type="number" min="0" max="20" step="1" value="0"></div>
 <div class="house-field"><label><input id="house-premium-galicia-family-all-buyers" type="checkbox"> Galicia: soy el único adquirente o todos los adquirentes que aplican el 3 % cumplen los requisitos de familia numerosa.</label></div>
+<div class="house-field"><label><input id="house-premium-galicia-family-title" type="checkbox"> Galicia: tengo título oficial de familia numerosa vigente.</label></div>
 <div class="house-field"><label><input id="house-premium-galicia-single-parent-registered" type="checkbox"> Galicia: dispongo del certificado oficial de familia monoparental inscrita en el registro gallego.</label></div>
 <div class="house-field"><label><input id="house-premium-galicia-vawg" type="checkbox"> Galicia: soy víctima de violencia de género y puedo acreditarlo conforme a la Ley gallega 11/2007.</label></div>
 <div class="house-field"><label><input id="house-premium-galicia-rural-parish" type="checkbox"> Galicia: la vivienda está en una parroquia oficialmente clasificada como zona poco poblada o área rural.</label></div>
@@ -96,6 +106,7 @@
 <div class="house-field"><label><input id="house-premium-valencia-joint" type="checkbox"> Comunitat Valenciana: tributación conjunta (límite 47.000 €; individual 30.000 €).</label></div>
 <div class="house-field"><label><input id="house-premium-valencia-family-special" type="checkbox"> Comunitat Valenciana: familia numerosa o monoparental de categoría especial (límites 35.000 € individual / 58.000 € conjunta).</label></div>
 <div class="house-field"><label><input id="house-premium-valencia-vawg" type="checkbox"> Comunitat Valenciana: soy mujer víctima de violencia de género y puedo acreditarlo conforme a la Ley 7/2012.</label></div>
+<div class="house-field"><label><input id="house-premium-valencia-family-proof" type="checkbox"> Comunitat Valenciana: dispongo del título oficial de familia numerosa o monoparental vigente.</label></div>
 <div class="house-field"><label><input id="house-premium-valencia-all-buyers" type="checkbox"> Comunitat Valenciana: todos los adquirentes que aplican el tipo reducido cumplen los requisitos.</label></div>
 <div class="house-field"><label for="house-premium-age">Edad del adquirente en la fecha de compra</label><input id="house-premium-age" type="number" min="0" max="120" step="1" placeholder="Años"></div>
 <div class="house-field"><label for="house-premium-children">Número de hijos de la unidad familiar</label><input id="house-premium-children" type="number" min="0" max="30" step="1" value="0"></div>
