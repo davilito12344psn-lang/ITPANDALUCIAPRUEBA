@@ -1,0 +1,107 @@
+/* ITPRF Andalucía · motor territorial ITP vivienda usada · ejercicio 2026
+   Tipos generales contrastados con Tributación Autonómica 2026 y textos oficiales enlazados.
+   Los beneficios especiales solo se aplican cuando el motor dispone de requisitos suficientes.
+*/
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const regions = [
+    ["andalucia","Andalucía"],["aragon","Aragón"],["asturias","Principado de Asturias"],
+    ["baleares","Illes Balears"],["canarias","Canarias"],["cantabria","Cantabria"],
+    ["castilla-la-mancha","Castilla-La Mancha"],["castilla-leon","Castilla y León"],
+    ["cataluna","Cataluña"],["extremadura","Extremadura"],["galicia","Galicia"],
+    ["madrid","Comunidad de Madrid"],["murcia","Región de Murcia"],["rioja","La Rioja"],
+    ["valencia","Comunitat Valenciana"],["navarra","Comunidad Foral de Navarra"],
+    ["pais-vasco","País Vasco"],["ceuta","Ceuta"],["melilla","Melilla"]
+  ];
+  const provinces = [["alava","Álava"],["bizkaia","Bizkaia"],["gipuzkoa","Gipuzkoa"]];
+  const money = n => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
+  const progressive = (base, brackets) => {
+    let previous=0,tax=0;
+    for (const [limit,rate] of brackets) {
+      const part=Math.max(0,Math.min(base,limit)-previous);
+      tax+=part*rate;
+      if(base<=limit) return tax;
+      previous=limit;
+    }
+    const last=brackets[brackets.length-1];
+    return tax+Math.max(0,base-previous)*last[1];
+  };
+  const effective = (tax,base) => tax/base;
+  function standard(region,base,devengo,province) {
+    switch(region) {
+      case "andalucia": return {tax:base*.07,rate:.07,label:"Tipo general andaluz del 7 %",source:"Ley 5/2021, arts. 41 y 43"};
+      case "aragon": {const t=progressive(base,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);return {tax:t,rate:effective(t,base),label:"Escala general aragonesa por valor del inmueble",source:"D. Legislativo 1/2005, art. 121-1"};}
+      case "asturias": {const r=base<=300000?.08:base<=500000?.09:.10;return {tax:base*r,rate:r,label:"Tipo según valor íntegro del inmueble",source:"D. Legislativo 2/2014, art. 26"};}
+      case "baleares": {const t=progressive(base,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala balear",source:"D. Legislativo 1/2014, art. 10"};}
+      case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %",source:"D. Legislativo 1/2009, art. 31"};
+      case "cantabria": return {tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};
+      case "castilla-la-mancha": return {tax:base*.09,rate:.09,label:"Tipo general del 9 %",source:"Ley 8/2013, art. 19"};
+      case "castilla-leon": {const t=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;return {tax:t,rate:effective(t,base),label:"8 % hasta 250.000 € y 10 % sobre el exceso",source:"D. Legislativo 1/2013, art. 25"};}
+      case "cataluna": {const t=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala catalana",source:"D. Legislativo 1/2024, art. 641-1"};}
+      case "extremadura": {const t=progressive(base,[[360000,.08],[600000,.10],[Infinity,.11]]);return {tax:t,rate:effective(t,base),label:"Escala general extremeña por tramos",source:"D. Legislativo 1/2018, art. 36"};}
+      case "galicia": return {tax:base*.08,rate:.08,label:"Tipo general gallego del 8 %",source:"D. Legislativo 1/2011, art. 14"};
+      case "madrid": return {tax:base*.06,rate:.06,label:"Tipo general madrileño del 6 %",source:"D. Legislativo 1/2010, art. 28"};
+      case "murcia": return {tax:base*.0775,rate:.0775,label:"Tipo general murciano del 7,75 %",source:"D. Legislativo 1/2010, art. 6"};
+      case "rioja": return {tax:base*.07,rate:.07,label:"Tipo general riojano del 7 %",source:"Ley 10/2017, art. 44"};
+      case "valencia": {const r=devengo>="2026-06-01"?(base>1000000?.11:.09):.10;return {tax:base*r,rate:r,label:devengo>="2026-06-01"?(r===.11?"Tipo del 11 % por valor superior a 1.000.000 €":"Tipo general del 9 % desde 1-6-2026"):"Tipo general anterior al 1-6-2026: 10 %",source:"Ley 13/1997, art. 13.Uno"};}
+      case "navarra": return {tax:base*.06,rate:.06,label:"Tipo general navarro del 6 % (sin beneficio especial acreditado)",source:"DFL 129/1999, art. 8"};
+      case "pais-vasco": {
+        if(!province) throw new Error("Selecciona el territorio histórico del País Vasco.");
+        const ordinary=base*.04;
+        return {tax:ordinary,rate:.04,label:"Tipo general para transmisión de vivienda en el territorio histórico seleccionado: 4 %",source:province==="bizkaia"?"Norma Foral 1/2011, art. 13":province==="alava"?"Norma Foral 11/2003, art. 43":"Norma Foral 18/1987, art. 11",note:"No se aplica automáticamente el 2,5 %: requiere comprobar superficie, destino, titularidad previa y requisitos específicos de la Norma Foral."};
+      }
+      case "ceuta": case "melilla": return {tax:base*.06*.5,rate:.03,label:"Tipo estatal del 6 % con bonificación del 50 % en TPO para inmuebles situados en la ciudad",source:"RDL 1/1993, art. 57 bis.3.a"};
+      default: throw new Error("Territorio no reconocido.");
+    }
+  }
+  function calculate() {
+    const base=Number($("house-base")?.value);
+    if(!Number.isFinite(base)||base<=0) throw new Error("Introduce una base imponible válida y superior a cero.");
+    const region=$("house-region")?.value||"andalucia";
+    const province=$("house-province")?.value||"";
+    const use=$("house-use")?.value||"other";
+    const profile=$("house-profile")?.value||"none";
+    const date=$("m600-date")?.value||"2026-12-09";
+    if(!/^2026-/.test(date)) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
+    let result=standard(region,base,date,province);
+    if(region==="andalucia" && use==="habitual") {
+      if(["under35","violence","rural"].includes(profile)&&base<=150000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (colectivo y límite de valor), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
+      else if(["disability","family"].includes(profile)&&base<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
+      else if(base<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43"};}
+    }
+    if(region==="pais-vasco" && use==="habitual" && Number($("house-area")?.value)>0 && Number($("house-area").value)<=120 && province) {
+      result.tax=base*.025;result.rate=.025;result.label="Tipo reducido foral del 2,5 % por superficie máxima de 120 m², sujeto a restantes condiciones";
+    }
+    if(region!=="andalucia" && region!=="pais-vasco" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
+    if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
+    return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date};
+  }
+  document.addEventListener("DOMContentLoaded",()=>{
+    const region=$("house-region"),province=$("house-province"),area=$("house-area"),profile=$("house-profile");
+    const provinceWrap=$("house-province-wrap"),areaWrap=$("house-area-wrap"),profileWrap=profile?.closest(".house-field");
+    if(!region)return;
+    const sync=()=>{
+      const isBasque=region.value==="pais-vasco";
+      if(provinceWrap)provinceWrap.hidden=!isBasque;
+      if(areaWrap)areaWrap.hidden=!isBasque;
+      if(profileWrap)profileWrap.hidden=region.value!=="andalucia";
+      if(province)province.required=isBasque;
+      const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
+      const result=$("house-free-result");if(result)result.hidden=true;
+    };
+    region.addEventListener("change",sync);sync();
+    const button=$("house-free-calc");
+    button?.addEventListener("click",e=>{
+      e.preventDefault();e.stopImmediatePropagation();
+      try{
+        const r=calculate();
+        $("house-free-total").textContent=money(r.tax);
+        $("house-free-detail").textContent="Base: "+money(r.base)+" · Tipo efectivo: "+(r.rate*100).toLocaleString("es-ES",{maximumFractionDigits:4})+" % · "+r.label+". Norma: "+r.source+". Devengo: "+r.date+". "+(r.note||"");
+        $("house-free-result").hidden=false;
+      }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
+    },true);
+    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";sync();});
+    window.ITPRFHouseTerritory={calculate,regions};
+  });
+})();
