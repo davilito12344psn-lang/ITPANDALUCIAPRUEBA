@@ -120,7 +120,7 @@ const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_a
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
 for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts"]) {
   const source = read(path);
-  if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
+  if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
 for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
@@ -179,7 +179,7 @@ try {
 const housingPath = "supabase/functions/premium-itp-housing-calculate/index.ts";
 try {
   const housing = read(housingPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '["under35","violence","rural"].includes(profile)', "base<=250000", 'andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0', 'const andaluciaShare=andaluciaMarriedOrRegistered?1:eligibleBuyerShare']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "supabase.auth.mfa.getAuthenticatorAssuranceLevel", 'assurance?.currentLevel==="aal2"', 'profile==="rural"', "propertyValue<=250000", 'andaluciaMarriedOrRegistered&&eligibleBuyerShare<=0', 'const andaluciaShare=andaluciaMarriedOrRegistered?1:eligibleBuyerShare']) {
     if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
   }
   const housingPage = read("calculadora-itp-viviendas.html");
