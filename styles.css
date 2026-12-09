@@ -176,3 +176,6 @@ footer{line-height:1.8}
 /* Tarjeta ITP de vivienda: fotografía como fondo completo, con velo para mantener el texto legible. */
 .service-choice-vivienda-photo{background-image:linear-gradient(90deg,rgba(8,24,31,.86) 0%,rgba(8,24,31,.68) 52%,rgba(8,24,31,.28) 100%),url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .service-choice-vivienda-photo .service-tag,.service-choice-vivienda-photo h3,.service-choice-vivienda-photo p,.service-choice-vivienda-photo strong{color:#fff}
+
+/* Fondo de casa exclusivo para ITP de vivienda; evita la imagen de coche de ITP vehículos. */
+.service-choice-vivienda-photo:before{background-image:url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85")}
