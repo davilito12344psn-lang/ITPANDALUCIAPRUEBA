@@ -179,6 +179,7 @@ try {
 const housingFreeEnginePath = "itp-vivienda-territorios.js";
 try {
   const freeHousing = read(housingFreeEnginePath);
+  const housingPage = read("calculadora-itp-viviendas.html");
   const premiumHousing = read("supabase/functions/premium-itp-housing-calculate/index.ts");
   if (!freeHousing.includes("ANDALUSIA_RURAL_2026") || !freeHousing.includes("ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality))") || !freeHousing.includes('/^2026-/.test(date)')) fail(`${housingFreeEnginePath}: Andalucía rural 3.5% must validate the official BOJA 2026 municipality list and devengo`);
   if (freeHousing.includes('["disability","disability33to65","disability65"].includes(profile)')) fail(`${housingFreeEnginePath}: Andalusian disability reduction must require at least 33% disability`);
