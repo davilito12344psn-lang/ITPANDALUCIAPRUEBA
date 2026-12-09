@@ -81,7 +81,7 @@ try {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
-  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
+  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70", "no se puede descartar el tipo incrementado del 8 %"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
   const vehiclePage = read("calculadora.html");
   if (!vehiclePage.includes("itp-vehiculos-gratis.js") || vehiclePage.includes("free-rate")) fail("calculadora.html: free vehicle calculator must select the legal rate automatically, not ask the user for a percentage");
   const clientCalc = read("calculadora-premium.js");
