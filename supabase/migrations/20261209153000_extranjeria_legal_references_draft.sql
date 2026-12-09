@@ -28,4 +28,5 @@ join (values
  ('otros-tramites','boe-reglamento','Reglamento de Extranjería · precepto específico pendiente según trámite','NIE, TIE, certificados y citas no constituyen una única autorización; identificar norma y formulario específico.','https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099&p=20260922&tn=2')
 ) as v(slug,source_id,article_ref,effect,url) on p.slug=v.slug
 where not exists(select 1 from public.ext_citations c where c.procedure_id=p.id and c.document_id is null and c.article_ref=v.article_ref);
+update public.ext_citations set source_url='https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099&p=20260922&tn=2' where source_id='boe-reglamento';
 commit;
