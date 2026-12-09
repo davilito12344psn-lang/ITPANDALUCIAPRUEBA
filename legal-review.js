@@ -16,6 +16,7 @@
  function actionButton(parent,label,fn,primary=false){const b=el("button",primary?"primary":"",label);b.type="button";b.addEventListener("click",fn);parent.append(b);return b;}
  async function reviewEvent(id,review_status){try{await api("POST",{action:"review_event",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
  async function reviewCitation(id,review_status){try{await api("POST",{action:"review_citation",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
+ async function reviewDocumentCitation(id,review_status){try{await api("POST",{action:"review_document_citation",id,status:review_status});await load();}catch(e){status(e.message,"error");}}
  async function reviewDocument(id,review_status){const confirmed=review_status!=="approved"||confirm("¿Has comprobado que el documento es aplicable, que su fundamento legal está vigente y que la fuente oficial respalda su exigencia?");if(!confirmed)return;try{await api("POST",{action:"review_document",id,status:review_status,confirmed:review_status==="approved"});await load();}catch(e){status(e.message,"error");}}
  async function reviewProcedure(id,decision){const confirmText=decision==="approve"?"¿Confirmas que has revisado todas las citas, requisitos, excepciones y vigencia de este procedimiento?":"¿Confirmas que deseas cambiar el estado de este procedimiento?";if(!confirm(confirmText))return;try{await api("POST",{action:"review_procedure",id,decision});await load();}catch(e){status(e.message,"error");}}
  function renderEvents(items){
@@ -61,6 +62,20 @@
    if(item.risk_if_missing)card.append(el("p","","Riesgo: "+item.risk_if_missing));
    if(item.evidence_notes)card.append(el("p","","Notas: "+item.evidence_notes));
    if(item.official_url)card.append(link(item.official_url,"Abrir fuente indicada"));
+   const citationHeading=el("h4","","Citas legales vinculadas (requieren revisión individual)");
+   card.append(citationHeading);
+   for(const citation of item.citations||[]){
+    const citationBox=el("div","legal-citation-review");
+    citationBox.append(el("div","legal-meta",citation.article_ref+" · "+citation.review_status+" · "+citation.source_id));
+    citationBox.append(el("blockquote","",citation.exact_quote));
+    citationBox.append(el("p","",citation.legal_effect||""));
+    const citationActions=el("div","legal-actions");
+    actionButton(citationActions,"Aprobar cita",()=>reviewDocumentCitation(citation.id,"approved"),true);
+    actionButton(citationActions,"Rechazar cita",()=>reviewDocumentCitation(citation.id,"rejected"));
+    actionButton(citationActions,"Devolver a pendiente",()=>reviewDocumentCitation(citation.id,"pending_review"));
+    citationBox.append(citationActions);card.append(citationBox);
+   }
+   if(!(item.citations||[]).length)card.append(el("p","legal-status error","Bloqueado: no hay citas normativas vinculadas."));
    const actions=el("div","legal-actions");
    actionButton(actions,"Aprobar documento",()=>reviewDocument(item.id,"approved"),true);
    actionButton(actions,"Rechazar",()=>reviewDocument(item.id,"rejected"));
