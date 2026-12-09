@@ -93,9 +93,9 @@
     }
     if(region==="pais-vasco" && province) {
       const homesRaw=$("house-homes-count")?.value ?? "";
-      const homes=province==="alava"?0:Number(homesRaw);
-      if(["bizkaia","gipuzkoa"].includes(province) && (homesRaw.trim()===""||!Number.isInteger(homes)||homes<0)) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
-      if(["bizkaia","gipuzkoa"].includes(province) && homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
+      const homes=Number(homesRaw);
+      if(homesRaw.trim()===""||!Number.isInteger(homes)||homes<0) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
+      if(homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
       const areaValue=Number($("house-area")?.value);
       const houseType=$("house-type")?.value||"";
       const plot=Number($("house-plot")?.value||0);
@@ -127,9 +127,9 @@
       if(typeWrap)typeWrap.hidden=!isBasque;
       if(plotWrap)plotWrap.hidden=!(isBasque&&$("house-type")?.value==="unifamiliar");
       if(foralNote)foralNote.hidden=!["pais-vasco","navarra"].includes(region.value);
-      if(homesWrap)homesWrap.hidden=!(isBasque && ["bizkaia","gipuzkoa"].includes(province?.value));
+      if(homesWrap)homesWrap.hidden=!isBasque;
       if(checks)checks.hidden=!isBasque;
-      if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco");
+      if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco" || region.value==="cantabria");
       if(province)province.required=isBasque;
       if($("house-type"))$("house-type").required=isBasque;
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
