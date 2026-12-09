@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
       $("house-total").textContent = money(result.tax);
-      $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " " + result.note;
+      $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Territorio: " + ($("house-region")?.selectedOptions?.[0]?.textContent || result.region) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " · Norma: " + (result.source || "Normativa territorial 2026") + " · " + (result.note || "");
     } catch (error) {
       $("house-total").textContent = "No calculado";
       $("house-detail").textContent = error instanceof Error ? error.message : "Error de cálculo.";
