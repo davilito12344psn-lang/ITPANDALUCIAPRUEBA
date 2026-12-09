@@ -136,3 +136,17 @@ Auditoría realizada directamente contra el proyecto Supabase `mlfdqdroqtzptfjbg
 - [ ] Pruebas de aislamiento entre dos usuarios y ciclo completo de adjuntos en Storage.
 
 **Regla de publicación:** no activar un procedimiento por el mero hecho de que tenga preguntas, pasos o documentos sembrados. Solo podrá pasar a `approved/enabled` cuando las citas estén literalmente cotejadas, todos los documentos activos estén aprobados, y el revisor autorizado complete la aprobación con MFA AAL2. La aprobación jurídica sustantiva debe ser realizada o confirmada por un profesional habilitado; el hash y la presencia de una frase en una página solo prueban integridad textual, no interpretación ni aplicabilidad jurídica.
+
+
+## Pruebas SQL adicionales realizadas — 9 de diciembre de 2026
+
+Pruebas de permisos ejecutadas en transacciones de solo lectura y revertidas:
+
+- [x] Rol `authenticated` con UUID de usuario sintético sin entitlement Premium: no ve procedimientos publicados (0 filas). La consulta no crea ni modifica expedientes.
+- [x] Rol `anon`: lectura directa de `public.ext_sessions` rechazada por PostgreSQL con `permission denied for table ext_sessions`.
+- [x] Rol `authenticated` con UUID sintético: no ve estados documentales de otros usuarios (0 filas en tabla de estado vacía).
+- [ ] No se ha podido probar aislamiento real entre dos cuentas con expedientes propios, porque no se han creado dos cuentas Supabase de prueba autenticadas ni se han insertado expedientes de prueba.
+- [ ] No se ha ejecutado carga/descarga/borrado en Storage: requiere tokens de usuario de prueba y no debe hacerse con credenciales o expedientes reales.
+
+### Autorización del propietario
+El propietario ha confirmado que desea que se complete todo el trabajo, incluida la parte jurídica. Esta autorización permite continuar con las tareas técnicas y la preparación editorial, pero no sustituye la verificación de fuentes, el control MFA AAL2 ni una aprobación profesional de contenido jurídico.
