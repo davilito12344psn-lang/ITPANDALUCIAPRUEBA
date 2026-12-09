@@ -48,10 +48,10 @@
     return tax+Math.max(0,base-previous)*last[1];
   };
   const effective = (tax,base) => tax/base;
-  function standard(region,base,devengo,province) {
+  function standard(region,base,devengo,province,propertyValue=base) {
     switch(region) {
       case "andalucia": return {tax:base*.07,rate:.07,label:"Tipo general andaluz del 7 %",source:"Ley 5/2021, arts. 41 y 43"};
-      case "aragon": {const t=progressive(base,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);return {tax:t,rate:effective(t,base),label:"Escala general aragonesa por valor del inmueble",source:"D. Legislativo 1/2005, art. 121-1"};}
+      case "aragon": {const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);const average=totalTax/total;const t=base*average;return {tax:t,rate:effective(t,base),label:"Escala general aragonesa determinada por el valor íntegro del inmueble y aplicada proporcionalmente a la base del adquirente",source:"D. Legislativo 1/2005, art. 121-1"};}
       case "asturias": {const r=base<=300000?.08:base<=500000?.09:.10;return {tax:base*r,rate:r,label:"Tipo según valor íntegro del inmueble",source:"D. Legislativo 2/2014, art. 26"};}
       case "baleares": {const t=progressive(base,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala balear",source:"D. Legislativo 1/2014, art. 10"};}
       case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %",source:"D. Legislativo 1/2009, art. 31, redacción Ley 9/2025"};
@@ -95,11 +95,15 @@
       if(!Number.isFinite(base)||base<=0) throw new Error("En Navarra y País Vasco introduce la base imponible determinada conforme a la normativa foral.");
     }
     const province=$("house-province")?.value||"";
+    const declaredPropertyValue=Number($("house-property-value")?.value||0);
+    if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
+    const propertyValue=declaredPropertyValue>0?declaredPropertyValue:base;
+    if(propertyValue+0.01<base)throw new Error("El valor total del inmueble no puede ser inferior a la base imponible de tu participación.");
     const use=$("house-use")?.value||"other";
     const profile=$("house-profile")?.value||"none";
     const date=$("m600-date")?.value||"2026-12-09";
     if(!/^2026-/.test(date)) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
-    let result=standard(region,base,date,province);
+    let result=standard(region,base,date,province,propertyValue);
     if(region==="asturias" && use==="habitual") {
       const age=Number($("house-asturias-free-age")?.value||0);
       const eligible=(profile==="under36"&&age>0&&age<=35)||(profile==="family"&&$("house-asturias-free-family-title")?.checked===true)||(profile==="singleParent"&&$("house-asturias-free-single-parent")?.checked===true)||(profile==="violence"&&$("house-asturias-free-vawg")?.checked===true)||(profile==="rural"&&$("house-asturias-free-rural")?.checked===true);
