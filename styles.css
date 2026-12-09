@@ -492,3 +492,19 @@ input,select,textarea{accent-color:#087f83}
 @keyframes immCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.imm-wizard-nav button{flex:1}.imm-wizard-progress{padding:15px}.imm-question-card{padding:15px}}
 @media(prefers-reduced-motion:reduce){.imm-wizard-track span,.imm-question-card{animation:none;transition:none}}
+
+
+/* Simulador Premium · respuestas visuales e interactivas */
+.imm-question-card{position:relative}
+.imm-question-card>label{display:block;width:100%}
+.imm-native-answer{position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.imm-answer-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0 5px}
+.imm-answer-choice{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:62px;padding:14px 16px;border:1px solid #dce7e9;border-radius:15px;background:linear-gradient(145deg,#fff,#f8fbfb);color:#294858;text-align:left;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 3px 10px rgba(23,57,75,.035);transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.imm-answer-choice:before{content:"";flex:0 0 17px;width:17px;height:17px;border:2px solid #b8cacc;border-radius:50%;background:#fff;transition:all .18s ease}
+.imm-answer-choice:hover{transform:translateY(-2px);border-color:#86bdbc;background:#f1f9f8;box-shadow:0 9px 20px rgba(23,90,94,.08)}
+.imm-answer-choice.is-selected{border-color:#168b8b;background:linear-gradient(135deg,#eaf7f5,#f7fbfa);color:#145c63;box-shadow:0 0 0 2px rgba(11,133,135,.10),0 8px 18px rgba(23,90,94,.08)}
+.imm-answer-choice.is-selected:before{border:5px solid #0b8587;background:#fff}
+.imm-answer-options.needs-answer .imm-answer-choice{border-color:#c77d68}
+.imm-answer-choice:focus-visible{outline:3px solid rgba(11,133,135,.3);outline-offset:3px}
+.imm-question-help{display:block;margin-top:13px;padding:12px 14px;border-left:3px solid #8bbfba;border-radius:0 10px 10px 0;background:#f3f8f7;color:#526b72;font-size:.91rem;line-height:1.55}
+@media(max-width:600px){.imm-answer-options{grid-template-columns:1fr;gap:9px}.imm-answer-choice{min-height:56px}}
