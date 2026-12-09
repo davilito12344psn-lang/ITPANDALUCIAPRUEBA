@@ -19,12 +19,12 @@ function field(label,name,options){const wrap=el("label","premium-question-form"
 function capture(){const form=$("imm-step-form");if(form)new FormData(form).forEach((v,k)=>answers[k]=v);}
 function render(){
  out.hidden=false;out.replaceChildren();
- const title=el("h3","",route.title),progress=el("div","agrarian-progress"),bar=el("span","");bar.style.width=((step+1)/3*100)+"%";progress.append(bar);
+ const title=el("h3","",route.title),progress=el("div","imm-progress"),bar=el("span","");bar.style.width=((step+1)/3*100)+"%";progress.append(bar);
  out.append(title,progress,el("p","",["Paso 1 de 3 · Situación inicial","Paso 2 de 3 · Datos del procedimiento","Paso 3 de 3 · Hoja de ruta y documentos"][step]));
  if(step===0){out.append(el("p","",route.summary));const form=el("form","premium-question-form");form.id="imm-step-form";form.append(field("¿Dónde te encuentras?","location",["En España","Fuera de España"]));form.append(field("¿Cuál es tu objetivo principal?","purpose",Object.keys(routes).map(k=>routes[k].title)));form.querySelector('[name="location"]').value=answers.location||"En España";form.querySelector('[name="purpose"]').value=route.title;form.addEventListener("change",()=>{const p=form.querySelector('[name="purpose"]').value;const key=Object.keys(routes).find(k=>routes[k].title===p);if(key){route=routes[key];answers.purpose=p;}});out.append(form);}
  if(step===1){const form=el("form","premium-question-form");form.id="imm-step-form";route.questions.forEach(q=>form.append(field(q[0],q[0],q[1])));out.append(form);out.append(el("p","", "Si no conoces una respuesta, no la inventes: vuelve a la consulta con la documentación disponible. No introduzcas nombres, números de pasaporte, NIE ni datos de salud."));}
  if(step===2)result();
- const actions=el("div","tax-actions");
+ const actions=el("div","imm-step-actions");
  if(step>0){const back=el("button","btn btn-secondary","Anterior");back.type="button";back.addEventListener("click",()=>{capture();step--;render();});actions.append(back);}
  if(step<2){const next=el("button","btn btn-primary",step===1?"Generar mi hoja de ruta":"Continuar");next.type="button";next.addEventListener("click",()=>{capture();if(step===0&&!answers.location){out.prepend(el("p","tax-alert","Selecciona dónde te encuentras."));return;}if(step===1&&route.questions.some(q=>!answers[q[0]])){out.prepend(el("p","tax-alert","Completa las preguntas para generar el resultado."));return;}step++;render();});actions.append(next);}
  else{const again=el("button","btn btn-secondary","Nueva consulta");again.type="button";again.addEventListener("click",()=>{answers={};step=0;render();});const print=el("button","btn btn-primary","Imprimir / guardar PDF");print.type="button";print.addEventListener("click",()=>window.print());actions.append(again,print);}
