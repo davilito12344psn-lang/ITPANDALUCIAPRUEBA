@@ -199,9 +199,10 @@
       };
       for(const id of ["house-declared-value","house-market-value","m600-price","m600-reference"])if($(id))$(id).oninput=refreshBase;
       refreshBase();
-      const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields");
+      const astFields=$("house-asturias-free-fields"),canaryFields=$("house-canarias-free-fields"),andaluciaFields=$("house-andalucia-free-fields");
       if(astFields)astFields.hidden=region.value!=="asturias";
       if(canaryFields)canaryFields.hidden=region.value!=="canarias";
+      if(andaluciaFields)andaluciaFields.hidden=region.value!=="andalucia";
       if(provinceWrap)provinceWrap.hidden=!isBasque;
       if(areaWrap)areaWrap.hidden=!isBasque;
       const homesWrap=$("house-homes-wrap"),generalDeclarationWrap=$("house-foral-general-declaration-wrap"),checks=$("house-foral-checks"),typeWrap=$("house-type-wrap"),plotWrap=$("house-plot-wrap"),foralNote=$("house-foral-note");
