@@ -301,11 +301,11 @@ for (const required of ["ext_procedures", "ext_requirements", "ext_steps", "ext_
 const attachmentMigration = read("supabase/migrations/20261209164000_extranjeria_private_storage_bucket.sql");
 for (const required of ["immigration-case-documents", "public=false", "immigration_case_docs_read_own", "immigration_case_docs_upload_own", "immigration_case_docs_delete_own", "premium"]) { if (!attachmentMigration.includes(required)) fail(`Private immigration storage migration: missing control ${required}`); }
 const immigrationPage = read("extranjeria.html");
-if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !immigrationPage.includes('src="extranjeria-premium.js?v=13"')) fail("extranjeria.html: missing simulator scripts");
+if (!immigrationPage.includes('src="extranjeria-orientador.js?v=3"') || !/src="extranjeria-premium\.js\?v=\d+"/.test(immigrationPage)) fail("extranjeria.html: missing simulator scripts");
 try { new Function(read("extranjeria-orientador.js")); } catch (error) { fail(`extranjeria-orientador.js: syntax error: ${error.message}`); }
 try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-review.js: syntax error: ${error.message}`); }
 const legalPage = read("legal-review.html");
-if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=6")) fail("legal-review.html: legal source monitor control missing");
+if (!legalPage.includes('id="legal-run-monitor"') || !/legal-review\.js\?v=\d+/.test(legalPage)) fail("legal-review.html: legal source monitor control missing");
 for (const name of ["extranjeria-premium", "legal-review-admin"]) {
   const block = config.split(`[functions.${name}]`)[1] ?? "";
   if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
