@@ -70,8 +70,21 @@
       else if(["disability","family"].includes(profile)&&base<=250000){result={tax:base*.035,rate:.035,label:"Tipo reducido andaluz del 3,5 % (discapacidad/familia numerosa), sujeto a acreditación",source:"Ley 5/2021, art. 43"};}
       else if(base<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual hasta 150.000 €, sujeto a requisitos",source:"Ley 5/2021, art. 43"};}
     }
-    if(region==="pais-vasco" && use==="habitual" && Number($("house-area")?.value)>0 && Number($("house-area").value)<=120 && province) {
-      result.tax=base*.025;result.rate=.025;result.label="Tipo reducido foral del 2,5 % por superficie máxima de 120 m², sujeto a restantes condiciones";
+    if(region==="pais-vasco" && province) {
+      const homes=Number($("house-homes-count")?.value);
+      if(["bizkaia","gipuzkoa"].includes(province) && (!Number.isInteger(homes)||homes<0)) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
+      if(["bizkaia","gipuzkoa"].includes(province) && homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
+      const areaValue=Number($("house-area")?.value);
+      const eligibleSurface=areaValue>0&&areaValue<=120;
+      const eligibleFamily=profile==="family";
+      const otherOk=$("house-no-other-home")?.checked===true;
+      const deedOk=$("house-deed-declaration")?.checked===true;
+      if(use==="habitual" && homes<=5 && (eligibleSurface||eligibleFamily) && otherOk && deedOk) {
+        result.tax=base*.025;result.rate=.025;result.label="Tipo reducido foral del 2,5 % por superficie/familia numerosa con requisitos declarados";
+        result.note="La aplicación exige además vivienda habitual, no titularidad superior al 25 % de otra vivienda en el municipio y declaración expresa en escritura.";
+      } else if(use==="habitual" && (eligibleSurface||eligibleFamily)) {
+        result.note="No se ha aplicado el 2,5 %: confirma los requisitos adicionales de titularidad y declaración en escritura.";
+      }
     }
     if(region!=="andalucia" && region!=="pais-vasco" && profile!=="none") result.note="La circunstancia indicada no se ha aplicado: los beneficios fiscales de este territorio exigen requisitos específicos que no se han acreditado en este simulador. Se muestra solo el tipo general.";
     if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
@@ -85,12 +98,15 @@
       const isBasque=region.value==="pais-vasco";
       if(provinceWrap)provinceWrap.hidden=!isBasque;
       if(areaWrap)areaWrap.hidden=!isBasque;
-      if(profileWrap)profileWrap.hidden=region.value!=="andalucia";
+      const homesWrap=$("house-homes-wrap"),checks=$("house-foral-checks");
+      if(homesWrap)homesWrap.hidden=!(isBasque && ["bizkaia","gipuzkoa"].includes(province?.value));
+      if(checks)checks.hidden=!isBasque;
+      if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco");
       if(province)province.required=isBasque;
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
       const result=$("house-free-result");if(result)result.hidden=true;
     };
-    region.addEventListener("change",sync);sync();
+    region.addEventListener("change",sync);province?.addEventListener("change",sync);sync();
     const button=$("house-free-calc");
     button?.addEventListener("click",e=>{
       e.preventDefault();e.stopImmediatePropagation();
@@ -101,7 +117,7 @@
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
     },true);
-    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";sync();});
+    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
     window.ITPRFHouseTerritory={calculate,regions};
   });
 })();
