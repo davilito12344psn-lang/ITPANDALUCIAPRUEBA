@@ -128,11 +128,12 @@
       const isBasque=region.value==="pais-vasco";
       if(provinceWrap)provinceWrap.hidden=!isBasque;
       if(areaWrap)areaWrap.hidden=!isBasque;
-      const homesWrap=$("house-homes-wrap"),checks=$("house-foral-checks"),typeWrap=$("house-type-wrap"),plotWrap=$("house-plot-wrap"),foralNote=$("house-foral-note");
+      const homesWrap=$("house-homes-wrap"),generalDeclarationWrap=$("house-foral-general-declaration-wrap"),checks=$("house-foral-checks"),typeWrap=$("house-type-wrap"),plotWrap=$("house-plot-wrap"),foralNote=$("house-foral-note");
       if(typeWrap)typeWrap.hidden=!isBasque;
       if(plotWrap)plotWrap.hidden=!(isBasque&&$("house-type")?.value==="unifamiliar");
       if(foralNote)foralNote.hidden=!["pais-vasco","navarra"].includes(region.value);
       if(homesWrap)homesWrap.hidden=!isBasque;
+      if(generalDeclarationWrap)generalDeclarationWrap.hidden=!isBasque;
       if(checks)checks.hidden=!isBasque;
       if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco" || region.value==="cantabria");
       if(province)province.required=isBasque;
