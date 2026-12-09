@@ -1,0 +1,31 @@
+name: Extranjeria Edge Function type check
+
+on:
+  push:
+    paths:
+      - "supabase/functions/extranjeria-premium/**"
+      - "supabase/functions/legal-review-admin/**"
+      - ".github/workflows/extranjeria-edge-check.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/extranjeria-premium/**"
+      - "supabase/functions/legal-review-admin/**"
+      - ".github/workflows/extranjeria-edge-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check immigration Edge Functions
+        run: |
+          deno check --no-lock supabase/functions/extranjeria-premium/index.ts
+          deno check --no-lock supabase/functions/legal-review-admin/index.ts
