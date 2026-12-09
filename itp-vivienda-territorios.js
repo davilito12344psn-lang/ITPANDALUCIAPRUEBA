@@ -128,8 +128,9 @@
         result.note="No se ha aplicado el 2,5 %: confirma los requisitos adicionales de titularidad y declaración en escritura.";
       }
     }
-    if(["aragon","baleares","canarias","extremadura","galicia","murcia","rioja","valencia"].includes(region)) result.note="No se ha aplicado un tipo reducido: los beneficios de este territorio requieren comprobar requisitos adicionales de renta, patrimonio, valor, titularidad, familia, VPO o municipio que aún no se han validado para esta operación.";
+    if(["aragon","baleares","extremadura","galicia","murcia","rioja","valencia"].includes(region)) result.note="No se ha aplicado un tipo reducido: los beneficios de este territorio requieren comprobar requisitos adicionales de renta, patrimonio, valor, titularidad, familia, VPO o municipio que aún no se han validado para esta operación.";
     if(region==="cantabria"&&profile!=="none"&&(use!=="habitual"||!["under36","family","singleParent","disability33to65","disability65","rural","vpo"].includes(profile))) result.note="No se ha aplicado un tipo reducido cántabro: el 4 % exige vivienda habitual y familia numerosa/monoparental o discapacidad del 33 % al 64 %.";
+    if(region==="canarias"&&use==="habitual"&&!( $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000)) result.note="Canarias aplica el 5 % a vivienda habitual de base total ≤200.000 € si todos los adquirentes son personas físicas y cumplen destino habitual, y no tienen otra vivienda o la transmiten en escritura pública dentro de dos años. No se aplica sin acreditar esos requisitos.";
     if(region==="navarra"&&use==="habitual") result.note="Navarra contempla tipos especiales (entre otros, familia con dos o más hijos y municipios en riesgo de despoblación). No se han aplicado sin validar los requisitos y el municipio.";
     return {...result,base,tax:Math.round(result.tax*100)/100,region,province,date,sourceUrl:region==="pais-vasco"?(province==="alava"?"https://www.araba.eus/BOTHA/Boletines/2025/044/2025_044_01182_C.pdf":province==="bizkaia"?"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf":"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282025%29.pdf/fd85880e-c8c0-641d-eead-3869889f88ad"):sourceUrls[region]};
   }
@@ -151,7 +152,7 @@
       if(homesWrap)homesWrap.hidden=!isBasque;
       if(generalDeclarationWrap)generalDeclarationWrap.hidden=!isBasque;
       if(checks)checks.hidden=!isBasque;
-      if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco" || region.value==="cantabria");
+      if(profileWrap)profileWrap.hidden=!(region.value==="andalucia" || region.value==="pais-vasco" || region.value==="cantabria" || region.value==="asturias");
       if(province)province.required=isBasque;
       if($("house-type"))$("house-type").required=isBasque;
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
