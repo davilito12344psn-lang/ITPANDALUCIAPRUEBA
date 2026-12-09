@@ -48,19 +48,16 @@ function ageInYears(firstRegistration: Date, purchase: Date): number {
   return Math.max(0, years);
 }
 
-function depreciation(age: number): number {
-  if (age <= 1) return 1;
-  if (age === 2) return 0.84;
-  if (age === 3) return 0.67;
-  if (age === 4) return 0.56;
-  if (age === 5) return 0.47;
-  if (age === 6) return 0.39;
-  if (age === 7) return 0.34;
-  if (age === 8) return 0.28;
-  if (age === 9) return 0.24;
-  if (age === 10) return 0.19;
-  if (age === 11) return 0.17;
-  if (age === 12) return 0.13;
+function depreciation(firstRegistration: Date, purchase: Date): number {
+  const factors = [1, 0.84, 0.67, 0.56, 0.47, 0.39, 0.34, 0.28, 0.24, 0.19, 0.17, 0.13, 0.10];
+  for (let years = 1; years <= 12; years++) {
+    const year = firstRegistration.getUTCFullYear() + years;
+    const month = firstRegistration.getUTCMonth();
+    const day = firstRegistration.getUTCDate();
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const anniversary = new Date(Date.UTC(year, month, Math.min(day, lastDay)));
+    if (purchase <= anniversary) return factors[years - 1];
+  }
   return 0.10;
 }
 
@@ -138,6 +135,7 @@ Deno.serve(async (req: Request) => {
     const purchase = parseDate(input.purchaseDate, "purchaseDate");
     const registration = parseDate(input.registrationDate, "registrationDate");
     if (!purchase) throw new Error("Purchase date is required");
+    if (purchase.getUTCFullYear() !== 2026) return reply({ status: "review_required", message: "Las tablas fiscales integradas corresponden al ejercicio 2026. Para otra fecha de devengo hay que consultar las tablas oficiales de ese año; no se calculará con una tabla desactualizada." }, 422);
     if (registration && registration > purchase) throw new Error("Registration date cannot be after purchase date");
 
     const seller = input.seller;
@@ -166,7 +164,7 @@ Deno.serve(async (req: Request) => {
     const environmental = input.environmental;
     if (!["particular", "taxi", "alquiler", "autoescuela", "industrial", "desconocido"].includes(String(input.previousUse))) throw new Error("Invalid previousUse");
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
-    if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean") throw new Error("Invalid boolean input");
+    if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean" || typeof input.specialUseOver6Months !== "boolean") throw new Error("Invalid boolean input");
     if (!["sin", "b", "c", "eco", "cero"].includes(String(environmental))) throw new Error("Invalid environmental label");
 
     let age: number | null = null;
@@ -174,7 +172,9 @@ Deno.serve(async (req: Request) => {
     let appliedDepreciation: number | null = null;
     if (!table && tableInitial > 0 && registration) {
       age = ageInYears(registration, purchase);
-      appliedDepreciation = depreciation(age);
+      appliedDepreciation = depreciation(registration, purchase);
+      const qualifyingUse = ["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse)) && input.specialUseOver6Months === true;
+      if (qualifyingUse) appliedDepreciation *= 0.70;
       table = Math.round(tableInitial * appliedDepreciation * 100) / 100;
     } else if (registration) {
       age = ageInYears(registration, purchase);
@@ -204,7 +204,10 @@ Deno.serve(async (req: Request) => {
     if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas/ATRIAN o una valoración administrativa individual.");
     if (!registration) warnings.push("Falta la fecha de primera matriculación; no se ha podido contrastar la antigüedad ni depreciar el valor inicial de tablas.");
     if (tableInitial > 0 && !tableDirect && !registration) warnings.push("Se ha recibido un precio inicial de tablas, pero no se ha aplicado depreciación por falta de fecha de matriculación.");
-    if (input.previousUse !== "particular") warnings.push("El uso previo del vehículo puede modificar la valoración; comprueba las instrucciones y tablas aplicables.");
+    if (input.previousUse !== "particular") warnings.push("El uso previo del vehículo puede modificar la valoración; comprueba las instrucciones y acredita el uso exclusivo si solicitas una reducción.");
+    if (input.specialUseOver6Months === true && !["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse))) warnings.push("La reducción adicional del 70 % solo se contempla para taxi/autotaxi, autoescuela o alquiler sin conductor, con dedicación exclusiva durante más de seis meses desde la primera matriculación.");
+    if (input.specialUseOver6Months === true && tableDirect > 0) warnings.push("Se ha introducido un valor final de tablas/ATRIAN: no se aplica otra reducción del 70 % para evitar duplicar una depreciación que debe estar incorporada en el valor final.");
+    if (["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse)) && input.specialUseOver6Months !== true) warnings.push("No se ha aplicado el coeficiente adicional del 70 % porque no se ha confirmado la dedicación exclusiva durante más de seis meses desde la primera matriculación.");
     if (input.vehicleCondition !== "normal") warnings.push("El estado especial del vehículo exige revisar la valoración y aportar prueba técnica; no se ha aplicado una reducción automática.");
     if (input.hasCharges === true) warnings.push("Las deudas o financiación pendiente no se descuentan automáticamente de la base imponible.");
     if (input.relatedParties === true) warnings.push("La vinculación entre las partes requiere comprobar las reglas de valoración y la documentación.");
