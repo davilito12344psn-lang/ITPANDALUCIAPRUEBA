@@ -262,3 +262,22 @@ footer{line-height:1.8}
 .premium-document-tracking select,.premium-document-tracking textarea{width:100%;max-width:100%;padding:10px 12px;border:1px solid #bdcbd3;border-radius:9px;background:#fff;color:#203744;font:inherit}
 .premium-document-tracking textarea{resize:vertical;min-height:64px}
 .premium-document-tracking .btn{justify-self:start}
+
+
+/* FIX 09-12-2026: portada, cuadrícula de servicios estable tras corregir el HTML */
+.home-discover{width:100%;max-width:none;box-sizing:border-box}
+.home-discover>.section-heading,
+.home-discover>.service-choice-grid,
+.home-discover>.home-secondary-grid{width:min(100%,1180px);margin-left:auto;margin-right:auto}
+.home-discover .service-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.home-discover .service-choice-grid>.service-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;width:100%;height:100%;min-height:270px;box-sizing:border-box}
+.home-discover .service-choice-grid>.service-choice p{max-width:100%;overflow-wrap:anywhere}
+.home-discover .service-choice-grid>.service-choice>strong{margin-top:auto;padding-top:18px}
+.home-discover .home-secondary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1000px){
+ .home-discover .service-choice-grid,.home-discover .home-secondary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .home-discover .service-choice-grid,.home-discover .home-secondary-grid{grid-template-columns:minmax(0,1fr)}
+ .home-discover .service-choice-grid>.service-choice{min-height:225px}
+}
