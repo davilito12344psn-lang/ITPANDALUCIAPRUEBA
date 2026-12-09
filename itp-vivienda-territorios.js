@@ -69,7 +69,7 @@
       case "pais-vasco": {
         if(!province) throw new Error("Selecciona el territorio histórico del País Vasco.");
         const ordinary=base*.04;
-        return {tax:ordinary,rate:.04,label:"Tipo general para transmisión de vivienda en el territorio histórico seleccionado: 4 %",source:province==="bizkaia"?"Norma Foral 1/2011, art. 13":province==="alava"?"Norma Foral 11/2003, art. 43":"Norma Foral 18/1987, art. 11",note:"No se aplica automáticamente el 2,5 %: requiere comprobar superficie, destino, titularidad previa y requisitos específicos de la Norma Foral."};
+        return {tax:ordinary,rate:.04,label:"Tipo general para transmisión de vivienda en el territorio histórico seleccionado: 4 %",source:province==="bizkaia"?"Norma Foral 1/2011, art. 13":province==="alava"?"Norma Foral 11/2003, art. 43":"Norma Foral 18/1987, art. 11",note:"El 4 % exige declaración responsable y no superar el límite de cinco viviendas en más del 50 %. Sin acreditación se aplicará el 6 %; el 2,5 % tiene requisitos propios y se analiza por separado."};
       }
       case "ceuta": case "melilla": return {tax:base*.06*.5,rate:.03,label:"Tipo estatal del 6 % con bonificación del 50 % en TPO para inmuebles situados en la ciudad",source:"RDL 1/1993, art. 57 bis.3.a"};
       default: throw new Error("Territorio no reconocido.");
@@ -99,7 +99,8 @@
       const homesRaw=$("house-homes-count")?.value ?? "";
       const homes=Number(homesRaw);
       if(homesRaw.trim()===""||!Number.isInteger(homes)||homes<0) throw new Error("Indica cuántas viviendas tienes en propiedad en más del 50 % para comprobar el límite foral de cinco.");
-      if(homes>5) { result.tax=base*.06;result.rate=.06;result.label="Tipo del 6 % por superar el límite de titularidad de cinco viviendas"; }
+      const generalDeclaration=$("house-foral-general-declaration")?.checked===true;
+      if(homes>5||!generalDeclaration) { result.tax=base*.06;result.rate=.06;result.label=homes>5?"Tipo del 6 % por superar el límite de titularidad de cinco viviendas":"Tipo del 6 %: falta la declaración responsable necesaria para aplicar el 4 %"; } else { result.tax=base*.04;result.rate=.04;result.label="Tipo general del 4 % con declaración responsable y límite de cinco viviendas acreditados"; }
       const areaValue=Number($("house-area")?.value);
       const houseType=$("house-type")?.value||"";
       const plot=Number($("house-plot")?.value||0);
@@ -107,7 +108,7 @@
       const eligibleFamily=profile==="family";
       const otherOk=$("house-no-other-home")?.checked===true;
       const deedOk=$("house-deed-declaration")?.checked===true;
-      if(use==="habitual" && homes<=5 && (eligibleSurface||eligibleFamily) && otherOk && deedOk) {
+      if(use==="habitual" && (eligibleSurface||eligibleFamily) && otherOk && deedOk) {
         result.tax=base*.025;result.rate=.025;result.label="Tipo reducido foral del 2,5 % por superficie/familia numerosa con requisitos declarados";
         result.note="La aplicación exige además vivienda habitual, no titularidad superior al 25 % de otra vivienda en el municipio y declaración expresa en escritura.";
       } else if(use==="habitual" && (eligibleSurface||eligibleFamily)) {
@@ -151,7 +152,7 @@
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
     },true);
-    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-type"))$("house-type").value="";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
+    $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if(area)area.value="";if($("house-type"))$("house-type").value="";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-foral-general-declaration"))$("house-foral-general-declaration").checked=false;if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
     window.ITPRFHouseTerritory={calculate,regions};
   });
 })();
