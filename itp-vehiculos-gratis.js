@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? "8 % por turismo o todoterreno con potencia fiscal superior a 15 CVF."
         : "4 % tipo general para bienes muebles.";
     const warnings = [];
-    if (!table) warnings.push("No has introducido el valor fiscal oficial de ATRIAN/tablas: la base podría ser superior.");
+    if (!table) warnings.push("No has introducido el valor de tablas/valoración ATRIAN: la base podría ser superior.");
     if (!zeroEmission && ["turismo", "todoterreno"].includes(kind) && cvf <= 0) warnings.push("Falta la potencia fiscal CVF; no se puede descartar que corresponda el 8 %.");
     if (kind === "motocicleta" && environment === "cero") warnings.push("Asegúrate de que el distintivo 0 emisiones sea el oficial de la DGT.");
     output.textContent = "Base estimada: " + money(base) + " · Tipo: " + (rate * 100).toLocaleString("es-ES") + " % · Cuota estimada: " + money(Math.round(base * rate * 100) / 100) + ". " + reasons + (warnings.length ? " Comprobaciones pendientes: " + warnings.join(" ") : " Verifica los datos en ATRIAN antes de presentar el modelo 621.");
