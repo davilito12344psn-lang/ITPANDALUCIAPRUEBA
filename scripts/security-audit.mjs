@@ -275,6 +275,38 @@ try {
   }
 } catch { fail(`${ownerFunctionPath}: missing owner management function`); }
 
+
+const immigrationApiPath = "supabase/functions/extranjeria-premium/index.ts";
+try {
+  const immigrationApi = read(immigrationApiPath);
+  for (const required of ["auth.getUser(token)", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel==="aal2"', '.from("ext_sessions")', '.from("ext_document_status")', 'disclaimer_acknowledged:true']) {
+    if (!immigrationApi.includes(required)) fail(`${immigrationApiPath}: missing authenticated case-file control ${required}`);
+  }
+  if (immigrationApi.includes("SUPABASE_SERVICE_ROLE_KEY")) fail(`${immigrationApiPath}: user-scoped RLS client required; service role must not bypass ownership`);
+} catch { fail(`${immigrationApiPath}: missing Premium immigration API`); }
+
+const legalAdminPath = "supabase/functions/legal-review-admin/index.ts";
+try {
+  const legalAdmin = read(legalAdminPath);
+  for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'action==="run_monitor"', 'action==="verify_citation"', "verified_source_hash", "crypto.subtle.digest", 'action==="review_procedure"']) {
+    if (!legalAdmin.includes(required)) fail(`${legalAdminPath}: missing legal-review control ${required}`);
+  }
+} catch { fail(`${legalAdminPath}: missing MFA-protected legal review API`); }
+
+const immigrationMigration = read("supabase/migrations/20261209150000_extranjeria_simulator_core.sql");
+for (const required of ["ext_procedures", "ext_requirements", "ext_steps", "ext_documents", "ext_citations", "ext_sessions", "ext_document_status", "enable row level security", "ext_is_admin_aal2"]) {
+  if (!immigrationMigration.includes(required)) fail(`Immigration migration: missing schema or RLS control ${required}`);
+}
+const immigrationPage = read("extranjeria.html");
+if (!immigrationPage.includes('src="extranjeria-orientador.js?v=1"') || !immigrationPage.includes('src="extranjeria-premium.js?v=5"')) fail("extranjeria.html: missing simulator scripts");
+try { new Function(read("extranjeria-orientador.js")); } catch (error) { fail(`extranjeria-orientador.js: syntax error: ${error.message}`); }
+try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-review.js: syntax error: ${error.message}`); }
+const legalPage = read("legal-review.html");
+if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=4")) fail("legal-review.html: legal source monitor control missing");
+for (const name of ["extranjeria-premium", "legal-review-admin"]) {
+  if (!config.includes(`[functions.${name}]\\nverify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
+}
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
