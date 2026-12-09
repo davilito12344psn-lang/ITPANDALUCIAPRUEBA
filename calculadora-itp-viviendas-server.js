@@ -33,7 +33,10 @@ const initHousingPremium = () => {
     if (!baseInput.checkValidity() || Number(baseInput.value) <= 0) { baseInput.reportValidity(); return; }
     button.disabled = true;
     button.textContent = "Verificando y calculando…";
-    $("house-result").style.display = "block";
+    const resultPanel = $("house-result");
+    resultPanel.hidden = false;
+    resultPanel.removeAttribute("hidden");
+    resultPanel.style.display = "block";
     $("house-total").textContent = "—";
     $("house-detail").textContent = "El servidor está verificando tu acceso Premium.";
     try {
@@ -53,10 +56,16 @@ const initHousingPremium = () => {
         throw new Error("El servidor rechazó el cálculo (" + response.status + "): " + reason);
       }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
+      resultPanel.hidden = false;
+      resultPanel.removeAttribute("hidden");
+      resultPanel.style.display = "block";
       $("house-total").textContent = money(result.tax);
       $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Territorio: " + ($("house-region")?.selectedOptions?.[0]?.textContent || result.region) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " · Norma: " + (result.source || "Normativa territorial 2026") + " · " + (result.note || "");
       const sourceLink = $("house-premium-source"); if (sourceLink && result.sourceUrl) sourceLink.href = result.sourceUrl;
     } catch (error) {
+      resultPanel.hidden = false;
+      resultPanel.removeAttribute("hidden");
+      resultPanel.style.display = "block";
       $("house-total").textContent = "No calculado";
       $("house-detail").textContent = error instanceof Error ? error.message : "Error de cálculo.";
     } finally {
