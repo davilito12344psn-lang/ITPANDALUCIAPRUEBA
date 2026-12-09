@@ -304,7 +304,8 @@ try { new Function(read("legal-review.js")); } catch (error) { fail(`legal-revie
 const legalPage = read("legal-review.html");
 if (!legalPage.includes('id="legal-run-monitor"') || !legalPage.includes("legal-review.js?v=4")) fail("legal-review.html: legal source monitor control missing");
 for (const name of ["extranjeria-premium", "legal-review-admin"]) {
-  const block = config.split(`[functions.${name}]`)[1] ?? "";\n  if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
+  const block = config.split(`[functions.${name}]`)[1] ?? "";
+  if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
 if (errors.length) {
