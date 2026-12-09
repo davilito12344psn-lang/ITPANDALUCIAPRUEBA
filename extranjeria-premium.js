@@ -90,7 +90,7 @@ const showWizardStep=()=>{
  previous.hidden=final||visible.indexOf(activeQuestion)<=0;
  next.hidden=final;
  next.textContent=visible.indexOf(activeQuestion)>=visible.length-1?"Revisar respuestas":"Siguiente";
- ack.hidden=!final;submit.hidden=!final;
+ ack.hidden=!final;ack.style.display=final?"flex":"none";submit.hidden=!final;submit.style.display=final?"inline-flex":"none";
 };
 previous.addEventListener("click",()=>{const visible=visibleQuestionIndexes();const pos=visible.indexOf(activeQuestion);if(pos>0){activeQuestion=visible[pos-1];showWizardStep();}});
 next.addEventListener("click",()=>{const visible=visibleQuestionIndexes();const current=questionRows[activeQuestion]?.input;if(current&&questionRows[activeQuestion].label.querySelector("input,select")?.required&&!current.checkValidity()){current.reportValidity();return;}const pos=visible.indexOf(activeQuestion);if(pos>=visible.length-1){reviewMode=true;}else if(pos>=0)activeQuestion=visible[pos+1];showWizardStep();});
