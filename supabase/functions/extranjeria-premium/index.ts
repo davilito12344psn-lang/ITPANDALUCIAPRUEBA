@@ -119,8 +119,13 @@ Deno.serve(async(req:Request)=>{
     const {data:doc,error:docError}=await supabase.from("ext_documents").select("id,procedure_id").eq("id",input.document_id).eq("procedure_id",session.procedure_id).maybeSingle();
     if(docError||!doc)return reply({error:"Document does not belong to this procedure"},404);
     const storage=supabase.storage.from("immigration-case-documents");
-    const {data:signed,error:signedError}=await storage.createSignedUrl(path,60);
-    if(signedError||!signed?.signedUrl)return reply({error:"The uploaded private file could not be verified"},400);
+    const {data:file,error:fileError}=await storage.download(path);
+    if(fileError||!file||file.size!==size)return reply({error:"The uploaded private file could not be verified"},400);
+    const header=new Uint8Array(await file.slice(0,8).arrayBuffer());
+    const starts=(values:number[])=>values.every((value,index)=>header[index]===value);
+    if(extension==="pdf"&&!starts([0x25,0x50,0x44,0x46,0x2d]))return reply({error:"The file content does not match PDF format"},400);
+    if((extension==="docx"||extension==="xlsx")&&!starts([0x50,0x4b,0x03,0x04]))return reply({error:"The file content does not match Office Open XML format"},400);
+    if(extension==="txt"||extension==="csv"){const sample=new Uint8Array(await file.slice(0,4096).arrayBuffer());if(sample.includes(0))return reply({error:"Text file contains binary data"},400);}
     const {data:current}=await supabase.from("ext_document_status").select("status,notes,expires_on").eq("session_id",session.id).eq("document_id",doc.id).eq("user_id",user.id).maybeSingle();
     const {data:saved,error:saveError}=await supabase.from("ext_document_status").upsert({
       session_id:session.id,document_id:doc.id,user_id:user.id,status:current?.status??"not_started",notes:current?.notes??"",expires_on:current?.expires_on??null,
