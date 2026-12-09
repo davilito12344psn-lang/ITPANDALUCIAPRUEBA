@@ -104,7 +104,7 @@ Deno.serve(async(req:Request)=>{
    const raw=await response.text();if(raw.length>2*1024*1024)throw new Error("La fuente supera el límite de verificación.");
    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
    const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
-   const normalize=(v:string)=>v.replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;|&#xA0;/gi," ").replace(/&quot;/gi,'"').replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/[\\s\\u00a0]+/g," ").trim().toLocaleLowerCase("es");
+   const normalize=(v:string)=>v.replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;|&#xA0;/gi," ").replace(/&quot;/gi,'"').replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/[\s\u00a0]+/g," ").trim().toLocaleLowerCase("es");
    if(!normalize(raw).includes(normalize(c.exact_quote)))throw new Error("El extracto literal no aparece en la fuente consultada. Comprueba artículo, texto y URL; no se ha marcado como vigente.");
    const {data:source,error:sourceError}=await client.from("ext_sources").select("last_content_hash").eq("id",c.source_id).maybeSingle();
    if(sourceError||!source)throw new Error("No se encuentra la fuente en el registro de monitorización.");
