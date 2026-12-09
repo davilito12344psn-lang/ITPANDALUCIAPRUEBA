@@ -104,3 +104,35 @@ Proyecto Supabase: `mlfdqdroqtzptfjbgbjt` (ITP ANDALUCIA, `eu-north-1`).
 - [ ] Completar revisión jurídica humana. Los siete procedimientos permanecen en `draft`, desactivados y sin citas/documentos aprobados.
 
 La migración correctiva de permisos se registró como `20261209034249_restrict_ext_premium_helper_to_premium_accounts`.
+
+
+## Auditoría jurídica y de aceptación — 9 de diciembre de 2026
+
+Auditoría realizada directamente contra el proyecto Supabase `mlfdqdroqtzptfjbgbjt`.
+
+### Estado jurídico real (no confundir contenido sembrado con contenido validado)
+- Los siete procedimientos permanecen en `draft` y `enabled=false`.
+- Hay 47 citas jurídicas registradas; ninguna tiene extracto literal (`exact_quote`) ni verificación de huella actual (`hash_current=false`, `quote_current=false`). No hay ninguna cita aprobada.
+- Hay 28 documentos activos de catálogo; los 28 siguen pendientes de revisión y ninguno está aprobado.
+- Hay artículos y referencias aún expresamente marcados como pendientes de identificación. No se puede considerar terminado el control jurídico.
+- La disposición adicional vigésima del RD 316/2026 se refiere a un plazo transitorio que terminó el 30/06/2026; no se debe ofrecer como vía de solicitud abierta a fecha 09/12/2026.
+- El RD 316/2026 modificó, entre otros, los arts. 97, 126, 130, 132, 172 y 190 del RD 1155/2024. Las guías deben reflejar la redacción consolidada y la sentencia TS BOE-A-2026-19632, no el texto inicial de 2024.
+
+### Seguridad / pruebas
+- RLS está habilitado en las tablas principales `ext_*`.
+- El bucket `immigration-case-documents` es privado (10 MB). Políticas inspeccionadas: lectura y borrado restringidos a la carpeta del usuario; carga restringida a la carpeta propia y a la función de acceso Premium.
+- Esta inspección de políticas no equivale a una prueba de integración entre dos usuarios. No se han ejecutado pruebas E2E autenticadas con dos cuentas de prueba independientes.
+- No se ha cargado, descargado ni eliminado ningún documento real o de prueba en Storage.
+- No se ha verificado el flujo de cuenta gratuita/Premium/admin MFA con credenciales de prueba. No se deben utilizar expedientes reales para suplir esa prueba.
+- La revisión y aprobación jurídica del panel requiere identidad de revisor y MFA AAL2. No se ha simulado ni omitido ese control.
+
+### Resultado de esta auditoría
+- [x] Confirmar estado real de los siete procedimientos, citas, documentos y políticas RLS/Storage.
+- [x] Contrastar el marco normativo principal con el BOE y las instrucciones oficiales de Migraciones.
+- [ ] Completar extractos literales y cotejo de las 47 citas.
+- [ ] Revisar individualmente la aplicabilidad y exigibilidad de los 28 documentos.
+- [ ] Revisión jurídica final y aprobación por revisor autorizado con MFA AAL2.
+- [ ] Pruebas E2E con cuentas de prueba gratuitas, Premium y admin AAL2.
+- [ ] Pruebas de aislamiento entre dos usuarios y ciclo completo de adjuntos en Storage.
+
+**Regla de publicación:** no activar un procedimiento por el mero hecho de que tenga preguntas, pasos o documentos sembrados. Solo podrá pasar a `approved/enabled` cuando las citas estén literalmente cotejadas, todos los documentos activos estén aprobados, y el revisor autorizado complete la aprobación con MFA AAL2. La aprobación jurídica sustantiva debe ser realizada o confirmada por un profesional habilitado; el hash y la presencia de una frase en una página solo prueban integridad textual, no interpretación ni aplicabilidad jurídica.
