@@ -183,6 +183,7 @@ try {
     if (!housing.includes(required)) fail(`${housingPath}: missing server-side access or rate rule ${required}`);
   }
   if (!housing.includes('if(province==="alava"){tax=base*.04') || !housing.includes('province!=="alava"&&(homesRaw.trim()===\"\"||!Number.isInteger(homes)||homes<0)')) fail(`${housingPath}: Álava 4% housing rule must not inherit Bizkaia/Gipuzkoa five-home declaration requirement`);
+  if (!housing.includes("ANDALUSIA_RURAL_2026") || !housing.includes("normalizeMunicipality(municipality)") || !housing.includes("municipality: $(\\"house-premium-municipality\\").value.trim()")) fail(`${housingPath}: Andalucía rural reduction must validate municipality against BOJA 2026 allowlist`);
   const housingPage = read("calculadora-itp-viviendas.html");
   if (!housingPage.includes('id="house-premium-calc" type="button" disabled') || !housingPage.includes('id="house-free-calc"') || !housingPage.includes("calculadora-itp-viviendas-server.js")) fail("calculadora-itp-viviendas.html: calculation must fail closed and use server client");
   const housingClient = read("calculadora-itp-viviendas-server.js");
