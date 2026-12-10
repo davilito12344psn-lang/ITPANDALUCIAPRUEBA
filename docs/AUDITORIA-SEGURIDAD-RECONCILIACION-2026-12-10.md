@@ -244,3 +244,18 @@ El Security Advisor mantiene:
 - Seis tablas con RLS y sin políticas, sin grants directos a roles cliente según la consulta puntual.
 
 No se identificó un entorno Supabase de STAGING en la lista de ramas de desarrollo del proyecto. La configuración de esquemas expuestos por PostgREST tampoco quedó acreditada. Ambos puntos siguen bloqueando las pruebas dinámicas y la conclusión de la auditoría.
+
+
+### 11.6 Divergencia de la rama de auditoría y búsqueda ampliada
+
+La rama `audit/security-inventory-reconciliation-20261210` conserva el informe y sus cinco commits propios, pero `main` avanzó durante la auditoría. La comparación más reciente, con `main` en `fee9b568070d7eca5a546b6273908ebc39e40f50`, indica:
+- 5 commits por delante.
+- 8 commits por detrás.
+- Estado de comparación: `diverged`.
+- Base común: `fba7fa278e932db297af41336b1c667bdbc813df`.
+
+No se ha hecho merge, rebase, reset ni actualización forzada. Antes de integrar el informe debe revisarse el diff contra el nuevo `main` y conservarse el contenido documental.
+
+Se inspeccionaron árboles Git de `main`, la rama de PR 16 y varias ramas relacionadas con seguridad/auditoría. En los árboles examinados no aparecieron las tres rutas fuente de monitores. La búsqueda cubrió una selección de ramas, no todas las ramas ni todos los repositorios del propietario; la procedencia de los despliegues sigue sin resolverse.
+
+El commit de actualización documental es `de7fdd03635d750c944fbd0355a113003ec95913`. La PR 75 continúa abierta, en borrador y sin fusionar. La consulta de ejecuciones asociadas a este commit no devolvió todavía runs; no se atribuye un resultado CI a esta última actualización hasta que exista una ejecución identificable.
