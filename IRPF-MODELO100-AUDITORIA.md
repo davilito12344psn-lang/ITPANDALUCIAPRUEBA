@@ -50,9 +50,9 @@ La guía web actual agrupa varias de estas materias y no calcula automáticament
 
 - Se incluyen 15 comunidades autónomas de régimen común: Andalucía, Aragón, Asturias, Illes Balears, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Comunidad de Madrid, Región de Murcia, La Rioja y Comunitat Valenciana.
 - País Vasco y Navarra tienen regímenes forales propios y no deben calcularse con las escalas comunes.
-- Ceuta y Melilla requieren el tratamiento específico correspondiente y no están incluidas en el motor actual.
+- Ceuta y Melilla se incorporan como territorios diferenciados, no como comunidades autónomas: se utiliza la escala especial del artículo 65 LIRPF / disposición adicional 32.ª para el ejercicio 2025, con tipos marginales del 9,5%, 12%, 15%, 18,5% y 22,5% desde los umbrales oficiales de 12.450 €, 20.200 €, 35.200 € y 60.000 €. El mínimo general usado en el supuesto limitado es 5.550 €.\n- En ambas calculadoras se incorpora la deducción del 60% por rentas obtenidas en Ceuta o Melilla únicamente cuando el usuario confirma que todos los rendimientos del trabajo introducidos derivan de trabajos efectivamente realizados en la ciudad. En el supuesto implementado (salario como única renta), el 60% se aplica a la suma de las cuotas íntegras estatal y territorial correspondiente a esa renta.\n- No se ha implementado la extensión de la deducción a rentas obtenidas fuera de Ceuta/Melilla para residentes durante al menos tres años, ni la comprobación de que un tercio del patrimonio neto se encuentre en la ciudad. Tampoco se calculan otros tipos de renta. La casilla de confirmación no debe marcarse salvo que el trabajo se haya realizado efectivamente en Ceuta/Melilla.\n- La escala y la deducción están implementadas en los archivos de la rama; la Edge Function de producción de Supabase no se ha desplegado ni modificado en vivo.
 
-## 4. Pendiente para poder hablar de un Modelo 100 completo
+## 4. Prueba específica de Ceuta y Melilla\n\n- Se incorporaron Ceuta y Melilla en los selectores de Básica y Premium, con sus escalas específicas de 2025.\n- Se incorporó el mínimo general de 5.550 € para el supuesto de contribuyente de 18 a 64 años sin descendientes, ascendientes ni discapacidad.\n- Se incorporó el campo de confirmación de rentas del trabajo efectivamente realizadas en la ciudad y la deducción del 60% condicionada a esa confirmación.\n- Se transmitió el indicador al motor Premium y se muestra la deducción en el resultado.\n- Prueba funcional local de la Calculadora Básica: supuesto de 30.000 € de salario, 2.000 € de Seguridad Social, 2.000 € de otros gastos y trabajo realizado en Ceuta: cuota íntegra conjunta 4.911,00 €, deducción 2.946,60 € y diferencia previa a otras deducciones 1.964,40 € antes de retenciones. Se repitió la prueba con Melilla y se verificó la ruta de cálculo.\n- Pruebas estáticas de integración: selectores, casillas, envío del indicador, tabla territorial, cálculo de deducción y renderizado de resultados. Parseo sintáctico de los dos archivos JavaScript del navegador superado.\n- Pendiente: ejecutar pruebas de integración de la Edge Function en un entorno desplegado de pruebas; la función activa en Supabase sigue sin actualizar para no alterar producción.\n\n## 5. Pendiente para poder hablar de un Modelo 100 completo
 
 La calculadora todavía no integra, entre otros bloques:
 - Rendimientos del capital inmobiliario con detalle de ingresos, gastos, amortizaciones, reducciones y arrendamientos.
@@ -67,7 +67,7 @@ La calculadora todavía no integra, entre otros bloques:
 - Retenciones, ingresos a cuenta, pagos fraccionados, deducciones de cuota líquida, cuota diferencial y resultado final.
 - Mapeo completo y validado de casillas del Modelo D-100.
 
-## 5. Orden de auditoría autonómica
+## 6. Orden de auditoría autonómica
 
 Se seguirá el orden del Manual AEAT 2025:
 1. Andalucía
@@ -88,7 +88,7 @@ Se seguirá el orden del Manual AEAT 2025:
 
 Cada deducción deberá documentarse con: norma y artículo vigente, ejercicio de aplicación, contribuyente beneficiario, base, porcentaje/importe, límites, umbrales de renta, reglas de tributación conjunta, compatibilidades/incompatibilidades, documentación y casillas del Modelo 100. No se activará una fórmula hasta verificar todos esos extremos.
 
-## 6. Fuentes oficiales de referencia
+## 7. Fuentes oficiales de referencia
 
 - AEAT, Manual práctico de Renta 2025, Parte 1: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-practico-renta-2025.html
 - AEAT, Manual práctico de Renta 2025, Parte 2 — deducciones autonómicas: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/guia-deducciones-autonomicas.html
@@ -96,7 +96,7 @@ Cada deducción deberá documentarse con: norma y artículo vigente, ejercicio d
 - AEAT, cuadro de mínimos personales y familiares estatal/autonómicos 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html
 - AEAT, Modelo 100 y cumplimentación 2025: https://sede.agenciatributaria.gob.es/Sede/Ayuda/25Presentacion/100.html
 
-## 7. Estado
+## 8. Estado
 
 Auditoría inicial y correcciones de seguridad aritmética/parametrización autonómica básica: realizadas en rama aislada.  
 Auditoría integral del Modelo 100 y desarrollo de todas las deducciones autonómicas: pendiente; no debe anunciarse como completada ni utilizarse como declaración completa hasta terminar las fases y pruebas oficiales.
