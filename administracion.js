@@ -395,9 +395,12 @@
     emptyMessage(list, "Cargando motores…");
     emptyMessage(historyList, "Cargando historial…");
     try {
-      const [registry, history] = await Promise.all([
+      const [registry, history, versionManifest] = await Promise.all([
         engineRegistryRequest("GET", "registry"),
-        engineRegistryRequest("GET", "history")
+        engineRegistryRequest("GET", "history"),
+        fetch("versions/manifest.json", { cache: "no-store", credentials: "omit" })
+          .then((response) => response.ok ? response.json() : null)
+          .catch(() => null)
       ]);
       const engines = Array.isArray(registry.engines) ? registry.engines : [];
       list.replaceChildren();
@@ -412,7 +415,11 @@
           const main = document.createElement("div");
           main.className = "admin-data-main";
           addText(main, "strong", engine.display_name + " · " + engine.engine_key);
-          addText(main, "small", "Versión " + engine.version + " · Release #" + engine.release_number);
+          const sourceVersion = versionManifest?.engines?.[engine.engine_key];
+          if (sourceVersion) {
+            addText(main, "small", "Versión de código automática " + sourceVersion.version + " · Release #" + sourceVersion.release_number);
+          }
+          addText(main, "small", "Registro de auditoría STAGING " + engine.version + " · Release #" + engine.release_number);
           const badge = addText(head, "span", engineStatusLabel(engine.status), "engine-status");
           head.append(main, badge);
           const meta = document.createElement("div");
@@ -427,43 +434,16 @@
             addText(meta, "small", "Supabase Edge Function v" + engine.platform_version + " · " + (engine.platform_status || "estado desconocido") + " · " + jwtLabel);
             addText(meta, "small", "Último despliegue: " + formatDate(engine.platform_updated_at));
           }
+          const sourceCommit = sourceVersion?.source_commit;
+          const sourceHash = sourceVersion?.artifact_sha256;
+          if (sourceCommit) addText(meta, "small", "Commit de código: " + sourceCommit);
+          if (sourceHash) addText(meta, "small", "SHA-256 de código: " + sourceHash);
+          if (sourceVersion?.updated_at) addText(meta, "small", "Última actualización automática: " + formatDate(sourceVersion.updated_at));
           if (engine.description) addText(meta, "small", engine.description);
+          addText(meta, "small", "Versionado automático por GitHub Actions al integrar cambios en main.");
           addText(meta, "small", "Última prueba: " + formatDate(engine.last_tested_at));
-          addText(meta, "small", "Última modificación: " + formatDate(engine.updated_at));
-          const actions = document.createElement("div");
-          actions.className = "engine-engine-actions";
-          for (const bump of ["patch", "minor", "major"]) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = bump.toUpperCase();
-            button.disabled = ["deprecated", "disabled"].includes(engine.status);
-            button.addEventListener("click", async () => {
-              if (!window.confirm("¿Registrar una actualización " + bump.toUpperCase() + " de " + engine.engine_key + "? Se exigirá un commit y un SHA-256 nuevos.")) return;
-              const sourceCommit = window.prompt("Introduce el SHA del nuevo commit (7-64 caracteres hexadecimales):");
-              if (!sourceCommit) return;
-              const artifactHash = window.prompt("Introduce el SHA-256 del artefacto desplegado (64 caracteres hexadecimales):");
-              if (!artifactHash) return;
-              if (!/^[0-9a-f]{7,64}$/.test(sourceCommit.trim()) || !/^[0-9a-f]{64}$/.test(artifactHash.trim())) {
-                status.textContent = "Commit o SHA-256 no válido. No se ha actualizado la versión.";
-                return;
-              }
-              button.disabled = true;
-              try {
-                await engineRegistryRequest("POST", "", { action: "bump", payload: {
-                  engine_key: engine.engine_key, bump,
-                  source_commit: sourceCommit.trim(),
-                  artifact_sha256: artifactHash.trim()
-                } });
-                status.textContent = "Versión actualizada. El release ha quedado registrado.";
-                await loadEngineRegistry();
-              } catch (error) {
-                status.textContent = error.message;
-                button.disabled = false;
-              }
-            });
-            actions.append(button);
-          }
-          card.append(head, meta, actions);
+          addText(meta, "small", "Última modificación del inventario: " + formatDate(engine.updated_at));
+          card.append(head, meta);
           list.append(card);
         }
       }
@@ -486,7 +466,9 @@
           historyList.append(row);
         }
       }
-      status.textContent = "Registro consultado correctamente · " + engines.length + " motores · " + historyRows.length + " eventos recientes · entorno STAGING.";
+      const appVersion = versionManifest?.app?.version;
+      status.textContent = "Registro consultado correctamente · " + engines.length + " motores · " + historyRows.length + " eventos · " +
+        (appVersion ? "web v" + appVersion + " · " : "") + "versiones de código automáticas · auditoría STAGING.";
     } catch (error) {
       status.textContent = "Acceso denegado o servicio no disponible: " + error.message;
       emptyMessage(list, "El registro permanece protegido. No se han mostrado datos.");
