@@ -1,4 +1,4 @@
-/* ITPRF · campos territoriales progresivos para la calculadora de vivienda */
+/* ITPRF · visibilidad territorial estricta para ITP vivienda */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -21,36 +21,98 @@
     valencia:["house-valencia-","house-premium-valencia-"],
     "pais-vasco":["house-foral-","house-premium-foral-"]
   };
-  const sharedPremium = new Set([
-    "house-premium-age","house-premium-children","house-premium-first-home",
-    "house-premium-mortgage","house-premium-qualified-lender",
-    "house-premium-property-value","house-premium-reference",
-    "house-premium-appraisal","house-premium-full-ownership",
-    "house-premium-residence-commitment"
+  const shared = new Set([
+    "house-premium-base","house-premium-declared-value","house-premium-price",
+    "house-premium-market-value","house-premium-eligible-share","house-premium-date",
+    "house-premium-use","house-premium-region","house-premium-profile",
+    "house-premium-reference","house-premium-appraisal","house-premium-property-value"
   ]);
-  const territoryWords = [
-    ["Andalucía","andalucia"],["Aragón","aragon"],["Asturias","asturias"],
-    ["Baleares","baleares"],["Canarias","canarias"],["Cantabria","cantabria"],
-    ["Castilla-La Mancha","castilla-la-mancha"],["Castilla y León","castilla-leon"],
-    ["Cataluña","cataluna"],["Extremadura","extremadura"],["Galicia","galicia"],
-    ["Madrid","madrid"],["Murcia","murcia"],["Navarra","navarra"],
-    ["La Rioja","rioja"],["Comunitat Valenciana","valencia"],["País Vasco","pais-vasco"]
+  const sharedByRegion = {
+    "house-premium-age":["andalucia","asturias","baleares","canarias","cantabria","castilla-leon","extremadura","madrid","murcia","rioja","valencia"],
+    "house-premium-children":["navarra"],
+    "house-premium-first-home":["aragon","baleares","canarias","extremadura","galicia","madrid","murcia","rioja","valencia"],
+    "house-premium-mortgage":["baleares"],
+    "house-premium-qualified-lender":["baleares"],
+    "house-premium-full-ownership":["navarra"],
+    "house-premium-residence-commitment":["navarra","rioja"]
+  };
+  const exactRules = {
+    "house-premium-andalucia-municipality-wrap":["andalucia","navarra"],
+    "house-premium-small-municipality":["madrid"],
+    "house-premium-all-buyers-under36":["castilla-leon"],
+    "house-premium-prior-home-sold":["madrid"],
+    "house-premium-no-other-home":["pais-vasco"],
+    "house-premium-deed":["extremadura","murcia","pais-vasco","valencia"]
+  };
+  const profileOptions = {
+    andalucia:["none","under35","violence","rural","disability33to65","disability65","family"],
+    aragon:["none","violence","family"],
+    asturias:["none","under36","family","singleParent","violence","rural"],
+    baleares:["none","under36","family","singleParent","disability33to65","disability65","vpo"],
+    canarias:["none","under36","family","singleParent","disability65","violence","vpo"],
+    cantabria:["none","family","singleParent","disability33to65","disability65","rural"],
+    "castilla-la-mancha":["none","under36","rural","family","disability65"],
+    "castilla-leon":["none","under36","family","disability65","rural"],
+    cataluna:["none","family","singleParent","violence","rural"],
+    extremadura:["none","under36","family","singleParent","disability33to65","disability65","rural"],
+    galicia:["none","family","singleParent","violence","rural"],
+    madrid:["none","family"],
+    murcia:["none","family","disability65"],
+    navarra:["none","family"],
+    rioja:["none","family","disability33to65","disability65","vpo"],
+    valencia:["none","under35","family","singleParent","disability65","violence"],
+    "pais-vasco":["none","family"],
+    ceuta:["none"],
+    melilla:["none"]
+  };
+  const regionNames = [
+    ["castilla-la mancha","castilla-la-mancha"],["castilla y león","castilla-leon"],
+    ["país vasco","pais-vasco"],["comunitat valenciana","valencia"],
+    ["illes balears","baleares"],["principado de asturias","asturias"],
+    ["andalucía","andalucia"],["aragón","aragon"],["asturias","asturias"],
+    ["baleares","baleares"],["canarias","canarias"],["cantabria","cantabria"],
+    ["cataluña","cataluna"],["extremadura","extremadura"],["galicia","galicia"],
+    ["madrid","madrid"],["murcia","murcia"],["navarra","navarra"],
+    ["la rioja","rioja"]
   ];
-  function classify(field, premium) {
+  function classify(field,premium) {
     const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
-    if(premium && ids.some(id=>sharedPremium.has(id))) return "shared";
-    for(const [region,p] of Object.entries(prefixes)) {
-      if(ids.some(id=>id.startsWith(p[premium?1:0]))) return region;
+    if(field.id) ids.push(field.id);
+    for(const id of ids) {
+      if(premium && exactRules[id]) return exactRules[id];
+      if(premium && shared.has(id)) return "shared";
+      if(premium && sharedByRegion[id]) return sharedByRegion[id];
+      for(const [region,p] of Object.entries(prefixes)) {
+        if(id.startsWith(p[premium?1:0])) return [region];
+      }
     }
-    const explicit = premium
-      ? ["house-premium-province","house-premium-area","house-premium-type","house-premium-plot","house-premium-homes","house-premium-foral-declaration","house-premium-no-other-home","house-premium-deed"]
-      : ["house-province","house-type","house-area","house-plot","house-homes-count","house-foral-general-declaration","house-no-other-home","house-deed-declaration","house-useful-area","house-foral-family-title","house-foral-prior-home-sold"];
-    if(ids.some(id=>explicit.includes(id))) return "pais-vasco";
-    if(premium && ids.includes("house-premium-rural-zone")) return "castilla-la-mancha";
-    if(premium && ids.includes("house-premium-prior-home-sold")) return "madrid";
-    const text=(field.textContent||"").trim().toLocaleLowerCase("es");
-    for(const [word,region] of territoryWords) if(text.startsWith(word.toLocaleLowerCase("es"))) return region;
+    const t=(field.textContent||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    for(const [word,region] of regionNames) if(t.includes(word.normalize("NFD").replace(/[\u0300-\u036f]/g,""))) return [region];
     return null;
+  }
+  function filterProfile(region) {
+    const select=$("house-premium-profile");
+    if(!select) return;
+    const allowed=new Set(profileOptions[region]||["none"]);
+    [...select.options].forEach(option=>{
+      option.hidden=!allowed.has(option.value);
+      option.disabled=!allowed.has(option.value);
+    });
+    if(!allowed.has(select.value)) select.value="none";
+  }
+  function updateAndaluciaControls(region) {
+    const isAndalucia=region==="andalucia";
+    const profile=$("house-premium-profile")?.value||"none";
+    const storm=$("house-premium-andalucia-storm-replacement")?.checked===true;
+    const eligible=["under35","violence","disability33to65","disability65","family","rural"].includes(profile);
+    const set=(id,show)=>{const el=$(id);if(el)el.hidden=!show;};
+    set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
+    set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
+    set("house-premium-andalucia-family-disability-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile));
+    set("house-premium-andalucia-married-wrap",isAndalucia&&eligible);
+    set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
+    set("house-premium-andalucia-storm-note",isAndalucia&&storm);
+    set("house-premium-andalucia-storm-wrap",isAndalucia);
   }
   function applyRegion(region,premium) {
     const root=$(premium?"house-premium-content":"house-reduced");
@@ -58,32 +120,35 @@
     if(!grid) return;
     grid.querySelectorAll(":scope > .house-field").forEach(field=>{
       const group=classify(field,premium);
-      if(group) field.hidden=group!=="shared" && group!==region;
+      if(group==="shared") field.hidden=false;
+      else if(Array.isArray(group)) field.hidden=!group.includes(region);
+      else field.hidden=true; // unknown fields fail closed instead of leaking another territory's question
     });
     if(!premium) {
       const profile=$("house-profile")?.closest(".house-field");
-      if(profile) profile.hidden=!["andalucia","asturias","cantabria","pais-vasco"].includes(region);
+      if(profile) profile.hidden=!(["andalucia","asturias","cantabria","pais-vasco"].includes(region));
     }
   }
   function syncRegion(source) {
     const free=$("house-region"), premium=$("house-premium-region");
-    const region=source?.value || free?.value || premium?.value || "andalucia";
-    if(free && free.value!==region) free.value=region;
-    if(premium && premium.value!==region) premium.value=region;
+    const region=source?.value||free?.value||premium?.value||"andalucia";
+    if(free&&free.value!==region) free.value=region;
+    if(premium&&premium.value!==region) premium.value=region;
     applyRegion(region,false);
     applyRegion(region,true);
+    filterProfile(region);
+    updateAndaluciaControls(region);
   }
   function setup() {
     const free=$("house-region"), premium=$("house-premium-region");
     free?.addEventListener("change",()=>syncRegion(free));
     premium?.addEventListener("change",()=>syncRegion(premium));
+    $("house-premium-profile")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     syncRegion(free||premium);
     $("house-premium-open-top")?.addEventListener("click",()=>{
       const panel=$("house-premium-panel"),content=$("house-premium-content"),toggle=$("house-premium-toggle");
-      if(panel && !panel.hidden && content) {
-        content.hidden=false;
-        if(toggle) { toggle.setAttribute("aria-expanded","true"); toggle.textContent="Ocultar formulario Premium"; }
-      }
+      if(panel&&!panel.hidden&&content){content.hidden=false;if(toggle){toggle.setAttribute("aria-expanded","true");toggle.textContent="Ocultar formulario Premium";}}
     });
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setup,{once:true});
