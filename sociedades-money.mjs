@@ -4,11 +4,11 @@
 function decimalParts(value){
  if(typeof value!=="number"||!Number.isFinite(value))throw new TypeError("Importe no finito.");
  const source=String(value);
- const match=source.match(/^([+-]?)(\\d+)(?:\\.(\\d*))?(?:e([+-]?\\d+))?$/i);
+ const match=source.match(/^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
  if(!match)throw new TypeError("Formato decimal no válido.");
  const sign=match[1]==="-"?-1n:1n;
  const fraction=match[3]??"";
- let coefficient=BigInt((match[2]+fraction).replace(/^0+(?=\\d)/,""))*sign;
+ let coefficient=BigInt((match[2]+fraction).replace(/^0+(?=\d)/,""))*sign;
  let scale=fraction.length-Number(match[4]??0);
  if(scale<0){coefficient*=10n**BigInt(-scale);scale=0;}
  return {coefficient,scale};
