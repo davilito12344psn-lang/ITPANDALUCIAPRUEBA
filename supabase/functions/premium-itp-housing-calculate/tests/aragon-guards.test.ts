@@ -137,3 +137,106 @@ Deno.test("Aragón prorratea la cuota progresiva por la participación adquirida
   assert(Math.abs(calculate(100000, 400000, 32000) - 8000) < 0.001,
     "La adquisición del 25 % de una vivienda de 400.000 € debe soportar el 25 % de la cuota total.");
 });
+
+
+Deno.test("Aragón aplica y acumula las bonificaciones personales compatibles del 12,5 %", () => {
+  const expressions = [...source.matchAll(/bonusFraction\+=([^;]+);/g)].map((match) => match[1]);
+  assert(expressions.length === 3, "Deben existir exactamente tres bonificaciones personales compatibles del 12,5 %.");
+  const calculate = new Function(
+    "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare",
+    `let bonusFraction=0; ${expressions.map((expression) => `bonusFraction+=${expression};`).join("")} return bonusFraction;`
+  ) as (under35: number, disability: number, vawg: number) => number;
+
+  assert(Math.abs(calculate(100, 0, 0) - 0.125) < 1e-10, "Un colectivo elegible debe reducir la cuota un 12,5 %.");
+  assert(Math.abs(calculate(100, 100, 100) - 0.375) < 1e-10, "Los tres beneficios compatibles deben acumular una reducción del 37,5 %.");
+  assert(Math.abs(calculate(50, 0, 25) - 0.09375) < 1e-10, "Las bonificaciones deben prorratearse por la participación que cumple cada requisito.");
+  assert(source.includes('if(!familyApplied&&use==="habitual"&&totalPropertyValue<=100000&&residenceCommitment)'),
+    "Los beneficios personales solo deben evaluarse cuando no se ha aplicado la bonificación incompatible de familia numerosa.");
+  assert(source.includes("tax*=1-bonusFraction;"), "La reducción debe aplicarse sobre la cuota, no sobre la base imponible.");
+});
+
+Deno.test("Aragón limita las bonificaciones personales al valor total máximo de 100.000 euros", () => {
+  assert(source.includes("totalPropertyValue<=100000"),
+    "El límite de 100.000 € debe comprobarse sobre el valor total del inmueble.");
+  assert(source.includes("age>0&&age<35"),
+    "El colectivo por edad debe ser menor de 35 años en la fecha de devengo.");
+  assert(source.includes("aragonDisabilityEligible&&aragonDisabilityProof"),
+    "La discapacidad debe ser igual o superior al 65 % y estar acreditada oficialmente.");
+  assert(source.includes("aragonVawg&&aragonVawgShare>0"),
+    "La bonificación por violencia de género requiere condición elegible y participación acreditada.");
+});
+
+Deno.test("Aragón calcula el umbral de renta de familias numerosas con el incremento legal por hijos", () => {
+  const match = source.match(/const familyLimit=(35000\+6000\*Math\.max\(0,aragonFamilyExtra\));/);
+  assert(Boolean(match), "Debe existir el límite de 35.000 € más 6.000 € por cada hijo que exceda el mínimo legal.");
+  const calculate = new Function("aragonFamilyExtra", `return ${match![1]};`) as (extra: number) => number;
+  assert(calculate(0) === 35000, "Sin hijos adicionales el límite es 35.000 €.");
+  assert(calculate(1) === 41000, "Con un hijo adicional el límite es 41.000 €.");
+  assert(calculate(3) === 53000, "Con tres hijos adicionales el límite es 53.000 €.");
+});
+
+Deno.test("Aragón aplica el 50 % familiar sobre cuota y no lo acumula con otros beneficios autonómicos TPO", () => {
+  const match = source.match(/tax\*=1-\(\.50\*aragonFamilyShare\/100\);/);
+  assert(Boolean(match), "La bonificación familiar debe reducir la cuota en un 50 % de la participación elegible.");
+  const calculate = new Function("tax", "aragonFamilyShare", `return tax* (1-(.50*aragonFamilyShare/100));`) as
+    (tax: number, share: number) => number;
+  assert(calculate(8000, 100) === 4000, "La bonificación del 50 % debe reducir a la mitad la cuota elegible.");
+  assert(calculate(8000, 50) === 6000, "Una participación elegible del 50 % reduce la cuota total un 25 %.");
+  assert(source.includes("No se acumula con otras bonificaciones autonómicas de TPO."),
+    "La respuesta debe advertir la incompatibilidad con otras bonificaciones autonómicas de TPO.");
+});
+
+
+Deno.test("Aragón admite extracción documental y mapea solo datos objetivos de vivienda", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const upload = await Deno.readTextFile(new URL("../../../../premium-document-upload.js", import.meta.url));
+  assert(mapper.includes('body.form !== "itp-vivienda-andalucia" && body.form !== "itp-vivienda-aragon"'),
+    "El servicio de mapeo debe aceptar el formulario documental de Aragón sin alterar Andalucía.");
+  for (const field of [
+    "house-premium-aragon-family-income",
+    "house-premium-aragon-family-extra",
+    "house-premium-aragon-prior-home-sale-date",
+    "house-premium-aragon-new-useful-area",
+    "house-premium-aragon-prior-surface",
+    "house-premium-aragon-complex-annexes",
+  ]) {
+    assert(mapper.includes(`"${field}"`), `El extractor debe poder reconocer el campo objetivo ${field}.`);
+    assert(upload.includes(`"${field}"`), `La interfaz debe admitir el traslado del campo ${field}.`);
+  }
+  assert(upload.includes('housingSupported=["andalucia","aragon"].includes(housingRegion)'),
+    "La carga documental debe activar el mapeo para Aragón y Andalucía.");
+  assert(upload.includes("if(hasValue&&!untouched)"),
+    "Los datos ya introducidos por la persona usuaria nunca deben sobrescribirse.");
+});
+
+Deno.test("Aragón no activa automáticamente requisitos personales ni compromisos fiscales desde documentos", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const upload = await Deno.readTextFile(new URL("../../../../premium-document-upload.js", import.meta.url));
+  for (const forbidden of [
+    "house-premium-aragon-family-title",
+    "house-premium-aragon-disability-proof",
+    "house-premium-aragon-vawg",
+    "house-premium-aragon-family-first-home",
+    "house-premium-residence-commitment",
+  ]) {
+    assert(!mapper.includes(`fieldId: "${forbidden}"`),
+      `El extractor no debe activar automáticamente el requisito ${forbidden}.`);
+  }
+  assert(upload.includes("No se marcan automáticamente la vivienda habitual, los compromisos personales"),
+    "La interfaz debe advertir que los requisitos personales y compromisos se confirman manualmente.");
+});
+
+
+Deno.test("Aragón reconoce fechas documentales de venta anterior en formato español e ISO", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const line = mapper.split("\n").find((item) => item.includes("const priorSaleMatch ="));
+  assert(Boolean(line), "Debe existir el extractor de fecha de venta de la vivienda anterior.");
+  const start = line!.indexOf("= /") + 2;
+  const end = line!.lastIndexOf(".exec(text)");
+  assert(start > 1 && end > start, "El extractor debe usar una expresión regular identificable y comprobable.");
+  const pattern = new Function("return " + line!.slice(start, end) + ";")() as RegExp;
+  assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 15/04/2025")?.[1] === "15/04/2025",
+    "Debe reconocer la fecha española día/mes/año.");
+  assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
+    "Debe reconocer la fecha ISO sin invertir día y año.");
+});
