@@ -59,8 +59,8 @@
       "code": "asturias",
       "name": "Principado de Asturias",
       "generalRate": 0.04,
-      "legalBasis": "Decreto Legislativo 2/2014, art. 32",
-      "source": "https://www.hacienda.gob.es/DocLeyes/onlinelt/c07.03.cd.transmisiones.autonomias_te_23162.htm",
+      "legalBasis": "Decreto Legislativo 2/2014, art. 32 (texto consolidado 2025)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1",
       "rules": [
         {
           "id": "AS-HIGH",
@@ -74,8 +74,8 @@
       "code": "baleares",
       "name": "Illes Balears",
       "generalRate": 0.04,
-      "legalBasis": "Decreto Legislativo 1/2014, art. 14.1 y 14.2",
-      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
+      "legalBasis": "Decreto Legislativo 1/2014, art. 14 (texto consolidado a 13-06-2026)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925&p=20260613&tn=1",
       "rules": [
         {
           "id": "IB-MOPED",
@@ -84,8 +84,21 @@
           "filingExempt": true
         },
         {
+          "id": "IB-ZERO",
+          "when": "vehículo con distintivo DGT 0 emisiones",
+          "rate": 0,
+          "filingExempt": false
+        },
+        {
+          "id": "IB-ECO",
+          "when": "vehículo con distintivo DGT ECO",
+          "rate": 0.02,
+          "filingExempt": false,
+          "conflict": "Si además es turismo/todoterreno >15 CVF, revisión manual por concurrencia con el 8 %"
+        },
+        {
           "id": "IB-HIGH",
-          "when": "turismo|todoterreno con CVF > 15",
+          "when": "turismo|todoterreno con CVF >15",
           "rate": 0.08
         }
       ]
@@ -378,18 +391,24 @@
       "code": "cataluna",
       "name": "Cataluña",
       "generalRate": 0.05,
-      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6, redacción consolidada 13-07-2026",
-      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951&p=20260713&tn=0",
+      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6 (texto consolidado 2026)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
       "rules": [
         {
-          "id": "CT-EXEMPT-MOPED",
+          "id": "CT-ZERO",
+          "when": "vehículo con distintivo DGT 0 emisiones",
+          "rate": 0,
+          "filingExempt": false
+        },
+        {
+          "id": "CT-MOPED",
           "when": "ciclomotor",
           "rate": 0,
           "filingExempt": true
         },
         {
-          "id": "CT-EXEMPT-10Y",
-          "when": "vehículo con antigüedad >=10 años, excepto histórico o valor sin depreciación >=40000",
+          "id": "CT-10Y",
+          "when": "vehículo de 10 o más años, salvo histórico o valor sin depreciación >=40000",
           "rate": 0,
           "filingExempt": true
         }
