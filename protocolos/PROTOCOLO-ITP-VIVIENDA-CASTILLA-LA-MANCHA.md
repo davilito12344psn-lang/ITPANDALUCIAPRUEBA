@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 0.7 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 1.2 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -259,3 +259,18 @@ Fuentes:
 Se confirma la presencia de entradas de núcleo con INE repetido en Albacete (Hellín) y Cuenca (Cuenca capital). La normalización de catálogo debe preservar cada núcleo; las filas no se pueden reducir a un mapa simple INE→tipo cuando existen varias localidades con el mismo código.
 
 **Pendiente antes de habilitar cálculo automático:** transcribir y revisar íntegramente las cinco tablas en un catálogo versionado, validar las excepciones de núcleo, incorporar la selección geográfica en el formulario y hacer que el servidor resuelva el tipo desde el catálogo. No se ha habilitado todavía el 5/4/3 rural en producción ni se ha cambiado el criterio de elegibilidad del motor. El PR sigue sin estar listo para fusionar.
+
+
+### Adenda de control territorial y compatibilidad — versión 1.2 (10-12-2026)
+
+**Verificación actual del Portal Tributario:** se ha vuelto a consultar el índice oficial de consultas tributarias y la página oficial de beneficios ITP/AJD. El portal sigue publicando los documentos provinciales ITP/AJD y mantiene las consultas de 2026 como referencias interpretativas diferenciadas. Entre las entradas relevantes figuran CV-217/2026 (arts. 19.2 y 19.9; cotitularidad y posibilidad de aplicar ambos apartados), CV-182/2026 (tipo joven del 3 %), CV-172/2026 (tipo rural del 4 %), CV-199/2026 (primera vivienda habitual) y CV-173/2026 (contratos separados para vivienda y anejos). La ficha de una consulta no sustituye la lectura de su contestación íntegra.
+
+**Compatibilidad entre tipo rural y beneficios personales:** no se debe codificar todavía una regla de acumulación o preferencia automática entre los tipos rurales del art. 19.2 (5/4/3 %) y los tipos personales de los arts. 19.6 y 19.9. La CV-217/2026 publicada en el índice oficial analiza expresamente la posibilidad de aplicar conjuntamente los apartados 19.2 y 19.9; su ficha no basta para extender la respuesta a todos los cruces posibles. Hasta disponer de una matriz de compatibilidad respaldada por el texto íntegro de las consultas aplicables, cualquier concurrencia rural + personal se deriva a revisión.
+
+**Hallazgo de seguridad funcional en la versión actual:** el Edge Function recibe `clmRuralStatus` como dato enviado por el navegador. El control actual solo permite continuar con tipos reducidos cuando ese campo vale `no`; los valores `yes` y `unknown` bloquean el cálculo. Es una salvaguarda conservadora para el uso ordinario, pero no es una verificación server-side de la clasificación: un cliente modificado puede enviar `no` sin haber consultado el catálogo. Por tanto, la clasificación manual no debe considerarse una fuente de verdad ni describirse como validación oficial automática.
+
+**Decisión técnica:** mantener el bloqueo rural 5/4/3 y no habilitar el cálculo reducido CLM como validación territorial definitiva hasta incorporar el catálogo oficial completo y versionado al servidor. El servidor deberá recibir identificadores de municipio y, cuando proceda, núcleo/localidad; resolverá internamente la categoría desde el catálogo y rechazará códigos desconocidos, ambiguos o sin coincidencia exacta. La categoría o porcentaje enviado por el navegador nunca será decisorio. Para municipios sin excepción por núcleo, la clave territorial será la que establezca el catálogo oficial; para filas con núcleos diferenciados se exigirá selección inequívoca.
+
+**Control de alcance:** esta adenda solo modifica la documentación de Castilla-La Mancha. No cambia otras CCAA, el motor compartido, el despliegue ni el estado de integración del PR.
+
+**Estado:** investigación y diseño reforzados; catálogo rural completo, selector territorial, resolución server-side y matriz de compatibilidad siguen pendientes. No está listo para producción.
