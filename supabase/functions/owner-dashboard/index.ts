@@ -28,13 +28,17 @@ function validPage(value: unknown) {
   const page = Number(value);
   return Number.isInteger(page) ? Math.max(1, Math.min(10000, page)) : 1;
 }
-function planFor(profile: any, isOwner: boolean) {
-  if (isOwner) return "Propietario · acceso de administración";
-  if (profile?.es_admin === true) return "Administrador · acceso de administración";
-  if (profile?.rango === "profesional") return "Profesional";
-  if (profile?.rango === "premium" || profile?.nivel === "premium") return "Premium";
-  if (profile?.nivel === "cliente") return "Cliente · sin suscripción identificada";
-  return "Usuario · sin plan de pago asignado";
+function planFor(assignment: any, subscription: any, business: any, rankKey: string) {
+  if (rankKey === "propietario" || rankKey === "administrador") return "Acceso administrativo · Completo";
+  const record = assignment || subscription || business;
+  if (!record) return "Gratuito · Sin plan";
+  const plan = record.plan_code || "free";
+  let status = record.status || (business ? "active" : "free");
+  if (record.ends_at && new Date(record.ends_at).getTime() <= Date.now()) status = "expired";
+  else if (record.starts_at && new Date(record.starts_at).getTime() > Date.now() && status === "active") status = "pending";
+  const labels: Record<string,string> = {free:"Gratuito",particular:"Particular",premium:"Premium",autonomo:"Autónomo",profesional:"Profesional",gestoria:"Gestoría"};
+  const states: Record<string,string> = {active:"Activo",pending:"Pendiente",suspended:"Suspendido",cancelled:"Cancelado",expired:"Caducado",free:"Sin plan"};
+  return (labels[plan] || "Gratuito") + " · " + (states[status] || "Sin plan");
 }
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
@@ -120,22 +124,43 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "No se pudo consultar la lista de usuarios." }, 500);
     const authUsers = data.users ?? [];
     const ids = authUsers.map((u) => u.id);
-    const [{ data: profiles, error: profilesError }, { data: owners, error: ownersError }] = await Promise.all([
+    const [{ data: profiles, error: profilesError }, { data: owners, error: ownersError }, { data: subscriptions, error: subscriptionsError }, { data: ownedBusinesses, error: ownedBusinessesError }, { data: memberships, error: membershipsError }, { data: assignments, error: assignmentsError }] = await Promise.all([
       ids.length ? admin.from("perfiles").select("id,email,nivel,rango,es_admin,creado_en").in("id", ids) : Promise.resolve({ data: [], error: null }),
       ids.length ? admin.from("owner_registry").select("user_id").in("user_id", ids) : Promise.resolve({ data: [], error: null }),
+      ids.length ? admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at,created_at,updated_at").in("user_id", ids) : Promise.resolve({ data: [], error: null }),
+      ids.length ? admin.from("business_accounts").select("id,owner_user_id,plan_code,account_type,legal_name").in("owner_user_id", ids).eq("status", "active") : Promise.resolve({ data: [], error: null }),
+      ids.length ? admin.from("business_members").select("user_id,business_id,status").in("user_id", ids).eq("status", "active") : Promise.resolve({ data: [], error: null }),
+      ids.length ? admin.rpc("owner_get_plan_assignments", { p_user_ids: ids }) : Promise.resolve({ data: [], error: null }),
     ]);
-    if (profilesError || ownersError) return reply({ error: "No se pudieron cargar los perfiles." }, 500);
+    if (profilesError || ownersError || subscriptionsError || ownedBusinessesError || membershipsError || assignmentsError) return reply({ error: "No se pudieron cargar los perfiles y planes." }, 500);
+    const memberBusinessIds = [...new Set((memberships ?? []).map((m) => m.business_id))];
+    const { data: memberBusinesses, error: memberBusinessesError } = memberBusinessIds.length
+      ? await admin.from("business_accounts").select("id,plan_code,account_type,legal_name").in("id", memberBusinessIds).eq("status", "active")
+      : { data: [], error: null };
+    if (memberBusinessesError) return reply({ error: "No se pudieron cargar las cuentas de gestoría." }, 500);
     const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
     const ownerSet = new Set((owners ?? []).map((o) => o.user_id));
+    const subscriptionMap = new Map((subscriptions ?? []).sort((a, b) => new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime()).map((s) => [s.user_id, s]));
+    const planAssignmentMap = new Map((assignments ?? []).map((a: any) => [a.user_id, a]));
+    const businessMap = new Map((ownedBusinesses ?? []).map((b) => [b.owner_user_id, b]));
+    const memberBusinessMap = new Map((memberships ?? []).map((m) => [m.user_id, memberBusinesses?.find((b) => b.id === m.business_id)]).filter((entry) => entry[1]));
     return reply({ success: true, users: authUsers.map((u) => {
       const p = pMap.get(u.id);
       const isOwner = ownerSet.has(u.id);
+      const business = businessMap.get(u.id) ?? memberBusinessMap.get(u.id);
+      const subscription = subscriptionMap.get(u.id);
+      const rankKey = isOwner ? "propietario" : p?.es_admin === true ? "administrador" : p?.rango === "profesional" ? "profesional" : business ? "gestoria" : p?.rango === "cliente" ? "usuario" : p?.rango || (p?.nivel === "premium" ? "premium" : "usuario");
+      const rank = ({ propietario:"Propietario", administrador:"Administrador", profesional:"Profesional", gestoria:"Gestoría", premium:"Premium", usuario:"Usuario", registrado:"Registrado" } as Record<string,string>)[rankKey] ?? "Usuario";
+      const plan = planFor(planAssignmentMap.get(u.id), subscription, business, rankKey);
       return {
+        id: u.id,
         email: u.email ?? p?.email ?? "Correo no disponible",
         created_at: u.created_at ?? p?.creado_en ?? null,
         last_sign_in_at: u.last_sign_in_at ?? null,
-        rank: isOwner ? "Propietario" : p?.es_admin === true ? "Administrador" : p?.rango === "profesional" ? "Profesional" : p?.rango === "premium" || p?.nivel === "premium" ? "Premium" : p?.rango === "cliente" || p?.nivel === "cliente" ? "Cliente" : "Usuario",
-        plan: planFor(p, isOwner),
+        rank, rank_key: rankKey, plan,
+        billing_period: subscription?.billing_period ?? null,
+        subscription_ends_at: subscription?.ends_at ?? null,
+        business_name: business?.legal_name ?? null,
       };
     }), next_page: authUsers.length === perPage ? page + 1 : null });
   }
