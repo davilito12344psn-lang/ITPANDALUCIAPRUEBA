@@ -80,5 +80,7 @@ Por tanto, una persona residente en Andalucía, Madrid u otra CCAA no puede apli
 - Se rechaza expresamente la deducción sobre rendimientos del trabajo cuando el contribuyente reside fuera de Ceuta/Melilla.
 - No se calcula la extensión por residencia ≥3 años, rentas fuera de las ciudades, rendimientos inmobiliarios/actividades económicas, rentas mixtas, ni la parte de base del ahorro.
 - No hay una lista de deducciones autonómicas propias para Ceuta o Melilla que deba añadirse al selector; se aplican las deducciones estatales y las reglas generales que correspondan.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase.
 
