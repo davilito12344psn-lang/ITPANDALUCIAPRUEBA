@@ -1303,3 +1303,14 @@ Fuentes de seguimiento:
 - Normativa vigente de referencia para 2026: Ley 8/2025, de 22 de diciembre: https://www.boe.es/buscar/act.php?id=BOE-A-2026-945
 
 **Control:** revisar la publicación definitiva en BOJA/BOE, fecha de entrada en vigor y disposiciones transitorias antes de incorporar cualquier cambio para devengos de 2027.
+
+
+## 57.2 CI final de la regla de donaciones aplazadas con umbral y escritura independiente
+
+La ejecución **156** también valida los últimos ajustes:
+- Se permite el supuesto dinerario aplazado por debajo de 5.000 euros sin exigir escritura por este umbral.
+- Si existe otra causa independiente que exige escritura, el motor no la ignora.
+- Por encima de 5.000 euros se exige escritura pública única y completa, fecha válida, plazo máximo de un mes y origen de fondos.
+- La fecha de devengo debe coincidir con la fecha de aceptación/otorgamiento de la escritura.
+
+El workflow terminó con `success` en los pasos de sintaxis, comprobación de tipos y pruebas unitarias. No se han realizado despliegues.
