@@ -114,6 +114,12 @@ try {
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
 } catch { fail(`${societyCalcPath}: missing server-side Corporation Tax calculation`); }
 
+const assistantQuotaMigration = read("supabase/migrations/20261210090847_itprf_assistant_shared_quotas.sql");
+for (const required of ["create schema if not exists private", "enable row level security", "revoke all on table private.itprf_assistant_rate_limits", "v_ip_count <= 8", "v_global_minute_count <= 40", "v_global_day_count <= 500", "grant execute on function public.consume_itprf_assistant_quota(text) to service_role"]) {
+  if (!assistantQuotaMigration.includes(required)) fail("site assistant quota migration: missing private shared quota control " + required);
+}
+if (assistantQuotaMigration.includes("grant select on table private.itprf_assistant_rate_limits")) fail("site assistant quota table must not be readable by service_role or client roles");
+
 const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
 try {
   const assistant = read(assistantPath);
