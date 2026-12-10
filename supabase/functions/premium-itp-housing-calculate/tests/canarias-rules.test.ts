@@ -127,6 +127,16 @@ Deno.test("Canarias: la confirmación de alcance está conectada y se valida est
   assert(engine.includes("if(!canariasPropertyScopeConfirmed)"), "La Edge Function debe bloquear operaciones fuera del alcance declarado.");
 });
 
+Deno.test("Canarias: la calculadora gratuita exige pleno dominio de la participación y anejos incluidos", () => {
+  const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
+  const end = html.indexOf("</div>", html.indexOf('id="house-canarias-free-property-scope-confirmed"', start));
+  const freeBlock = html.slice(start, end);
+  assert(freeBlock.includes('id="house-canarias-free-property-scope-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del alcance jurídico.");
+  assert(freeBlock.includes("la participación adquirida es de pleno dominio"), "La confirmación debe permitir cuotas indivisas en pleno dominio.");
+  assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-property-scope-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear usufructos, nuda propiedad y anejos independientes.");
+  assert(freeCalculator.includes('"house-canarias-free-property-scope-confirmed"'), "El botón de limpiar debe reiniciar la confirmación de alcance.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
