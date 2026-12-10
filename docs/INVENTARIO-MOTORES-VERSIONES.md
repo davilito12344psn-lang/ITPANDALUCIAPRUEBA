@@ -480,3 +480,8 @@ La clasificación de hitos se ha ampliado con una segunda tanda para `TAX-IRPF-1
 Se ha incorporado la clasificación preliminar de servicios comunes: PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA y shell compartido, además de decisiones pendientes para Agraria, Empresa desde cero y contacto. Documento: [CLASIFICACION-HITOS-TRANSVERSALES-VERSIONES.md](CLASIFICACION-HITOS-TRANSVERSALES-VERSIONES.md).
 
 Los hitos son candidatos históricos, no versiones funcionales asignadas. Se mantienen pendientes la recuperación completa de rutas/migraciones, la atribución por bloque de componentes mixtos, la procedencia de tres monitores desplegados y la simulación idempotente. El manifiesto sigue con functionalVersion sin asignar y modo automático desactivado.
+
+
+## 31. Protocolo de simulación del detector
+
+Se ha definido el protocolo documental de simulación e idempotencia en [PROTOCOLO-SIMULACION-DETECTOR-VERSIONES.md](PROTOCOLO-SIMULACION-DETECTOR-VERSIONES.md), con 14 casos esperados y reglas para bloquear componentes ambiguos, pruebas fallidas, cambios de caché y procedencia incompleta. Es una especificación, no una simulación ejecutada. El detector y la automatización siguen sin implementarse y desactivados.
