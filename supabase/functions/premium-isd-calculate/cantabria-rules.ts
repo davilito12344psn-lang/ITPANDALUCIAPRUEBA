@@ -67,7 +67,7 @@ export interface CantabriaIsdInput {
   /** Statutory disability grade, if officially recognized. */
   disabilityPercent?: number;
   /** Explicitly rejects unsupported special regimes rather than silently ignoring them. */
-  hasSpecialReduction?: boolean;
+  hasUnsupportedSpecialReduction?: boolean;
   hasAccumulatedDonationOrInheritance?: boolean;
   hasUsufructOrBareOwnership?: boolean;
   nonResidentOrMultiRegion?: boolean;
@@ -154,7 +154,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   for (const [name, value] of [["adquisición", taxableAcquisition], ["seguro de vida", lifeInsuranceBenefit]] as const) {
     if (!Number.isFinite(value) || value < 0) throw new Error("Importe de " + name + " no válido.");
   }
-  if (input.hasSpecialReduction || input.hasAccumulatedDonationOrInheritance || input.hasUsufructOrBareOwnership || input.nonResidentOrMultiRegion) {
+  if (input.hasUnsupportedSpecialReduction || input.hasAccumulatedDonationOrInheritance || input.hasUsufructOrBareOwnership || input.nonResidentOrMultiRegion) {
     throw new Error("Supuesto especial no cubierto por esta versión de Cantabria ISD. No se genera una cuota automática.");
   }
   if (operation === "donation" && lifeInsuranceBenefit > 0) throw new Error("El seguro de vida no forma parte de una donación inter vivos.");
@@ -272,6 +272,6 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     quotaBeforeValuationDeduction: dueBeforeValuationDeduction,
     priorValuationFeeDeduction: valuationFeeDeduction,
     estimatedDue: due,
-    supportedScope: "Reglas ordinarias y reducciones de vivienda habitual, patrimonio histórico, reversión de patrimonio protegido y aportaciones a patrimonio protegido. No incluye empresa familiar ni regímenes complejos.",
+    supportedScope: "Reglas ordinarias y reducciones de empresa familiar, vivienda habitual, patrimonio histórico, reversión y aportaciones a patrimonios protegidos. No incluye acumulaciones, usufructos/nuda propiedad, no residentes ni otros regímenes complejos.",
   };
 }
