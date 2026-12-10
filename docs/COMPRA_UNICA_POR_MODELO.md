@@ -1,0 +1,84 @@
+# Compra única por módulo
+
+**Estado:** catálogo y control de acceso desplegados; cobro automático no conectado.  
+**Modelo comercial:** pago único por módulo, sin renovación, con acceso permanente ligado a la cuenta.
+
+## Catálogo inicial
+
+Los importes son valores iniciales editables desde `private.module_catalog.price_cents`. Antes de comercializar, confirmar tratamiento de IVA, precio final y condiciones de contratación.
+
+| Código | Módulo | Precio inicial |
+|---|---|---:|
+| `modelo100` | IRPF anual / Modelo 100 avanzado | 4,99 € |
+| `modelo130` | Modelo 130 | 3,99 € |
+| `modelo303` | Modelo 303 | 4,99 € |
+| `modelo202` | Modelo 202 | 4,99 € |
+| `modulos131` | Estimación objetiva / Modelo 131 | 4,99 € |
+| `modelo200` | Impuesto sobre Sociedades / Modelo 200 | 9,99 € |
+| `itp_vehiculos` | ITP de vehículos | 4,99 € |
+| `itp_vivienda` | ITP de vivienda | 6,99 € |
+| `isd_650_651` | Sucesiones y Donaciones / 650, 651 y 660 | 6,99 € |
+
+## Planes que ya incluyen cada módulo
+
+- Modelo 100: Premium, Autónomo, Profesional y Gestoría.
+- Modelo 130, Modelo 303 y Modelo 131: Autónomo, Profesional y Gestoría.
+- Modelo 202 y Modelo 200: Profesional y Gestoría.
+- ITP vehículos, ITP vivienda y Sucesiones/Donaciones: Premium, Autónomo, Profesional y Gestoría.
+
+La compra individual solo es necesaria si el usuario no tiene un plan vigente con el feature correspondiente. No concede otros modelos ni un plan superior.
+
+## Arquitectura
+
+- `private.module_catalog`: catálogo, precio en céntimos, moneda EUR, vigencia y feature code.
+- `private.module_purchase_requests`: solicitudes, importe congelado al solicitar, estado, referencia y trazabilidad de verificación.
+- `public.listar_modulos_compra()`: lectura pública del catálogo activo; no revela datos de compradores.
+- `public.crear_solicitud_compra_modulo()`: crea solicitud para el usuario autenticado; no activa el acceso.
+- `public.mis_solicitudes_compra_modulo()`: devuelve solo solicitudes de la cuenta autenticada.
+- `public.puede_usar_modulo(module_key)`: permiso común de servidor: plan vigente o compra pagada, usuario no suspendido y MFA AAL2 para cuentas administrativas.
+- `private.revisar_compra_modulo()`: revisión de pago, solo ejecutable por `service_role`.
+- `module-purchase-admin`: endpoint con JWT, MFA AAL2 y validación de `owner_registry`; solo el propietario puede revisar compras.
+
+## Endpoints que comprueban el permiso
+
+| Edge Function | Módulo |
+|---|---|
+| `premium-irpf-calculate` | `modelo100` |
+| `premium-modelo130-calculate` | `modelo130` |
+| `premium-modelo303-calculate` | `modelo303` |
+| `premium-modelo202-calculate` | `modelo202` |
+| `premium-modulos-calculate` | `modulos131` |
+| `premium-sociedades-calculate` | `modelo200` |
+| `premium-itp-calculate` y `premium-itp-vehicle-lookup` | `itp_vehiculos` |
+| `premium-itp-housing-calculate` | `itp_vivienda` |
+| `premium-isd-calculate` | `isd_650_651` |
+
+Cada endpoint exige autenticación y comprueba el permiso en backend. La interfaz no es una frontera de seguridad.
+
+## Estados y reglas
+
+- `pending`: solicitud registrada; sin acceso.
+- `paid`: pago verificado por el propietario; acceso permanente al módulo.
+- `rejected`: solicitud rechazada; sin acceso.
+- `refunded`: reembolso confirmado; el acceso se revoca.
+- `cancelled`: solicitud cancelada, incluida la prevención de una segunda compra pagada del mismo módulo.
+
+Índices únicos evitan dos solicitudes pendientes o dos compras pagadas simultáneas para la misma cuenta y módulo. Si el usuario ya tiene el módulo por plan o compra pagada, no se permite duplicar la solicitud.
+
+## Límites actuales
+
+- No existe integración con Stripe, Redsys, PayPal, Bizum ni tarjeta.
+- No se almacenan datos de tarjeta ni credenciales bancarias.
+- El usuario puede registrar una solicitud; el propietario verifica el pago fuera de la web y deja nota de auditoría.
+- No se concede acceso automáticamente al recibir el formulario.
+- Los precios son configurables y aún deben confirmarse fiscal y comercialmente.
+- La revisión de compra no ha sido probada con una cuenta real de propietario ni con un ingreso real. La verificación de MFA y owner_registry está implementada en servidor, pero falta la prueba E2E operativa.
+
+## Comprobaciones técnicas realizadas
+
+- Catálogo y tablas privadas creados con RLS habilitado.
+- Acceso directo de `anon` y `authenticated` a tablas privadas revocado.
+- RPC de solicitud solo ejecutable por usuarios autenticados.
+- RPC de autorización no ejecutable por `anon`.
+- Las nueve funciones de cálculo y la consulta auxiliar de vehículos fueron actualizadas para comprobar su módulo específico.
+- La función de revisión exige JWT, MFA AAL2 y propietario registrado.
