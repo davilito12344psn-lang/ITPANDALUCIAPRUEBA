@@ -864,3 +864,13 @@ test("La Rioja 2025: escala autonómica y mínimo personal general coinciden con
   assert.match(edge, /"La Rioja":5550/);
   assert.match(basic, /"La Rioja":5550/);
 });
+
+test("Comunitat Valenciana 2025: escala autonómica y mínimo personal propio coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Comunitat Valenciana":6105/);
+  assert.match(basic, /"Comunitat Valenciana":6105/);
+});
