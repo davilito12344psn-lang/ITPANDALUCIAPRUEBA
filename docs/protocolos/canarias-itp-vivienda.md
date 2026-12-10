@@ -2,8 +2,12 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.33 — auditoría normativa y funcional de la rama; no integrada ni desplegada
+**Versión:** 1.34 — auditoría normativa y funcional de la rama; no integrada ni desplegada
 **Fecha de revisión:** 10-12-2026  
+
+
+> **Nota de lectura del historial:** las entradas posteriores a este encabezado forman un registro cronológico. Los estados de pruebas, commits, divergencia y tareas pendientes que aparecen en entradas antiguas describen el momento de aquella revisión; no sustituyen el estado vigente indicado en este encabezado y en la última sección de validación.
+
 **Estado:** Último commit de código `88826b1eb68f82e622f4879dab240d370f44f84d`: GitHub Actions #263 validó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas; CodeQL #72 completó el análisis y subió SARIF tras analizar 25 JS, 24 TS, 14 HTML y 10 workflows. La revisión manual del panel de alertas, la prueba real del endpoint Premium con cuenta autorizada y la aprobación/estrategia de integración del coordinador siguen pendientes. La función remota permanece en versión 200 sin módulo Canarias. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
@@ -428,10 +432,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Protección de derechos transmitidos en la calculadora gratuita — 10/12/2026
 - La versión gratuita de Canarias incorpora también una confirmación expresa, no premarcada, de que la participación adquirida es de pleno dominio de una vivienda usada.
-- Si se incluyen anejos en la base, se confirma que se transmiten conjuntamente y están situados en el mismo edificio. Se bloquean usufructos, nuda propiedad y anejos independientes para evitar valorarlos como plena propiedad.
+- Si se incluyen anejos en la base, se confirma que se transmiten conjuntamente y están situados en el mismo edificio. Se bloquean usufructos, nuda propiedad y anejos situados en otro edificio o transmitidos por separado para evitar valorarlos como plena propiedad.
 - La casilla solo se muestra dentro del bloque Canarias y se reinicia con el botón de limpiar.
 - Se añade una prueba estática de integración y bloqueo en la calculadora gratuita.
-- Suite definida: **41 pruebas**. La ejecución CI de esta revisión sigue pendiente.
+- Estado histórico de esa revisión inicial: suite definida de 41 pruebas; posteriormente se amplió a 44 y se validó en CI #263 y ejecuciones posteriores.
 - Commits: `24f973736f29886f742230888b608f3723dcc370`, `3cf640be1b09a14163a713e5d307941a0cc350fb` y `56036310a8e6fc76e69706b56bc3418aa168b0ad`.
 
 
