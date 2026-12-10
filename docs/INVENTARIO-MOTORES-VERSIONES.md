@@ -405,3 +405,23 @@ Un motor solo podrá figurar como **validado integralmente** cuando tenga valida
 - No se cambian archivos, imports, rutas, nombres de Edge Functions, tablas, permisos ni secretos como consecuencia automática de esta documentación.
 - No se fusiona el PR ni se despliega a producción por el hecho de documentar el estándar.
 - Las asignaciones nominales de responsables quedan pendientes de confirmación; no se atribuye trabajo a agentes concretos sin evidencia.
+
+
+## 24. Mapa maestro de arquitectura y nomenclatura
+
+Se establece como documento rector complementario:
+
+- `docs/MAPA-MAESTRO-ARQUITECTURA-MOTORES-NOMENCLATURA.md`
+- Código: `ARC-MAP-001`
+- Alcance: catálogo canónico de motores, separación de responsabilidades, correspondencia con nombres técnicos, servicios transversales, vigilancia normativa, dependencias permitidas/prohibidas y esquema de versiones.
+
+**Jerarquía documental:**
+1. Este inventario registra qué componentes y despliegues existen o se han observado.
+2. El mapa maestro establece cómo se clasifican y qué responsabilidad corresponde a cada motor.
+3. Las fichas técnicas describen contratos, componentes y riesgos concretos.
+4. Las matrices de dependencias y pruebas documentan relaciones y evidencia.
+5. Los informes de auditoría registran hallazgos acotados, sin alterar por sí mismos la arquitectura.
+
+Cuando dos documentos parezcan usar nombres distintos, prevalece el código canónico del mapa maestro para la identidad funcional; los nombres de archivos, rutas y Edge Functions se conservan como identificadores técnicos históricos y alias de compatibilidad.
+
+**Importante:** esta jerarquía ordena la documentación. No certifica que el código ya esté dividido en esos módulos ni autoriza refactorizaciones, renombrados, cambios de contratos o despliegues.
