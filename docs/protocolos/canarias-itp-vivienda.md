@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.0 — investigación inicial  
+**Versión:** 1.1 — matriz contrastada y módulo autonómico aislado  
 **Fecha de revisión:** 10-12-2026  
 **Estado:** protocolo y primera matriz normativa documentados; NO autoriza activar cálculos en producción.
 
@@ -19,13 +19,13 @@
 
 1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 38 y modificaciones posteriores:  
    https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
-5. **BOE — Real Decreto Legislativo 1/1993**, arts. 8, 10, 46 y 49 (sujeto pasivo, base imponible, comprobación y devengo):  
+2. **BOE — Real Decreto Legislativo 1/1993**, arts. 8, 10, 46 y 49 (sujeto pasivo, base imponible, comprobación y devengo):  
    https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359
-2. **BOE — Ley 9/2025, de 23 de diciembre, de Presupuestos Generales de Canarias para 2026**, modificaciones de los arts. 31, 32, 33, 33 bis, 35 y 38 del texto refundido; efectos tributarios desde 1-1-2026 según las disposiciones modificativas:  
+3. **BOE — Ley 9/2025, de 23 de diciembre, de Presupuestos Generales de Canarias para 2026**, modificaciones de los arts. 31, 32, 33, 33 bis, 35 y 38 del texto refundido; efectos tributarios desde 1-1-2026 según las disposiciones modificativas:  
    https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
-3. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
+4. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
    https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-600
-4. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
+5. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
    https://www3.gobiernodecanarias.org/tributos/atc/estatico/asistencia_contribuyente/guias/pdf/guia_completa_itp_y_ajd.pdf
 
 ## 3. Primera matriz fiscal contrastada para devengos desde 1-1-2026
@@ -84,6 +84,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 
 - Tipo general de documentos notariales: 0,75 %; 1 % cuando se trate de documentos relativos a operaciones sujetas a IGIC o IVA.
 - Tipo reducido del **0,40 %** para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por el art. 37.
+- El módulo de esta rama calcula exclusivamente TPO. No calcula AJD ni sustituye la clasificación previa de operaciones sujetas a IGIC/IVA; estos casos quedan pendientes de un flujo específico y no deben recibir automáticamente una estimación TPO.
 - La solicitud de tipos reducidos y bonificaciones exige certificación acreditativa de los requisitos (art. 38).
 - Para límites de renta se utiliza la parte general de las bases del período impositivo del año natural anterior al devengo.
 - Vivienda habitual: concepto del art. 41 bis del Reglamento del IRPF.
@@ -94,6 +95,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - No copiar reglas de Andalucía ni de otras CCAA.
 - La guía ATC histórica puede contener umbrales anteriores; prevalece la norma vigente publicada oficialmente.
 - La bonificación del 20 % no es un tipo del 4 % automático. Es una bonificación de cuota con condiciones propias.
+- La opción de compra del art. 31.1.c no es una compraventa definitiva: aunque la norma contempla 1 % general y 0 % condicionado, el cálculo se mantiene bloqueado hasta parametrizar su hecho imponible y base estatal.
 - El art. 35 bis contempla supuestos muy específicos vinculados a dación en pago a entidad financiera, arrendamiento con opción de compra y posterior recompra; solo se implementarán si el caso se incorpora expresamente al alcance y se cumplen todos los requisitos legales.
 - Plazo general de presentación de la autoliquidación ITPAJD en Canarias: un mes desde que se cause el acto o contrato (art. 39). Debe mostrarse como plazo orientativo sujeto a la fecha y naturaleza exactas del hecho imponible.
 - Base imponible inmobiliaria (art. 10 del RDL 1/1993): valor de referencia catastral a la fecha de devengo, salvo que el valor declarado o el precio pactado sean superiores, en cuyo caso se toma la mayor magnitud. Si no existe valor de referencia o no puede certificarse, se toma la mayor entre valor declarado, precio pactado y valor de mercado. El valor de referencia puede impugnarse por los cauces legales al recurrir liquidación o solicitar rectificación de autoliquidación.
@@ -139,6 +141,8 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 ## 8. Casos mínimos de prueba
 
 - Tipo general 6,5 %.
+- Subasta general 7 % y subasta con vivienda habitual elegible al 5 %.
+- Constitución de opción de compra: bloqueo manual para no confundirla con compraventa.
 - Vivienda habitual ≤ 200.000 € y todos los requisitos del 5 %.
 - Base exactamente 200.000 € y 200.000,01 €.
 - Varios adquirentes y límite agregado.
@@ -167,7 +171,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Pull request revisable; no integrar directamente a main.
 - Lista final de tareas manuales inevitables para el cierre.
 
-**Estado de este documento:** protocolo, matriz inicial e implementación autonómica aislada en rama de trabajo. La matriz no se considera cerrada hasta completar el contraste normativo, ejecutar las pruebas y obtener revisión técnica y jurídica.
+**Estado de este documento:** protocolo, matriz normativa contrastada con el texto consolidado del BOE actualizado a 29/12/2025 y la Ley 9/2025, e implementación autonómica aislada en rama de trabajo. No equivale a dictamen jurídico ni autoriza el despliegue; quedan pendientes la revisión técnica del coordinador y la validación real de Supabase.
 
 
 ## 10. Implementación aislada en curso
