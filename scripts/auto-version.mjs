@@ -65,7 +65,7 @@ function selfTest() {
   assert.equal(isAppSource("index.html"), true);
   assert.equal(isAppSource("versions/manifest.json"), false);
   assert.equal(isAppSource("supabase/functions/example/index.ts"), false);
-  console.log("Automatic versioning self-test: 12 checks passed.");
+  console.log("Automatic versioning self-test: 14 checks passed.");
 }
 
 function main() {
