@@ -68,21 +68,29 @@ La consulta 138/2026 aclara que la mera titularidad previa no basta: debe analiz
 
 ## 7. Zonas rurales
 
-El artículo 19.2 establece tipos del 5 %, 4 % y 3 % para primera vivienda habitual en municipios de zonas de riesgo, intensa y extrema despoblación, respectivamente, según los artículos 12 y 13 de la Ley 2/2021 y el Decreto 108/2021.
+El segundo párrafo del artículo 19.2 de la Ley 8/2013, en la redacción dada por la Ley 1/2026, establece para la adquisición de la primera vivienda habitual situada en municipios incluidos en las zonas de los artículos 12 y 13 de la Ley 2/2021:
 
-**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo). El formulario exige confirmar que el municipio no está incluido en esas zonas antes de aplicar un tipo reducido no rural; si el usuario indica que sí está incluido o no puede verificarlo, el servidor deriva el caso a revisión.
+- Zona en riesgo de despoblación: **5 %**.
+- Zona de intensa despoblación: **4 %**.
+- Zona de extrema despoblación: **3 %**.
 
-Referencias de trabajo localizadas en el Portal Tributario JCCM:
-- Albacete, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/ab-renta-2025_1.pdf
-- Cuenca, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/cu-renta-2025_0.pdf
-- Guadalajara, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/gu-renta-2025_0.pdf
-- Toledo, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/to-renta-2025_0.pdf
-- Ciudad Real, relación 2024 localizada como referencia de contraste, no como versión final: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20250313/municipios_despoblacion_ciudad_real_irpf_2024_20250312.pdf
-- Portal oficial de beneficios ITP/AJD y listados: https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos
+La consulta vinculante **172/2026** confirma expresamente la aplicación del 4 % a una primera vivienda habitual en municipio de intensa despoblación, con financiación hipotecaria del 90 %, aun cuando los adquirentes sean mayores de 36 años y la tasación hipotecaria sea superior al precio de adquisición. Por tanto, el tipo rural no exige ser menor de 36 años ni puede quedar bloqueado por la mera condición de municipio rural. Sí exige el cumplimiento del resto de condiciones del artículo 19.2: primera vivienda habitual, valor máximo de 240.000 €, financiación hipotecaria superior al 50 % mediante entidad habilitada y comprobación de valor de referencia o tasación según exista o no valor de referencia.
 
-Los PDF provinciales de IRPF 2025 describen la clasificación territorial de la Ley 2/2021 y el Decreto 108/2021, pero la tabla definitiva de ITP debe contrastarse con los artículos 12 y 13 citados expresamente por el artículo 19.2 y con la versión vigente en la fecha del devengo. El documento 2024 de Ciudad Real no basta para activar el beneficio en producción. Hasta que exista una tabla versionada con códigos INE y validación automática, el simulador no aceptará una zona seleccionada manualmente ni aplicará tipos rurales.
+**Fuentes oficiales para la clasificación municipal:** el Portal Tributario JCCM, en su página de beneficios fiscales ITP/AJD, publica cinco documentos provinciales específicamente titulados para municipios en riesgo, intensa o extrema despoblación. Se deben usar los listados ITP/AJD, no trasladar automáticamente listados del IRPF:
 
-La clasificación de IRPF no se debe trasladar sin comprobación al beneficio de ITP: debe verificarse que la categoría municipal corresponde exactamente a los artículos 12 y 13 citados por el artículo 19.2 y que sigue vigente a la fecha de devengo.
+- [Albacete — municipios rurales ITP/AJD](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_ab_itpajd.pdf)
+- [Ciudad Real — municipios rurales ITP/AJD](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cr_itpajd.pdf)
+- [Cuenca — municipios rurales ITP/AJD](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cu_itpajd.pdf)
+- [Guadalajara — municipios rurales ITP/AJD](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_gu_itpajd.pdf)
+- [Toledo — municipios rurales ITP/AJD](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_to_itpajd.pdf)
+- [Portal Tributario JCCM — beneficios fiscales ITP/AJD y documentos asociados](https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos)
+- [Decreto 108/2021, de 19 de octubre, con el anexo de zonas y códigos INE](https://portaltributario.jccm.es/sites/tributos.castillalamancha.es/files/documentos/pdf/20250221/decreto_108_2021_de_19_octubre.pdf)
+
+El Decreto 108/2021 delimita las zonas, municipios y núcleos, con códigos INE. La implementación debe preservar la clasificación territorial que resulte del anexo y de las relaciones provinciales oficiales vinculadas por el Portal Tributario. No se debe inferir la categoría a partir de población, provincia, comarca, código postal ni de una lista IRPF distinta.
+
+**Regla de implementación pendiente:** incorporar los cinco listados completos en un catálogo versionado con provincia, código INE municipal, denominación oficial, categoría (riesgo/intensa/extrema), fuente, fecha de consulta y vigencia. El servidor debe resolver la categoría a partir de provincia + código INE (o una correspondencia municipal inequívoca validada), nunca confiar en el porcentaje ni en la categoría enviados por el navegador. Los municipios no encontrados, núcleos que requieran distinción del municipio matriz y discrepancias entre fuentes deben derivarse a revisión, no asignarse a una categoría por aproximación.
+
+Una vez resuelta la categoría en el servidor, se aplicará el tipo rural correspondiente únicamente si se cumplen todos los requisitos comunes del artículo 19.2. La edad no es requisito para los tipos rurales. Los tipos rurales y los beneficios personales del artículo 19.6/19.9 no se acumularán automáticamente: cualquier concurrencia debe tratarse según la interpretación oficial aplicable, sin seleccionar por defecto el tipo más bajo.
 
 ## 8. Garajes, trasteros y otros anejos
 
@@ -128,7 +136,7 @@ La rama incorpora:
 
 ## 12. Pendiente para cierre
 
-1. Integrar la clasificación municipal rural oficial completa y vigente de las cinco provincias, con códigos INE, fuentes, fecha de versión y tests positivos/negativos.
+1. Extraer, contrastar y versionar los cinco listados provinciales ITP/AJD publicados por JCCM; integrar su catálogo completo con códigos INE y tests positivos/negativos. La tabla aún no se considera integrada en el motor.
 2. Leer y documentar íntegramente las consultas vinculantes recientes sobre cotitularidad, tasación/valor de referencia y primera vivienda habitual.
 3. Resolver los supuestos de garajes, trasteros y contratos separados a partir de las consultas 158/2026 y 173/2026.
 4. Añadir pruebas de límites exactos (240.000 €, 50 % de financiación, 36 años y fecha de entrada en vigor), compras parciales y errores de documentación.
