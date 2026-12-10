@@ -210,7 +210,7 @@ Fuente: AEAT, modelo 100, información adicional del arrendamiento por dación e
 
 ### Pruebas automatizadas
 
-El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **70 pruebas superadas, 0 fallos**. Incluye regresiones de las dieciocho deducciones Premium (nueve en Básica), mínimos de ascendientes, los datos auxiliares de los anexos B.11/B.12 y la identificación fiscal extranjera del arrendador.
+El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **72 pruebas superadas, 0 fallos**. Incluye regresiones de las dieciocho deducciones Premium (nueve en Básica), mínimos de ascendientes, los datos auxiliares de los anexos B.11/B.12 y la identificación fiscal extranjera del arrendador.
 
 ### Implementación verificada: vivienda habitual en núcleos rurales
 
