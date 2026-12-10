@@ -37,6 +37,8 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check Premium Edge Function
+        run: deno check supabase/functions/premium-isd-calculate/index.ts
       - name: Run ISD unit tests
         run: |
           deno test --fail-fast \
