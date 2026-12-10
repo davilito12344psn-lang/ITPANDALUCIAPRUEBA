@@ -11,7 +11,7 @@ const expected = new Map([
   ["premium-modelo202-calculate", true], ["extranjeria-premium", true],
   ["legal-review-admin", true], ["premium-itp-vehicle-lookup", true],
   ["site-activity", true], ["admin-moderation", true],
-  ["map-premium-document-fields", true],
+  ["map-premium-document-fields", true], ["module-purchase-admin", true],
   ["legal-normative-monitor", false], ["boe-modelo303-monitor", false],
   ["official-tax-pages-monitor", false], ["itprf-site-assistant", false],
 ]);
