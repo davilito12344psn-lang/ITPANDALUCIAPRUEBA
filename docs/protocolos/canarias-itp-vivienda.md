@@ -83,7 +83,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 ### 3.8 AJD — arts. 36, 37 y 38
 
 - Tipo general de documentos notariales: 0,75 %; 1 % cuando se trate de documentos relativos a operaciones sujetas a IGIC o IVA.
-- Tipo reducido del **0,40 %** para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por el art. 37.
+- Tipo reducido del **0,40 %** del art. 37.1 para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por ese precepto. El Decreto-ley 5/2026, art. 4 (BOC 163, 14/08/2026), modificó únicamente el apartado 2 del art. 37 para suprimir el requisito de domicilio social canario de las sociedades de garantía recíproca; no alteró el tipo del 0,40 % del apartado 1.
 - El módulo de esta rama calcula exclusivamente TPO. No calcula AJD ni sustituye la clasificación previa de operaciones sujetas a IGIC/IVA; estos casos quedan pendientes de un flujo específico y no deben recibir automáticamente una estimación TPO.
 - La solicitud de tipos reducidos y bonificaciones exige certificación acreditativa de los requisitos (art. 38).
 - Para límites de renta se utiliza la parte general de las bases del período impositivo del año natural anterior al devengo.
