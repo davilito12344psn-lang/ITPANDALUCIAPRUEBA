@@ -142,6 +142,11 @@ Deno.test("Baleares: compradores con beneficios distintos se calculan individual
   assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
 });
 
+Deno.test("Baleares: una compra parcial exige el valor total del inmueble", () => {
+  assert(engine.includes("fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0"), "No debe confundirse la base de una participación con el valor total del inmueble.");
+  assert(html.includes("cuando adquieras una participación"), "La interfaz debe advertir que el valor total es obligatorio para compras parciales.");
+});
+
 Deno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
   assert(engine.includes('if(!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))'),
     "El servidor debe exigir la selección de una isla válida.");
