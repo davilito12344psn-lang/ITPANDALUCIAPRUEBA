@@ -96,7 +96,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
 
 test("Andalucía 2025: motor Premium aplica las cuatro deducciones y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /Math\.min\(Math\.max\(0,legalDefenseExpenses-stateLegalDefenseExpense\),200\)/);\n  assert.match(edge, /Math\.min\(legalDefenseExpenses,300\)/);\n  assert.match(edge, /legalDefenseEligible/);
+  assert.match(edge, /stateLegalDefenseExpenseInput>300/);\n  assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);\n  assert.match(edge, /stateLegalDefenseExpenseInput\+andaluciaLegalDefenseDeductionInput>legalDefenseInvoiceTotal/);\n  assert.match(edge, /legalDefenseEligible/);
   assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
   assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
   assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
@@ -114,5 +114,5 @@ test("Defensa jurídica: gasto estatal y deducción andaluza no superan la factu
   assert.equal(stateExpense(400), 300);
   assert.equal(regionalDeduction(400), 100);
   assert.equal(regionalDeduction(600), 200);
-  assert.match(edge, /stateLegalDefenseExpense/);
+  assert.match(edge, /stateLegalDefenseExpenseInput/);
 });
