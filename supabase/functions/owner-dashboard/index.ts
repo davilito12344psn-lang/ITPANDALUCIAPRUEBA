@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
       profileRows.push(...(batch ?? []));
       if ((batch ?? []).length < 1000) break;
     }
-    const counts = { propietario: 0, administrador: 0, profesional: 0, premium: 0, usuario: 0 };
+    const counts = { propietario: 0, administrador: 0, profesional: 0, premium: 0, cliente: 0, usuario: 0 };
     const owners = await admin.from("owner_registry").select("user_id");
     if (owners.error) return reply({ error: "No se pudo consultar la titularidad." }, 500);
     const ownerIds = new Set((owners.data ?? []).map((x) => x.user_id));
@@ -96,6 +96,7 @@ Deno.serve(async (req: Request) => {
       else if (p.es_admin === true) counts.administrador++;
       else if (p.rango === "profesional") counts.profesional++;
       else if (p.rango === "premium" || p.nivel === "premium") counts.premium++;
+      else if (p.rango === "cliente" || p.nivel === "cliente") counts.cliente++;
       else counts.usuario++;
     }
     const daily = new Map<string, number>();
@@ -128,7 +129,7 @@ Deno.serve(async (req: Request) => {
         email: u.email ?? p?.email ?? "Correo no disponible",
         created_at: u.created_at ?? p?.creado_en ?? null,
         last_sign_in_at: u.last_sign_in_at ?? null,
-        rank: isOwner ? "Propietario" : p?.es_admin === true ? "Administrador" : p?.rango === "profesional" ? "Profesional" : p?.rango === "premium" ? "Premium" : "Usuario",
+        rank: isOwner ? "Propietario" : p?.es_admin === true ? "Administrador" : p?.rango === "profesional" ? "Profesional" : p?.rango === "premium" || p?.nivel === "premium" ? "Premium" : p?.rango === "cliente" || p?.nivel === "cliente" ? "Cliente" : "Usuario",
         plan: planFor(p, isOwner),
       };
     }), next_page: authUsers.length === perPage ? page + 1 : null });
