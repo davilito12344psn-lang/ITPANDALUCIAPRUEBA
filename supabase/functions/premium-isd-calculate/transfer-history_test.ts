@@ -24,3 +24,12 @@ Deno.test("invalid and future history dates are rejected",()=>{
  let rejected=false;try{assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({date:"2026-06-02"})]});}catch{rejected=true;}
  if(!rejected)throw new Error("Future transaction was accepted");
 });
+
+Deno.test("current donor and recipient references must be distinct",()=>{
+ let rejected=false;try{assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"D1",records:[]});}catch{rejected=true;}
+ if(!rejected)throw new Error("Self-transfer references were accepted");
+});
+Deno.test("inheritance beneficiary references must be unique",()=>{
+ let rejected=false;try{assessTransferHistory({operation:"inheritance",date:"2026-06-01",currentDonorReference:"D1",beneficiaryReferences:["H1","H1"],records:[]});}catch{rejected=true;}
+ if(!rejected)throw new Error("Duplicate heir references were accepted");
+});
