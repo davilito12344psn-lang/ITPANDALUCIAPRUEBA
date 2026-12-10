@@ -115,21 +115,30 @@ Deno.serve(async (req: Request) => {
       const prorataRegularization = amount(x.prorataRegularization ?? 0, "regularización prorrata", -1000000000);
       const otherInput = amount(x.otherInput, "otras cuotas deducibles", -1000000000);
       const regularization = amount(x.regularization, "otros ajustes deducibles", -1000000000);
+      const year = amount(x.year, "ejercicio", 2026, 2027);
+      if (!Number.isInteger(year)) throw new Error("Ejercicio no válido.");
+      const period = String(x.period);
+      if (!["1T","2T","3T","4T","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","M11","M12"].includes(period)) throw new Error("Período no válido.");
+      const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
+      const lastPeriod = period === "4T" || period === "M12";
+      if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
+      if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
       const outputTotal = round2(output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargoModQuota);
       const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
       const generalResult = round2(outputTotal - inputTotal);
-      const carryApplied = round2(Math.min(carry, Math.max(0, generalResult + importPending)));
+      const attributedResult = round2(generalResult * territoryPercent / 100);
+      const carryApplied = round2(Math.min(carry, Math.max(0, attributedResult + importPending)));
       const carryRemaining = round2(Math.max(0, carry - carryApplied));
-      const result = round2(generalResult + importPending - carryApplied + annualAdjustment);
+      const result = round2(attributedResult + importPending - carryApplied + annualAdjustment);
       return reply({
         status: "calculated", mode,
         output0Base, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
         recargo05, recargo14, recargo52, recargo175, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, carry, carryApplied, carryRemaining,
+        outputTotal, inputTotal, generalResult, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period,
         importPending, annualAdjustment, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
