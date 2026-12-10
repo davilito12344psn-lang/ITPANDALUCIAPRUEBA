@@ -28,12 +28,17 @@ function expect(value: boolean, expected: boolean, label: string) {
   if (value !== expected) throw new Error(label + ": expected " + expected + ", got " + value);
 }
 
-Deno.test("5,000 EUR documentary threshold and spontaneity apply consistently before and from 2026", () => {
+Deno.test("5,000 EUR documentary exception applies only from 1 January 2026", () => {
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:500000n,giftCash:true}), false, "2025 cash at threshold still requires deed");
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:500000n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "2025 cash at threshold with deed and origin");
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:500000n}), false, "2025 non-cash at threshold still requires deed");
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:500000n,publicDeed:true,giftDeliverySimultaneous:true}), true, "2025 non-cash at threshold with simultaneous deed");
+
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:500000n,giftCash:true}), true, "2026 cash at threshold without deed");
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:500000n}), true, "2026 non-cash at threshold without deed");
   for (const date of ["2025-12-31", "2026-01-01"]) {
-    expect(donationBonusEligible({...common,date,base:500000n,giftCash:true}), true, date+" cash at threshold");
     expect(donationBonusEligible({...common,date,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, date+" cash above threshold");
     expect(donationBonusEligible({...common,date,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:false}), false, date+" cash source missing");
-    expect(donationBonusEligible({...common,date,base:500000n}), true, date+" non-cash at threshold");
     expect(donationBonusEligible({...common,date,base:500001n,publicDeed:true,giftDeliverySimultaneous:true}), true, date+" non-cash above threshold with simultaneous delivery");
     expect(donationBonusEligible({...common,date,base:500001n,publicDeed:true,giftDeliverySimultaneous:false}), false, date+" non-cash delivery not simultaneous");
     expect(donationBonusEligible({...common,date,voluntary:false}), false, date+" not spontaneous");
@@ -79,10 +84,9 @@ Deno.test("2026 deferred cash instalments qualify only with one complete timely 
   expect(nonCash,true,"deferred art 12 asset rejected");
 });
 
-Deno.test("2026 deferred cash deed rule respects the 5,000 EUR threshold",()=>{
-  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true}),true,"under-threshold deferred cash without mandatory deed");
-  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftRequiresDeed:true}),false,"separately required deed not supplied");
-  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-01",giftDeedDate:"2026-01-01",publicDeed:true,giftDeedTimely:true}),true,"under-threshold deferred cash with deed");
+Deno.test("2026 deferred cash instalments require one deed even below the ordinary 5,000 EUR threshold",()=>{
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true}),false,"deferred cash without the required single deed");
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-01",giftDeedDate:"2026-01-01",publicDeed:true,giftDeedTimely:true}),true,"under-threshold deferred cash with one complete deed");
   expect(donationBonusEligible({...common,date:"2026-01-01",base:600000n,giftCash:true,giftDeferredInstallments:true}),false,"above-threshold deferred cash without deed");
 });
 
