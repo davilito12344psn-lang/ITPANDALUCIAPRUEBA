@@ -160,7 +160,7 @@
     set("house-premium-aragon-disability-share",disability);
     set("house-premium-aragon-disability-proof",disability);
     set("house-premium-aragon-under35-share",age>0&&age<35);
-    set("house-premium-aragon-prior-home-sale-date",$("house-premium-aragon-prior-home-sold")?.checked===true);
+    set("house-premium-aragon-prior-home-sale-date",family&&$("house-premium-aragon-prior-home-sold")?.checked===true);
     set("house-premium-aragon-vawg-share",vawg);
     set("house-premium-aragon-dacion-option",true);
     set("house-premium-aragon-business-3percent",true);
