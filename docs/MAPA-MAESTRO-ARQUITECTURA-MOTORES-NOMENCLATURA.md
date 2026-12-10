@@ -214,3 +214,43 @@ No se renombraron archivos ni funciones, no se cambió código funcional, no se 
 
 ---
 **Documento rector de nomenclatura y arquitectura: ARC-MAP-001.**
+
+
+## 14. Versionado visible por motor y actualización automática
+
+### 14.1 Identificador
+
+El identificador visible de cada motor se expresará como `CODIGO_CANONICO.N`, por ejemplo `TAX-IVA-303.5`. El sufijo entero `N` es la revisión funcional acumulada de ese motor. Cada motor mantiene su propio contador independiente; actualizar un motor no modifica la versión de los demás.
+
+### 14.2 Regla de incremento
+
+- La línea base inicial se registrará como `.1` únicamente cuando se haya conciliado el estado real del motor y quede documentada la evidencia. No se inventará una versión histórica.
+- Cada cambio aceptado que altere cálculo, reglas, validaciones, elegibilidad, contrato de entrada/salida o comportamiento funcional incrementará en una unidad el contador del motor afectado.
+- Cambios exclusivamente editoriales, de formato, comentarios, documentación o refactorizaciones demostrablemente equivalentes no incrementan la versión funcional. Se registran como revisión técnica/documental.
+- Una actualización que afecte a varios motores incrementa el contador de cada motor afectado, una sola vez por entrega integrada.
+- Los números no se reutilizan ni se reducen. Una reversión del código no borra el historial: se registra como nueva revisión y se conserva la trazabilidad.
+
+### 14.3 Automatización requerida
+
+El objetivo es que el cambio del sufijo sea automático y no dependa de que una persona recuerde editarlo. Para ello, la automatización futura deberá:
+
+1. Detectar los archivos y componentes modificados y resolverlos mediante un registro explícito de propiedad archivo/componente → código canónico del motor.
+2. Clasificar el cambio. La clasificación funcional deberá declararse en la solicitud de cambio y validarse mediante revisión; no se inferirá solo por el número de líneas modificadas.
+3. Calcular el siguiente contador desde el registro versionado, evitando incrementos dobles en reintentos o commits de la misma entrega.
+4. Actualizar el manifiesto central de versiones y, cuando proceda, el identificador de versión mostrado en la interfaz/documentación del motor.
+5. Guardar evidencia: motor afectado, versión anterior/nueva, commit, motivo, pruebas ejecutadas y estado de aprobación.
+6. Bloquear la publicación si el registro no coincide con los cambios o si no se puede determinar con seguridad qué motor es propietario del componente.
+
+**Límite de seguridad:** hasta que exista un mapa completo y probado de propiedad de archivos, contratos y consumidores, el proceso será asistido y documental. No se habilitará un bot que incremente versiones a partir de cualquier cambio de archivo, porque podría falsear el número o asignar una actualización al motor equivocado. Esta norma no autoriza por sí misma cambios de código, workflows, permisos o despliegues.
+
+### 14.4 Versiones que nunca deben confundirse
+
+- Versión funcional visible: `TAX-IVA-303.5`.
+- Versión normativa: ejercicio/periodo y fecha de vigencia de las reglas aplicadas.
+- Revisión técnica: SHA del commit o identificador equivalente.
+- Despliegue: identificador/fecha del despliegue, independiente de la versión funcional.
+- Versión de documentación: historial del documento, sin alterar el contador funcional.
+
+### 14.5 Estado inicial
+
+Los motores que aún no tengan una línea base conciliada figurarán como `VERSIÓN PENDIENTE DE BASELINE`, no como `.1` ni con un número estimado. El sufijo definitivo se asignará después de revisar el historial disponible y aprobar una línea base verificable.
