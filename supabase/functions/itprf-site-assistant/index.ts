@@ -1,13 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://davilito12344psn-lang.github.io",
   "Access-Control-Allow-Headers": "apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin"
 };
-const requestBuckets = new Map<string, { count: number; resetAt: number }>();
 const SYSTEM_PROMPT = `Eres el agente virtual de ITPRF Andalucía. Tu misión es resolver dudas sobre el funcionamiento de TODA la web y orientar sobre fiscalidad, modelos tributarios, trámites administrativos y problemas técnicos. Responde siempre en español, con tono profesional, claro, empático y práctico.
 
 CAPACIDADES Y MÉTODO:
@@ -32,31 +33,79 @@ FORMATO:
 3. En cuestiones normativas, indica ejercicio y territorio, cita fuentes oficiales y advierte si es una orientación.
 4. Si el usuario describe un error, incluye comprobaciones ordenadas y qué información no sensible puede aportar para diagnosticarlo.`;
 
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function readJson(req: Request, maxBytes = 20_000): Promise<Record<string, unknown>> {
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Solicitud vacía.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("Solicitud demasiado grande.");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Formato JSON no válido.");
+  return parsed as Record<string, unknown>;
+}
+
+async function consumePersistentRateLimit(ipHash: string): Promise<boolean> {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_site_assistant_rate_limit", {
+    method: "POST",
+    headers: {
+      "apikey": SERVICE_ROLE_KEY,
+      "Authorization": "Bearer " + SERVICE_ROLE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ p_ip_hash: ipHash, p_limit: 8, p_window_seconds: 60 }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Rate-limit service unavailable.");
+  return await response.json() === true;
+}
+
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if ((req.headers.get("Origin") || "") !== "https://davilito12344psn-lang.github.io") return json({ error: "Origen no autorizado." }, 403);
+  const allowedOrigin = "https://davilito12344psn-lang.github.io";
+  if ((req.headers.get("Origin") || "") !== allowedOrigin) return json({ error: "Origen no autorizado." }, 403);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método no permitido." }, 405);
   if (req.headers.get("apikey") !== PUBLISHABLE_KEY) return json({ error: "Clave de aplicación no válida." }, 401);
+  if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return json({ error: "Servicio de protección temporal no configurado." }, 503);
+
+  // Never trust a client-supplied X-Forwarded-For value for rate limiting.
+  const clientIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").trim();
+  if (!clientIp || clientIp.length > 80) return json({ error: "No se pudo verificar el origen de la solicitud." }, 503);
+  try {
+    const allowed = await consumePersistentRateLimit(await sha256(clientIp));
+    if (!allowed) return json({ error: "Has enviado varias consultas seguidas. Espera un minuto y vuelve a intentarlo." }, 429);
+  } catch {
+    // Fail closed: never fall back to an in-memory limiter that can be reset by changing instances.
+    return json({ error: "No se pudo verificar el límite de seguridad. Inténtalo más tarde." }, 503);
+  }
+
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) return json({ error: "El asistente está instalado, pero falta configurar la clave privada OPENAI_API_KEY en Supabase. Hasta entonces no puede generar respuestas de IA." }, 503);
-
-  const forwarded = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "unknown";
-  const ip = forwarded.split(",")[0].trim().slice(0, 80);
-  const now = Date.now();
-  const bucket = requestBuckets.get(ip);
-  if (bucket && bucket.resetAt > now && bucket.count >= 8) return json({ error: "Has enviado varias consultas seguidas. Espera un minuto y vuelve a intentarlo." }, 429);
-  if (!bucket || bucket.resetAt <= now) requestBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
-  else bucket.count++;
-  if (requestBuckets.size > 2000) for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
 
   const contentLength = Number(req.headers.get("content-length") || 0);
   if (contentLength > 20_000) return json({ error: "La consulta es demasiado larga." }, 413);
   try {
-    const body = await req.json();
+    const body = await readJson(req);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 2000) return json({ error: "Escribe una consulta de hasta 2.000 caracteres." }, 400);
     const page = body?.page && typeof body.page === "object" ? body.page : {};
@@ -86,11 +135,12 @@ Deno.serve(async (req: Request) => {
         web_search_options: {},
         messages,
         max_completion_tokens: 1100
-      })
+      }),
+      signal: AbortSignal.timeout(20_000)
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("OpenAI assistant error:", upstream.status, JSON.stringify(result).slice(0,1000));
+      console.error("OpenAI assistant error:", upstream.status);
       return json({ error: upstream.status === 401 ? "La clave de IA del servidor no es válida." : "No se ha podido generar la respuesta. Inténtalo de nuevo más tarde." }, 502);
     }
     const answer = result?.choices?.[0]?.message?.content;
