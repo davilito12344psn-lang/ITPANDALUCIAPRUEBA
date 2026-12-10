@@ -84,6 +84,12 @@
 ### FIX-018 — Cookies en comercio electrónico
 
 ### FIX-021 — Contraste de rótulos y foco
+
+### FIX-022 — Indicadores de foco de componentes locales
+- Se añade un indicador de foco de alto contraste para botones, enlaces, campos y selectores del configurador y simulador, además de enlaces de fuentes.
+- En el hero oscuro se utiliza un contorno blanco para conservar contraste suficiente.
+- La corrección se limita a esta página y no modifica la hoja de estilos compartida.
+- Pendiente de verificación visual y navegación completa con teclado en navegador real.
 - Se detectó el color dorado claro `#d9bd88` en los rótulos de tarjetas blancas (contraste calculado 1,81:1), y el contorno dorado `#c99d5d` del enlace de salto (2,48:1).
 - Los rótulos de tarjetas pasan a `#80612b` (5,73:1 sobre blanco); el dorado claro se conserva únicamente en el hero oscuro (8,08:1).
 - El foco del enlace de salto pasa a `#173f50` (11,27:1 sobre blanco).
