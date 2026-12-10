@@ -518,3 +518,10 @@ Detalle y reglas en [DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md](DECISION-OWNERSHI
 Se ejecutó un harness determinista en memoria con 15 comprobaciones basadas en DR-01 a DR-14 (el caso DR-10 se probó en recepción y repetición). Resultado: 15/15 resultados esperados. El informe está en [RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md](RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md).
 
 Este resultado solo valida la lógica conceptual de decisión e idempotencia. No es un detector real, no lee diffs de Git y no prueba persistencia, concurrencia, integración, despliegues ni escritura del manifiesto. El siguiente paso es construir fixtures reproducibles a partir de diffs reales y ejecutar un prototipo local sin escritura. Automatización sigue desactivada.
+
+
+## 36. Fixtures de commits reales y segunda simulación
+
+Se han documentado cinco fixtures de commits reales con clasificación manual de propietarios: gestión profesional/panel (9dec5078cf4e), papelera de expedientes (c22272b921aa), panel de actividad (379f172fc6a8), canal prioritario (4fcdfe3774e1) y mapeo documental ITP vivienda (8cc506afb4b3). La matriz está en [FIXTURES-REALES-OWNERSHIP-DRYRUN.md](FIXTURES-REALES-OWNERSHIP-DRYRUN.md).
+
+La segunda comprobación lógica en memoria obtuvo 5/5 coincidencias con la matriz de expectativa. Sumada a la primera prueba, hay 20 comprobaciones conceptuales superadas. Esto no prueba detección automática de propietarios ni lectura de diffs: los propietarios de estos fixtures se asignaron manualmente. El detector real sigue sin existir y la automatización permanece desactivada.
