@@ -884,3 +884,69 @@ La futura implementación debe:
 - Junta de Andalucía, información general del ISD: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-sucesiones.html
 
 **Estado:** CI del bloque de acumulación cerrado satisfactoriamente. La discapacidad y las restantes reducciones especiales siguen bloqueadas en el motor hasta implementar y probar su captura individual y requisitos completos. Sin merge ni despliegue.
+
+
+## 47. Implementación individual de la reducción por discapacidad en herencias
+
+### 47.1 Fundamento normativo contrastado
+
+Se ha contrastado la regla con el texto consolidado de la Ley 5/2021, de 20 de octubre, de Tributos Cedidos de Andalucía, actualizado a 31/12/2025, y con la información vigente de ATRIAN:
+- Artículo 29: reducción de 250.000 € para discapacidad igual o superior al 33 % e inferior al 65 %.
+- Artículo 29: reducción de 500.000 € para discapacidad igual o superior al 65 %.
+- La reducción del artículo 29 es compatible con la mejora por parentesco del artículo 28.
+- El beneficio se aplica en adquisiciones mortis causa y a los beneficiarios de pólizas de seguros de vida, si bien los seguros siguen fuera de este motor por sus reglas específicas.
+- El artículo 29 se aplica a hechos imponibles desde el 1/1/2022, que coincide con el intervalo temporal admitido por el simulador.
+
+Fuentes:
+- BOE, Ley 5/2021 consolidada, artículos 28 y 29: https://boe.es/buscar/act.php?id=BOE-A-2021-17915&p=20251231&tn=0
+- ATRIAN, beneficios fiscales en sucesiones, apartado discapacidad: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-sucesiones/beneficios.html
+
+### 47.2 Regla técnica incorporada
+
+Se ha incorporado la reducción por discapacidad como concepto individual y separado de la reducción por parentesco:
+- Grupo I/II: mejora por parentesco de hasta 1.000.000 € más la reducción por discapacidad que corresponda.
+- Grupo III: mejora por parentesco de hasta 10.000 € más la reducción por discapacidad.
+- Grupo IV: no se aplica mejora autonómica por parentesco del artículo 28; puede aplicarse la reducción por discapacidad del artículo 29 si se cumplen sus requisitos.
+- Discapacidad de 33 % a menos de 65 %: límite de 250.000 €.
+- Discapacidad igual o superior al 65 %: límite de 500.000 €.
+- Cada reducción queda limitada al remanente de la adquisición individual tras aplicar la reducción por parentesco; nunca se genera una base liquidable negativa.
+- El cálculo se realiza por heredero, antes de tarifa, coeficiente, tipo medio por acumulación y bonificación.
+
+El formulario ya no pregunta por discapacidad en una casilla global. Ahora recoge por cada heredero:
+1. Grado de discapacidad (sin reducción, 33–64 %, o 65 % o más).
+2. Confirmación de que se dispone de acreditación revisada a la fecha del fallecimiento.
+
+La Edge Function Premium exige estos campos y vuelve a validar el grado y la confirmación. El motor gratuito aplica la misma regla. Los resultados desglosan reducción por parentesco, reducción por discapacidad y reducción total.
+
+### 47.3 Límites y salvaguardas
+
+- La casilla de acreditación es una manifestación de la persona usuaria. La aplicación no recibe ni verifica el certificado, resolución administrativa o documento acreditativo.
+- La aplicación no determina por sí sola el grado, la fecha de efectos, la vigencia ni la validez jurídica del reconocimiento.
+- Si se selecciona discapacidad y no se confirma que existe acreditación revisada a la fecha del devengo, el cálculo se rechaza.
+- Solo se admiten las categorías de grado necesarias para los umbrales legales; no se aceptan porcentajes arbitrarios.
+- Se mantienen bloqueados seguros de vida y otros supuestos especiales no modelados.
+- La reducción por discapacidad no habilita automáticamente otros beneficios por vivienda habitual, empresa, participaciones o explotaciones agrarias.
+- Esta implementación cubre el supuesto ordinario de adquisición hereditaria individualizada; cualquier supuesto de seguros, usufructo, acumulaciones especiales, no residentes o puntos de conexión complejos sigue requiriendo revisión.
+
+### 47.4 Pruebas añadidas
+
+Se han añadido pruebas para:
+- Compatibilidad entre reducción por parentesco y discapacidad.
+- Aplicación por separado a herederos de grupos II, III y IV.
+- Límites de 250.000 € y 500.000 €.
+- Reducción por discapacidad limitada al remanente de la adquisición individual.
+- Rechazo de grados no admitidos.
+- Rechazo cuando no se confirma la acreditación revisada.
+
+Archivos modificados:
+- `supabase/functions/premium-isd-calculate/inheritance-rules.ts`
+- `supabase/functions/premium-isd-calculate/inheritance-rules_test.ts`
+- `supabase/functions/premium-isd-calculate/index.ts`
+- `sucesiones-donaciones.js`
+- `sucesiones-donaciones.html`
+
+### 47.5 Estado
+
+**Implementación realizada en la rama de auditoría; pendiente de CI posterior a estos cambios, revisión del resultado visual en navegador y prueba de integración Premium en entorno de pruebas.** No se ha desplegado ni fusionado.
+
+Este apartado actualiza el estado descrito en el apartado 46. La discapacidad deja de estar completamente bloqueada para el supuesto ordinario individualizado; los demás beneficios especiales continúan bloqueados hasta su implementación específica.
