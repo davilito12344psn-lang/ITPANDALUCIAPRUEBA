@@ -264,6 +264,7 @@ Deno.test("article 34 business donation cap aggregates gifts from eligible donor
 const individualBusinessTransfer = {
   date:"2026-07-01",
   qualifyingNetValueCents:50000000n,
+  taxableBaseCents:50000000n,
   recipientGroup:"II" as const,
   donorExercisedActivityHabituallyPersonallyAndDirectly:true,
   donorReceivedActivityIncome:true,
@@ -285,6 +286,7 @@ Deno.test("article 35 inter vivos business transfer applies 99% only to reviewed
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorReceivedActivityIncome:false}).eligible,false,"no activity income");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,recipientMaintainsAcquiredAssetsForThreeYears:false}).eligible,false,"assets not maintained three years");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,valuationReviewedUnderArticle11WealthTaxLaw:false}).eligible,false,"net valuation not reviewed");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,taxableBaseCents:49999999n}).eligible,false,"qualifying value exceeds total taxable base");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,donorExercisedActivityHabituallyPersonallyAndDirectly:false,donorReceivedActivityIncome:false,eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired:true}).eligible,true,"retired donor exception with eligible relative operating activity");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired:false}).eligible,false,"retired donor exception not evidenced");
 });
@@ -301,6 +303,7 @@ Deno.test("article 35 group IV requires current contract, five years seniority a
 const entityParticipationDonation = {
   date:"2026-07-01",
   qualifyingNetParticipationValueCents:40000000n,
+  taxableBaseCents:40000000n,
   recipientGroup:"II" as const,
   donorIndividualParticipationBasisPoints:500,
   familyGroupParticipationBasisPoints:500,
@@ -326,6 +329,7 @@ Deno.test("article 36 entity participation donation applies 99% to reviewed qual
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,entityNotPrimarilyAssetManagement:false}).eligible,false,"asset-management entity");
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,recipientMaintainsParticipationForThreeYears:false}).eligible,false,"shares not maintained three years");
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,valuationReviewedUnderArticle36:false}).eligible,false,"valuation not reviewed");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,taxableBaseCents:39999999n}).eligible,false,"qualifying share value exceeds total taxable base");
 });
 
 Deno.test("donation reduction engines reject malformed enum, percentage and tenure inputs",()=>{
