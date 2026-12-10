@@ -56,7 +56,7 @@ Ruta contrastada: supabase/functions/notify-owner/index.ts (6 commits); comunica
 Hitos candidatos:
 1. NOTIFY-H01. Función versionada de envío de consultas por correo: 187699f60bba.
 2. NOTIFY-H02. Límites de tamaño y control de envíos: c9a1316733c8, 27d9649cca56.
-3. NOTIFY-H03. Saneamiento de asunto/cuerpo y caracteres de control: 76b8ba2819ca, eb d11debcb09.
+3. NOTIFY-H03. Saneamiento de asunto/cuerpo y caracteres de control: 76b8ba2819ca, ebd11debcb09.
 4. NOTIFY-H04. Validación explícita JWT: b41ee5a73469.
 
 Pendiente: verificar historial del cliente, migraciones de rate limit y flujos de contacto. No confundir contacto general, canal prioritario y panel de propietario.
