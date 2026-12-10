@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateDifficultExpenses } from "./tax-rules.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -158,10 +159,7 @@ Deno.serve(async (req: Request) => {
       gross = income;
       const preNet = Math.max(0, gross - expenses - extra);
       if (method === "simplified") {
-        const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
-        const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
-        const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
-        difficult = Math.min(preNet * percentage, cap);
+        difficult = calculateDifficultExpenses(preNet, year, ceuta);
       }
       net = Math.max(0, preNet - difficult);
       rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
