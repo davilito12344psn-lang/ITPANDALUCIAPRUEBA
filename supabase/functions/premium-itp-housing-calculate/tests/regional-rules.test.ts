@@ -105,6 +105,16 @@ Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluid
   assert(engine.includes("balearicAge=age>0&&age<30"), "El colectivo joven de la bonificación del 100 % es menor de 30 años.");
 });
 
+Deno.test("Baleares: bonificación agraria del 99 % con requisitos acumulativos", () => {
+  near(100000 * .08 * .01, 80, "Bonificación agraria del 99 % sobre cuota general");
+  assert(engine.includes("tax*=.01"), "La bonificación agraria debe reducir la cuota al 1 % de su importe.");
+  assert(engine.includes("balearicAgriculturalHomeArea<=130"), "La vivienda accesoria no puede superar 130 m².");
+  assert(engine.includes("balearicAgriculturalFarmer&&balearicAgriculturalAssigned&&balearicAgriculturalIncome&&balearicAgriculturalMaintenance"), "Deben verificarse la condición de agricultor/entidad elegible, afectación, rentas y mantenimiento quinquenal.");
+  assert(engine.includes("art. 14 sexies"), "La bonificación debe citar el artículo 14 sexies.");
+  assert(html.includes('id="house-premium-balearic-agricultural-rural"') && html.includes('id="house-premium-balearic-agricultural-home-area"'), "La interfaz debe pedir el carácter rústico/indispensable y la superficie de la vivienda accesoria.");
+  assert(client.includes("balearicAgriculturalRural:") && client.includes("balearicAgriculturalHomeArea:"), "La interfaz debe enviar los datos del beneficio agrario al servidor.");
+});
+
 Deno.test("Baleares: tipos especiales y bonificación VPL", () => {
   assert(engine.includes("tax=base*.005"), "ParcBit debe aplicar el 0,5 %.");
   assert(engine.includes("tax=base*.04"), "La no renuncia a la exención de IVA debe aplicar el 4 % en el supuesto del art. 13.");
