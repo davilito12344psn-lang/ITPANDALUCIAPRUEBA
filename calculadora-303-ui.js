@@ -38,18 +38,24 @@ const updateForm=()=>{
   const value=source.startsWith("q")?$(source)?.textContent:money(num(source));
   put(target,value||"—");
  }
- const dedBases=num("in21")+num("in10")+num("in4");
- const dedQuotas=num("in21")*.21+num("in10")*.10+num("in4")*.04+num("imports")+num("euInput")+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0);
- const dev=num("out21")*.21+num("out10")*.10+num("out4")*.04+Number($("otherOutput")?.value||0)+num("euOutput");
- const general=Math.round((dev-dedQuotas)*100)/100;
- const carry=num("carry");
- const total=Math.round((general-carry+Number($("settlement")?.value||0))*100)/100;
+ const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
+ const dedBases=round2(num("in21")+num("in10")+num("in4"));
+ const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("imports")+num("euInput")+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0));
+ const dev=round2(round2(num("out21")*.21)+round2(num("out10")*.10)+round2(num("out4")*.04)+Number($("otherOutput")?.value||0)+num("euOutput"));
+ const general=round2(dev-dedQuotas);
+ const carry=num("carry"),importPending=num("importPending"),annualAdjustment=Number($("annualAdjustment")?.value||0);
+ const carryApplied=round2(Math.min(carry,Math.max(0,general+importPending)));
+ const carryRemaining=round2(Math.max(0,carry-carryApplied));
+ const total=round2(general+importPending-carryApplied+annualAdjustment);
  put("box303-28",money(dedBases));
  put("box303-29",money(dedQuotas));
  put("box303-46",money(general));
  put("box303-64",money(general));
  put("box303-66",money(general));
- put("box303-78",money(carry));
+ put("box303-77",money(importPending));
+ put("box303-78",money(carryApplied));
+ put("box303-87",money(carryRemaining));
+ put("box303-68",money(annualAdjustment));
  put("box303-69",money(total));
  put("box303-71",money(total));
  if($("form303-year")&&$("year"))$("form303-year").value=$("year").value;
@@ -57,6 +63,6 @@ const updateForm=()=>{
 };
 const result=$("result303");
 if(result&&window.MutationObserver){new MutationObserver(updateForm).observe(result,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});}
-["out21","out10","out4","in21","in10","in4","imports","euInput","otherInput","regularization","otherOutput","euOutput","carry","settlement","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
+["out21","out10","out4","in21","in10","in4","imports","euInput","otherInput","regularization","otherOutput","euOutput","carry","importPending","annualAdjustment","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
 updateForm();
 });
