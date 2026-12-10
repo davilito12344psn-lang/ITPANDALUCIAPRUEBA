@@ -361,11 +361,13 @@ Deno.serve(async (req: Request) => {
           if (engineKw <= 0) return reply({status:"review_required",message:"Cantabria exige potencia en kW para ciclomotores/motocicletas eléctricos matriculados durante su primer año."},422);
           const bands = [[2,66],[4,90],[6,120],[9,150],[12,180],[15,210],[20,240],[25,270],[30,342],[40,510],[55,720],[75,870],[90,1107],[Infinity,1200]];
           minimum = bands.find(b => engineKw <= b[0])![1];
-        } else {
-          const missing = requireCc("Cantabria aplica cuotas mínimas a ciclomotores/motocicletas durante el primer año. Introduce la cilindrada exacta.");
+        } else if (engineType === "gasolina") {
+          const missing = requireCc("Cantabria aplica cuotas mínimas a ciclomotores/motocicletas de gasolina durante el primer año. Introduce la cilindrada exacta.");
           if (missing) return missing;
           const bands = [[50,48],[75,60],[125,84],[150,90],[200,102],[250,120],[350,168],[450,210],[550,234],[750,384],[1000,576],[1200,726],[Infinity,918]];
           minimum = bands.find(b => engineCc <= b[0])![1];
+        } else {
+          return reply({status:"review_required",message:"El cuadro específico de Cantabria para ciclomotores y motocicletas durante el primer año solo contempla motores de gasolina y eléctricos. Para esta tecnología se requiere revisión manual."},422);
         }
         ruleId = "CB-MOTO-FIRST-YEAR"; rateReason = "Cuota mínima del primer año para ciclomotores/motocicletas según cilindrada o potencia eléctrica; se compara con el 6 % de la base.";
       }
