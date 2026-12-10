@@ -145,7 +145,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico de rango VIII, IX o X, ISDT inferior a 100 y residencia habitual en el ejercicio y los cuatro siguientes (con particularidades expresas por deducción). Sus importes y requisitos no son un incremento uniforme: cada deducción establece cuantías, porcentajes y límites propios. Debe validarse contra los listados oficiales de asentamientos por rangos.
 - Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
 - No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
-- Las diecinueve deducciones se han asociado a sus casillas de resultado del Modelo 100 y a los anexos auxiliares que correspondan. Quince tienen fórmula activa en Premium (nueve también en Básica); se han trazado los anexos B.8, B.11 y B.12 para las deducciones implementadas. Las tres restantes en Premium siguen pendientes de captura y fórmula.
+- Las diecinueve deducciones se han asociado a sus casillas de resultado del Modelo 100 y a los anexos auxiliares que correspondan. Quince tienen fórmula activa en Premium (nueve también en Básica); se han trazado los anexos B.8, B.11 y B.12 para las deducciones implementadas. La única restante en Premium sigue pendiente de captura y fórmula.
 
 ## 6. Estado de implementación
 
@@ -358,3 +358,15 @@ Fuente: AEAT, Manual práctico Renta 2025, gastos de guardería Aragón: https:/
 ### Corrección de seguridad de ejecución — guardería
 
 La validación del umbral de renta de la nueva deducción se ha colocado después de calcular el rendimiento neto, evitando consultar la variable antes de su inicialización. Se añade una prueba de regresión de orden de ejecución.
+
+### Decimoséptima y decimoctava deducciones implementadas en Premium: clases de apoyo y formación para autonomía
+
+Se incorporan dos deducciones del 25% del gasto neto de ayudas públicas:
+- **Clases de apoyo/refuerzo (casilla 0885):** materias de Educación Infantil, Educación Básica Obligatoria o FP Básica en horario extraescolar; centro o profesor elegible, con alta en IAE cuando corresponda; descendiente con derecho al mínimo, factura y pago bancario. Límite individual por descendiente: 100/80/50 € según base imponible general + ahorro ≤6.500/10.000/12.500 €; familia numerosa: 300 € si la base no supera 30.000 €.
+- **Formación para autonomía y vida independiente (casilla 0888):** descendiente menor de edad con discapacidad ≥65%, derecho al mínimo, gasto de formación elegible, factura y pago bancario. Se aplican los mismos límites individuales por renta y familia numerosa que en clases de apoyo.
+
+Ambas capturas quedan restringidas a un descendiente (el primero introducido), declaración individual, régimen general y sin reparto con cónyuge. El motor pide confirmar los requisitos y no verifica de forma independiente la habilitación del centro/proveedor, el diagnóstico ni el derecho al mínimo. Las ayudas públicas se introducen separadamente y se descuentan del gasto antes de aplicar el 25%.
+
+Fuentes AEAT:
+- Clases de apoyo/refuerzo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-clases-apoyo-refuerzo.html
+- Formación para autonomía/vida independiente: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-formacion-autonomia-vida-independiente.html
