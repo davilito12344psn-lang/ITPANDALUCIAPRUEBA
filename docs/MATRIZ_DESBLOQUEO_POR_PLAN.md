@@ -71,3 +71,15 @@ Los planes son acumulativos: cada plan superior incluye las prestaciones de los 
 - Pruebas de roles y planes realizadas en transacciones revertidas; no modificaron cuentas reales.
 - No hay asignaciones de pago activas verificadas en la base de datos en el momento de la consulta.
 - La publicación de GitHub Pages se realizó correctamente mediante GitHub Actions; el workflow de despliegue y la auditoría de seguridad finalizaron con éxito.
+
+
+## Compra individual de módulos (pago único)
+
+Además de los planes, existe un catálogo independiente de 9 módulos adquiribles por una sola vez. La compra se vincula a la cuenta autenticada y concede acceso permanente únicamente tras la verificación manual del pago por el propietario con MFA AAL2. Una solicitud pendiente no desbloquea nada. Los módulos y precios configurables están documentados en [COMPRAS_UNICAS_POR_MODELO.md](COMPRAS_UNICAS_POR_MODELO.md).
+
+- Usuarios gratuitos registrados y clientes particulares: pueden comprar módulos individuales sin contratar plan.
+- Visitantes no registrados: conservan el acceso gratuito público; deben registrarse para solicitar una compra.
+- Un plan activo que ya incluye el módulo evita una compra duplicada.
+- El acceso se verifica en cada motor de cálculo del servidor.
+- Reembolso confirmado revoca el acceso individual.
+- No hay pasarela de cobro ni cargo automático habilitados en esta fase.
