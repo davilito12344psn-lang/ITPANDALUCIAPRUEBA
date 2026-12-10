@@ -49,7 +49,7 @@ Deno.test("CLM: la zona se resuelve en servidor con el campo oficial F10", () =>
 
 Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núcleos diferenciados", () => {
   assert(CLM_RURAL_CATALOGUE_FEATURE_COUNT === 919, "El catálogo extraído debe conservar las 919 entidades de la capa.");
-  assert(/^\\d{4}-\\d{2}-\\d{2}$/.test(CLM_RURAL_CATALOGUE_VERSION), "El catálogo debe tener una versión fechada.");
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(CLM_RURAL_CATALOGUE_VERSION), "El catálogo debe tener una versión fechada.");
   assert(resolveClmRuralRate("CUENCA", "Reíllo").rate === 3, "Reíllo debe resolver el 3 % rural F10.");
   assert(resolveClmRuralRate("GUADALAJARA", "Sigüenza").rate === 3, "Sigüenza debe resolver el 3 % rural F10.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Agra").rate === 3, "Agra debe conservar el 3 % como núcleo de Hellín.");
