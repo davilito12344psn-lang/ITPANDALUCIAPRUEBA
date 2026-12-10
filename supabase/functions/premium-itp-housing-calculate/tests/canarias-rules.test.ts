@@ -57,6 +57,7 @@ Deno.test("Canarias: bonificación del 20 % exige ausencia de cualquier otro bie
   near(100000 * .05 * .20 * .5, 500, "Bonificación del 20 % sobre la mitad de la cuota al 5 %");
   assert(engine.includes("canariasNoOtherProperty"), "El servidor debe leer la declaración específica de no titularidad de otro bien inmueble.");
   assert(engine.includes("firstHome&&canariasNoOtherProperty"), "La bonificación del 20 % debe exigir primera vivienda y no titularidad de otro inmueble.");
+  assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar esta declaración.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
 });
