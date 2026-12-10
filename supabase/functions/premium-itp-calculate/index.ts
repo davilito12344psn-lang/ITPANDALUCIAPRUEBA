@@ -215,11 +215,18 @@ Deno.serve(async (req: Request) => {
       if (boeError || !boeRow || boeRow.source_reference !== "BOE-A-2025-26357" || boeRow.source_annex !== "I") {
         return reply({status:"review_required",message:"No se ha podido verificar la versión seleccionada contra el catálogo oficial del BOE. Vuelve a realizar la búsqueda."},422);
       }
+      const expectedFuel: Record<string, string> = {
+        G: "gasolina", D: "diesel", M: "otro", S: "glp", Elc: "electrico",
+        H: "otro", PHEV: "phev", GyE: "hibrido", DyE: "hibrido", SyE: "glp"
+      };
       const mismatches = [
         [engineCc, boeRow.engine_cc, "cilindrada"],
         [engineKw, boeRow.power_kw === null ? 0 : Number(boeRow.power_kw), "potencia kW"],
         [cvf, boeRow.cvf === null ? 0 : Number(boeRow.cvf), "potencia fiscal CVF"]
       ].filter(([provided, official]) => Number(provided) > 0 && Number(official) > 0 && Number(provided) !== Number(official));
+      if (expectedFuel[String(boeRow.engine_type)] && engineType !== expectedFuel[String(boeRow.engine_type)]) {
+        mismatches.push([engineType, expectedFuel[String(boeRow.engine_type)], "combustible/tecnología"]);
+      }
       if (mismatches.length) return reply({status:"review_required",message:"Los datos técnicos introducidos no coinciden con la versión oficial seleccionada (" + mismatches.map(x => x[2]).join(", ") + "). Comprueba la ficha técnica y selecciona la versión correcta."},422);
       verifiedBoeSelection = true;
       verifiedBoeVehicle = {id:boeRow.id,brand:boeRow.brand,modelType:boeRow.model_type,value2026:boeRow.value_eur};
