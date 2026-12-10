@@ -306,3 +306,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - El art. 35 suma la base general y la base del ahorro de todos los adquirentes; los otros límites computan solo la parte general del grupo que señala cada artículo.
 - Se añadió una regresión en la que la renta del grupo familiar no permite el tipo del 1 %, pero la renta de los adquirentes sí permite la bonificación del 20 % del art. 35.
 - GitHub Actions #182: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+
+### Regresión jurídica adicional — 10/12/2026
+- Se amplía la suite de Canarias de 23 a **25 pruebas**.
+- Nueva prueba: el límite de 200.000 € pertenece al tipo del 5 % del art. 31 y no se traslada a los tipos personales del 1 % de los arts. 32, 33 y 33 bis; se verifica familia numerosa con base de 250.000 € y cuota del 1 %, cumpliendo el resto de requisitos.
+- Nueva prueba: la bonificación del 20 % del art. 35 por mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme no está condicionada a edad ni al límite de renta previsto para la vía alternativa de edad; se verifica sin edad ni bases IRPF declaradas.
+- GitHub Actions run **48490788110**: TypeScript correcto y **25 pruebas superadas, 0 fallidas**.
+- Head de rama: `11564a3fe8fd019ddb6e8a7eff8f17a8af0355cf`. No se ha desplegado ni integrado.
