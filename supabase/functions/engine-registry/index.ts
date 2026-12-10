@@ -106,8 +106,8 @@ Deno.serve(async (req: Request) => {
   if (action === "bump") {
     if (typeof payload.engine_key !== "string" || !/^[a-z][a-z0-9-]{2,63}$/.test(payload.engine_key)) return reply({ error: "Identificador de motor no válido." }, 400);
     if (!["major", "minor", "patch"].includes(String(payload.bump))) return reply({ error: "Tipo de actualización no válido." }, 400);
-    if (payload.source_commit !== undefined && (typeof payload.source_commit !== "string" || !/^[0-9a-f]{7,64}$/.test(payload.source_commit))) return reply({ error: "Commit no válido." }, 400);
-    if (payload.artifact_sha256 !== undefined && (typeof payload.artifact_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(payload.artifact_sha256))) return reply({ error: "SHA-256 no válido." }, 400);
+    if (typeof payload.source_commit !== "string" || !/^[0-9a-f]{7,64}$/.test(payload.source_commit)) return reply({ error: "Cada release requiere un commit nuevo verificado." }, 400);
+    if (typeof payload.artifact_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(payload.artifact_sha256)) return reply({ error: "Cada release requiere el SHA-256 nuevo del artefacto." }, 400);
   }
   if (action === "status") {
     if (typeof payload.engine_key !== "string" || !/^[a-z][a-z0-9-]{2,63}$/.test(payload.engine_key)) return reply({ error: "Identificador de motor no válido." }, 400);
