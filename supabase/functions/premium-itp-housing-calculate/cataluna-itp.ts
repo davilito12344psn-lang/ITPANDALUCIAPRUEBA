@@ -41,8 +41,9 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const residence = yes(x.cataloniaResidenceCommitment);
   const fullOwnership = x.cataloniaRight === "full" || x.cataloniaRight == null;
   const occupancyOk = residence;
-  const meanRatePercent = Math.round((progressive(propertyValue,date)/propertyValue)*100*1000)/1000;
-  const ordinaryTax = base*(meanRatePercent/100);
+  const fullPropertyTax = progressive(propertyValue,date);
+  const meanRatePercent = Math.round((fullPropertyTax/propertyValue)*100*1000)/1000;
+  const ordinaryTax = Math.abs(base-propertyValue)<.01 ? fullPropertyTax : base*(meanRatePercent/100);
   const defaultResult = {tax:ordinaryTax,reason:"Tipo general progresivo catalán aplicado al valor total del inmueble y prorrateado a la participación adquirida.",source};
   if (profile==="vpo" && yes(x.cataloniaVpoProof)) return {tax:base*.07,reason:"Tarifa THP del 7 % para vivienda de protección oficial acreditada.",source};
   if (["rural","special","rehab-rural","rehab-special"].includes(String(x.cataloniaRuralType??""))) throw new Error("Cataluña: el catálogo municipal/núcleo rural y los requisitos de rehabilitación todavía no están integrados como validación oficial de servidor. No se concede automáticamente el 3 % o 4 %; requiere revisión documental.");
