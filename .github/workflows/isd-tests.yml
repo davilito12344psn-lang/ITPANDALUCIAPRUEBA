@@ -1,5 +1,5 @@
 name: ISD isolated tests
-# Accumulation helper is tested separately until the UI/server data contract is complete.
+# Article 30 accumulation is integrated in the free simulator and Premium Edge Function.
 # Test vectors use the tariff thresholds expressed in euro cents.
 # Keep the tax-engine regression suites isolated from unrelated modules.
 
