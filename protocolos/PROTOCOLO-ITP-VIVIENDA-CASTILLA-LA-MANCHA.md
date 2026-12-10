@@ -70,7 +70,17 @@ La consulta 138/2026 aclara que la mera titularidad previa no basta: debe analiz
 
 El artículo 19.2 establece tipos del 5 %, 4 % y 3 % para primera vivienda habitual en municipios de zonas de riesgo, intensa y extrema despoblación, respectivamente, según los artículos 12 y 13 de la Ley 2/2021 y el Decreto 108/2021.
 
-**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo). Hasta que exista una tabla versionada con códigos INE y validación automática, el simulador no aceptará una zona seleccionada manualmente ni aplicará tipos rurales.
+**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo).
+
+Referencias de trabajo localizadas en el Portal Tributario JCCM:
+- Albacete, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/ab-renta-2025_1.pdf
+- Cuenca, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/cu-renta-2025_0.pdf
+- Guadalajara, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/gu-renta-2025_0.pdf
+- Toledo, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/to-renta-2025_0.pdf
+- Ciudad Real, relación 2024 localizada como referencia de contraste, no como versión final: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20250313/municipios_despoblacion_ciudad_real_irpf_2024_20250312.pdf
+- Portal oficial de beneficios ITP/AJD y listados: https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos
+
+Los PDF provinciales de IRPF 2025 describen la clasificación territorial de la Ley 2/2021 y el Decreto 108/2021, pero la tabla definitiva de ITP debe contrastarse con los artículos 12 y 13 citados expresamente por el artículo 19.2 y con la versión vigente en la fecha del devengo. El documento 2024 de Ciudad Real no basta para activar el beneficio en producción. Hasta que exista una tabla versionada con códigos INE y validación automática, el simulador no aceptará una zona seleccionada manualmente ni aplicará tipos rurales.
 
 La clasificación de IRPF no se debe trasladar sin comprobación al beneficio de ITP: debe verificarse que la categoría municipal corresponde exactamente a los artículos 12 y 13 citados por el artículo 19.2 y que sigue vigente a la fecha de devengo.
 
