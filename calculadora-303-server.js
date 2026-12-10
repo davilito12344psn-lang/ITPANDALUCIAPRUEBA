@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
          investmentInputBase: n("investmentInputBase"), investmentInputQuota: n("investmentInputQuota"), importsBase: n("importsBase"), imports: n("imports"), importsInvestmentBase: n("importsInvestmentBase"), importsInvestmentQuota: n("importsInvestmentQuota"),
         euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentBase: n("euInvestmentBase"), euInvestmentQuota: n("euInvestmentQuota"), dedCorrectionBase: n("dedCorrectionBase"),
         dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
-        carry: n("carry"), importPending: n("importPending"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance")
+        carry: n("carry"), importPending: n("importPending"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance"), fuelAdvanceEligible: checked("fuelAdvanceEligible")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
