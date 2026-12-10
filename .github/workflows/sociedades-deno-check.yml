@@ -1,0 +1,38 @@
+name: Sociedades Deno type check
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/premium-sociedades-calculate/**"
+      - "supabase/functions/premium-modelo202-calculate/**"
+      - "supabase/functions/shared/sociedades-money.mjs"
+      - ".github/workflows/sociedades-deno-check.yml"
+  push:
+    branches:
+      - "audit/sociedades-prorrateo-periodos-20261210"
+    paths:
+      - "supabase/functions/premium-sociedades-calculate/**"
+      - "supabase/functions/premium-modelo202-calculate/**"
+      - "supabase/functions/shared/sociedades-money.mjs"
+      - ".github/workflows/sociedades-deno-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    name: Type-check Sociedades Edge Functions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Configure type checking
+        run: printf '%s\n' '{"compilerOptions":{"skipLibCheck":true}}' > /tmp/deno-sociedades.json
+      - name: Check Modelo 200 calculation
+        run: deno check --config /tmp/deno-sociedades.json --all supabase/functions/premium-sociedades-calculate/index.ts
+      - name: Check Modelo 202 calculation
+        run: deno check --config /tmp/deno-sociedades.json --all supabase/functions/premium-modelo202-calculate/index.ts

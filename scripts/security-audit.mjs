@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+import { moneyToCents,centsToMoney,percentOfCents,microCompanyQuotaCents,ratioOfCents } from "../supabase/functions/shared/sociedades-money.mjs";
 
 const root = process.cwd();
 const errors = [];
@@ -13,6 +15,26 @@ const files = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).fla
 const htmlFiles = files(".").filter((path) => path.endsWith(".html") && !path.endsWith("google5ddf3f84245667d3.html"));
 const codeFiles = files(".").filter((path) => /\.(?:html|js|mjs|ts|json|ya?ml|toml|sql)$/i.test(path));
 const fail = (message) => errors.push(message);
+const moneyCases = [
+  ["Modelo 202 40.2: 1,25 × 18%", percentOfCents(moneyToCents(1.25),18), 23],
+  ["Modelo 202 40.3: 1,50 × 19%", percentOfCents(moneyToCents(1.5),19), 29],
+  ["Modelo 202 40.3: 14,50 × 1%", percentOfCents(moneyToCents(14.5),1), 15],
+  ["Modelo 202 40.3: 7,25 × 2%", percentOfCents(moneyToCents(7.25),2), 15],
+  ["Modelo 202 40.3: 2,50 × 23%", percentOfCents(moneyToCents(2.5),23), 58],
+  ["Modelo 200: 0,58 × 25%", percentOfCents(moneyToCents(0.58),25), 15],
+  ["Modelo 200: 42,50 × 19%", percentOfCents(moneyToCents(42.5),19), 808],
+  ["Modelo 200: 1,50 × 15%", percentOfCents(moneyToCents(1.5),15), 23],
+  ["Modelo 200: 0,75 × 30%", percentOfCents(moneyToCents(0.75),30), 23],
+  ["Empate inferior: 1,24 × 18%", percentOfCents(moneyToCents(1.24),18), 22],
+  ["Empate superior: 1,26 × 18%", percentOfCents(moneyToCents(1.26),18), 23],
+  ["Microempresa año completo, base 60.000 €", microCompanyQuotaCents(moneyToCents(60000),365), 1160000],
+  ["Microempresa 182 días, base 30.000 €", microCompanyQuotaCents(moneyToCents(30000),182), 580137],
+  ["Entrada monetaria 1,005 €", moneyToCents(1.005), 101],
+  ["Umbral micro prorrateado 182 días", ratioOfCents(5000000,182,365), 2493151],
+];
+for (const [label,actual,expected] of moneyCases) if (actual !== expected) fail(`Aritmética monetaria: ${label}; esperado ${expected} céntimos y obtenido ${actual}`);
+if (centsToMoney(percentOfCents(moneyToCents(1.25),18)) !== 0.23) fail("Aritmética monetaria: conversión final a euros incorrecta");
+
 
 for (const path of htmlFiles) {
   const html = read(path);
@@ -46,7 +68,7 @@ for (const path of htmlFiles) {
       }
     } else if (!src.startsWith("//")) {
       const localPath = src.split(/[?#]/)[0].replace(/^\/+/, "");
-      try { new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
+      try { if (localPath.endsWith(".mjs")) await import(pathToFileURL(join(root, localPath)).href); else new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
     }
   }
 }
@@ -105,7 +127,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","const microThresholdCents=Math.min(taxableBaseCents,ratioOfCents(5000000,periodDays,365))","microCompanyQuotaCents(taxableBaseCents,periodDays)"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
@@ -266,7 +288,7 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "percentOfCents(accountingCents,23)", "afterBonificationsCents-priorCents", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
   const modelo202Page = read("calculadora-202.html");
