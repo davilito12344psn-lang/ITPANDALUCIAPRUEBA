@@ -276,3 +276,22 @@ El repositorio confirma `has_pages=true`, rama por defecto `main`, sin URL de ho
 ### 11.8 Estado de la PR de auditoría
 
 La PR 75 permanece abierta, en borrador y sin fusionar. Su último commit documental es `11ba3a78374f2beae095f65d932170f3a4c78038`. Los dos workflows anteriores finalizaron correctamente para ese commit.
+
+
+### 11.9 Revalidación del último commit y revisión de alertas
+
+Se consultaron las ejecuciones asociadas al head actual de la PR 75, commit `dd5a373bee9e21c0e3b22b83bed75007323d3d00`, mediante el evento `pull_request`:
+- Security audit, run `48505840381`: `completed / success`. Los pasos de auditoría estática, política JWT y smoke test de rechazo de llamadas no autenticadas finalizaron correctamente.
+- CodeQL security analysis, run `48505840346`: `completed / success`. El análisis JavaScript/TypeScript finalizó correctamente.
+
+La consulta específica del evento `push` para ese SHA no devolvió ejecuciones ni estados combinados. Esto no contradice los dos resultados de PR: los workflows se activaron por `pull_request`, y sus definiciones reservan el evento `push` a la rama `main`.
+
+Se revisó `.github/workflows/security-alert-email.yml`. El workflow:
+- Se activa al completar el workflow `Security audit` en la rama `main`.
+- Solo envía correo si la conclusión del workflow origen es `failure`.
+- Depende de los secretos `RESEND_API_KEY` y `RESEND_FROM_EMAIL`; si faltan, emite una advertencia y termina sin enviar.
+- Contiene una dirección de correo de destino escrita literalmente en el YAML.
+
+El repositorio se confirmó como **público**, por lo que esa dirección de destino queda visible para cualquier persona que consulte el archivo. Se registra como exposición innecesaria de dato de contacto del propietario, no como filtración de credenciales ni como acceso a la cuenta. Recomendación: sustituir el literal por un secreto de Actions, por ejemplo `SECURITY_ALERT_TO_EMAIL`, y revisar el historial del repositorio y la configuración del workflow antes de dar el dato por retirado. No se modificó el workflow ni se enviaron correos.
+
+La PR 75 sigue abierta, en borrador y sin fusionar. Su head continúa en `dd5a373bee9e21c0e3b22b83bed75007323d3d00`. No se ha actualizado ni rebasado la rama.
