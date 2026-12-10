@@ -171,3 +171,8 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes("date,base,use,profile,eligibleBuyerShare"), "El motor debe transmitir la fecha de devengo al módulo autonómico.");
   throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
 });
+
+Deno.test("Canarias: la interfaz advierte cuando hay perfiles de beneficio distintos entre adquirentes", () => {
+  assert(html.includes("esta simulación admite un único perfil de beneficio por cálculo"), "Debe advertir que cada simulación admite un solo perfil de beneficio.");
+  assert(html.includes("realiza cálculos separados por cada participación"), "Debe indicar que los perfiles diferentes se calculan por separado.");
+});
