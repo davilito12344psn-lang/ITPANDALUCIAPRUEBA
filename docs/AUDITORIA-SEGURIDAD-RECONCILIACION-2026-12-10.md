@@ -637,3 +637,24 @@ El limitador de esta función usa `public.consume_plan_request_ip_rate_limit`, S
 **Riesgo adicional:** al ser un endpoint sin JWT ni comprobación de apikey, un cliente no navegador puede falsificar el encabezado Origin. El rate limit y las validaciones reducen abuso, pero no convierten Origin en autenticación. Debe revisarse con el responsable del flujo de solicitudes antes de habilitarlo en producción; añadir una prueba antiabuso/CAPTCHA o un mecanismo de sesión efímera si el formulario debe seguir siendo público.
 
 **Acciones:** no se creó la tabla ausente, no se cambió la función, no se modificaron secretos ni se ejecutaron peticiones HTTP. Queda bloqueada la corrección hasta confirmar el esquema previsto para el formulario, el destino de los datos y la configuración de correo con el responsable. Producción no fue consultada ni modificada en esta comprobación.
+
+
+### 11.29 Movimiento concurrente de PR #92 y estado de validaciones
+
+Durante esta auditoría, la rama `security/assistant-hardening-20261210` avanzó desde el HEAD previamente revisado `299ee3694de0367cfe72de84d90cbea788e1126a` hasta `c99c3a68de962537812fb71761897b7e164b7586`, incorporando ocho commits adicionales no realizados por esta intervención. No se modificó ni se rebasó esa rama.
+
+Los cambios adicionales observados incluyen:
+- Ajuste del nombre/versión de la migración para coincidir con el historial de STAGING.
+- Cambios en el smoke test para usar la clave pública heredada del proyecto.
+- Ajustes de validación de claves públicas en la función y en la auditoría estática.
+- La última modificación de código examinada en esta secuencia actualiza la comprobación estática para reconocer `VALID_API_KEYS`.
+
+El commit `6500fe23759cd6e834cafdad7d67c9b5cd0b915a` introdujo una clave JWT pública de rol anon en el workflow de pruebas. Es una clave pública de cliente, no una service-role ni una clave privada, pero para rotación y claridad operativa se recomienda usar una variable de repositorio/entorno en vez de dejarla literal en el YAML.
+
+**CI observado:**
+- En el commit `6500fe23759cd6e834cafdad7d67c9b5cd0b915a`, el job Deno pasó, pero el smoke HTTP de STAGING falló y la auditoría estática falló.
+- El commit posterior `c99c3a68de962537812fb71761897b7e164b7586` corrige la aserción estática que no reconocía `VALID_API_KEYS`.
+- En la consulta más reciente, para `c99c3a68de962537812fb71761897b7e164b7586`, `Security audit` estaba en curso, `CodeQL` pendiente y `Assistant security checks` en cola; aún no se consideran superados.
+- El smoke test se ejecuta contra el endpoint STAGING que actualmente sirve v5, cuyo código recuperado compara la cabecera con una publishable key fija. El workflow cambió a una clave heredada anon. Esta diferencia de tipo/valor es una posible explicación del fallo HTTP, pero debe confirmarse con el resultado del job más reciente; no se ha alterado el endpoint para hacer pasar el test.
+
+Estado de PR #92 en la última consulta: abierta, draft, sin fusionar. No se realizó merge, rebase ni despliegue. La rama debe tratarse como trabajo concurrente del propietario y no se sobrescribirá.
