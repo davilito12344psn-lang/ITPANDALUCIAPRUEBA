@@ -159,6 +159,10 @@ Deno.serve(async (req: Request) => {
     const seller = input.seller;
     const operation = input.operation;
     const region = String(input.region ?? "");
+    const foralTerritory = String(input.foralTerritory ?? "");
+    const acquirerType = String(input.acquirerType ?? "persona-fisica");
+    const buyerRevender = input.buyerRevender === true;
+    const buyerCannotApplyREBU = input.buyerCannotApplyREBU === true;
     const vehicleClass = String(input.vehicleClass ?? "");
     const allowedRegions = ["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-y-leon","cataluna","extremadura","galicia","la-rioja","madrid","murcia","navarra","pais-vasco","comunitat-valenciana","ceuta","melilla"];
     const allowedClasses = ["turismo","todoterreno","motocicleta","ciclomotor","mixto","comercial","camion","autocaravana","otro"];
@@ -167,7 +171,9 @@ Deno.serve(async (req: Request) => {
     }
     if (!allowedRegions.includes(region)) return reply({ status: "review_required", message: "No se ha identificado una jurisdicción fiscal válida. Selecciona la residencia habitual o domicilio fiscal correcto del adquirente." }, 422);
     if (!allowedClasses.includes(vehicleClass)) return reply({ status: "review_required", message: "La clase tributaria del vehículo no está reconocida por el motor. No se generará una cuota automática." }, 422);
-    if (region === "pais-vasco") return reply({ status: "review_required", message: "El País Vasco aplica normativa foral propia. Debe seleccionarse y comprobarse la normativa vigente de Álava, Bizkaia o Gipuzkoa; este motor no aplicará por error un tipo de régimen común." }, 422);
+    if (!["persona-fisica","persona-juridica"].includes(acquirerType)) throw new Error("Invalid acquirerType");
+    if (region === "pais-vasco" && !["alava","bizkaia","gipuzkoa"].includes(foralTerritory)) return reply({status:"review_required",message:"Selecciona el territorio histórico del País Vasco (Álava, Bizkaia o Gipuzkoa) para aplicar su norma foral."},422);
+    if (typeof input.buyerRevender !== "boolean" || typeof input.buyerCannotApplyREBU !== "boolean") throw new Error("Invalid purchaser status");
 
     const price = finiteAmount(input.price, "price");
     const declared = finiteAmount(input.declared, "declared");
@@ -217,7 +223,7 @@ Deno.serve(async (req: Request) => {
       "andalucia":0.04,"aragon":0.04,"asturias":0.04,"baleares":0.04,"canarias":0.055,
       "cantabria":0.06,"castilla-la-mancha":0.06,"castilla-y-leon":0.05,"cataluna":0.05,
       "extremadura":0.06,"galicia":0.08,"la-rioja":0.04,"madrid":0.04,"murcia":0.04,
-      "navarra":0.04,"comunitat-valenciana":0.06,"ceuta":0.04,"melilla":0.04
+      "navarra":0.04,"pais-vasco":0.04,"comunitat-valenciana":0.06,"ceuta":0.04,"melilla":0.04
     };
     const legal: Record<string, {basis:string; url:string; name:string}> = {
       "andalucia":{basis:"Ley 5/2021, arts. 46 y 47",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",name:"Andalucía"},
@@ -239,7 +245,12 @@ Deno.serve(async (req: Request) => {
       "ceuta":{basis:"Real Decreto Legislativo 1/1993, art. 11.1",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Ceuta"},
       "melilla":{basis:"Real Decreto Legislativo 1/1993, art. 11.1",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Melilla"}
     };
-    const legalInfo = legal[region];
+    const foralLegal: Record<string, {basis:string; url:string; name:string}> = {
+      "alava":{basis:"Norma Foral 11/2003, art. 43 y FAQ oficial de Hacienda de Álava (tipo 4 % para vehículos usados)",url:"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados",name:"Álava"},
+      "bizkaia":{basis:"Norma Foral 1/2011, art. 13.d (tipo general 4 % para bienes muebles)",url:"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf",name:"Bizkaia"},
+      "gipuzkoa":{basis:"Norma Foral 18/1987, art. 11.1.d (tipo general 4 % para bienes muebles)",url:"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf",name:"Gipuzkoa"}
+    };
+    const legalInfo = region === "pais-vasco" ? foralLegal[foralTerritory] : legal[region];
     let rate = generalRates[region];
     let fixed: number | null = null;
     let minimum: number | null = null;
@@ -367,6 +378,14 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    if (region === "pais-vasco") {
+      if (foralTerritory === "bizkaia" && buyerRevender && endOfLife && economicActivity) {
+        if (!buyerCannotApplyREBU) return reply({status:"review_required",message:"Bizkaia contempla un tipo del 0 % para determinadas adquisiciones por revendedores destinadas al achatarramiento cuando no puede aplicarse REBU. Confirma documentalmente que no procede REBU o solicita revisión."},422);
+        rate = 0; ruleId = "BI-VEHICLE-SCRAP-RESELLER-0"; rateReason = "Tipo del 0 % de Bizkaia para la adquisición por empresario revendedor de vehículos destinados al achatarramiento, si se cumplen todos los requisitos de la Norma Foral.";
+      } else {
+        rate = 0.04; ruleId = "FORAL-MOVABLE-GENERAL-4"; rateReason = "Tipo foral general del 4 % para transmisión de bienes muebles en " + legalInfo.name + ".";
+      }
+    }
     if (region === "ceuta" || region === "melilla") {
       rateReason = "Tipo estatal supletorio del 4 % para transmisión de bienes muebles; verifica además el punto de conexión territorial.";
     }
