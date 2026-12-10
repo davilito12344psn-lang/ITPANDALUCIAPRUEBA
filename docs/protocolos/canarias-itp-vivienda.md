@@ -662,3 +662,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Comparación actual con `main`: **divergida respecto de `main` (la comparación cambia mientras avanzan otras ramas; GitHub marca estado `diverged` y no mergeable)**, estado `diverged`; GitHub no permite fusionar directamente. La PR #28 sigue **DRAFT**, abierta y sin merge.
 - Edge Function remota `premium-itp-housing-calculate`: versión **203**, estado ACTIVE, `verify_jwt=true`, pero solo contiene `index.ts`; no incluye el módulo `canarias-itp.ts` ni los flags `canariasTpoConfirmed` y `canariasPropertyScopeConfirmed`. El bloque Canarias desplegado es una implementación anterior y no equivale a la de esta rama. No se ha desplegado ni modificado desde este trabajo.
 - Pendiente: revisión manual de alertas Code Scanning; prueba E2E con cuenta Premium autorizada una vez exista despliegue controlado; estrategia de integración y resolución de divergencia por el coordinador. No integrar ni desplegar directamente.
+
+### Exclusión de opciones de compra y art. 35 bis en Free — 10/12/2026
+- Se refuerza la confirmación TPO de la calculadora gratuita para excluir expresamente derechos de opción de compra y supuestos del art. 35 bis, además de primeras entregas sujetas a IGIC, renuncia a exención y operaciones AJD.
+- El motor gratuito bloquea esos casos en vez de calcularlos como una compraventa ordinaria. Premium ya identificaba y bloqueaba las opciones y supuestos del art. 35 bis para revisión fiscal específica.
+- Se añade una aserción estática para la interfaz y el bloqueo.
