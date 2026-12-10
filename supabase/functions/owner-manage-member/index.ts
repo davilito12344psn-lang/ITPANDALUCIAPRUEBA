@@ -18,14 +18,20 @@ Deno.serve(async(req:Request)=>{
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(e){const msg=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:msg},msg==="Request too large"?413:400);}
  const target=typeof input.userId==="string"?input.userId:"";const rank=typeof input.rank==="string"?input.rank:"";
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===user.id)return reply({error:"Cuenta de destino no válida."},400);
- if(!["registrado","cliente","premium","administrador"].includes(rank))return reply({error:"Rango no permitido."},400);
+ if(!["registrado","usuario","cliente","premium","profesional","administrador"].includes(rank))return reply({error:"Rango no permitido. Gestoría se asigna mediante una cuenta empresarial aprobada."},400);
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario designado puede asignar rangos."},403);
- const {data:targetProfile,error:targetError}=await admin.from("perfiles").select("id").eq("id",target).maybeSingle();
- if(targetError||!targetProfile)return reply({error:"No se ha encontrado la cuenta seleccionada."},404);
- const update={es_admin:rank==="administrador",nivel:rank==="premium"?"premium":rank==="cliente"?"cliente":"registrado"};
- const {error:updateError}=await admin.from("perfiles").update(update).eq("id",target);
- if(updateError)return reply({error:"No se pudo actualizar el rango."},500);
- return reply({success:true,rank});
+ const plan=typeof input.plan==="string"?input.plan:"keep";
+ const planStatus=typeof input.planStatus==="string"?input.planStatus:"pending";
+ const paymentVerified=input.paymentVerified===true;
+ if(!["keep","free","particular","premium","autonomo","profesional","gestoria"].includes(plan))return reply({error:"Plan no válido."},400);
+ if(plan!=="keep"&&plan!=="free"&&!["pending","active","suspended","cancelled","expired"].includes(planStatus))return reply({error:"Estado de plan no válido."},400);
+ if(plan!=="keep"&&plan!=="free"&&planStatus==="active"&&!paymentVerified)return reply({error:"Verifica el pago antes de activar el plan."},400);
+ const {data:assignment,error:assignmentError}=await admin.rpc("owner_assign_member_access",{
+   p_actor_user_id:user.id,p_target_user_id:target,p_rank:rank,
+   p_plan_code:plan,p_plan_status:planStatus,p_payment_verified:paymentVerified
+ });
+ if(assignmentError)return reply({error:assignmentError.message||"No se pudo asignar el rol y el plan."},assignmentError.code==="42501"?403:assignmentError.code==="P0002"?409:400);
+ return reply({success:true,rank,assignment});
 });
