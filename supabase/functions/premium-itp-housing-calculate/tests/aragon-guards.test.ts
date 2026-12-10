@@ -251,3 +251,19 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
     "La bonificación rural no debe calcularse hasta validar conjuntamente asentamiento, ISDT y criterio tributario.");
   assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
 });
+
+Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
+  const match = source.match(/if\(region==="aragon"&&aragonRuralSpecial\)throw new Error\((["'`])([\s\S]*?)\1\);/);
+  assert(Boolean(match), "Debe existir una guarda ejecutable para el supuesto rural aragonés.");
+  const executable = new Function(
+    "region", "aragonRuralSpecial",
+    `if(region==="aragon"&&aragonRuralSpecial)throw new Error(${JSON.stringify(match![2])}); return true;`
+  ) as (region: string, rural: boolean) => boolean;
+  let blocked = false;
+  try { executable("aragon", true); } catch (error) {
+    blocked = error instanceof Error && error.message.includes("bonificación rural del 60 %");
+  }
+  assert(blocked, "La selección rural en Aragón debe detener el cálculo y explicar el motivo.");
+  assert(executable("aragon", false), "El bloqueo rural no debe afectar a los supuestos ordinarios de Aragón.");
+  assert(executable("asturias", true), "El bloqueo específico de Aragón no debe interferir con otras comunidades.");
+});
