@@ -59,6 +59,8 @@
 <select id="wiz-regulated"><option value="unknown">No lo sé / necesito comprobarlo</option><option value="yes">Sí, requiere licencia, colegiación o autorización</option><option value="no">He comprobado que no requiere autorización sectorial específica</option></select></label>
 <label>¿Vas a operar con clientes o proveedores de otros países?
 <select id="wiz-eu"><option value="no">No, solo España</option><option value="yes">Sí, dentro o fuera de la UE</option></select></label>
+<label id="wiz-intl-detail-wrap" hidden>¿Qué tipo de operación internacional realizarás?
+<select id="wiz-intl-detail"><option value="">Selecciona el tipo de operación</option><option value="ue-bienes">Compras o ventas de bienes dentro de la UE</option><option value="ue-servicios">Servicios prestados o recibidos dentro de la UE</option><option value="third-import">Importación de bienes desde fuera de la UE</option><option value="third-export">Exportación de bienes a países fuera de la UE</option><option value="third-services">Servicios con países fuera de la UE</option><option value="mixed">Varias operaciones o todavía no lo tengo claro</option></select></label>
 </div>
 <div class="wizard-actions"><button type="button" class="btn btn-primary" id="wiz-generate">Crear mi hoja de ruta</button><button type="button" class="btn btn-secondary" id="wiz-print" disabled>Imprimir / guardar PDF</button></div>
 <div id="wiz-result" class="wizard-output" aria-live="polite" hidden></div>
@@ -96,7 +98,13 @@
 <li><a href="https://www.one.gob.es/es/tramites/creacion-de-empresas" target="_blank" rel="noopener">Plataforma ONE · Pasos y documentación para crear una empresa</a></li>
 <li><a href="https://www.paeelectronico.es/" target="_blank" rel="noopener">PAE electrónico · CIRCE y Documento Único Electrónico</a></li>
 <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2010-10544" target="_blank" rel="noopener">BOE · Ley de Sociedades de Capital</a> y <a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2022-15818" target="_blank" rel="noopener">Ley 18/2022, capital mínimo de la SL</a></li>
-<li><a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener">Agencia Tributaria · Censos y modelos tributarios</a></li>
+<li><a href="https://sede.agenciatributaria.gob.es/" target="_blank" rel="noopener">Agencia Tributaria · Censos y modelos tributarios</a></li></li>
+<li><a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/identificacion-realizar-operaciones-otros-empresarios-ue.html" target="_blank" rel="noopener">AEAT · ROI, VIES y NIF-IVA para operaciones UE</a></li>
+<li><a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/adquisiciones-entregas-intracomunitarias.html" target="_blank" rel="noopener">AEAT · Adquisiciones y entregas intracomunitarias</a></li>
+<li><a href="https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/prestaciones-servicios.html" target="_blank" rel="noopener">AEAT · Localización del IVA en prestaciones de servicios</a></li>
+<li><a href="https://sede.agenciatributaria.gob.es/Sede/EORI.html" target="_blank" rel="noopener">AEAT · Registro EORI</a></li>
+<li><a href="https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html" target="_blank" rel="noopener">AEAT · Declaraciones aduaneras</a></li>
+<li
 <li><a href="https://portal.seg-social.gob.es/wps/wcm/connect/importass/importass_contenidos/categorias/altas%2C%2Bbajas%2By%2Bmodificaciones/altas%2By%2Bafiliacion%2Bde%2Btrabajadores/alta_trabajo_autonomo" target="_blank" rel="noopener">Importass · Alta en trabajo autónomo (hasta 60 días antes)</a></li>
 </ul><p class="company-muted">La información es general y debe contrastarse para la fecha de inicio y la actividad concreta. Los costes de notaría, registro, licencias, asesoría y cotizaciones pueden variar. El capital social no es un gasto: es una aportación de la sociedad. En una SL con capital inferior a 3.000 €, se aplican reglas especiales de reserva legal y responsabilidad en caso de liquidación.</p></section>
 <section class="free-premium-continue" style="margin:24px 0;padding:20px;border:2px solid #d5b879;border-radius:16px;background:#fffdf7"><strong>¿Necesitas un cálculo más completo?</strong><p>La herramienta básica está disponible gratuitamente. Puedes consultar la información de Premium y sus funciones previstas; la contratación y el pago todavía no están disponibles.</p><a class="btn btn-primary" href="premium.html#membership-shop">Consultar Premium · contratación próximamente</a></section></main>
