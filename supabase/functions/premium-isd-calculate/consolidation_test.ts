@@ -10,6 +10,7 @@ function base(overrides: Partial<StandardConsolidationInput> = {}): StandardCons
     extinctionDate:"2026-11-15",firstBareOwner:true,singleUsufruct:true,
     bareOwnershipTransferred:false,acceptedUsufructRenounced:false,
     legalPersonUsufruct:false,jointSpouseUsufruct:false,lastSurvivingSpouseDied:false,
+    originalUsufructValueReviewed:true,unusedReductionReviewed:true,effectiveAverageRateReviewed:true,initialDeclarationReviewed:true,
     ...overrides,
   };
 }
