@@ -84,4 +84,5 @@ export function resolveClmRuralRate(
 
 export const CLM_RURAL_CATALOGUE_VERSION = data.catalogueVersion;
 export const CLM_RURAL_CATALOGUE_FEATURE_COUNT = data.featureCount;
+export const CLM_RURAL_CATALOGUE_RATE_COUNTS = { rate3: data.records.filter((record) => !record.localities && record.rate === 3).length, rate4: data.records.filter((record) => !record.localities && record.rate === 4).length, rate5: data.records.filter((record) => !record.localities && record.rate === 5).length, noRuralRate: data.records.filter((record) => !record.localities && record.rate === null).length, localityBreakdowns: data.records.filter((record) => Boolean(record.localities)).length };
 
