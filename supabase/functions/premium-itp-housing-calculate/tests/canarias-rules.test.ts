@@ -265,4 +265,5 @@ Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () =>
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
   assert(html.includes("segundas entregas de vivienda usadas sujetas a TPO") && html.includes("primeras entregas sujetas a IGIC") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
+  assert(html.includes("BOE-A-2026-7560") && html.includes("boc/2026/163/2923.html"), "La interfaz debe enlazar la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
 });
