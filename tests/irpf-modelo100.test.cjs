@@ -99,7 +99,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las quince deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las dieciséis deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -345,4 +345,24 @@ test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades
   assert.ok(html.includes('id="andalucia-celiac-spouse"'));
   assert.match(edge, /childrenAges\.length!==children/);
   assert.match(client, /value\.trim\(\) === "" \? NaN/);
+});
+
+
+test("Andalucía: ayuda doméstica calcula el 20%, limita a 500 € y devuelve CCC/casilla 0862", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(andaluciaDomesticContributions\*\.20,500\)/);
+  assert.match(edge, /\^\[0-9\]\{11\}\$/);
+  assert.match(edge, /children>0&&andaluciaDomesticSpouseWork/);
+  assert.match(edge, /andaluciaDomesticSpouseAge75/);
+  assert.match(edge, /modelo100Boxes\["0862"\]=andaluciaDomesticDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["0861"\]=andaluciaDomesticCCC/);
+  assert.match(client, /andaluciaDomesticContributions: num\("andalucia-domestic-contribuciones"\)/);
+  assert.match(client, /result\.andaluciaDomesticDeduction/);
+  for (const id of ["andalucia-domestic-contribuciones","andalucia-domestic-ccc","andalucia-domestic-ok","andalucia-domestic-spouse-work","andalucia-domestic-spouse-75"]) assert.ok(html.includes(`id="${id}"`));
+  const deduction = amount => Math.min(amount * .2, 500);
+  assert.equal(deduction(1000), 200);
+  assert.equal(deduction(3000), 500);
+  assert.equal(deduction(5000), 500);
 });
