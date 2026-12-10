@@ -43,6 +43,10 @@ export function percentOfCents(baseCents,percent){
  if(!Number.isSafeInteger(result))throw new RangeError("Cuota fuera del rango seguro.");
  return result;
 }
+export function ratioOfCents(valueCents,numerator,denominator){
+ if(!Number.isSafeInteger(valueCents)||!Number.isInteger(numerator)||!Number.isInteger(denominator)||denominator<=0)throw new RangeError("Proporción no válida.");
+ return Number(divideHalfUp(BigInt(valueCents)*BigInt(numerator),BigInt(denominator)));
+}
 export function microCompanyQuotaCents(baseCents,periodDays){
  if(!Number.isSafeInteger(baseCents)||baseCents<0||!Number.isInteger(periodDays)||periodDays<1||periodDays>366)throw new RangeError("Base o duración no válida.");
  const fullBase=BigInt(baseCents)*365n;
@@ -56,4 +60,4 @@ export function addCents(...values){
  if(!Number.isSafeInteger(result))throw new RangeError("Importe fuera del rango seguro.");
  return result;
 }
-globalThis.SociedadesMoney=Object.freeze({moneyToCents,centsToMoney,roundMoney,percentOfCents,microCompanyQuotaCents,addCents});
+globalThis.SociedadesMoney=Object.freeze({moneyToCents,centsToMoney,roundMoney,percentOfCents,ratioOfCents,microCompanyQuotaCents,addCents});
