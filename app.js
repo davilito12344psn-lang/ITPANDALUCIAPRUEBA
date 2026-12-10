@@ -519,7 +519,7 @@ async function loadMessages(profile) {
     if (item.sender_id === profile.id) direction.textContent = item.recipient_id ? "ENVIADO A " + (aliases.get(item.recipient_id) || "OTRO USUARIO") : "ENVIADO A LA GESTORÍA";
     else direction.textContent = "DE " + (aliases.get(item.sender_id) || "USUARIO");
     const senderRank=item.sender_rank||"registrado";
-    const rank=document.createElement("span");rank.className="membership-pill "+(senderRank==="premium"||senderRank==="profesional"||senderRank==="administrador"||senderRank==="propietario"?"is-premium":"is-basic");
+    const rank=document.createElement("span");rank.className="membership-pill rank-badge rank-"+(["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(senderRank)?senderRank:"registrado");
     rank.textContent=rankLabels[senderRank]||"Registrado";
     article.append(direction,rank,title,body,meta);
     if (item.recipient_id===profile.id && !item.leido_en) {
@@ -659,15 +659,18 @@ async function initAuth() {
     if (bar) {
       if (currentProfile) {
         const premium = verifiedAccess?.premium === true || verifiedAccess?.admin === true;
+        const membershipName = currentProfile.rango === "profesional" ? "Profesional" : premium ? "Premium" : "Estándar";
+        const rankNames = {visitante:"No registrado",registrado:"Usuario",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
+        const rankClass = ["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(currentProfile.rango) ? currentProfile.rango : "registrado";
         bar.innerHTML = `
           <div class="account-welcome">
             <div><p class="eyebrow">ÁREA PERSONAL</p><h2>Hola, bienvenido/a</h2><p class="account-email"></p></div>
-            <span class="membership-pill ${premium ? "is-premium" : "is-basic"}">${premium ? "Membresía Premium" : "Cuenta registrada"}</span>
+            <span class="membership-pill rank-badge rank-${rankClass}">${currentProfile.rango === "profesional" ? "Acceso Profesional" : premium ? "Membresía Premium" : "Cuenta registrada"}</span>
           </div>
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
-            <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
-            <article class="account-stat"><span>Tipo de perfil</span><strong>${({visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario",profesional:"Profesional"})[currentProfile.rango] || "Registrado"}</strong><small>Rango asignado por la administración</small></article>
+            <article class="account-stat"><span>Tu membresía</span><strong>${membershipName}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
+            <article class="account-stat"><span>Tipo de perfil</span><strong class="rank-badge rank-${rankClass}">${rankNames[currentProfile.rango] || "Usuario"}</strong><small>Rango asignado por la administración</small></article>
           </div>
           <div class="account-actions">
             <a class="btn btn-primary" href="premium.html">${premium ? "Abrir área Premium" : "Consultar Premium"}</a>
