@@ -26,6 +26,14 @@ Deno.test("Todas las jurisdicciones tienen tipo general y fuente oficial", () =>
   }
 });
 
+Deno.test("Canarias aplica el tipo general del 5,5 % a bienes muebles", () => {
+  const canarias = rules.jurisdictions.find((j: any) => j.code === "canarias");
+  assert(canarias.generalRate === 0.055, "Canarias debe aplicar el 5,5 % general en bienes muebles.");
+  assert(canarias.legalBasis.includes("5,5 %"), "La base legal debe documentar el tipo correcto.");
+  assert(engine.includes('"canarias":0.055'), "El motor de cálculo debe aplicar el 5,5 % en Canarias.");
+  assert(!engine.includes('"canarias":0.04'), "El motor no debe conservar el tipo incorrecto del 4 % en Canarias.");
+});
+
 Deno.test("Los identificadores documentados existen en el motor desplegable", () => {
   for (const jurisdiction of rules.jurisdictions) {
     for (const rule of jurisdiction.rules ?? []) {
