@@ -26,6 +26,7 @@ Deno.test("pre-2026 cash gifts require public deed within one month and origin",
 Deno.test("pre-2026 non-cash gifts require public deed and simultaneous delivery regardless of 5000 EUR", () => {
   expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n}), false, "no deed");
   expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,publicDeed:true,giftDeliverySimultaneous:true}), true, "deed and simultaneous delivery");
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,giftArt12:true,publicDeed:true,giftDeliverySimultaneous:true,fundsOrigin:true,voluntary:false}), true, "article 12 asset with origin and no spontaneity condition");
 });
 
 Deno.test("2026 cash and article 12 gifts apply the 5000 EUR threshold", () => {
