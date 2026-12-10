@@ -1,6 +1,25 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+async function hashClientIp(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function consumeMonitorLimit(req: Request, monitorKey: string): Promise<boolean> {
+  const clientIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").trim();
+  if (!clientIp || clientIp.length > 80) throw new Error("Client IP unavailable");
+  const ipHash = await hashClientIp(clientIp);
+  const response = await fetch(URL + "/rest/v1/rpc/consume_monitor_rate_limit", {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({ p_monitor_key: monitorKey, p_ip_hash: ipHash, p_limit: 30, p_window_seconds: 300 }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Monitor rate limit unavailable");
+  return await response.json() === true;
+}
+
 const headers = { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" };
 async function rest(path: string, init: RequestInit = {}) {
  const r=await fetch(URL+"/rest/v1/"+path,{...init,headers:{...headers,...(init.headers||{})}});
@@ -12,6 +31,10 @@ function plain(s:string){return s.replace(/<script[\s\S]*?<\/script>/gi," ").rep
 function json(x:unknown,status=200){return new Response(JSON.stringify(x),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}})}
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return json({error:"POST required"},405);
+ let rateAllowed: boolean;
+ try { rateAllowed = await consumeMonitorLimit(req, "legal-normative-monitor"); }
+ catch { return json({error:"No se pudo verificar el límite de seguridad."},503); }
+ if (!rateAllowed) return json({error:"Límite de solicitudes alcanzado."},429);
  const token=req.headers.get("x-boe-monitor-token")||"";
  const auth=await fetch(URL+"/rest/v1/rpc/verify_boe_modelo303_monitor_token",{method:"POST",headers,body:JSON.stringify({p_token:token})});
  if(!auth.ok||(await auth.text())!=="true")return json({error:"Unauthorized"},401);
