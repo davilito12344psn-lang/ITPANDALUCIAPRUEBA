@@ -54,7 +54,7 @@
       const payload = {
         year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
         filing: $("situacion").value, age: num("edad"), children: num("hijos"), ascendants: num("ascendientes"),
-        disability: $("discapacidad").value, disabilityAssistance: $("discapacidad-asistencia")?.checked === true, salary: num("salario"), species: num("especie"),
+        disability: $("discapacidad").value, disabilityAssistance: $("discapacidad-asistencia")?.checked === true, andaluciaDisabledSpouse: $("andalucia-disability-spouse")?.checked === true, salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
         gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos"),
@@ -75,7 +75,7 @@
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status === "unsupported") { showUnsupported(result.message); return; }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
-      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || typeof result.stateMinimum !== "number" || typeof result.regionMinimum !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
+      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.andaluciaDisabledSpouseDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || typeof result.stateMinimum !== "number" || typeof result.regionMinimum !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
 
       panel.replaceChildren();
       const heading = document.createElement("strong");
@@ -102,6 +102,7 @@
         ["Deducción Andalucía · gastos veterinarios", -result.andaluciaVeterinaryDeduction],
         ["Deducción Andalucía · enfermedad celíaca", -result.andaluciaCeliacDeduction],
         ["Deducción Andalucía · discapacidad del contribuyente", -result.andaluciaDisabilityDeduction],
+        ["Deducción Andalucía · cónyuge/pareja con discapacidad", -result.andaluciaDisabledSpouseDeduction],
         ["Total deducciones autonómicas Andalucía aplicadas", -result.andaluciaDeductionsApplied],
         ["Deducción por rentas obtenidas en Ceuta/Melilla", -result.ceutaMelillaDeduction],
         ["Deducción por obtención de rendimientos del trabajo (DA 61 LIRPF)", -result.workIncomeDeduction],
