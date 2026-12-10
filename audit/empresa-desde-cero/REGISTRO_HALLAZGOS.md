@@ -31,6 +31,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-021 | Media | La síntesis fiscal omitía matices del inicio de actividad en la regla del 70 % del modelo 130 y detalles relevantes de exclusión en 347/390. | Corregido en rama aislada conforme a criterios AEAT: cálculo del 70 % durante el período de pago al iniciar actividad; exclusiones del 347 y compras del régimen simplificado; matices de exoneración y último 303 del 390. Pendiente de revisión jurídica final. |
 | EMP-022 | Baja | La cabecera de la página cargaba una fotografía de un proveedor externo sin necesidad funcional. | Corregido en rama aislada: sustituida por un fondo CSS degradado para evitar la petición a Unsplash desde esta página. Las dependencias compartidas permanecen fuera de alcance. |
 | EMP-023 | Baja | La hoja de ruta no indicaba que la primera inscripción empresarial y obtención del CCC debe solicitarse antes del inicio de actividad cuando se contrata por primera vez. | Corregido en rama aislada con referencia a Seguridad Social; pendiente de revisión de la casuística concreta. |
+| EMP-024 | Baja | La guía no concretaba el plazo para comunicar al servicio público de empleo el contenido de los contratos. | Corregido en rama aislada: diez días hábiles siguientes a la concertación y referencia a la copia básica cuando proceda; pendiente de revisión jurídica final. |
 
 ## Comprobaciones satisfactorias
 
