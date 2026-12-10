@@ -14,8 +14,8 @@ Deno.test("1T-3T: ingreso a cuenta por módulos, sin restar cuotas corrientes", 
 });
 
 Deno.test("1T-3T: aplica índice de temporada al ingreso a cuenta", () => {
-  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.25, seasonDaysPrior: 120, seasonDaysCurrent: 30 });
-  assertEquals(result.quarterlyAdvance, 95.20);
+  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.35, seasonDaysPrior: 120, seasonDaysCurrent: 30 });
+  assertEquals(result.quarterlyAdvance, 102.81);
   assertEquals(result.amount, 95.20);
 });
 
@@ -47,7 +47,7 @@ Deno.test("4T: aplica la cuota mínima cuando la diferencia corriente queda por 
 
 Deno.test("4T: aplica índice de temporada al mayor entre I y L", () => {
   const result = calculateSimplifiedVat({
-    ...base, period: 4, seasonIndex: 1.25, currentInput: 2520,
+    ...base, period: 4, seasonIndex: 1.25, seasonDaysAnnual: 150, currentInput: 2520,
     paid: 913.92, minimum: 609.27, investmentInput: 8400,
   });
   assertEquals(result.derivedQuota, 4389.76);
