@@ -38,6 +38,7 @@ export interface CantabriaIsdInput {
   lifeInsuranceBenefit?: number;
   /** Mortis-causa habitual residence value, including eligible annexes. */
   habitualResidenceValue?: number;
+  habitualResidenceEligibilityConfirmed?: boolean;
   habitualResidenceMaintainedFiveYears?: boolean;
   collateralRelativeAgeAtDevengo?: number;
   livedWithDeceasedTwoYears?: boolean;
@@ -53,6 +54,7 @@ export interface CantabriaIsdInput {
   specialAssetsNoSubstantialDisposal?: boolean;
   /** Mortis-causa or inter-vivos Spanish/regional historic heritage value. */
   historicHeritageValue?: number;
+  historicHeritageEligibilityConfirmed?: boolean;
   historicHeritageMaintainedFiveYears?: boolean;
   /** Mortis-causa reversal of assets contributed to a protected patrimony. */
   protectedPatrimonyReversionValue?: number;
@@ -171,6 +173,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     acquisition += lifeInsuranceBenefit;
     if ((input.habitualResidenceValue ?? 0) > 0) {
       if (group !== "I" && group !== "II" && group !== "III") throw new Error("La reducción por vivienda habitual del causante solo corresponde a grupos I, II y III.");
+      if (input.habitualResidenceEligibilityConfirmed !== true) throw new Error("Debe acreditarse que el inmueble era la vivienda habitual del causante y que los anexos cumplen los requisitos legales.");
       if (input.habitualResidenceMaintainedFiveYears !== true || input.specialAssetsNoSubstantialDisposal !== true) throw new Error("Debe confirmarse el mantenimiento de la vivienda habitual durante cinco años y la ausencia de actos de disposición que minoren sustancialmente su valor.");
       if (group === "III" && (!Number.isInteger(input.collateralRelativeAgeAtDevengo) || input.collateralRelativeAgeAtDevengo! <= 65 || input.livedWithDeceasedTwoYears !== true)) {
         throw new Error("Para colaterales del grupo III se exige edad superior a 65 años y convivencia mínima de dos años con el causante.");
@@ -180,6 +183,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     }
     if ((input.historicHeritageValue ?? 0) > 0) {
       if (group !== "I" && group !== "II") throw new Error("La reducción por patrimonio histórico mortis causa exige parentesco de grupo I o II.");
+      if (input.historicHeritageEligibilityConfirmed !== true) throw new Error("Debe acreditarse que los bienes forman parte del patrimonio histórico en los términos del artículo 4 de la Ley del Impuesto sobre el Patrimonio.");
       if (input.historicHeritageMaintainedFiveYears !== true || input.specialAssetsNoSubstantialDisposal !== true) throw new Error("Debe confirmarse el mantenimiento del patrimonio histórico durante cinco años y la ausencia de actos de disposición que minoren sustancialmente su valor.");
       specialReduction += (input.historicHeritageValue ?? 0) * 0.95;
       specialReductionDetails.push("Patrimonio histórico: 95 %.");
@@ -218,6 +222,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
       specialReductionDetails.push("Empresa/negocio/participaciones inter vivos: 99 %.");
     }
     if ((input.historicHeritageValue ?? 0) > 0) {
+      if (input.historicHeritageEligibilityConfirmed !== true) throw new Error("Debe acreditarse que los bienes forman parte del patrimonio histórico en los términos del artículo 4 de la Ley del Impuesto sobre el Patrimonio.");
       if (!donorQualifies || input.donationRecipientEligibilityConfirmed !== true
         || input.familyBusinessWealthTaxExemptionConfirmed !== true
         || input.specialAssetsMaintainedFiveYears !== true
