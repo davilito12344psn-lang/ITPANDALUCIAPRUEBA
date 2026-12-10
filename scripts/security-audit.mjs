@@ -136,6 +136,9 @@ try {
   }
 } catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
 
+const monitorMigration = read("supabase/migrations/20261210092400_monitor_persistent_ip_rate_limits.sql");
+if (monitorMigration.includes("verify_boe_modelo303_monitor_token") || /select\\s+false/i.test(monitorMigration)) fail("Monitor production migration must not overwrite the Vault-backed token verifier with the staging deny-all stub");
+
 for (const monitor of ["boe-modelo303-monitor", "legal-normative-monitor", "official-tax-pages-monitor"]) {
   const monitorPath = "supabase/functions/" + monitor + "/index.ts";
   const monitorSource = read(monitorPath);
