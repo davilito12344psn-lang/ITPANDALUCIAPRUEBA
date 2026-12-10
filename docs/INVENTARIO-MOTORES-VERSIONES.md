@@ -84,7 +84,7 @@ Son etiquetas de recursos HTML. **No existe evidencia suficiente para afirmar qu
 
 Para identificar exactamente el estado del código, utilizar el commit de Git:
 
-`9ee92cc3e90d82a237a809ed41194d6f4a9e8098` (rama `main`, inspección del 10/12/2026).
+`8bac705487c306963e87a1d4da9cd2301a9d0daa` (rama `main`, último commit observado el 10/12/2026).
 
 La versión publicada en GitHub Pages debe comprobarse por separado mediante el despliegue y el commit asociado. No se debe asumir que coincide con el último commit de `main`.
 
@@ -102,7 +102,7 @@ Adoptar SemVer por motor, sin asignar números retroactivos hasta que cada respo
 
 ## 8. Pendientes para cerrar el inventario
 
-1. Confirmar mediante Supabase cuáles de las 18 funciones están desplegadas y sus versiones remotas.
+1. Conciliar las 18 carpetas inicialmente identificadas con las 23 funciones remotas activas (desglosado en el apartado 9).
 2. Obtener el historial de despliegues de GitHub Pages y asociar el commit publicado.
 3. Auditar cada motor para localizar versiones internas, cobertura territorial y ejercicio fiscal.
 4. Incorporar pruebas automatizadas y resultados por motor.
@@ -118,31 +118,31 @@ Adoptar SemVer por motor, sin asignar números retroactivos hasta que cada respo
 
 Consulta directa del proyecto remoto `mlfdqdroqtzptfjbgbjt`: **23 Edge Functions con estado ACTIVE**. Las versiones siguientes son los contadores de despliegue que devuelve Supabase; no son versiones SemVer del motor ni certifican su corrección fiscal.
 
-| Función desplegada | Versión remota | verify_jwt |
-|---|---:|---|
-| `admin-moderation` | 1 | Sí |
-| `boe-modelo303-monitor` | 5 | No |
-| `extranjeria-premium` | 33 | Sí |
-| `extract-premium-document` | 7 | Sí |
-| `itprf-site-assistant` | 9 | No |
-| `legal-normative-monitor` | 11 | No |
-| `legal-review-admin` | 12 | Sí |
-| `map-premium-document-fields` | 5 | Sí |
-| `notify-owner` | 11 | Sí |
-| `official-tax-pages-monitor` | 2 | No |
-| `owner-manage-member` | 6 | Sí |
-| `premium-access` | 10 | Sí |
-| `premium-irpf-calculate` | 7 | Sí |
-| `premium-isd-calculate` | 12 | Sí |
+| Función desplegada | Versión remota | verify_jwt | SHA-256 desplegado |
+|---|---:|---|---|
+| `admin-moderation` | 1 | Sí | `87b4796428ea6af660e71efe3c189f181a11eb0670f04aad312754c6a01c08f6` |
+| `boe-modelo303-monitor` | 5 | No | `1f358cd1be2772830f28f0561ae29844be1a9614f5f845ef8b50e81e34b2f4ee` |
+| `extranjeria-premium` | 33 | Sí | `cbd2184c243cb354989f01708cda03c94cd59a2f94c7002201e137aefea56a37` |
+| `extract-premium-document` | 7 | Sí | `5f3f00967cf20abd5aad12f4e4f9c8e7230805795087ae59f7333163bad7dc5d` |
+| `itprf-site-assistant` | 9 | No | `e36d80c6f6d9be566317fec0fbc3db4167062385bb7e1174806c71e663cab9fe` |
+| `legal-normative-monitor` | 11 | No | `cebf0681dadb4e8ccde1b768eb8889867176d220e5d9332f657d382e1797899f` |
+| `legal-review-admin` | 12 | Sí | `933c168e1e5dc805b90a53602f9f89a9a794625f53e136b77f6d04a492451f6c` |
+| `map-premium-document-fields` | 5 | Sí | `90e2844d3310dc064a44839a83f970e976806fe8a9ef80508c0cfc1b5d01933c` |
+| `notify-owner` | 11 | Sí | `fba5e90e636eb6ad3b6f7da1a07046f16d3dafdc64e5e146e64df53a64685783` |
+| `official-tax-pages-monitor` | 2 | No | `d0ce7f1325cd80dc9d5b4ce697380de99ceef8b00bdb7cc788c98f559fceef81` |
+| `owner-manage-member` | 6 | Sí | `46f09720f456483885712030c84d2d2db2195bb390872ca90b44519ca053a012` |
+| `premium-access` | 10 | Sí | `4f2a9121288e2ba1f097e0a544971426408e69d204e77ce42f31dcac29d75fd9` |
+| `premium-irpf-calculate` | 7 | Sí | `26367f896e8a5fbca227ad6eb478cd96bfecac30a39cd3fe8e136ef0af673433` |
+| `premium-isd-calculate` | 12 | Sí | `03d052ced217f5b4377c12acbb4e43b64845049dba8c36d45c4ccd43bc9e4238` |
 | `premium-itp-calculate` | 37 | Sí |
-| `premium-itp-housing-calculate` | 185 | Sí |
-| `premium-itp-vehicle-lookup` | 1 | Sí |
-| `premium-modelo130-calculate` | 7 | Sí |
-| `premium-modelo202-calculate` | 8 | Sí |
-| `premium-modelo303-calculate` | 9 | Sí |
-| `premium-modulos-calculate` | 7 | Sí |
-| `premium-sociedades-calculate` | 12 | Sí |
-| `site-activity` | 2 | Sí |
+| `premium-itp-housing-calculate` | 185 | Sí | `610b76fd8787bbed01c579194692b16b6868d0fdb8f14ef2138aff460f425732` |
+| `premium-itp-vehicle-lookup` | 1 | Sí | `1e21037e6363b09a6d50db3610632ee08b1d6cf0432a37ed1e0ac9bf47086b5c` |
+| `premium-modelo130-calculate` | 7 | Sí | `9b8ac4849696fc5a9bc3555b8eb98644d14158fb72485f1034d3f906a41b40bd` |
+| `premium-modelo202-calculate` | 8 | Sí | `ae40d0ccf60906241d771a5b3039b06e71244966fb07540434b726feba60ac14` |
+| `premium-modelo303-calculate` | 9 | Sí | `522e38c5e429cf86bd2f72b6cc82a17b68d3e8695d244e0bb9012c07c0fb1ebe` |
+| `premium-modulos-calculate` | 7 | Sí | `1b2f932e931220d122b33d46e1b7b56646b393c3b7615c0baf53152efebf05ae` |
+| `premium-sociedades-calculate` | 12 | Sí | `afca313b0c7852043802290135957b44ef9ee90c956c611c552df555617b340d` |
+| `site-activity` | 2 | Sí | `ddbb162f733bb19db565756187f970db0d96c7cb403218277d46dca7db54fe48` |
 
 ### Diferencia entre repositorio y producción
 
