@@ -151,7 +151,7 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 
 1. El motor actual rechaza descendientes, ascendientes y discapacidad; por ello no puede calcular con rigor deducciones familiares, educativas, discapacidad, monoparentalidad, familia numerosa o celiaquía.
 2. El motor actual no solicita bases imponibles general/ahorro, importes de alquiler, inversión en vivienda, gastos educativos, cotizaciones de empleado de hogar, inversión societaria, honorarios jurídicos, donativos ecológicos, cuotas deportivas, gastos veterinarios ni certificados/requisitos. No puede calcular las 17 deducciones con los campos existentes.
-3. Los límites de base imponible general + ahorro deben contrastarse con las casillas oficiales 0435 + 0460 del ejercicio, no con el salario bruto ni con la base liquidable después de reducciones. En el módulo restringido de nómina única, sin ahorro ni otras rentas, el valor equivalente se aproxima a la base imponible general calculada antes de la reducción por rendimientos del trabajo (variable net), no a la base liquidable (variable taxable).
+3. Los límites de base imponible general + ahorro deben contrastarse con las casillas oficiales 0435 + 0460 del ejercicio, no con el salario bruto. En el módulo restringido de nómina única, sin ahorro ni otras rentas, la base imponible general equivale al rendimiento neto reducido del trabajo (variable taxable), porque la reducción del artículo 20 LIRPF se aplica al rendimiento de trabajo antes de integrarlo en la base imponible (arts. 15 y 20 LIRPF).
 4. Deben programarse incompatibilidades y prorrateos explícitos; no basta con sumar importes.
 5. Algunas deducciones exigen validación documental y/o anexos informativos específicos del Modelo 100. La aplicación no debe afirmar que acredita documentalmente el derecho.
 6. Las deducciones autonómicas minoran la cuota íntegra autonómica y nunca deben producir una cuota líquida autonómica negativa.
@@ -166,7 +166,7 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 - Las otras 11 deducciones no están implementadas: requieren datos familiares, discapacidad, nacimiento/adopción, adopción internacional, familia monoparental/numerosa, educación, ayuda doméstica, asistencia, inversión societaria o diagnóstico médico.
 - Pendiente: pruebas integradas de la Edge Function desplegada en entorno de pruebas, mapeo de casillas exactas del Modelo 100 y verificación de límites/compatibilidades adicionales. Los cambios siguen aislados en la rama y no se han desplegado en producción.
 - Calculadora Básica: debe seguir anunciándose como estimación de nómina simple, sin deducciones autonómicas.
-- Calculadora Premium: puede anunciar únicamente estas seis deducciones para el supuesto individual limitado y bajo confirmación de requisitos; los umbrales de renta se evalúan contra la base imponible previa a reducciones (no contra la base liquidable). No debe anunciar que cubre todas las deducciones autonómicas ni que constituye un Modelo 100 completo.
+- Calculadora Premium: puede anunciar únicamente estas seis deducciones para el supuesto individual limitado y bajo confirmación de requisitos; los umbrales de renta se evalúan contra la base imponible general + ahorro (casillas 0435 + 0460); en este supuesto de nómina simple, la base imponible general es la variable taxable, posterior a la reducción del artículo 20 LIRPF. No debe anunciar que cubre todas las deducciones autonómicas ni que constituye un Modelo 100 completo.
 
 
 
