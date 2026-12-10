@@ -14,7 +14,7 @@ function setupCart(){
   controls.hidden=false;
   summary.innerHTML='<p><b>Plan:</b> '+p.label+'</p><p><b>Periodicidad:</b> '+(annual?"Anual":"Mensual")+'</p><p><b>Total orientativo:</b> '+euro(amount)+'</p><p><small>Compra de demostración. No se realizará ningún cargo.</small></p>';
  };
- document.querySelectorAll(".plan-select").forEach(button=>button.addEventListener("click",()=>{cartPlan=button.dataset.plan;period.value="monthly";render();document.getElementById("carrito").scrollIntoView({behavior:"smooth",block:"center"});}));
+ document.querySelectorAll(".plan-select").forEach(button=>button.addEventListener("click",()=>{cartPlan=button.dataset.plan;period.value="monthly";const formPlan=document.getElementById("plan-request-plan");if(formPlan)formPlan.value=cartPlan;render();document.getElementById("carrito").scrollIntoView({behavior:"smooth",block:"center"});}));
  period.addEventListener("change",render);
  document.getElementById("cart-clear").addEventListener("click",()=>{cartPlan=null;render();});
  document.getElementById("cart-checkout").addEventListener("click",()=>{document.getElementById("pasarela").scrollIntoView({behavior:"smooth",block:"start"});});
@@ -26,7 +26,6 @@ function init(){
  const plan=document.getElementById("plan-request-plan"),period=document.getElementById("plan-request-period"),price=document.getElementById("plan-request-price"),status=document.getElementById("plan-request-status"),submit=document.getElementById("plan-request-submit");
  const refresh=()=>{const p=prices[plan.value];const annual=period.value==="yearly";price.textContent=p.label+" · "+euro(annual?p.yearly:p.monthly)+(annual?" al año":" al mes");};
  plan.addEventListener("change",refresh);period.addEventListener("change",refresh);refresh();
- document.querySelectorAll(".plan-select").forEach(button=>button.addEventListener("click",()=>{plan.value=button.dataset.plan;period.value="monthly";refresh();document.getElementById("solicitud").scrollIntoView({behavior:"smooth",block:"start"});}));
  form.addEventListener("submit",async event=>{
   event.preventDefault();status.className="status";status.textContent="";
   if(!form.reportValidity())return;
