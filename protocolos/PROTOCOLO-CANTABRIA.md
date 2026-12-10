@@ -124,3 +124,55 @@ Cantabria solo puede marcarse como completa cuando:
 - **Pendiente:** verificar normativa estatal y tabla vigente de valoración de vehículos para el ejercicio/fecha de devengo.
 - **Pendiente:** decidir con el coordinador el alcance exacto de AJD e ISD y el orden de prioridad de módulos.
 - **Pendiente:** inspeccionar la implementación real del repositorio antes de tocar código; este documento no acredita que el simulador esté ya implementado ni probado.
+
+
+## 12. Ampliación de investigación oficial (10/12/2026)
+### 12.1 Procedimiento ITPAJD ACAT — confirmado
+El catálogo oficial de trámites de Cantabria identifica como órgano gestor a la Dirección de la Agencia Cántabra de Administración Tributaria (ACAT). Para ITPAJD indica:
+- Plazo general del procedimiento publicado: **30 días hábiles** desde que se cause el acto o contrato.
+- Vías: telemática y presencial.
+- Aplicación telemática específica: https://ovhacienda.cantabria.es/oficinavirtual/modelo601Inicio.do
+- Registro electrónico general: https://rec.cantabria.es/rec/bienvenida.htm?forwardGc=530
+- Presentación presencial: Registro delegado de la ACAT.
+- Requisito expresamente señalado: presentación de la **Carta de Pago (modelo 601) una vez realizado el ingreso**.
+- El catálogo también enlaza la información específica de transmisiones patrimoniales de ACAT: https://agenciacantabratributaria.es/tributos/transmisiones-patrimoniales-y-actos-juridicos-documentados/transmisiones-patrimoniales
+
+**Precaución de nomenclatura:** no confundir el documento/carta de pago modelo 601 con el modelo de autoliquidación ni dar por hecho que el modelo estatal 600 o 620 sea el modelo operativo de Cantabria. La ficha de trámite consultada no identifica por sí sola el formulario de autoliquidación de vehículos. Este extremo queda abierto hasta verificarlo en la aplicación ACAT y sus instrucciones vigentes.
+Fuente oficial: Catálogo de trámites de Cantabria, trámite 530, ficha PDF consultada el 10/12/2026: https://aplicacionesweb.cantabria.es/sede/catalogo-de-tramites/tramite/impuesto-sobre-transmisiones-patrimoniales-y-actos-juridicos-documentados/530/pdf/30b7deb742b22b0a5d35e15299d600d8b0e08d6fac760d8f6e95bf09a1bfef46
+
+### 12.2 Artículo 9 del texto refundido — requisitos confirmados por BOE
+La Ley de Cantabria 5/2026 modifica el artículo 9 del Decreto Legislativo 62/2008 y entra en vigor el **1 de mayo de 2026** (día siguiente a su publicación en el BOC extraordinario n.º 12, de 30/04/2026).
+- Vivienda habitual: tarifa progresiva del **7 % hasta 300.000 € y 9 % sobre el tramo que exceda de 300.000 €**.
+- Requisito de edad de una vía de tipo reducido: menos de 40 años en la fecha de adquisición. Si hay adquisición pro indiviso, se aplica solo a quienes cumplan la edad y en proporción a su participación.
+- Rehabilitación inmediata: tipo del **5 %**, condicionado a todos los requisitos que siguen. No activar este beneficio con una simple declaración del usuario:
+  1. La escritura debe recoger el compromiso de rehabilitación inmediata; en documento administrativo/judicial se presenta escrito firmado con la autoliquidación.
+  2. Mantener el uso de vivienda durante al menos tres años desde la conclusión de las obras; quedan excluidas las viviendas de uso turístico reguladas por el Decreto 50/2025.
+  3. Coste de rehabilitación mínimo del 25 % del precio de adquisición documentado. Si el adquirente es sujeto pasivo de IVA y puede deducirlo, el IVA de las facturas no computa.
+  4. Finalización de obras en plazo inferior a 18 meses desde el devengo.
+  5. Las obras deben encajar en las categorías legales de reconstrucción, adecuación estructural, ampliación, fachadas/patios, accesibilidad, habitabilidad o eficiencia energética descritas en el apartado 4.
+  6. Se excluyen obras realizadas por el titular por sí mismo sin participación de profesionales de construcción.
+  7. Dentro del mes siguiente a cumplirse los 18 meses desde el devengo, presentar licencia/declaración responsable y acreditación de pago, más relación firmada y detallada de facturas.
+  8. Conservar facturas y documentación urbanística durante cuatro años desde que finalice el plazo de presentación documental.
+  9. Facturas justificadas y pagos mediante tarjeta, transferencia, cheque nominativo o ingreso en cuenta; no se admiten pagos en efectivo.
+  10. Incumplir la documentación en plazo o ejecutar obras no adecuadas implica pérdida del tipo reducido.
+- Los tipos reducidos del artículo 9, salvo el apartado 5, solo se aplican hasta 300.000 € de valor del inmueble; el exceso tributa al tipo general. El apartado 5 es una excepción expresa y debe analizarse por separado, sin extender la excepción a otros beneficios.
+
+Fuente primaria: Ley de Cantabria 5/2026, apartados diez a trece del artículo 2, especialmente artículo 9.2, 9.3.c), 9.4 y 9.7 del texto refundido: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-10431 (texto BOE, líneas 606–666).
+
+### 12.3 Decisiones técnicas derivadas
+- Implementar tarifa progresiva como cálculo por tramos, no aplicar el 9 % a todo el valor de la vivienda.
+- Separar elegibilidad individual por adquirente y prorrateo de base/cuota por participación.
+- Modelar rehabilitación inmediata como expediente con hitos y fechas (devengo, vencimiento de 18 meses, presentación documental, mantenimiento de uso y conservación documental), no como checkbox aislado.
+- Guardar evidencia normativa y fecha de efectos para cada cálculo.
+- No codificar aún el tipo general residual, tipos de vehículos, reglas de modelo ni beneficios del artículo 9.5 hasta extraer y cotejar el texto consolidado completo.
+
+### 12.4 Fuentes primarias incorporadas
+- BOC, Decreto Legislativo 62/2008, publicación original: https://boc.cantabria.es/boces/verAnuncioAction.do?idAnuBlob=135519
+- BOC, Ley de Cantabria 5/2026, BOC extraordinario n.º 12, 30/04/2026 (la publicación BOC se identifica en la referencia BOE): https://boc.cantabria.es/
+- BOE, Ley de Cantabria 5/2026, texto íntegro: https://www.boe.es/eli/es-cb/l/2026/04/28/5
+- ACAT, trámite 530, ficha oficial: enlace indicado en el apartado 12.1.
+
+## 13. Estado tras la primera investigación
+**Confirmado con fuente primaria:** vigencia de la Ley 5/2026 desde 01/05/2026; tarifa progresiva vivienda habitual 7 %/9 %; edad inferior a 40 años para la vía modificada; condiciones detalladas del tipo 5 % por rehabilitación inmediata; plazo de 30 días hábiles y uso del modelo 601 como carta de pago en el procedimiento general ACAT.
+
+**No confirmado todavía:** tipo general residual vigente, contenido íntegro y condiciones de todos los apartados 3 y 5 del artículo 9, modelo y procedimiento concreto de vehículos, valoración oficial de vehículos, instrucciones técnicas de presentación por modalidad, texto consolidado vigente completo y todos los beneficios de ISD/AJD. No construir reglas de cálculo para estos puntos hasta completar el contraste.
