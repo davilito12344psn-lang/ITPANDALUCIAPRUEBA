@@ -26,7 +26,7 @@ Deno.test("Canarias: el 5 % se limita a base imponible de la adquisición hasta 
   const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
   assert(block.includes("base<=200000"), "El límite debe comprobar la base imponible de la transmisión.");
   assert(!block.includes("propertyValue<=200000"), "No debe exigir que el valor íntegro del inmueble sea ≤200.000 € cuando se adquiere una participación.");
-  assert(block.includes("canariasAllBuyers?1:share"), "Debe contemplar todos los adquirentes elegibles o el prorrateo de participación.");
+  assert(block.includes("const rate5Share=share;"), "El 5 % debe calcularse sobre el porcentaje de adquirentes que cumple los requisitos.");
 });
 
 Deno.test("Canarias: tipos del 1 % personales/familiares se prorratean por contribuyente", () => {
