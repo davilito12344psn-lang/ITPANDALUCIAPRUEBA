@@ -55,6 +55,14 @@ Deno.test("Asturias: zona rural se valida contra los 53 concejos en riesgo o cri
   assert(!source.includes("población de hasta 20.000 habitantes"));
 });
 
+Deno.test("Asturias: las excepciones legales de ocupación se derivan a revisión documental", () => {
+  assert(source.includes("asturiasOccupationException=x.asturiasOccupationException===true"));
+  assert(source.includes("asturiasOccupationException)throw"));
+  assert(html.includes('id="house-premium-asturias-occupation-exception"'));
+  assert(client.includes('asturiasOccupationException: $("house-premium-asturias-occupation-exception").checked === true'));
+  assert(source.includes("justa causa, obras previas y vivienda habitual por razón de cargo o empleo"));
+});
+
 Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis", () => {
   assert(source.includes('asturiasAnnexes=String(x.asturiasAnnexes??\"unknown\")'));
   assert(source.includes("un máximo de un trastero y dos plazas de garaje"));
