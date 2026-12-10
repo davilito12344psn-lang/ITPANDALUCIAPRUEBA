@@ -671,7 +671,9 @@
   "sharedMonitoredSources": [
     {
       "id": "itp-vehiculos-orden-precios-medios-2026",
-      "purpose": "Precios medios oficiales y depreciación 2026"
+      "purpose": "Precios medios oficiales y depreciación 2026; catálogo importado y versionado. El documento completo (2.219 páginas) no se descarga en cada ciclo: la detección de nuevas publicaciones se realiza mediante el sumario diario del BOE.",
+      "monitoringMode": "boe-daily-sumario",
+      "directFetchEnabled": false
     },
     {
       "id": "itp-vehiculos-ley-conexion-2009",
@@ -682,7 +684,8 @@
     "monitorFunction": "legal-normative-monitor",
     "schedule": "Cada 4 horas (cron legal-normative-monitor-every-4h)",
     "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado.",
-    "cronExpression": "0 */4 * * *"
+    "cronExpression": "0 */4 * * *",
+    "note": "La Orden HAC/1501/2025 permanece como fuente normativa del catálogo, pero su descarga íntegra se ha desactivado por límite de recursos; el sumario diario oficial del BOE sigue detectando nuevas publicaciones. Los cambios requieren revisión jurídica y no modifican automáticamente el motor."
   },
   "limitations": [
     "Vigencia exclusiva para devengos de 2026.",
