@@ -83,3 +83,39 @@ Además de los planes, existe un catálogo independiente de 9 módulos adquiribl
 - El acceso se verifica en cada motor de cálculo del servidor.
 - Reembolso confirmado revoca el acceso individual.
 - No hay pasarela de cobro ni cargo automático habilitados en esta fase.
+
+## Acceso individual por compra única
+
+Además de los planes recurrentes, existe un catálogo independiente de compra por módulo. Cada compra:
+- Es un pago único, sin renovación ni suscripción recurrente.
+- Se vincula a la cuenta autenticada que la solicita y concede acceso permanente mientras la plataforma mantenga disponible el módulo.
+- No se activa al enviar la solicitud. El propietario debe comprobar el ingreso y marcarlo como pagado desde su panel con MFA AAL2.
+- No se puede aprobar desde el navegador del usuario ni desde una cuenta Administrador; la revisión está reservada al propietario.
+- No sustituye un plan completo ni concede acceso a otros modelos.
+- Si el usuario ya tiene el módulo por un plan activo, la compra se bloquea como duplicada.
+- Los precios están almacenados en `private.module_catalog` y pueden modificarse sin cambiar el código. Los importes iniciales son orientativos y requieren confirmación fiscal/comercial antes de cobrar.
+
+| Módulo | Precio único inicial | Incluido en planes activos |
+|---|---:|---|
+| Modelo 100 / IRPF avanzado | 4,99 € | Premium, Autónomo, Profesional, Gestoría |
+| Modelo 130 | 3,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 303 | 4,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 202 | 4,99 € | Profesional, Gestoría |
+| Módulos / Modelo 131 | 4,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 200 / Sociedades | 9,99 € | Profesional, Gestoría |
+| ITP de vehículos | 4,99 € | Premium, Autónomo, Profesional, Gestoría |
+| ITP de vivienda | 6,99 € | Premium, Autónomo, Profesional, Gestoría |
+| Sucesiones y Donaciones / 650-651-660 | 6,99 € | Premium, Autónomo, Profesional, Gestoría |
+
+Las funciones de cálculo comprueban `public.puede_usar_modulo(module_key)` en servidor antes de procesar los datos. Los módulos de IRPF, 130, 303, 202, 131, 200, ITP vehículos, ITP vivienda y Sucesiones/Donaciones están asociados individualmente a sus endpoints de cálculo. La consulta auxiliar de vehículos ITP también exige el permiso del módulo de vehículos.
+
+### Flujo de compra y verificación
+
+1. El usuario inicia sesión y solicita un módulo.
+2. `public.crear_solicitud_compra_modulo` crea una solicitud pendiente con el precio vigente en ese momento.
+3. El propietario revisa el justificante/ingreso fuera de la plataforma.
+4. La función `module-purchase-admin` exige sesión válida, MFA AAL2 y pertenencia a `owner_registry`.
+5. Solo tras la revisión positiva se registra `status='paid'` y el permiso queda activo de forma permanente.
+6. Reembolso revoca el acceso; rechazo no concede permisos.
+
+**Estado comercial:** no hay pasarela automática ni cobro con tarjeta conectado. La interfaz registra solicitudes y permite revisión manual. No se debe anunciar que se ha cobrado ni enviar datos bancarios desde esta pantalla.
