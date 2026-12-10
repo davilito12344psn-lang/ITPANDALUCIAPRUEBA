@@ -76,7 +76,7 @@ Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a)
 - Edad de **40 años o menos** al devengo y suma de las rentas IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente. La renta se determina conforme al art. 17 (base general + base del ahorro); o
 - Mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme.
 
-La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. Para el requisito de renta del art. 35, el propio precepto remite expresamente al concepto del art. 17: suma de base imponible general y del ahorro. El art. 38.2 se aplica a los límites formulados en función de bases imponibles; no sustituye la definición específica de renta del art. 17 para este requisito.
+La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. Para el requisito de renta del art. 35, el propio precepto remite expresamente a la regla de referencia del art. 17: suma de base imponible general y del ahorro. El art. 38.2 se aplica a los límites formulados en función de bases imponibles; no sustituye la definición específica de renta del art. 17 para este requisito.
 
 ### 3.7 Operaciones especiales — art. 35 bis
 
