@@ -126,6 +126,19 @@ function validDonationReductionInputs(
     && preexistingWealthCents >= 0n;
 }
 
+function isDonationHousingCondition(value: string): value is AndalusianDonationHousingCondition {
+  return ["under35", "disability", "domestic_violence", "terrorism_victim_or_affected", "none"].includes(value);
+}
+
+function isRelationshipGroup(value: string): value is "I" | "II" | "III" | "IV" {
+  return ["I", "II", "III", "IV"].includes(value);
+}
+
+function validGroupIVTenure(employmentYears: number, managementYears: number): boolean {
+  return Number.isFinite(employmentYears) && Number.isFinite(managementYears)
+    && employmentYears >= 0 && managementYears >= 0;
+}
+
 function donationHousingCap(condition: AndalusianDonationHousingCondition): bigint {
   return condition === "disability"
     ? DISABILITY_HOUSING_DONATION_CAP_CENTS
@@ -154,7 +167,8 @@ export function calculateDonationForHabitualHomePurchase(
   const valid = validDonationReductionInputs(
     x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
-  const qualifiesByPersonalCondition = x.recipientCondition !== "none";
+  const qualifiesByPersonalCondition = isDonationHousingCondition(x.recipientCondition)
+    && x.recipientCondition !== "none";
   const validDonationAmounts = x.donationCents > 0n && x.taxableBaseCents <= x.donationCents;
   const eligible = valid && validDonationAmounts
     && x.donorIsAscendantOrEquivalent
@@ -183,6 +197,7 @@ export function calculateDonationOfHabitualHome(
     x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
   const eligible = valid
+    && isDonationHousingCondition(x.recipientCondition)
     && x.donatedPropertyValueCents > 0n
     && x.taxableBaseCents <= x.donatedPropertyValueCents
     && x.donorIsAscendantOrEquivalent
@@ -227,7 +242,7 @@ export function calculateDonationForBusinessCreationExpansion(
   const eligible = valid
     && x.donationCents > 0n
     && x.taxableBaseCents <= x.donationCents
-    && x.donorRelationshipGroup !== "IV"
+    && ["I", "II", "III"].includes(x.donorRelationshipGroup)
     && x.amountAppliedExclusivelyToBusinessCents === x.donationCents
     && x.businessManagementAndDirectionInAndalusia
     && x.managementAndDirectionMaintainedForThreeYears
@@ -267,7 +282,9 @@ export function calculateDonationOfIndividualBusiness(
 ): AndalusianDonationReductionResult {
   const valid = isValidIsoDate(x.date)
     && x.date >= ANDALUSIA_DONATION_REDUCTION_START
-    && x.qualifyingNetValueCents > 0n;
+    && x.qualifyingNetValueCents > 0n
+    && isRelationshipGroup(x.recipientGroup)
+    && validGroupIVTenure(x.groupIVEmploymentOrServiceSeniorityYears, x.groupIVManagementResponsibilityYears);
   const groupIVEligible = x.recipientGroup !== "IV" || (
     x.groupIVEmploymentOrServiceContractCurrent
     && x.groupIVEmploymentOrServiceSeniorityYears >= 5
@@ -319,7 +336,11 @@ export function calculateDonationOfEntityParticipation(
     && Number.isInteger(x.donorIndividualParticipationBasisPoints)
     && x.donorIndividualParticipationBasisPoints >= 0
     && Number.isInteger(x.familyGroupParticipationBasisPoints)
-    && x.familyGroupParticipationBasisPoints >= 0;
+    && x.familyGroupParticipationBasisPoints >= 0
+    && x.donorIndividualParticipationBasisPoints <= 10000
+    && x.familyGroupParticipationBasisPoints <= 10000
+    && isRelationshipGroup(x.recipientGroup)
+    && validGroupIVTenure(x.groupIVEmploymentOrServiceSeniorityYears, x.groupIVManagementResponsibilityYears);
   const ownershipThresholdMet = x.donorIndividualParticipationBasisPoints >= 500
     || (x.familyGroupRelationshipUpToSixthDegreeReviewed && x.familyGroupParticipationBasisPoints >= 2000);
   const groupIVEligible = x.recipientGroup !== "IV" || (
