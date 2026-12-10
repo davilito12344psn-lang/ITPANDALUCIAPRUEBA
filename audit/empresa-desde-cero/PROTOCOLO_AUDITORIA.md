@@ -76,7 +76,7 @@ No se afirmará que un modelo es obligatorio para todos. Se explicarán las cond
 ### 4.4 Contratación y actividad
 - Alta previa de trabajadores, contratos y comunicación en plazo.
 - Convenio colectivo, nóminas, cotizaciones y retenciones.
-- Prevención de riesgos laborales, apertura del centro de trabajo y obligaciones aplicables.
+- Prevención de riesgos laborales, apertura del centro de trabajo y obligaciones aplicables. Comprobar la comunicación a la autoridad laboral: con carácter general, antes de abrir o dentro de los 30 días siguientes; revisar reglas especiales de construcción y procedimiento autonómico.
 - Protección de consumidores, comercio electrónico, protección de datos, cookies y obligaciones sectoriales.
 - Requisitos diferenciados para comercio, servicios, hostelería, alimentación, actividades agrarias y operaciones internacionales.
 
