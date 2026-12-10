@@ -74,6 +74,12 @@
 - Se añaden enlaces a Seguridad Social para inscripción empresarial previa al inicio de actividad y al BOE para la comunicación de apertura.
 - Se advierte que las obras de construcción y ciertos supuestos tienen reglas específicas.
 
+### FIX-014 — Precisión de excepciones fiscales (modelos 130, 347 y 390)
+- Modelo 130: se aclara que, al iniciar actividad, el umbral del 70 % de ingresos sometidos a retención se calcula sobre el período al que corresponde el pago fraccionado, no sobre un año anterior inexistente.
+- Modelo 347: se explicitan las exclusiones aplicables a determinados contribuyentes en estimación objetiva combinada con regímenes especiales de IVA, la excepción para operaciones facturadas y la obligación de incluir las compras del régimen simplificado que deban anotarse en el libro de facturas recibidas.
+- Modelo 390: se precisa que la exoneración trimestral puede mantenerse con otras actividades sin obligación de autoliquidación periódica y que no opera si no existe obligación de presentar el último 303.
+- Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
+
 ## 2. Pruebas ejecutadas
 
 | Prueba | Resultado |
@@ -110,6 +116,9 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, modelo 347: umbral y obligados: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
 - AEAT, modelo 347: exclusiones: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
 - AEAT, exoneración del modelo 390: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2026/capitulo-09-declaraciones-informativas-iva-379/declaracion-resumen-anual-modelo-390/obligados-presentar-declaracion.html
+- AEAT, pagos fraccionados 130/131 y regla del 70 % al iniciar actividad: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados.html
+- AEAT, modelo 347: exclusiones por estimación objetiva y obligación de incluir compras anotables del régimen simplificado: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/folleto-actividades-economicas/8-declaraciones-informativas/8_2-declaracion-anual-operaciones-terceros-347.html
+- AEAT, modelo 390: exoneración y casos adicionales sin obligación de autoliquidación periódica: https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/recuerde/otras-cuestiones-interes.html
 - AEAT, pagos fraccionados 130/131 y excepciones: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados.html
 - AEAT, novedades normativas 2026: cambios del modelo 130 desde 2027 y prórroga de límites de módulos: https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026.html
 - BOE, Real Decreto-ley 43/2026, de 24 de noviembre: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701
