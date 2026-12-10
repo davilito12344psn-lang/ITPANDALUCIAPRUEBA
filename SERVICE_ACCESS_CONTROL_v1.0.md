@@ -1,4 +1,4 @@
-# Control central de servicios y permisos — v1.2
+# Control central de servicios y permisos — v1.3
 
 ## Estado
 
@@ -55,7 +55,7 @@ Gestoría es una autorización empresarial adicional, no altera la jerarquía gl
 - `service_access_audit`: trazabilidad de cambios administrativos.
 - `public.puede_usar_servicio(service_key, action)`: comprobación central de permiso.
 
-Todas las tablas anteriores tienen RLS habilitado. Los cambios administrativos se protegen mediante la función de autorización administrativa, que exige MFA AAL2.
+Todas las tablas anteriores tienen RLS habilitado. Las funciones centrales se ejecutan con `SECURITY DEFINER` y `search_path` fijado; el RPC de comprobación solo está disponible para usuarios autenticados. Las calculadoras públicas gratuitas no dependen de ese RPC. La asignación de rangos del propietario se ejecuta mediante una Edge Function con MFA AAL2 y un RPC interno reservado a `service_role`.
 
 ## Reglas comerciales y de seguridad
 
@@ -72,12 +72,21 @@ Todas las tablas anteriores tienen RLS habilitado. Los cambios administrativos s
 
 ## Comparativa de planes y acceso gratuito
 
-La interfaz administrativa incluye una matriz comparativa de los servicios visibles por categoría: No registrado, Registrado gratis, Particular, Premium, Profesional y Gestoría. La ejecución de calculadoras básicas está autorizada también para usuarios anónimos; las herramientas de pago permanecen bloqueadas hasta disponer de una suscripción o autorización válida. Particular conserva acceso al catálogo público además de sus herramientas personales contratadas. Premium añade IRPF avanzado, simuladores autonómicos, informes personales y asistente fiscal; Autónomo añade modelos fiscales, calendario, control de obligaciones, historial de ejercicios y herramientas agrarias; Profesional añade modelos 200/202 y 650/660/651, análisis e informes profesionales y expedientes asignados; Gestoría añade directorio, expedientes compartidos y gestión de equipo dentro de su cuenta empresarial.
+La interfaz administrativa incluye una matriz comparativa de los servicios visibles por categoría: No registrado, Registrado gratis, Particular, Premium, Profesional y Gestoría. La ejecución de calculadoras básicas permanece disponible sin registro y se realiza en su versión pública sin invocar el RPC privado de permisos; las herramientas de pago permanecen bloqueadas hasta disponer de una suscripción o autorización válida. Particular conserva acceso al catálogo público además de sus herramientas personales contratadas. Premium añade IRPF avanzado, simuladores autonómicos, informes personales y asistente fiscal; Autónomo añade modelos fiscales, calendario, control de obligaciones, historial de ejercicios y herramientas agrarias; Profesional añade modelos 200/202 y 650/660/651, análisis e informes profesionales y expedientes asignados; Gestoría añade directorio, expedientes compartidos y gestión de equipo dentro de su cuenta empresarial.
+
+## Implementado en esta fase
+
+- El panel del propietario incluye comparativa de servicios y controles para asignar rangos.
+- Profesional exige una solicitud; la aprobación y la asignación del rango se ejecutan de forma atómica y protegida.
+- El directorio del propietario muestra el rango, la suscripción personal o la cuenta Gestoría activa.
+- Las páginas de Modelo 130, 303, 131/módulos, Sociedades, IRPF avanzado, Modelo 202, Sucesiones, ITP, Extranjería y herramientas agrarias llevan claves de servicio.
+- Los motores de cálculo y extracción documental principales consultan `puede_usar_servicio` en servidor. Las funciones Edge actualizadas se han desplegado en Supabase con verificación JWT.
+- Se retiró el permiso `anon` para ejecutar el RPC de permisos; el acceso público a las calculadoras básicas no depende de ese RPC.
 
 ## Pendiente antes de publicación web
 
-- Revisar y desplegar la rama con el panel de matriz.
-- Conectar cada enlace, tarjeta, calculadora y acción de la web a la comprobación central del servicio.
-- Revisar las políticas RLS de cada módulo y ejecutar pruebas por rol (anónimo, registrado, particular, Premium, Profesional, Gestoría, administrador y propietario).
-- Conectar la activación/caducidad de suscripciones a la pasarela real cuando exista.
-- Completar los flujos administrativos de aprobación Profesional y activación de cuentas Gestoría.
+- La rama de interfaz está 71 commits por detrás de `main`; hay que reconciliarla con los cambios recientes antes de fusionar, para no sobrescribir trabajo posterior.
+- Revisar las políticas RLS específicas de cada módulo y ejecutar pruebas con cuentas reales de cada plan.
+- Conectar la activación y caducidad de suscripciones a una pasarela de pago real y verificada.
+- Completar los flujos de aprobación de cuentas Gestoría y probar límites de puestos.
+- Activar la protección de contraseñas filtradas en la configuración Auth de Supabase.
