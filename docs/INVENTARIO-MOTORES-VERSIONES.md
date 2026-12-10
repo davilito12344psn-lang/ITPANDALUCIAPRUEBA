@@ -247,3 +247,17 @@ Consulta del Security Advisor del proyecto el 10/12/2026:
 ### Conclusión de esta pasada
 
 No se han aplicado cambios a RLS, grants, funciones SQL ni configuración Auth. Los hallazgos quedan registrados como tareas de revisión y endurecimiento, sin presentar los avisos informativos como vulnerabilidades confirmadas.
+
+
+## 16. Concordancia exacta entre fuente Git y despliegue Supabase
+
+Se comparó el texto completo del archivo `index.ts` en `main` con el contenido que devuelve Supabase para el despliegue activo:
+
+| Función | Versión remota | Coincidencia exacta del código |
+|---|---:|---|
+| `premium-itp-vehicle-lookup` | 1 | Sí |
+| `site-activity` | 2 | Sí |
+
+En ambas comparaciones, el contenido de GitHub y el contenido remoto coincidieron byte por byte en la cadena recuperada (misma longitud y mismo texto). Esto acredita sincronía de esos dos archivos en el momento de la consulta; no acredita pruebas funcionales ni que no existan otros archivos de soporte o dependencias.
+
+Las tres funciones de monitorización sin fuente localizada en las rutas de `main` siguen pendientes de reconciliación y procedencia.
