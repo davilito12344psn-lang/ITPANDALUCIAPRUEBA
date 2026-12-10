@@ -283,3 +283,73 @@ La revisión del artículo 9.2 y 9.7 del texto consolidado confirma que el lími
 **Casos de control añadidos:** inmueble de 500.000 € y adquisición del 50 % (base 250.000 €): tarifa habitual general, cuota proporcional 19.500 €; tipo reducido del 4 %, cuota proporcional 15.000 €; tipo reducido del 3 %, cuota proporcional 13.500 €. Son pruebas matemáticas del tramo y prorrateo, no una autoliquidación individual ni validación de los demás requisitos.
 
 La interfaz actualiza la ayuda del campo «Valor fiscal total del 100 % del inmueble» para indicar que es obligatorio en Cantabria. El servidor rechaza la simulación si falta este dato o no es válido.
+
+
+## 21. ISD Cantabria — normativa oficial contrastada y alcance pendiente de desarrollo
+El módulo actual `sucesiones-donaciones.js` y la Edge Function `premium-isd-calculate` están configurados para el régimen ordinario andaluz: usan la tarifa 7–26 %, coeficientes 1/1,5/1,9 y bonificación del 99 %. No reciben ni validan una comunidad autónoma. **No deben utilizarse para calcular ISD de Cantabria** hasta implementar una rama territorial independiente.
+
+### 21.1 Reducciones mortis causa (artículo 5.A)
+- Grupo I: 50.000 € más 5.000 € por cada año que al causahabiente le falte para cumplir 21 años.
+- Grupo II: 50.000 €.
+- Grupo III: 25.000 € para colaterales de segundo grado por consanguinidad; 8.000 € para el resto del grupo III.
+- Grupo IV: sin reducción por parentesco.
+- Seguros de vida: reducción del 100 % con límite de 50.000 € para beneficiarios de grupos I y II, independiente de la reducción por parentesco.
+- Discapacidad: reducción adicional de 50.000 € para grado ≥33 % e inferior al 65 %; 200.000 € para grado ≥65 %.
+- Empresa individual, negocio profesional o participaciones que cumplan la exención del Impuesto sobre el Patrimonio: reducción del 99 % del valor incluido en la base, inicialmente para grupos I y II y, si no hay adquirentes de esos grupos, hasta cuarto grado; el cónyuge supérstite tiene derecho en todo caso. Exige mantenimiento durante cinco años y no realizar actos de disposición que reduzcan sustancialmente el valor.
+- Vivienda habitual del causante: reducción del 95 %, límite 125.000 € por sujeto pasivo, para grupos I, II y III, con mantenimiento cinco años. Para colaterales, además, edad superior a 65 años y convivencia mínima de dos años. Pueden incluirse trastero y hasta dos plazas de garaje si cumplen las condiciones legales.
+- Bienes del Patrimonio Histórico Español o autonómico: reducción del 95 % para grupos I y II.
+- Reversión de bienes aportados a patrimonios protegidos: reducción del 100 % en los supuestos legales.
+- La normativa regula acumulación de transmisiones mortis causa repetidas en diez años y deducción del impuesto satisfecho anteriormente en los casos previstos.
+
+### 21.2 Reducciones inter vivos (artículo 5.B)
+- Empresa, negocio profesional o participaciones exentas en Patrimonio: reducción del 99 % en donaciones a familiares hasta cuarto grado y, si no existen familiares hasta cuarto grado, a extraños. El donante debe tener 65 años o más o incapacidad permanente absoluta/gran invalidez; el donatario debe mantener lo adquirido y el derecho a la exención en Patrimonio durante cinco años, salvo fallecimiento.
+- Bienes del Patrimonio Histórico: reducción del 95 % en donaciones a cónyuge, descendientes o adoptados, con requisitos de mantenimiento.
+- Aportaciones a patrimonio protegido: reducción del 100 % de la parte sujeta a ISD, con máximo de 100.000 € y cumplimiento de la Ley 41/2003.
+
+### 21.3 Tarifa y coeficientes (artículos 6 y 7)
+**Sucesiones y donaciones general:**
+- Hasta 7.993,46 €: 7,65 %.
+- 7.993,46–15.980,91 €: 8,50 %.
+- 15.980,91–23.968,36 €: 9,35 %.
+- 23.968,36–31.955,81 €: 10,20 %.
+- 31.955,81–39.943,26 €: 11,05 %.
+- 39.943,26–47.930,72 €: 11,90 %.
+- 47.930,72–55.918,17 €: 12,75 %.
+- 55.918,17–63.905,62 €: 13,60 %.
+- 63.905,62–71.893,07 €: 14,45 %.
+- 71.893,07–79.880,52 €: 15,30 %.
+- 79.880,52–119.757,67 €: 16,15 %.
+- 119.757,67–159.634,83 €: 18,70 %.
+- 159.634,83–239.389,13 €: 21,25 %.
+- 239.389,13–398.777,54 €: 25,50 %.
+- 398.777,54–797.555,08 €: 29,75 %.
+- Más de 797.555,08 €: 34 %.
+
+**Tarifa especial para donaciones a grupos I y II:** 1 % hasta 50.000 €; 10 % entre 50.000 y 100.000 €; 20 % entre 100.000 y 400.000 €; 30 % sobre el exceso de 400.000 €.
+
+**Coeficientes multiplicadores según patrimonio preexistente:**
+- Hasta 403.000 €: I/II 1,0000; III 1,5882; IV 2,0000.
+- 403.000,01–2.007.000 €: I/II 1,0500; III 1,6676; IV 2,1000.
+- 2.007.000,01–4.020.000 €: I/II 1,1000; III 1,7471; IV 2,2000.
+- Más de 4.020.000 €: I/II 1,2000; III 1,9059; IV 2,4000.
+- Debe implementarse el ajuste de cuota por salto de tramo del artículo 7.2, y valorar patrimonio preexistente según reglas del Impuesto sobre el Patrimonio; en sucesiones se excluyen bienes gravados por donación previa del mismo causante y se incluye lo recibido por disolución de sociedad conyugal.
+
+### 21.4 Bonificaciones autonómicas (artículo 8)
+- Mortis causa: bonificación del 100 % de la cuota para grupos I y II.
+- Mortis causa: bonificación del 50 % para colaterales de segundo grado por consanguinidad del grupo III.
+- Inter vivos: bonificación del 100 % para donaciones entre grupos I y II.
+- Equiparaciones de determinados grupos III/IV a grupo II cuando exista vínculo de tutela/curatela/guarda de hecho de persona con discapacidad, o convivencia mínima de dos años, según los requisitos del artículo 8.2.
+- Deducción de tasa de valoración previa de inmuebles solo si se cumplen todos los requisitos del artículo 8.4: pago de tasa, identidad de sujeto pasivo, valor declarado no inferior al pericial, competencia y rendimiento de Cantabria, declaración dentro de vigencia de valoración y deuda igual o superior a la tasa.
+
+### 21.5 Desarrollo obligatorio antes de activar
+1. Añadir selector de comunidad y fecha de devengo al módulo ISD, sin cambiar el comportamiento de Andalucía.
+2. Crear rama Cantabria con tarifa general, tarifa de donaciones grupos I/II, coeficientes por patrimonio preexistente y ajuste del salto de tramo.
+3. Capturar edad para grupo I, patrimonio preexistente, parentesco específico de colateral segundo grado por consanguinidad, seguro de vida y discapacidad.
+4. Modelar las reducciones de vivienda habitual, empresa familiar, patrimonio histórico, patrimonio protegido y acumulación como módulos separados, con documentación y permanencia.
+5. Aplicar las bonificaciones del artículo 8 después de tarifa y coeficiente, sin confundir el 100 % de bonificación con una reducción de base.
+6. Bloquear el cálculo automático si hay reducciones especiales no implementadas, no residentes, bienes en varias comunidades, usufructos/nuda propiedad, donaciones acumuladas o equiparaciones especiales no acreditadas.
+7. Crear pruebas de todos los límites de tarifa, límites de patrimonio preexistente, grupos, edad, seguros, reducciones y bonificaciones; probar que la rama Cantabria no altera Andalucía.
+
+**Estado:** normativa primaria contrastada; implementación Cantabria de ISD todavía pendiente. No presentar el módulo actual como válido para Cantabria.
+
+Fuente primaria: BOE, Decreto Legislativo 62/2008, texto consolidado actualizado 30/04/2026, artículos 5 a 8: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20260430&tn=0 (líneas 505–627).
