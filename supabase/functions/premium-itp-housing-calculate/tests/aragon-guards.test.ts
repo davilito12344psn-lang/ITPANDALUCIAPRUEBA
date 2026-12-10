@@ -259,6 +259,14 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
   assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
 });
 
+Deno.test("Aragón advierte que la clasificación rural debe comprobarse por asentamiento y no por municipio", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("la clasificación aplicable debe comprobarse por el asentamiento concreto, no por el municipio"),
+    "La UI debe impedir que se use la clasificación municipal como sustituto de la clasificación del asentamiento.");
+  assert(html.includes("un mismo municipio puede contener asentamientos con rangos diferentes"),
+    "La UI debe explicar la posible diferencia de rangos dentro de un municipio.");
+});
+
 Deno.test("Aragón enlaza directamente la publicación oficial de la clasificación territorial 2025", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1465444240606"),
