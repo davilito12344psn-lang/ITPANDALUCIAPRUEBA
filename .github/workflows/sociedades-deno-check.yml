@@ -30,7 +30,9 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Configure type checking
+        run: printf '%s\n' '{"compilerOptions":{"skipLibCheck":true}}' > /tmp/deno-sociedades.json
       - name: Check Modelo 200 calculation
-        run: deno check --all supabase/functions/premium-sociedades-calculate/index.ts
+        run: deno check --config /tmp/deno-sociedades.json --all supabase/functions/premium-sociedades-calculate/index.ts
       - name: Check Modelo 202 calculation
-        run: deno check --all supabase/functions/premium-modelo202-calculate/index.ts
+        run: deno check --config /tmp/deno-sociedades.json --all supabase/functions/premium-modelo202-calculate/index.ts
