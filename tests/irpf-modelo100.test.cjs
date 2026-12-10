@@ -211,6 +211,7 @@ test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y p
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
   assert.match(edge, /andaluciaCeliacMembers>1\+children\+ascendants\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
+  assert.match(edge, /andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
@@ -1003,4 +1004,12 @@ test("Cliente Premium: presenta casillas Modelo 100 calculadas sin insertar HTML
   assert.match(client, /filter\(\(\[, value\]\) => typeof value === "number" && value > 0\)/);
   assert.match(client, /textContent = "Casilla \[" \+ box \+ "\]: " \+ money\(value\)/);
   assert.doesNotMatch(client, /innerHTML\s*=/);
+});
+
+
+test("Aragón: cuidado de dependientes contempla descendientes con discapacidad ≥65% y ascendientes cualificados", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /aragonDependentCareHasQualifiedPerson=ascendantsAges\.some\(\(a,i\)=>a>75\|\|ascendantsDisabilityLevels\[i\]==="65\+"\)\|\|childrenDisabilityLevels\.some\(v=>v==="65\+"\)/);
+  assert.match(edge, /aragonDependentCareEligible&&aragonDependentCareHasQualifiedPerson&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
+  assert.match(edge, /aragonDependentCareEligible&&community==="Aragón"&&!ascendantsAges\.some[\s\S]*?childrenDisabilityLevels\.some\(v=>v==="65\+"\)/);
 });
