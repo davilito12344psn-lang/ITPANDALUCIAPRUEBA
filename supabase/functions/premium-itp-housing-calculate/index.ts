@@ -210,7 +210,7 @@ function calc(x:Record<string,unknown>){
     clmTerritory=resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality);
     source+="; catálogo territorial oficial JCCM MedidasRetoDemografico2025, versión "+clmTerritory.catalogueVersion;
   }
-  const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&clmAnnexesStatus==="none"&&clmTerritory!==null&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
+  const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment&&clmAnnexesStatus==="none"&&clmTerritory!==null&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
   const clmYoung=clmOldestBuyerAge>0&&clmOldestBuyerAge<36;
   const clmPersonal=clmAllBuyersPersonalBenefit&&((clmPersonalBenefitType==="disability65"&&clmDisabilityProof)||(clmPersonalBenefitType==="family"&&clmFamilyTitle)||(clmPersonalBenefitType==="singleParent"&&clmSingleParentProof));
   if(clmCommon&&clmTerritory){
@@ -230,7 +230,7 @@ function calc(x:Record<string,unknown>){
       reason="Primera vivienda habitual: tipo reducido del 6 % (art. 19.2). La finca no figura con tipo rural ITP en el campo F10 del catálogo territorial oficial. Límite de 240.000 €, hipoteca superior al 50 %, entidad habilitada, ocupación y permanencia como vivienda habitual y requisitos de valoración acreditados para todos los adquirentes.";
     }
   }else if(use==="habitual"&&firstHome){
-    reason+=". No se aplica el tipo reducido: deben acreditarse conjuntamente la condición de primera vivienda habitual de cada adquirente, la ocupación y permanencia legal, el valor máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada, clasificación territorial oficial, ausencia de anejos y requisitos de valor de referencia o tasación.";
+    reason+=eligibleBuyerShare!==1?". No se aplica el tipo reducido: conforme a la Consulta vinculante 217/2026, todos los adquirentes deben cumplir los requisitos; no se prorratea el beneficio por cuotas entre compradores elegibles y no elegibles.":". No se aplica el tipo reducido: deben acreditarse conjuntamente la condición de primera vivienda habitual de cada adquirente, la ocupación y permanencia legal, el valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada, clasificación territorial oficial, ausencia de anejos y requisitos de valor de referencia o tasación.";
   }
   break;
 }
