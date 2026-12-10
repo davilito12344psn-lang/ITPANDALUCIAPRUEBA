@@ -3,6 +3,9 @@
   const form = document.getElementById("modelo100-form");
   if (!form) return;
   const $ = id => document.getElementById(id);
+  const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap");
+  const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;};
+  citySelect.addEventListener("change",syncCityFlag);syncCityFlag();
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const num = id => Number($(id)?.value ?? 0) || 0;
   let panel = $("resultado-fiscal");
