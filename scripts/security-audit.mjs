@@ -319,7 +319,7 @@ try {
 const ownerFunctionPath = "supabase/functions/owner-manage-member/index.ts";
 try {
   const ownerFn = read(ownerFunctionPath);
-  for (const required of ["auth.getUser(", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '.from("owner_registry")', "SUPABASE_SERVICE_ROLE_KEY", '.from("perfiles").update(update)']) {
+  for (const required of ["auth.getUser(", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', '.from("owner_registry")', "SUPABASE_SERVICE_ROLE_KEY", '.rpc("owner_assign_member_access"', "paymentVerified", "p_payment_verified"]) {
     if (!ownerFn.includes(required)) fail(`${ownerFunctionPath}: missing owner authorization control ${required}`);
   }
 } catch { fail(`${ownerFunctionPath}: missing owner management function`); }
