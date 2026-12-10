@@ -594,6 +594,9 @@ test("Aragón 2025: entidades nuevas aplica 20% solo sobre exceso de 100.000 €
   assert.match(edge, /Math\.min\(\(aragonNewEntityExcess1\+aragonNewEntityExcess2\)\*\.20,4000\)/);
   assert.match(edge, /modelo100Boxes\["0873"\]=aragonNewEntityDeduction/);
   assert.match(edge, /modelo100AdditionalData\["1136"\]=String\(aragonNewEntityDeduction\)/);
+  assert.match(edge, /aragonNewEntityExcess1>0\|\|aragonNewEntityExcess2>0\)&&community!==\"Aragón\"/);
+  assert.match(edge, /!aragonNewEntityEligible/);
+  assert.match(edge, /aragonNewEntityNif1/);
   assert.match(client, /aragonNewEntityExcess1: num/);
   assert.match(client, /result\.aragonNewEntityDeduction/);
   assert.match(basic, /Math\.min\(\(aragonNewEntityExcess1\+aragonNewEntityExcess2\)\*\.20,4000\)/);
