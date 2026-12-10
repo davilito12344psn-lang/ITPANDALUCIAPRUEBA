@@ -149,6 +149,10 @@ Deno.test("Canarias: la calculadora gratuita exige confirmar que la operación t
   assert(freeCalculator.includes('"house-canarias-free-tpo-confirmed"'), "El botón de limpiar debe reiniciar la confirmación TPO.");
 });
 
+Deno.test("Canarias: la calculadora gratuita no calcula fechas posteriores a la normativa verificada", () => {
+  assert(freeCalculator.includes('if(region==="canarias"&&date>"2026-12-10")throw new Error'), "La versión gratuita debe bloquear devengos canarios posteriores al 10/12/2026, igual que Premium.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
