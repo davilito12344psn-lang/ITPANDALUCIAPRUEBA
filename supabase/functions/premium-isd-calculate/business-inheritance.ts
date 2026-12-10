@@ -4,6 +4,9 @@ export interface EstateBusinessReliefInput {
   qualifyingNetValue: bigint;
   valuationReviewed: boolean;
   maintenanceConfirmed: boolean;
+  allocationReviewed: boolean;
+  commonMaritalProperty?: boolean;
+  commonMaritalPropertyUsedInActivity?: boolean;
   // Article 30: individual business or professional activity
   deceasedActiveDirect?: boolean;
   deceasedReceivesIncome?: boolean;
@@ -46,10 +49,13 @@ export function validateEstateBusinessRelief(
   if (relief.qualifyingNetValue <= 0n || relief.qualifyingNetValue > ownedValue) {
     throw new Error("El valor neto cualificado debe ser positivo y no superar el valor del activo atribuible al causante.");
   }
-  if (relief.valuationReviewed !== true || relief.maintenanceConfirmed !== true) {
+  if (relief.valuationReviewed !== true || relief.maintenanceConfirmed !== true || relief.allocationReviewed !== true) {
     throw new Error("La reducción exige valoración fiscal revisada y compromiso de mantener los bienes o participaciones durante tres años.");
   }
   if (kind === "business") {
+    if (relief.commonMaritalProperty === true && relief.commonMaritalPropertyUsedInActivity !== true) {
+      throw new Error("Los bienes comunes del matrimonio o pareja equiparada solo se incluyen si se utilizan en la actividad empresarial o profesional y se cumplen los requisitos legales.");
+    }
     const ordinaryActivity = relief.deceasedActiveDirect === true && relief.deceasedReceivesIncome === true;
     const retiredRoute = relief.deceasedRetiredOrDisabled === true &&
       relief.qualifyingRelativeContinuesActivity === true &&
