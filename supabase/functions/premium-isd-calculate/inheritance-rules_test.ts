@@ -120,7 +120,7 @@ Deno.test("inheritance distribution calculates each heir separately and totals t
 Deno.test("inheritance allocation assigns every cent exactly once across fractional shares",()=>{
   const result=calculateInheritanceDistribution({
     assets:n(0.02,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
-    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
     beneficiaries:[
       {name:"Heredera A",group:"IV",share:n(33.33,"share",100)},
       {name:"Heredero B",group:"IV",share:n(33.33,"share",100)},
