@@ -55,6 +55,30 @@ Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada"
 });
 
 
+
+Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
+  near(calculate({ date: "2026-01-01", base: 100000, use: "other" }).tax, 6500, "Primer día de la versión normativa");
+  near(calculate({ date: "2026-12-10", base: 100000, use: "other" }).tax, 6500, "Último día verificado");
+  near(calculate({ base: 200000.01 }).tax, 13000.00065, "Un céntimo por encima del límite excluye el 5 %");
+  near(calculate({ base: 180000, eligibleBuyerShare: 0 }).tax, 11700, "Participación elegible cero conserva el tipo general");
+  near(calculate({ base: 180000, eligibleBuyerShare: 1 }).tax, 9000, "Participación elegible completa aplica el 5 %");
+  throws(() => calculate({ eligibleBuyerShare: -0.01 }), "participación elegible");
+});
+
+Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
+  const eligible = calculate({ base: 180000, canariasAuction: true, canariasAllBuyers: true });
+  near(eligible.tax, 9000, "Subasta de vivienda habitual dentro del límite: 5 %");
+  const aboveLimit = calculate({ base: 200000.01, canariasAuction: true, canariasAllBuyers: true });
+  near(aboveLimit.tax, 14000.0007, "Subasta por encima del límite: 7 % general");
+});
+
+Deno.test("Canarias: el servidor rechaza datos de edad y renta imposibles o contradictorios", () => {
+  assert(engine.includes('if(!Number.isInteger(age)||age<0||age>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
+  assert(engine.includes("if(canariasNoHome&&canariasPriorHomeSold)"), "No debe aceptar declaraciones incompatibles sobre vivienda anterior.");
+  assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La renta solo admite el marcador vacío -1 o importes no negativos.");
+  assert(engine.includes('canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)'), "La base del ahorro solo admite el marcador vacío -1 o importes no negativos.");
+});
+
 Deno.test("Canarias: el 5 % exige que todos los adquirentes sean personas físicas y destinen la vivienda a habitual", () => {
   const ordinary = calculate({ base: 180000, canariasAllBuyers: false });
   near(ordinary.tax, 11700, "Sin confirmación se mantiene el tipo general del 6,5 %");
