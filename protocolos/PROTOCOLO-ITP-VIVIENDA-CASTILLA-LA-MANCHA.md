@@ -455,6 +455,11 @@ Fuentes oficiales:
 - Consulta 158/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/C-158-2026-%20itpajd-tpo.pdf
 - Consulta vinculante CV-217/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/CV-217-2026-%20itpajd-tpo.pdf
 - Consulta 173/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-10/C-173-2026-itpajd-tpo.pdf
+- Consulta vinculante CV-182/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-182-2026-itpajd-tpo.pdf
+- Consulta vinculante CV-186/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-186-2026-itpajd-tpo.pdf
+- Consulta vinculante CV-199/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/CV-199-2026-itpajd-tpo.pdf
+- Consulta C-224/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/C-224-2026-itpajd-tpo.pdf
+- Consulta vinculante CV-172/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-172-2026-itpajd-tpo.pdf
 - Portal oficial de consultas tributarias (incluye CV-217/2026 y Consulta 173/2026): https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
 
 ### 21. Cotejo automatizado con los cinco listados provinciales — versión 2.0 (10-12-2026)
