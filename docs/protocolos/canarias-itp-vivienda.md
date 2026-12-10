@@ -189,9 +189,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #179 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta, el límite exacto de renta y las referencias estatales/autonómicas.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #182 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta, el límite exacto de renta y las referencias estatales/autonómicas.
 
-**Límites actuales:** GitHub Actions #179 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #182 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -259,7 +259,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si la base general de todos los adquirentes, introducida en el campo específico del art. 35, ya supera por sí sola el límite, no se piden edad ni base del ahorro porque el requisito económico no puede cumplirse.
 - Si la base general está dentro del límite, se solicita también la base del ahorro y se compara la suma de ambas.
 - La bonificación del 20 % se prueba también sobre la cuota al 5 % de una transmisión en subasta (art. 31.1.f en relación con el art. 35).
-- GitHub Actions #179: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #182: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Prioridad de beneficios y entradas condicionales — 10/12/2026
@@ -268,7 +268,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si la base general de todos los adquirentes para el art. 35 ya excede el límite, tampoco se solicitan esos datos; si el mínimo familiar eleva el límite, se solicita la base del ahorro para completar la suma.
 - Se ha probado la bonificación del 20 % en subasta y el bloqueo de supuestos especiales.
 - El enlace al Decreto-ley 5/2026 del formulario apunta al PDF oficial firmado, no a la transcripción HTML no oficial.
-- GitHub Actions #179: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #182: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Auditoría jurídica y regresión vigente — 10/12/2026
@@ -297,4 +297,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Para el art. 35 se agrega la base general y la base del ahorro de todos los adquirentes, conforme a los arts. 35.1.a y 17.
 - Por esa diferencia de población, el formulario y el servidor mantienen un campo general para los arts. 32/33/33 bis y otro campo general específico para el conjunto de adquirentes del art. 35; ambos corresponden al mismo año natural.
 - La prueba de regresión verifica que una renta familiar que impide el 1 % no bloquee el art. 35 cuando la suma de bases de los adquirentes sí cumple el límite.
-- GitHub Actions #179: TypeScript correcto y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #182: TypeScript correcto y 21 pruebas superadas, 0 fallidas.
+
+
+### Integración de grupos de renta — validación CI #182
+- El período fiscal es el mismo: año natural anterior al devengo (art. 38.2).
+- Se conserva una base general para el grupo que corresponda a los arts. 32, 33 y 33 bis y otra base general para todos los adquirentes del art. 35, porque el colectivo que se suma puede ser distinto.
+- El art. 35 suma la base general y la base del ahorro de todos los adquirentes; los otros límites computan solo la parte general del grupo que señala cada artículo.
+- Se añadió una regresión en la que la renta del grupo familiar no permite el tipo del 1 %, pero la renta de los adquirentes sí permite la bonificación del 20 % del art. 35.
+- GitHub Actions #182: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
