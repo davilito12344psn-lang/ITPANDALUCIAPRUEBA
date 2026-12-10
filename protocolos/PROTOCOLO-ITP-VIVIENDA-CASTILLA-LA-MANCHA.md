@@ -240,3 +240,22 @@ Fuentes:
 - Ley 1/2026, BOE: https://www.boe.es/eli/es-cm/l/2026/03/26/1
 
 **Estado de catálogo territorial:** la página oficial de beneficios fiscales enlaza actualmente los cinco documentos provinciales. Sus tablas distinguen «municipios o núcleos de población» y presentan códigos INE repetidos para distintos núcleos (por ejemplo, Hellín). La clave de catálogo debe incluir provincia + código INE + núcleo/localidad normalizada, y no solo código INE. La fuente oficial de consulta es https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos.
+
+
+### Adenda de implementación y extracción documental — versión 1.1
+
+**Cambios CLM guardados en código:**
+- En `supabase/functions/premium-itp-housing-calculate/index.ts`, el mensaje de bloqueo de casos con anejos ya no afirma que cualquier anejo o contrato separado excluye el tipo reducido. Explica las condiciones del criterio administrativo y mantiene la derivación a revisión porque el contrato de datos actual no recoge todavía los campos necesarios.
+- En `calculadora-itp-viviendas.html`, el texto del bloque CLM informa de la posibilidad condicionada de incluir hasta dos plazas de garaje y un trastero, con unidad de operación, mismo edificio/complejo, uso privativo, límite conjunto y financiación; advierte que la versión actual deriva estos supuestos a revisión.
+- No se ha alterado ninguna otra CCAA ni el motor compartido.
+
+**Comprobación de fuentes territoriales:** se han abierto y comprobado los documentos provinciales oficiales publicados en la página tributaria de la Junta. La extracción textual permite consultar el contenido completo por rangos:
+- Albacete: 86 líneas.
+- Ciudad Real: 84 líneas.
+- Cuenca: 271 líneas.
+- Guadalajara: 297 líneas.
+- Toledo: 93 líneas.
+
+Se confirma la presencia de entradas de núcleo con INE repetido en Albacete (Hellín) y Cuenca (Cuenca capital). La normalización de catálogo debe preservar cada núcleo; las filas no se pueden reducir a un mapa simple INE→tipo cuando existen varias localidades con el mismo código.
+
+**Pendiente antes de habilitar cálculo automático:** transcribir y revisar íntegramente las cinco tablas en un catálogo versionado, validar las excepciones de núcleo, incorporar la selección geográfica en el formulario y hacer que el servidor resuelva el tipo desde el catálogo. No se ha habilitado todavía el 5/4/3 rural en producción ni se ha cambiado el criterio de elegibilidad del motor. El PR sigue sin estar listo para fusionar.
