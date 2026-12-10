@@ -71,10 +71,10 @@
 <script src="itp-vehiculos-gratis.js?v=20261210-1" defer></script>
 <main id="premium-calculator" class="container itp-shell" data-premium-area hidden>
     <div class="itp-intro">
-      <span class="itp-pill">ANDALUCÍA · EJERCICIO 2026</span>
+      <span class="itp-pill">ITP VEHÍCULOS PREMIUM · REGLAS TERRITORIALES 2026</span>
       <h1>Calculadora avanzada del ITP</h1>
-      <p class="lead">Simula la transmisión de un vehículo usado y consulta cómo se determina la base imponible, qué tipo puede corresponder y qué documentación conviene comprobar antes de presentar el modelo 621.</p>
-      <p class="itp-note">La herramienta separa el cálculo matemático de la valoración fiscal: no inventa el precio oficial de un modelo ni sustituye la valoración de la Agencia Tributaria de Andalucía.</p>
+      <p class="lead">Analiza la transmisión de un vehículo usado según la comunidad autónoma competente, sus reglas especiales, antigüedad, cilindrada, potencia fiscal y valoración fiscal. El motor aplica exclusivamente reglas verificadas para el ejercicio seleccionado.</p>
+      <p class="itp-note">La herramienta separa la regla tributaria de la valoración del vehículo. Si falta un dato legal determinante o una regla no está verificada, el servidor detendrá el cálculo y solicitará revisión.</p>
       <p class="itp-note">El desplegable utiliza un catálogo comercial de marcas y modelos. No está conectado al anexo fiscal del BOE ni devuelve precios tributarios: consulta ATRIAN o las tablas de 2026 e introduce el importe correspondiente. Para quads, embarcaciones o vehículos no incluidos puedes introducir la marca y el modelo manualmente. <a href="https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/blob/main/VEHICLESDB-ATTRIBUTION.md" target="_blank" rel="noopener">Ver atribución y fuentes del catálogo</a>. Vehicle data by <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a>.</p>
     </div>
 
@@ -82,12 +82,30 @@
       <h2>1. Datos de la operación</h2>
       <div class="itp-grid">
         <div class="itp-field"><label for="itp-fecha">Fecha de compra / devengo</label><input id="itp-fecha" type="date" value="2026-12-10" min="2026-01-01" max="2026-12-31"><small>Determina la normativa y las tablas anuales que deben utilizarse.</small></div>
-        <div class="itp-field"><label for="itp-residencia">Residencia habitual del comprador</label><select id="itp-residencia"><option value="andalucia">Andalucía</option><option value="otra">Otra comunidad autónoma</option></select><small>La calculadora aplica tipos andaluces únicamente si corresponde la competencia territorial de Andalucía.</small></div>
+        <div class="itp-field"><label for="itp-residencia">Residencia habitual del comprador</label><select id="itp-residencia">
+          <option value="andalucia">Andalucía</option><option value="aragon">Aragón</option><option value="asturias">Principado de Asturias</option><option value="baleares">Illes Balears</option><option value="canarias">Canarias</option><option value="cantabria">Cantabria</option><option value="castilla-la-mancha">Castilla-La Mancha</option><option value="castilla-y-leon">Castilla y León</option><option value="cataluna">Cataluña</option><option value="extremadura">Extremadura</option><option value="galicia">Galicia</option><option value="la-rioja">La Rioja</option><option value="madrid">Comunidad de Madrid</option><option value="murcia">Región de Murcia</option><option value="navarra">Comunidad Foral de Navarra</option><option value="pais-vasco">País Vasco (territorio foral)</option><option value="comunitat-valenciana">Comunitat Valenciana</option>
+          <option value="ceuta">Ceuta</option><option value="melilla">Melilla</option>
+        </select><small>Para personas físicas se utiliza, con carácter general, la residencia habitual del adquirente. País Vasco requiere identificar y validar la normativa del territorio histórico.</small></div>
         <div class="itp-field"><label for="itp-vendedor">¿Quién vende el vehículo?</label><select id="itp-vendedor"><option value="particular">Particular (operación entre particulares)</option><option value="empresa">Empresa o profesional en su actividad</option><option value="revendedor">Compraventa / concesionario con régimen especial</option><option value="desconocido">No lo sé</option></select></div>
         <div class="itp-field"><label for="itp-operacion">Tipo de operación</label><select id="itp-operacion"><option value="compraventa">Compraventa onerosa</option><option value="donacion">Donación / transmisión gratuita</option><option value="herencia">Herencia</option><option value="otro">Otra operación</option></select><small>El simulador calcula compraventas onerosas; los demás supuestos requieren otro análisis tributario.</small></div>
       </div>
     </section>
 
+    <section class="itp-section">
+      <h2>2. Datos técnicos necesarios para la regla autonómica</h2>
+      <div class="itp-grid">
+        <div class="itp-field"><label for="itp-clase-premium">Clase tributaria del vehículo</label><select id="itp-clase-premium">
+          <option value="turismo">Automóvil turismo</option><option value="todoterreno">Todoterreno</option><option value="motocicleta">Motocicleta</option><option value="ciclomotor">Ciclomotor</option><option value="mixto">Vehículo mixto adaptable</option><option value="comercial">Comercial / industrial ligero</option><option value="camion">Camión</option><option value="autocaravana">Autocaravana / camper</option><option value="otro">Otro vehículo</option>
+        </select></div>
+        <div class="itp-field"><label for="itp-cilindrada">Cilindrada (cc)</label><input id="itp-cilindrada" type="number" min="0" max="20000" step="1" placeholder="Dato de ficha técnica"></div>
+        <div class="itp-field"><label for="itp-potencia-kw">Potencia eléctrica (kW)</label><input id="itp-potencia-kw" type="number" min="0" max="2000" step="0.01" placeholder="Solo si es eléctrico"></div>
+        <div class="itp-field"><label for="itp-mma">Masa máxima autorizada (kg)</label><input id="itp-mma" type="number" min="0" max="100000" step="1" placeholder="Necesaria para ciertos comerciales"></div>
+        <div class="itp-field"><label for="itp-territorio-foral">Territorio histórico (solo País Vasco)</label><select id="itp-territorio-foral"><option value="">No aplicable</option><option value="alava">Álava</option><option value="bizkaia">Bizkaia</option><option value="gipuzkoa">Gipuzkoa</option></select><small>La normativa foral se trata por separado; si eliges País Vasco, el cálculo queda sujeto a validación de la regla provincial.</small></div>
+      </div>
+      <label class="itp-check"><input id="itp-historico" type="checkbox"><span>El vehículo está oficialmente catalogado como histórico.</span></label>
+      <label class="itp-check"><input id="itp-actividad-economica" type="checkbox"><span>El comprador desarrolla una actividad económica y afectará el vehículo a ella.</span></label>
+      <label class="itp-check"><input id="itp-fin-vida-util" type="checkbox"><span>El vehículo se adquiere al final de su vida útil para valorización y eliminación conforme a la normativa de residuos.</span></label>
+    </section>
 
     <section class="itp-section">
       <h2>3. Precio y valoración fiscal</h2>
