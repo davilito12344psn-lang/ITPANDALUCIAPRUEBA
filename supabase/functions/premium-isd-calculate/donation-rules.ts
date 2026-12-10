@@ -1,5 +1,3 @@
-import { } from "./money.ts";
-
 export interface DonationBonusInput {
   date: string;
   base: bigint;
@@ -37,5 +35,5 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   const fundsOk = !(x.giftCash || x.giftArt12)
     || (is2026 && x.base <= 500000n)
     || x.fundsOrigin;
-  return formalized && x.voluntary && fundsOk;
+  return formalized && (!is2026 || x.voluntary) && fundsOk;
 }
