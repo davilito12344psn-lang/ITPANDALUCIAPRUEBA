@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.22 — CI #240 verde: 43 pruebas superadas y TypeScript correcto
+**Versión:** 1.23 — confirmaciones estrictas también en el módulo fiscal; 43 pruebas
 **Fecha de revisión:** 10-12-2026  
 **Estado:** GitHub Actions #240 comprobó TypeScript y ejecutó las 43 pruebas con 43 superadas y 0 fallidas en el commit `153f60d8c9923e42c872f6a0b889235f5b13e382`. CodeQL #50 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
@@ -479,3 +479,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48507969716
 - La prueba adicional confirma que la calculadora gratuita bloquea devengos canarios posteriores al 10/12/2026, igual que Premium.
 - CodeQL run **#50** está en curso sobre esta revisión; no se declara aprobado hasta que termine y se revisen los resultados.
+
+
+### Defensa en profundidad de las confirmaciones — 10/12/2026
+- El módulo fiscal canario, además de la Edge Function, exige que las confirmaciones TPO y de alcance sean el booleano literal `true`; no acepta cadenas truthy como `"true"` aunque se invoque directamente.
+- Se añaden aserciones unitarias para ambos casos al conjunto existente, que se mantiene en **43 pruebas**.
+- Commits: `4c4be430ca8c5e078faade319873c6d0daf4bdb0` y `4e0534dafea685d7386e23bf22f6766ba82f5c4e`.
+- La ejecución CI #240 validó la versión inmediatamente anterior con 43 pruebas; la nueva defensa en el módulo requiere confirmación en una nueva ejecución CI.
