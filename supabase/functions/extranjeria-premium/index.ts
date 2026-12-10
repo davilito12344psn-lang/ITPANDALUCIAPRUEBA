@@ -76,9 +76,10 @@ Deno.serve(async(req:Request)=>{
   }
   let admin=false;
   if(profile.es_admin===true){const {data:aal,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);admin=!error&&aal?.currentLevel==="aal2";}
-  const premium=profile.nivel==="premium";
-  if(!premium&&!admin)return reply({error:"Premium access required",code:"PREMIUM_REQUIRED"},403);
   if(profile.es_admin===true&&!admin)return reply({error:"Administrator MFA required",code:"MFA_REQUIRED",mfa_required:true},403);
+  const {data:serviceAllowed,error:serviceAccessError}=await supabase.rpc("puede_usar_servicio",{p_service_key:"immigration_casework",p_action:"create"});
+  if(serviceAccessError)return reply({error:"Service authorization unavailable",code:"ACCESS_CHECK_FAILED"},503);
+  if(serviceAllowed!==true&&!admin)return reply({error:"Your plan does not include this service",code:"SERVICE_ACCESS_REQUIRED"},403);
 
   if(req.method==="GET"){
     const params=new URLSearchParams(new URL(req.url).search);
