@@ -89,7 +89,7 @@ Cálculos:
 - No se han modificado archivos de producción.
 - No se ha desplegado ningún cambio.
 - No se ha alterado `app.js`, `styles.css`, `premium-document-upload.js` ni ningún módulo ajeno.
-- Los hashes CSP de scripts inline siguen pendientes de verificación criptográfica.
+- **CSP verificada estáticamente:** se calcularon los SHA-256 de los dos bloques `<script>` inline y ambos coinciden exactamente con los dos hashes declarados en `script-src`. No se detecta desajuste de hash en el archivo examinado.
 - La matriz funcional es una lectura de ramas del código, no una prueba end-to-end.
 
 ## 6. Próximas acciones
