@@ -179,6 +179,7 @@ function calc(x:Record<string,unknown>){
   break;
  }
  case "canarias": {
+  // Canary-only rules live in a separate module; no other regional rule is delegated here.
   const canariasResult=calculateCanariasHousingITP({
     date,base,use,profile,eligibleBuyerShare,
     canariasNoHome,canariasPriorHomeSold,canariasMinimumFamily,canariasIncome,canariasSavingsIncome,
