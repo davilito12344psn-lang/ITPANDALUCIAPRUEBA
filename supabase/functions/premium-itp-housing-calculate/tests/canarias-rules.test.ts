@@ -528,6 +528,8 @@ Deno.test("Canarias: el resultado explica por qué no se aplica el 5 %", () => {
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
+  assert(client.includes("if (wasCanarias && !isCanarias)") && client.includes("field.checked = false") && client.includes("field.value = \"\""), "Premium debe borrar confirmaciones y valores canarios al cambiar a otra comunidad.");
+  assert(freeCalculator.includes("if(wasCanarias&&!isCanarias)") && freeCalculator.includes('"house-canarias-free-residence-commitment"'), "Free debe borrar las confirmaciones canarias al cambiar de comunidad.");
   assert(html.includes("segundas y ulteriores entregas de viviendas usadas sujetas a TPO") && html.includes("segundas o ulteriores entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
   assert(html.includes("BOE-A-1993-25359") && html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la ley estatal de ITP, la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
   assert(html.includes("las viviendas asequibles incentivadas de la Ley 7/2026 no son viviendas protegidas") && html.includes("el 0 % del art. 34 exige calificación de vivienda protegida"), "La interfaz debe impedir confundir vivienda asequible incentivada con VPO para el 0 % del art. 34.");
