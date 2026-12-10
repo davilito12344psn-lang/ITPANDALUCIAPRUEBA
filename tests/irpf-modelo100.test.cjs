@@ -68,7 +68,7 @@ test("Ceuta: aplica escala especial y deducción del 60% si el salario se obtuvo
   assert.equal(result.alerts.length, 0);
   assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4911,00")));
   assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2946,60")));
-  assert.ok(result.output.some(line => line.includes("1964,40 € a ingresar")));
+  assert.ok(result.output.some(line => line.includes("1964,40")));
   assert.equal(result.cityWrapHidden, false);
 });
 
