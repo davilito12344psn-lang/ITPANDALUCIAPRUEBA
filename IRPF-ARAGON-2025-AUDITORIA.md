@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado cuatro deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), alquiler vinculado a dación en pago (0876) y mayores de 70 años (0878). Las otras quince siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado cinco deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876) y mayores de 70 años (0878). Las otras catorce siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -217,3 +217,13 @@ El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con No
 Se incorpora el régimen general de la deducción del 5% de las cantidades satisfechas en 2025 por adquisición o rehabilitación de la primera vivienda habitual, con base máxima de 9.040 € (deducción máxima 452 €). Requiere residencia habitual en Aragón, edad inferior a 36 años, no haber sido propietario de ninguna otra vivienda, adquisición/rehabilitación desde 1-1-2012 y ubicación en municipio aragonés de menos de 3.000 habitantes o entidad local menor/singular separada de la capitalidad. También se exige cumplir el requisito patrimonial de la normativa estatal vigente a 31-12-2012 y que la suma de bases imponibles general y del ahorro menos el mínimo del contribuyente y el de descendientes no supere 21.000 € en individual. Como el motor bloquea descendientes en Aragón, el umbral se calcula como base general menos mínimo personal (5.550 €); no se admite fiscalidad diferenciada (7,5%), ni tributación conjunta. Casilla 0874.
 
 Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-rehabilitacion-vivienda-habitual-nucleos-analogos.html
+
+### Quinta deducción implementada: adquisición o rehabilitación de vivienda en núcleo rural
+
+Se incorpora en Básica y Premium la deducción del 5% de las cantidades satisfechas en 2025 por la adquisición o rehabilitación de la primera vivienda habitual situada en un municipio aragonés de menos de 3.000 habitantes, o en entidad local menor/singular separada de la capitalidad. Requiere residencia habitual en Aragón, edad inferior a 36 años, adquisición/rehabilitación desde 1-1-2012, no haber sido propietario de ninguna otra vivienda, vivienda habitual y cumplimiento del requisito patrimonial estatal. La base máxima anual es 9.040 € (deducción máxima 452 €). El límite de renta para declaración individual es base imponible general + ahorro menos mínimo personal y descendientes ≤21.000 €. El motor limitado a nómina individual sin descendientes/ahorro utiliza base general menos mínimo personal de 5.550 €. La fiscalidad diferenciada (7,5%) y los asentamientos de riesgo se excluyen y no se simulan. Se devuelve en la casilla 0874.
+
+Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-rehabilitacion-vivienda-habitual-nucleos-analogos.html
+
+### Suite automatizada
+
+La suite CI de la rama contiene 33 pruebas y la última ejecución ha finalizado con 33 correctas y 0 fallos en Node 22. Incluye la deducción de vivienda rural y su límite de base, además de las cuatro deducciones aragonesas previamente implementadas.
