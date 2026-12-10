@@ -57,3 +57,11 @@ export async function readLimitedJson(
   }
   return parsed as Record<string, unknown>;
 }
+
+/** Backwards-compatible name for the site-activity object reader. */
+export async function readLimitedJsonObject(
+  request: Request,
+  maxBytes: number,
+): Promise<Record<string, unknown>> {
+  return readLimitedJson(request, maxBytes);
+}
