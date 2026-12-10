@@ -305,3 +305,10 @@ Se ha completado la captura de datos adicionales necesarios para que las deducci
 La correspondencia se ha cotejado con el Anexo B.1, B.11 y B.14 del Modelo D-100 2025 aprobado por Orden HAC/277/2026, BOE-A-2026-7041, páginas 45931 y 45941–45944: https://www.boe.es/boe/dias/2026/03/27/pdfs/BOE-A-2026-7041.pdf
 
 La casilla total 0564 continúa sin generarse automáticamente: el formulario oficial suma solo determinadas casillas y la integración completa del resto de líneas autonómicas debe validarse contra Renta WEB antes de producir un Modelo 100 integral.
+
+
+### Corrección normativa: ayuda doméstica y progenitores sin pareja
+
+El supuesto general de la deducción por ayuda doméstica también comprende a la persona titular del hogar familiar que sea madre/padre de hijos con derecho al mínimo por descendientes y obtenga rendimientos del trabajo o actividades económicas, sin exigir cónyuge o pareja. La interfaz y el motor incorporan ahora una vía expresa para progenitores sin cónyuge/pareja inscrita; se mantiene la vía de pareja (ambos deben obtener rendimientos) y la vía por edad ≥75 años de cualquiera de los miembros inscritos. El motor sigue limitado a contribuyentes de 18–64 años, por lo que no cubre al titular de 75 años o más cuando no existe cónyuge/pareja mayor de 75.
+
+Fuente AEAT, Manual Renta 2025, «Por ayuda doméstica»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/ayuda-domestica.html
