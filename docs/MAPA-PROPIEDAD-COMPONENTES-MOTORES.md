@@ -39,11 +39,11 @@ Establecer qué motor o servicio es propietario de cada componente para que los 
 | Código | Componentes/rutas principales conocidas | Observaciones de propiedad |
 |---|---|---|
 | `PLAT-AUTH` | `cuenta.html`; `premium.html` (acceso/cuenta); `admin-mfa-setup.js`; `supabase/functions/premium-access/index.ts`; `supabase/functions/owner-manage-member/index.ts`; migraciones de roles/MFA | Las páginas contienen navegación y contenido además de autenticación; separar módulos internos antes de automatizar. |
-| `PLAT-DOC` | `documentos.html`; `expedientes.js`; `premium-document-upload.js`; `supabase/functions/extract-premium-document/index.ts`; `supabase/functions/map-premium-document-fields/index.ts`; migraciones de almacenamiento/documentos | Custodia, carga, extracción, mapeo y expediente. La interpretación fiscal del dato importado pertenece al motor consumidor. |
+| `PLAT-DOC` | `documentos.html`; `premium-document-upload.js`; `supabase/functions/extract-premium-document/index.ts`; `supabase/functions/map-premium-document-fields/index.ts`; migraciones de almacenamiento/documentos | Custodia, carga, extracción y mapeo genérico de archivos. La interpretación fiscal pertenece al motor consumidor. La gestión del caso/expediente se propone separar como PLAT-CASE. |
 | `PLAT-AI` | `asistente-ia.js`; `asistente-ia.css`; `supabase/functions/itprf-site-assistant/index.ts` | Asistente general. No sustituye a los motores especializados ni al panel de revisión. |
 | `PLAT-AUDIT` | `supabase/functions/site-activity/index.ts`; `scripts/security-audit.mjs`; `scripts/security-edge-config-audit.mjs`; `scripts/security-runtime-smoke.mjs`; migraciones `site_activity...` | Auditoría, telemetría y pruebas. Los scripts de pruebas pueden cubrir muchos motores; no deben incrementar automáticamente la versión de todos ellos. |
-| `PLAT-NOTIFY` | `comunicacion-prioritaria.js`; `supabase/functions/notify-owner/index.ts`; migraciones de rate limit y canal prioritario | Entrega de notificaciones. El contenido jurídico del mensaje pertenece al emisor. |
-| `PLAT-ADMIN` | `administracion.html`; `administracion.js`; `administracion.css`; `supabase/functions/admin-moderation/index.ts`; documentos de administración | Moderación y gestión administrativa. No apropiarse de MFA/identidad, que pertenece a `PLAT-AUTH`. |
+| `PLAT-NOTIFY` | `contacto-form.js`; `supabase/functions/notify-owner/index.ts`; migraciones de rate limit | Entrega de correo y avisos. El contenido jurídico del mensaje pertenece al emisor. Las conversaciones persistentes del canal prioritario se proponen separar como PLAT-COMMS. |
+| `PLAT-ADMIN` | `administracion.html`; `administracion.js`; `administracion.css`; `supabase/functions/admin-moderation/index.ts`; documentos de administración | Panel, moderación, suspensiones y recuperación administrativa. No apropiarse de MFA/identidad, que pertenece a `PLAT-AUTH`. La consulta de actividad pertenece a PLAT-AUDIT. |
 | `PLAT-VEH-DATA` | `vehicles-catalog.json`; `supabase/functions/premium-itp-vehicle-lookup/index.ts`; migración `20261210000000_create_vehicle_price_tables_2026.sql` | Catálogo, búsqueda y datos de valoración. No calcula la liquidación tributaria. |
 
 ## 5. Componentes que requieren decisión de arquitectura
@@ -70,6 +70,7 @@ El árbol contiene componentes y dominios funcionales que no deben asignarse a l
 ## 7. Pendientes para cerrar propiedad
 
 - Identificar subcomponentes dentro de páginas mixtas (`cuenta.html`, `premium.html`, `calculadora-premium.js`, `app.js`).
+- Aprobar o descartar los códigos candidatos PLAT-CASE, PLAT-COMMS, PLAT-SHELL, LEGAL-AGR y BIZ-START.
 - Revisar migraciones de casos profesionales y asignarlas a un servicio de expedientes/casos, no asumir que pertenecen a documentos.
 - Resolver propiedad de los tres monitores desplegados sin fuente localizada.
 - Definir si Agraria y Empresa desde cero serán motores canónicos propios.
@@ -79,3 +80,16 @@ El árbol contiene componentes y dominios funcionales que no deben asignarse a l
 ## 8. Límite de alcance
 
 Este documento organiza la propiedad conceptual y técnica a partir de rutas localizadas. No certifica que cada consumidor esté conectado, no valida cálculos, no modifica código, migraciones, permisos, secretos, configuración ni despliegues. Cualquier implementación automática requerirá revisión y autorización específica.
+
+
+## 9. Decisión de propiedad ampliada: expedientes, comunicación y shell
+
+La revisión de las fuentes y migraciones de `main` distingue responsabilidades que antes estaban agrupadas de forma demasiado amplia. Véase [DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md](DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md).
+
+- `expedientes.js`, las tablas `expedientes`/`expediente_mensajes` y las migraciones `professional_case_*` forman un flujo de casos y asignación profesional. Candidato separado `PLAT-CASE`; no confundirlo con custodia documental PLAT-DOC.
+- `comunicacion-prioritaria.js`, `priority_conversations`, `priority_messages` y sus RPC/migraciones forman un canal de conversación persistente. Candidato `PLAT-COMMS`; `notify-owner` y el correo del formulario general siguen en PLAT-NOTIFY.
+- `site_activity_events` y `site-activity` son PLAT-AUDIT aunque su panel se encuentre en el área administrativa.
+- `app.js`/ `index.html` siguen como shell pendiente de descomposición; no se asigna el archivo entero a un motor.
+- Agraria y Empresa desde cero permanecen como dominios candidatos sin código canónico aprobado.
+
+Los códigos candidatos PLAT-CASE, PLAT-COMMS, PLAT-SHELL, LEGAL-AGR y BIZ-START no se añaden todavía al manifiesto como motores activos ni reciben versión. Su aprobación de alcance queda pendiente.
