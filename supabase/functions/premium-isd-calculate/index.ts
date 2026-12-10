@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
 import { donationBonusEligible } from "./donation-rules.ts";
-import { calculateEstateInventory, calculateInheritance, validateBeneficiaryAllocation } from "./inheritance-rules.ts";
+import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -41,32 +41,30 @@ Deno.serve(async(req:Request)=>{
    }));
    estateInventory=inventory.assets;
    if(!Array.isArray(x.beneficiaries))throw new Error("El reparto individualizado de herederos es obligatorio. Identifica a cada heredero, su grupo y su porcentaje.");
-   const allocations=validateBeneficiaryAllocation(x.beneficiaries.map((item,index)=>{
-    if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Heredero no válido en la posición "+(index+1)+".");
-    const beneficiary=item as Record<string,unknown>;
-    if(typeof beneficiary.name!=="string"||typeof beneficiary.group!=="string")throw new Error("Cada heredero debe incluir nombre y grupo de parentesco.");
-    return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100)};
+   const distribution=calculateInheritanceDistribution({
+    assets:inventory.total,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
+    charges:n(x.charges,"cargas"),debts:n(x.debts,"deudas"),expenses:n(x.expenses,"gastos deducibles"),
+    exemptions:n(x.exemptions,"exenciones comunes"),legacies:n(x.legacies,"legados"),
+    insurance:n(x.insurance,"seguros de vida"),householdReviewed:x.householdReviewed===true,
+    ownershipReviewed:x.estateOwnershipReviewed===true,
+    beneficiaries:x.beneficiaries.map((item,index)=>{
+     if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Heredero no válido en la posición "+(index+1)+".");
+     const beneficiary=item as Record<string,unknown>;
+     if(typeof beneficiary.name!=="string"||typeof beneficiary.group!=="string")throw new Error("Cada heredero debe incluir nombre y grupo de parentesco.");
+     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100)};
+    }),
+   });
+   estateBeforeLegacies=inventory.total;mass=inventory.total;
+   individual=distribution.individual;base=distribution.individual;reduction=distribution.reduction;
+   inheritanceTaxable=distribution.taxable;inheritanceGross=distribution.gross;
+   inheritancePreBonus=distribution.preBonus;inheritanceDue=distribution.due;
+   beneficiaryResults=distribution.beneficiaries.map(beneficiary=>({
+    name:beneficiary.name,group:beneficiary.group,share:Number(beneficiary.share)/100,
+    individual:asEuros(beneficiary.individual),reduction:asEuros(beneficiary.reduction),
+    taxable:asEuros(beneficiary.taxable),gross:asEuros(beneficiary.gross),
+    coefficient:beneficiary.coefficient,preBonus:asEuros(beneficiary.preBonus),
+    bonus:beneficiary.bonus/100,due:asEuros(beneficiary.due),
    }));
-   estateBeforeLegacies=inventory.total;
-   mass=inventory.total;
-   for(const beneficiary of allocations){
-    const result=calculateInheritance({
-     assets:inventory.total,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
-     charges:n(x.charges,"cargas"),debts:n(x.debts,"deudas"),expenses:n(x.expenses,"gastos deducibles"),
-     exemptions:n(x.exemptions,"exenciones comunes"),legacies:n(x.legacies,"legados"),share:beneficiary.share,
-     insurance:n(x.insurance,"seguros de vida"),householdReviewed:x.householdReviewed===true,
-     ownershipReviewed:x.estateOwnershipReviewed===true,group:beneficiary.group,
-    });
-    const taxablePart=result.individual>result.reduction?result.individual-result.reduction:0n;
-    const grossPart=tariff(taxablePart);
-    const coefficientTenths=beneficiary.group==="I"||beneficiary.group==="II"?10n:beneficiary.group==="III"?15n:19n;
-    const preBonusPart=divRound(grossPart*coefficientTenths,10n);
-    const bonusPart=beneficiary.group==="I"||beneficiary.group==="II"?0.99:0;
-    const duePart=bonusPart===0.99?divRound(preBonusPart,100n):preBonusPart;
-    individual+=result.individual;base+=result.individual;reduction+=result.reduction;
-    inheritanceTaxable+=taxablePart;inheritanceGross+=grossPart;inheritancePreBonus+=preBonusPart;inheritanceDue+=duePart;
-    beneficiaryResults.push({name:beneficiary.name,group:beneficiary.group,share:Number(beneficiary.share)/100,individual:asEuros(result.individual),reduction:asEuros(result.reduction),taxable:asEuros(taxablePart),gross:asEuros(grossPart),coefficient:Number(coefficientTenths)/10,preBonus:asEuros(preBonusPart),bonus:bonusPart,due:asEuros(duePart)});
-   }
    model="Modelos 660 y 650";reason="Masa hereditaria inventariada y reparto individual por heredero, con reducción, coeficiente y bonificación calculados separadamente.";
   }else{
    const gift=n(x.giftValue,"valor de la donación"),giftCharges=n(x.giftCharges,"cargas y deudas asumidas");
