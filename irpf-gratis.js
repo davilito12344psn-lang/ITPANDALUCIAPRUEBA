@@ -43,7 +43,7 @@ calc.addEventListener("click",()=>{
  const ceutaMelillaDeduction=cityWork?round2(gross*.60):0;
  const workIncomeDeductionRaw=salary<=16576?340:salary<18276?round2(340-.2*(salary-16576)):0;
  const workIncomeDeduction=round2(Math.min(workIncomeDeductionRaw,Math.max(0,gross-ceutaMelillaDeduction-aragonDeductionsTotal)));
- const balance=round2(gross-ceutaMelillaDeduction-aragonEcologicalDonationDeduction-workIncomeDeduction-withheld),box=$("free-irpf-result");
+ const balance=round2(gross-ceutaMelillaDeduction-aragonDeductionsTotal-workIncomeDeduction-withheld),box=$("free-irpf-result");
  box.replaceChildren();
  const lines=[["Territorio de residencia habitual",community],["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Deducción Aragón · donaciones ecológicas e I+D (casilla 0870)", "−"+money(aragonEcologicalDonationDeduction)],["Deducción Aragón · inversión MAB (casilla 0872)", "−"+money(aragonMabDeduction)],["Deducción por rentas obtenidas en Ceuta/Melilla", "−"+money(ceutaMelillaDeduction)],["Deducción por obtención de rendimientos del trabajo (DA 61 LIRPF)", "−"+money(workIncomeDeduction)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];
  for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}
