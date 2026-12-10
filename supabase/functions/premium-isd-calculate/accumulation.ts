@@ -56,7 +56,7 @@ export function calculateAccumulatedTax(input: AccumulatedTaxInput): Accumulated
   const effectiveRateBasisPoints = divRound(theoreticalTaxQuota * 10000n, theoreticalTaxableBase);
   const currentTaxQuota = divRound(input.currentTaxableBase * effectiveRateBasisPoints, 10000n);
   return {
-    currentTaxableBase,
+    currentTaxableBase: input.currentTaxableBase,
     priorTaxableBase,
     theoreticalTaxableBase,
     theoreticalGrossQuota,
