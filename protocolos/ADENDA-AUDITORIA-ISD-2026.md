@@ -1449,3 +1449,16 @@ Fuente: BOE, Ley 5/2021, artículo 35: https://www.boe.es/eli/es/an/l/2021/10/20
 Se ha añadido la función pura `calculateDonationOfIndividualBusiness`. Recibe como entrada el valor neto cualificado ya revisado conforme al artículo 11 de la Ley del Impuesto sobre el Patrimonio; no calcula por sí misma el inventario contable, los bienes afectos ni las deudas. Aplica el 99% al valor neto cualificado y exige las confirmaciones de actividad, rendimientos, mantenimiento y, en grupo IV, contrato, antigüedad y dirección.
 
 **Límite:** no está integrada en la interfaz ni en el cálculo de Modelo 651/Premium. La excepción de jubilación/incapacidad se mantiene como confirmación de revisión individual y no se presume automáticamente por una casilla genérica. Antes de integrar debe revisarse la evidencia de quién continúa la actividad y la regla de bienes comunes a cónyuges/parejas equiparadas. Sin despliegue ni fusión.
+
+
+## 61.1 CI satisfactoria de la base de reglas del artículo 35
+
+La ejecución **162** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48499853693`
+- Commit probado: `d530731e0436c63d9c3648b9dec207b15d5ecaf2`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias, incluidas las pruebas del artículo 35 y los requisitos adicionales de grupo IV.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499853693
+
+La función utiliza como entrada un valor neto cualificado ya revisado; no sustituye la valoración fiscal ni está conectada todavía al Modelo 651. No se ha desplegado.
