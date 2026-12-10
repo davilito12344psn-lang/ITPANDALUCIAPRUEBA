@@ -203,7 +203,7 @@ function calc(x:Record<string,unknown>){
   tax=base*.09;
   reason="Tipo general del 9 %";
   source="Ley 8/2013, arts. 19.1, 19.2, 19.6, 19.9 y 22; Ley 1/2026, vigente desde 31-03-2026";
-  const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue);
+  const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue);
   let clmTerritory: ReturnType<typeof resolveClmRuralRate> | null = null;
   if(use==="habitual"&&firstHome){
     if(clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: las operaciones con garajes, trasteros, otros anejos o contratos separados requieren revisión documental hasta completar la regla específica de las consultas 158/2026 y 173/2026.");
