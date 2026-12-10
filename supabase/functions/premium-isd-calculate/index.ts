@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
 import { donationBonusEligible } from "./donation-rules.ts";
+import { calculateInheritance } from "./inheritance-rules.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -30,20 +31,26 @@ Deno.serve(async(req:Request)=>{
   n(x.previousDonations,"donaciones anteriores");if(x.noPriorGiftsConfirmed!==true)throw new Error("Confirma que no existen donaciones anteriores acumulables del mismo donante al mismo adquirente: tres años para donaciones y cuatro años para herencias. Si existen, el cálculo automático queda bloqueado.");if(Number(x.previousDonations)>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
-   const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
-   if(x.estateOwnershipReviewed!==true)throw new Error("Confirma que los bienes introducidos son exclusivamente la parte que pertenecía al causante, una vez liquidado el régimen económico matrimonial y separada la titularidad de terceros.");
-   if(Number(x.added)>0||Number(x.charges)>0||Number(x.debts)>0||Number(x.expenses)>0)throw new Error("Bienes adicionables, cargas, deudas y gastos requieren identificación y comprobación individual conforme a la LISD. Este simulador aún no los calcula.");
-   if(x.householdReviewed!==true)throw new Error("Confirma la revisión del ajuar doméstico. Si existe ajuar sujeto a presunción o cálculo, el supuesto queda fuera del simulador.");
-   if(Number(x.household)>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
-   if(Number(x.exemptions)>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
-   if(Number(x.legacies)>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
-    if(Number(x.insurance)>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
-   if(Number(x.share)>100)throw new Error("La participación no puede superar el 100%.");
-   const estateRaw=assets+household+added-charges-debts-expenses-exemptions;
-   estateBeforeLegacies=estateRaw>0n?estateRaw:0n;
-   mass=estateBeforeLegacies>legacies?estateBeforeLegacies-legacies:0n;
-   individual=divRound(mass*share,10000n);base=individual;
-   reduction=group==="I"||group==="II"?100000000n:group==="III"?1000000n:0n;
+   const result=calculateInheritance({
+    assets:n(x.assets,"bienes y derechos"),
+    household:n(x.household,"ajuar"),
+    added:n(x.added,"bienes adicionables"),
+    charges:n(x.charges,"cargas"),
+    debts:n(x.debts,"deudas"),
+    expenses:n(x.expenses,"gastos deducibles"),
+    exemptions:n(x.exemptions,"exenciones comunes"),
+    legacies:n(x.legacies,"legados"),
+    share:n(x.share,"participación",100),
+    insurance:n(x.insurance,"seguros de vida"),
+    householdReviewed:x.householdReviewed===true,
+    ownershipReviewed:x.estateOwnershipReviewed===true,
+    group,
+   });
+   estateBeforeLegacies=result.mass;
+   mass=result.mass;
+   individual=result.individual;
+   base=result.individual;
+   reduction=result.reduction;
    model="Modelos 660 y 650";reason="Masa hereditaria neta y participación individual; los seguros de vida se liquidan separadamente.";
   }else{
    const gift=n(x.giftValue,"valor de la donación"),giftCharges=n(x.giftCharges,"cargas y deudas asumidas");
