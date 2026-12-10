@@ -78,31 +78,57 @@ Deno.serve(async (req: Request) => {
       if (regime !== "general") return reply({ status: "unsupported_regime", message: "Esta función solo calcula el régimen general. Para módulos, REDA u otros regímenes utiliza su apartado específico." });
       if (flag(x.rectifying)) return reply({ status: "unsupported_rectification", message: "No se calcula una autoliquidación rectificativa o complementaria: requiere analizar el período, las casillas y el formulario oficial." });
       const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+      const output0Base = amount(x.output0Base ?? 0, "base al 0 %");
+      const euBase = amount(x.euBase ?? 0, "base intracomunitaria devengada");
+      const reverseBase = amount(x.reverseBase ?? 0, "base por inversión del sujeto pasivo");
+      const reverseOutput = amount(x.reverseOutput ?? 0, "cuota por inversión del sujeto pasivo");
+      const modBase = amount(x.modBase ?? 0, "modificación de bases devengadas", -1000000000);
+      const modQuota = amount(x.modQuota ?? 0, "modificación de cuotas devengadas", -1000000000);
       const output21 = round2(amount(x.output21, "base repercutida al 21 %") * 0.21);
       const output10 = round2(amount(x.output10, "base repercutida al 10 %") * 0.10);
       const output4 = round2(amount(x.output4, "base repercutida al 4 %") * 0.04);
       const otherOutput = amount(x.otherOutput, "otras cuotas devengadas", -1000000000);
       const euOutput = amount(x.euOutput, "cuotas devengadas intracomunitarias");
+      const recargo05 = round2(amount(x.recargo05Base ?? 0, "base recargo 0,50 %") * 0.005);
+      const recargo14 = round2(amount(x.recargo14Base ?? 0, "base recargo 1,40 %") * 0.014);
+      const recargo52 = round2(amount(x.recargo52Base ?? 0, "base recargo 5,20 %") * 0.052);
+      const recargo175 = round2(amount(x.recargo175Base ?? 0, "base recargo 1,75 %") * 0.0175);
+      const recargoModBase = amount(x.recargoModBase ?? 0, "modificación base recargo", -1000000000);
+      const recargoModQuota = amount(x.recargoModQuota ?? 0, "modificación cuota recargo", -1000000000);
       const input21 = round2(amount(x.input21, "base deducible al 21 %") * 0.21);
       const input10 = round2(amount(x.input10, "base deducible al 10 %") * 0.10);
       const input4 = round2(amount(x.input4, "base deducible al 4 %") * 0.04);
+      const investmentInputBase = amount(x.investmentInputBase ?? 0, "base bienes de inversión interiores");
+      const investmentInputQuota = amount(x.investmentInputQuota ?? 0, "cuota bienes de inversión interiores");
+      const importsBase = amount(x.importsBase ?? 0, "base importaciones corrientes");
       const imports = amount(x.imports, "IVA deducible de importaciones");
+      const importsInvestmentBase = amount(x.importsInvestmentBase ?? 0, "base importaciones bienes de inversión");
+      const importsInvestmentQuota = amount(x.importsInvestmentQuota ?? 0, "cuota importaciones bienes de inversión");
+      const euInputBase = amount(x.euInputBase ?? 0, "base intracomunitaria corriente deducible");
       const euInput = amount(x.euInput, "IVA deducible intracomunitario");
+      const euInvestmentBase = amount(x.euInvestmentBase ?? 0, "base intracomunitaria bienes de inversión");
+      const euInvestmentQuota = amount(x.euInvestmentQuota ?? 0, "cuota intracomunitaria bienes de inversión");
+      const dedCorrectionBase = amount(x.dedCorrectionBase ?? 0, "base rectificación deducciones", -1000000000);
+      const dedCorrectionQuota = amount(x.dedCorrectionQuota ?? 0, "cuota rectificación deducciones", -1000000000);
+      const agriCompensation = amount(x.agriCompensation ?? 0, "compensaciones régimen agrario");
+      const investmentRegularization = amount(x.investmentRegularization ?? 0, "regularización bienes de inversión", -1000000000);
+      const prorataRegularization = amount(x.prorataRegularization ?? 0, "regularización prorrata", -1000000000);
       const otherInput = amount(x.otherInput, "otras cuotas deducibles", -1000000000);
-      const regularization = amount(x.regularization, "regularización", -1000000000);
+      const regularization = amount(x.regularization, "otros ajustes deducibles", -1000000000);
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
-      const outputTotal = round2(output21 + output10 + output4 + otherOutput + euOutput);
-      const inputTotal = round2(input21 + input10 + input4 + imports + euInput + otherInput + regularization);
+      const outputTotal = round2(output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargoModQuota);
+      const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
       const generalResult = round2(outputTotal - inputTotal);
       const carryApplied = round2(Math.min(carry, Math.max(0, generalResult + importPending)));
       const carryRemaining = round2(Math.max(0, carry - carryApplied));
       const result = round2(generalResult + importPending - carryApplied + annualAdjustment);
       return reply({
         status: "calculated", mode,
-        output21, output10, output4,
-        input21, input10, input4,
+        output0Base, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
+        recargo05, recargo14, recargo52, recargo175, recargoModBase, recargoModQuota,
+        input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
         outputTotal, inputTotal, generalResult, carry, carryApplied, carryRemaining,
         importPending, annualAdjustment, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
