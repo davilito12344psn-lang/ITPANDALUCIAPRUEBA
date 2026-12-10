@@ -2,7 +2,7 @@ name: Regional housing validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/itp-vivienda-asturias-premium-v3]
     paths:
       - 'supabase/functions/premium-itp-housing-calculate/**'
       - 'calculadora-itp-viviendas.html'
