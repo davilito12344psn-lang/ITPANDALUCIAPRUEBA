@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. No se considera implementada ninguna deducción por el mero hecho de estar inventariada. La calculadora Básica y el motor Premium tienen la escala autonómica de Aragón y el mínimo general común, pero no calculan todavía deducciones autonómicas aragonesas.
+Estado: auditoría normativa inicial en curso. Se ha implementado una deducción de las diecinueve inventariadas (donaciones ecológicas e I+D, casilla 0870) en Básica y Premium. Las otras dieciocho siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -145,7 +145,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico, ISDT y residencia plurianual. Debe validarse contra los listados oficiales de asentamientos por rangos.
 - Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
 - No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
-- No se ha asignado aún ninguna casilla del Modelo 100 a una fórmula de Aragón en el motor. Cada casilla y sus datos adicionales deben mapearse desde el anexo oficial 2025 antes de activar la implementación.
+- Las diecinueve deducciones se han asociado a sus casillas oficiales del anexo B.1; solo la casilla 0870 tiene fórmula activa. Los anexos auxiliares B.8, B.11 y B.12 se identifican en la tabla de trazabilidad y deben incorporarse junto con las fórmulas restantes.
 
 ## 6. Estado de implementación
 
@@ -154,7 +154,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
 - Deducciones autonómicas: 1 de 19 implementada: donaciones ecológicas e I+D (20% de donaciones dinerarias puras y simples, límite 10% de la cuota íntegra autonómica), casilla 0870. Las otras 18 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
-- La Calculadora Básica sigue siendo una estimación salarial simplificada y no aplica deducciones autonómicas aragonesas.
+- La Calculadora Básica sigue siendo una estimación salarial simplificada; solo aplica la deducción aragonesa de donaciones ecológicas/I+D (0870), no las otras dieciocho.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
 
 
