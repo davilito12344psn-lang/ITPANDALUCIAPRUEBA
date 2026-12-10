@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co https://yfshrpzfvmrrpwscjhjz.supabase.co; upgrade-insecure-requests">
 <meta name="description" content="Panel privado de administración de ITP Andalucía.">
 <title>Administración | ITP Andalucía</title>
 <link rel="stylesheet" href="styles.css?v=20261209-motion1">
@@ -98,6 +98,30 @@
 </div>
 <div id="site-activity-list" class="admin-data-list"><p class="admin-empty">Cargando actividad...</p></div>
 <p class="admin-footnote">La actividad anterior a la puesta en marcha no puede reconstruirse. Las interacciones muestran la acción iniciada en la interfaz, no necesariamente que una operación posterior haya finalizado correctamente.</p>
+</section>
+
+<section class="admin-section admin-surface admin-moderation" id="engine-registry-section" hidden>
+  <div class="admin-section-title">
+    <div><p class="eyebrow">ERSC · CONTROL CENTRAL</p><h2>Registro de motores y versiones</h2><p>Inventario técnico, releases, huellas SHA-256 e historial encadenado. Solo el propietario con MFA AAL2 puede operar este módulo.</p></div>
+    <button id="engine-registry-refresh" class="btn btn-secondary" type="button">Actualizar registro</button>
+  </div>
+  <p id="engine-registry-status" class="admin-footnote" role="status" aria-live="polite">Conectando con el entorno aislado de pruebas…</p>
+  <form id="engine-create-form" class="engine-create-form">
+    <h3>Registrar un motor</h3>
+    <div class="admin-toolbar">
+      <label for="engine-new-key">Identificador técnico</label><input id="engine-new-key" type="text" maxlength="64" pattern="[a-z][a-z0-9-]{2,63}" placeholder="ej. irpf-engine" required>
+      <label for="engine-new-name">Nombre</label><input id="engine-new-name" type="text" maxlength="120" placeholder="Motor IRPF" required>
+    </div>
+    <label class="admin-field-label" for="engine-new-description">Descripción</label>
+    <textarea id="engine-new-description" rows="2" maxlength="2000" placeholder="Responsabilidad y alcance del motor…"></textarea>
+    <label class="admin-field-label" for="engine-new-path">Ruta del código (opcional)</label>
+    <input id="engine-new-path" type="text" maxlength="500" placeholder="calculadora-irpf.js">
+    <button class="btn btn-primary" type="submit">Registrar como pendiente de auditoría</button>
+    <p class="admin-footnote">Cada motor nuevo comienza en 0.0.0 y estado «Pendiente de inventario». No se asigna una versión histórica sin verificar el código.</p>
+  </form>
+  <div id="engine-registry-list" class="admin-data-list"><p class="admin-empty">Cargando motores…</p></div>
+  <div class="admin-section-title engine-history-heading"><div><p class="eyebrow">TRAZABILIDAD</p><h3>Historial de releases</h3></div></div>
+  <div id="engine-registry-history" class="admin-data-list"><p class="admin-empty">Cargando historial…</p></div>
 </section>
 </div>
 </main>
