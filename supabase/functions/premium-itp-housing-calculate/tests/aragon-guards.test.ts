@@ -53,7 +53,7 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
 Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () => {
   assert(source.includes("function validIsoDate(value:string){"),
     "Debe existir la función estricta de validación de fecha ISO.");
-  assert(source.includes('if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;'),
+  assert(source.includes('if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;'),
     "La función de servidor debe exigir el formato ISO YYYY-MM-DD.");
   assert(source.includes('d.toISOString().slice(0,10)===value'),
     "La función de servidor debe rechazar fechas de calendario imposibles.");
