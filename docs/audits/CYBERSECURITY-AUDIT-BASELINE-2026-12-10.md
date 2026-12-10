@@ -65,7 +65,7 @@ La inspección detectó `USAGE` explícito de `private` para `anon` y `authentic
 
 **Remediación preparada:** `supabase/migrations/20261210111000_lock_down_private_schema_client_access.sql`. Convierte el wrapper público de estado normativo a `SECURITY DEFINER` con `search_path` vacío; elimina `USAGE` de `private` a `anon`; limita los helpers de gestoría/rol a `authenticated`; y retira ejecución directa de los helpers internos y funciones de trigger. Incluye comprobaciones posteriores de privilegios.
 
-**Estado:** migración guardada en la rama, no aplicada a producción ni a STAGING. STAGING no tiene el esquema completo de producción, por lo que no se puede validar allí sin preparar antes una réplica de esquema sin datos personales.
+**Estado:** migración guardada en la rama, no aplicada a producción. Se ejecutó una prueba sintética en STAGING creando funciones stub temporales, aplicando la migración y eliminando todos los stubs en la misma operación; las aserciones de privilegios pasaron y una lectura posterior confirmó que no quedaron funciones de prueba y que los grants originales de esquema de STAGING se restauraron. Esto verifica la sintaxis y lógica ACL, pero no sustituye una prueba sobre las funciones reales de producción.
 
 ## Edge Functions STAGING
 
