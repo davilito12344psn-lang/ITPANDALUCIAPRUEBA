@@ -202,7 +202,7 @@ function calc(x:Record<string,unknown>){
   const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue);
   const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
   if(clmCommon){
-    if(profile==="under36"&&age>0&&age<36&&clmAllBuyersUnder36){
+    if(age>0&&age<36&&clmAllBuyersUnder36){
       tax=base*.03;
       reason="Primera vivienda habitual de todos los adquirentes menores de 36 años: tipo reducido del 3 % (art. 19.9). Límite de 240.000 €, hipoteca superior al 50 % y requisitos de valoración acreditados.";
     }else if(["disability65","family","singleParent"].includes(profile)&&clmAllBuyersPersonalBenefit&&((profile==="disability65"&&clmDisabilityProof)||(profile==="family"&&clmFamilyTitle)||(profile==="singleParent"&&clmSingleParentProof))){
