@@ -99,7 +99,7 @@ try {
     for (const required of ["auth.getUser(token)", '.from("perfiles")', 'profile.nivel !== "premium"', "SUPABASE_SERVICE_ROLE_KEY", 'from("vehicle_price_tables_2026")']) {
       if (!vehicleLookup.includes(required)) fail(`${vehicleLookupPath}: missing Premium-protected private BOE lookup guard ${required}`);
     }
-    if (!/if\\s*\\(profile\\.es_admin\\s*===\\s*true\\)\\s*\\{/.test(vehicleLookup)) fail(`${vehicleLookupPath}: administrator MFA branch missing`);
+    if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(vehicleLookup)) fail(`${vehicleLookupPath}: administrator MFA branch missing`);
   } catch { fail(`${vehicleLookupPath}: missing Premium BOE lookup function`); }
 
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
