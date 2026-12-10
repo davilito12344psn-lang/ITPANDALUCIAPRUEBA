@@ -37,7 +37,7 @@
   }
   form.addEventListener("input", updateSummary);
   form.addEventListener("change", updateSummary);
-  form.addEventListener("reset", () => { if (cityFlag) cityFlag.checked = false; syncTerritoryPanels(); queueMicrotask(updateSummary); });
+  form.addEventListener("reset", () => { if (cityFlag) cityFlag.checked = false; if (disabilityFlag) disabilityFlag.checked = false; queueMicrotask(() => { syncTerritoryPanels(); updateSummary(); }); });
   form.addEventListener("submit", async event => {
     event.preventDefault();
     panel.replaceChildren();
@@ -75,7 +75,7 @@
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status === "unsupported") { showUnsupported(result.message); return; }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
-      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
+      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || typeof result.stateMinimum !== "number" || typeof result.regionMinimum !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
 
       panel.replaceChildren();
       const heading = document.createElement("strong");
@@ -89,6 +89,8 @@
         ["Rendimiento neto del trabajo", result.net],
         ["Reducción art. 20 LIRPF", -result.reduction],
         ["Base liquidable general utilizada", result.taxable],
+        ["Mínimo personal/familiar estatal aplicado", result.stateMinimum],
+        ["Mínimo personal/familiar autonómico aplicado", result.regionMinimum],
         ["Cuota íntegra estatal", result.stateQuota],
         ["Cuota íntegra autonómica · " + result.community, result.regionalQuota],
         ["Cuota íntegra general conjunta", result.grossQuota],
