@@ -1480,7 +1480,7 @@ test("Asturias 2025: cuidado de descendientes hasta 25 años, 600 € y casilla 
   assert.match(edge, /asturiasDescendantCareDeduction=community==="Asturias"&&asturiasDescendantCareEligible&&net<=35000\?round2\(asturiasDescendantCareCount\*600\):0/);
   assert.match(edge, /modelo100Boxes\["1848"\]=asturiasDescendantCareDeduction/);
   assert.match(edge, /asturiasDescendantCareEligible&&\(!childrenEligible\|\|childrenAges\.filter\(a=>a<=25\)\.length===0\)/);
-  assert.match(client, /asturiasDescendantCareEligible: \$("asturias-descendant-care-ok")\?\.checked===true/);
+  assert.ok(client.includes('asturiasDescendantCareEligible: $("asturias-descendant-care-ok")?.checked===true'));
   assert.match(client, /typeof result\.asturiasDescendantCareDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-descendant-care-ok"/);
   const deduction = (ages, eligible, base) => eligible && base <= 35000 ? ages.filter(a => a <= 25).length * 600 : 0;
