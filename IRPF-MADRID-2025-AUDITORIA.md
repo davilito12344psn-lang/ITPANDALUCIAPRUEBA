@@ -110,5 +110,7 @@ El motor incorpora el mínimo general 5.956,65 €, pero no todos los incremento
 - Mínimo personal general 5.956,65 €: incorporado; los incrementos familiares/discapacidad no están completos.
 - Deducciones autonómicas: 0 de 23 implementadas en Básica y Premium.
 - Las deducciones madrileñas de nuevos residentes, familias numerosas y dos descendientes exigen cálculos de cuota y agregación familiar; no pueden implementarse como simple porcentaje sobre salario.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
