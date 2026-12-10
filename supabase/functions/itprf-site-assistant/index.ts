@@ -1,4 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { readLimitedJson, RequestBodyTooLargeError } from "../_shared/read-limited-json.ts";
+import { readLimitedResponseText, ResponseBodyTooLargeError } from "../_shared/read-limited-response.ts";
 
 const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
 const corsHeaders = {
@@ -8,6 +10,10 @@ const corsHeaders = {
   "Vary": "Origin"
 };
 const requestBuckets = new Map<string, { count: number; resetAt: number }>();
+// Protección secundaria por instancia: limita llamadas simultáneas al proveedor.
+// No sustituye un rate limit global compartido entre instancias.
+let activeUpstreamRequests = 0;
+const MAX_CONCURRENT_UPSTREAM_REQUESTS = 8;
 const SYSTEM_PROMPT = `Eres el agente virtual de ITPRF Andalucía. Tu misión es resolver dudas sobre el funcionamiento de TODA la web y orientar sobre fiscalidad, modelos tributarios, trámites administrativos y problemas técnicos. Responde siempre en español, con tono profesional, claro, empático y práctico.
 
 CAPACIDADES Y MÉTODO:
@@ -53,13 +59,17 @@ Deno.serve(async (req: Request) => {
   else bucket.count++;
   if (requestBuckets.size > 2000) for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
 
-  const contentLength = Number(req.headers.get("content-length") || 0);
-  if (contentLength > 20_000) return json({ error: "La consulta es demasiado larga." }, 413);
+  const contentType = req.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().startsWith("application/json")) {
+    return json({ error: "El contenido debe ser JSON." }, 415);
+  }
   try {
-    const body = await req.json();
+    const body = await readLimitedJson(req, 20_000);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 2000) return json({ error: "Escribe una consulta de hasta 2.000 caracteres." }, 400);
-    const page = body?.page && typeof body.page === "object" ? body.page : {};
+    const page: Record<string, unknown> = body.page && typeof body.page === "object" && !Array.isArray(body.page)
+      ? body.page as Record<string, unknown>
+      : {};
     const history = Array.isArray(body?.history)
       ? body.history.slice(-8).filter((m: any) => ["user","assistant"].includes(m?.role) && typeof m?.content === "string")
           .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1500) }))
@@ -78,9 +88,15 @@ Deno.serve(async (req: Request) => {
       ...history,
       { role: "user", content: message }
     ];
+    if (activeUpstreamRequests >= MAX_CONCURRENT_UPSTREAM_REQUESTS) {
+      return json({ error: "El asistente está atendiendo muchas consultas. Inténtalo de nuevo en unos segundos." }, 429);
+    }
+    activeUpstreamRequests++;
+    try {
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json", "Accept": "application/json" },
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
         model: "gpt-5-search-api",
         web_search_options: {},
@@ -88,15 +104,41 @@ Deno.serve(async (req: Request) => {
         max_completion_tokens: 1100
       })
     });
-    const result = await upstream.json().catch(() => ({}));
+    let result: any;
+    try {
+      const rawResult = await readLimitedResponseText(upstream, 128 * 1024);
+      result = rawResult ? JSON.parse(rawResult) : {};
+    } catch (error) {
+      if (error instanceof ResponseBodyTooLargeError) {
+        console.error("OpenAI assistant response exceeded the configured byte limit.");
+        return json({ error: "El proveedor ha devuelto una respuesta demasiado grande. Inténtalo más tarde." }, 502);
+      }
+      if (error instanceof TypeError || error instanceof SyntaxError) {
+        console.error("OpenAI assistant returned an invalid response body.");
+        return json({ error: "El proveedor ha devuelto una respuesta no válida." }, 502);
+      }
+      throw error;
+    }
     if (!upstream.ok) {
-      console.error("OpenAI assistant error:", upstream.status, JSON.stringify(result).slice(0,1000));
+      console.error("OpenAI assistant request failed with HTTP status:", upstream.status);
       return json({ error: upstream.status === 401 ? "La clave de IA del servidor no es válida." : "No se ha podido generar la respuesta. Inténtalo de nuevo más tarde." }, 502);
     }
     const answer = result?.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
     return json({ answer: answer.trim() });
+    } finally {
+      activeUpstreamRequests = Math.max(0, activeUpstreamRequests - 1);
+    }
   } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return json({ error: "El asistente ha tardado demasiado en responder. Inténtalo de nuevo más tarde." }, 504);
+    }
+    if (error instanceof RequestBodyTooLargeError) {
+      return json({ error: "La consulta es demasiado larga." }, 413);
+    }
+    if (error instanceof SyntaxError || error instanceof TypeError) {
+      return json({ error: "La solicitud JSON no es válida." }, 400);
+    }
     console.error("Assistant request failed:", error);
     return json({ error: "No se ha podido procesar la consulta." }, 400);
   }
