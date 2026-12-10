@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const html=readFileSync("calculadora-itp-viviendas.html","utf8");
 const client=readFileSync("calculadora-itp-viviendas-server.js","utf8");
 const requiredIds=[
- "house-premium-catalonia-vpo-proof","house-premium-catalonia-disability-proof","house-premium-catalonia-income-exercise","house-premium-catalonia-income-exercise-confirmed",
+ "house-premium-catalonia-vpo-proof","house-premium-catalonia-disability-proof","house-premium-catalonia-income-exercise","house-premium-catalonia-income-exercise-confirmed","house-premium-catalonia-income-exercise-filed-before",
  "house-premium-catalonia-vawg-proof","house-premium-catalonia-residence",
  "house-premium-catalonia-right","house-premium-catalonia-large-holder-share",
  "house-premium-catalonia-owned-homes","house-premium-catalonia-owned-surface",
@@ -21,7 +21,7 @@ test("All Catalonia premium controls exist in the calculator HTML",()=>{
  for(const id of requiredIds) assert.match(html,new RegExp('id="'+id+'"'),"Missing HTML control: "+id);
 });
 test("Client sends all Catalonia inputs to the server calculator",()=>{
- for(const key of ["cataloniaVpoProof","cataloniaDisabilityProof","cataloniaIncomeExercise","cataloniaIncomeExerciseConfirmed","cataloniaVawgProof","cataloniaResidenceCommitment","cataloniaRight","cataloniaLargeHolderShare","cataloniaOwnedHomes","cataloniaOwnedSurface","cataloniaTensionedUnits","cataloniaTensionedSameZone","cataloniaHolderHabitualExcluded","cataloniaHolderExclusionsClear","cataloniaWholeBuildingSingleBuyer","cataloniaBuildingResidentialValue","cataloniaBuildingOtherValue","cataloniaWholeBuildingExclusionsClear","cataloniaBuildingAnyHabitual","cataloniaRuralVerified","cataloniaRuralSchooling","cataloniaBuiltYear","cataloniaRehabCost","cataloniaRehabComparisonValue","cataloniaRehabQualifying"])
+ for(const key of ["cataloniaVpoProof","cataloniaDisabilityProof","cataloniaIncomeExercise","cataloniaIncomeExerciseConfirmed","cataloniaIncomeExerciseFiledBeforeDevengo","cataloniaVawgProof","cataloniaResidenceCommitment","cataloniaRight","cataloniaLargeHolderShare","cataloniaOwnedHomes","cataloniaOwnedSurface","cataloniaTensionedUnits","cataloniaTensionedSameZone","cataloniaHolderHabitualExcluded","cataloniaHolderExclusionsClear","cataloniaWholeBuildingSingleBuyer","cataloniaBuildingResidentialValue","cataloniaBuildingOtherValue","cataloniaWholeBuildingExclusionsClear","cataloniaBuildingAnyHabitual","cataloniaRuralVerified","cataloniaRuralSchooling","cataloniaBuiltYear","cataloniaRehabCost","cataloniaRehabComparisonValue","cataloniaRehabQualifying"])
   assert.match(client,new RegExp(key+":"),"Missing server payload field: "+key);
 });
 test("Calculator cache keys are versioned for Catalonia changes",()=>{
