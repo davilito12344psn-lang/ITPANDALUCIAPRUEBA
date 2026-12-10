@@ -355,3 +355,21 @@ Motivo: el motor todavía no identifica los supuestos, documentos, límites ni r
 La validación se realiza en cliente y se repite en servidor. La confirmación es una manifestación del usuario, no una verificación documental. Sigue pendiente implementar un inventario por bien, titular, porcentaje, régimen económico, naturaleza de la carga/deuda/gasto y precepto legal aplicable.
 
 **Estado:** mitigación preventiva incorporada; cálculo individual completo todavía no implementado.
+
+
+## 23. Reducciones especiales en donaciones — artículos 32 a 36 de la Ley 5/2021
+
+La revisión de la normativa andaluza vigente a 31/12/2025 confirma que el régimen inter vivos contiene reducciones propias y mejoras específicas que el motor no calcula:
+- Art. 32: donación de dinero de ascendientes a descendientes para adquirir vivienda habitual (reducción del 99 %, con condiciones personales, patrimonio preexistente, destino, localización, plazo y límites de 150.000/250.000 €).
+- Art. 33: donación de vivienda habitual a descendientes (99 %, condiciones personales, patrimonio preexistente, destino, mantenimiento y límites de 150.000/250.000 €).
+- Art. 34: donación de dinero para constituir o ampliar empresa individual o negocio profesional (99 %, requisitos de parentesco, destino, sede/gestión en Andalucía, plazo, escritura y límite de 1.000.000 €).
+- Art. 35: mejora del 99 % para adquisición inter vivos de empresa individual o negocio profesional, sujeta a requisitos de actividad, parentesco, mantenimiento y valor neto afecto.
+- Art. 36: mejora del 99 % para adquisición inter vivos de participaciones en entidades, con requisitos de participación, actividad, funciones y mantenimiento.
+
+**Hallazgo:** el simulador aplicaba tarifa y coeficiente ordinarios a las donaciones sin un control explícito de estas reducciones. Aunque la cuota podía resultar superior a la correcta, no era aceptable presentar esa cifra como estimación completa.
+
+**Mitigación:** se ha incorporado una confirmación obligatoria en el cliente y en el servidor para que el usuario declare haber revisado que no concurre ninguna reducción especial no soportada. Si no confirma, se bloquea el cálculo. Si puede aplicarse alguna de estas reducciones, el simulador debe abandonarse y el caso requiere cálculo individual. Esta confirmación no sustituye la verificación documental.
+
+**Pendiente:** implementar formularios y motores separados para los artículos 32 a 36, con acumulación de donaciones, límites conjuntos, requisitos personales, plazos de inversión/mantenimiento, localización y compatibilidad con la bonificación del artículo 40.
+
+**Fuente oficial:** Ley 5/2021, de 20 de octubre, texto consolidado a 31/12/2025, artículos 32 a 36: https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20251231
