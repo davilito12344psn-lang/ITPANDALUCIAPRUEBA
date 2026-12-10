@@ -77,14 +77,15 @@ try {
 const premiumCalcPath = "supabase/functions/premium-itp-calculate/index.ts";
 try {
   const premiumCalc = read(premiumCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const tax = Math.round(base * rate * 100) / 100"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const proportionalTax = base * rate", "const tax = Math.round((fixed !== null ? fixed : minimum !== null ? Math.max(proportionalTax, minimum) : proportionalTax) * 100) / 100"]) {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
-  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70", "no se puede descartar el tipo incrementado del 8 %"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
+  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
+  if (!premiumCalc.toLowerCase().includes("no se puede descartar el tipo incrementado del 8 %")) fail(`${premiumCalcPath}: missing fail-closed CVF guard for regional high-rate rules`);
   const vehiclePage = read("calculadora.html");
   if (!vehiclePage.includes("itp-vehiculos-gratis.js") || vehiclePage.includes("free-rate")) fail("calculadora.html: free vehicle calculator must select the legal rate automatically, not ask the user for a percentage");
-  if (!premiumCalc.includes("El valor final de tablas/ATRIAN se ha introducido manualmente") || !premiumCalc.includes("no consulta ATRIAN ni verifica automáticamente")) fail(`${premiumCalcPath}: manually supplied valuation values must be clearly disclosed as unverified`);
+  if (!premiumCalc.includes("El valor final de tablas oficiales se ha introducido manualmente") || !premiumCalc.includes("no consulta automáticamente el catálogo de valoración")) fail(`${premiumCalcPath}: manually supplied official valuation values must be clearly disclosed as unverified`);
   const freeVehicle = read("itp-vehiculos-gratis.js");
   if (!freeVehicle.includes("const rate = zeroEmission ? 0.01 : highPower ? 0.08 : 0.04")) fail("itp-vehiculos-gratis.js: automatic 1/4/8 percent rate selection is missing");
   const clientCalc = read("calculadora-premium.js");
