@@ -180,7 +180,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble.
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias y workflow propio.
+- Suite de pruebas específica de Canarias que ejecuta escenarios reales contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas y bonificación del 20 %) y workflow propio.
 
 **Límites actuales:** la suite se ha creado, pero aún no hay resultado de ejecución de GitHub Actions disponible. No se afirma que las pruebas, CodeQL o la validación en Supabase hayan pasado. La integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
