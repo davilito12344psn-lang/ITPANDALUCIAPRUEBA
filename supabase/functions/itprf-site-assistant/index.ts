@@ -33,8 +33,9 @@ FORMATO:
 3. En cuestiones normativas, indica ejercicio y territorio, cita fuentes oficiales y advierte si es una orientación.
 4. Si el usuario describe un error, incluye comprobaciones ordenadas y qué información no sensible puede aportar para diagnosticarlo.`;
 
-async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+async function hashClientIp(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE_ROLE_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -92,7 +93,7 @@ Deno.serve(async (req: Request) => {
   const clientIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").trim();
   if (!clientIp || clientIp.length > 80) return json({ error: "No se pudo verificar el origen de la solicitud." }, 503);
   try {
-    const allowed = await consumePersistentRateLimit(await sha256(clientIp));
+    const allowed = await consumePersistentRateLimit(await hashClientIp(clientIp));
     if (!allowed) return json({ error: "Has enviado varias consultas seguidas. Espera un minuto y vuelve a intentarlo." }, 429);
   } catch {
     // Fail closed: never fall back to an in-memory limiter that can be reset by changing instances.
