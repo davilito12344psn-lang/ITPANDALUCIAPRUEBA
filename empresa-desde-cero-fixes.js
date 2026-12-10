@@ -119,6 +119,15 @@
         ['Revisar factura, documentación contractual y declaración de IVA que corresponda.','No se presenta el modelo 349 por operaciones con países terceros.']
       ]
     },
+    'special-territories': {
+      title: 'Operaciones con Canarias, Ceuta o Melilla',
+      tasks: [
+        ['Identificar el territorio de destino u origen y si la operación comprende bienes o servicios.','Canarias está fuera del territorio IVA armonizado, aunque forma parte del territorio aduanero de la UE; Ceuta y Melilla están fuera del territorio IVA y de la unión aduanera.'],
+        ['Determinar el impuesto indirecto aplicable en destino.','En Canarias se aplica IGIC; en Ceuta y Melilla, IPSI. No trates estas operaciones como entregas o adquisiciones intracomunitarias ordinarias a efectos del IVA.'],
+        ['Si se mueven bienes, comprobar documentación de transporte, declaración aduanera o documento de circulación que proceda y prueba de salida/entrada.','Los trámites concretos dependen del territorio, mercancía, operación y régimen aplicable.'],
+        ['Revisar la factura, el modelo 303 y las obligaciones locales que correspondan.','No incluyas automáticamente estas operaciones en ROI/VIES o modelo 349; confirma el tratamiento específico de la operación.']
+      ]
+    },
     'mixed': {
       title: 'Operaciones internacionales mixtas o todavía no definidas',
       tasks: [
