@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment"];
+  const standardInputs = ["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment","fuelAdvance"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  for (const id of ["sinActividad","importPendingEligible","jointTerritory","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
+  for (const id of ["sinActividad","importPendingEligible","jointTerritory","fuelAdvanceEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
 
   const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
   async function post(payload) {
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
          investmentInputBase: n("investmentInputBase"), investmentInputQuota: n("investmentInputQuota"), importsBase: n("importsBase"), imports: n("imports"), importsInvestmentBase: n("importsInvestmentBase"), importsInvestmentQuota: n("importsInvestmentQuota"),
         euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentBase: n("euInvestmentBase"), euInvestmentQuota: n("euInvestmentQuota"), dedCorrectionBase: n("dedCorrectionBase"),
         dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
-        carry: n("carry"), importPending: n("importPending"), importPendingEligible: checked("importPendingEligible"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment")
+        carry: n("carry"), importPending: n("importPending"), importPendingEligible: checked("importPendingEligible"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance"), fuelAdvanceEligible: checked("fuelAdvanceEligible")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
@@ -114,6 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
       row(breakdown, "IVA a la importación pendiente de ingreso (casilla 77)", result.importPending);
       row(breakdown, "Regularización art. 80.Cinco.5.ª (casilla 76)", result.art80Adjustment);
       row(breakdown, "Regularización anual (casilla 68)", result.annualAdjustment);
+      row(breakdown, "Pago a cuenta modelo 319 (casilla 112; informativo en este cálculo)", result.fuelAdvance);
       $("status303").textContent = result.message + " " + (result.note || "");
     } catch (error) {
       $("total303").textContent = "No calculado";
