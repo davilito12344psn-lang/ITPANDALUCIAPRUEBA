@@ -132,7 +132,7 @@ Deno.test("Aragón prorratea la cuota progresiva por la participación adquirida
   assert(Boolean(match), "La cuota debe calcularse aplicando el tipo medio del valor total a la base adquirida.");
   const calculate = new Function(
     "base", "propertyValue", "totalScaleTax",
-    `return ${match![0].replace("tax=", "return ").replace("totalScaleTax/totalPropertyValue", "totalScaleTax/propertyValue").replace("base*", "base*")}`
+    `${match![0].replace("tax=", "return ").replace("totalScaleTax/totalPropertyValue", "totalScaleTax/propertyValue")}`
   ) as (base: number, propertyValue: number, totalScaleTax: number) => number;
   assert(Math.abs(calculate(200000, 400000, 32000) - 16000) < 0.001,
     "La adquisición del 50 % de una vivienda de 400.000 € debe soportar el 50 % de la cuota total.");
