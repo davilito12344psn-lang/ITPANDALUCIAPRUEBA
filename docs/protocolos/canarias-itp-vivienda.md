@@ -71,7 +71,7 @@
 
 Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a) o f), cuando sea primera vivienda habitual y el contribuyente no haya sido titular propietario, nudo propietario o usufructuario de otro inmueble, y concurra uno de estos supuestos:
 
-- Edad de **40 años o menos** al devengo y suma de rentas IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
+- Edad de **40 años o menos** al devengo y suma de las bases imponibles general y del ahorro del IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
 - Mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme.
 
 La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota a la que legalmente se refiere. Debe comprobarse si concurre además otro tipo reducido y evitar acumulaciones no previstas.
@@ -111,7 +111,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
-- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes.
+- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.\n- Base imponible del ahorro de los adquirentes, separada de la general, para verificar el límite de renta del art. 35 conforme a los arts. 17 y 38.
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
