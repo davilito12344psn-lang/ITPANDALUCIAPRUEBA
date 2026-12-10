@@ -53,13 +53,35 @@ Deno.serve(async(req:Request)=>{
     if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Bien hereditario no válido en la posición "+(index+1)+".");
     const asset=item as Record<string,unknown>;
     if(typeof asset.description!=="string"||typeof asset.kind!=="string")throw new Error("Cada bien debe incluir descripción y tipo.");
-    return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100),isDeceasedPrincipalResidence:asset.isDeceasedPrincipalResidence===true};
+    const businessReliefRaw=asset.businessRelief;
+    let businessRelief:Record<string,unknown>|undefined;
+    if(businessReliefRaw!==undefined){
+     if(!businessReliefRaw||typeof businessReliefRaw!=="object"||Array.isArray(businessReliefRaw))throw new Error("Datos de reducción por empresa familiar no válidos en el bien "+(index+1)+".");
+     businessRelief=businessReliefRaw as Record<string,unknown>;
+    }
+    const relief=businessRelief?{
+     reviewed:businessRelief.reviewed===true,qualifies:businessRelief.qualifies===true,
+     qualifyingNetValue:n(businessRelief.qualifyingNetValue,"valor neto cualificado de empresa familiar"),
+     valuationReviewed:businessRelief.valuationReviewed===true,maintenanceConfirmed:businessRelief.maintenanceConfirmed===true,
+     deceasedActiveDirect:businessRelief.deceasedActiveDirect===true,deceasedReceivesIncome:businessRelief.deceasedReceivesIncome===true,
+     deceasedRetiredOrDisabled:businessRelief.deceasedRetiredOrDisabled===true,
+     qualifyingRelativeContinuesActivity:businessRelief.qualifyingRelativeContinuesActivity===true,
+     qualifyingRelativeReceivesIncome:businessRelief.qualifyingRelativeReceivesIncome===true,
+     individualParticipationBasisPoints:n(businessRelief.individualParticipationPercent??0,"participación individual",100),
+     familyParticipationBasisPoints:n(businessRelief.familyParticipationPercent??0,"participación familiar",100),
+     familyRelationshipReviewed:businessRelief.familyRelationshipReviewed===true,
+     paidManagement:businessRelief.paidManagement===true,
+     entityNotPrimarilyAssetManagement:businessRelief.entityNotPrimarilyAssetManagement===true,
+     groupIVQualifiedBeneficiaryReferences:Array.isArray(businessRelief.groupIVQualifiedBeneficiaryReferences)?businessRelief.groupIVQualifiedBeneficiaryReferences:[],
+     groupIVEvidenceReviewed:businessRelief.groupIVEvidenceReviewed===true,
+    }:undefined;
+    return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100),isDeceasedPrincipalResidence:asset.isDeceasedPrincipalResidence===true,businessRelief:relief};
    }));
    estateInventory=inventory.assets;
    if(inventory.assets.some(asset=>asset.isDeceasedPrincipalResidence)&&x.housingAllocationReviewed!==true)throw new Error("Confirma que la vivienda habitual se adjudica en la misma proporción que la participación hereditaria global. Si el reparto del inmueble es distinto, requiere cálculo individualizado.");
    if(!Array.isArray(x.beneficiaries))throw new Error("El reparto individualizado de herederos es obligatorio. Identifica a cada heredero, su grupo y su porcentaje.");
    const distribution=calculateInheritanceDistribution({
-    assets:inventory.total,housingResidenceOwnedValue:inventory.assets.find(asset=>asset.isDeceasedPrincipalResidence)?.ownedValue??0n,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
+    assets:inventory.total,housingResidenceOwnedValue:inventory.assets.find(asset=>asset.isDeceasedPrincipalResidence)?.ownedValue??0n,businessReliefAssets:inventory.assets,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
     charges:n(x.charges,"cargas"),debts:n(x.debts,"deudas"),expenses:n(x.expenses,"gastos deducibles"),
     exemptions:n(x.exemptions,"exenciones comunes"),legacies:n(x.legacies,"legados"),
     insurance:n(x.insurance,"seguros de vida"),householdReviewed:x.householdReviewed===true,
@@ -72,7 +94,7 @@ Deno.serve(async(req:Request)=>{
      if(disabilityGrade!==0&&disabilityGrade!==33&&disabilityGrade!==65)throw new Error("Cada heredero debe indicar un grado de discapacidad válido (0, 33 o 65).");
      if(typeof beneficiary.disabilityEvidenceReviewed!=="boolean")throw new Error("Cada heredero debe indicar si dispone de acreditación de discapacidad revisada.");
      if(typeof beneficiary.housingResidenceEligible!=="boolean"||typeof beneficiary.housingMaintenanceConfirmed!=="boolean")throw new Error("Cada heredero debe confirmar los requisitos individuales de vivienda habitual.");
-     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100),disabilityGrade,disabilityEvidenceReviewed:beneficiary.disabilityEvidenceReviewed,housingResidenceEligible:beneficiary.housingResidenceEligible,housingMaintenanceConfirmed:beneficiary.housingMaintenanceConfirmed};
+     return {name:beneficiary.name,referenceId:String(beneficiary.referenceId??""),group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100),disabilityGrade,disabilityEvidenceReviewed:beneficiary.disabilityEvidenceReviewed,housingResidenceEligible:beneficiary.housingResidenceEligible,housingMaintenanceConfirmed:beneficiary.housingMaintenanceConfirmed};
     }),
    });
    estateBeforeLegacies=inventory.total;mass=inventory.total;
@@ -91,7 +113,7 @@ Deno.serve(async(req:Request)=>{
     return {
      name:beneficiary.name,group:beneficiary.group,share:Number(beneficiary.share)/100,
      individual:asEuros(beneficiary.individual),reduction:asEuros(beneficiary.reduction),
-     kinshipReduction:asEuros(beneficiary.kinshipReduction),disabilityReduction:asEuros(beneficiary.disabilityReduction),housingResidenceReduction:asEuros(beneficiary.housingResidenceReduction),
+     kinshipReduction:asEuros(beneficiary.kinshipReduction),disabilityReduction:asEuros(beneficiary.disabilityReduction),housingResidenceReduction:asEuros(beneficiary.housingResidenceReduction),businessReliefReduction:asEuros(beneficiary.businessReliefReduction),
      disabilityGrade:inputBeneficiaries[index]?.disabilityGrade??0,
      taxable:asEuros(beneficiary.taxable),gross:asEuros(beneficiary.gross),
      coefficient:beneficiary.coefficient,preBonus:asEuros(effectivePreBonus),
