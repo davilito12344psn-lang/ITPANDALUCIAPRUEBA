@@ -226,3 +226,14 @@ test("Deducción estatal de trabajo 2025: aplica DA 61, umbrales y casilla 0414"
   assert.equal(amount(18275), .2);
   assert.equal(amount(18276), 0);
 });
+
+
+test("Básica reproduce el ejemplo AEAT 2025 de la DA 61 y aplica el límite de cuota", () => {
+  const aeat = runBasicCase({ community: "Comunidad de Madrid", salary: "16500", socialSecurity: "1200" });
+  assert.ok(aeat.output.some(line => line.includes("Deducción por obtención de rendimientos del trabajo (DA 61 LIRPF): −187,19")));
+  assert.ok(aeat.output.some(line => line.includes("Resultado orientativo: 0,00")));
+  const taper = runBasicCase({ community: "Comunidad de Madrid", salary: "17500", socialSecurity: "0" });
+  assert.ok(taper.output.some(line => line.includes("DA 61 LIRPF): −155,20")));
+  const cutoff = runBasicCase({ community: "Comunidad de Madrid", salary: "18276", socialSecurity: "0" });
+  assert.ok(cutoff.output.some(line => line.includes("DA 61 LIRPF): −0,00")));
+});
