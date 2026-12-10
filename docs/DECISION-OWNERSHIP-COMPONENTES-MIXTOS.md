@@ -1,0 +1,89 @@
+# Decisión de propiedad para componentes mixtos y servicios compartidos
+
+**Código:** ARC-OWN-DEC-002  
+**Fecha:** 10/12/2026  
+**Base de evidencia:** árbol de `main` (220 rutas), fuentes JS/Edge y migraciones recuperadas.  
+**Estado:** propuesta de arquitectura documentada; códigos candidatos no aprobados como motores versionables.
+
+## 1. Objetivo
+
+Resolver la atribución por responsabilidad funcional para evitar que un único archivo o commit incremente motores no relacionados. Se separan identidad, administración, expediente/caso, custodia documental, mensajería prioritaria, notificación y auditoría.
+
+## 2. Decisiones de propiedad por componente
+
+| Componente / ruta | Propietario propuesto | Qué incluye | Qué no incluye |
+|---|---|---|---|
+| `cuenta.html`, `admin-mfa-setup.js`, autenticación compartida de `app.js` | PLAT-AUTH | sesión, MFA, rangos, permisos, acceso y verificación de identidad | moderación de usuarios, contenido de expediente |
+| `administracion.html`, `administracion.js`, `administracion.css`, `supabase/functions/admin-moderation/index.ts` | PLAT-ADMIN | panel de administración, suspensión/restauración de cuentas, moderación y auditoría de las acciones administrativas | identidad/MFA; el endpoint exige usuario, rol y AAL2, pero esas reglas comunes son PLAT-AUTH |
+| `documentos.html`, `premium-document-upload.js`, `extract-premium-document`, `map-premium-document-fields`, bucket de documentos Premium | PLAT-DOC | carga, validación MIME, custodia, extracción, mapeo genérico, limpieza y permisos de archivos | cálculo fiscal final o elegibilidad jurídica |
+| `expedientes.js`, `expedientes.css`, `supabase/migrations/*professional_case*`, tablas `expedientes`, `expediente_mensajes` | Candidato PLAT-CASE | alta/consulta/gestión del caso, asignación a profesional, estados, mensajes internos, historial y papelera del expediente | contenido binario y almacenamiento documental; orientación legal de extranjería |
+| `comunicacion-prioritaria.js`, tablas `priority_conversations`, `priority_messages`, RPC `priority_*`, migraciones `*_priority_communications_channel.sql` | Candidato PLAT-COMMS | conversaciones prioritarias, asignación a profesional, participantes, mensajes y estado de atención | correo saliente y entrega de avisos; identidad/MFA y autorización común |
+| `contacto-form.js`, `supabase/functions/notify-owner/index.ts`, `email_rate_events`, migraciones de rate limit | PLAT-NOTIFY | formulario autenticado de consulta, límites de envío, saneamiento, envío de correo al propietario | bandeja de conversaciones persistentes del canal prioritario |
+| `supabase/functions/site-activity/index.ts`, tabla `site_activity_events`, migraciones `site_activity*`, scripts de auditoría | PLAT-AUDIT | telemetría de eventos y controles técnicos | moderación y expedientes; una vista administrativa no cambia la propiedad del dato |
+| `app.js`, `index.html`, `select-cards.js`, `ui-controls.js`, `ui-motion.js`, `styles.css` | Candidato PLAT-SHELL | arranque, navegación, layout y utilidades globales | funciones de negocio incorporadas mediante módulos separados |
+| `agraria-orientador.js`, `agraria.html` | Candidato LEGAL-AGR (provisional) | orientación de trámites y requisitos administrativos agrarios | cálculo fiscal agrario no implementado |
+| `empresa-desde-cero.html`, `audit/empresa-desde-cero/*` | Candidato BIZ-START (provisional) | servicio de orientación y revisión para constitución/puesta en marcha de empresa | asistente IA, custodia documental, autenticación y shell compartidos |
+
+## 3. Evidencia funcional y límites
+
+### 3.1 Administración frente a identidad
+
+`administracion.js` obtiene sesión y token a través del cliente compartido, consulta `premium-access` y llama a `admin-moderation` para operaciones administrativas. La Edge de moderación valida sesión, MFA AAL2, pertenencia a propietario/administrador y registra acciones. Por tanto:
+- el panel y las acciones de moderación pertenecen a PLAT-ADMIN;
+- sesión, identidad, MFA y modelo de roles pertenecen a PLAT-AUTH;
+- una modificación de la política común de MFA puede afectar ambos, pero no convierte todo el panel en Auth.
+
+Migraciones relacionadas: `20261208113000_member_ranks_owner_roles.sql`, `20261208120000_require_mfa_aal2_for_admin_rls.sql`, `20261210032036_admin_moderation_and_storage_recovery.sql`.
+
+### 3.2 Expedientes frente a documentos
+
+La migración `20261210032203_professional_case_workflow.sql` crea asignación profesional, mensajería del caso y políticas de acceso sobre `expedientes` y `expediente_mensajes`. La interfaz `expedientes.js` gestiona estados, participantes, papelera y restauración. Esto es un flujo de casos y no solo un repositorio de documentos.
+
+La carga, extracción y mapeo de archivos siguen en PLAT-DOC. Los adjuntos pueden pertenecer a un caso, pero la propiedad se divide: el expediente/caso y su flujo en PLAT-CASE; el objeto binario, almacenamiento y extracción en PLAT-DOC; el contenido jurídico específico en LEGAL-IMM o el dominio correspondiente.
+
+### 3.3 Comunicación prioritaria frente a notificación
+
+`comunicacion-prioritaria.js` trabaja con conversaciones y mensajes persistentes, estados, asignaciones y RPC dedicadas. Las migraciones `20261210041228_20261210043000_priority_communications_channel.sql` y las siguientes crean las tablas, reglas y controles del canal. Se propone PLAT-COMMS para este servicio.
+
+`contacto-form.js` llama a `notify-owner`, que verifica sesión/correo, registra límite de envíos y entrega un correo al propietario. Esto es PLAT-NOTIFY. Una notificación disparada por una conversación puede tener dos propietarios: la lógica que genera el evento pertenece a PLAT-COMMS o PLAT-CASE; la entrega de correo pertenece a PLAT-NOTIFY.
+
+### 3.4 Auditoría frente a administración
+
+La Edge `site-activity` y la tabla `site_activity_events` registran actividad técnica/de usuario. El panel de administración puede mostrarla, pero la propiedad de la captura, almacenamiento y consulta de actividad es PLAT-AUDIT. Las suspensiones y acciones moderadoras siguen en PLAT-ADMIN.
+
+### 3.5 Shell frente a negocio
+
+`app.js` e `index.html` son superficies de integración con muchos cambios cruzados. No deben convertirse en un motor único. El detector futuro debe clasificar el componente/selector/función tocado, no asignar la ruta completa al shell. Si no puede separar el bloque, debe detenerse.
+
+## 4. Candidatos de código canónico
+
+| Código candidato | Dominio | Estado |
+|---|---|---|
+| PLAT-CASE | Gestión de expedientes y casos profesionales | Propuesto; requiere aprobación de alcance |
+| PLAT-COMMS | Conversaciones y mensajería prioritaria | Propuesto; requiere aprobación de alcance |
+| PLAT-SHELL | Shell y utilidades globales | Propuesto; propiedad por módulo aún incompleta |
+| LEGAL-AGR | Orientación de trámites agrarios | Provisional; no se ha decidido alcance legal completo |
+| BIZ-START | Orientación de constitución/puesta en marcha empresarial | Provisional; componentes mixtos por separar |
+
+No se incorporan todavía estos candidatos al manifiesto como motores activos, ni se les asigna versión. Su inclusión definitiva requiere decidir nombre, alcance, entradas/salidas, dependencias, contratos y pruebas.
+
+## 5. Reglas para cambios cruzados
+
+- Un cambio de política MFA puede afectar PLAT-AUTH y PLAT-ADMIN si modifica también la capacidad de administración.
+- Un cambio de mensajes o asignación del expediente afecta PLAT-CASE; si altera el archivo adjunto, puede afectar además PLAT-DOC.
+- Un cambio de conversación prioritaria afecta PLAT-COMMS; la entrega de correo, si se cambia el mecanismo común, afecta PLAT-NOTIFY.
+- Un evento registrado en site_activity afecta PLAT-AUDIT, aunque se visualice en un panel administrativo.
+- Un cambio en app.js solo afecta al shell cuando modifica inicialización/navegación común. Si modifica la integración específica de un motor, se registra el motor concreto además del shell solo si hay cambio funcional real del shell.
+- Los cambios de CSS, caché y recursos estáticos se clasifican por separado y no generan versión funcional por defecto.
+
+## 6. Pendientes
+
+1. Confirmar si se aprueban los códigos PLAT-CASE, PLAT-COMMS, PLAT-SHELL, LEGAL-AGR y BIZ-START.
+2. Descomponer app.js y páginas mixtas en componentes identificables.
+3. Auditar todas las migraciones de cada dominio y su historial completo.
+4. Vincular cada componente con tests/contratos y evidencia de aceptación.
+5. Mantener el detector bloqueado ante cualquier propiedad ambigua.
+
+## 7. Seguridad y alcance
+
+Documento de arquitectura. No cambia código, migraciones, datos, RLS, roles, permisos, secretos, configuración ni despliegues. Las migraciones se han leído como evidencia; no se han ejecutado. Los candidatos no son versiones ni motores aprobados.
