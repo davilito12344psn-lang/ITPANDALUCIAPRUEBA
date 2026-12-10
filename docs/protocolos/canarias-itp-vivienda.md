@@ -245,6 +245,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Clasificación previa de la operación en Canarias
 - La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
+- La interfaz informa expresamente del concepto de vivienda habitual del art. 41 bis del Reglamento del IRPF: ocupación efectiva y permanente en un máximo de 12 meses desde la adquisición o terminación de las obras y mantenimiento durante al menos 3 años, salvo excepciones legales. El control general de compromiso de residencia habitual del simulador Premium debe permanecer activado para aplicar los beneficios que lo exigen.
 - La calculadora gratuita excluye además las adquisiciones mediante subasta judicial, administrativa o notarial: el tipo general del art. 31.1.f es del 7 %, mientras que el 5 % exige verificar requisitos adicionales. Premium sí recoge el indicador de subasta y aplica el tipo correspondiente; Free exige una confirmación expresa de que no se trata de una subasta para evitar devolver por defecto el 6,5 % ordinario.
 - Las primeras entregas sujetas a IGIC, las segundas entregas que tributen por IGIC (incluida la renuncia a la exención), las operaciones con AJD y los supuestos especiales deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
 
@@ -594,3 +595,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La publicación de una enmienda no la convierte en norma vigente. La iniciativa culminó en la Ley 7/2026, de 31 de julio, publicada en el BOC n.º 163/2026; el texto promulgado no incorpora una modificación del Decreto Legislativo 1/2009 ni los tipos del 20 % propuestos en aquella enmienda. Por tanto, no se añaden esos tipos al motor ITP de vivienda usada.
 - La comprobación de la Ley 7/2026 es adicional a la revisión del Decreto-ley 5/2026, que sí modificó el art. 37.2 AJD pero no los tipos TPO de los arts. 31–35.
 - Fuentes oficiales: BOP Canarias n.º 81/2026, proyecto 11L/PL-0013 y enmiendas: https://www.parcan.es/files/pub/bop/11l/2026/081/bo081.pdf ; Ley 7/2026 promulgada, BOC n.º 163/2026: https://www.gobiernodecanarias.org/boc/2026/163/2922.html .
+
+### Requisito temporal de vivienda habitual — 10/12/2026
+- Se incorpora a los bloques Canarias gratuito y Premium una nota explicativa del artículo 41 bis del Reglamento del IRPF: ocupación efectiva y permanente dentro de los 12 meses siguientes a la adquisición o finalización de las obras y mantenimiento de la residencia habitual durante un mínimo de tres años, salvo excepciones reglamentarias.
+- No se ha creado una regla de cálculo independiente ni se ha alterado el control común de compromiso de residencia; el motor Premium ya exige `residenceCommitment` para los tipos/beneficios de vivienda habitual.
+- Se añade una aserción estática para impedir que el texto informativo desaparezca de la interfaz.
