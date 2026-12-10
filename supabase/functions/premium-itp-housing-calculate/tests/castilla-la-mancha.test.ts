@@ -16,7 +16,7 @@ Deno.test("CLM: devengos anteriores al 31-03-2026 no reciben la nueva escala", (
 });
 
 Deno.test("CLM: el 6 % requiere todos los requisitos comunes y no solo primera vivienda", () => {
-  assert(engine.includes('use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment'), "Debe exigir vivienda habitual, primera adquisición, ausencia de vivienda habitual previa y compromiso de residencia.");
+  assert(engine.includes('use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment'), "Debe exigir vivienda habitual, primera adquisición, ausencia de vivienda habitual previa y compromiso de residencia.");
   assert(engine.includes('propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk'), "Debe exigir valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada y regla de valoración.");
   assert(engine.includes("tax=base*.06"), "El tipo ordinario reducido debe ser del 6 %.");
 });
@@ -96,8 +96,8 @@ Deno.test("CLM: el límite de 240.000 € excluye impuestos y gastos accesorios"
 });
 
 Deno.test("CLM: referencia catastral y tasación sin referencia siguen ramas distintas", () => {
-  assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)"), "Con valor de referencia se contrasta el declarado; sin él se exige tasación y valor íntegro suficiente.");
-  assert(html.includes("introduce también la tasación del 100 % de la vivienda"), "La interfaz debe pedir la tasación total cuando proceda.");
+  assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)"), "Con valor de referencia se contrasta el declarado; sin él se exige tasación y valor íntegro suficiente.");
+  assert(html.includes("valor declarado de la participación debe ser igual o superior a la tasación hipotecaria proporcional"), "La interfaz debe pedir la tasación total cuando proceda.");
 });
 
 Deno.test("CLM: los campos autonómicos se limpian al cambiar de comunidad", () => {
