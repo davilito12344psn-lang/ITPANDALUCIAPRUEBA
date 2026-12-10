@@ -969,9 +969,16 @@ test("Aragón 2025: formación autonomía exige menor con discapacidad ≥65% y 
 test("Acceso IRPF Premium: el rango profesional hereda el acceso Premium sin elevar privilegios administrativos", () => {
   const access = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-access", "index.ts"), "utf8");
   const calculate = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(access, /premium:\s*profile\.nivel\s*===\s*"premium"\s*\|\|\s*profile\.rango\s*===\s*"profesional"/);
+  assert.match(access, /premium:\s*!isAdminAccount\s*&&\s*\(profile\.nivel\s*===\s*"premium"\s*\|\|\s*profile\.rango\s*===\s*"profesional"\)\s*&&\s*!suspended/);
+  assert.match(access, /owner_registry/);
+  assert.match(access, /admin_user_suspensions/);
+  assert.match(access, /admin_mfa_required/);
   assert.match(access, /select\("nivel, es_admin, rango"\)/);
   assert.match(calculate, /select\("nivel,es_admin,rango"\)/);
+  assert.match(calculate, /owner_registry/);
+  assert.match(calculate, /admin_user_suspensions/);
+  assert.match(calculate, /if\(suspended\)return reply\(\{error:"Account suspended"\},403\)/);
+  assert.match(calculate, /const isAdminAccount=isCreator\|\|profile\.es_admin===true/);
   assert.match(calculate, /profile\.nivel!=="premium"&&profile\.rango!=="profesional"/);
   assert.match(calculate, /if\(profile\.es_admin===true\).*?Administrator MFA required/s);
 });
