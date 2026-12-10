@@ -425,7 +425,7 @@ Se ha incorporado a la rama `work/cantabria-ajd-engine-current`:
 - La fecha de devengo debe llegar en formato ISO `AAAA-MM-DD`.
 
 ### Validación y límites
-Workflow `Cantabria ISD - pruebas de regresión`, commit `64c40721df49c996f8653d7c8f3a91a70bfc06ad`: **type-check correcto; 13 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
+Workflow `Cantabria ISD - pruebas de regresión`, PR run `48478764938`, commit `b90b9a028f4865d4cc08ae915f6d98b82850d366`: **type-check correcto; 13 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
 
 **No incluye todavía** empresa familiar, vivienda habitual, patrimonio histórico/protegido, aportaciones a patrimonios protegidos, acumulaciones, usufructos ni situaciones internacionales. Estos supuestos se bloquean.
 
@@ -462,7 +462,7 @@ Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 **Criterio conservador pendiente de revisión jurídica:** el motor aplica el límite de 300.000 € de los tipos reducidos a los supuestos inmobiliarios reducidos que modela. El alcance del límite en los regímenes empresariales especiales de los apartados 8 y 10 debe ser confirmado por el coordinador antes de activar resultados definitivos.
 
 ### Validación
-Workflow `Cantabria AJD - pruebas de regresión`, commit `182565b51f7ddef43079743592bf45aec7c322cb`: **type-check correcto; 23 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
+Workflow `Cantabria AJD - pruebas de regresión`, PR run `48478764910`, commit `b90b9a028f4865d4cc08ae915f6d98b82850d366`: **type-check correcto; 23 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
 
 **Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se ha desplegado en Supabase.
 
