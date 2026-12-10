@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
+  const standardInputs = ["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","territoryPercent","annualAdjustment"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
   standardButton.addEventListener("click", async event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    const invalid = standardInputs.map($).find(input => !input || !input.checkValidity());
+    const invalid = [...standardInputs.map($), $("year")].find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     busy(standardButton, true, "Verificando y calculando…");
     $("result303").hidden = false;
@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("status303").textContent = "El servidor está verificando tu acceso Premium.";
     try {
       const result = await post({
-        mode: "general", regime: $("regime").value, rectifying: checked("rectifying"),
+        mode: "general", regime: $("regime").value, rectifying: checked("rectifying"), year: n("year"), period: $("period").value, territoryPercent: n("territoryPercent"),
         output0Base: n("out0"), output21: n("out21"), output10: n("out10"), output4: n("out4"),
         euBase: n("euBase"), euOutput: n("euOutput"), reverseBase: n("reverseBase"), reverseOutput: n("reverseOutput"),
         modBase: n("modBase"), modQuota: n("modQuota"), otherOutput: n("otherOutput"),
