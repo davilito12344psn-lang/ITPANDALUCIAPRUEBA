@@ -89,7 +89,18 @@ Las deducciones 2, 4, 5, 6, 8, 10, 11, 13 y 14 utilizan municipios/entidades loc
 - Mínimo general 5.550 €: correcto para el supuesto básico; Extremadura no fija un mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 19 implementadas en Básica y Premium.
 - Las deducciones rurales y de vivienda requieren catálogo municipal, población, fechas de adquisición/rehabilitación, ayudas, residencia habitual y permanencia; las de ELA requieren datos médicos y familiares que no están en el motor actual.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste oficial de escala y cobertura
+
+El índice AEAT confirma 19 deducciones autonómicas. La escala de 2025 codificada en ambos motores coincide con los nueve tramos oficiales: 8 % hasta 12.450 €, 10 % hasta 20.200 €, 16 % hasta 24.200 €, 17,5 % hasta 35.200 €, 21 % hasta 60.000 €, 23,5 % hasta 80.200 €, 24 % hasta 99.200 €, 24,5 % hasta 120.200 € y 25 % en adelante. Extremadura no ha aprobado un mínimo personal autonómico diferente para el supuesto general; se aplica el mínimo estatal de 5.550 € para 18–64 años.
+
+Las deducciones rurales requieren distinguir municipio, entidad local menor y núcleo diferenciado, y comprobar población/censo oficial 2025. La deducción por traslado de residencia de 2025 es una medida nueva con aplicación en el ejercicio del traslado y los dos siguientes; no debe confundirse con las deducciones de movilidad rural de otras CCAA. Las dos deducciones ELA son distintas: una neutraliza la tributación de la subvención autonómica integrada y otra concede una cuantía fija a afectados/familiares.
+
+Fuentes:
+- Índice AEAT de 19 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-extremadura.html
+- Escala oficial Extremadura 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-extremadura.html
+- Modelo 100 2025, Anexo B.6, casillas 1010–2011: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
