@@ -158,3 +158,19 @@ Se añadió un control específico para el supuesto del artículo 40.2.a de la L
 - `a1cc232d95197babb01c788ce6ef889e469f637f` — interfaz.
 
 La captura de esta casilla es una declaración del usuario, no verificación documental. El motor debe mantener el carácter estimativo y pedir revisión de la escritura y la prueba de entrega. La acumulación trienal permanece protegida por bloqueo conservador cuando el usuario declara donaciones anteriores; falta estructurar ese historial para un cálculo completo.
+
+
+## 11. Rectificación adicional tras cotejar la redacción anterior y la de 2026 del artículo 40
+
+La comparación literal del artículo 40 vigente a 31/12/2025 con la nueva redacción dada por la Ley 8/2025 permite precisar dos extremos que no deben atribuirse exclusivamente a 2026:
+
+1. **Declaración espontánea:** el requisito de que la parte bonificada corresponda a bienes y derechos declarados espontáneamente, sin requerimiento previo, ya figuraba en la redacción anterior. El motor lo exigía solo para fechas desde 2026. Se ha corregido para exigirlo en todos los devengos cubiertos por el artículo 40. Si no se acredita la declaración espontánea, el motor no aplica bonificación alguna (criterio conservador; no calcula bonificaciones parciales).
+2. **Umbral documental de 5.000 €:** la redacción anterior ya contemplaba el umbral de 5.000 € para los elementos cuya transmisión no requiere documento público y para metálico/activos del artículo 12 de la Ley 19/1991. La reforma de 2026 simplifica y clarifica el requisito formal, pero no crea desde cero la excepción de importes reducidos. Se ha ajustado el motor para no exigir escritura ni plazo de un mes en donaciones dinerarias de base no superior a 5.000 €, con independencia del año de devengo cubierto por la norma.
+
+La acumulación de negocios del mismo donante al mismo donatario en los tres años anteriores sigue siendo relevante para el umbral y continúa bloqueada preventivamente si se declara cualquier donación anterior. No se calcula el umbral agregado hasta que exista un registro estructurado de operaciones previas.
+
+**Cambios en rama:**
+- `890c0c4efa30f8f7baca0ae49a6a192b155d9d42` — cliente: umbral de 5.000 € y espontaneidad en todos los devengos.
+- `3fd63fa5526d0b2655c8fa733ad04e832ad65d87` — servidor: reglas equivalentes.
+
+**Fuentes:** artículo 40 de la Ley 5/2021, texto consolidado a 31/12/2025; Ley 8/2025, disposición final novena, apartado seis. La redacción anterior ya exigía espontaneidad y recogía el umbral, y la nueva redacción conserva esos elementos mientras detalla el tratamiento de entregas aplazadas.
