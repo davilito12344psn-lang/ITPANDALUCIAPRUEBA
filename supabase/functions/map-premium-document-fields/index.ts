@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { hasPremiumFunctionAccess } from "../_shared/admin-access.ts";
+import { readLimitedJsonObject } from "../_shared/read-limited-json.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -170,7 +171,12 @@ Deno.serve(async (req: Request) => {
   }
 
   let body: { form?: string; text?: string };
-  try { body = await req.json(); } catch { return respond({ error: "Invalid JSON" }, 400); }
+  try {
+    body = await readLimitedJsonObject(req, 128 * 1024) as { form?: string; text?: string };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON";
+    return respond({ error: message }, message === "Request too large" ? 413 : 400);
+  }
   if (body.form !== "itp-vivienda-andalucia" && body.form !== "itp-vivienda-aragon") return respond({ error: "Unsupported document form" }, 400);
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > 30000) return respond({ error: "Document text is empty or exceeds 30,000 characters" }, 400);
