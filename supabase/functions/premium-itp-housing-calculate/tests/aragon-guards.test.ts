@@ -267,3 +267,34 @@ Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bon
   assert(executable("aragon", false), "El bloqueo rural no debe afectar a los supuestos ordinarios de Aragón.");
   assert(executable("asturias", true), "El bloqueo específico de Aragón no debe interferir con otras comunidades.");
 });
+
+Deno.test("Aragón transmite al servidor todos los campos específicos del simulador Premium", async () => {
+  const ui = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  const client = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas-server.js", import.meta.url));
+  const required = [
+    ["aragonFamilyTitle", "house-premium-aragon-family-title"],
+    ["aragonFamilyShare", "house-premium-aragon-family-share"],
+    ["aragonFamilyIncome", "house-premium-aragon-family-income"],
+    ["aragonFamilyExtra", "house-premium-aragon-family-extra"],
+    ["aragonFamilyFirstHome", "house-premium-aragon-family-first-home"],
+    ["aragonPriorHomeSold", "house-premium-aragon-prior-home-sold"],
+    ["aragonPriorHomeSaleDate", "house-premium-aragon-prior-home-sale-date"],
+    ["aragonNewUsefulArea", "house-premium-aragon-new-useful-area"],
+    ["aragonPriorSurface", "house-premium-aragon-prior-surface"],
+    ["aragonRuralSpecial", "house-premium-aragon-rural-special"],
+    ["aragonComplexAnnexes", "house-premium-aragon-complex-annexes"],
+    ["aragonFamilyComplexBuyers", "house-premium-aragon-complex-buyers"],
+    ["aragonAdjacentUnion", "house-premium-aragon-adjacent-union"],
+    ["aragonDacionOption", "house-premium-aragon-dacion-option"],
+    ["aragonBusiness3Percent", "house-premium-aragon-business-3percent"],
+    ["aragonBusinessStart", "house-premium-aragon-business-start"],
+    ["aragonVpoAssignment", "house-premium-aragon-vpo-assignment"],
+  ];
+  for (const [payloadKey, elementId] of required) {
+    assert(ui.includes(`id="${elementId}"`), `La interfaz debe conservar el campo ${elementId}.`);
+    assert(client.includes(`${payloadKey}:`) && client.includes(`"${elementId}"`),
+      `El cliente debe enviar ${payloadKey} desde ${elementId} al servidor.`);
+    assert(source.includes(`${payloadKey}=x.${payloadKey}`),
+      `El servidor debe leer el campo ${payloadKey} recibido.`);
+  }
+});
