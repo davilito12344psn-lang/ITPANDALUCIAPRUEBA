@@ -86,7 +86,7 @@ Deno.test("CLM: una vivienda habitual anterior sigue excluyendo aunque se transm
 Deno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipos por cuotas", () => {
   assert(engine.includes('clmOldestBuyerAge>0&&clmOldestBuyerAge<36'), "El 3 % requiere que todos los adquirentes sean menores de 36; se usa la edad máxima.");
   assert(engine.includes("clmAllBuyersPersonalBenefit"), "El 5 % requiere que todos los adquirentes cumplan la condición personal.");
-  assert(html.includes("no se pueden combinar tipos distintos por porcentajes de propiedad"), "La interfaz debe advertir que no se combinan tipos por cuotas.");
+  assert(html.includes("no se prorratea el beneficio por porcentajes de propiedad"), "La interfaz debe advertir que no se combinan tipos por cuotas.");
 });
 
 Deno.test("CLM: el límite de 240.000 € excluye impuestos y gastos accesorios", () => {
