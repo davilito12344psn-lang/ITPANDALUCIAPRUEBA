@@ -84,6 +84,17 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
     canariasSavingsIncome: 6455.01,
   });
   near(overLimit.tax, 9000, "No se aplica la bonificación cuando la renta del art. 17 supera el límite por un céntimo");
+  const auctionBonus = calculate({
+    base: 180000,
+    canariasAuction: true,
+    canariasAllBuyers: true,
+    canariasNoOtherProperty: true,
+    canariasFirstHome: true,
+    canariasBonusAge: 35,
+    canariasIncome: 40000,
+    canariasSavingsIncome: 0,
+  });
+  near(auctionBonus.tax, 7200, "La bonificación del 20 % también se aplica a la cuota del 5 % en subasta conforme al art. 31.1.f y art. 35.");
 });
 
 Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
