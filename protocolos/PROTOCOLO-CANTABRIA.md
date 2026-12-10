@@ -397,3 +397,27 @@ Fuentes oficiales:
 - **Comprobaciones manuales pendientes para el final:** validación documental de usufructo/participaciones; contraste del listado de municipios de despoblamiento; prueba de la Oficina Virtual ACAT y del Modelo 621/601; revisión colegiada de supuestos especiales; aprobación del coordinador y autorización de despliegue Supabase.
 
 **Conclusión:** el protocolo documental está elaborado y la parte automatizable de ITP vivienda/vehículos ha avanzado con pruebas verificadas. Cantabria todavía NO está terminada ni habilitada en producción; permanecen pendientes ISD, AJD, lista municipal rural, CodeQL/Pages y despliegue autorizado de la función Supabase.
+
+
+## 26. Reconstrucción técnica sobre main vigente — 10/12/2026
+
+Se ha reconstruido la implementación de Cantabria sobre una rama nueva basada en el main actualizado, en lugar de forzar la antigua PR #62, que estaba 223 commits atrasada y no era fusionable.
+
+### Cambios portados e integrados en la nueva propuesta
+- **ITP vivienda:** módulo de tarifas por fecha de devengo y registro territorial de la Orden PRE/1/2025. La elegibilidad rural se resuelve en servidor con municipio y fecha; no se acepta una bandera del navegador.
+- **ISD:** motor regional Cantabria separado, con captura Premium de adquisición individual, patrimonio preexistente, edad, seguros, discapacidad, vivienda habitual del causante, empresa familiar, patrimonio histórico y patrimonio protegido. Se capturan además acumulaciones, usufructos, no residencia y supuestos no cubiertos para bloquearlos. La Edge Function valida las entradas y aplica las reducciones antes de tarifa, coeficiente y bonificación.
+- **AJD:** motor Cantabria, parser de payload, endpoint Premium/Admin con comprobación JWT, perfil y MFA Admin, formulario web específico y acceso desde el catálogo Modelos online. Se incorporó comprobación de sintaxis del cliente al workflow.
+- **Pruebas:** se mantienen suites específicas de ITP vivienda, municipios, ISD y AJD; deben ejecutarse de nuevo sobre esta rama reconstruida.
+
+### Estado de integración
+- Nueva propuesta: PR #121, rama `work/cantabria-95-current-main`, dirigida a `main`.
+- La PR se encuentra abierta y GitHub la marca como fusionable tras la reconstrucción; los workflows de la PR se han puesto en cola.
+- La antigua PR #62 no debe fusionarse ni reutilizarse: queda superada por la reconstrucción sobre main.
+
+### Bloqueos de cierre que siguen vigentes
+1. Esperar CI verde de esta PR: type-check, suites regionales, auditoría de seguridad y CodeQL.
+2. Revisar jurídicamente los municipios de tratamiento especial y los casos de copropiedad/valoración que requieren prueba documental.
+3. Ejecutar una prueba real con sesión Premium en los formularios ISD y AJD y contrastar el trámite ACAT/Modelos 601 y 621.
+4. No desplegar Supabase ni publicar Pages hasta superar CI, revisión del coordinador y autorización de despliegue.
+
+**Estado:** desarrollo regional reconstruido y conectado en una propuesta revisable. No se declara producción actualizada ni Cantabria cerrada mientras permanezcan pendientes CI y comprobaciones manuales.
