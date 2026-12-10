@@ -147,7 +147,11 @@ test("Basic y Premium mantienen las mismas 17 escalas y mínimos territoriales",
   const edgeMinimums = getBody(edge, /const regionalMinimum:Record<string,number>=\{([^}]*)\};/);
   assert.deepEqual(Object.keys(basicScales).sort(), Object.keys(edgeScales).sort());
   assert.equal(Object.keys(basicScales).length, 17);
-  assert.deepEqual(JSON.parse(JSON.stringify(basicScales)), JSON.parse(JSON.stringify(edgeScales)));\n  for (const [territory, bands] of Object.entries(basicScales)) {\n    assert.equal(bands[bands.length - 1][0], Infinity, territory + " debe terminar en tramo infinito");\n    for (let index = 1; index < bands.length; index++) assert.ok(bands[index][0] > bands[index - 1][0], territory + " debe tener límites crecientes");\n  }
+  assert.deepEqual(JSON.parse(JSON.stringify(basicScales)), JSON.parse(JSON.stringify(edgeScales)));
+  for (const [territory, bands] of Object.entries(basicScales)) {
+    assert.equal(bands[bands.length - 1][0], Infinity, territory + " debe terminar en tramo infinito");
+    for (let index = 1; index < bands.length; index++) assert.ok(bands[index][0] > bands[index - 1][0], territory + " debe tener límites crecientes");
+  }
   assert.deepEqual(JSON.parse(JSON.stringify(basicMinimums)), JSON.parse(JSON.stringify(edgeMinimums)));
 });
 
