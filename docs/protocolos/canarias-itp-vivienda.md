@@ -646,3 +646,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se detectó que las casillas de TPO, alcance de la operación, subasta, habitualidad y titularidad previa podían conservar su estado si el usuario cambiaba a otra comunidad y después regresaba a Canarias.
 - Ahora Free y Premium borran los controles y datos específicos de Canarias al salir de esa comunidad. Al volver, el usuario debe confirmar de nuevo el territorio y las condiciones de la operación. No se borran los campos comunes ni los de otras comunidades.
 - Se añade una prueba estática para ambos flujos.
+
+### Invalidación de resultados obsoletos — 10/12/2026
+- Se detectó que un resultado podía permanecer visible si el usuario cambiaba una casilla de confirmación después de calcular. Free y Premium ahora ocultan el resultado cuando cambia cualquier control específico de Canarias; al cambiar de CCAA también se oculta el resultado y se reinician los controles canarios.
+- Se añaden aserciones estáticas para ambos flujos.
