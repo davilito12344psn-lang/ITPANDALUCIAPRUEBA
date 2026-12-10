@@ -1115,3 +1115,9 @@ test("Aragón: el resultado incluye número de dependientes y titulares para la 
   assert.match(client, /Datos adicionales de anexos del Modelo 100/);
   assert.match(client, /Datos estructurados para Renta WEB/);
 });
+
+
+test("Básica Aragón: residencia en asentamiento Rango X exige ISDT inferior a 100", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(html, /asentamiento rural de riesgo extremo[\s\S]*?Índice Sintético de Desarrollo Territorial \(ISDT\) es inferior a 100/);
+});
