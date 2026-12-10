@@ -1,0 +1,153 @@
+# Auditoría de seguridad y conciliación de inventario — 10/12/2026
+
+**Proyecto:** ITP ANDALUCÍA  
+**Entorno inspeccionado:** Supabase de producción, solo lectura; repositorio GitHub.  
+**Commit base de esta rama:** `fba7fa278e932db297af41336b1c667bdbc813df`.  
+**Estado:** informe de diagnóstico; no certifica ausencia de vulnerabilidades ni sustituye pruebas en STAGING.
+
+## 1. Alcance y límites
+
+Se consultaron metadatos y código desplegado de Edge Functions, configuración versionada, permisos de un conjunto delimitado de tablas y funciones SQL, registros de Edge Functions y resultados de GitHub Actions.
+
+No se ejecutaron escrituras SQL, cambios de RLS/grants, rotaciones de secretos, despliegues ni pruebas de carga. No se realizaron pruebas de intrusión. Las observaciones de tráfico se interpretan como telemetría, no como prueba de compromiso.
+
+## 2. Inventario remoto de Edge Functions
+
+Consulta de gestión de Supabase: 23 funciones con estado ACTIVE.
+
+| Función | Versión remota | verify_jwt | SHA-256 desplegado |
+|---|---:|---|---|
+| admin-moderation | 1 | true | 87b4796428ea6af660e71efe3c189f181a11eb0670f04aad312754c6a01c08f6 |
+| boe-modelo303-monitor | 5 | false | 1f358cd1be2772830f28f0561ae29844be1a9614f5f845ef8b50e81e34b2f4ee |
+| extranjeria-premium | 33 | true | cbd2184c243cb354989f01708cda03c94cd59a2f94c7002201e137aefea56a37 |
+| extract-premium-document | 7 | true | 5f3f00967cf20abd5aad12f4e4f9c8e7230805795087ae59f7333163bad7dc5d |
+| itprf-site-assistant | 9 | false | e36d80c6f6d9be566317fec0fbc3db4167062385bb7e1174806c71e663cab9fe |
+| legal-normative-monitor | 12 | false | 86fdb7b9564f8392b1b0c5df40e2d79d4948ca10a1805043153c6703a106229b |
+| legal-review-admin | 12 | true | 933c168e1e5dc805b90a53602f9f89a9a794625f53e136b77f6d04a492451f6c |
+| map-premium-document-fields | 7 | true | cdd0e485d867ff2080b7819050816cdb0ebd3d16cd87914390763dfbe6b7262b |
+| notify-owner | 11 | true | fba5e90e636eb6ad3b6f7da1a07046f16d3dafdc64e5e146e64df53a64685783 |
+| official-tax-pages-monitor | 2 | false | d0ce7f1325cd80dc9d5b4ce697380de99ceef8b00bdb7cc788c98f559fceef81 |
+| owner-manage-member | 6 | true | 46f09720f456483885712030c84d2d2db2195bb390872ca90b44519ca053a012 |
+| premium-access | 10 | true | 4f2a9121288e2ba1f097e0a544971426408e69d204e77ce42f31dcac29d75fd9 |
+| premium-irpf-calculate | 7 | true | 26367f896e8a5fbca227ad6eb478cd96bfecac30a39cd3fe8e136ef0af673433 |
+| premium-isd-calculate | 12 | true | 03d052ced217f5b4377c12acbb4e43b64845049bda8c36d45c4ccd43bc9e4238 |
+| premium-itp-calculate | 52 | true | b0418b026f43e516e6a2c37f5ae380f33688dcd150bbcaf1fb5a128cbba860f1 |
+| premium-itp-housing-calculate | 200 | true | 80ff97b487fb943d4f7105ab57304651420c5a454aa392429ae38d10807b05a4 |
+| premium-itp-vehicle-lookup | 2 | true | 83e7bb253f691dc4ae634055ec0003cc2b72bbf755cf21242345356567e6ff35 |
+| premium-modelo130-calculate | 7 | true | 9b8ac4849696fc5a9bc3555b8eb98644d14158fb72485f1034d3f906a41b40bd |
+| premium-modelo202-calculate | 8 | true | ae40d0ccf60906241d771a5b3039b06e71244966fb07540434b726feba60ac14 |
+| premium-modelo303-calculate | 9 | true | 522e38c5e429cf86bd2f72b6cc82a17b68d3e8695d244e0bb9012c07c0fb1ebe |
+| premium-modulos-calculate | 7 | true | 1b2f932e931220d122b33d46e1b7b56646b393c3b7615c0baf53152efebf05ae |
+| premium-sociedades-calculate | 12 | true | afca313b0c7852043802290135957b44ef9ee90c956c611c552df555617b340d |
+| site-activity | 2 | true | ddbb162f733bb19db565756187f970db0d96c7cb403218277d46dca7db54fe48 |
+
+**Resumen:** 19 funciones exigen JWT en el gateway y cuatro tienen `verify_jwt=false`. El contador de despliegue de Supabase no es una versión SemVer ni acredita corrección funcional.
+
+## 3. Excepciones sin JWT
+
+Las cuatro excepciones identificadas son:
+
+- `boe-modelo303-monitor`
+- `official-tax-pages-monitor`
+- `legal-normative-monitor`
+- `itprf-site-assistant`
+
+En los tres monitores se inspeccionó el código desplegado y se observó validación de un token operativo propio antes de continuar con las operaciones protegidas. La RPC de comprobación de token consultada restringe la ejecución a roles de servidor. Mantener estas excepciones exige conservar la validación del secreto en servidor, evitar que aparezca en el cliente y probar expiración, ausencia, valor incorrecto y rotación en STAGING.
+
+El asistente público usa clave publicable, comprobación estricta de `Origin`, límites de tamaño y una limitación de frecuencia en memoria de instancia. Estas medidas no identifican a una persona ni equivalen a autenticación. La precedencia de `x-forwarded-for` frente a `cf-connecting-ip` debe revisarse para evitar que una cabecera controlable influya en el identificador de rate limit.
+
+**Acciones recomendadas para el asistente:**
+1. Sustituir el contador local por rate limiting compartido y persistente, con límites por IP verificada y, si procede, por sesión.
+2. Confiar en cabeceras de IP solo cuando estén garantizadas por el proxy de confianza; documentar la cadena de proxies.
+3. Mantener límites estrictos de cuerpo, tiempo, tokens de entrada/salida y gasto del proveedor.
+4. Añadir protección antiabuso adecuada al carácter público del asistente; valorar CAPTCHA o una sesión efímera firmada.
+5. No tratar CORS ni `Origin` como mecanismo de autenticación.
+6. Verificar que `OPENAI_API_KEY` solo se lee desde secretos de servidor y nunca se devuelve al cliente.
+7. Crear pruebas unitarias y de integración para límites, cabeceras falsificadas, concurrencia, errores del proveedor y costes.
+
+No se modificó ni desplegó código del asistente.
+
+## 4. Tráfico observado en logs
+
+Ventana consultada: 09/12/2026 07:50 UTC a 10/12/2026 07:50 UTC, función `itprf-site-assistant`.
+
+| Estado HTTP | Solicitudes | IPs de origen distintas | User-Agent node |
+|---|---:|---:|---:|
+| 401 | 1.189 | 1.111 | 1.189 |
+| 400 | 1.187 | 1.109 | 1.187 |
+| 413 | 243 | 238 | 243 |
+
+En las 1.187 solicitudes con estado 400, los campos de log consultados no mostraron el origen web esperado ni cabecera `apikey`. Las 413 indican rechazo por tamaño. El patrón es compatible con tráfico automatizado no autenticado, pero no identifica por sí solo al operador, no demuestra intención maliciosa y no demuestra intrusión.
+
+**Conclusión:** no se observó evidencia en esta consulta de que estas solicitudes superaran los controles. No debe afirmarse que hubo filtración ni compromiso a partir de estos códigos.
+
+## 5. Código desplegado frente a GitHub
+
+Se comparó el contenido remoto con archivos de `main` para tres funciones cuya fuente estaba disponible:
+
+| Función | Coincidencia exacta con `main` |
+|---|---|
+| premium-itp-vehicle-lookup | Sí |
+| site-activity | Sí |
+| itprf-site-assistant | No |
+
+El archivo de `itprf-site-assistant` en producción contiene 153 líneas y el de `main` 104; la primera diferencia aparece en torno a la línea 35. El código desplegado incluye una rama de respuesta de fallback adicional. Debe reconciliarse el origen de esa diferencia antes de cualquier nuevo despliegue.
+
+No se localizaron en las rutas convencionales de `main` las fuentes de:
+- `supabase/functions/boe-modelo303-monitor/index.ts`
+- `supabase/functions/official-tax-pages-monitor/index.ts`
+- `supabase/functions/legal-normative-monitor/index.ts`
+
+Las búsquedas de código por nombre de función y por el nombre de la RPC tampoco devolvieron una fuente localizable. Esto no prueba que el código no exista en otra rama, repositorio o ruta. Se debe preservar la versión remota y recuperar la cadena de custodia antes de tocarla.
+
+## 6. Configuración de JWT versionada
+
+El archivo `supabase/config.toml` de `main` declara 19 funciones con `verify_jwt=true) y las cuatro excepciones anteriores con `verify_jwt=false). La configuración coincide en recuento con el inventario remoto consultado. La coincidencia de configuración no sustituye a verificar el comportamiento de cada handler.
+
+## 7. Base de datos: alcance limitado de revisión
+
+Se revisaron seis tablas seleccionadas de los esquemas `public` y `private`. En las tablas consultadas no se observó privilegio directo de SELECT para `anon` ni `authenticated`; algunas carecen de políticas RLS explícitas. Este resultado no permite generalizar a todas las tablas, operaciones INSERT/UPDATE/DELETE, vistas, Storage ni funciones RPC.
+
+También se inspeccionó el código de tres funciones SQL con privilegios elevados:
+- `priority_assign_professional`
+- `priority_set_status`
+- `restaurar_expediente`
+
+Se observaron comprobaciones internas de autorización. Quedan pendientes pruebas positivas y negativas con perfiles sintéticos en un entorno STAGING confirmado.
+
+La protección de contraseñas filtradas de Supabase Auth figura como pendiente de configuración. No se cambió.
+
+## 8. GitHub Actions
+
+Para la PR 16, el job de controles estáticos registró:
+- Auditoría estática: 39 páginas HTML, hashes CSP, ausencia de manejadores inline y análisis de secretos frontend: PASS.
+- Configuración Edge Functions: 23 funciones explícitamente configuradas, 19 JWT obligatorias y cuatro excepciones revisadas: PASS.
+- Pruebas de humo: las solicitudes no autenticadas a los endpoints protegidos devolvieron HTTP 401 en los casos registrados.
+
+Estos resultados acreditan esos controles concretos en el commit probado; no son una auditoría dinámica integral ni validan las reglas fiscales.
+
+## 9. Estado de ramas y PR 16
+
+La PR 16 sigue abierta y en borrador. La comparación consultada entre su head `80e5b7e57c92c3cc3c3856dd2c91c83e052b41f5` y el commit de referencia `7cd8a3e4fcbca563f0a62e70c7b6d5a9828e4675` mostró divergencia: 43 commits por delante y 196 por detrás. No fusionar ni rebasar automáticamente. Se creó esta rama de auditoría desde el commit actual de `main` para separar el informe de aquella rama documental antigua.
+
+## 10. Pendientes y criterios de cierre
+
+| ID | Tarea | Estado |
+|---|---|---|
+| SEC-01 | Inventario remoto de 23 funciones, versiones, JWT y hashes | HECHO |
+| SEC-02 | Verificar configuración JWT en `supabase/config.toml` | HECHO |
+| SEC-03 | Revisar muestra delimitada de tablas y funciones SQL | PARCIAL |
+| SEC-04 | Recuperar fuentes originales de los tres monitores | PENDIENTE |
+| SEC-05 | Reconciliar el código desplegado del asistente con Git | PENDIENTE |
+| SEC-06 | Diseñar y probar rate limit compartido del asistente | PENDIENTE |
+| SEC-07 | Confirmar SHA real de GitHub Pages | PENDIENTE |
+| SEC-08 | Confirmar proyecto y URL de STAGING separados de producción | BLOQUEADO |
+| SEC-09 | Ejecutar pruebas de autorización y aislamiento con cuentas sintéticas | BLOQUEADO |
+| SEC-10 | Revisar protección de contraseñas filtradas de Auth | PENDIENTE |
+| SEC-11 | Reconciliar PR 16 con `main` sin pérdida documental | PENDIENTE |
+
+### Regla de seguridad
+
+No desplegar, fusionar, cambiar secretos, permisos, RLS o configuración de Auth ni ejecutar pruebas con datos reales como parte de esta fase documental. Cualquier corrección debe prepararse en una rama aislada, probarse en STAGING identificado y revisarse antes de solicitar aprobación.
+
+**Conclusión:** hay controles útiles y pruebas estáticas satisfactorias, pero la auditoría sigue abierta. No se declara la plataforma libre de vulnerabilidades ni se certifica producción.
