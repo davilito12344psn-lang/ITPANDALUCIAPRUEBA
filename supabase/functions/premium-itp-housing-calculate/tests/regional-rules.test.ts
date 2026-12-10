@@ -147,7 +147,7 @@ Deno.test("Castilla-La Mancha: tipos generales y reducidos vigentes desde el 31-
 });
 
 Deno.test("Castilla-La Mancha: valor declarado o precio se compara con referencia o tasación", () => {
-  assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)"), "Con valor de referencia se compara estrictamente el valor declarado proporcional; sin referencia se compara el valor total del inmueble con la tasación total, conforme a la ley y consulta vinculante 172/2026.");
+  assert(engine.includes("const declaredOrAgreed=Math.max(declaredValue,agreedPrice)") && engine.includes("referenceValue>0?declaredOrAgreed>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)"), "Con valor de referencia se compara el valor declarado o precio pactado frente a la referencia; sin referencia se compara el valor total del inmueble con la tasación total, conforme a la consulta vinculante 172/2026.");
 });
 
 Deno.test("Castilla-La Mancha: todos los adquirentes y acreditaciones personales se validan", () => {
