@@ -34,7 +34,7 @@
     "house-premium-mortgage":["baleares"],
     "house-premium-qualified-lender":["baleares"],
     "house-premium-full-ownership":["navarra"],
-    "house-premium-residence-commitment":["navarra","rioja"]
+    "house-premium-residence-commitment":["andalucia","aragon","canarias","castilla-leon","extremadura","galicia","madrid","navarra","rioja"]
   };
   const exactRules = {
     "house-premium-andalucia-municipality-wrap":["andalucia","navarra"],
@@ -158,7 +158,7 @@
     $("house-premium-profile")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-eligible-share")?.addEventListener("input",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
-    $("house-use")?.addEventListener("change",()=>{const premiumUse=$("house-premium-use");if(premiumUse)premiumUse.value=$("house-use").value;});
+    $("house-use")?.addEventListener("change",()=>{const premiumUse=$("house-premium-use");if(premiumUse)premiumUse.value=$("house-use").value;updateAndaluciaControls($("house-premium-region")?.value||"andalucia");});
     const basicUse=$("house-use"),premiumUse=$("house-premium-use");if(basicUse&&premiumUse)premiumUse.value=basicUse.value;
     syncRegion(free||premium);
     $("house-premium-open-top")?.addEventListener("click",()=>{
