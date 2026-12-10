@@ -89,8 +89,14 @@ Fuente oficial de cumplimentación: https://sede.agenciatributaria.gob.es/Sede/A
 - Escala de Aragón: incorporada en Básica y Premium y contrastada con la escala oficial AEAT 2025.
 - Mínimo general: 5.550 € en ambos motores para el supuesto básico; coincide con el mínimo estatal aplicable en Aragón.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
-- Deducciones autonómicas: 0 de 19 implementadas. El inventario normativo anterior es documental; no debe interpretarse como capacidad de cálculo.
-- Pendiente antes de programar: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
+- Deducciones autonómicas: 1 de 19 implementada: donaciones ecológicas e I+D (20% de donaciones dinerarias puras y simples, límite 10% de la cuota íntegra autonómica), casilla 0870. Las otras 18 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
+- Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
 - La Calculadora Básica sigue siendo una estimación salarial simplificada y no aplica deducciones autonómicas aragonesas.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
 
+
+### Implementación verificada: donaciones ecológicas e I+D
+
+La deducción se ha incorporado a Básica y Premium para Aragón 2025: 20% de las donaciones dinerarias puras y simples a la Comunidad Autónoma/entidades públicas dependientes con fines de defensa medioambiental o I+D, o a entidades sin fines lucrativos de los arts. 2 y 3 de la Ley 49/2002 con fin exclusivo o principal medioambiental/I+D inscritas en los registros de Aragón. La cuantía queda limitada al 10% de la cuota íntegra autonómica (antes de deducciones), con cálculo en céntimos y bloqueo si se introduce para otro territorio o no se confirma la elegibilidad. Se refleja en la casilla 0870 del Modelo 100.
+
+Fuentes: AEAT, Modelo 100 2025, apartado 10.2.5: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_5-donaciones-finalidad-ecologica.html ; Orden HAC/277/2026, anexo de casillas del Modelo 100 2025: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
