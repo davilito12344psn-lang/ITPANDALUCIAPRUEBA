@@ -31,6 +31,7 @@ const defaults = {
   canariasPriorHomeSold: false,
   canariasMinimumFamily: 0,
   canariasIncome: -1,
+  canariasSavingsIncome: -1,
   canariasFamilyExtra: 0,
   canariasFamilyTitle: false,
   canariasVpoCertificate: false,
@@ -64,15 +65,25 @@ Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
   throws(() => calculate({ eligibleBuyerShare: -0.01 }), "participación elegible");
 });
 
-Deno.test("Canarias: la bonificación del 20 % del art. 35 atiende a la base general, no a la del ahorro", () => {
+Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF general y del ahorro conforme al art. 17", () => {
   const result = calculate({
     base: 180000,
     firstHome: true,
     canariasNoOtherProperty: true,
     age: 35,
     canariasIncome: 40000,
+    canariasSavingsIncome: 6455,
   });
-  near(result.tax, 7200, "Bonificación del 20 % sobre la cuota al 5 % con base general dentro del límite");
+  near(result.tax, 7200, "Bonificación del 20 % con renta conjunta general + ahorro exactamente en 46.455 €");
+  const overLimit = calculate({
+    base: 180000,
+    firstHome: true,
+    canariasNoOtherProperty: true,
+    age: 35,
+    canariasIncome: 40000,
+    canariasSavingsIncome: 6455.01,
+  });
+  near(overLimit.tax, 9000, "No se aplica la bonificación cuando la renta del art. 17 supera el límite por un céntimo");
 });
 
 Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
@@ -85,8 +96,9 @@ Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisito
 Deno.test("Canarias: el servidor rechaza datos de edad y renta imposibles o contradictorios", () => {
   assert(engine.includes('if(!Number.isInteger(age)||age<0||age>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
   assert(engine.includes("if(canariasNoHome&&canariasPriorHomeSold)"), "No debe aceptar declaraciones incompatibles sobre vivienda anterior.");
-  assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La renta solo admite el marcador vacío -1 o importes no negativos.");
-  assert(!engine.includes("canariasSavingsIncome"), "El cálculo canario no debe exigir ni sumar la base del ahorro para el límite de renta del art. 35.");
+  assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La base general solo admite el marcador vacío -1 o importes no negativos.");
+  assert(engine.includes('canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)'), "La base del ahorro solo admite el marcador vacío -1 o importes no negativos.");
+  assert(engine.includes("canariasSavingsIncome"), "El servidor debe recibir y validar por separado la base del ahorro para calcular la renta del art. 35.");
 });
 
 Deno.test("Canarias: el 5 % exige que todos los adquirentes sean personas físicas y destinen la vivienda a habitual", () => {
