@@ -259,6 +259,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar la base del ahorro separada para el art. 35.");
   assert(html.includes("bases generales y del ahorro de todos los adquirentes"), "El formulario debe indicar que el art. 35 suma las bases de todos los compradores.");
   assert(html.includes('id="house-premium-canarias-bonus-age"') && html.includes('id="house-premium-age-wrap"'), "Canarias debe tener edad propia del contribuyente y ocultar la edad genérica.");
+  assert(html.includes("cuando ya aplica otro tipo reducido/0 %") && html.includes("base general por sí sola supera el límite de renta"), "La interfaz debe explicar cuándo no se necesita la edad para el art. 35.");
   assert(html.includes('id="house-premium-canarias-first-home"') && html.includes('id="house-premium-first-home-wrap"'), "Canarias debe tener primera vivienda propia por contribuyente y ocultar la casilla genérica.");
   assert(client.includes('canariasFirstHome: $("house-premium-canarias-first-home").checked === true') && client.includes('firstHomeWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la primera vivienda específica de Canarias y ocultar la casilla genérica.");
   assert(client.includes('canariasBonusAge: Number($("house-premium-canarias-bonus-age").value || 0)') && client.includes('ageWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la edad específica de Canarias y ocultar el campo genérico.");
