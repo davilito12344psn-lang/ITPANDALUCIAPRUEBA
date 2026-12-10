@@ -17,7 +17,7 @@
 
 ## 2. Fuentes oficiales prioritarias
 
-1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 39 y modificaciones posteriores:  
+1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 17 y 30 a 39 y modificaciones posteriores:  
    https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
 2. **BOE — Real Decreto Legislativo 1/1993**, arts. 7, 8, 10, 46 y 49 (hecho imponible, sujeto pasivo, base imponible, comprobación y devengo):  
    https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359&p=20261125&tn=0
