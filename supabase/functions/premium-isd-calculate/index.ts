@@ -62,7 +62,7 @@ Deno.serve(async(req:Request)=>{
     const relief=businessRelief?{
      reviewed:businessRelief.reviewed===true,qualifies:businessRelief.qualifies===true,
      qualifyingNetValue:n(businessRelief.qualifyingNetValue,"valor neto cualificado de empresa familiar"),
-     valuationReviewed:businessRelief.valuationReviewed===true,maintenanceConfirmed:businessRelief.maintenanceConfirmed===true,
+     valuationReviewed:businessRelief.valuationReviewed===true,maintenanceConfirmed:businessRelief.maintenanceConfirmed===true,allocationReviewed:businessRelief.allocationReviewed===true,commonMaritalProperty:businessRelief.commonMaritalProperty===true,commonMaritalPropertyUsedInActivity:businessRelief.commonMaritalPropertyUsedInActivity===true,
      deceasedActiveDirect:businessRelief.deceasedActiveDirect===true,deceasedReceivesIncome:businessRelief.deceasedReceivesIncome===true,
      deceasedRetiredOrDisabled:businessRelief.deceasedRetiredOrDisabled===true,
      qualifyingRelativeContinuesActivity:businessRelief.qualifyingRelativeContinuesActivity===true,
