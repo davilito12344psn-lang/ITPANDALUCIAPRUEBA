@@ -19,6 +19,11 @@ function reply(body: unknown, status = 200) {
     "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
   }});
 }
+function madridDate(value: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(value);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
 function validPage(value: unknown) {
   const page = Number(value);
   return Number.isInteger(page) ? Math.max(1, Math.min(10000, page)) : 1;
@@ -103,7 +108,7 @@ Deno.serve(async (req: Request) => {
     for (const row of visits ?? []) daily.set(row.visit_date, Number(row.visitors) || 0);
     const series = Array.from({ length: 30 }, (_, index) => {
       const d = new Date(Date.now() - (29 - index) * 86400000);
-      const key = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+      const key = madridDate(d);
       return { date: key, visitors: daily.get(key) ?? 0 };
     });
     return reply({ success: true, total_users: totalUsers ?? 0, rank_counts: counts, visitors_today: series[series.length - 1]?.visitors ?? 0, visitor_series: series });
