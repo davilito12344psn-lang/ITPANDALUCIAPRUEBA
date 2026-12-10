@@ -23,7 +23,7 @@ Deno.test("Cantabria AJD: tipo reducido 0,1 % hasta 300.000 y general sobre exce
   const r = calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 350_000, propertyValue: 350_000,
-    habitualResidence: true, homeBenefit: "under_40", reducedRateRequestedInDeed: true, eligibilityCertified: true,
+    habitualResidence: true, homeBenefit: "under_40", coOwnership: false, eligibleBuyerSharePercent: 100, reducedRateRequestedInDeed: true, eligibilityCertified: true,
   });
   near(r.reducedQuota, 300, "Cuota reducida");
   near(r.generalQuota, 750, "Exceso al tipo general 1,5 %");
@@ -80,7 +80,7 @@ Deno.test("Cantabria AJD: bloquea tipo reducido sin solicitud expresa", () => {
     calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
-      habitualResidence: true, homeBenefit: "under_40", eligibilityCertified: true,
+      habitualResidence: true, homeBenefit: "under_40", coOwnership: false, eligibleBuyerSharePercent: 100, eligibilityCertified: true,
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de solicitud.");
@@ -92,6 +92,7 @@ Deno.test("Cantabria AJD: bloquea parque empresarial si no alcanza el incremento
     calculateCantabriaAjd({
       qualifiesForVariableNotarialAjd: true,
       document: "industrial_park_productive_use", taxableBase: 100_000, propertyValue: 100_000,
+      reducedRateRequestedInDeed: true,
       qualifyingIndustrialPark: true, companyEstablishedInPark: true,
       productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
       vatExemptionWaiverInDeed: false, employmentIncreasePercent: 9,
@@ -119,7 +120,7 @@ Deno.test("Cantabria AJD: bloquea base distinta al valor del inmueble para aplic
     calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 280_000, propertyValue: 320_000,
-      habitualResidence: true, homeBenefit: "under_40",
+      habitualResidence: true, homeBenefit: "under_40", coOwnership: false, eligibleBuyerSharePercent: 100,
       reducedRateRequestedInDeed: true, eligibilityCertified: true,
     });
   } catch { blocked = true; }
@@ -175,6 +176,7 @@ Deno.test("Cantabria AJD: sociedad joven empresaria aplica 0,1 % hasta el límit
   const r = calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
     document: "youth_entrepreneur_company", taxableBase: 350_000, propertyValue: 350_000,
+    reducedRateRequestedInDeed: true,
     allCompanyShareholdersUnder36: true, companyFiscalDomicileCantabria: true,
     companyUseOfProperty: "workplace", fiveYearCompanyCommitment: true,
     companyFormActivityMajorityAndShareholderDomicileMaintained: true,
@@ -189,6 +191,7 @@ Deno.test("Cantabria AJD: parque empresarial aplica 0,5 % con incremento de empl
   const r = calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
     document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
+    reducedRateRequestedInDeed: true,
     qualifyingIndustrialPark: true, companyEstablishedInPark: true,
     productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
     vatExemptionWaiverInDeed: false, employmentIncreasePercent: 10,
@@ -202,7 +205,7 @@ Deno.test("Cantabria AJD: parque empresarial aplica 0,1 % con más de 100 empleo
     document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
     qualifyingIndustrialPark: true, companyEstablishedInPark: true,
     productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
-    vatExemptionWaiverInDeed: false, directJobsExpectedWithinTwoYears: 101, swornStatementForMoreThan100Jobs: true,
+    vatExemptionWaiverInDeed: false, directJobsExpectedWithinTwoYears: 101, employmentIncreasePercent: 10, swornStatementForMoreThan100Jobs: true,
   });
   near(r.estimatedDue, 200, "Tipo 0,1 %");
 });
@@ -247,4 +250,29 @@ Deno.test("Cantabria AJD: bloquea el 0,1 % empresarial sin compromiso de cinco a
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse el incumplimiento del compromiso.");
+});
+
+Deno.test("Cantabria AJD: tipo reducido por menor de 40 años solo se aplica a la participación elegible", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "habitual_home", taxableBase: 200_000, propertyValue: 200_000,
+    habitualResidence: true, homeBenefit: "under_40", coOwnership: true,
+    eligibleBuyerSharePercent: 50, reducedRateRequestedInDeed: true, eligibilityCertified: true,
+  });
+  near(r.reducedQuota, 100, "50 % de participación elegible al 0,1 %");
+  near(r.generalQuota, 1_500, "50 % no elegible al 1,5 %");
+  near(r.estimatedDue, 1_600, "Cuota conjunta prorrateada");
+});
+
+Deno.test("Cantabria AJD: beneficio familiar requiere confirmar elegibilidad de los sujetos pasivos", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      qualifiesForVariableNotarialAjd: true,
+      document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
+      habitualResidence: true, homeBenefit: "large_or_single_parent_family",
+      reducedRateRequestedInDeed: true, eligibilityCertified: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de confirmación de los compradores.");
 });
