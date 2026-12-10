@@ -52,6 +52,10 @@ export function cantabriaMunicipalityClass(name: string, taxableDate: string): C
   if (!/^\d{4}-\d{2}-\d{2}$/.test(taxableDate) || taxableDate < "2025-01-01") {
     return "date_not_covered";
   }
+  const parsedDate = new Date(taxableDate + "T00:00:00Z");
+  if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== taxableDate) {
+    return "date_not_covered";
+  }
   const normalized = normalize(name);
   if (!normalized) return "not_listed";
   if (RISK.has(normalized)) return "risk";
