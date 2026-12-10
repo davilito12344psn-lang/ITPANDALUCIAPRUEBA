@@ -443,3 +443,13 @@ Se inspeccionó el cliente `asistente-ia.js` de `main` (blob `5d5830730ef3f02767
 **Decisión de seguridad:** no reutilizar automáticamente el limitador de correo ni las sesiones jurídicas. Antes de programar la solución hay que diseñar un mecanismo independiente con identidad/ticket, almacenamiento compartido y caducidad; definir límites por IP confiable y sesión; y añadir un presupuesto global de proveedor. Mantener el comportamiento público actual hasta que la alternativa esté implementada y validada en STAGING.
 
 **Estado:** análisis de cliente y búsqueda de infraestructura completados. No se cambió `asistente-ia.js`, la Edge Function, las tablas, las cabeceras CORS, la configuración JWT ni ningún secreto. La fuente desplegada v9 continúa siendo la referencia operativa hasta completar la reconciliación y pruebas.
+
+
+### 11.18 Estado de entorno y trazabilidad tras esta revisión
+
+- La consulta de ramas de desarrollo del proyecto Supabase `mlfdqdroqtzptfjbgbjt` devuelve una lista vacía. No hay una rama de desarrollo Supabase disponible que pueda identificarse como STAGING; las pruebas dinámicas siguen bloqueadas.
+- El informe documental se actualizó en la rama `audit/security-inventory-reconciliation-20261210` mediante el commit `3f3bce7c387f069400bba55779000d24e60e94a5`. La PR 75 continúa abierta, en borrador, sin fusionar y con un único archivo documental; el diff refleja 445 líneas añadidas.
+- La comparación posterior con `main` devuelve `diverged`, 18 commits por delante y 17 por detrás, con base común `fba7fa278e932db297af41336b1c667bdbc813df`. No se hizo merge, rebase ni actualización forzada. La divergencia cambia conforme avanza `main`; no debe interpretarse como fallo de la auditoría.
+- La consulta de ejecuciones de GitHub Actions asociadas al nuevo commit no devolvió todavía workflows de tipo `pull_request`. No se atribuye un resultado CI a este commit hasta que aparezca una ejecución verificable.
+
+**Siguiente puerta de control:** conseguir un entorno Supabase STAGING independiente (o crear uno solo tras revisar coste y autorización), recuperar y reconciliar la fuente v9 sin perder las respuestas locales, y preparar pruebas automatizadas. No se ha creado ninguna rama ni proyecto Supabase, no se ha desplegado código y no se ha tocado producción.
