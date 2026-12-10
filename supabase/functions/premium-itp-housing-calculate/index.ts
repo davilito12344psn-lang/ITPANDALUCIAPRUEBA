@@ -100,7 +100,7 @@ function calc(x:Record<string,unknown>){
   const asturiasValue=propertyValue>0?propertyValue:base;
   const rate=asturiasValue<=300000?.08:asturiasValue<=500000?.09:.10;
   tax=base*rate;reason="Tipo general según valor íntegro del inmueble";
-  source="D. Legislativo 2/2014, arts. 26, 31 bis y 32 bis, redacción vigente desde 2026";
+  source="D. Legislativo 2/2014, arts. 26, 27, 31 bis y 32 bis; Ley asturiana 3/2025";
   const young=(profile==="under35"||profile==="under36")&&age>0&&age<36;
   const eligible=(young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasRuralListed);
   if(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&asturiasVpoEligible){
