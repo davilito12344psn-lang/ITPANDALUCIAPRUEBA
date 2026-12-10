@@ -419,3 +419,17 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 **Limitación:** la confirmación no calcula ni verifica por sí sola el punto de conexión. Sigue pendiente un formulario estructurado de residencia habitual, período de residencia, ubicación de bienes, residencia del donante/donatario y condición de residente/no residente, con motor de competencia territorial. No se debe usar el simulador para casos dudosos, internacionales, forales o con bienes repartidos entre territorios.
 
 **Fuente oficial:** artículo 32 de la Ley 22/2009: https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375
+
+
+## 27. Estado de integración y control de cambios
+
+En la última comparación con `main`, la rama de auditoría contiene 90 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+
+Los cambios ISD de esta rama afectan a 11 archivos:
+- HTML y JavaScript del simulador.
+- Edge Function y módulos aislados de dinero, donaciones y herencias.
+- Tres archivos de pruebas.
+- Workflow de pruebas ISD.
+- Esta adenda de auditoría.
+
+No se ha creado PR, no se ha hecho merge y no se ha desplegado ninguna función. La ejecución de GitHub Actions todavía no aparece asociada a los commits consultados. La integración con `main` queda pendiente de una reconciliación controlada cuando finalicen los cambios concurrentes.
