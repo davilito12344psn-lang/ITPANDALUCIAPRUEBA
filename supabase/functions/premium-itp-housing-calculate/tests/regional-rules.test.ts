@@ -96,7 +96,8 @@ Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparen
 });
 
 Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluida titularidad mínima y financiación", () => {
-  assert(engine.includes("balearicOwnership>=50"), "La bonificación del 100 % exige adquirir al menos el 50 %.");
+  assert(engine.includes("firstHome&&fullOwnership&&balearicOwnership>=50"), "La bonificación del 100 % exige primera vivienda y al menos el 50 % de plena propiedad.");
+  assert(html.includes("plena propiedad y al menos el 50 %"), "La interfaz debe distinguir plena propiedad de derechos de uso o disfrute.");
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
@@ -136,7 +137,7 @@ Deno.test("Baleares: los supuestos especiales incompatibles requieren simulació
 });
 
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
-  assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
+  assert(html.includes("simulación independiente por cada adquirente"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
   assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
 });
