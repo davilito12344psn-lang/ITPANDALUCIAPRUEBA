@@ -146,15 +146,15 @@ Consulta directa del proyecto remoto `mlfdqdroqtzptfjbgbjt`: **23 Edge Functions
 
 ### Diferencia entre repositorio y producción
 
-El inventario inicial encontró 18 directorios de funciones en el repositorio. La consulta remota devuelve 23 funciones activas. Cinco nombres desplegados que no figuraban en aquella lista inicial son:
+El inventario inicial encontró 18 directorios de funciones en el repositorio. La consulta remota devuelve 23 funciones activas. De las cinco funciones que no aparecían en el inventario inicial, la conciliación con rutas concretas de `main` da este resultado:
 
-- `boe-modelo303-monitor` (v5)
-- `official-tax-pages-monitor` (v2)
-- `premium-itp-vehicle-lookup` (v1)
-- `legal-normative-monitor` (v11)
-- `site-activity` (v2)
+- `premium-itp-vehicle-lookup` (v1): **sí está versionada** en `supabase/functions/premium-itp-vehicle-lookup/index.ts`.
+- `site-activity` (v2): **sí está versionada** en `supabase/functions/site-activity/index.ts`.
+- `boe-modelo303-monitor` (v5): **no se encontró** en la ruta esperada `supabase/functions/boe-modelo303-monitor/index.ts`.
+- `official-tax-pages-monitor` (v2): **no se encontró** en la ruta esperada `supabase/functions/official-tax-pages-monitor/index.ts`.
+- `legal-normative-monitor` (v11): **no se encontró** en la ruta esperada `supabase/functions/legal-normative-monitor/index.ts`.
 
-Esta diferencia requiere conciliación con el árbol actual de `supabase/functions/`; no se presupone que los despliegues remotos estén sincronizados con `main`. El estado ACTIVE y el contador de versión se obtuvieron de la API de gestión de Supabase. `verify_jwt=No` no significa automáticamente que la función sea insegura: debe revisarse su autenticación interna y su exposición antes de emitir una conclusión.
+Por tanto, hay tres funciones desplegadas sin fuente localizada en esas rutas de `main`; debe investigarse si proceden de otra rama, una ruta alternativa o un despliegue directo. No se debe sobrescribirlas ni eliminarlas hasta reconstruir su procedencia. El estado ACTIVE y el contador de versión se obtuvieron de la API de gestión de Supabase.
 
 ## 10. Verificación de GitHub Actions y GitHub Pages
 
@@ -180,3 +180,39 @@ Esta diferencia requiere conciliación con el árbol actual de `supabase/functio
 4. Revisar la autenticación interna de las cinco funciones con `verify_jwt=false` antes de valorar su exposición.
 5. Definir pruebas por motor y asignar SemVer solo con aprobación de su responsable.
 6. No fusionar este PR ni desplegar cambios sin revisión y autorización correspondiente.
+
+
+## 13. Revisión estática inicial de autenticación de funciones remotas
+
+Se inspeccionó el código desplegado mediante `get_edge_function`; esta revisión es estática y no sustituye pruebas dinámicas ni una auditoría integral.
+
+### Funciones con `verify_jwt=false`
+
+- `boe-modelo303-monitor` v5: exige POST y la cabecera `x-boe-monitor-token`; valida el token mediante `verify_boe_modelo303_monitor_token` antes de usar operaciones privilegiadas. La política CORS de la función permite cualquier origen, pero CORS no sustituye autenticación.
+- `official-tax-pages-monitor` v2: exige igualmente la cabecera interna y valida el token antes de procesar páginas oficiales.
+- `legal-normative-monitor` v11: exige la cabecera interna y valida el mismo token antes de consultar y actualizar registros normativos.
+
+### Comprobación de la RPC de validación
+
+Consulta SQL de solo lectura sobre `public.verify_boe_modelo303_monitor_token(text)`:
+- Retorna booleano y compara el valor recibido con el secreto descifrado en Supabase Vault.
+- Está declarada `SECURITY DEFINER` y fija `search_path TO ''`.
+- Los privilegios efectivos mostrados conceden ejecución a `postgres` y `service_role`; no aparece `anon` ni `authenticated`.
+- La función Edge invoca la RPC con la clave de servicio, no expone el secreto en el código inspeccionado.
+
+**Conclusión limitada:** se observa una barrera de autenticación interna coherente y la RPC no aparece ejecutable por roles públicos. No se ha comprobado la entropía, rotación, caducidad ni limitación de intentos del secreto, ni la configuración de red/monitorización. Se recomienda añadir o verificar rate limiting y rotación documentada del token. No se ha detectado una vulnerabilidad confirmada en esta revisión.
+
+### Funciones con `verify_jwt=true`
+
+- `premium-itp-vehicle-lookup` v1: valida el JWT con `auth.getUser`, consulta el perfil y exige nivel premium o administrador; al administrador le exige MFA AAL2.
+- `site-activity` v2: valida JWT; para la lectura administrativa exige MFA AAL2 y comprueba CREADOR/ADMINISTRADOR; limita los tipos de evento y el volumen por usuario.
+
+**Pendiente:** probar autorización negativa (sin JWT, JWT inválido, usuario estándar, premium y administrador sin/con MFA), límites de cuerpo y tasa, y rutas de lectura/escritura. La inspección del código no acredita que esas pruebas se hayan ejecutado.
+
+## 14. GitHub Pages: estado de la evidencia
+
+- La consulta del endpoint público de `index.html` no pudo completarse desde el entorno de verificación.
+- No se localizaron los archivos de workflow Pages en las rutas convencionales consultadas (`.github/workflows/pages.yml`, `deploy.yml`, `static.yml`, `deploy-pages.yml`, `publish.yml`).
+- No hay acceso confirmado en las herramientas disponibles a la API de deployments de Pages para asociar un deployment ID y SHA.
+
+**Resultado:** commit publicado en Pages y fecha de despliegue siguen **sin verificar**. No inferir el SHA publicado a partir de `main`.
