@@ -48,7 +48,7 @@ Deno.serve(async(req:Request)=>{
   const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability),incomeCeutaMelilla=x.incomeCeutaMelilla===true;
   const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100),ascendants=num(x.ascendants,"ascendientes",100);
   const salary=num(x.salary,"salario"),species=num(x.species,"retribuciones en especie"),ss=num(x.socialSecurity,"Seguridad Social"),withheld=num(x.withheld,"retenciones");
-  const andaluciaLegalDefense=num(x.andaluciaLegalDefense,"defensa jurídica laboral"),andaluciaEcologicalDonations=num(x.andaluciaEcologicalDonations,"donativos ecológicos"),andaluciaSportExpenses=num(x.andaluciaSportExpenses,"cuotas deportivas"),andaluciaVeterinaryExpenses=num(x.andaluciaVeterinaryExpenses,"gastos veterinarios");
+  const andaluciaLegalDefense=num(x.andaluciaLegalDefense??0,"defensa jurídica laboral"),andaluciaEcologicalDonations=num(x.andaluciaEcologicalDonations??0,"donativos ecológicos"),andaluciaSportExpenses=num(x.andaluciaSportExpenses??0,"cuotas deportivas"),andaluciaVeterinaryExpenses=num(x.andaluciaVeterinaryExpenses??0,"gastos veterinarios");
   const andaluciaLegalDefenseEligible=x.andaluciaLegalDefenseEligible===true,andaluciaEcologicalDonationEligible=x.andaluciaEcologicalDonationEligible===true,andaluciaSportEligible=x.andaluciaSportEligible===true,andaluciaVeterinaryEligible=x.andaluciaVeterinaryEligible===true;
   const otherIds=["capital","rentals","business","gains","contributions","donations"];
   const other=otherIds.map(id=>num(x[id],id));
