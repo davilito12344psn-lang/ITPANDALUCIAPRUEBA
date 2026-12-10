@@ -239,3 +239,10 @@ Deno.test("La interfaz balear envía importes en euros y el valor fiscal total d
   assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
   assert(freeEngine.includes("r.region===\"baleares\""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
 });
+
+
+Deno.test("Andalucía gratuita: no aplicar el 3,5 % por discapacidad o violencia sin comprobar documentos", () => {
+  assert(freeEngine.includes('reducedRate=.06;reducedLabel="Tipo reducido andaluz general del 6 % para vivienda habitual de valor ≤150.000 €; no se aplica el 3,5 % por discapacidad sin comprobación documental."'), "La discapacidad no acreditada debe conservar el 6 % general cuando el valor no supera 150.000 €.");
+  assert(freeEngine.includes('reducedRate=.06;reducedLabel="Tipo reducido andaluz general del 6 % para vivienda habitual de valor ≤150.000 €; no se aplica el 3,5 % por violencia doméstica o terrorismo sin comprobación documental."'), "La violencia doméstica o terrorismo sin acreditación no debe activar automáticamente el 3,5 %.");
+  assert(freeEngine.includes("La calculadora gratuita no verifica esos documentos y no lo aplica automáticamente"), "Debe informarse de que la calculadora gratuita no verifica la documentación.");
+});
