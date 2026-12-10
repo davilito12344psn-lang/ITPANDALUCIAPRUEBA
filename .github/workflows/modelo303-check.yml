@@ -8,6 +8,10 @@ on:
       - "calculadora-303-server.js"
       - "calculadora-303-ui.js"
       - "supabase/functions/premium-modelo303-calculate/index.ts"
+      - "supabase/functions/premium-modulos-calculate/**"
+      - "calculadora-modulos.html"
+      - "calculadora-modulos-server.js"
+      - "tests/modelo303-ui.test.mjs"
       - ".github/workflows/modelo303-check.yml"
 
 jobs:
@@ -22,8 +26,14 @@ jobs:
           deno-version: v2.x
       - name: Check Edge Function TypeScript
         run: deno check supabase/functions/premium-modelo303-calculate/index.ts
+      - name: Check simplified VAT Edge Function
+        run: deno check supabase/functions/premium-modulos-calculate/index.ts
+      - name: Test simplified VAT calculations
+        run: deno test supabase/functions/premium-modulos-calculate/s303_test.ts
       - name: Check browser JavaScript syntax
         run: |
           node --check calculadora-303-free-preview.js
           node --check calculadora-303-server.js
           node --check calculadora-303-ui.js
+          node --check calculadora-modulos-server.js
+          node --test tests/modelo303-ui.test.mjs
