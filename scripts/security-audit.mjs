@@ -164,14 +164,15 @@ try {
   }
   if (!modelo130.includes("if (ceuta || melilla || palmaEligible) installment *= 0.4")) fail(`${modelo130Path}: Ceuta/Melilla territorial reduction missing`);
   const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/tax-rules.ts");
-  for (const required of ["if (year === 2026)", "ceuta && quarter < 4 ? 0.15 : 0.10", "3000", "0.05", "2000"]) {
-    if (!modelo130Rules.includes(required)) fail("Modelo 130 tax-rules.ts: missing verified 2026 deduction rule " + required);
+  for (const required of ["year === 2026 && quarter === 4", "ceuta ? 0.15 : 0.10", "3000", "0.05", "2000"]) {
+    if (!modelo130Rules.includes(required)) fail("Modelo 130 tax-rules.ts: missing Q4-only 2026 deduction rule " + required);
   }
   const modelo130Tests = read("supabase/functions/premium-modelo130-calculate/tests/tax-rules.test.ts");
-  for (const required of ["[1, 2, 3, 4]", "qualifying Ceuta activity uses 15% Q1-Q3 and 10% Q4 2026", "capped at 3,000 euros"]) {
-    if (!modelo130Tests.includes(required)) fail("Modelo 130 tax-rules tests: missing regression coverage " + required);
+  for (const required of ["Q1-Q3 retain the 5% baseline", "Q4 uses the increased 10% general rate", "5% baseline in Q1-Q3 and 15% in Q4", "Melilla uses the general rate"]) {
+    if (!modelo130Tests.includes(required)) fail("Modelo 130 tax-rules tests: missing quarterly/territorial regression coverage " + required);
   }
   const modelo130Page = read("calculadora-130.html");
+  if (!modelo130Page.includes("en los tres primeros trimestres de 2026 se mantiene el 5 % general") || !modelo130Page.includes("en el cuarto trimestre se aplica el 10 % general o el 15 %")) fail("calculadora-130.html: 2026 Q4-only deduction rates must be disclosed");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
   for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()", "turnoverStartedPrev: checked(\"turnoverStartedPrev130\")", "turnoverAnnualized: number(\"turnoverAnnualized130\")", "melilla: checked(\"melilla130\")"]) {
