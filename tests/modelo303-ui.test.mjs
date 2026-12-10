@@ -126,3 +126,7 @@ test("el cliente transmite al servidor ejercicio y todas las casillas adicionale
   assert.match(modulesClient, /fixedAssetOutputQuota: n\("s303fixedAssetOutput"\)/);
   assert.match(modulesClient, /reverseChargeQuota: n\("s303reverse"\)/);
 });
+
+test("el cliente transmite el índice corrector de temporada", () => {
+  assert.match(modulesClient, /seasonIndex: n\("s303season"\)/);
+});
