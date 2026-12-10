@@ -25,16 +25,18 @@
     "house-premium-base","house-premium-declared-value","house-premium-price",
     "house-premium-market-value","house-premium-eligible-share","house-premium-date",
     "house-premium-use","house-premium-region","house-premium-profile",
-    "house-premium-reference","house-premium-appraisal","house-premium-property-value"
+    "house-premium-reference"
   ]);
   const sharedByRegion = {
-    "house-premium-age":["andalucia","asturias","baleares","canarias","cantabria","castilla-leon","extremadura","madrid","murcia","rioja","valencia"],
+    "house-premium-age":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia"],
     "house-premium-children":["navarra"],
-    "house-premium-first-home":["aragon","baleares","canarias","extremadura","galicia","madrid","murcia","rioja","valencia"],
-    "house-premium-mortgage":["baleares"],
-    "house-premium-qualified-lender":["baleares"],
+    "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","castilla-leon","murcia","rioja","valencia"],
+    "house-premium-mortgage":["castilla-la-mancha"],
+    "house-premium-qualified-lender":["castilla-la-mancha"],
     "house-premium-full-ownership":["navarra"],
-    "house-premium-residence-commitment":["andalucia","aragon","canarias","castilla-leon","extremadura","galicia","madrid","navarra","rioja"]
+    "house-premium-residence-commitment":["andalucia","aragon","canarias","castilla-leon","extremadura","galicia","madrid","navarra","rioja"],
+    "house-premium-property-value":["andalucia","aragon","asturias","baleares","canarias","castilla-la-mancha","castilla-leon","galicia","madrid","murcia","valencia"],
+    "house-premium-appraisal":["castilla-la-mancha"]
   };
   const exactRules = {
     "house-premium-andalucia-municipality-wrap":["andalucia","navarra"],
@@ -42,8 +44,8 @@
     "house-premium-all-buyers-under36":["castilla-leon"],
     "house-premium-prior-home-sold":["madrid"],
     "house-premium-no-other-home":["pais-vasco"],
-    "house-premium-deed":["extremadura","murcia","pais-vasco","valencia"],
-    "house-premium-area":["pais-vasco"],"house-premium-type":["pais-vasco"],
+    "house-premium-deed":["galicia","murcia","pais-vasco","valencia"],
+    "house-premium-area":["pais-vasco"],"house-premium-type":["pais-vasco"],"house-premium-province":["pais-vasco"],"house-premium-rural-zone":["castilla-la-mancha"],
     "house-premium-plot":["pais-vasco"],"house-premium-homes":["pais-vasco"],
     "house-premium-foral-declaration":["pais-vasco"],
     "house-premium-no-other-home":["pais-vasco"],
@@ -54,21 +56,21 @@
   };
   const profileOptions = {
     andalucia:["none","under35","violence","rural","disability33to65","disability65","family"],
-    aragon:["none","violence","family"],
-    asturias:["none","under36","family","singleParent","violence","rural"],
-    baleares:["none","under36","family","singleParent","disability33to65","disability65","vpo"],
-    canarias:["none","under36","family","singleParent","disability65","violence","vpo"],
-    cantabria:["none","family","singleParent","disability33to65","disability65","rural"],
-    "castilla-la-mancha":["none","under36","rural","family","disability65"],
-    "castilla-leon":["none","under36","family","disability65","rural"],
-    cataluna:["none","family","singleParent","violence","rural"],
-    extremadura:["none","under36","family","singleParent","disability33to65","disability65","rural"],
-    galicia:["none","family","singleParent","violence","rural"],
+    aragon:["none","family","disability65"],
+    asturias:["none","under35","under36","family","singleParent","violence","rural"],
+    baleares:["none","family","singleParent","disability33to65","disability65"],
+    canarias:["none","family","singleParent","disability65","vpo"],
+    cantabria:["none","under40","family","singleParent","disability33to65","disability65","rural"],
+    "castilla-la-mancha":["none","family","singleParent","disability65"],
+    "castilla-leon":["none","under36","family","disability65","vpo"],
+    cataluna:["none","family","singleParent","disability65","vpo"],
+    extremadura:["none","family","singleParent","disability65","vpo"],
+    galicia:["none","under36","family","singleParent","disability65"],
     madrid:["none","family"],
     murcia:["none","family","disability65"],
     navarra:["none","family"],
-    rioja:["none","family","disability33to65","disability65","vpo"],
-    valencia:["none","under35","family","singleParent","disability65","violence"],
+    rioja:["none","family","vpo"],
+    valencia:["none","family","singleParent","disability65","violence"],
     "pais-vasco":["none","family"],
     ceuta:["none"],
     melilla:["none"]
