@@ -419,3 +419,21 @@ test("Andalucía 2025: asistencia a personas con discapacidad aplica 100 € y 2
   assert.equal(care(1000), 200);
   assert.equal(care(4000), 500);
 });
+
+test("Aragón 2025: donaciones ecológicas aplican 20% con límite del 10% de cuota autonómica y casilla 0870", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /Math\.min\(aragonEcologicalDonations\*\.20,regionalQuota\*\.10\)/);
+  assert.match(edge, /modelo100Boxes\["0870"\]=aragonEcologicalDonationDeduction/);
+  assert.match(client, /aragonEcologicalDonations: num/);
+  assert.match(basic, /Math\.min\(aragonDonations\*\.20,regionalQuota\*\.10\)/);
+  assert.match(premium, /id="aragon-donaciones-ecologicas"/);
+  assert.match(free, /id="free-irpf-aragon-donations"/);
+  const deduction = (amount, quota) => Math.min(amount * .20, quota * .10);
+  assert.equal(deduction(1000, 1000), 100);
+  assert.equal(deduction(500, 1000), 100);
+  assert.equal(deduction(1000, 500), 50);
+});
