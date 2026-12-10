@@ -3,7 +3,7 @@
 - Proyecto: ITPRF Andalucía / ITPANDALUCIAPRUEBA
 - Área: Impuesto sobre Sociedades (Modelo 200 y Modelo 202)
 - Fecha de inicio: 10/12/2026
-- Rama de trabajo: `audit/sociedades-protocolo-20261210`
+- Rama de trabajo: `audit/sociedades-prorrateo-periodos-20261210`
 - Estado: protocolo aprobado para la auditoría; revisión en curso.
 - Criterio: auditoría no destructiva, trazable y basada en normativa vigente para cada período impositivo.
 
