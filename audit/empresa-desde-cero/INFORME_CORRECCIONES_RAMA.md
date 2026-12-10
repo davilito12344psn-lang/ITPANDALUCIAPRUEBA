@@ -151,7 +151,7 @@
 | Siete variantes de operaciones internacionales | Las siete rutas se ejecutan en un DOM simulado: cada opción genera su grupo, título y 3–4 tareas/checkboxes; el bloque se actualiza al cambiar de ruta y se retira al seleccionar «No». La ejecución en navegador real queda pendiente. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 38 IDs; cero duplicados. |
-| Estructura HTML | 70 etiquetas `<li>` de apertura y 70 de cierre; sin desbalance. 38 enlaces externos verificados en el marcado. |
+| Estructura HTML | 73 etiquetas `<li>` de apertura y 73 de cierre; sin desbalance. 41 enlaces externos verificados en el marcado. |
 | CSP | El primer script inline y su hash se conservan; el segundo script inline modificado en la rama tiene su hash SHA-256 recalculado y sincronizado. Ambos hashes se verifican contra el contenido exacto; el script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
@@ -199,7 +199,7 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 
 - La página principal se modifica solo para corregir textos, validaciones, precisión monetaria, enlace RETA y cargar el nuevo script específico.
 - No se ha editado `app.js`, `styles.css`, `premium-document-upload.js`, `premium.html`, `presupuesto.html` ni otras secciones.
-- El primer script inline permanece intacto. El segundo ya difería de la base en la rama; se actualizó su hash CSP tras calcularlo sobre el contenido exacto. Los dos hashes declarados coinciden ahora con sus respectivos scripts; el segundo se ha recalculado de nuevo tras incorporar la actualización ambiental (hash `sha256-ddxOYQgnk5A+/Iqw6k0CwdG45IIYxHj9P2MB995W3IA=`).
+- El primer script inline permanece intacto. El segundo ya difería de la base en la rama; se actualizó su hash CSP tras calcularlo sobre el contenido exacto. Los dos hashes declarados coinciden ahora con sus respectivos scripts; el segundo se ha recalculado de nuevo tras incorporar la actualización ambiental (hash `sha256-Zi+44AYq5fGmXRuciCM2m1L1DuAxZOnSKRxoLv7mt5M=`).
 - No se han tocado autenticación, Supabase, pagos, formularios compartidos ni permisos.
 - No se ha fusionado la rama con `main` ni se ha desplegado.
 
@@ -230,3 +230,11 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - La hoja de ruta local incorpora una comprobación para distinguir licencia ambiental, declaración responsable de efectos ambientales, AAU y AAI según categoría y alcance; no afirma que todas las actividades necesiten licencia.
 - Fuentes oficiales: BOE Ley 2/2026 https://www.boe.es/eli/es/an/l/2026/03/12/2/con ; Junta de Andalucía, ámbito y procedimiento de licencia ambiental https://www.juntadeandalucia.es/medioambiente/portal/areas-tematicas/prevencion-y-calidad-ambiental/prevencion-ambiental/licencia-ambiental.
 - Verificación estática del texto y referencias realizada; queda pendiente la determinación individual por municipio, actividad y anexo I, así como pruebas de navegador real.
+
+
+### FIX-025 — Requisitos sanitarios y formación alimentaria
+- En la ruta de hostelería/alimentación se diferencia el registro autonómico habitual para establecimientos minoristas (por ejemplo, bares y restaurantes) del RGSEAA, aplicable a otras categorías de producción, transformación, almacenamiento, distribución o importación según el alcance de la actividad.
+- Se precisa que el operador alimentario debe garantizar formación en higiene adaptada al puesto y poder acreditarla; no existe un carnet oficial único de manipulador ni una homologación estatal general de cursos.
+- Se añaden enlaces oficiales AESAN sobre formación, preguntas frecuentes de registros y consulta del RGSEAA.
+- Fuentes: https://aesan.gob.es/seguridad-alimentaria/higiene-alimentos/manipuladores-alimentos · https://www.aesan.gob.es/es/operadores-economicos/preguntas-y-respuestas-frecuentes · https://www.aesan.gob.es/registro-sanitario/empresas-alimentarias.
+- Revisión estática completada; confirmar el trámite registral concreto con la autoridad sanitaria autonómica según actividad y distribución de productos.
