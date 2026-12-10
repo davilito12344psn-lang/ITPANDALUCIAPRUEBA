@@ -137,6 +137,32 @@ Deno.test("Cantabria: la calculadora gratuita determina el tramo por valor ínte
   assert(freeEngine.includes('if(region==="cantabria"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)'), "La calculadora gratuita debe exigir el valor íntegro del inmueble cuando no se compra el 100 %.");
 });
 
+Deno.test("Castilla-La Mancha: tipos reducidos 2026 y requisitos de cada supuesto", () => {
+  assert(engine.includes('case "castilla-la-mancha": {'), "Debe existir un bloque autonómico independiente de Castilla-La Mancha.");
+  assert(engine.includes('tax=base*.09'), "El tipo general de TPO debe ser del 9 %.");
+  assert(engine.includes('tax=base*.06'), "La primera vivienda habitual puede aplicar el 6 % si reúne todos los requisitos.");
+  assert(engine.includes('tax=base*.05'), "Discapacidad >=65 %, familia numerosa o monoparental acreditadas pueden aplicar el 5 %.");
+  assert(engine.includes('tax=base*.03'), "La primera vivienda habitual de todos los adquirentes menores de 36 años puede aplicar el 3 %.");
+  assert(engine.includes('propertyValue<=240000') && engine.includes('mortgagePercent>50') && engine.includes('qualifiedLender'), "Deben validarse el límite de 240.000 €, hipoteca superior al 50 % y entidad habilitada.");
+  assert(engine.includes('date>="2026-03-31"'), "La nueva redacción solo se aplica a devengos desde el 31-03-2026.");
+  assert(engine.includes('clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)'), "Con referencia se exige valor declarado suficiente; sin referencia se comprueba la tasación sobre el valor total del inmueble.");
+});
+
+Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se exigen en el servidor", () => {
+  assert(engine.includes("clmNoPriorHabitualHome") && engine.includes("clmResidenceCommitment"), "Deben confirmarse primera vivienda habitual y compromiso de ocupación/permanencia.");
+  assert(engine.includes('&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&'), "Los requisitos de primera vivienda y residencia deben cumplirse conjuntamente.");
+  assert(engine.includes("clmAllBuyersPersonalBenefit") && engine.includes("clmAllBuyersUnder36"), "Los beneficios personales requieren confirmación para todos los compradores.");
+  assert(engine.includes("clmFamilyTitle") && engine.includes("clmSingleParentProof") && engine.includes("clmDisabilityProof"), "Los supuestos del 5 % deben requerir acreditación específica.");
+  assert(client.includes("clmNoPriorHabitualHome:") && client.includes("clmResidenceCommitment:") && client.includes("clmAllBuyersPersonalBenefit:"), "El cliente debe enviar las confirmaciones CLM al servidor.");
+  assert(html.includes('id="house-premium-clm-no-prior-habitual-home"') && html.includes('id="house-premium-clm-residence-commitment"'), "El formulario debe mostrar los requisitos de primera vivienda y residencia.");
+});
+
+Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
+  assert(engine.includes('if(region==="castilla-la-mancha"&&ruralZone)throw new Error("Castilla-La Mancha: el tipo rural'), "No debe aplicarse un tipo rural sin verificar el municipio en la clasificación oficial.");
+  assert(engine.includes('date<"2026-03-31"&&use==="habitual"&&firstHome'), "Los devengos anteriores a la reforma deben derivarse a revisión histórica.");
+  assert(html.includes("No se aplicará un tipo rural hasta integrar la clasificación vigente"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
+});
+
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
   assert(engine.includes('tax=base*.09;reason="Tipo general cántabro del 9 % para inmuebles que no se destinan a vivienda habitual."'), "Las transmisiones que no sean vivienda habitual deben mantener el tipo general del 9 %.");
   assert(engine.includes('else if(use==="habitual"){tax=base*generalRate'), "La tarifa 7 %/9 % debe limitarse a vivienda habitual.");
