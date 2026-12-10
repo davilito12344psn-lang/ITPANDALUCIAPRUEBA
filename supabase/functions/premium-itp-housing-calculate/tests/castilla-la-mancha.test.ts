@@ -66,6 +66,7 @@ Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núc
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Isso").rate === null, "Isso no debe heredar el tipo de otros núcleos de Hellín.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Hellín").rate === null, "El casco de Hellín no debe recibir el tipo de las pedanías.");
   assert(resolveClmRuralRate("CUENCA", "Cuenca", "Tondos").rate === 3, "Tondos debe conservar el 3 % como núcleo de Cuenca.");
+  assert(resolveClmRuralRate("CUENCA", "Cuenca", "Tondos").classification === "EXTREMA DESPOBLACIÓN", "Cuenca/Tondos debe resolver también la clasificación de zona desde F10.");
   assert(resolveClmRuralRate("CUENCA", "Cuenca", "Nohales").rate === null, "Nohales no debe heredar el tipo de otros núcleos de Cuenca.");
   assert(resolveClmRuralRate("TOLEDO", "Toledo").rate === null, "Toledo capital no debe recibir tipo rural.");
   let missingLocalityBlocked = false;
