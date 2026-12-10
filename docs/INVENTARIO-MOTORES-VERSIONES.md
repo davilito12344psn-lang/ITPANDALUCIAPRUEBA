@@ -425,3 +425,16 @@ Se establece como documento rector complementario:
 Cuando dos documentos parezcan usar nombres distintos, prevalece el código canónico del mapa maestro para la identidad funcional; los nombres de archivos, rutas y Edge Functions se conservan como identificadores técnicos históricos y alias de compatibilidad.
 
 **Importante:** esta jerarquía ordena la documentación. No certifica que el código ya esté dividido en esos módulos ni autoriza refactorizaciones, renombrados, cambios de contratos o despliegues.
+
+
+## 25. Política de contador funcional por motor
+
+Se adopta la convención `CODIGO_CANONICO.N` (por ejemplo, `TAX-IVA-303.5`). El sufijo es un contador funcional independiente por motor, no el ejercicio fiscal, el número de despliegue ni la revisión documental.
+
+**Incrementa una unidad** cuando una entrega aceptada cambia cálculos, reglas, validaciones, elegibilidad, contrato o comportamiento funcional del motor. No incrementa por erratas, formato, comentarios, documentación ni refactorizaciones demostrablemente equivalentes. Si una entrega afecta a varios motores, cada motor afectado incrementa una vez. Los números nunca se reutilizan ni retroceden; una reversión se registra como nueva revisión con trazabilidad.
+
+La versión inicial `.1` solo se asignará tras conciliar la línea base real. Hasta entonces se indicará **VERSIÓN PENDIENTE DE BASELINE**. No se reconstruirá un contador histórico por intuición: se revisarán commits y cambios atribuibles al motor, y se documentará el alcance temporal y las lagunas del historial.
+
+**Automatización prevista:** el mecanismo deberá usar un manifiesto versionado de propiedad de componentes, clasificar cambios funcionales, calcular el incremento de forma idempotente, actualizar el registro y guardar commit, motivo y pruebas. No se activará un incremento automático por cualquier modificación de archivo: primero debe cerrarse la correspondencia componente → motor y probarse el mecanismo para evitar asignaciones erróneas o dobles incrementos. Hasta entonces, el versionado será controlado y documentado, sin tocar código funcional ni despliegues.
+
+Se mantienen separados: versión funcional, versión normativa/ejercicio, SHA técnico, identificador de despliegue y revisión documental.
