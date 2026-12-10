@@ -126,7 +126,7 @@ function decodeText(xml: string) {
 async function fetchBoeDay(date: Date) {
   const publicationDate = `${date.toISOString().slice(0, 10)}`;
   const apiDate = ymd(date);
-  const { response, text: responseText } = await fetchOfficialText(`https://www.boe.es/datosabiertos/api/boe/sumario/${apiDate}`, ["www.boe.es"], { maxBytes: 2 * 1024 * 1024, timeoutMs: 20000, headers: { Accept: "application/json" } });
+  const { response, text: responseText } = await fetchOfficialText(`https://www.boe.es/datosabiertos/api/boe/sumario/${apiDate}`, ["www.boe.es"], { maxBytes: 2 * 1024 * 1024, timeoutMs: 20000, allowedStatuses: [404], headers: { Accept: "application/json" } });
   if (response.status === 404) return { publicationDate, items: [], missing: true };
   const json = JSON.parse(responseText);
   if (String(json?.status?.code ?? "200") !== "200") {
