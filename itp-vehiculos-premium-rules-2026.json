@@ -27,7 +27,8 @@
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-andalucia"
     },
     {
       "order": 2,
@@ -52,7 +53,8 @@
           "when": "vehículo usado no histórico, más de 10 y <= 2000 cc",
           "fixed": 30
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-aragon"
     },
     {
       "order": 3,
@@ -67,7 +69,8 @@
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-asturias"
     },
     {
       "order": 4,
@@ -101,7 +104,8 @@
           "when": "turismo|todoterreno con CVF >15",
           "rate": 0.08
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-baleares"
     },
     {
       "order": 5,
@@ -126,7 +130,8 @@
           "when": "turismo no histórico, más de 10 años, cilindrada >1500 y <=2000 cc",
           "fixed": 115
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-canarias"
     },
     {
       "order": 6,
@@ -360,7 +365,8 @@
           ],
           "application": "Aplicar el mayor entre el 6 % de la base y el mínimo legal."
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-cantabria"
     },
     {
       "order": 7,
@@ -369,7 +375,8 @@
       "generalRate": 0.06,
       "legalBasis": "Ley 8/2013, art. 20",
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=0",
-      "rules": []
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-castilla-la-mancha"
     },
     {
       "order": 8,
@@ -384,7 +391,8 @@
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-castilla-y-leon"
     },
     {
       "order": 9,
@@ -412,7 +420,8 @@
           "rate": 0,
           "filingExempt": true
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-cataluna"
     },
     {
       "order": 10,
@@ -427,7 +436,8 @@
           "when": "vehículo comercial/industrial ligero usado, MMA <=3500 kg, adquirido por contribuyente con actividad económica y afecto a ella",
           "rate": 0.04
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-extremadura"
     },
     {
       "order": 11,
@@ -457,7 +467,8 @@
           "when": "turismo|todoterreno con uso >=15 años y cc 1200-1599",
           "fixed": 38
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-galicia"
     },
     {
       "order": 12,
@@ -466,7 +477,8 @@
       "generalRate": 0.04,
       "legalBasis": "Ley 10/2017, art. 44.2",
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",
-      "rules": []
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-la-rioja"
     },
     {
       "order": 13,
@@ -475,7 +487,8 @@
       "generalRate": 0.04,
       "legalBasis": "Tipo estatal supletorio para bienes muebles (RDL 1/1993, art. 11.1)",
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
-      "rules": []
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-madrid"
     },
     {
       "order": 14,
@@ -506,7 +519,8 @@
           "when": "vehículo no histórico con más de 12 años y cc >2000",
           "fixed": 75
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-murcia"
     },
     {
       "order": 15,
@@ -528,7 +542,8 @@
           "rate": 0,
           "filingExempt": true
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-navarra"
     },
     {
       "order": 16,
@@ -574,6 +589,11 @@
           "legalBasis": "Norma Foral 18/1987, art. 11.1.d; tipo general 4 %.",
           "source": "https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf"
         }
+      ],
+      "monitorSourceIds": [
+        "itp-vehiculos-alava",
+        "itp-vehiculos-bizkaia",
+        "itp-vehiculos-gipuzkoa"
       ]
     },
     {
@@ -604,7 +624,8 @@
           "when": "vehículo adquirido al final de su vida útil para valorización y eliminación conforme normativa de residuos",
           "rate": 0.02
         }
-      ]
+      ],
+      "monitorSourceId": "itp-vehiculos-comunitat-valenciana"
     }
   ],
   "specialTerritories": [
@@ -612,15 +633,32 @@
       "code": "ceuta",
       "name": "Ceuta",
       "generalRate": 0.04,
-      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica"
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
+      "monitorSourceId": "itp-vehiculos-madrid"
     },
     {
       "code": "melilla",
       "name": "Melilla",
       "generalRate": 0.04,
-      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica"
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
+      "monitorSourceId": "itp-vehiculos-madrid"
     }
   ],
   "foralWarning": "El País Vasco requiere identificar territorio histórico. Se aplica el tipo general del 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; Bizkaia contempla una regla del 0 % condicionada para vehículos destinados al achatarramiento adquiridos por revendedores, que exige comprobar todos los requisitos.",
-  "sourceMethodology": "Las reglas autonómicas se ordenan alfabéticamente. Las cuotas mínimas se aplican como mínimo frente a la cuota porcentual; las cuotas fijas sustituyen al porcentaje solo cuando la norma así lo establece. La exención de presentar autoliquidación se diferencia de un tipo cero. Las normas y tablas deben volver a verificarse antes de cualquier devengo posterior a 2026."
+  "sourceMethodology": "Las reglas autonómicas se ordenan alfabéticamente. Las cuotas mínimas se aplican como mínimo frente a la cuota porcentual; las cuotas fijas sustituyen al porcentaje solo cuando la norma así lo establece. La exención de presentar autoliquidación se diferencia de un tipo cero. Las normas y tablas deben volver a verificarse antes de cualquier devengo posterior a 2026.",
+  "sharedMonitoredSources": [
+    {
+      "id": "itp-vehiculos-orden-precios-medios-2026",
+      "purpose": "Precios medios oficiales y depreciación 2026"
+    },
+    {
+      "id": "itp-vehiculos-ley-conexion-2009",
+      "purpose": "Puntos de conexión territorial y competencias autonómicas"
+    }
+  ],
+  "sourceMonitoring": {
+    "monitorFunction": "legal-normative-monitor",
+    "schedule": "Cada 4 horas (cron legal-normative-monitor-every-4h)",
+    "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado."
+  }
 }
