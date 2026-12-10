@@ -97,7 +97,7 @@
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
 | Estructura HTML | 58 etiquetas `<li>` de apertura y 58 de cierre; sin desbalance. 26 enlaces externos verificados en el marcado. |
-| CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
+| CSP | El primer script inline y su hash se conservan; el segundo script inline modificado en la rama tiene su hash SHA-256 recalculado y sincronizado. Ambos hashes se verifican contra el contenido exacto; el script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
 Las pruebas del script se han realizado con un DOM simulado/controlado y ejecución de la lógica JavaScript. No equivalen a una prueba en navegador real.
@@ -133,7 +133,7 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 
 - La página principal se modifica solo para corregir textos, validaciones, precisión monetaria, enlace RETA y cargar el nuevo script específico.
 - No se ha editado `app.js`, `styles.css`, `premium-document-upload.js`, `premium.html`, `presupuesto.html` ni otras secciones.
-- Los dos scripts inline permanecen intactos; no ha sido necesario cambiar los hashes CSP.
+- El primer script inline permanece intacto. El segundo ya difería de la base en la rama; se actualizó su hash CSP tras calcularlo sobre el contenido exacto. Los dos hashes declarados coinciden ahora con sus respectivos scripts.
 - No se han tocado autenticación, Supabase, pagos, formularios compartidos ni permisos.
 - No se ha fusionado la rama con `main` ni se ha desplegado.
 
