@@ -89,5 +89,7 @@ Las deducciones 2, 4, 5, 6, 8, 10, 11, 13 y 14 utilizan municipios/entidades loc
 - Mínimo general 5.550 €: correcto para el supuesto básico; Extremadura no fija un mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 19 implementadas en Básica y Premium.
 - Las deducciones rurales y de vivienda requieren catálogo municipal, población, fechas de adquisición/rehabilitación, ayudas, residencia habitual y permanencia; las de ELA requieren datos médicos y familiares que no están en el motor actual.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
