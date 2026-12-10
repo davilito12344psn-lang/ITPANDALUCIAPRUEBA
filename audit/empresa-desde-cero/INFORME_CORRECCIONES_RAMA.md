@@ -63,6 +63,17 @@
 - Se advierte que el configurador solo genera rutas para autónomo, SLU y SL.
 - Se indica que cooperativas, sociedades civiles, comunidades de bienes y otras fórmulas requieren análisis específico; no se ofrece una lista SL por defecto como si fuera aplicable.
 
+### FIX-012 — Campos no aplicables en el simulador
+- El capital social queda deshabilitado cuando se selecciona autónomo/persona física.
+- La validación omite los campos deshabilitados y limpia cualquier error anterior al cambiar de forma jurídica.
+- Evita que un valor residual en un campo que ya no interviene bloquee el cálculo de otra forma jurídica.
+
+### FIX-013 — Plazo de comunicación de apertura del centro de trabajo
+- Se incorpora en la hoja de ruta el plazo general: comunicación previa o dentro de los 30 días siguientes a la apertura/reanudación.
+- Se actualizan las tareas generadas para local y contratación; se mantiene la eliminación de la duplicidad cuando ambos bloques aparecen.
+- Se añaden enlaces a Seguridad Social para inscripción empresarial previa al inicio de actividad y al BOE para la comunicación de apertura.
+- Se advierte que las obras de construcción y ciertos supuestos tienen reglas específicas.
+
 ## 2. Pruebas ejecutadas
 
 | Prueba | Resultado |
@@ -73,12 +84,12 @@
 | Capital SL de 1 € | Validación de capital superada. |
 | Cambio de SL a autónomo | El mínimo del campo capital vuelve a 0. |
 | Restablecer ejemplo después de un error | Se limpia el aviso y se recalcula la validación con los valores restaurados. |
-| Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
+| Cambio a autónomo con capital previamente inválido | El campo de capital queda deshabilitado y se excluye de la validación; prueba de lógica/DOM pendiente de confirmación en navegador real. |\n| Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
 | Siete variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países, Canarias/Ceuta/Melilla y operaciones mixtas; entre 3 y 4 tareas por grupo. Seis rutas tenían pruebas controladas previas; la séptima se ha verificado estáticamente (clave de ruta, opción del selector y cuatro tareas); su ejecución real en navegador queda pendiente. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 56 etiquetas `<li>` de apertura y 56 de cierre; sin desbalance. 24 enlaces externos verificados en el marcado. |
+| Estructura HTML | 56 etiquetas `<li>` de apertura y 56 de cierre; sin desbalance. 26 enlaces externos verificados en el marcado. |
 | CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
@@ -124,6 +135,6 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 4. Comprobar el flujo de la hoja de ruta con y sin local/contratación.
 5. Ejecutar pruebas de navegador real de las siete variantes internacionales, validar accesibilidad del selector condicional y confirmar las reglas tributarias aplicables a cada supuesto concreto.
 6. Confirmar en navegador la validación del capital SL vacío, además de los importes inferiores al mínimo.
-6. Revisión humana del diff y aprobación antes de fusionar.
+7. Revisión humana del diff y aprobación antes de fusionar.
 
 **Conclusión:** parche funcional aislado preparado y probado a nivel lógico. No debe considerarse desplegado ni plenamente validado en navegador hasta completar las pruebas pendientes.
