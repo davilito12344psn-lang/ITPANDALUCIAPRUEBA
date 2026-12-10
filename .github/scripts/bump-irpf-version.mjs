@@ -1,10 +1,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const versionPath = "IRPF-MODELO100-VERSION.txt";
 const current = readFileSync(versionPath, "utf8").trim();
 const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);
 if (!match) throw new Error("IRPF-MODELO100-VERSION.txt debe contener MAJOR.MINOR.PATCH");
-const next = [match[1], match[2], String(Number(match[3]) + 1)].join(".");
+const lastVersionCommit = execFileSync("git", ["log", "-n", "1", "--format=%H", "--", versionPath], { encoding: "utf8" }).trim();
+const pendingUpdates = Number(execFileSync("git", ["rev-list", "--count", lastVersionCommit + "..HEAD"], { encoding: "utf8" }).trim());
+if (!Number.isInteger(pendingUpdates) || pendingUpdates <= 0) {
+  process.stdout.write("No hay actualizaciones IRPF pendientes de versionar.\\n");
+  process.exit(0);
+}
+const next = [match[1], match[2], String(Number(match[3]) + pendingUpdates)].join(".");
 
 function replaceExactlyOne(path, pattern, replacement) {
   const source = readFileSync(path, "utf8");
