@@ -69,7 +69,7 @@ La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantene
 
 **Concejos en crisis demográfica (30):** Bimenes, Cabrales, Candamo, Cangas del Narcea, Castropol, Cudillero, Grado, Laviana, Lena, Valdés, Mieres, Morcín, Nava, Onís, Parres, Peñamellera Alta, Peñamellera Baja, Piloña, Pravia, Quirós, Las Regueras, Ribadedeva, Ribadesella, Salas, San Martín del Rey Aurelio, San Tirso de Abres, Sobrescobio, Soto del Barco, Tapia de Casariego y Yernes y Tameza.
 
-La clasificación demográfica se revisa cada dos años; el conjunto incorporado queda identificado como relación oficial 2026 y deberá revisarse cuando el Principado publique una nueva zonificación.
+El Decreto 83/2025 habilita la actualización y revisión de la zonificación del anexo II al menos anualmente (disposición final primera). El portal institucional describe una revisión del indicador cada dos años; para la lista de concejos utilizada fiscalmente se seguirá la actualización normativa que publique el Principado. El conjunto incorporado queda identificado como relación oficial 2026 y deberá revisarse antes de cada ejercicio o cuando se publique una nueva zonificación.
 
 **Anexos:** la guía oficial del Principado indica que el tipo del artículo 32 bis también se aplica a los anexos adquiridos conjuntamente, con el límite de un trastero y dos plazas de garaje por vivienda. La calculadora solicita confirmar este límite; si se supera o no se adquieren conjuntamente, bloquea el cálculo automático para separar las bases. La consulta 2/2024 sobre anexos se emitió antes de la modificación legal que incorporó expresamente el apartado 3, por lo que no se usa para negar la extensión actualmente recogida en la ley y en la guía oficial.
 
