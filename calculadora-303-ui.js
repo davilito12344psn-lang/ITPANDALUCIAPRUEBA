@@ -30,7 +30,7 @@ $("free-run")?.addEventListener("click",()=>{
 });
 $("print303-preview")?.addEventListener("click",()=>window.print());
 const map=[
- ["box303-01","out4"],["box303-03","qout4"],["box303-04","out10"],["box303-06","qout10"],["box303-07","out21"],["box303-09","qout21"]
+ ["box303-01","out4"],["box303-03","qout4"],["box303-04","out10"],["box303-06","qout10"],["box303-07","out21"],["box303-09","qout21"],["box303-150","out0"],["box303-10","euBase"],["box303-11","euOutput"],["box303-12","reverseBase"],["box303-13","reverseOutput"],["box303-14","modBase"],["box303-15","modQuota"],["box303-170","qrecargo05"],["box303-21","qrecargo14"],["box303-24","qrecargo52"],["box303-158","qrecargo175"]
 ];
 const updateForm=()=>{
  const put=(id,value)=>{if($(id))$(id).textContent=value;};
