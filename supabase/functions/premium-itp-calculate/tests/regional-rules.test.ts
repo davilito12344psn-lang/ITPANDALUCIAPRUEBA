@@ -377,8 +377,10 @@ Deno.test("Álava, Bizkaia y Gipuzkoa mantienen el 4 % general y la excepción v
 Deno.test("Exención provisional de revendedores exige destino real de reventa y plazo de un año", () => {
   assert(engine.includes("const buyerForResale = input.buyerForResale === true"),
     "El motor debe recibir una confirmación expresa del destino de reventa.");
-  assert(engine.includes("buyerForResale && (!buyerRevender || endOfLife || vehicleClass === \"otro\")"),
-    "La exención debe rechazar contradicciones, achatarramiento y clases no identificadas.");
+  assert(engine.includes("buyerForResale && (!buyerRevender || endOfLife || vehicleClass === \"otro\" || engineType === \"otro\")"),
+    "La exención debe rechazar contradicciones, achatarramiento y clasificaciones ambiguas de vehículo o motor.");
+  assert(engine.includes("engineType !== \"otro\""),
+    "La exención no debe aplicarse automáticamente si el tipo de motor requiere clasificación manual.");
   assert(engine.includes('!filingExempt && buyerRevender && buyerForResale && !endOfLife'),
     "La exención solo se aplica a revendedores habituales que compran para revender.");
   assert(engine.includes('ruleId = "USED-VEHICLE-RESELLER-RESALE-1Y"'),
