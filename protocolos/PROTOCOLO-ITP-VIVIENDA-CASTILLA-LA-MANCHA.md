@@ -57,6 +57,15 @@ La Ley 8/2013 remite al concepto de vivienda habitual del IRPF. La mera titulari
 
 La confirmación del formulario es una declaración responsable del contribuyente, no una prueba automática de la realidad de los hechos. Los supuestos dudosos deben revisarse documentalmente.
 
+Consultas oficiales que deben formar parte de la matriz interpretativa:
+- **138/2026 y 170/2026:** qué titularidades previas llegan a constituir vivienda habitual, incluidas viviendas no habitables o en ruina.
+- **199/2026 y 224/2026:** pérdida de uso de la vivienda habitual anterior y adquisición/venta de vivienda previa antes de completar el período de residencia.
+- **217/2026 y 132/2026:** cotitularidad, requisitos de todos los adquirentes y límite de 240.000 €.
+- **151/2026, 149/2026 y 172/2026:** valor de referencia, tasación hipotecaria y condiciones de valoración.
+- **158/2026 y 173/2026:** garajes, trasteros y adquisiciones documentadas en contratos separados.
+
+La consulta 138/2026 aclara que la mera titularidad previa no basta: debe analizarse si el inmueble anterior llegó a tener la consideración de vivienda habitual. El artículo 22.2, por su parte, impide aplicar el tipo reducido solo a la parte de un cotitular que sí reúna los requisitos cuando otro adquirente no los cumple. Las consultas son interpretaciones de supuestos concretos; no sustituyen la comprobación de los hechos de cada operación.
+
 ## 7. Zonas rurales
 
 El artículo 19.2 establece tipos del 5 %, 4 % y 3 % para primera vivienda habitual en municipios de zonas de riesgo, intensa y extrema despoblación, respectivamente, según los artículos 12 y 13 de la Ley 2/2021 y el Decreto 108/2021.
