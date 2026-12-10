@@ -744,3 +744,13 @@ test("Aragón 2025: libros/material escolar aplica límites por hijo y familia n
   assert.equal(cap(25000,300,true),75);
   assert.equal(cap(27000,300,true),0);
 });
+
+test("Asturias 2025: escala autonómica y mínimo personal propio coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Asturias":[[12450,.09],[17707.2,.12],[33007.2,.14],[53407.2,.192],[70000,.215],[90000,.225],[175000,.25],[Infinity,.26]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Asturias":6105/);
+  assert.match(basic, /"Asturias":6105/);
+});
