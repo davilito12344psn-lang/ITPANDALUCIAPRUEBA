@@ -191,7 +191,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias ejecutada contra el módulo fiscal aislado: límites, prorrateos, VPO, subastas, bonificación del 20 %, compatibilidad de beneficios y validaciones de entrada.
 
-**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y las **30 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. El head posterior de la rama `c9ce5df8f2fb4f42a09971aa340eea07cbbdf4d4` solo añade documentación y no cambia el código probado. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y **28 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. Después se añadieron validaciones directas y dos regresiones adicionales; la suite actual contiene 30 pruebas, pero todavía no existe una ejecución verificable de esa versión ampliada. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -324,9 +324,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Estado: pendiente CodeQL/revisión de seguridad independiente, prueba real del endpoint con usuario Premium de prueba y aprobación del coordinador. No integrar ni desplegar desde esta rama divergente.
 
 ### Compatibilidad de beneficios — no acumulación indebida — 10/12/2026
-- Suite ampliada de 27 a **30 pruebas**.
+- Suite ampliada de 27 a **28 pruebas**.
 - Nueva regresión: la bonificación del 20 % del art. 35 solo reduce la cuota calculada al 5 % del art. 31; no se aplica encima del tipo personal del 1 % del art. 32. Con familia numerosa elegible y además vía de violencia de género marcada, prevalece el 1 % y no se acumula una segunda bonificación sobre esa cuota.
-- GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **30 pruebas superadas, 0 fallidas**.
+- GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **28 pruebas superadas, 0 fallidas**.
 - Commit de código probado: `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`.
 
 
@@ -342,5 +342,6 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - El módulo de cálculo canario valida de forma autónoma, además de las validaciones de la Edge Function, las tres magnitudes de renta, los contadores de mínimo familiar e hijos adicionales y la edad del contribuyente.
 - Se mantiene `-1` únicamente como marcador de dato de renta/edad no informado; no se aceptan rentas negativas reales, edades decimales ni contadores fraccionarios.
 - Se añade una prueba unitaria de validación directa del módulo para valores negativos, no finitos, fuera de rango y edad cero válida.
-- La suite queda ampliada de 28 a 29 pruebas. La ejecución CI de esta nueva versión todavía debe confirmarse; no se da por superada hasta disponer del resultado de GitHub Actions.
+- La suite pasa de 28 a **29 pruebas** tras añadir validación directa del módulo; la ejecución CI de esta nueva versión queda pendiente.
 - Commit de endurecimiento: `a7ec194b98e629a894e15bcdea47612473497561`; commit de prueba: `da81373efcd68891b819a8edcd24e03d305a7c69`.
+- Nueva prueba de límites del art. 35: 40 años inclusive, 41 años excluido y vía de violencia de género sin datos de edad/renta. Suite actual: **30 pruebas**; pendiente ejecución CI. Commit: `ff416714e7f2be6accc1f8e7bb8e0023402f148b`.
