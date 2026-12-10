@@ -51,9 +51,11 @@
       const { data, error } = await client.auth.getSession();
       const token = data?.session?.access_token;
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
+      const agesRaw = $("edades-descendientes")?.value?.trim() || "";
+      const childrenAges = agesRaw ? agesRaw.split(",").map(value => Number(value.trim())) : [];
       const payload = {
         year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
-        filing: $("situacion").value, age: num("edad"), children: num("hijos"), ascendants: num("ascendientes"),
+        filing: $("situacion").value, age: num("edad"), children: num("hijos"), childrenAges, childrenEligible: $("descendientes-ok")?.checked === true, ascendants: num("ascendientes"),
         disability: $("discapacidad").value, disabilityAssistance: $("discapacidad-asistencia")?.checked === true, andaluciaDisabledSpouse: $("andalucia-disability-spouse")?.checked === true, andaluciaSharesGeneralAmounts: num("andalucia-shares-general"), andaluciaSharesUniversityAmounts: num("andalucia-shares-university"), andaluciaSharesGeneralEligible: $("andalucia-shares-general-ok")?.checked === true, andaluciaSharesUniversityEligible: $("andalucia-shares-university-ok")?.checked === true, salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
