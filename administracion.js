@@ -280,8 +280,72 @@
     } catch (error) { emptyMessage(container, error.message); }
   }
 
+  async function activityApi(action, extra = {}) {
+    const token = await getSessionToken();
+    const response = await fetch(URL + "/functions/v1/site-activity", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+      cache: "no-store",
+      credentials: "omit"
+    });
+    let result;
+    try { result = await response.json(); } catch (_) { throw new Error("Respuesta no válida del registro de actividad."); }
+    if (!response.ok || result.success !== true) throw new Error(result.error || "No se pudo consultar la actividad.");
+    return result;
+  }
+
+  async function loadActivity() {
+    const container = document.getElementById("site-activity-list");
+    if (!container) return;
+    emptyMessage(container, "Consultando actividad de la web…");
+    try {
+      const result = await activityApi("list", {
+        days: Number(document.getElementById("activity-days").value || 7),
+        eventType: document.getElementById("activity-type").value || null,
+        limit: 150,
+        offset: 0
+      });
+      const summary = result.summary || {};
+      document.getElementById("activity-events-24").textContent = Number(summary.events_24h || 0).toLocaleString("es-ES");
+      document.getElementById("activity-logins-24").textContent = Number(summary.logins_24h || 0).toLocaleString("es-ES");
+      document.getElementById("activity-views-24").textContent = Number(summary.pageviews_24h || 0).toLocaleString("es-ES");
+      document.getElementById("activity-users-24").textContent = Number(summary.active_users_24h || 0).toLocaleString("es-ES");
+      if (!result.events?.length) return emptyMessage(container, "No hay actividad registrada en el periodo seleccionado.");
+      container.replaceChildren();
+      for (const event of result.events) {
+        const row = document.createElement("article");
+        row.className = "admin-data-row admin-activity-event";
+        addText(row, "time", formatDate(event.created_at));
+        const main = document.createElement("div");
+        main.className = "admin-data-main";
+        const labels = {
+          page_view: "Visitó una página",
+          login_success: "Inició sesión",
+          signup_success: "Creó una cuenta",
+          logout: "Cerró sesión",
+          interaction: "Interactuó con la web",
+          form_submit: "Envió un formulario"
+        };
+        addText(main, "strong", labels[event.event_type] || event.event_type);
+        addText(main, "small", (event.user_email || "Cuenta no disponible") + " · " + (event.user_role || "Usuario"));
+        addText(main, "small", "Página: " + (event.page_path || "/"));
+        if (event.action_label) addText(main, "small", "Acción: " + event.action_label);
+        if (event.target_path && event.target_path !== "/") addText(main, "small", "Destino: " + event.target_path);
+        row.append(main);
+        container.append(row);
+      }
+      const note = document.createElement("p");
+      note.className = "admin-empty";
+      note.textContent = "Mostrando " + result.events.length + " de " + Number(result.total || 0).toLocaleString("es-ES") + " eventos del periodo.";
+      container.append(note);
+    } catch (error) {
+      emptyMessage(container, error.message);
+    }
+  }
+
   async function loadModeration() {
-    await Promise.all([loadUsers(), loadStorageStatus(), loadAudit()]);
+    await Promise.all([loadUsers(), loadStorageStatus(), loadAudit(), loadActivity()]);
   }
 
   async function loadDashboard() {
@@ -331,6 +395,9 @@
   document.getElementById("mod-user-filter").addEventListener("input", renderUsers);
   document.getElementById("recovery-search").addEventListener("click", searchVersions);
   document.getElementById("mod-load-audit").addEventListener("click", loadAudit);
+  document.getElementById("activity-refresh").addEventListener("click", loadActivity);
+  document.getElementById("activity-days").addEventListener("change", loadActivity);
+  document.getElementById("activity-type").addEventListener("change", loadActivity);
   refresh.addEventListener("click", loadDashboard);
   window.addEventListener("itprf-auth-initialized", loadDashboard, { once: true });
   window.addEventListener("itprf-auth-ready", () => { if (!busy) loadDashboard(); });
