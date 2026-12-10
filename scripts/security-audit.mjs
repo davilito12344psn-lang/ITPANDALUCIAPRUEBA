@@ -121,7 +121,7 @@ try {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
   if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")') || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: service-role credentials must be read only from server environment and never hardcoded`);
-  for (const required of ["consume_site_assistant_rate_limit", "consumePersistentRateLimit", "cf-connecting-ip", "readJson(req)", "AbortSignal.timeout(20_000)"]) {
+  for (const required of ["consume_site_assistant_rate_limit", "consumePersistentRateLimit", "hashClientIp", "HMAC", "cf-connecting-ip", "readJson(req)", "AbortSignal.timeout(20_000)"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing persistent abuse protection or bounded request handling: ${required}`);
   }
   if (assistant.includes("x-forwarded-for") || assistant.includes("requestBuckets")) fail(`${assistantPath}: untrusted forwarding headers or ephemeral rate limiting detected`);
@@ -139,7 +139,7 @@ try {
 const planSubmitPath = "supabase/functions/plan-requests-submit/index.ts";
 try {
   const planSubmit = read(planSubmitPath);
-  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "cf-connecting-ip", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
+  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "hashClientIp", "HMAC", "cf-connecting-ip", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
     if (!planSubmit.includes(required)) fail(`${planSubmitPath}: missing public-form safety control ${required}`);
   }
   if (/franciscodavid|@gmail\\.com/.test(planSubmit)) fail(`${planSubmitPath}: owner notification address must be configured as a server secret, not committed`);
