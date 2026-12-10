@@ -586,7 +586,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Revisión del artículo 31.1.f: el tipo general de las transmisiones inmobiliarias mediante subasta judicial, administrativa o notarial es del 7 %, con posible tipo del 5 % solo si se acreditan todos los requisitos específicos de vivienda habitual, límite de base y titularidad previa.
 - La calculadora gratuita no dispone de un flujo suficiente para identificar y tratar todos esos supuestos; ahora exige una confirmación expresa de que la operación no procede de subasta. Si no se confirma, bloquea el cálculo y deriva al simulador Premium, que ya recibe el indicador de subasta.
 - El nuevo control se muestra solo en Canarias y se reinicia con el formulario. Se han añadido aserciones estáticas para la interfaz, el bloqueo y el reinicio.
-- Commit actual: `482a656ff8c018704e12f3ecefc6ff56474167a8`. Los checks locales disponibles validaron la sintaxis de los dos JavaScript modificados y la presencia de las condiciones; la suite Deno/CodeQL para este commit sigue pendiente de ejecución verificable.
+- Commit de código validado: `482a656ff8c018704e12f3ecefc6ff56474167a8`. GitHub Actions **#261**: TypeScript correcto, **44 pruebas superadas y 0 fallidas**. CodeQL **#70** terminó correctamente, analizó 25/25 archivos JavaScript, 24/24 TypeScript, 14/14 HTML y 10/10 workflows, y subió el SARIF. La revisión manual del panel Code Scanning y sus alertas sigue pendiente.
 - Fuente oficial: BOE, Decreto Legislativo 1/2009, art. 31.1.f (tipo general 7 % y reducido 5 % condicionado): https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0 .
 
 ### Control de enmiendas parlamentarias no incorporadas — 10/12/2026
