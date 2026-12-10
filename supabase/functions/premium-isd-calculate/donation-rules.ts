@@ -282,3 +282,56 @@ export function calculateDonationOfIndividualBusiness(
     remainingCapCents: x.qualifyingNetValueCents,
   };
 }
+
+
+export interface DonationEntityParticipationInput {
+  date: string;
+  qualifyingNetParticipationValueCents: bigint;
+  recipientGroup: "I" | "II" | "III" | "IV";
+  donorIndividualParticipationBasisPoints: number;
+  familyGroupParticipationBasisPoints: number;
+  familyGroupRelationshipUpToSixthDegreeReviewed: boolean;
+  donorOrFamilyMemberPerformsPaidManagement: boolean;
+  entityNotPrimarilyAssetManagement: boolean;
+  recipientMaintainsParticipationForThreeYears: boolean;
+  valuationReviewedUnderArticle36: boolean;
+  groupIVEmploymentOrServiceContractCurrent: boolean;
+  groupIVEmploymentOrServiceSeniorityYears: number;
+  groupIVManagementResponsibilityYears: number;
+  groupIVManagementEvidenceReviewed: boolean;
+}
+
+/** Article 36, Law 5/2021: inter vivos acquisition of shares in an operating entity. */
+export function calculateDonationOfEntityParticipation(
+  x: DonationEntityParticipationInput,
+): AndalusianDonationReductionResult {
+  const valid = isValidIsoDate(x.date)
+    && x.date >= ANDALUSIA_DONATION_REDUCTION_START
+    && x.qualifyingNetParticipationValueCents > 0n
+    && Number.isInteger(x.donorIndividualParticipationBasisPoints)
+    && x.donorIndividualParticipationBasisPoints >= 0
+    && Number.isInteger(x.familyGroupParticipationBasisPoints)
+    && x.familyGroupParticipationBasisPoints >= 0;
+  const ownershipThresholdMet = x.donorIndividualParticipationBasisPoints >= 500
+    || (x.familyGroupRelationshipUpToSixthDegreeReviewed && x.familyGroupParticipationBasisPoints >= 2000);
+  const groupIVEligible = x.recipientGroup !== "IV" || (
+    x.groupIVEmploymentOrServiceContractCurrent
+    && x.groupIVEmploymentOrServiceSeniorityYears >= 5
+    && x.groupIVManagementResponsibilityYears >= 3
+    && x.groupIVManagementEvidenceReviewed
+  );
+  const finalEligible = valid && groupIVEligible && ownershipThresholdMet
+    && x.donorOrFamilyMemberPerformsPaidManagement
+    && x.entityNotPrimarilyAssetManagement
+    && x.recipientMaintainsParticipationForThreeYears
+    && x.valuationReviewedUnderArticle36;
+  if (!finalEligible) {
+    return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
+  }
+  return {
+    eligible: true,
+    eligibleBaseCents: x.qualifyingNetParticipationValueCents,
+    reductionCents: (x.qualifyingNetParticipationValueCents * 99n + 50n) / 100n,
+    remainingCapCents: x.qualifyingNetParticipationValueCents,
+  };
+}
