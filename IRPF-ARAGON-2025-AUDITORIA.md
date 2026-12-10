@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 34 pruebas y la última ejecución ha finalizado con 34 correctas y 0 fallos en Node 22. Incluye las seis deducciones aragonesas implementadas, los topes de vivienda rural y economía social, los datos del Anexo B.11/B.12 y las identificaciones fiscales de arrendadores no residentes.
+La suite CI de la rama contiene 36 pruebas y la última ejecución ha finalizado con 36 correctas y 0 fallos en Node 22. Incluye las ocho deducciones aragonesas implementadas, los topes de vivienda rural, economía social y vivienda protegida, la permanencia en asentamientos Rango X, los datos del Anexo B.11/B.12 y las identificaciones fiscales de arrendadores no residentes.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
