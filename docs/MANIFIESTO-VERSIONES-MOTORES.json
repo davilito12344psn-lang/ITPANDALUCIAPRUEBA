@@ -162,7 +162,6 @@
       "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
       "files": [
         "documentos.html",
-        "expedientes.js",
         "premium-document-upload.js",
         "supabase/functions/extract-premium-document/index.ts",
         "supabase/functions/map-premium-document-fields/index.ts"
@@ -200,7 +199,7 @@
       "observedDistinctCommits": 7,
       "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
       "files": [
-        "comunicacion-prioritaria.js",
+        "contacto-form.js",
         "supabase/functions/notify-owner/index.ts"
       ],
       "observedPeriodUTC": "2026-12-08T10:35:38Z/2026-12-10T04:22:42Z"
@@ -211,7 +210,9 @@
       "observedDistinctCommits": 2,
       "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
       "files": [
+        "administracion.html",
         "administracion.js",
+        "administracion.css",
         "supabase/functions/admin-moderation/index.ts"
       ],
       "observedPeriodUTC": "2026-12-10T03:34:03Z/2026-12-10T04:02:56Z"
@@ -257,6 +258,8 @@
     "PLAT-AUDIT count is a lower bound: the scripts/security-audit.mjs path returned 100 commits, the API page limit; further pagination/history reconstruction is required.",
     "normativa-calculadoras.js is a client-side shared status display; its 3 commits do not establish provenance or version history for the three deployed monitoring Edge Functions.",
     "PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-AUDIT, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA, LEGAL-REVIEW and LEGAL-NORM now have preliminary path-based history counts; these are not functional versions.",
-    "Some paths have overlapping responsibilities; ownership must be split at component/function level before enabling automatic increments."
+    "Some paths have overlapping responsibilities; ownership must be split at component/function level before enabling automatic increments.",
+    "Ownership refinement dated 2026-12-10: case workflow and priority conversations are proposed separate candidates PLAT-CASE and PLAT-COMMS; not added as active engines pending scope approval. PLAT-DOC excludes expediente workflow from canonical ownership; PLAT-NOTIFY covers contact-form email delivery, not persistent priority conversations. Historical commit counts remain provisional and must be recalculated after path ownership is finalized.",
+    "Three deployed monitor names were not found in the complete main tree (220 paths, not truncated); source provenance remains pending and must be recovered before inclusion in version automation."
   ]
 }
