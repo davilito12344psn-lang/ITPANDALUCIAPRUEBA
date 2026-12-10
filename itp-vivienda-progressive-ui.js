@@ -130,11 +130,31 @@
     const ageField=$("house-premium-age")?.closest(".house-field");
     if(ageField&&isAndalucia) ageField.hidden=profile!=="under35";
   }
+  function buildBenefitsStep() {
+    const grid=$("house-premium-content")?.querySelector(".house-grid");
+    if(!grid || grid.querySelector(":scope > .house-benefit-step")) return;
+    const fields=[...grid.querySelectorAll(":scope > .house-field")];
+    const regionField=fields.find(field=>field.querySelector("#house-premium-region"));
+    if(!regionField) return;
+    const step=document.createElement("details");
+    step.className="house-benefit-step";
+    step.id="house-premium-benefits-step";
+    const summary=document.createElement("summary");
+    summary.textContent="Paso 3 · Seleccionar beneficios y reducciones fiscales";
+    const intro=document.createElement("p");
+    intro.textContent="Abre este apartado para indicar si quieres comprobar algún beneficio fiscal. Primero selecciona tu circunstancia; después aparecerán únicamente las preguntas y acreditaciones correspondientes al territorio elegido. Si no te corresponde ningún beneficio, puedes dejarlo cerrado y continuar con el cálculo general.";
+    const inner=document.createElement("div");
+    inner.className="house-grid";
+    step.append(summary,intro,inner);
+    regionField.after(step);
+    const start=fields.indexOf(regionField)+1;
+    fields.slice(start).forEach(field=>inner.appendChild(field));
+  }
   function applyRegion(region,premium) {
     const root=$(premium?"house-premium-content":"house-reduced");
     const grid=root?.querySelector(".house-grid");
     if(!grid) return;
-    grid.querySelectorAll(":scope > .house-field").forEach(field=>{
+    grid.querySelectorAll(".house-field").forEach(field=>{
       const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
       if(premium&&ids.some(id=>id==="house-premium-use")){field.hidden=true;return;}
       const group=classify(field,premium);
@@ -158,6 +178,7 @@
     updateAndaluciaControls(region);
   }
   function setup() {
+    buildBenefitsStep();
     const free=$("house-region"), premium=$("house-premium-region");
     free?.addEventListener("change",()=>syncRegion(free));
     premium?.addEventListener("change",()=>syncRegion(premium));
