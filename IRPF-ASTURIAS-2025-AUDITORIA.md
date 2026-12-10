@@ -39,7 +39,7 @@ Asturias sí aprobó mínimos propios para 2025. El motor usa 6.105 € como mí
 - Descendientes: 2.640 € primero, 2.970 € segundo, 4.400 € tercero y 4.950 € cuarto y siguientes; incremento de 3.080 € por cada descendiente menor de tres años.
 - Ascendientes: 1.265 € por cada ascendiente mayor de 65 años o con discapacidad, más 1.540 € si es mayor de 75 años.
 - Discapacidad del contribuyente/ascendientes: 3.300 € (33–64 %) o 9.900 € (≥65 %); incremento de asistencia de 3.300 € cuando proceda.
-- Discapacidad de descendientes: requiere aplicar la cuantía autonómica prevista en el cuadro oficial y los incrementos de asistencia que correspondan.
+- Discapacidad de descendientes: 3.300 € por descendiente con grado 33–64 % o 9.900 € con grado ≥65 %, más 3.300 € por gastos de asistencia cuando proceda. El mínimo por discapacidad se aplica también a descendientes, ascendientes y contribuyente; no debe omitirse del gravamen autonómico.
 
 El motor actual no cubre todos esos componentes familiares y de discapacidad. Para cualquier escenario que los requiera, no debe devolver una cuota final completa hasta que el cálculo de mínimos estatal y autonómico esté plenamente implementado y validado.
 
@@ -158,4 +158,15 @@ Fuentes:
 - AEAT, cuidado de descendientes/adoptados hasta 25 años: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/cuidado-descendientes-adoptados-hasta-25-edad.html
 - AEAT, transporte público en concejos en riesgo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-transporte-publico-residentes-concejos-despoblamiento.html
 
-Suite de regresión común: GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+Suite de regresión común: GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22 en la última ejecución verificada. La suite no representa 27 tests de Asturias; valida las reglas compartidas, escalas y territorios ya cubiertos.
+
+### Actualización de fuentes y control de cobertura (diciembre de 2026)
+
+Se ha contrastado la escala definitiva con el apartado específico AEAT del gravamen autonómico y los mínimos de 2025 con el cuadro comparativo y la página específica de Asturias. La tabla de escala en ambos motores coincide tramo por tramo. El mínimo de 6.105 € también coincide, pero los mínimos por descendientes, ascendientes y discapacidad no están implementados en su totalidad y deben seguir bloqueando escenarios familiares que los requieran.
+
+La relación de casillas de las 27 deducciones se ha contrastado con el anexo B.2 de la Orden HAC/277/2026, páginas 50–51. La casilla 0564 es el total autonómico; el texto extraído del BOE presenta una suma que parece omitir algunos códigos de Asturias, por lo que queda como control visual pendiente antes de replicar esa expresión. No se debe corregir ni reinterpretar el formulario oficial sin cotejo visual de la página impresa y Renta WEB.
+
+Fuentes de contraste directo:
+- Escala Asturias 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-principado-asturias.html
+- Mínimos autonómicos Asturias 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-autonoma-principado-asturias.html
+- Modelo 100 2025, anexo B.2: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
