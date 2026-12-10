@@ -37,7 +37,7 @@
   }
   form.addEventListener("input", updateSummary);
   form.addEventListener("change", updateSummary);
-  form.addEventListener("reset", () => queueMicrotask(updateSummary));
+  form.addEventListener("reset", () => { if (cityFlag) cityFlag.checked = false; syncCityFlag(); queueMicrotask(updateSummary); });
   form.addEventListener("submit", async event => {
     event.preventDefault();
     panel.replaceChildren();
