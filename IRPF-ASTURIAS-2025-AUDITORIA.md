@@ -142,7 +142,7 @@ Los límites de renta del Manual AEAT suelen referirse a las casillas [0435] y [
 - Escala Asturias 2025: incorporada en Básica y Premium; contraste correcto con AEAT y art. 2 del texto refundido.
 - Mínimo personal autonómico general: 6.105 € incorporado en ambos motores, coincide con la cuantía autonómica 2025.
 - Mínimos familiares autonómicos completos: no están íntegramente implementados en el motor actual; no se debe ofrecer cálculo definitivo con descendientes, ascendientes o discapacidad hasta cerrar esa ampliación.
-- Deducciones autonómicas: 0 de 27 implementadas en Asturias.
+- Deducciones autonómicas: 1 de 27 implementada de forma restringida en Premium y Básica: enfermedad celíaca diagnosticada del propio contribuyente (100 €, casilla 2242; identificador profesional en casilla auxiliar 2245). La captura exige confirmación de gastos asociados efectivamente satisfechos, informe médico oficial y CNP/número de colegiado; se limita a declaración individual, base imponible general + ahorro ≤35.000 €, y no incluye cónyuge ni ascendientes/descendientes ni prorrateos. Las otras 26 deducciones siguen sin implementar.
 - La calculadora Básica continúa siendo una estimación salarial simplificada, no una declaración completa.
 - La Premium no equivale al Modelo 100 íntegro y debe bloquear cualquier caso no soportado.
 - No se ha desplegado ningún cambio a producción ni se ha modificado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
@@ -170,3 +170,12 @@ Fuentes de contraste directo:
 - Escala Asturias 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-principado-asturias.html
 - Mínimos autonómicos Asturias 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-autonoma-principado-asturias.html
 - Modelo 100 2025, anexo B.2: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
+
+### Actualización de implementación: enfermedad celíaca del contribuyente
+
+Se ha añadido en ambos motores un cálculo deliberadamente limitado a un único miembro: el propio contribuyente. La deducción es de 100 € cuando existe diagnóstico definitivo acreditado por informe médico oficial, el contribuyente ha satisfecho gastos asociados y la suma de las bases imponibles general y del ahorro no supera 35.000 € en tributación individual. La interfaz solicita el CNP o número de colegiado que se consigna en la casilla auxiliar 2245 y aplica el importe en la casilla 2242. Se bloquean el resto de familiares y los casos con cuota autonómica insuficiente, evitando extrapolar la deducción a miembros familiares sin cálculo completo de sus mínimos/prorrateos.
+
+Fuentes:
+- AEAT, Manual práctico de Renta 2025, «Por gastos derivados de la enfermedad celíaca diagnosticada»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-derivados-enfermedad-celiaca-diagnosticada.html
+- AEAT, instrucciones Modelo 100 2025, apartado 10.3.27: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_3-principado-asturias/10_3_27-gastos-derivados-enfermedad-celiaca-diagnosticada.html
+- Decreto Legislativo 2/2014, art. 14 novodecies: https://www.boe.es/buscar/act.php?id=BOE-A-2015-945
