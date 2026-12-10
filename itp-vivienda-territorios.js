@@ -115,7 +115,6 @@
     if(!/^2026-\d{2}-\d{2}$/.test(date)||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("La fecha de devengo no es válida.");
     if(!date.startsWith("2026-")) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
     let result=standard(region,base,date,province,propertyValue);
-    if(region==="andalucia"&&use==="habitual"&&$("house-andalucia-free-residence")?.checked===true&&propertyValue>0&&propertyValue<=150000){result={tax:base*.06,rate:.06,label:"Tipo reducido andaluz del 6 % para vivienda habitual con valor total no superior a 150.000 € y compromiso de ocupación efectiva en 12 meses y permanencia mínima de tres años",source:"Ley 5/2021, arts. 2 y 43.1.a, redacción vigente 2026",note:"La estimación presupone que se cumplen y se pueden acreditar todos los requisitos de vivienda habitual. No incluye beneficios personales adicionales, que se revisan en el simulador avanzado."};}
     if(region==="asturias" && use==="habitual") {
       const age=parseEuro($("house-asturias-free-age")?.value);
       const eligible=(profile==="under36"&&age>0&&age<=35)||(profile==="family"&&$("house-asturias-free-family-title")?.checked===true)||(profile==="singleParent"&&$("house-asturias-free-single-parent")?.checked===true)||(profile==="violence"&&$("house-asturias-free-vawg")?.checked===true)||(profile==="rural"&&$("house-asturias-free-rural")?.checked===true);
@@ -130,7 +129,7 @@
       result={tax:base*.05,rate:.05,label:"Tipo canario del 5 % para vivienda habitual con base imponible total ≤200.000 € y requisitos de todos los adquirentes y titularidad previa",source:"D. Legislativo 1/2009, art. 31.1.a, redacción Ley 9/2025",note:"Todos los adquirentes deben ser personas físicas y destinarla a vivienda habitual. Si alguno es titular de otra vivienda, debe transmitirla en escritura pública dentro de dos años. Incluye garajes y anexos transmitidos conjuntamente en el límite."};
     }
     if(region==="cantabria") { const source="D. Legislativo 62/2008, art. 9, apartados 2 a 7"; let tax=base*.09,label="Tipo general cántabro del 9 %"; if(use==="habitual"){tax=Math.min(base,300000)*.07+Math.max(0,base-300000)*.09;label="Vivienda habitual: 7 % hasta 300.000 € y 9 % sobre el exceso";} result={tax,rate:effective(tax,base),label,source,note:profile!=="none"?"La calculadora gratuita no aplica tipos especiales cántabros: requieren verificar edad, acreditaciones, límites y participación de cada adquirente en el simulador avanzado.":""}; }
-    if(region==="andalucia" && use==="habitual") {
+    if(region==="andalucia" && use==="habitual" && $("house-andalucia-free-residence")?.checked===true) {
       const declaredPrice=parseEuro($("m600-price")?.value);
       const cadastralReference=parseEuro($("m600-reference")?.value);
       const propertyValue=declaredPropertyValue>0?declaredPropertyValue:Math.max(base,Number.isFinite(declaredPrice)?declaredPrice:0,Number.isFinite(cadastralReference)?cadastralReference:0);
@@ -158,6 +157,7 @@
       }
       if(profile==="family"&&$("house-andalucia-family-title-free")?.checked!==true)result.note="No se aplica el 3,5 % por familia numerosa sin título oficial vigente. Si la vivienda cumple los requisitos generales y su valor total no supera 150.000 €, puede corresponder el 6 %.";
     }
+    if(region==="andalucia" && use==="habitual" && $("house-andalucia-free-residence")?.checked!==true){result.note="No se ha aplicado el tipo reducido andaluz para vivienda habitual porque no has confirmado el compromiso legal de ocupación efectiva en un máximo de 12 meses y permanencia mínima de tres años. Se muestra el tipo general del 7 %; si cumples el compromiso, marca la casilla y vuelve a calcular.";} 
     if(region==="pais-vasco" && province) {
       const homesRaw=$("house-homes-count")?.value ?? "";
       const homes=Number(homesRaw);
