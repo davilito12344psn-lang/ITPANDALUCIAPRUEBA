@@ -84,12 +84,16 @@ function json(data: unknown, status = 200) {
   });
 }
 
+class QuotaUnavailableError extends Error {}
+
 async function consumeSharedQuota(ipHash:string):Promise<boolean>{
  const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
- if(!url||!key) throw new Error("Quota service not configured");
- const response=await fetch(new URL("/rest/v1/rpc/consume_itprf_assistant_quota",url),{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash}),signal:AbortSignal.timeout(3000)});
- if(!response.ok) throw new Error("Quota service unavailable");
- return await response.json()===true;
+ if(!url||!key) throw new QuotaUnavailableError();
+ try{
+  const response=await fetch(new URL("/rest/v1/rpc/consume_itprf_assistant_quota",url),{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash}),signal:AbortSignal.timeout(3000)});
+  if(!response.ok) throw new QuotaUnavailableError();
+  return await response.json()===true;
+ }catch{throw new QuotaUnavailableError();}
 }
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS") return new Response("ok",{headers:corsHeaders});
@@ -125,6 +129,7 @@ Deno.serve(async(req:Request)=>{
   return json({answer:answer.trim()+"\n\n"+humanReviewNotice(),mode:"openai"});
  }catch(error){
   if(error instanceof BodyTooLargeError) return json({error:"La consulta es demasiado larga."},413);
+  if(error instanceof QuotaUnavailableError) return json({error:"El control de seguridad no está disponible. Inténtalo más tarde."},503);
   console.error("Assistant request rejected or unavailable:",error instanceof Error?error.name:"unknown");
   return json({error:"No se ha podido procesar la consulta."},400);
  }
