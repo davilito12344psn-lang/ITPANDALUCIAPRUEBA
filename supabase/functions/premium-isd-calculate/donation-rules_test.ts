@@ -59,11 +59,12 @@ Deno.test("deferred cash instalments before 2026 remain blocked and conflicting 
 });
 
 Deno.test("2026 deferred cash instalments qualify only with one complete timely deed",()=>{
-  const base={...common,date:"2026-01-01",base:600000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-31",giftDeedDate:"2026-02-28",publicDeed:true,giftDeedTimely:true,fundsOrigin:true};
+  const base={...common,date:"2026-02-28",base:600000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-31",giftDeedDate:"2026-02-28",publicDeed:true,giftDeedTimely:true,fundsOrigin:true};
   expect(donationBonusEligible(base),true,"complete 2026 deed");
   expect(donationBonusEligible({...base,giftDeedIncludesAllInstallments:false}),false,"deed omits later instalments");
   expect(donationBonusEligible({...base,giftDeedTimely:false}),false,"first delivery not simultaneous or deed late");
   expect(donationBonusEligible({...base,giftDeedDate:"2026-03-01"}),false,"deed after one calendar month");
+  expect(donationBonusEligible({...base,date:"2026-02-27"}),false,"devengo must match deed acceptance date");
   expect(donationBonusEligible({...base,giftFirstDeliveryDate:"2026-02-01",giftDeedDate:"2026-02-01"}),true,"first delivery simultaneous with deed");
   expect(donationBonusEligible({...base,fundsOrigin:false}),false,"origin of funds missing above threshold");
   let nonCash=false;
