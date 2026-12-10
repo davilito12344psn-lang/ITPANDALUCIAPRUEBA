@@ -19,15 +19,17 @@ on:
       - 'scripts/clm/**'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   castilla-la-mancha-housing:
     name: Validate Castilla-La Mancha housing safeguards
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout PR branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Install Deno
         uses: denoland/setup-deno@v2
         with:
@@ -56,3 +58,17 @@ jobs:
           path: artifacts/clm-arcgis-itp-attributes.json
           if-no-files-found: error
           retention-days: 14
+      - name: Commit the validated catalogue to the PR branch
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json
+          if git diff --cached --quiet; then
+            echo "Catalogue unchanged; no commit needed."
+            exit 0
+          fi
+          git commit -m "CLM: incorporar catálogo territorial oficial verificado"
+          git push origin "HEAD:${BRANCH}"
