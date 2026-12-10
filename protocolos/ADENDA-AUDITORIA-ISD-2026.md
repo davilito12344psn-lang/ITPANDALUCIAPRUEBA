@@ -505,3 +505,24 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 **Pruebas automatizadas:** GitHub Actions, ejecución 24, finalizada correctamente: **15 pruebas superadas y 0 fallidas** (4 monetarias, 6 de donaciones y 5 hereditarias). Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48483679129
 
 **Pendiente:** pruebas DOM reales del formulario, prueba de extremo a extremo de la Edge Function autenticada, validación con Supabase de extremo a extremo y revisión jurídica de cada clase de activo y régimen económico matrimonial. La ejecución unitaria no certifica el módulo completo ni autoriza su uso como autoliquidación definitiva. No se ha desplegado ni fusionado a producción.
+
+
+## 32. Reparto de la adquisición y liquidación individual de cada heredero
+
+**Hallazgo anterior:** el motor permitía introducir una única participación y un único grupo de parentesco por cálculo. Esto obligaba a repetir manualmente la operación y no verificaba que el conjunto de porcentajes adjudicados cubriese toda la masa hereditaria.
+
+**Cambios realizados:**
+- El formulario incorpora un listado de entre 1 y 50 herederos, con nombre/identificador, grupo I–IV y porcentaje de participación.
+- Se exige que la suma de porcentajes sea exactamente el 100 %. Se bloquean participaciones nulas, negativas, superiores al 100 %, grupos no válidos y repartos incompletos o excedidos.
+- El motor servidor calcula separadamente para cada heredero su adquisición, reducción ordinaria, base liquidable, tarifa, coeficiente multiplicador, bonificación aplicable y cuota.
+- La cuota total es la suma de las cuotas individuales. No se aplica un único grupo o coeficiente a toda la herencia.
+- El simulador gratuito replica el reparto individual y muestra el desglose por heredero.
+- La Edge Function usa el módulo de dominio `calculateInheritanceDistribution`; no confía en los importes ni en la suma de participaciones calculados por el navegador.
+
+**Pruebas añadidas:** validación de reparto exacto, infrarreparto, sobrerreparto, heredero sin identificar, grupo no válido y participación cero. Se añade una prueba de liquidación separada para grupos II y IV, incluyendo reducción ordinaria, tarifa y coeficiente.
+
+**CI observado:** ejecución 40 finalizada correctamente: **17 pruebas superadas y 0 fallidas**. El paso `node --check sucesiones-donaciones.js` también terminó correctamente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484471035
+
+**Alcance pendiente:** el reparto implementado es porcentual y homogéneo sobre la masa neta inventariada. No sustituye el análisis de testamento, legítimas, usufructos, nuda propiedad, legados, colación, partición civil, seguros de vida ni adjudicaciones de bienes concretos a herederos concretos. Los casos con esas particularidades siguen excluidos del cálculo automático. Se necesita además la validación de extremo a extremo de la Edge Function y del formulario; la suite unitaria no certifica el módulo completo.
+
+**Seguridad de cambios:** continúa en rama aislada. Sin despliegue, merge ni modificación de otros módulos.
