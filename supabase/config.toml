@@ -56,3 +56,9 @@ verify_jwt = true
 
 [functions.legal-normative-monitor]
 verify_jwt = false
+
+[functions.boe-modelo303-monitor]
+verify_jwt = false
+
+[functions.official-tax-pages-monitor]
+verify_jwt = false
