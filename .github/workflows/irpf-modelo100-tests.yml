@@ -1,0 +1,26 @@
+name: IRPF Modelo 100 regression tests
+
+on:
+  push:
+    branches:
+      - feature/irpf-modelo100-ccaa-audit
+  pull_request:
+    branches:
+      - main
+      - feature/irpf-modelo100-ccaa-audit
+
+permissions:
+  contents: read
+
+jobs:
+  irpf-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run IRPF regression suite
+        run: node --test tests/irpf-modelo100.test.cjs
