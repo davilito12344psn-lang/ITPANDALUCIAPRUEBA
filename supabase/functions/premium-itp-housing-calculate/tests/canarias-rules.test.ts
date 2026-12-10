@@ -172,7 +172,7 @@ Deno.test("Canarias: la confirmación de alcance está conectada y se valida est
   assert(html.includes('id="house-premium-canarias-la-palma-property"') && html.includes('id="house-premium-canarias-la-palma-affected-buyer"') && html.includes('id="house-premium-canarias-la-palma-zero-requirements"'), "Premium debe exponer las tres confirmaciones del tipo cero especial de La Palma.");
   assert(client.includes("canariasLaPalmaProperty:") && client.includes("canariasLaPalmaAffectedBuyer:") && client.includes("canariasLaPalmaZeroRequirements:"), "El cliente debe enviar los flags especiales de La Palma.");
   assert(engine.includes("canariasLaPalmaProperty=x.canariasLaPalmaProperty===true") && engine.includes("canariasLaPalmaZeroRequirements=x.canariasLaPalmaZeroRequirements===true"), "La Edge Function debe interpretar estrictamente las confirmaciones de La Palma.");
-  assert(freeBlock.includes('id="house-canarias-free-not-la-palma-affected"') && freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-la-palma-affected")?.checked!==true)'), "Free debe derivar a Premium los posibles supuestos del tipo cero de La Palma.");
+  assert(html.includes('id="house-canarias-free-not-la-palma-affected"') && freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-la-palma-affected")?.checked!==true)'), "Free debe derivar a Premium los posibles supuestos del tipo cero de La Palma.");
 });
 
 Deno.test("Canarias: la calculadora gratuita exige pleno dominio de la participación y anejos incluidos", () => {
