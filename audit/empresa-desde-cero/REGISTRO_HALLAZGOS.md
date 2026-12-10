@@ -33,6 +33,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-023 | Baja | La hoja de ruta no indicaba que la primera inscripción empresarial y obtención del CCC debe solicitarse antes del inicio de actividad cuando se contrata por primera vez. | Corregido en rama aislada con referencia a Seguridad Social; pendiente de revisión de la casuística concreta. |
 | EMP-024 | Baja | La guía no concretaba el plazo para comunicar al servicio público de empleo el contenido de los contratos. | Corregido en rama aislada: diez días hábiles siguientes a la concertación y referencia a la copia básica cuando proceda; pendiente de revisión jurídica final. |
 | EMP-025 | Media | La ruta de comercio electrónico no explicitaba el derecho de desistimiento en ventas a distancia ni sus excepciones. | Corregido en rama aislada: información general de 14 días naturales y excepciones legales, con referencia a BOE y Centro Europeo del Consumidor; pendiente de revisión por tipo de producto/servicio. |
+| EMP-026 | Media | La ruta online mencionaba cookies sin concretar el consentimiento exigible para las no técnicas ni la visibilidad de rechazo/retirada. | Corregido en rama aislada conforme a la guía AEPD: consentimiento previo e informado, aceptar/rechazar con igual visibilidad y retirada sencilla. Pendiente de comprobación del banner real del sitio, que está fuera del alcance de esta página. |
 
 ## Comprobaciones satisfactorias
 
