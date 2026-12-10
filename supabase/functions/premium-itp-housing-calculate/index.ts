@@ -94,11 +94,13 @@ function calc(x:Record<string,unknown>){
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
   if(!Number.isFinite(canariasIncome)||canariasIncome< -1||canariasIncome>1e9)throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
   if(!Number.isFinite(canariasSavingsIncome)||canariasSavingsIncome< -1||canariasSavingsIncome>1e9)throw new Error("Canarias: introduce una base imponible del ahorro válida del IRPF del período anterior al devengo.");
-  if(profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
-  if(firstHome&&canariasNoOtherProperty&&!canariasVawg&&age<=0)throw new Error("Canarias: indica la edad del adquirente para comprobar el artículo 35.");
-  if(firstHome&&age>0&&age<=40&&canariasNoOtherProperty&&!canariasVawg&&(canariasIncome<0||canariasSavingsIncome<0))throw new Error("Canarias: para comprobar la bonificación del 20 % por edad debes indicar las bases imponibles general y del ahorro del IRPF de los adquirentes.");
-  if(["disability65","singleParent"].includes(profile)&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF para comprobar el límite del beneficio.");
-  if((profile==="family"&&canariasFamilyTitle||profile==="disability65"&&canariasDisabilityProof||profile==="singleParent"&&canariasSingleParentTitle)&&!(canariasNoHome||canariasPriorHomeSold))throw new Error("Canarias: confirma que no eres titular de otra vivienda o que te comprometes a transmitirla en escritura pública dentro de dos años.");
+  const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0;
+  const canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000;
+  if(canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
+  if(canariasFivePercentPossible&&firstHome&&canariasNoOtherProperty&&!canariasVawg&&age<=0)throw new Error("Canarias: indica la edad del adquirente para comprobar el artículo 35.");
+  if(canariasFivePercentPossible&&firstHome&&age>0&&age<=40&&canariasNoOtherProperty&&!canariasVawg&&(canariasIncome<0||canariasSavingsIncome<0))throw new Error("Canarias: para comprobar la bonificación del 20 % por edad debes indicar las bases imponibles general y del ahorro del IRPF de los adquirentes.");
+  if(canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF para comprobar el límite del beneficio.");
+  if(canariasPersonalBenefitPossible&&(profile==="family"&&canariasFamilyTitle||profile==="disability65"&&canariasDisabilityProof||profile==="singleParent"&&canariasSingleParentTitle)&&!(canariasNoHome||canariasPriorHomeSold))throw new Error("Canarias: confirma que no eres titular de otra vivienda o que te comprometes a transmitirla en escritura pública dentro de dos años.");
   if(eligibleBuyerShare<=0&&["family","disability65","singleParent","vpo"].includes(profile))throw new Error("Canarias: indica un porcentaje de participación superior a 0 para el adquirente que cumple el beneficio.");
  }
  if(!["habitual","other"].includes(use))throw new Error("Destino del inmueble no válido.");
