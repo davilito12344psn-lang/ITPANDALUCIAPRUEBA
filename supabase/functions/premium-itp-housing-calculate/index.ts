@@ -98,7 +98,8 @@ function calc(x:Record<string,unknown>){
   if(!Number.isFinite(canariasIncome)||(canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)))throw new Error("Canarias: para los arts. 32, 33 y 33 bis, introduce las bases imponibles generales del grupo relevante del año natural anterior al devengo (art. 38.2).");
   if(!Number.isFinite(canariasArt35GeneralIncome)||(canariasArt35GeneralIncome!==-1&&(canariasArt35GeneralIncome<0||canariasArt35GeneralIncome>1e9)))throw new Error("Canarias: para el art. 35, introduce la suma de las bases imponibles generales de todos los adquirentes del año natural anterior al devengo.");
   if(!Number.isFinite(canariasSavingsIncome)||(canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)))throw new Error("Canarias: para el art. 35, introduce la base imponible del ahorro del IRPF del año natural anterior al devengo.");
-  const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);
+  const canariasLaPalmaSpecialPossible=canariasLaPalmaProperty&&canariasLaPalmaAffectedBuyer;
+  const canariasPersonalBenefitPossible=!canariasLaPalmaSpecialPossible&&use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);
   const canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty)&&base<=200000;
   if(canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
   if(canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF para comprobar el límite del beneficio.");
