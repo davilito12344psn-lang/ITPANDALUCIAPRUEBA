@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 0.6 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 0.7 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -88,7 +88,11 @@ La consulta vinculante **172/2026** confirma expresamente la aplicación del 4 %
 
 El Decreto 108/2021 delimita las zonas, municipios y núcleos, con códigos INE. La implementación debe preservar la clasificación territorial que resulte del anexo y de las relaciones provinciales oficiales vinculadas por el Portal Tributario. No se debe inferir la categoría a partir de población, provincia, comarca, código postal ni de una lista IRPF distinta.
 
-**Regla de implementación pendiente:** incorporar los cinco listados completos en un catálogo versionado con provincia, código INE municipal, denominación oficial, categoría (riesgo/intensa/extrema), fuente, fecha de consulta y vigencia. El servidor debe resolver la categoría a partir de provincia + código INE (o una correspondencia municipal inequívoca validada), nunca confiar en el porcentaje ni en la categoría enviados por el navegador. Los municipios no encontrados, núcleos que requieran distinción del municipio matriz y discrepancias entre fuentes deben derivarse a revisión, no asignarse a una categoría por aproximación.
+**Regla de implementación pendiente:** incorporar los cinco listados completos en un catálogo versionado con provincia, código INE municipal, denominación oficial, categoría (riesgo/intensa/extrema), indicador de ámbito (municipio completo o núcleo/localidad), fuente, fecha de consulta y vigencia. Los documentos están actualmente enlazados en la página oficial de beneficios ITP/AJD; sus nombres de archivo conservan la fecha de 2022, por lo que la vigencia debe contrastarse con el anexo vigente del Decreto 108/2021 y con cualquier actualización posterior antes de desplegar.
+
+**Hallazgo crítico de granularidad territorial:** los PDF se titulan «Municipios o núcleos de población» y contienen filas distintas con el mismo código INE municipal pero diferentes núcleos. Ejemplos visibles en la lista de Albacete: varias pedanías de Hellín con INE 02037; en Cuenca: localidades del municipio de Cuenca con INE 16078. Por tanto, provincia + código INE no basta en esos casos: la resolución debe recibir municipio y núcleo/localidad o una identificación catastral inequívoca. No se asignará a todo el término municipal una categoría que el listado solo atribuya a un núcleo concreto. Los municipios no encontrados, núcleos no identificados y discrepancias entre fuentes deben derivarse a revisión, no asignarse por aproximación.
+
+El navegador no puede enviar una categoría rural ni un porcentaje como dato decisorio. Debe enviar identificadores territoriales; el servidor resuelve la categoría desde el catálogo versionado y registra el identificador de fuente/versión usado.
 
 Una vez resuelta la categoría en el servidor, se aplicará el tipo rural correspondiente únicamente si se cumplen todos los requisitos comunes del artículo 19.2. La edad no es requisito para los tipos rurales. Los tipos rurales y los beneficios personales del artículo 19.6/19.9 no se acumularán automáticamente: cualquier concurrencia debe tratarse según la interpretación oficial aplicable, sin seleccionar por defecto el tipo más bajo.
 
@@ -136,7 +140,7 @@ La rama incorpora:
 
 ## 12. Pendiente para cierre
 
-1. Extraer, contrastar y versionar los cinco listados provinciales ITP/AJD publicados por JCCM; integrar su catálogo completo con códigos INE y tests positivos/negativos. La tabla aún no se considera integrada en el motor.
+1. Extraer, contrastar y versionar los cinco listados provinciales ITP/AJD publicados por JCCM; integrar su catálogo completo con códigos INE y núcleo/localidad cuando proceda, y tests positivos/negativos. La tabla aún no se considera integrada en el motor.
 2. Leer y documentar íntegramente las consultas vinculantes recientes sobre cotitularidad, concurrencia de beneficios (217/2026), tasación/valor de referencia y primera vivienda habitual.
 3. Resolver los supuestos de garajes, trasteros y contratos separados a partir de las contestaciones íntegras 158/2026 y 173/2026; no basta con las fichas descriptivas.
 4. Añadir pruebas de límites exactos (240.000 €, 50 % de financiación, 36 años y fecha de entrada en vigor), compras parciales y errores de documentación.
@@ -144,6 +148,14 @@ La rama incorpora:
 6. Revisión del coordinador, sincronización final con `main` y aprobación antes de cualquier integración.
 
 **No se considera terminado ni apto para producción mientras haya tareas de esta sección pendientes.**
+
+### Adenda territorial y jurisprudencial — 10-12-2026 (versión 0.7)
+
+- La página oficial de beneficios fiscales ITP/AJD enlaza los cinco PDF provinciales y los identifica como documentos de «municipios en riesgo, de intensa o de extrema despoblación». Los PDF contienen códigos INE y denominaciones de municipios o núcleos. La fecha del nombre del fichero no acredita por sí sola que la clasificación siga vigente sin cambios; se contrasta con el Decreto 108/2021 y sus modificaciones.
+- Se ha comprobado en las filas visibles de Albacete y Cuenca que un mismo código INE puede repetirse para varios núcleos: Hellín (02037) y Cuenca (16078). El catálogo debe conservar cada fila y su localidad; una clave municipal simple produciría falsos positivos.
+- La consulta 34/2026 (salida 20-03-2026) desarrolla la interpretación de que el tipo rural es una modulación del régimen del art. 19.2 y no un régimen autónomo, por lo que exige los requisitos comunes. Su contestación se declara meramente informativa por no acreditarse los requisitos formales del art. 88 LGT y precede a la entrada en vigor de la Ley 1/2026. La consulta 172/2026 y la redacción nueva del artículo 19.2 deben leerse junto con esa interpretación, teniendo en cuenta los requisitos actualizados de 2026.
+- La consulta 2/2026 (16-01-2026) llega al mismo criterio sobre la necesidad de hipoteca, pero también es una contestación meramente informativa y anterior a la reforma. La ficha y contestación de la 34/2026 dejan claro que no se debe aplicar el 3/4/5 % rural a una adquisición sin financiación hipotecaria superior al 50 %.
+- Desde el 31-03-2026, si existe valor de referencia, el requisito es que el valor declarado alcance ese valor; la tasación hipotecaria solo se exige como comparación alternativa cuando no existe valor de referencia. No se debe conservar el antiguo requisito de que la hipoteca no exceda del valor declarado: la Ley 1/2026 lo suprimió. Fuentes: Ley 1/2026 y aviso de entrada en vigor de JCCM.
 
 ### Adenda de investigación — 10-12-2026 (versión 0.6)
 
