@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Canarias
 
-Estado: inventario normativo de las 28 deducciones y revisión de parámetros territoriales. No se ha implementado todavía el motor completo de deducciones canarias. Básica y Premium incorporan la escala autonómica 2025 y el mínimo general de 5.606 €, pero no los mínimos familiares/discapacidad completos ni las 28 deducciones. La calculadora no equivale a Modelo 100 íntegro.
+Estado: inventario normativo de las 27 deducciones y una sección de justificación documental y revisión de parámetros territoriales. No se ha implementado todavía el motor completo de deducciones canarias. Básica y Premium incorporan la escala autonómica 2025 y el mínimo general de 5.606 €, pero no los mínimos familiares/discapacidad completos ni las 28 deducciones. La calculadora no equivale a Modelo 100 íntegro.
 
 ## 1. Fuentes oficiales
 
@@ -39,13 +39,13 @@ La escala codificada en ambos motores coincide con la publicada por AEAT para el
 
 La tabla de mínimo personal general 5.606 € está incorporada en Básica y Premium. El motor restringido no implementa todavía los incrementos de edad, descendientes, ascendientes y discapacidad; debe bloquear los supuestos que dependan de ellos.
 
-## 3. Inventario de las 28 deducciones autonómicas
+## 3. Inventario de 27 deducciones autonómicas y un requisito formal
 
 1. **Donaciones con finalidad ecológica.** 10 % de donaciones dinerarias puras y simples a entidades públicas canarias con finalidad ambiental o entidades sin ánimo de lucro registradas con finalidad exclusiva de defensa del medio ambiente. Límite: 10 % de cuota íntegra autonómica o 150 € por contribuyente. En conjunta, límite personal por contribuyente y límite porcentual sobre cuota conjunta. Certificado con NIF, donante, entidad, fecha, destino e importe.
 2. **Donaciones para rehabilitación/conservación del patrimonio histórico canario.** 20 % de cantidades donadas para bienes situados en Canarias e inscritos en el Registro de Bienes de Interés Cultural o Inventario de Bienes Muebles. Beneficiarios admitidos; límite 10 % de cuota autonómica o 150 € por contribuyente. Certificación documental e irrevocabilidad/aceptación.
 3. **Donaciones/aportaciones culturales, deportivas, investigación o docencia.** 15 % para donaciones dinerarias a administraciones canarias, entidades públicas, empresas culturales/científicas elegibles, universidades/centros de investigación/enseñanzas artísticas y aportaciones a empresas tecnológicas surgidas de patentes/resultados universitarios. Bases máximas por tipo de beneficiario (50.000 € para entidades públicas/universidades y 3.000 € para empresas privadas culturales/científicas; otros supuestos hasta 50.000 €). Límite de deducción: 5 % de cuota autonómica. Incompatible, para la misma inversión, con la deducción por inversión en entidades nuevas. Certificados y, para entidades privadas, reconocimiento de interés público.
 4. **Donaciones a entidades sin ánimo de lucro.** Deducción adicional a la estatal del art. 68.3 LIRPF: 20 % sobre primeros 150 € y 15 % sobre exceso; 17,5 % sobre exceso si se cumple la reiteración de donaciones a la misma entidad durante los dos ejercicios anteriores. Base máxima 10 % de base liquidable. Incompatible con las deducciones ecológica y cultural/deportiva/investigación respecto de las mismas cantidades y beneficiarios.
-5. **Justificación documental de donativos.** No es una deducción autónoma, sino requisito formal de las cuatro categorías anteriores: certificado de entidad receptora, NIF de donante/entidad, fecha, destino, importe o valoración, entrega documental y mención de donación irrevocable y aceptada; en ciertos proyectos, certificación adicional de la consejería competente.
+5. **Justificación documental de donativos (no es una deducción autónoma).** Es un requisito formal de las cuatro categorías anteriores: certificado de entidad receptora, NIF de donante/entidad, fecha, destino, importe o valoración, entrega documental y mención de donación irrevocable y aceptada; en ciertos proyectos, certificación adicional de la consejería competente.
 6. **Restauración/rehabilitación/reparación de inmueble declarado BIC.** 10 % de cantidades satisfechas por el titular de inmueble canario inscrito/declarado BIC; obras autorizadas por órgano competente. Límite 10 % de cuota autonómica y límite conjunto del 15 % de cuota con las deducciones de vivienda habitual, rehabilitación energética y adecuación por discapacidad. Ayudas públicas exentas reducen la base.
 7. **Estudios de educación superior.** 1.800 € por descendiente/adoptado que estudie fuera de la isla de residencia; 1.920 € si base liquidable inferior a 37.062 €. También 900 € si estudia en la misma isla pero traslada domicilio a vivienda alquilada/colegio mayor/residencia en municipio del centro o limítrofe distinto del domicilio habitual. Descendiente soltero, dependiente económicamente y menor de 25 años; curso completo o mínimo 30 créditos y rentas ≤8.000 € en el supuesto fuera de isla. Límite 40 % de cuota íntegra autonómica. Se aplica en el ejercicio de inicio del curso.
 8. **Estudios no superiores.** 100 % de libros/material didáctico (incluido digital), transporte, uniforme y comedor escolar; máximo 133 € por primer descendiente/adoptado y 66 € por cada uno de los restantes. Descendientes escolarizados con derecho al mínimo; límites de renta, modalidad de declaración y condiciones del art. 7 del texto refundido deben validarse antes de programar.
@@ -123,7 +123,11 @@ La documentación formal de donativos no tiene una casilla de importe independie
 - Escala 2025: incorporada en Básica y Premium y coincide con AEAT.
 - Mínimo personal general: 5.606 € incorporado en ambos motores.
 - Mínimos familiares/discapacidad: no implementados íntegramente; no se deben calcular escenarios que los requieran como completos.
-- Deducciones autonómicas: 0 de 28 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
+- Suite de regresión: la ejecución CI actualizada completó 69/69 pruebas correctas y 0 fallos en Node 22.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+### Corrección de recuento: 27 deducciones, no 28
+
+El índice del Manual AEAT presenta 28 enlaces numerados, pero uno de ellos («Justificación documental de las anteriores deducciones autonómicas por donativos») es una sección de requisitos probatorios, no una deducción con cuantía propia. El inventario correcto es de 27 deducciones canarias más una sección formal de documentación. La casilla 0945 «Otras deducciones» del Modelo 100 es un campo residual del formulario y no convierte esa sección formal en una deducción. Se corrige el recuento del informe y del estado global.
