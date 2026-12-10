@@ -94,9 +94,9 @@ Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos r
 
 La base imponible general se determina conforme al artículo 10 del texto refundido estatal del ITPAJD. El simulador mantiene separados:
 - valor declarado y precio de adquisición correspondientes a la participación transmitida;
-- valor de referencia, cuando exista;
-- valor total del 100 % del inmueble para comprobar el límite de 240.000 €, aunque se adquiera una participación;
-- tasación hipotecaria del 100 % del inmueble cuando no exista valor de referencia.
+- valor de referencia proporcional a la participación adquirida, cuando exista;
+- valor total del 100 % de la vivienda para comprobar el límite de 240.000 €, aunque se adquiera una participación;
+- tasación hipotecaria del 100 % de la vivienda cuando no exista valor de referencia.
 
 La condición de valor del artículo 19.2 no se confundirá con el cálculo de la base imponible. En operaciones con porcentajes de titularidad, anejos o valores de referencia/tasación de distinta proporción, se requiere una comprobación específica.
 
