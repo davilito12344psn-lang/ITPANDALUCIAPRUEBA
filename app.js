@@ -34,6 +34,28 @@ async function recordSiteActivity(eventType, payload = {}) {
   }
 }
 
+function trackVisitorSession() {
+  try {
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+    let visitorId = sessionStorage.getItem("itprf-visitor-session");
+    if (!visitorId) {
+      if (!crypto?.randomUUID) return;
+      visitorId = crypto.randomUUID();
+      sessionStorage.setItem("itprf-visitor-session", visitorId);
+    }
+    void fetch("https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/site-visitor", {
+      method: "POST",
+      headers: { apikey: "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL", "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId }),
+      cache: "no-store",
+      credentials: "omit",
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) {
+    // El contador de visitas nunca debe afectar a la navegación.
+  }
+}
+
 function setAuthMessage(message, type = "") {
   const el = document.getElementById("auth-form-message");
   if (!el) return;
@@ -833,6 +855,7 @@ function initializeSite() {
   document.querySelectorAll(".nav-links a").forEach(a => {
     if (a.getAttribute("href") === path) a.classList.add("active");
   });
+  trackVisitorSession();
   loadSupabase();
   // Asistente contextual compartido en todas las páginas del sitio.
   if (!document.getElementById("itprf-assistant-style")) { const css=document.createElement("link"); css.id="itprf-assistant-style"; css.rel="stylesheet"; css.href="asistente-ia.css?v=6"; document.head.appendChild(css); }
