@@ -269,3 +269,15 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se ha probado la bonificación del 20 % en subasta y el bloqueo de supuestos especiales.
 - El enlace al Decreto-ley 5/2026 del formulario apunta al PDF oficial firmado, no a la transcripción HTML no oficial.
 - GitHub Actions #145: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+
+
+### Auditoría jurídica y regresión vigente — 10/12/2026
+- Revisión directa del texto consolidado del BOE, con última actualización publicada el 29/12/2025 y efectos de los cambios de la Ley 9/2025 desde 01/01/2026.
+- Art. 35.1.a: se mantiene el cómputo conjunto de las bases imponibles general y del ahorro de todos los adquirentes, porque el precepto remite expresamente al concepto de «renta» del art. 17. No se extiende esa regla a los límites de los arts. 32, 33 y 33 bis: el art. 38.2 ordena tomar la parte general cuando el límite se formula en función de bases imponibles.
+- Art. 31.1.a y f: tipo general 6,5 % para inmuebles y 7 % para subastas; el 5 % requiere vivienda habitual, todos los adquirentes personas físicas y habituales, base total de transmisión (incluidos anejos conjuntos) ≤ 200.000 € y ausencia de otra vivienda o transmisión de la anterior en escritura pública dentro de dos años. Se mantiene el prorrateo por la participación que cumple los requisitos.
+- Art. 32: límite general 46.455 € incrementado en 18.200 € por cada hijo que exceda del mínimo legal de familia numerosa. Arts. 33 y 33 bis: límite general 46.455 € incrementado en 6.825 € por cada persona con derecho al mínimo familiar, excluido el contribuyente.
+- Art. 34: 0 % para vivienda protegida que constituya la primera vivienda habitual del contribuyente; no se añade un límite de 200.000 € ni un requisito de ausencia de otros inmuebles que el precepto no establece.
+- Art. 35: bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible, con primera vivienda habitual, ausencia de titularidad sobre otro bien inmueble y edad/renta o condición legal de mujer víctima de violencia de género. La vía de edad exige edad ≤ 40 y renta total conforme al art. 17.
+- La revisión confirma que AJD, IGIC/IVA, opción de compra y operaciones del art. 35 bis no deben recibir una cuota TPO ordinaria por defecto; se clasifican o derivan a cálculo/revisión separada.
+- GitHub Actions #149: comprobación TypeScript correcta y **21 pruebas superadas, 0 fallidas**.
+- Estado: PR #28 sigue en borrador, sin merge y sin despliegue. Esta auditoría no autoriza cambios en otras CCAA ni en la calculadora de vehículos.
