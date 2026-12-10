@@ -49,7 +49,7 @@ El tipo del 3 % exige que todos los adquirentes cumplan la condición de edad, a
 
 ### Discapacidad, familia numerosa y familia monoparental — artículo 19.6
 
-El tipo del 5 % requiere discapacidad acreditada igual o superior al 65 %, título oficial de familia numerosa vigente o acreditación de familia monoparental conforme al artículo 2 bis de la Ley 8/2013, según el supuesto. En cotitularidad, todos los adquirentes deben cumplir los requisitos exigidos por el artículo 22.2.
+El tipo del 5 % requiere discapacidad acreditada igual o superior al 65 %, título oficial de familia numerosa vigente o acreditación de familia monoparental conforme al artículo 2 bis de la Ley 8/2013, según el supuesto. En cotitularidad, todos los adquirentes deben cumplir los requisitos exigidos por el artículo 22.2. El formulario usa un selector personal específico de Castilla-La Mancha, separado del selector genérico compartido con otras comunidades, y exige confirmación de que todos los adquirentes cumplen el requisito seleccionado.
 
 ## 6. Primera vivienda habitual
 
