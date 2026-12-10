@@ -25,6 +25,10 @@ export function classifyBump(message = "") {
   return "patch";
 }
 
+export function isBaselineRecovery(existing) {
+  return Boolean(existing && !existing.source_path);
+}
+
 function sourceFilesUnder(prefix) {
   return runGit(["ls-tree", "-r", "--name-only", "HEAD", "--", prefix]).split("\n").filter(Boolean).sort();
 }
@@ -56,6 +60,8 @@ function selfTest() {
   assert.equal(classifyBump("feat!: change public API"), "major");
   assert.equal(classifyBump("refactor(core)!: replace interface"), "major");
   assert.equal(classifyBump("fix: safe\n\nBREAKING CHANGE: remove field"), "major");
+  assert.equal(isBaselineRecovery({ version: "0.0.0", source_path: null }), true);
+  assert.equal(isBaselineRecovery({ version: "0.0.0", source_path: "supabase/functions/x/index.ts" }), false);
   assert.equal(isAppSource("index.html"), true);
   assert.equal(isAppSource("versions/manifest.json"), false);
   assert.equal(isAppSource("supabase/functions/example/index.ts"), false);
@@ -102,15 +108,18 @@ function main() {
       status: "inventory_pending",
       source_path: path + "/index.ts"
     };
-    previous.version = bumpSemver(previous.version || "0.0.0", increment);
-    previous.release_number = Number(previous.release_number || 0) + 1;
+    const recoveredBaseline = isBaselineRecovery(manifest.engines[key]);
+    if (!recoveredBaseline) {
+      previous.version = bumpSemver(previous.version || "0.0.0", increment);
+      previous.release_number = Number(previous.release_number || 0) + 1;
+      previous.last_change = increment;
+    }
     previous.source_path = previous.source_path || path + "/index.ts";
     previous.source_commit = head;
     previous.artifact_sha256 = hashFiles(files);
     previous.updated_at = timestamp;
-    previous.last_change = increment;
     manifest.engines[key] = previous;
-    console.log(key + ": " + previous.version + " (release #" + previous.release_number + ", " + increment + ")");
+    console.log(key + ": " + previous.version + " (release #" + previous.release_number + ", " + (recoveredBaseline ? "source baseline recovered" : increment) + ")");
   }
 
   if (appChanged) {
