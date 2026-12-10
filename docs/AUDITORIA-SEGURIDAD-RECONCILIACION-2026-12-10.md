@@ -384,3 +384,39 @@ Se inspeccionó el código exacto recuperado de las versiones desplegadas (sin e
 - Mantiene la descarga restringida al dominio oficial configurado en el código para los sumarios. Debe conservarse la validación del host también para cualquier URL de documento derivada de la respuesta del BOE, y establecer límite de bytes para evitar documentos anómalos.
 
 **Valoración global:** no se ha encontrado una entrada pública directa para editar las URLs de las fuentes jurídicas, pero el monitor jurídico necesita defensa en profundidad frente a SSRF y respuestas excesivas. El monitor de páginas tributarias necesita límites de cuerpo y concurrencia. No se realizaron cambios ni pruebas activas de red.
+
+
+### 11.15 Auditoría del asistente ITPRF desplegado (versión 9)
+
+Se recuperó la fuente desplegada de `itprf-site-assistant` v9 y se comparó con `supabase/functions/itprf-site-assistant/index.ts` en `main`.
+- Desplegado: 153 líneas; SHA-256 `e36d80c6f6d9be566317fec0fbc3db4167062385bb7e1174806c71e663cab9fe`.
+- Git `main`: 104 líneas; blob `f1cd0c31d24995f1ba440111028fc30f50050011`.
+- `verify_jwt=false` en Supabase.
+- Diferencia funcional: producción incorpora respuestas locales FAQ, aviso de revisión humana y respuestas alternativas cuando falta la clave de OpenAI o el proveedor devuelve error. La versión de Git devuelve errores 503/502 en algunos de esos escenarios y carece de las respuestas locales. No se debe sobrescribir producción con el código de `main` sin reconciliar esta lógica.
+
+**Hallazgos de seguridad**
+1. **Endpoint público con gasto potencial de IA:** la función no exige JWT de usuario. Comprueba `Origin` y una publishable key embebida en el código, ambos valores públicos y reproducibles por un cliente externo. CORS y la publishable key no autentican a una persona ni impiden llamadas directas. Si el origen se falsifica fuera de un navegador, esas comprobaciones no detienen el acceso. El único freno de volumen observado en código es un contador en memoria de instancia.
+2. **Rate limiting evadible/no distribuido:** el límite es 8 solicitudes por minuto por IP aparente, almacenado en un `Map` local de cada instancia. Se reinicia al reciclar la instancia, no coordina varias instancias y puede evadirse si el cliente controla el primer valor de `x-forwarded-for`. No es una cuota fiable para proteger costes. Se recomienda rate limit distribuido en servidor, identidad o sesión efímera verificable, cuotas por usuario/IP y límites de gasto del proveedor.
+3. **Límite de cuerpo incompleto:** valida `Content-Length` solo cuando existe y después llama a `req.json()`; el encabezado puede faltar o no representar el tamaño real de un cuerpo transmitido en streaming. Aunque el mensaje se limita a 2.000 caracteres y otros campos tienen recortes, el JSON completo se parsea antes de esas comprobaciones. Se recomienda leer el stream con límite duro de bytes y rechazar exceso antes de parsear.
+4. **Control de costes insuficiente:** fija `max_completion_tokens=1100`, pero no se observa cuota diaria/mensual, presupuesto por usuario, límite de solicitudes global, circuito de corte ni límite de concurrencia. Cada petición que alcanza el proveedor puede generar coste. Debe añadirse presupuesto, rate limit distribuido, control de concurrencia y alertas.
+5. **Timeout y tratamiento de respuesta upstream:** la llamada a OpenAI no usa `AbortSignal.timeout` ni un presupuesto de tiempo explícito. Lee JSON de respuesta sin límite de bytes. Se recomienda timeout, cancelación, límite de respuesta y manejo de errores estructurado sin registrar contenido sensible.
+6. **Confianza en datos del cliente:** historial y contexto de página se aceptan desde el cliente. Hay recortes y el prompt declara el contexto como datos no confiables, lo que es una defensa útil, pero el historial del usuario se incluye como mensajes `user`/`assistant` antes de la consulta actual. No es identidad ni prueba de conversación; puede ser manipulado. No debe usarse para autorización, permisos ni decisiones de cuenta.
+7. **Logs:** la versión desplegada registra errores de proveedor con estado y una representación limitada del objeto de error. Debe revisarse que ningún proveedor devuelva en esos objetos contenido sensible, cabeceras o datos de usuario; mantener logging mínimo y redacción.
+
+**Observación de tráfico, últimas 24 horas consultadas:** los logs de `/functions/v1/itprf-site-assistant` muestran 3.190 solicitudes Edge: 1.384 respuestas 401, 1.381 respuestas 400 y 433 respuestas 413 (agrupación detallada: 1.378/1.376/433 desde EE. UU. y 6/5/1 desde Canadá, respectivamente). Todas las solicitudes observadas eran POST con User-Agent `node`; las de 401 y 400 presentaban `Content-Length: 2`, y las de 413 `Content-Length: 20015`. En los campos consultados no se observaron respuestas 200 ni 429 en esa ventana. Este patrón es compatible con tráfico automatizado de sondeo/validación y no demuestra por sí solo un ataque exitoso ni compromiso. No se inspeccionaron cuerpos, IPs ni datos de usuario.
+
+**Clasificación:** riesgo alto de abuso/coste si se consigue alcanzar la ruta con cabeceras públicas válidas; el tráfico observado no muestra que esas solicitudes hayan superado los controles actuales. Recomendación prioritaria: trasladar la protección a identidad/sesión y cuotas server-side, corregir la confianza en `x-forwarded-for`, añadir límite de cuerpo streaming, timeout y presupuesto de proveedor. No se desplegó ningún cambio ni se leyó el valor de `OPENAI_API_KEY`.
+
+### 11.16 Plan de corrección propuesto para el asistente (sin aplicar)
+
+Orden recomendado antes de modificar producción:
+1. Reconciliar la fuente v9 desplegada con el repositorio y preservar las respuestas locales/atención humana que ya están en producción.
+2. Definir el modelo de acceso: asistente público con sesión efímera emitida/validada en servidor y controles antiabuso, o asistente solo para usuarios autenticados si el producto lo permite. No confiar en CORS, Origin ni publishable key como autenticación.
+3. Implementar rate limiting distribuido por sesión/usuario e IP de confianza, cuotas por ventana y presupuesto máximo diario/mensual con corte automático.
+4. Aplicar límite duro de bytes al stream del request antes de parsear JSON; validar tipos y longitudes de todos los campos; limitar el historial total y el contexto total.
+5. Añadir timeout/cancelación a la llamada al proveedor, límites de respuesta, concurrencia acotada y reintentos controlados.
+6. Redactar logs y métricas: estados, latencia, consumo/tokens y cuotas, sin mensajes completos, IPs persistentes ni secretos.
+7. Añadir pruebas automatizadas de: Origin falsificado, falta de JWT/sesión, Content-Length ausente, cuerpo sobredimensionado, X-Forwarded-For manipulado, concurrencia entre instancias, cuota agotada, timeout upstream y errores de proveedor.
+8. Validar en un entorno STAGING independiente. Actualmente no se ha identificado una rama de desarrollo Supabase para este proyecto; no usar producción como entorno de prueba.
+
+No se han cambiado el código desplegado, secretos, permisos, configuración JWT ni límites de facturación.
