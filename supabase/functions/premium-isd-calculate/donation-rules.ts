@@ -75,6 +75,7 @@ export type AndalusianDonationHousingCondition =
 export interface DonationHousingPurchaseInput {
   date: string;
   donationCents: bigint;
+  taxableBaseCents: bigint;
   priorQualifiedBaseCents: bigint;
   donorIsAscendantOrEquivalent: boolean;
   recipientCondition: AndalusianDonationHousingCondition;
@@ -89,6 +90,7 @@ export interface DonationHousingPurchaseInput {
 export interface DonationHousingGiftInput {
   date: string;
   donatedPropertyValueCents: bigint;
+  taxableBaseCents: bigint;
   priorQualifiedBaseCents: bigint;
   donorIsAscendantOrEquivalent: boolean;
   recipientCondition: AndalusianDonationHousingCondition;
@@ -150,7 +152,7 @@ export function calculateDonationForHabitualHomePurchase(
   x: DonationHousingPurchaseInput,
 ): AndalusianDonationReductionResult {
   const valid = validDonationReductionInputs(
-    x.date, x.donationCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
+    x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
   const qualifiesByPersonalCondition = x.recipientCondition !== "none";
   const eligible = valid
@@ -166,7 +168,7 @@ export function calculateDonationForHabitualHomePurchase(
     return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
   }
   return calculateDonationHousingReduction(
-    x.donationCents,
+    x.taxableBaseCents,
     x.priorQualifiedBaseCents,
     donationHousingCap(x.recipientCondition),
   );
@@ -177,7 +179,7 @@ export function calculateDonationOfHabitualHome(
   x: DonationHousingGiftInput,
 ): AndalusianDonationReductionResult {
   const valid = validDonationReductionInputs(
-    x.date, x.donatedPropertyValueCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
+    x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
   const eligible = valid
     && x.donorIsAscendantOrEquivalent
@@ -191,7 +193,7 @@ export function calculateDonationOfHabitualHome(
     return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
   }
   return calculateDonationHousingReduction(
-    x.donatedPropertyValueCents,
+    x.taxableBaseCents,
     x.priorQualifiedBaseCents,
     donationHousingCap(x.recipientCondition),
   );
@@ -201,6 +203,7 @@ export function calculateDonationOfHabitualHome(
 export interface DonationBusinessCreationInput {
   date: string;
   donationCents: bigint;
+  taxableBaseCents: bigint;
   priorQualifiedBaseCents: bigint;
   donorRelationshipGroup: "I" | "II" | "III" | "IV";
   amountAppliedExclusivelyToBusinessCents: bigint;
@@ -216,7 +219,7 @@ export function calculateDonationForBusinessCreationExpansion(
   x: DonationBusinessCreationInput,
 ): AndalusianDonationReductionResult {
   const valid = validDonationReductionInputs(
-    x.date, x.donationCents, x.priorQualifiedBaseCents, 0n,
+    x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, 0n,
   );
   const eligible = valid
     && x.donorRelationshipGroup !== "IV"
@@ -230,7 +233,7 @@ export function calculateDonationForBusinessCreationExpansion(
     return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
   }
   return calculateDonationHousingReduction(
-    x.donationCents,
+    x.taxableBaseCents,
     x.priorQualifiedBaseCents,
     100000000n,
   );
