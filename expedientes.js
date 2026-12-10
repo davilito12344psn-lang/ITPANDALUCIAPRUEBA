@@ -31,8 +31,14 @@
     if(!r.error)(r.data||[]).forEach(p=>select.add(new Option(p.email||p.id,p.id)));
   }
   async function fetchCases(){
-    const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion").order("fecha_actualizacion",{ascending:false}).limit(300);
-    if(r.error)throw r.error; cases=r.data||[]; return cases;
+    let all=[];
+    for(let offset=0;;offset+=500){
+      const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion").order("fecha_actualizacion",{ascending:false}).range(offset,offset+499);
+      if(r.error)throw r.error;
+      all.push(...(r.data||[]));
+      if(!r.data||r.data.length<500)break;
+    }
+    cases=all; return cases;
   }
   async function loadMessages(caseId,box){
     box.replaceChildren(node("p","case-muted","Cargando conversación…"));
@@ -136,6 +142,7 @@
   async function start(){if(running)return;running=true;try{await initialize();}catch(e){console.error("Área de expedientes:",e);}finally{running=false;}}
   window.addEventListener("itprf-case-workspace-ready",start);
   window.addEventListener("itprf-auth-ready",start);
+  window.addEventListener("itprf-auth-initialized",start);
   $("#case-workflow-refresh")?.addEventListener("click",refresh);
   if(window.ITPRF_AUTH_INITIALIZED)start();
 })();
