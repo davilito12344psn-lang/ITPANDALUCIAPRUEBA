@@ -6,12 +6,34 @@ export interface DonationBonusInput {
   giftArt12: boolean;
   giftDeferredInstallments: boolean;
   giftDeedIncludesAllInstallments: boolean;
+  giftFirstDeliveryDate?: string;
+  giftDeedDate?: string;
   giftRequiresDeed: boolean;
   publicDeed: boolean;
   giftDeliverySimultaneous: boolean;
   giftDeedTimely: boolean;
   fundsOrigin: boolean;
   voluntary: boolean;
+}
+
+function isValidIsoDate(value: string | undefined): value is string {
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function oneCalendarMonthAfter(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1, 1));
+  target.setUTCMonth(target.getUTCMonth() + 1);
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return target.toISOString().slice(0, 10);
+}
+
+function deferredDeliveryTimingValid(firstDelivery: string | undefined, deedDate: string | undefined): boolean {
+  if (!isValidIsoDate(firstDelivery) || !isValidIsoDate(deedDate)) return false;
+  return deedDate >= firstDelivery && deedDate <= oneCalendarMonthAfter(firstDelivery);
 }
 
 export function donationBonusEligible(x: DonationBonusInput): boolean {
@@ -23,7 +45,7 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   if (x.giftDeferredInstallments) {
     if (x.date < "2026-01-01") throw new Error("Las donaciones dinerarias con entregas aplazadas anteriores a 2026 requieren revisión de la normativa temporal aplicable.");
     if (!x.giftCash) throw new Error("El régimen especial de entregas aplazadas del artículo 40 se refiere a donaciones en metálico.");
-    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely) return false;
+    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate)) return false;
     if (!underThreshold && !x.fundsOrigin) return false;
     return x.voluntary;
   }
