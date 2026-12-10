@@ -73,7 +73,7 @@ Deno.serve(async(req:Request)=>{
   else if(andaluciaEcologicalDonations>0&&!andaluciaEcologicalDonationEligible)unsupported="Confirma que los donativos se realizaron a entidades que cumplen los requisitos de la deducción ecológica andaluza.";
   else if(andaluciaSportExpenses>0&&!andaluciaSportEligible)unsupported="Confirma que las cuotas deportivas y el pago cumplen los requisitos de la deducción andaluza.";
   else if(andaluciaVeterinaryExpenses>0&&!andaluciaVeterinaryEligible)unsupported="Confirma que los gastos veterinarios, animal, plazo, pago y factura cumplen los requisitos de la deducción andaluza.";
-  else if(andaluciaCeliacMembers>0&&(community!=="Andalucía"||!andaluciaCeliacEligible||!andaluciaCeliacMedicalId))unsupported="Para la deducción por celiaquía indica un diagnóstico definitivo acreditado y el CNP/número de colegiado del profesional. En esta versión solo se incluyen el contribuyente y su cónyuge/pareja inscrita.";
+  else if(andaluciaCeliacMembers>0&&(community!=="Andalucía"||!andaluciaCeliacEligible||!andaluciaCeliacMedicalId||andaluciaCeliacMedicalId.length>30||!/^[A-Za-z0-9-]+$/.test(andaluciaCeliacMedicalId)))unsupported="Para la deducción por celiaquía indica un diagnóstico definitivo acreditado y el CNP/número de colegiado del profesional. En esta versión solo se incluyen el contribuyente y su cónyuge/pareja inscrita.";
   else if(species!==0)unsupported="Las retribuciones en especie requieren valoración fiscal e ingreso a cuenta. Este módulo admite de momento solo retribución dineraria.";
   else if(ss>salary)unsupported="Las cotizaciones a la Seguridad Social no pueden superar las retribuciones íntegras introducidas.";
   else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular."
