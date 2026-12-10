@@ -1,4 +1,5 @@
 name: Regional housing validation
+# Includes independent regression coverage for Aragón and Asturias Premium housing rules.
 
 on:
   push:
