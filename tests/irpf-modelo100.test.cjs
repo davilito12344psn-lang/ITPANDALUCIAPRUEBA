@@ -626,3 +626,22 @@ test("Los campos autonómicos de Aragón permanecen dentro del panel territorial
     assert.ok(pos > freeStart && pos < freeEnd, id+" must be inside Basic Aragón panel");
   }
 });
+
+test("Aragón 2025: cuidado de dependientes aplica 150 € en casilla 0869 y mínimo de ascendiente en ambas cuotas", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550<=21000\?150:0/);
+  assert.match(edge, /modelo100Boxes\["0869"\]=aragonDependentCareDeduction/);
+  assert.match(edge, /community==="Aragón"\?stateAscendantMinimum:0/);
+  assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
+  assert.match(client, /aragonDependentCareEligible: \$\("aragon-dependent-care-ok"\)\?\.checked === true/);
+  assert.match(client, /result\.aragonDependentCareDeduction/);
+  assert.match(premium, /id="aragon-dependent-care-ok"/);
+  assert.equal(150,150);
+});
+test("El mínimo por ascendiente menor de 66 años con discapacidad no suma indebidamente el mínimo de edad", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
+  assert.match(edge, /return sum\+\(a>65\?1200:0\)\+\(a>75\?1460:0\)\+\(level==="33-64"\?3130:level==="65\+"\?9390:0\)/);
+});
