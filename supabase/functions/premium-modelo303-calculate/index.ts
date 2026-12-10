@@ -79,6 +79,12 @@ Deno.serve(async (req: Request) => {
       if (flag(x.rectifying)) return reply({ status: "unsupported_rectification", message: "No se calcula una autoliquidación rectificativa o complementaria: requiere analizar el período, las casillas y el formulario oficial." });
       const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
       const output0Base = amount(x.output0Base ?? 0, "base al 0 %");
+      const output165Base = amount(x.output165Base ?? 0, "base casillas 165-167");
+      const output165Rate = amount(x.output165Rate ?? 0, "tipo casillas 165-167", 0, 100);
+      const output165 = round2(output165Base * output165Rate / 100);
+      const output153Base = amount(x.output153Base ?? 0, "base casillas 153-155");
+      const output153Rate = amount(x.output153Rate ?? 0, "tipo casillas 153-155", 0, 100);
+      const output153 = round2(output153Base * output153Rate / 100);
       const euBase = amount(x.euBase ?? 0, "base intracomunitaria devengada");
       const reverseBase = amount(x.reverseBase ?? 0, "base por inversión del sujeto pasivo");
       const reverseOutput = amount(x.reverseOutput ?? 0, "cuota por inversión del sujeto pasivo");
@@ -93,6 +99,9 @@ Deno.serve(async (req: Request) => {
       const recargo14 = round2(amount(x.recargo14Base ?? 0, "base recargo 1,40 %") * 0.014);
       const recargo52 = round2(amount(x.recargo52Base ?? 0, "base recargo 5,20 %") * 0.052);
       const recargo175 = round2(amount(x.recargo175Base ?? 0, "base recargo 1,75 %") * 0.0175);
+      const recargo16Base = amount(x.recargo16Base ?? 0, "base recargo casillas 16-18");
+      const recargo16Rate = amount(x.recargo16Rate ?? 0, "tipo recargo casillas 16-18", 0, 100);
+      const recargo16 = round2(recargo16Base * recargo16Rate / 100);
       const recargoModBase = amount(x.recargoModBase ?? 0, "modificación base recargo", -1000000000);
       const recargoModQuota = amount(x.recargoModQuota ?? 0, "modificación cuota recargo", -1000000000);
       const input21 = round2(amount(x.input21, "base deducible al 21 %") * 0.21);
@@ -122,23 +131,28 @@ Deno.serve(async (req: Request) => {
       const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
+      const art80Adjustment = amount(x.art80Adjustment ?? 0, "regularización artículo 80.Cinco.5.ª", -1000000000);
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
+      const fuelAdvance = amount(x.fuelAdvance ?? 0, "pago a cuenta hidrocarburos");
       const lastPeriod = period === "4T" || period === "M12";
       if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
+      if (fuelAdvance !== 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 no se utiliza en el primer período de 2026.");
       if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
-      const outputTotal = round2(output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargoModQuota);
+      const outputTotal = round2(output165 + output153 + output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargo16 + recargoModQuota);
       const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
       const generalResult = round2(outputTotal - inputTotal);
-      const attributedResult = round2(generalResult * territoryPercent / 100);
+      const total64 = round2(generalResult + art80Adjustment);
+      const attributedResult = round2(total64 * territoryPercent / 100);
       const carryApplied = round2(Math.min(carry, Math.max(0, attributedResult + importPending)));
       const carryRemaining = round2(Math.max(0, carry - carryApplied));
-      const result = round2(attributedResult + importPending - carryApplied + annualAdjustment);
+      const result69 = round2(attributedResult + importPending - carryApplied + annualAdjustment);
+      const result = round2(result69 - fuelAdvance);
       return reply({
         status: "calculated", mode,
-        output0Base, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
-        recargo05, recargo14, recargo52, recargo175, recargoModBase, recargoModQuota,
+        output0Base, output165Base, output165Rate, output165, output153Base, output153Rate, output153, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
+        recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period,
+        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, result69,
         importPending, annualAdjustment, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
