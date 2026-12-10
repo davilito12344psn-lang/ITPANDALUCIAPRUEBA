@@ -1,0 +1,30 @@
+name: Cantabria ISD - pruebas de regresión
+
+on:
+  push:
+    branches:
+      - work/cantabria-isd-engine
+    paths:
+      - "supabase/functions/premium-isd-calculate/**"
+      - ".github/workflows/cantabria-isd-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/premium-isd-calculate/**"
+      - ".github/workflows/cantabria-isd-tests.yml"
+
+jobs:
+  cantabria-isd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Cantabria ISD rules
+        run: deno check supabase/functions/premium-isd-calculate/cantabria-rules.ts
+      - name: Run Cantabria ISD tests
+        run: deno test supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts
