@@ -134,6 +134,8 @@ Deno.serve(async (req: Request) => {
       const art80Adjustment = amount(x.art80Adjustment ?? 0, "regularización artículo 80.Cinco.5.ª", -1000000000);
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
       const fuelAdvance = amount(x.fuelAdvance ?? 0, "pago a cuenta hidrocarburos");
+      const fuelAdvanceEligible = flag(x.fuelAdvanceEligible);
+      if (fuelAdvance > 0 && !fuelAdvanceEligible) throw new Error("Para aplicar la casilla 112 debes confirmar que tienes derecho a deducir pagos a cuenta del modelo 319.");
       const lastPeriod = period === "4T" || period === "M12";
       if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
       if (fuelAdvance !== 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 no se utiliza en el primer período de 2026.");
@@ -152,7 +154,7 @@ Deno.serve(async (req: Request) => {
         output0Base, output165Base, output165Rate, output165, output153Base, output153Rate, output153, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
         recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, result69,
+        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, fuelAdvanceEligible, result69,
         importPending, annualAdjustment, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
