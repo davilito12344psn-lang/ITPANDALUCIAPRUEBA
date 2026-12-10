@@ -895,3 +895,22 @@ Fuente oficial contrastada: https://www3.agenciatributaria.gob.es/Sede/ayuda/man
 La comprobación de redondeos del Modelo 202 ha detectado y reproducido un defecto de precisión binaria en ambas modalidades: 40.2 gratuito y 40.3 Premium. Se han ejecutado las expresiones exactas de cada componente y se ha contrastado el resultado con redondeo decimal/entero al céntimo. En empates matemáticos de medio céntimo, la representación binaria puede quedar ligeramente por debajo y producir un céntimo menos. Se documenta como SOC-056. La regla de la AEAT exige dos decimales y redondeo a la cifra superior cuando el resultado queda exactamente en medio céntimo.
 
 La corrección se mantiene pendiente: requiere aritmética decimal o entera en céntimos, pruebas de frontera y regresión sobre los importes de cuota, minoraciones y mínimo. No se ha tocado el endpoint funcional ni el cliente. No se ha desplegado ni se han alterado recursos productivos. La prueba reproducida es local y no equivale a una validación de integración.
+
+
+### SOC-057 — Precisión binaria en el redondeo de cuota del Modelo 200
+- Severidad: MEDIA-BAJA; defecto aritmético reproducible en importes concretos de la cuota orientativa.
+- Estado: DEFECTO TÉCNICO REPRODUCIDO; la regla jurídica específica de redondeo de cada casilla debe confirmarse con el diseño/instrucciones del Modelo 200 del ejercicio antes de corregir.
+- Componentes: `supabase/functions/premium-sociedades-calculate/index.ts` y `sociedades-gratis.js`.
+- Evidencia: ambos componentes redondean la cuota mediante `Math.round(quota*100)/100` o equivalente. La operación binaria puede representar un empate matemático medio céntimo por debajo. Pruebas con las expresiones exactas: tipo general 25 %, base 0,58 € → el motor devuelve 0,14 € mientras el producto decimal es 0,145 €; tipo micro 19 %, base 42,50 € → devuelve 8,07 € mientras el producto decimal es 8,075 €; tipo 15 %, base 1,50 € → devuelve 0,22 € mientras el producto decimal es 0,225 €; tipo 30 %, base 0,75 € → devuelve 0,22 € mientras el producto decimal es 0,225 €.
+- Impacto: la cuota mostrada puede diferir un céntimo en casos de frontera. La detección es aritmética; no se atribuye aquí una regla específica de casilla no verificada del Modelo 200.
+- Acción segura: comprobar el criterio de redondeo aplicable a las casillas del Modelo 200 en el manual/diseño de registro del ejercicio y sustituir la aritmética binaria por cálculo decimal o entero en céntimos con política explícita y trazable. Evitar redondeos intermedios que alteren el saldo final.
+- Pruebas mínimas: reproducir 0,58 × 25 %, 42,50 × 19 %, 1,50 × 15 % y 0,75 × 30 %; contrastar importes de cuota con el criterio oficial del ejercicio; comprobar bases de importes grandes y límites; verificar que el saldo final no cambia por acumulación de redondeos intermedios.
+- No se ha modificado código funcional ni desplegado.
+
+## 21. Estado de la vigesimoprimera fase
+
+Se ha ampliado SOC-056 para incluir también la modalidad gratuita 40.2: 1,25 € × 18 % devuelve 0,22 € en lugar de 0,23 € por precisión binaria. El defecto afecta, por tanto, a 40.2 y 40.3 del Modelo 202.
+
+Se ha revisado además el redondeo de cuota del Modelo 200 en los dos motores (gratuito y Premium). Se reproduce el mismo riesgo de precisión binaria en cuotas porcentuales, y se registra SOC-057 como riesgo técnico separado. Antes de corregirlo debe verificarse la regla de redondeo concreta aplicable a cada casilla del Modelo 200 para el ejercicio, evitando trasladar automáticamente la regla del Modelo 202.
+
+La revisión ha sido estática y con pruebas locales de las expresiones JavaScript. No se ha modificado código funcional, no se ha desplegado y no se han ejecutado pruebas de integración Supabase ni de navegador.
