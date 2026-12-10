@@ -129,6 +129,7 @@ Deno.serve(async (req: Request) => {
       const period = String(x.period);
       if (!["1T","2T","3T","4T","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","M11","M12"].includes(period)) throw new Error("Período no válido.");
       const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
+      if (territoryPercent === 0) throw new Error("Si tributas exclusivamente en territorio foral, debes utilizar el formulario de la Hacienda Foral correspondiente; este simulador es para territorio común o tributación conjunta.");
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
       const importPendingEligible = flag(x.importPendingEligible);
