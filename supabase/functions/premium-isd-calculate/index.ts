@@ -155,14 +155,14 @@ Deno.serve(async(req:Request)=>{
    if(x.giftBusinessCreation===true){
     if(x.giftHousingPurchase===true||x.giftHousingProperty===true)throw new Error("Selecciona solo un beneficio especial por donación para esta operación.");
     if(x.giftCash!==true||x.giftArt12===true)throw new Error("La reducción del artículo 34 exige una donación de dinero.");
-    if(group==="IV")throw new Error("La reducción del artículo 34 exige donante comprendido en grupos I, II o III.");
+    if(group==="IV")throw new Error("La reducción del artículo 34 exige que el donatario pertenezca a los grupos I, II o III o esté equiparado.");
     if(x.publicDeed!==true)throw new Error("La reducción del artículo 34 exige escritura pública con destino exclusivo del dinero.");
     const business=calculateDonationForBusinessCreationExpansion({
      date,
      donationCents:gift,
      taxableBaseCents:base,
      priorQualifiedBaseCents:n(x.businessDonationPriorBase,"donaciones anteriores para el límite de empresa"),
-     donorRelationshipGroup:group as "I"|"II"|"III"|"IV",
+     recipientGroup:group as "I"|"II"|"III"|"IV",
      amountAppliedExclusivelyToBusinessCents:n(x.businessDonationAppliedAmount,"importe aplicado a la empresa o negocio"),
      businessManagementAndDirectionInAndalusia:x.businessDonationManagementAndalusia===true,
      managementAndDirectionMaintainedForThreeYears:x.businessDonationMaintenanceThreeYears===true,
