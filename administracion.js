@@ -335,7 +335,7 @@
       const tr = document.createElement("tr"), td = document.createElement("td");
       td.colSpan = 6; td.textContent = "No hay usuarios que coincidan con la búsqueda."; tr.append(td); tbody.append(tr); return;
     }
-    const rankOptions = [["registrado","Registrado"],["usuario","Usuario"],["premium","Premium"],["profesional","Profesional"],["administrador","Administrador"]];
+    const rankOptions = [["registrado","Registrado"],["usuario","Usuario"],["premium","Premium"],["profesional","Profesional"],["gestoria","Gestoría (por cuenta empresarial)"],["administrador","Administrador"]];
     for (const user of rows) {
       const tr = document.createElement("tr");
       for (const value of [user.email, formatDate(user.created_at), user.rank, user.plan, user.last_sign_in_at ? formatDate(user.last_sign_in_at) : "Nunca"]) {
@@ -346,7 +346,7 @@
       else {
         const select = document.createElement("select");
         select.setAttribute("aria-label", "Nuevo rango para " + (user.email || "usuario"));
-        for (const [value,label] of rankOptions) { const option = document.createElement("option"); option.value = value; option.textContent = label; option.selected = value === user.rank_key; select.append(option); }
+        for (const [value,label] of rankOptions) { const option = document.createElement("option"); option.value = value; option.textContent = label; option.selected = value === user.rank_key; if (value === "gestoria") option.disabled = true; select.append(option); }
         const save = document.createElement("button"); save.type = "button"; save.className = "admin-mini-btn"; save.textContent = "Guardar";
         save.addEventListener("click", async () => {
           const nextRank = select.value; if (nextRank === user.rank_key) return;
