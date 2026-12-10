@@ -5,7 +5,7 @@ function near(actual: number, expected: number, message: string) {
 }
 
 Deno.test("Cantabria AJD: tipo general 1,5 %", () => {
-  const r = calculateCantabriaAjd({ document: "ordinary_notarial", taxableBase: 200_000 });
+  const r = calculateCantabriaAjd({ qualifiesForVariableNotarialAjd: true, document: "ordinary_notarial", taxableBase: 200_000 });
   near(r.estimatedDue, 3_000, "Cuota general");
   near(r.rate, 0.015, "Tipo general");
 });
@@ -70,7 +70,7 @@ Deno.test("Cantabria AJD: no atribuye al prestatario el impuesto hipotecario", (
 });
 
 Deno.test("Cantabria AJD: renuncia expresa a exención IVA aplica 2 %", () => {
-  const r = calculateCantabriaAjd({ document: "vat_waiver", taxableBase: 300_000 });
+  const r = calculateCantabriaAjd({ qualifiesForVariableNotarialAjd: true, document: "vat_waiver", taxableBase: 300_000 });
   near(r.estimatedDue, 6_000, "Cuota renuncia IVA");
 });
 
