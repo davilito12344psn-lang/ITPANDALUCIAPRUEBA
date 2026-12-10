@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado tres deducciones de las diecinueve inventariadas (donaciones ecológicas e I+D, casilla 0870; inversión MAB, casilla 0872; mayores de 70 años, casilla 0878) en Básica y Premium. Las otras dieciséis siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado cuatro deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), alquiler vinculado a dación en pago (0876) y mayores de 70 años (0878). Las otras quince siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -152,7 +152,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - Escala de Aragón: incorporada en Básica y Premium y contrastada con la escala oficial AEAT 2025.
 - Mínimo general: 5.550 € en ambos motores para el supuesto básico; coincide con el mínimo estatal aplicable en Aragón.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
-- Deducciones autonómicas: 3 de 19 implementadas: donaciones ecológicas e I+D (casilla 0870), inversión MAB (casilla 0872) y mayores de 70 años (75 € si la base imponible general + ahorro no supera 23.000 €, casilla 0878). Las otras 16 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
+- Deducciones autonómicas: 4 de 19 implementadas: donaciones ecológicas e I+D (0870), inversión MAB (0872), alquiler vinculado a dación en pago (0876) y mayores de 70 años (75 € desde los 70 años si la base imponible general + ahorro no supera 23.000 €, 0878). Las otras 15 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
 - La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica las deducciones aragonesas de donaciones ecológicas/I+D (0870), inversión MAB (0872) y mayores de 70 años (0878), no las otras dieciséis.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
@@ -183,3 +183,15 @@ La revisión del Manual AEAT 2025 y del apartado de cumplimentación 10.2.13 con
 Fuentes:
 - AEAT, «Para mayores de 70 años»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/mayores-70-anos.html
 - AEAT, cumplimentación Modelo 100, apartado 10.2.13: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_13-mayores-70-anos.html
+
+### Cuarta deducción implementada: alquiler vinculado a dación en pago
+
+Se ha incorporado en Básica y Premium la deducción del 10% de las cantidades satisfechas por el alquiler de la vivienda habitual cuando el inmueble fue adjudicado al acreedor en pago de la totalidad de la deuda hipotecaria y existe contrato de arrendamiento con opción de compra de esa misma vivienda. La base máxima anual es 4.800 €; se exige depósito de la fianza, NIF del arrendador y base imponible general + ahorro no superior a 15.000 € en tributación individual. El motor pide una confirmación expresa de todos los requisitos, devuelve la deducción en la casilla 0876 y los datos auxiliares del arrendador/importe en el Anexo B.11 (1155, 1159 y 1170). En este motor salarial sin otras rentas, el control de 15.000 € se aproxima mediante la base imponible general calculada; no se admiten rentas del ahorro.
+
+Fuentes:
+- AEAT, «Arrendamiento de vivienda habitual vinculado a determinadas operaciones de dación en pago»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-habitual-dacion-pago.html
+- AEAT, cumplimentación Modelo 100, apartado 10.2.11: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_11-arrendamiento-vivienda-habitual-dacion-pago.html
+
+### Precisión del umbral de edad
+
+La deducción de 75 € para mayores de 70 años se aplica desde los 70 años inclusive. La condición está corregida en los dos motores y la suite de regresión comprueba expresamente los casos de 69 y 70 años.
