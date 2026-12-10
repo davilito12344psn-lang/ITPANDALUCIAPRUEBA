@@ -17,16 +17,59 @@ Deno.test("Aragón bloquea compradores con situaciones fiscales distintas tambi�
   assert(!blocks("aragon", "none", true, 60, true), "No debe bloquear si el perfil no es familia numerosa.");
 });
 
+Deno.test("Aragón permite el 60 % rural de TPO solo con familia numerosa, inmueble y residencia elegibles", () => {
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial){'),
+    "La solicitud rural debe pasar por una guarda de requisitos, no por un bloqueo incondicional.");
+  for (const fragment of [
+    "aragonRuralPropertyEligible",
+    "aragonRuralResidenceEligible",
+    "aragonRuralSettlement.trim()",
+    "aragonRuralMunicipality.trim()",
+    '["huesca","teruel","zaragoza"].includes(aragonRuralProvince)',
+    "base+0.01<propertyValue||aragonFamilyShare<100",
+    "tax*=1-(.60*aragonFamilyShare/100);",
+    "Bonificación aragonesa rural del 60 % de TPO",
+  ]) assert(source.includes(fragment), "Falta la protección o el cálculo rural: "+fragment);
+  const ruralTax=(tax:number,share:number)=>tax*(1-.60*share/100);
+  assert(ruralTax(10000,100)===4000,"La bonificación rural del 60 % deja el 40 % de la cuota.");
+  assert(ruralTax(10000,50)===7000,"El prorrateo de una participación elegible del 50 % equivale al 30 % de la cuota total.");
+  assert(!source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
+    "La antigua prohibición absoluta de la bonificación rural debe desaparecer.");
+});
+
+Deno.test("Aragón transmite al servidor la identificación y las confirmaciones de elegibilidad rural", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  const client = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas-server.js", import.meta.url));
+  for (const field of [
+    "house-premium-aragon-rural-settlement",
+    "house-premium-aragon-rural-municipality",
+    "house-premium-aragon-rural-province",
+    "house-premium-aragon-rural-property-eligible",
+    "house-premium-aragon-rural-residence-eligible",
+  ]) {
+    assert(html.includes('id="'+field+'"'), "Falta el campo de interfaz "+field);
+    assert(client.includes(field), "El cliente no transmite "+field);
+  }
+  assert(html.includes("Asentamientos_Rango_VIII.pdf")
+    && html.includes("Asentamientos_Rango_IX.pdf")
+    && html.includes("Asentamientos_Rango_X.pdf"),
+    "La interfaz debe enlazar los tres listados oficiales de asentamientos elegibles.");
+});
+
 Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloqueados", () => {
-  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
-    "La bonificación rural del 60 % debe permanecer bloqueada hasta validar asentamientos y consulta 14/2026.");
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial){'),
+    "La bonificación rural debe tener una guarda de requisitos específica.");
+  assert(source.includes("!aragonRuralPropertyEligible")&&source.includes("!aragonRuralResidenceEligible"),
+    "El servidor debe exigir acreditación declarada de ubicación y residencia rural.");
+  assert(source.includes("tax*=1-(.60*aragonFamilyShare/100);"),
+    "El servidor debe aplicar el 60 % rural de TPO sobre la cuota elegible.");
   assert(source.includes('if(region==="aragon"&&aragonComplexAnnexes)throw new Error('),
     "Los anejos complejos deben seguir derivados a revisión manual.");
   assert(source.includes("let familyPartialBlocked=false;"),
     "El indicador de cuota indivisa debe declararse fuera del bloque regional para que pueda usarse al construir la respuesta.");
   assert(source.includes("familyPartialBlocked=base+0.01<propertyValue||aragonFamilyShare<100;"),
     "La bonificación familiar del 50 % debe seguir bloqueada para cuotas indivisas o participaciones familiares parciales.");
-  assert(source.includes("if(region===\"aragon\"&&use===\"habitual\"&&profile===\"family\"&&!reason.startsWith(\"Bonificación aragonesa del 50 %\"))note="),
+  assert(source.includes("if(region===\"aragon\"&&use===\"habitual\"&&profile===\"family\"&&!reason.startsWith(\"Bonificación aragonesa del 50 %\")&&!reason.startsWith(\"Bonificación aragonesa rural del 60 %\"))note="),
     "La respuesta final debe poder informar con seguridad sobre la bonificación familiar no aplicada.");
 });
 
@@ -120,7 +163,6 @@ Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no a
     ["aragonBusiness3Percent", "tipo del 3 %"],
     ["aragonBusinessStart", "inicio de actividad"],
     ["aragonVpoAssignment", "viviendas de protección oficial"],
-    ["aragonRuralSpecial", "bonificación rural del 60 %"],
     ["aragonComplexAnnexes", "anejos complejos"],
   ];
   for (const [field, description] of manualGuards) {
@@ -293,9 +335,12 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
   assert(html.includes("Orden VFL/1310/2026"), "La interfaz debe identificar la actualización oficial de asentamientos publicada en septiembre de 2026.");
   assert(html.includes("ISDT oficial por asentamientos (valores 2021 vigentes, XLSX)"), "La interfaz debe enlazar el índice oficial a nivel de asentamiento, no sustituirlo por datos municipales.");
   assert(html.includes("isdt_asentamientos_01.xlsx"), "El enlace debe apuntar al recurso oficial de Open Data Aragón.");
-  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
-    "La bonificación rural no debe calcularse hasta validar conjuntamente asentamiento, ISDT y criterio tributario.");
-  assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial){'),
+    "La selección rural debe activar la validación reforzada de requisitos.");
+  assert(source.includes("aragonRuralSettlement.trim()")&&source.includes("aragonRuralPropertyEligible")
+    &&source.includes("aragonRuralResidenceEligible"),
+    "El servidor debe comprobar identificación del asentamiento, ubicación y residencia.");
+  assert(html.includes("consulta 14/2026"), "La interfaz debe enlazar el criterio interpretativo oficial de 2026.");
 });
 
 Deno.test("Aragón enlaza la ley rural y el texto refundido tributario oficiales", async () => {
@@ -340,15 +385,22 @@ Deno.test("Aragón enlaza directamente la publicación oficial de la clasificaci
     "El enlace debe identificar que la orden corresponde a la actualización 2025.");
 });
 
-Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
-  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
-    "Debe existir una guarda para el supuesto rural aragonés.");
-  assert(source.includes("bonificación rural del 60 % de TPO"),
-    "La selección rural debe detener el cálculo y explicar el motivo.");
-  const blocks = (region: string, rural: boolean) => region === "aragon" && rural;
-  assert(blocks("aragon", true), "La selección rural de Aragón debe quedar bloqueada.");
-  assert(!blocks("aragon", false), "El bloqueo rural no debe afectar a los supuestos ordinarios.");
-  assert(!blocks("asturias", true), "El bloqueo específico de Aragón no debe interferir con otras comunidades.");
+Deno.test("Aragón aplica el 60 % rural de TPO solo al cumplir las condiciones familiares y territoriales", () => {
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial){'),
+    "Debe existir una validación rural específica en el servidor.");
+  for (const fragment of [
+    'profile!=="family"',
+    "!aragonFamilyTitle",
+    "!aragonRuralPropertyEligible",
+    "!aragonRuralResidenceEligible",
+    "base+0.01<propertyValue||aragonFamilyShare<100",
+    "tax*=1-(.60*aragonFamilyShare/100);",
+  ]) assert(source.includes(fragment), "Falta la protección rural: "+fragment);
+  const ruralTax=(tax:number,share:number)=>tax*(1-.60*share/100);
+  assert(ruralTax(10000,100)===4000, "El 60 % de bonificación deja el 40 % de cuota.");
+  assert(ruralTax(10000,50)===7000, "El prorrateo debe limitarse a la participación elegible.");
+  assert(!source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
+    "No debe mantenerse el bloqueo incondicional anterior.");
 });
 
 Deno.test("Aragón transmite al servidor todos los campos específicos del simulador Premium", async () => {
