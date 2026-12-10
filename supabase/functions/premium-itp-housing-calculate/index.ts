@@ -213,7 +213,7 @@ function calc(x:Record<string,unknown>){
   const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&clmAnnexesStatus==="none"&&clmTerritory!==null&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
   const clmYoung=clmOldestBuyerAge>0&&clmOldestBuyerAge<36;
   const clmPersonal=clmAllBuyersPersonalBenefit&&((clmPersonalBenefitType==="disability65"&&clmDisabilityProof)||(clmPersonalBenefitType==="family"&&clmFamilyTitle)||(clmPersonalBenefitType==="singleParent"&&clmSingleParentProof));
-  if(clmCommon){
+  if(clmCommon&&clmTerritory){
     if((clmTerritory.rate!==null&&(clmYoung||clmPersonal))||(clmYoung&&clmPersonal))throw new Error("Castilla-La Mancha: concurren un tipo rural y/o beneficios personales (menores de 36 años, discapacidad, familia numerosa o monoparental). La compatibilidad entre los apartados 19.2, 19.6 y 19.9 requiere revisión; no se acumulan ni se elige automáticamente el tipo más bajo.");
     if(clmTerritory.rate!==null){
       tax=base*(clmTerritory.rate/100);
