@@ -1,4 +1,4 @@
-import { moneyToCents,centsToMoney,percentOfCents } from "../../../sociedades-money.mjs";
+import { moneyToCents,centsToMoney,percentOfCents } from "../shared/sociedades-money.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
