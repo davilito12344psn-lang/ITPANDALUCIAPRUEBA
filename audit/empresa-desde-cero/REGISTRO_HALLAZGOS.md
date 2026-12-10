@@ -50,6 +50,8 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 
 | EMP-038 | Media · información legal y contratación electrónica | La ruta de negocio online pedía identificar al titular y publicar condiciones legales, pero no concretaba los datos de acceso permanente exigidos por la LSSI ni la información previa al procedimiento de contratación electrónica. | Corregido en rama: se enumeran identidad/denominación, domicilio, correo y contacto directo, datos registrales/fiscales que procedan y, antes de contratar, pasos, archivo y acceso al contrato, corrección de errores, idiomas y condiciones generales reproducibles. Se añade la Ley 34/2002 (arts. 10 y 27). Pendiente de revisión de la web real y de la operativa concreta de contratación. |
 
+| EMP-039 | Media · información de precios y facturación en comercio | La ruta comercial resumía precio final y justificantes, pero no identificaba las obligaciones sobre exposición de precios, precio por unidad de medida, prohibición de cobrar por encima del precio anunciado ni los supuestos de factura simplificada/completa. | Corregido en rama: se añade una tarea específica que diferencia precio final visible, precio por unidad de medida cuando proceda y sus excepciones, tarifas de servicios, precio anunciado y requisitos de facturación. Se incorporan fuentes BOE: Ley andaluza 7/1994 de Actividad Comercial, RD 3423/2000 y RD 1619/2012. Pendiente de revisión humana por tipo de producto, canal y operación. |
+
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
@@ -80,7 +82,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
 
-**Recuento actualizado:** 36 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-038; EMP-004/005 consolidados).
+**Recuento actualizado:** 37 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-039; EMP-004/005 consolidados).
 
 **Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
 
@@ -95,3 +97,6 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 **Fuentes nuevas EMP-037:** Junta de Andalucía, Orden de 24 de abril de 2026 sobre Hoj@: https://www.juntadeandalucia.es/boja/2026/82/1 · Consumo Responde, obligaciones empresariales en Andalucía: https://www.consumoresponde.es/art%C3%ADculos/obligaciones_de_las_empresas_en_materia_de_quejas_y_reclamaciones_en_andalucia · BOE, RDL 1/2007 consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555.
 
 **Fuentes nuevas EMP-038:** BOE, Ley 34/2002 (LSSI), arts. 10 y 27: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758.
+
+
+**Fuentes nuevas EMP-039:** BOE, Ley 7/1994 de Actividad Comercial de Andalucía (precios, exposición al público y servicios): https://www.boe.es/buscar/act.php?id=BOE-A-2012-1540 · BOE, Real Decreto 3423/2000 (indicación de precios y unidad de medida): https://www.boe.es/buscar/act.php?id=BOE-A-2000-24118 · BOE, Real Decreto 1619/2012 (obligaciones de facturación): https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696.
