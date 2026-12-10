@@ -1,6 +1,6 @@
 
 (function(){
-const ids=["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
+const ids=["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","territoryPercent","annualAdjustment"];
 const n=id=>Number(document.getElementById(id)?.value)||0;
 const signed=id=>Number(document.getElementById(id)?.value)||0;
 const money=x=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(x);
@@ -20,8 +20,9 @@ function calc(){
  document.getElementById("qin21").textContent=money(i21);document.getElementById("qin10").textContent=money(i10);document.getElementById("qin4").textContent=money(i4);
  const dev=r2(o21+o10+o4+n("euOutput")+n("reverseOutput")+signed("modQuota")+signed("otherOutput")+recargo05+recargo14+recargo52+recargo175+signed("recargoModQuota"));
  const ded=r2(i21+i10+i4+n("investmentInputQuota")+n("imports")+n("importsInvestmentQuota")+n("euInput")+n("euInvestmentQuota")+signed("dedCorrectionQuota")+n("agriCompensation")+signed("investmentRegularization")+signed("prorataRegularization")+signed("otherInput")+signed("regularization"));
- const general=r2(dev-ded),carryApplied=r2(Math.min(n("carry"),Math.max(0,general+n("importPending")))),carryRemaining=r2(Math.max(0,n("carry")-carryApplied));
- const result=r2(general+n("importPending")-carryApplied+signed("annualAdjustment"));
+ const general=r2(dev-ded),attributed=r2(general*Math.min(100,n("territoryPercent"))/100),carryApplied=r2(Math.min(n("carry"),Math.max(0,attributed+n("importPending")))),carryRemaining=r2(Math.max(0,n("carry")-carryApplied));
+ const result=r2(attributed+n("importPending")-carryApplied+signed("annualAdjustment"));
+ if(signed("annualAdjustment")!==0&&!["4T","M12"].includes(document.getElementById("period").value)){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="La casilla 68 solo puede cumplimentarse en el último período del ejercicio.";return;}
  document.getElementById("total303").textContent=money(result);
  document.getElementById("break303").innerHTML="<div><span>IVA devengado</span><strong>"+money(dev)+"</strong></div><div><span>IVA deducible</span><strong>"+money(ded)+"</strong></div><div><span>Cuotas de períodos anteriores aplicadas (casilla 78)</span><strong>"+money(carryApplied)+"</strong></div><div><span>Saldo pendiente (casilla 87)</span><strong>"+money(carryRemaining)+"</strong></div>";
  document.getElementById("status303").textContent=result>0?"Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período.":result<0?"Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver.":"Resultado aritmético cero.";
