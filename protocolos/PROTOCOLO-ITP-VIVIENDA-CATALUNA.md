@@ -157,3 +157,31 @@ Se considera alcanzado solo cuando estén terminados y comprobados:
 - revisión de despliegue en rama de trabajo.
 
 No equivale a despliegue público. La fusión en main y publicación requieren revisión/orden del coordinador. Los casos con interpretación o documentación no resuelta deben bloquearse con mensaje claro, nunca estimarse como beneficio concedido.
+
+
+## 10. Registro de implementación (11-12-2026)
+
+**Rama de trabajo:** `work/cataluna-itp-housing-v1`  
+**Estado real:** implementación inicial aislada; todavía no está publicada ni integrada en `main`.
+
+Hecho en esta rama:
+- Motor Premium independiente `cataluna-itp.ts`, invocado desde la Edge Function común solo cuando `region=cataluna`.
+- Escala general progresiva con cálculo sobre valor total y prorrateo a la participación.
+- Tipos personales modelados: TUJ, TUF, TMP, TUM, TVV y THP, con validaciones/confirmaciones disponibles y motivos explicativos.
+- TGT y TEH contemplados con controles conservadores; edificios de usos mixtos se bloquean si no se separan las bases.
+- Fecha, base y porcentajes validados; fechas imposibles, bases incoherentes y participaciones fuera de rango rechazadas.
+- Formulario Premium ampliado para documentación de VPO, discapacidad, violencia machista, residencia, derecho adquirido, participación gran tenedor, rural y rehabilitación.
+- Calculadora gratuita mantiene tarifa general catalana y advierte que no calcula automáticamente beneficios personales/rurales.
+- Protocolo y workflow de regresión propios añadidos.
+
+Pendiente antes del 95 %:
+1. Completar e integrar el catálogo oficial versionado de municipios rurales y núcleos parciales (Artesa de Segre/Tremp); hasta entonces TMR/TEA/TRR/TRA se bloquean deliberadamente.
+2. Cerrar todos los casos de rehabilitación rural, antigüedad, definición de obra, base de comparación y plazos de ejecución.
+3. Ampliar verificación de gran tenedor con datos estructurados, zonas tensionadas y regla temporal de 14-07-2026; revisar el cálculo por participaciones.
+4. Resolver y documentar excepciones de TEH, edificios mixtos, adquisición progresiva y supuestos de promotores públicos/sociales.
+5. Revisar la regla completa de base imponible y valores de referencia para cada tipo de derecho y operación especial.
+6. Ejecutar y dejar en verde las pruebas Deno, pruebas de navegador y regresión de las demás CCAA.
+7. Validar visualmente el formulario y revisar la accesibilidad/mensajes de bloqueo.
+8. Revisión final de despliegue, publicación y comprobación en producción (solo tras autorización del coordinador).
+
+**No declarar el 95 % ni desplegar** hasta cerrar los puntos que afectan al resultado fiscal y obtener las pruebas verdes. La existencia de una rama y de código no equivale a publicación.
