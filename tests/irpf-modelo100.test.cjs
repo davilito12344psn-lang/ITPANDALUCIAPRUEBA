@@ -99,7 +99,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las nueve deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las diez deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -191,6 +191,8 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
   assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
+  assert.match(edge, /modelo100Boxes\["0854"\]=andaluciaSharesDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1136"\]=String\(andaluciaSharesDeduction\)/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
   assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
   assert.match(edge, /modelo100Boxes\["0414"\]=workIncomeDeduction/);
@@ -277,4 +279,16 @@ test("Andalucía: cónyuge/pareja con discapacidad ≥65% usa casilla 0864 y umb
   assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
   assert.match(client, /andaluciaDisabledSpouse: \$\("andalucia-disability-spouse"\)\?\.checked === true/);
   assert.match(html, /discapacidad reconocida igual o superior al 65%/);
+});
+
+
+test("Andalucía: inversión general y universitaria usa porcentajes y límites independientes", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(andaluciaSharesGeneralAmounts\*\.20,4000\)\+Math\.min\(andaluciaSharesUniversityAmounts\*\.50,12000\)/);
+  assert.match(edge, /andaluciaSharesGeneralAmounts>0&&!andaluciaSharesGeneralEligible/);
+  assert.match(edge, /andaluciaSharesUniversityAmounts>0&&\(!andaluciaSharesGeneralEligible\|\|!andaluciaSharesUniversityEligible\)/);
+  assert.match(client, /andaluciaSharesGeneralAmounts: num\("andalucia-shares-general"\)/);
+  assert.match(html, /sociedad haya sido creada o participada por una universidad/);
 });
