@@ -34,6 +34,7 @@ Deno.serve(async(req:Request)=>{
    if(household>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
    if(exemptions>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
    if(legacies>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
+    if(insurance>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
    if(share>100)throw new Error("La participación no puede superar el 100%.");
    estateBeforeLegacies=Math.max(0,assets+household+added-charges-debts-expenses-exemptions);
    mass=Math.max(0,estateBeforeLegacies-legacies);
