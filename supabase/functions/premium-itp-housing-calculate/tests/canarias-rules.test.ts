@@ -310,6 +310,49 @@ Deno.test("Canarias: el beneficio personal no se extiende automáticamente a las
   near(vpo.tax, 8775, "La parte no beneficiaria VPO tributa al tipo general");
 });
 
+
+Deno.test("Canarias: los beneficios personales exigen vivienda habitual y condición de titularidad previa cuando la ley lo requiere", () => {
+  const familyWithoutResidence = calculate({
+    base: 180000,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 40000,
+    residenceCommitment: false,
+  });
+  near(familyWithoutResidence.tax, 11700, "El 1 % de familia numerosa no se aplica sin compromiso de vivienda habitual");
+
+  const familyWithPriorHome = calculate({
+    base: 180000,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 40000,
+    canariasNoHome: false,
+    canariasNoOtherProperty: false,
+    canariasPriorHomeSold: false,
+  });
+  near(familyWithPriorHome.tax, 11700, "El 1 % de familia numerosa no se aplica si no se acredita ausencia o transmisión de vivienda anterior");
+
+  const vpoWithoutNoHome = calculate({
+    base: 100000,
+    profile: "vpo",
+    canariasFirstHome: true,
+    canariasVpoCertificate: true,
+    canariasNoHome: false,
+    canariasNoOtherProperty: false,
+    canariasAllBuyers: false,
+  });
+  near(vpoWithoutNoHome.tax, 0, "El 0 % VPO del art. 34 no debe heredar requisitos de titularidad de otros artículos");
+
+  const vpoWithoutResidence = calculate({
+    base: 100000,
+    profile: "vpo",
+    canariasFirstHome: true,
+    canariasVpoCertificate: true,
+    residenceCommitment: false,
+  });
+  near(vpoWithoutResidence.tax, 6500, "El 0 % VPO no se aplica si no se destina a vivienda habitual");
+});
+
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
