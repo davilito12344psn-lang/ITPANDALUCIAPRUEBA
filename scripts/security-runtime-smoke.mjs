@@ -13,6 +13,7 @@ const checks = [
   { name: "premium-irpf-calculate", method: "POST", body: "{}" },
   { name: "premium-isd-calculate", method: "POST", body: "{}" },
   { name: "premium-modelo202-calculate", method: "POST", body: "{}" },
+  { name: "premium-complementary-models-calculate", method: "POST", body: "{}" },
   { name: "notify-owner", method: "POST", body: "{}" },
   { name: "extract-premium-document", method: "POST", body: "{}" },
   { name: "map-premium-document-fields", method: "POST", body: "{}" },
