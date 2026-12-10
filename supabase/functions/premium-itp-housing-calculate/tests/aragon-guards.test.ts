@@ -307,9 +307,9 @@ Deno.test("Aragón transmite al servidor todos los campos específicos del simul
 
 
 Deno.test("Aragón valida límites y finitud de todas las participaciones bonificables", () => {
-  const match = source.match(/if\\(region==="aragon"&&(\\[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare\\]\\.some\\(v=>!Number\\.isFinite\\(v\\)\\|\\|v<0\\|\\|v>100\\))\\)throw/);
-  assert(Boolean(match), "El servidor debe validar conjuntamente los cuatro porcentajes de participación aragoneses.");
-  const evaluate = new Function("region", "aragonFamilyShare", "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare", `return region==="aragon" && ${match![1]};`) as (...values: unknown[]) => boolean;
+  const guard = 'if(region==="aragon"&&[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100))throw';
+  assert(source.includes(guard), "El servidor debe validar conjuntamente los cuatro porcentajes de participación aragoneses.");
+  const evaluate = new Function("region", "aragonFamilyShare", "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare", 'return region==="aragon" && [aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100);') as (...values: unknown[]) => boolean;
   assert(!evaluate("aragon", 100, 100, 100, 100), "Debe aceptar participaciones del 100 %.");
   assert(!evaluate("aragon", 0, 0, 0, 0), "Debe aceptar participaciones del 0 % cuando no se solicita el beneficio.");
   assert(evaluate("aragon", -1, 100, 100, 100), "Debe rechazar porcentajes negativos.");
@@ -320,9 +320,9 @@ Deno.test("Aragón valida límites y finitud de todas las participaciones bonifi
 });
 
 Deno.test("Aragón valida el número de hijos adicionales de familia numerosa", () => {
-  const match = source.match(/if\\(region==="aragon"&&(\\!Number\\.isInteger\\(aragonFamilyExtra\\)\\|\\|aragonFamilyExtra<0\\|\\|aragonFamilyExtra>20)\\)throw/);
-  assert(Boolean(match), "El servidor debe exigir un entero entre 0 y 20.");
-  const evaluate = new Function("region", "aragonFamilyExtra", `return region==="aragon" && ${match![1]};`) as (region: string, extra: number) => boolean;
+  const guard = 'if(region==="aragon"&&(!Number.isInteger(aragonFamilyExtra)||aragonFamilyExtra<0||aragonFamilyExtra>20))throw';
+  assert(source.includes(guard), "El servidor debe exigir un entero entre 0 y 20.");
+  const evaluate = new Function("region", "aragonFamilyExtra", 'return region==="aragon" && (!Number.isInteger(aragonFamilyExtra)||aragonFamilyExtra<0||aragonFamilyExtra>20);') as (region: string, extra: number) => boolean;
   assert(!evaluate("aragon", 0), "Debe admitir cero hijos adicionales.");
   assert(!evaluate("aragon", 20), "Debe admitir el límite superior configurado.");
   assert(evaluate("aragon", -1), "Debe rechazar valores negativos.");
