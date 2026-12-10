@@ -1200,3 +1200,59 @@ Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/
 El commit probado contiene la integración del motor y de la interfaz, el envío Premium y las nuevas pruebas. La documentación de los apartados 54–55 se ha añadido después sin modificar código ejecutable.
 
 **Estado:** CI automatizada superada para la integración de vivienda habitual. No equivale a una prueba visual de navegador, revisión documental de un expediente real ni prueba de integración Premium autenticada. No se ha desplegado ni fusionado.
+
+
+## 56. Actualización del artículo 40 LISD andaluz: donaciones dinerarias con entregas aplazadas (vigencia 2026)
+
+### 56.1 Cambio normativo que estaba pendiente
+
+La Ley 8/2025, de 22 de diciembre, del Presupuesto de Andalucía para 2026, modificó el artículo 40 de la Ley 5/2021 con efectos desde el 1/1/2026. El nuevo texto:
+- Mantiene la exigencia de documento público para los negocios gratuitos inter vivos que no necesitan documento público para su eficacia cuando la base imponible supera 5.000 euros, computando los negocios gratuitos entre el mismo donante y donatario de los tres años anteriores y excluyendo del cómputo los bienes cuya transmisión ya exige documento público.
+- Para metálico y bienes/derechos del artículo 12 de la Ley 19/1991, cuando se supera el umbral, exige escritura dentro del mes desde la entrega y justificación y manifestación del origen de fondos.
+- Añade una regla expresa para donaciones en metálico de cuantía total determinada con entregas aplazadas: una única escritura pública debe recoger la totalidad de las entregas previstas; la entrega simultánea se entiende cumplida si la primera entrega se realiza al firmar la escritura o si esta se otorga en el plazo máximo de un mes desde la primera entrega.
+
+Fuentes oficiales:
+- Ley 8/2025, de 22 de diciembre, disposición final novena, apartado seis: https://www.boe.es/buscar/act.php?id=BOE-A-2026-945
+- Texto consolidado del artículo 40: https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915&p=20251231&tn=0
+- BOJA, Ley 8/2025: https://www.juntadeandalucia.es/boja/2025/251/2
+- Consulta 24-25 de ATRIAN sobre devengo en donaciones con entregas diferidas: https://www.juntadeandalucia.es/sites/default/files/inline-files/2025/12/Consulta%2024-25%20web.pdf
+
+### 56.2 Corrección técnica realizada
+
+Se ha eliminado el bloqueo general que impedía calcular cualquier donación dineraria con entregas aplazadas, sustituyéndolo por una regla temporal:
+- Devengos anteriores al 1/1/2026: continúan bloqueados para revisión individual por la normativa temporal anterior.
+- Devengos desde el 1/1/2026: se admite el supuesto especial únicamente para metálico, nunca para bienes del artículo 12 ni otras categorías.
+- Se exige confirmación de una única escritura pública que recoja la cuantía total y todas las entregas previstas.
+- Se recogen la fecha de la primera entrega y la fecha de otorgamiento de la escritura.
+- Se valida que la escritura sea posterior o coincidente con la primera entrega y que no exceda de un mes natural desde ella (por ejemplo, del 31 de enero al 28 de febrero).
+- La fecha de devengo introducida en el simulador debe coincidir con la fecha de aceptación/otorgamiento de la escritura, de acuerdo con la Consulta 24-25 de ATRIAN.
+- Se mantienen los requisitos de declaración espontánea y, cuando se supera el umbral acumulado de 5.000 euros, origen de fondos justificado y manifestado en la escritura.
+
+La lógica está conectada al motor común `donationBonusEligible`, por lo que se aplica tanto al simulador gratuito como a Premium.
+
+### 56.3 Límites y salvaguardas
+
+- La aplicación no verifica la escritura ni que incluya realmente todas las entregas; la casilla es una manifestación del usuario.
+- La aplicación no comprueba extractos bancarios, origen material de los fondos ni la aceptación civil de la donación.
+- Los campos de fecha permiten validar el plazo de un mes natural, pero no sustituyen la revisión del documento público ni del cómputo jurídico en un expediente real.
+- Las donaciones dinerarias aplazadas anteriores a 2026 permanecen bloqueadas.
+- La regla no se extiende a bienes o derechos del artículo 12 de la Ley 19/1991 ni a otras donaciones aplazadas.
+
+### 56.4 Pruebas añadidas
+
+- Devengo 2025: rechazo preventivo.
+- Devengo 2026: aceptación de escritura única completa y dentro de plazo.
+- Rechazo si faltan entregas previstas en la escritura, si la escritura excede un mes o si falta el origen de fondos cuando se supera el umbral.
+- Aceptación de la primera entrega en la misma fecha de escritura.
+- Rechazo si la fecha de devengo no coincide con la fecha de otorgamiento/aceptación.
+- Validación del mes natural de fin de mes (31 de enero a 28 de febrero).
+- Supuesto inferior a 5.000 euros.
+
+Archivos modificados:
+- `supabase/functions/premium-isd-calculate/donation-rules.ts`
+- `supabase/functions/premium-isd-calculate/donation-rules_test.ts`
+- `supabase/functions/premium-isd-calculate/index.ts`
+- `sucesiones-donaciones.js`
+- `sucesiones-donaciones.html`
+
+**Estado:** lógica actualizada y pruebas añadidas; pendiente CI posterior a los últimos cambios. No desplegado ni fusionado.
