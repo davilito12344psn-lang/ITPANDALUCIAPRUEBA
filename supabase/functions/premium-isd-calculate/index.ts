@@ -30,7 +30,7 @@ Deno.serve(async(req:Request)=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   const disability=x.disability===true;if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
   const previous=n(x.previousDonations,"donaciones anteriores");if(operation==="donation"&&previous>0n)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
-  let mass=0,estateBeforeLegacies=0,individual=0,base=0,reduction=0,model="",reason="";
+  let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
    const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
    if(household>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
