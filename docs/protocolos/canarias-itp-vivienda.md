@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.7 — matriz canaria implementada, prorrateos y 32 pruebas de regresión
+**Versión:** 1.8 — confirmación TPO aislada y 33 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 32 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 33 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -353,3 +353,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba de cálculo bloqueado y otra de integración estática del flujo formulario → cliente → Edge Function.
 - Suite actual: **32 pruebas**. La última ejecución CI verificable sigue siendo la de 28 pruebas del run #191; esta ampliación aún requiere ejecución manual de GitHub Actions.
 - Commits de esta ampliación: `eee26ed5a070ca8a53e3f00cb88cc0801c1282fd`, `7ea12bff9edb2a8dde9367f4f953d8bd6b733a64`, `14072bc2853092b00e98913174d752c230c23ecd`, `e205764942927e89a0894261db144032de49fbce`, `e478fe94d4c581babfd87e41ed073664295e1474`, `b8b223e2b3c58efc8ccc40386f000247ffaf599d`.
+
+
+### Regresión de aislamiento de la confirmación TPO — 10/12/2026
+- Se añade una prueba estática que verifica que la casilla de confirmación TPO está dentro del bloque exclusivo de Canarias, no aparece premarcada y solo se muestra al seleccionar ese territorio.
+- Se verifica que la Edge Function interpreta exclusivamente el booleano literal `true` y que la validación de confirmación está dentro de la rama `region === "canarias"`; valores como la cadena `"true"` no pueden activar la confirmación.
+- Suite definida: **33 pruebas**. La nueva prueba está incorporada al archivo Deno, pero todavía no existe una ejecución CI verificable para este commit. No se afirma que la suite completa esté superada.
+- Commit de prueba: `e4373fe681eaee84c8e2466339124b3ae7895a75`.
+- Estado sin cambios: PR #28 en borrador, sin merge y sin despliegue. La función remota de Supabase continúa sin incorporar este módulo.
