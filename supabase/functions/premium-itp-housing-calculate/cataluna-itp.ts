@@ -64,7 +64,6 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
     if (share<=0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango; debe ser mayor que 0 y no superar el 100 %.");
     if (yes(x.cataloniaWholeBuilding)) {
-      if (share<1 || !yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: edificio completo con varios adquirentes; separar la tarifa de cada sujeto pasivo antes de calcular.");
       if (yes(x.cataloniaBuildingAnyHabitual)) throw new Error("Cataluña: alguna vivienda del edificio se destina a vivienda habitual; separar esa vivienda y comprobar la exclusión TGT correspondiente.");
       if (!yes(x.cataloniaWholeBuildingExclusionsClear)) throw new Error("Cataluña: confirma que no concurre una exclusión legal de TGT para el edificio completo.");
       const residentialValue=finite(x.cataloniaBuildingResidentialValue,-1);
@@ -72,14 +71,19 @@ export function calculateCataloniaITP(x: CataloniaInput) {
       if (!Number.isFinite(residentialValue)||!Number.isFinite(otherValue)||residentialValue<0||otherValue<0||Math.abs(residentialValue+otherValue-propertyValue)>.01||Math.abs(base-propertyValue)>.01)
         throw new Error("Cataluña: para TGT sobre edificio completo, desglosa los valores residenciales y otros usos; deben sumar el valor fiscal total y representar el 100 % adquirido.");
       if (yes(x.cataloniaMixedUse)!==(otherValue>0)) throw new Error("Cataluña: el indicador de usos mixtos no coincide con el desglose de valores.");
-      return {tax:residentialValue*.20+(otherValue>0?progressive(otherValue,date):0),reason:"Tarifa TGT del 20 % sobre las entidades residenciales y tarifa general sobre otros usos del edificio, con adquirente único, umbrales de gran tenedor y exclusiones declaradas.",source};
+      const nonHolderTax=progressive(propertyValue,date);
+      const holderTax=residentialValue*.20+(otherValue>0?progressive(otherValue,date):0);
+      return {tax:holderTax*share+nonHolderTax*(1-share),reason:"Edificio completo adquirido por varios sujetos: tarifa TGT del 20 % sobre las entidades residenciales de la participación gran tenedora y tarifa general sobre otros usos; los demás adquirentes tributan por TUB. Se han comprobado umbrales y exclusiones.",source};
     }
     return {tax:base*.20*share + ordinaryTax*(1-share),reason:"Tarifa TGT del 20 % sobre la participación del adquirente que ya era gran tenedor antes del devengo; el resto tributa por tarifa general. Se han contrastado los umbrales declarados de inmuebles, superficie residencial o viviendas en zona tensionada y las exclusiones marcadas.",source};
   }
   if (yes(x.cataloniaWholeBuilding)) {
     if (date < "2025-06-27") return defaultResult;
     if (isHabitual || yes(x.cataloniaBuildingAnyHabitual)) throw new Error("Cataluña: alguna vivienda del edificio se destina a vivienda habitual. Debe separarse esa vivienda y comprobar la excepción para persona física, máximo de cuatro viviendas y destino habitual de todos los adquiridos; requiere revisión individual.");
-    if (!yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: la tarifa TEH exige revisar quién adquiere el edificio. Si hay varios adquirentes, cada uno tributa según su condición; separa sus participaciones y utiliza revisión individual.");
+    if (!yes(x.cataloniaWholeBuildingSingleBuyer)) return {...defaultResult,reason:"El edificio completo lo adquieren varias personas: no procede la tarifa TEH; cada sujeto tributa según su condición (TGT al 20 % para grandes tenedores y TUB general para el resto)."};
+    const dwellingCount=finite(x.cataloniaBuildingDwellings,1);
+    if (!Number.isInteger(dwellingCount)||dwellingCount<1) throw new Error("Cataluña: número de viviendas del edificio no válido.");
+    if (dwellingCount<2) return {...defaultResult,reason:"La edificación contiene una sola vivienda y no constituye edificio entero de viviendas a efectos de TEH; aplica la tarifa general o TGT si procede."};
     if (!yes(x.cataloniaWholeBuildingExclusionsClear)) throw new Error("Cataluña: confirma que no concurre una exclusión legal de la tarifa TEH.");
     const residentialValue=finite(x.cataloniaBuildingResidentialValue,-1);
     const otherValue=finite(x.cataloniaBuildingOtherValue,-1);
