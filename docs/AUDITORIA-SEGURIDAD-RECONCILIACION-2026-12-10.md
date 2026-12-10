@@ -447,37 +447,35 @@ Se inspeccionó el cliente `asistente-ia.js` de `main` (blob `5d5830730ef3f02767
 
 ### 11.18 Estado de entorno y trazabilidad tras esta revisión
 
-- La consulta de ramas de desarrollo del proyecto de producción `mlfdqdroqtzptfjbgbjt` devuelve una lista vacía. Una consulta posterior del inventario de proyectos identificó un segundo proyecto activo llamado `ITP-ANDALUCIA-STAGING-ISD` (`yfshrpzfvmrrpwscjhjz`), en `eu-west-3`, sin migraciones registradas ni Edge Functions desplegadas. Es un entorno separado y aparentemente vacío, pero su nombre indica que podría estar reservado a pruebas de ISD; no se ha reutilizado para el asistente sin confirmar que no interfiera con ese trabajo.
-- La PR 75 continúa abierta, en borrador, sin fusionar y con un único archivo documental modificado. En la última consulta de GitHub, el diff reflejaba 455 líneas añadidas.
-- En la instantánea de comparación tomada el 10/12/2026 a las 08:54 UTC, la rama de auditoría figuraba `diverged`, 19 commits por delante y 17 por detrás de `main`, con base común `fba7fa278e932db297af41336b1c667bdbc813df`. El número puede cambiar si `main` avanza; no debe interpretarse como fallo de la auditoría.
-- La consulta de ejecuciones de GitHub Actions asociadas al commit documental consultado no devolvió todavía workflows de tipo `pull_request`. No se atribuye un resultado CI a ese commit hasta que aparezca una ejecución verificable.
-- El informe se ha actualizado en la rama documental aislada; no se ha fusionado ni rebasado la rama.
+- El proyecto Supabase separado `ITP-ANDALUCIA-STAGING-ISD` (`yfshrpzfvmrrpwscjhjz`, región `eu-west-3`) está activo, pero **no está vacío ni es desechable**. En la primera inspección de esta intervención contenía 9 migraciones, 50 tablas en los schemas de usuario y dos Edge Functions activas: `engine-registry` y `premium-isd-calculate`.
+- El inventario inicial no encontró el schema `private` ni objetos con el nombre de la cuota del asistente. Las dos funciones de ISD se inspeccionaron solo para confirmar su identidad y evitar sobrescrituras; no se modificaron ni se consultaron secretos ni datos de usuarios.
+- Tras autorización expresa del propietario para añadir el asistente en ese proyecto, se aplicó una migración aditiva independiente `itprf_assistant_shared_quotas` y se desplegó una tercera función, `itprf-site-assistant`, versión 1. Las funciones existentes de ISD permanecen activas con sus versiones anteriores.
+- La lista final de migraciones contiene 11 entradas. Además de la migración de cuotas aplicada en esta intervención, aparece `engine_registry_drop_unneeded_actor_indexes`; esta última no forma parte de nuestros cambios y no se modificó ni se atribuye a esta intervención.
+- La PR 75 continúa abierta, en borrador, sin fusionar y con un único archivo documental modificado. La PR 92 continúa abierta en borrador; no se fusionó ni rebasó.
+- No se ha tocado el proyecto de producción `mlfdqdroqtzptfjbgbjt`, el frontend público ni las dos funciones existentes de ISD.
 
-**Siguiente puerta de control:** conseguir un entorno Supabase STAGING independiente (o crear uno solo tras revisar coste y autorización), recuperar y reconciliar la fuente v9 sin perder las respuestas locales, y preparar pruebas automatizadas. No se ha creado ninguna rama ni proyecto Supabase, no se ha desplegado código y no se ha tocado producción.
+**Siguiente puerta de control:** completar la prueba HTTP real del asistente en STAGING, validar que el runtime recibe las cabeceras esperadas y ejecutar los tests Deno/CI. No conectar el frontend de producción al endpoint de STAGING hasta superar esas pruebas.
 
 
+### 11.19 Implementación de hardening del asistente y validación en STAGING
 
-### 11.19 Implementación propuesta de hardening del asistente (sin despliegue)
-
-Se preparó una implementación aislada en la rama `security/assistant-hardening-20261210` y la PR de código #92:
+Se preparó la implementación en la rama `security/assistant-hardening-20261210` y la PR de código #92:
 - Se preservan las respuestas FAQ locales y los mensajes de fallback/revisión humana recuperados de la versión desplegada v9; no se sustituye la función por la versión incompleta de `main`.
 - Se mantiene `verify_jwt=false` para no romper el acceso de visitantes. La clave publishable y el control Origin siguen sin considerarse autenticación.
 - Se añade cuota compartida en PostgreSQL mediante una función RPC pública con EXECUTE concedido únicamente a `service_role`; tabla privada con RLS y sin grants a `anon`/`authenticated`.
-- Límites iniciales propuestos: 8 solicitudes/minuto por hash HMAC de IP, 40 solicitudes/minuto globales y 500 solicitudes/día globales. Son límites operativos provisionales, no un presupuesto monetario de OpenAI.
-- La IP en claro no se persiste: se genera HMAC con una clave secreta disponible solo en Edge Function. La identificación por IP confía exclusivamente en `cf-connecting-ip`; no se usa `x-forwarded-for`. Si el proxy no entrega esa cabecera, el código cae a un identificador común, lo que puede limitar a todos los visitantes; hay que verificar este comportamiento en STAGING antes de aceptar la configuración.
+- Límites iniciales: 8 solicitudes/minuto por hash HMAC de IP, 40 solicitudes/minuto globales y 500 solicitudes/día globales. Son límites operativos provisionales, no un presupuesto monetario de OpenAI.
+- La IP en claro no se persiste: se genera HMAC con una clave secreta disponible solo en Edge Function. La identificación por IP confía exclusivamente en `cf-connecting-ip`; no se usa `x-forwarded-for`. Si el proxy no entrega esa cabecera, el código cae a un identificador común, lo que puede limitar a todos los visitantes; hay que verificar este comportamiento con una prueba HTTP real.
 - Se añade lectura del cuerpo por stream con máximo 16 KiB antes de parsear JSON, respuesta upstream limitada a 64 KiB, timeout de 25 segundos y fallback humano ante errores del proveedor.
 - Se añaden tests Deno para el límite de cuerpo y HMAC, además de un workflow de CI.
 
-**Estado de validación:** código y migración escritos en GitHub; no se ha aplicado el SQL ni desplegado la función. La PR #92 está abierta en borrador, con 5 archivos (workflow, Edge Function, helper, tests y migración). La rama se creó desde el commit `1d5b4443825f041426e877957925c07e93d5eada`; `main` avanzó después con 9 commits en archivos ajenos a esta implementación. La última comparación informa `diverged` (9 ahead / 9 behind), sin cambios solapados en los archivos revisados. GitHub informa que la PR es mergeable, aunque su estado de comprobaciones figura inestable; no se rebasó la rama.
+**Aplicación y verificación en STAGING (10/12/2026):**
+- Migración `itprf_assistant_shared_quotas` aplicada correctamente al proyecto `yfshrpzfvmrrpwscjhjz`. Creó el schema `private`, la tabla `private.itprf_assistant_rate_limits`, su índice y la RPC `public.consume_itprf_assistant_quota(text)`.
+- Verificación SQL posterior: tabla y RPC presentes; RLS activado; `anon` y `authenticated` sin SELECT directo sobre la tabla ni EXECUTE sobre la RPC; `service_role` sí tiene EXECUTE.
+- Prueba sintética de la RPC con un hash ficticio: devolvió `true`. La fila IP sintética se eliminó y la consulta posterior confirmó cero filas de prueba restantes. La llamada de prueba consumió una unidad de los contadores globales de cuota del entorno STAGING.
+- Edge Function `itprf-site-assistant` desplegada en STAGING, versión 1, SHA-256 `4ddaa65fa9fbff4d9843df65f47a87715b04228d1e9db37f9aad18a6cfd94dd9`, con `verify_jwt=false`. La lista de funciones confirma que las otras dos funciones de ISD siguen activas y no fueron reemplazadas.
+- El Security Advisor devuelve cinco avisos informativos de RLS sin políticas: cuatro tablas del schema `engine_control` ya existentes y la nueva tabla privada de cuotas. Para esta última, las ACL verificadas niegan acceso directo a `anon` y `authenticated`; el aviso por sí solo no demuestra exposición.
+- No se leyó ni modificó ningún secreto. La clave OpenAI no se comprobó ni se presupone que esté configurada en STAGING; sin ella, las FAQ locales y el fallback humano deben seguir funcionando, pero no se ha probado su ejecución HTTP.
+- No se dispone en esta sesión de una herramienta para invocar la Edge Function mediante POST. Por tanto, el despliegue está confirmado por la respuesta de Supabase y el inventario posterior, pero la respuesta HTTP real, las cabeceras `cf-connecting-ip`, los casos 413/429/503 y la integración con OpenAI siguen pendientes.
+- Deno no está instalado en el entorno de revisión y no hay una ejecución CI verificada para esta rama. La prueba equivalente ejecutada anteriormente en Node 22 no sustituye `deno test` ni el chequeo de tipos Deno.
 
-La consulta de ejecuciones de Actions no devuelve todavía una ejecución asociada a la PR. Deno no está instalado en el entorno de revisión, por lo que los tests aún no se han ejecutado. La revisión de SQL es estática; no se ha ejecutado contra PostgreSQL. **La PR debe permanecer en borrador y no fusionarse ni desplegarse** hasta:
-1. Confirmar si el proyecto separado `ITP-ANDALUCIA-STAGING-ISD` puede reutilizarse para pruebas del asistente o si debe permanecer reservado a ISD.
-2. Validar sintaxis y permisos de migración, RPC y RLS en un STAGING autorizado.
-3. Confirmar que el proxy aporta `cf-connecting-ip` real.
-4. Ejecutar tests Deno y pruebas dinámicas de límites concurrentes, fallo de RPC, abuso y fallback.
-5. Ajustar límites según tráfico legítimo y gasto observado.
-
-No se han modificado producción, secretos, configuración JWT, tablas ni funciones desplegadas.
-
-
-**Comprobación complementaria:** se ejecutó en Node 22 una prueba equivalente de las funciones auxiliares para cuerpo limitado y HMAC; pasó la aceptación de cuerpo pequeño, el rechazo de stream sobredimensionado sin depender de `Content-Length` y la generación estable de HMAC. Esto no sustituye la ejecución real de `deno test`, el chequeo de tipos de Deno ni la validación SQL en PostgreSQL.
+**Límites de esta intervención:** no se desplegó nada en producción, no se cambió el frontend, no se modificaron las funciones ISD, no se fusionaron PR #75/#92 y no se rebasó ninguna rama.
