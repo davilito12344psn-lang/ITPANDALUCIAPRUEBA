@@ -28,11 +28,12 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 
 ## Comprobaciones satisfactorias
 
-- 33 IDs HTML; sin duplicados.
+- 36 IDs HTML; sin duplicados.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
 - Los dos hashes CSP de scripts inline coinciden con la política declarada.
 - 432 combinaciones de la función de generación del configurador ejecutadas sin excepciones.
+- Selector internacional: se incorpora actualización reactiva del bloque al cambiar la categoría o desactivar las operaciones internacionales; verificación estática añadida, pendiente de navegador real.
 - Valores iniciales del simulador recalculados y coincidentes: autónomo 525,00 €; SL/SLU 943,19 €; mensual 90,00 €.
 - No se detectaron inserciones directas de entradas libres en el HTML generado; los textos proceden de constantes internas y opciones cerradas.
 - La hoja global contiene reglas de foco visible, responsive y movimiento reducido.
