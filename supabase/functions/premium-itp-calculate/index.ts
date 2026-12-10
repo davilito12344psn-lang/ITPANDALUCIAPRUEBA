@@ -251,6 +251,7 @@ Deno.serve(async (req: Request) => {
       "gipuzkoa":{basis:"Norma Foral 18/1987, art. 11.1.d (tipo general 4 % para bienes muebles)",url:"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf",name:"Gipuzkoa"}
     };
     const legalInfo = region === "pais-vasco" ? foralLegal[foralTerritory] : legal[region];
+    let legalBasis = legalInfo.basis;
     let rate = generalRates[region];
     let fixed: number | null = null;
     let minimum: number | null = null;
@@ -387,7 +388,7 @@ Deno.serve(async (req: Request) => {
     if (region === "pais-vasco") {
       if (foralTerritory === "bizkaia" && buyerRevender && endOfLife && economicActivity) {
         if (!buyerCannotApplyREBU) return reply({status:"review_required",message:"Bizkaia contempla un tipo del 0 % para determinadas adquisiciones por revendedores destinadas al achatarramiento cuando no puede aplicarse REBU. Confirma documentalmente que no procede REBU o solicita revisión."},422);
-        rate = 0; ruleId = "BI-VEHICLE-SCRAP-RESELLER-0"; rateReason = "Tipo del 0 % de Bizkaia para la adquisición por empresario revendedor de vehículos destinados al achatarramiento, si se cumplen todos los requisitos de la Norma Foral.";
+        rate = 0; ruleId = "BI-VEHICLE-SCRAP-RESELLER-0"; legalBasis = "Norma Foral 1/2011, art. 13.f: tipo 0 % para transmisiones de particulares a revendedores de vehículos destinados al achatarramiento cuando se adquieren en el ejercicio de su actividad y no pueden aplicar REBU."; rateReason = "Tipo del 0 % de Bizkaia para la adquisición por empresario revendedor de vehículos destinados al achatarramiento, si se cumplen todos los requisitos de la Norma Foral.";
       } else {
         rate = 0.04; ruleId = "FORAL-MOVABLE-GENERAL-4"; rateReason = "Tipo foral general del 4 % para transmisión de bienes muebles en " + legalInfo.name + ".";
       }
@@ -428,7 +429,7 @@ Deno.serve(async (req: Request) => {
       minimumFee: minimum,
       rateReason,
       ruleId,
-      legalBasis: legalInfo.basis,
+      legalBasis,
       sourceUrl: legalInfo.url,
       jurisdiction: legalInfo.name,
       selected,
