@@ -1,0 +1,96 @@
+const rulesUrl = new URL("../../../../itp-vehiculos-premium-rules-2026.json", import.meta.url);
+const engineUrl = new URL("../index.ts", import.meta.url);
+const rules = JSON.parse(await Deno.readTextFile(rulesUrl));
+const engine = await Deno.readTextFile(engineUrl);
+
+function assert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message);
+}
+
+Deno.test("17 comunidades autónomas en orden alfabético", () => {
+  const expected = [
+    "andalucia","aragon","asturias","baleares","canarias","cantabria",
+    "castilla-la-mancha","castilla-y-leon","cataluna","extremadura","galicia",
+    "la-rioja","madrid","murcia","navarra","pais-vasco","comunitat-valenciana"
+  ];
+  assert(rules.jurisdictions.length === 17, "El ruleset debe contener exactamente 17 CCAA.");
+  assert(JSON.stringify(rules.jurisdictions.map((j: any) => j.code)) === JSON.stringify(expected),
+    "Las CCAA no están ordenadas o falta alguna jurisdicción.");
+});
+
+Deno.test("Todas las jurisdicciones tienen tipo general y fuente oficial", () => {
+  for (const jurisdiction of rules.jurisdictions) {
+    assert(typeof jurisdiction.generalRate === "number", `Falta tipo general en ${jurisdiction.code}`);
+    assert(typeof jurisdiction.source === "string" && jurisdiction.source.startsWith("https://"),
+      `Falta fuente oficial en ${jurisdiction.code}`);
+  }
+});
+
+Deno.test("Los identificadores documentados existen en el motor desplegable", () => {
+  for (const jurisdiction of rules.jurisdictions) {
+    for (const rule of jurisdiction.rules ?? []) {
+      assert(engine.includes(rule.id), `La regla ${rule.id} de ${jurisdiction.code} no está en index.ts`);
+    }
+    for (const territory of jurisdiction.foralTerritories ?? []) {
+      for (const rule of territory.rules ?? []) {
+        assert(engine.includes(rule.id), `La regla ${rule.id} de ${territory.code} no está en index.ts`);
+      }
+    }
+  }
+});
+
+Deno.test("Las reglas con cuota mínima no se confunden con cuota fija", () => {
+  const cantabria = rules.jurisdictions.find((j: any) => j.code === "cantabria");
+  const car = cantabria.rules.find((r: any) => r.id === "CB-CAR-MINIMUM");
+  const commercial = cantabria.rules.find((r: any) => r.id === "CB-COMMERCIAL-MINIMUM");
+  assert(car.application.includes("mayor"), "La cuota mínima de turismos debe compararse con el tipo porcentual.");
+  assert(commercial.application.includes("mayor"), "La cuota mínima comercial debe compararse con el tipo porcentual.");
+  assert(engine.includes("Math.max(proportionalTax, minimum)"), "El motor no aplica el máximo entre tipo y cuota mínima.");
+});
+
+Deno.test("Los beneficios de tipo cero y la ausencia de autoliquidación son distintos", () => {
+  const baleares = rules.jurisdictions.find((j: any) => j.code === "baleares");
+  const cataluna = rules.jurisdictions.find((j: any) => j.code === "cataluna");
+  assert(baleares.rules.find((r: any) => r.id === "IB-CICLOMOTOR-NO-RETURN").filingExempt === true,
+    "El ciclomotor balear debe reflejar la no obligación de autoliquidar.");
+  assert(cataluna.rules.find((r: any) => r.id === "CT-ZERO-EMISSION").filingExempt === false,
+    "El 0 % catalán de cero emisiones no elimina la obligación de autoliquidar.");
+  assert(engine.includes('status:"exempt"'), "El motor debe diferenciar los supuestos sin obligación de autoliquidar.");
+});
+
+Deno.test("El País Vasco separa los tres territorios históricos", () => {
+  const pv = rules.jurisdictions.find((j: any) => j.code === "pais-vasco");
+  assert(pv.foralTerritories.map((t: any) => t.code).join(",") === "alava,bizkaia,gipuzkoa",
+    "Falta Álava, Bizkaia o Gipuzkoa.");
+  assert(engine.includes('foralTerritory === "bizkaia"'), "No está implementada la regla foral de Bizkaia.");
+});
+
+Deno.test("Cada comunidad está vinculada a fuentes oficiales monitorizadas", () => {
+  for (const jurisdiction of rules.jurisdictions) {
+    if (jurisdiction.code === "pais-vasco") {
+      assert(jurisdiction.monitorSourceIds?.length === 4, "País Vasco debe monitorizar Álava, Bizkaia y las dos fuentes oficiales de Gipuzkoa.");
+    } else if (jurisdiction.code === "cataluna") {
+      assert(jurisdiction.monitorSourceIds?.includes("itp-vehiculos-cataluna-cero-emisiones"),
+        "Cataluña debe monitorizar también el Decreto-ley 5/2025.");
+    } else {
+      assert(typeof jurisdiction.monitorSourceId === "string", `Falta source monitor en ${jurisdiction.code}`);
+    }
+  }
+  assert(rules.sourceMonitoring.schedule === "Cada 4 horas (cron legal-normative-monitor-every-4h)",
+    "La frecuencia de vigilancia normativa debe coincidir con el cron activo.");
+  assert(rules.sourceMonitoring.cronExpression === "0 */4 * * *", "La expresión cron debe coincidir con la programación activa.");
+  assert(rules.sharedMonitoredSources.some((s: any) => s.id === "itp-vehiculos-orden-precios-medios-2026"),
+    "Falta monitorizar la orden de precios medios 2026.");
+});
+
+Deno.test("Los adquirentes no residentes se derivan a revisión", () => {
+  assert(rules.limitations.some((item: string) => item.includes("no residentes")),
+    "El ruleset debe declarar el límite de adquirentes no residentes.");
+  assert(engine.includes('acquirerType === "no-residente"'),
+    "El motor debe bloquear el cálculo automático para no residentes.");
+});
+
+Deno.test("La versión del ruleset coincide con la versión del motor", () => {
+  assert(rules.rulesetId === "ES-ITP-VEHICULOS-2026-12-10", "Identificador inesperado del ruleset.");
+  assert(engine.includes(rules.rulesetId), "El motor no devuelve el identificador de ruleset documentado.");
+});
