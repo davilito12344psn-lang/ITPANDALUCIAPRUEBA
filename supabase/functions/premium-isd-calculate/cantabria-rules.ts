@@ -50,7 +50,7 @@ const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
 
 const DONATION_GROUP_I_II_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
   [50_000, 500, 0.01], [100_000, 5_500, 0.10],
-  [400_000, 5_500, 0.20], [Number.POSITIVE_INFINITY, 65_500, 0.30],
+  [400_000, 65_500, 0.20], [Number.POSITIVE_INFINITY, 65_500, 0.30],
 ];
 
 const WEALTH_BANDS: ReadonlyArray<{ upper: number; lower: number; factors: Record<CantabriaGroup, number> }> = [
