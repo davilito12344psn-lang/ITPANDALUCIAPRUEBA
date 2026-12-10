@@ -64,7 +64,7 @@ for (const feature of features) {
   const municipality = String(a["F03_Municipio"] ?? "").trim();
   const zoneCode = String(a["F04_Código_Zona"] ?? "").trim();
   const f10 = String(a["F10_ITP_AJD_red_adq_1VH"] ?? "").trim();
-  if (!/^\\d{5}$/.test(ine) || !provinceNames.has(province) || !municipality || !zoneCode) throw new Error(`Identidad territorial inválida: ${JSON.stringify(a)}`);
+  if (!/^\d{5}$/.test(ine) || !provinceNames.has(province) || !municipality || !zoneCode) throw new Error(`Identidad territorial inválida: ${JSON.stringify(a)}`);
   if (byIne.has(ine)) throw new Error(`Código INE repetido en la capa: ${ine}; requiere revisión antes de generar catálogo.`);
   byIne.set(ine, feature);
   f10Counts[f10 || "<empty>"] = (f10Counts[f10 || "<empty>"] ?? 0) + 1;
@@ -79,7 +79,7 @@ for (const feature of features) {
     if (classification !== "Varias") throw new Error(`Valor F10 no reconocido para ${ine}: ${f10}`);
     localities = {};
     for (const part of f10.split(",")) {
-      const match = part.trim().match(/^(.+?):\\s*([345-]|-)$/);
+      const match = part.trim().match(/^(.+?):\s*([345-]|-)$/);
       if (!match) throw new Error(`Entrada de núcleo F10 no reconocida para ${ine}: ${part}`);
       const name = match[1].trim();
       const rawRate = match[2].trim();
@@ -119,7 +119,7 @@ const catalog = {
   records,
 };
 await Deno.mkdir("artifacts", { recursive: true });
-await Deno.writeTextFile("artifacts/clm-arcgis-itp-attributes.json", JSON.stringify(result, null, 2) + "\\n");
+await Deno.writeTextFile("artifacts/clm-arcgis-itp-attributes.json", JSON.stringify(result, null, 2) + "\n");
 await Deno.mkdir("supabase/functions/premium-itp-housing-calculate/data", { recursive: true });
-await Deno.writeTextFile("supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json", JSON.stringify(catalog, null, 2) + "\\n");
+await Deno.writeTextFile("supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json", JSON.stringify(catalog, null, 2) + "\n");
 console.log(JSON.stringify({ featureCount: catalog.featureCount, pageCount, f10Counts, specialLocalityRecords: records.filter(x => x.localities).length }));
