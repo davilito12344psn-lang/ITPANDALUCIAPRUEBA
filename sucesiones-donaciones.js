@@ -1,4 +1,4 @@
-(()=>{const $=id=>document.getElementById(id);const now=new Date();if($("isd-date"))$("isd-date").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");if($("isd-659-request")&&!$("isd-659-request").value)$("isd-659-request").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");const fmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);const cents=v=>{const num=Number(v);if(!Number.isFinite(num)||num<0||num>1000000000)throw new Error("Importe no válido.");const raw=String(v).toLowerCase(),m=/^(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/.exec(raw);if(!m)throw new Error("Importe no válido.");let digits=(m[1]+(m[2]||"")).replace(/^0+(?=\d)/,""),scale=2+Number(m[3]||0)-(m[2]||"").length,pos=digits.length+scale;if(scale>=0)return BigInt(digits+"0".repeat(scale));const cut=pos,whole=cut>0?digits.slice(0,cut):"0",roundDigit=cut>=0?(digits[cut]||"0"):(("0".repeat(-cut)+digits)[0]||"0");return BigInt(whole||"0")+(roundDigit>="5"?1n:0n);};const divRound=(a,b)=>(a+b/2n)/b;const moneyNumber=c=>Number(c)/100;const fields=["assets","household","added","charges","debts","expenses","exemptions","legacies","share","insurance","gift-value","gift-charges","previous-donations"];
+(()=>{const $=id=>document.getElementById(id);const now=new Date();if($("isd-date"))$("isd-date").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");if($("isd-659-request")&&!$("isd-659-request").value)$("isd-659-request").value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");const fmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);const cents=v=>{const num=Number(v);if(!Number.isFinite(num)||num<0||num>1000000000)throw new Error("Importe no válido.");const raw=String(v).toLowerCase(),m=/^(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/.exec(raw);if(!m)throw new Error("Importe no válido.");let digits=(m[1]+(m[2]||"")).replace(/^0+(?=\d)/,""),scale=2+Number(m[3]||0)-(m[2]||"").length,pos=digits.length+scale;if(scale>=0)return BigInt(digits+"0".repeat(scale));const cut=pos,whole=cut>0?digits.slice(0,cut):"0",roundDigit=cut>=0?(digits[cut]||"0"):(("0".repeat(-cut)+digits)[0]||"0");return BigInt(whole||"0")+(roundDigit>="5"?1n:0n);};const divRound=(a,b)=>(a+b/2n)/b;const moneyNumber=c=>Number(c)/100;const fields=["assets","household","added","charges","debts","expenses","exemptions","legacies","insurance","gift-value","gift-charges","previous-donations"];
 const inventoryList=$("isd-inventory-list");
 const inventoryKinds=["real_estate","bank_account","vehicle","shares","business","other"];
 const inventoryRows=()=>Array.from(inventoryList?.querySelectorAll("[data-inventory-row]")||[]);
@@ -21,6 +21,41 @@ const readEstateInventory=()=>{
  });
  return {total,items};
 };
+
+const beneficiariesList=$("isd-beneficiaries-list");
+const beneficiaryRows=()=>Array.from(beneficiariesList?.querySelectorAll("[data-beneficiary-row]")||[]);
+const readBeneficiaries=()=>{
+ const rows=beneficiaryRows();
+ if(!rows.length||rows.length>50)throw new Error("El reparto debe identificar entre 1 y 50 herederos.");
+ let total=0n;
+ const items=rows.map((row,index)=>{
+  const name=row.querySelector(".isd-beneficiary-name").value.trim();
+  const group=row.querySelector(".isd-beneficiary-group").value;
+  const share=cents(row.querySelector(".isd-beneficiary-share").value||"0");
+  if(!name||name.length>100)throw new Error("Identifica al heredero número "+(index+1)+" con un nombre de hasta 100 caracteres.");
+  if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido para "+name+".");
+  if(share<=0n||share>10000n)throw new Error("La participación de "+name+" debe ser superior al 0 % y no superar el 100 %.");
+  total+=share;
+  return {name,group,share,sharePercent:Number(share)/100};
+ });
+ if(total!==10000n)throw new Error("El reparto de participaciones debe sumar exactamente el 100 %. Actualmente suma "+(Number(total)/100).toLocaleString("es-ES")+" %.");
+ return items;
+};
+const updateBeneficiaryRemoveButtons=()=>{const rows=beneficiaryRows();rows.forEach(row=>{row.querySelector(".isd-beneficiary-remove").disabled=rows.length===1;});};
+const addBeneficiaryRow=()=>{
+ if(beneficiaryRows().length>=50)throw new Error("El reparto admite un máximo de 50 herederos.");
+ const row=document.createElement("div");row.className="isd-beneficiary-row";row.setAttribute("data-beneficiary-row","");
+ const makeLabel=(caption,control)=>{const label=document.createElement("label");label.textContent=caption;label.append(control);return label;};
+ const name=document.createElement("input");name.type="text";name.maxLength=100;name.placeholder="Ej. Heredero 2";name.className="isd-beneficiary-name";
+ const group=document.createElement("select");group.className="isd-beneficiary-group";
+ for(const [value,label] of [["I","Grupo I"],["II","Grupo II"],["III","Grupo III"],["IV","Grupo IV"]]){const option=document.createElement("option");option.value=value;option.textContent=label;if(value==="II")option.selected=true;group.append(option);}
+ const share=document.createElement("input");share.type="number";share.min=".01";share.max="100";share.step=".01";share.value="0";share.className="isd-beneficiary-share";
+ const remove=document.createElement("button");remove.type="button";remove.className="btn btn-secondary isd-beneficiary-remove";remove.textContent="Eliminar";
+ row.append(makeLabel("Nombre o identificador del heredero",name),makeLabel("Grupo de parentesco",group),makeLabel("Participación hereditaria (%)",share),remove);beneficiariesList.append(row);updateBeneficiaryRemoveButtons();
+};
+beneficiariesList?.addEventListener("click",event=>{const remove=event.target.closest(".isd-beneficiary-remove");if(remove&&beneficiaryRows().length>1){remove.closest("[data-beneficiary-row]").remove();updateBeneficiaryRemoveButtons();}});
+$("isd-add-beneficiary")?.addEventListener("click",()=>{try{addBeneficiaryRow();}catch(e){$("isd-free-result").hidden=false;$("isd-free-result").textContent=e.message;}});
+updateBeneficiaryRemoveButtons();
 const updateEstateTotal=()=>{
  try{const result=readEstateInventory();$("isd-assets").value=(Number(result.total)/100).toFixed(2);}
  catch{$("isd-assets").value="";}
