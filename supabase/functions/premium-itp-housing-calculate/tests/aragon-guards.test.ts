@@ -277,9 +277,11 @@ Deno.test("Aragón documenta todos los supuestos legales de asignación de pobla
 
 Deno.test("Aragón documenta cómo se asigna la población diseminada en la clasificación 2025", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
-  assert(html.includes("asigna la población diseminada al asentamiento del núcleo más poblado de la entidad singular"),
-    "La UI debe reflejar la regla de asignación de diseminados de la Orden VFL/1310/2026.");
-  assert(html.includes("si solo existe diseminado o no hay núcleos habitados, se toma la entidad singular"),
+  assert(html.includes("artículo 23.2 de la Ley 13/2023"),
+    "La UI debe citar el artículo 23.2 para la asignación de población diseminada.");
+  assert(html.includes("si hay varios núcleos, se computa en el asentamiento del núcleo más poblado"),
+    "La UI debe reflejar la regla del núcleo más poblado.");
+  assert(html.includes("si solo figura diseminado o los núcleos están deshabitados, se asigna a la entidad singular"),
     "La UI debe cubrir las entidades con población exclusivamente diseminada.");
 });
 
