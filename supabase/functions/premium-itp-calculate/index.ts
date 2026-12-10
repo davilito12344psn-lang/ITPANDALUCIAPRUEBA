@@ -457,14 +457,16 @@ Deno.serve(async (req: Request) => {
               ? {basis:"Decreto Foral Legislativo 129/1999 de Navarra, art. 35.I.B.17.",url:"https://www.boe.es/buscar/act.php?id=BON-n-1999-90001"}
               : {basis:"Real Decreto Legislativo 1/1993, art. 45.I.B.17.",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359"};
       rate = 0;
-      filingExempt = true;
       ruleId = "USED-VEHICLE-RESELLER-RESALE-1Y";
       legalBasis = resaleLegal.basis + " Exención provisional para vehículos usados con motor mecánico adquiridos por empresarios dedicados habitualmente a su compraventa para revenderlos; debe justificarse la reventa dentro del año siguiente a la adquisición.";
       sourceUrl = resaleLegal.url;
       rateReason = "Exención provisional de ITP para adquisición por revendedor habitual con destino efectivo a reventa. Debe acreditarse la venta del vehículo dentro del año siguiente; si no se cumple, habrá que presentar la autoliquidación e ingresar la cuota e intereses de demora.";
     }
+    if (ruleId === "USED-VEHICLE-RESELLER-RESALE-1Y") {
+      return reply({status:"calculated",message:rateReason,rate:0,tax:0,base,ruleId,legalBasis,sourceUrl,jurisdiction:legalInfo.name,rateReason,filingExempt:false,filingRequired:true,provisionalExemption:true,resaleDeadlineMonths:12,selected:["Exención provisional para reventa"],warnings:["La cuota de ITP es cero por exención provisional, pero no debes interpretar esto como ausencia automática de trámite: presenta el modelo o documento de exención con cuota cero que exija la Hacienda competente para realizar el cambio de titularidad. En Cataluña, la Agencia Tributaria exige presentar el modelo 620 con cuota cero.","Debes acreditar la reventa dentro del año siguiente a la adquisición. Si no se acredita, presenta la autoliquidación complementaria e ingresa la cuota con los intereses de demora."]});
+    }
     if (filingExempt) {
-      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base,...(ruleId === "USED-VEHICLE-RESELLER-RESALE-1Y" ? {provisionalExemption:true,resaleDeadlineMonths:12} : {})});
+      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base});
     }
     const warnings: string[] = [];
     if (tableDirect > 0) warnings.push("El valor final de tablas oficiales se ha introducido manualmente. El servidor no consulta automáticamente el catálogo de valoración de cada administración ni verifica que el importe corresponda a la versión exacta del vehículo.");
