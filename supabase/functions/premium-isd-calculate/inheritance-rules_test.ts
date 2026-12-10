@@ -284,6 +284,45 @@ Deno.test("unqualified but reviewed business assets do not receive relief",()=>{
   expect(inventory.assets[0].businessRelief?.qualifies,false,"no relief when eligibility review says not qualified");
 });
 
+
+Deno.test("article 31 inheritance participations apply the 99 percent reduction to each eligible heir",()=>{
+  const inventory=calculateEstateInventory([{
+    description:"Participaciones SL",kind:"shares",grossValue:n(2000000,"share value"),ownership:10000n,
+    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(1000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,individualParticipationBasisPoints:n(5,"individual percent",100),familyParticipationBasisPoints:0n,paidManagement:true,entityNotPrimarilyAssetManagement:true},
+  }]);
+  const result=calculateInheritanceDistribution({
+    assets:inventory.total,businessReliefAssets:inventory.assets,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
+    beneficiaries:[{name:"Heredera grupo III",referenceId:"H3",group:"III",share:10000n}],
+  });
+  expect(result.beneficiaries[0].businessReliefReduction,99000000n,"article 31 reduction equals 99 percent of one million euros");
+});
+
+Deno.test("article 31 group IV route applies only to the named and verified heir",()=>{
+  const inventory=calculateEstateInventory([{
+    description:"Participaciones SL",kind:"shares",grossValue:n(2000000,"share value"),ownership:10000n,
+    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(1000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,individualParticipationBasisPoints:n(5,"individual percent",100),paidManagement:true,entityNotPrimarilyAssetManagement:true,groupIVQualifiedBeneficiaryReferences:["H4"],groupIVEvidenceReviewed:true},
+  }]);
+  const result=calculateInheritanceDistribution({
+    assets:inventory.total,businessReliefAssets:inventory.assets,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
+    beneficiaries:[{name:"Trabajador",referenceId:"H4",group:"IV",share:10000n}],
+  });
+  expect(result.beneficiaries[0].businessReliefReduction,99000000n,"verified group IV heir receives article 31 reduction");
+});
+
+Deno.test("business relief rejects inconsistent group IV references and non-proportional asset award",()=>{
+  let badReference=false;
+  try{
+    const inventory=calculateEstateInventory([{description:"Negocio",kind:"business",grossValue:n(100000,"value"),ownership:10000n,businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,deceasedActiveDirect:true,deceasedReceivesIncome:true,groupIVQualifiedBeneficiaryReferences:["NOPE"],groupIVEvidenceReviewed:true}}]);
+    calculateInheritanceDistribution({assets:inventory.total,businessReliefAssets:inventory.assets,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,beneficiaries:[{name:"Heredero II",referenceId:"H2",group:"II",share:10000n}]});
+  }catch{badReference=true;}
+  expect(badReference,true,"unknown group IV reference rejected");
+  let badAllocation=false;
+  try{calculateEstateInventory([{description:"Negocio",kind:"business",grossValue:n(100000,"value"),ownership:10000n,businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:false,deceasedActiveDirect:true,deceasedReceivesIncome:true}}]);}catch{badAllocation=true;}
+  expect(badAllocation,true,"asset allocation not reviewed rejected");
+});
+
 Deno.test("estate inventory permits only one identified deceased habitual residence",()=>{
   let rejected=false;
   try{calculateEstateInventory([
