@@ -197,7 +197,7 @@ async function submitAuth(event) {
     } else if (/user already registered/i.test(raw)) {
       message = "Este correo ya tiene una cuenta. Vuelve a «Iniciar sesión» o recupera la contraseña.";
     } else if (/password should be at least/i.test(raw)) {
-      message = "La contraseña debe tener al menos 6 caracteres.";
+      message = "La contraseña debe tener al menos 12 caracteres.";
     }
     setAuthMessage(message, "error");
   } finally {
