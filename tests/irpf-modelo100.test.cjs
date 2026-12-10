@@ -465,8 +465,10 @@ test("Aragón 2025: mínimo por edad y deducción de mayores de 70 años", () =>
   assert.match(edge, /age>65\?1150:0/);
   assert.match(edge, /age>75\?1400:0/);
   assert.match(edge, /age>70&&net<=23000\?75:0/);
+  assert.match(edge, /age>=65&&community!=="Aragón"/);
   assert.match(edge, /modelo100Boxes\["0878"\]=aragonOver70Deduction/);
   assert.match(basic, /age>70&&net<=23000\?75:0/);
+  assert.match(basic, /age>=65&&community!=="Aragón"/);
   assert.match(basic, /age>65\?1150:0/);
   assert.match(client, /aragonOver70Deduction/);
   assert.match(html, /max="120"/);
