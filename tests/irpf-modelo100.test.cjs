@@ -481,3 +481,20 @@ test("Aragón 2025: mínimo por edad y deducción de mayores de 70 años", () =>
   assert.equal(deduction(71, 23000), 75);
   assert.equal(deduction(71, 23000.01), 0);
 });
+
+test("Aragón 2025: alquiler por dación en pago aplica 10% sobre base máxima 4.800 € y casilla 0876", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(aragonDationRent,4800\)\*\.10/);
+  assert.match(edge, /modelo100Boxes\["0876"\]=aragonDationDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1170"\]=String\(aragonDationDeduction\)/);
+  assert.match(client, /aragonDationRent: num/);
+  assert.match(basic, /Math\.min\(aragonDationRent,4800\)\*\.10/);
+  assert.match(html, /id="aragon-dation-rent"/);
+  const deduction = rent => Math.min(rent,4800)*.10;
+  assert.equal(deduction(2000),200);
+  assert.equal(deduction(4800),480);
+  assert.equal(deduction(6000),480);
+});
