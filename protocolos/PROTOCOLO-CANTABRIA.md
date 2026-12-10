@@ -242,3 +242,12 @@ Durante la revisión del código real de Cantabria en `supabase/functions/premiu
 - **Estado de ejecución:** prueba añadida al repositorio, pero no ejecutada localmente ni confirmada aún por una ejecución verde de GitHub Actions. No declarar validada hasta obtener esa evidencia.
 
 **Pendiente asociado:** revisar la regla de copropiedad del artículo 9.6 (participación mínima equivalente al usufructo vitalicio y regla del 50 % si el usufructo representa más) y la interacción del límite de 300.000 € con el apartado 7. El cambio corrige el porcentaje, pero no certifica por sí solo todos los requisitos de elegibilidad.
+
+
+## 18. Evidencia de pruebas y bloqueos (10/12/2026)
+- La suite de reglas de vehículos Premium ejecutada por GitHub Actions en el commit `bba895a85cd814e0841ef69a4d0b56604fb53ebd` terminó **SUCCESS**. Incluye type-check del Edge Function y pruebas del ruleset regional; el test de Cantabria no debe quedar acoplado a esta suite y se trasladó a la suite de vivienda.
+- La suite de vivienda ejecutada en el commit `fa47260fea19804bc220706aeb7729a31ba2a337` obtuvo **11 passed / 1 failed**. La nueva prueba de Cantabria sobre el 3 % por discapacidad ≥65 % pasó. La única prueba fallida es una regresión previa de Baleares: la interfaz no contiene la cadena esperada `simulaciones separadas por sujeto pasivo`. No se ha modificado la interfaz balear porque queda fuera del alcance de Cantabria; debe investigarse y corregirse en su propia tarea.
+- La ejecución de CodeQL fue cancelada por la sucesión de commits durante esta intervención. No existe aún resultado CodeQL verde para el estado final.
+- Se retiró el test de Cantabria de la suite de vehículos y quedó incorporado a `supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts`, que es la suite correspondiente.
+
+**Bloqueo de cierre:** la corrección del porcentaje del 3 % está confirmada en código y su prueba específica pasó; sin embargo, el bloque de Cantabria aún no está listo para activar. La lógica actual de copropiedad para discapacidad ≥65 % y 33–64 % usa una condición agregada de todos los adquirentes, mientras el artículo 9.3.b y 9.6 exige reglas de participación mínima ligadas al usufructo vitalicio. Es necesario implementar y probar el cálculo individual de esas participaciones antes de considerar completado ITP vivienda Cantabria.
