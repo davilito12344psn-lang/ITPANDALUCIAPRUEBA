@@ -2,6 +2,7 @@
 
 Fecha de auditoría inicial: 10/12/2026  
 Rama de trabajo: `feature/irpf-modelo100-ccaa-audit`  
+Versión de los motores IRPF Básico/Premium: 1.0.0  
 Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2; Modelo D-100 oficial y normativa estatal/autonómica aplicable.
 
 ## 1. Alcance real encontrado antes de corregir
