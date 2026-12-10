@@ -14,7 +14,10 @@ export type CantabriaAjdDocument =
   | "habitual_home"
   | "mortgage_loan"
   | "vat_waiver"
-  | "protected_public_housing";
+  | "protected_public_housing"
+  | "youth_entrepreneur_company"
+  | "industrial_park_productive_use"
+  | "qualifying_guarantee_entity";
 
 export type CantabriaAjdHomeBenefit =
   | "none"
@@ -28,6 +31,8 @@ export interface CantabriaAjdInput {
   document: CantabriaAjdDocument;
   /** Confirmed taxable base under state AJD rules, not necessarily purchase price. */
   taxableBase: number;
+  /** Confirms a first notarial copy, valuable/registrable and not subject to ISD, TPO or OS. */
+  qualifiesForVariableNotarialAjd?: boolean;
   /** Full property value is required to apply the statutory 300,000 € cap. */
   propertyValue?: number;
   /** Official municipality name and taxable event date for the rural reduced rate. */
@@ -49,10 +54,28 @@ export interface CantabriaAjdInput {
   reducedRateRequestedInDeed?: boolean;
   /** For mortgage loans, the taxable person is the lender under state law. */
   mortgageTaxpayer?: "lender" | "borrower" | "unknown";
-  /** Unsupported special situations are rejected instead of guessed. */
-  youthEntrepreneurCompany?: boolean;
-  industrialParkProductiveUse?: boolean;
-  guaranteeCompanyOrPublicEntity?: boolean;
+  /** Young-entrepreneur company requirements under art. 13.8. */
+  allCompanyShareholdersUnder36?: boolean;
+  companyFiscalDomicileCantabria?: boolean;
+  companyUseOfProperty?: "fiscal_domicile" | "workplace";
+  fiveYearCompanyCommitment?: boolean;
+  companyFormActivityAndMajorityMaintained?: boolean;
+  deedIdentifiesShareholdersAgesSharesAndPurpose?: boolean;
+  /** Industrial/business park requirements under art. 13.10. */
+  qualifyingIndustrialPark?: boolean;
+  companyEstablishedInPark?: boolean;
+  productiveUseAndFiscalDomicileOrWorkplace?: boolean;
+  activityStartedWithinLegalWindow?: boolean;
+  employmentIncreasePercent?: number;
+  newlyCreatedCompany?: boolean;
+  newCompanyNetEmploymentIncrease?: boolean;
+  directJobsExpectedWithinTwoYears?: number;
+  swornStatementForMoreThan100Jobs?: boolean;
+  vatExemptionWaiverInDeed?: boolean;
+  /** Guarantee entity requirements under art. 13.11. */
+  guaranteeEntityType?: "mutual_guarantee_company" | "public_sector_company";
+  cantabriaPublicOwnershipPercent?: number;
+  qualifyingGuaranteeRightOperation?: boolean;
   priorValuationFeeDeduction?: number;
   specialOrExemptOperation?: boolean;
 }
@@ -65,12 +88,10 @@ function assertMoney(name: string, value: number) {
 
 export function calculateCantabriaAjd(input: CantabriaAjdInput) {
   assertMoney("Base imponible", input.taxableBase);
+  if (input.qualifiesForVariableNotarialAjd !== true) throw new Error("Debe confirmarse que es primera copia de documento notarial evaluable e inscribible, no sujeta a ISD, TPO ni Operaciones Societarias.");
   if (input.propertyValue !== undefined) assertMoney("Valor total del inmueble", input.propertyValue);
   if (input.priorValuationFeeDeduction !== undefined) assertMoney("Deducción de tasa de valoración", input.priorValuationFeeDeduction);
   if (input.specialOrExemptOperation) throw new Error("Operación exenta o especial no cubierta: no se calcula una cuota automática.");
-  if (input.youthEntrepreneurCompany || input.industrialParkProductiveUse || input.guaranteeCompanyOrPublicEntity) {
-    throw new Error("Régimen especial empresarial o de garantía pendiente de modelización y acreditación.");
-  }
   if (input.priorValuationFeeDeduction && input.priorValuationFeeDeduction > 0) {
     throw new Error("La deducción de tasa de valoración previa requiere verificar expediente, identidad del sujeto pasivo, vigencia y límites; debe revisarse manualmente.");
   }
@@ -135,6 +156,64 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
     case "vat_waiver":
       rate = 0.02;
       label = "Renuncia expresa a la exención de IVA";
+      break;
+    case "youth_entrepreneur_company":
+      if (input.allCompanyShareholdersUnder36 !== true
+        || input.companyFiscalDomicileCantabria !== true
+        || !input.companyUseOfProperty
+        || input.fiveYearCompanyCommitment !== true
+        || input.companyFormActivityAndMajorityMaintained !== true
+        || input.deedIdentifiesShareholdersAgesSharesAndPurpose !== true) {
+        throw new Error("No se acreditan todos los requisitos del artículo 13.8 para sociedad participada íntegramente por jóvenes empresarios y mantenimiento durante cinco años.");
+      }
+      rate = 0.001;
+      label = "Sociedad de jóvenes empresarios: domicilio fiscal o centro de trabajo";
+      capped = true;
+      if (!Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar el límite reducido de 300.000 €.");
+      if (Math.abs(input.taxableBase - input.propertyValue!) > 0.01) throw new Error("La base AJD y el valor total del inmueble deben coincidir o revisarse manualmente antes de aplicar el límite.");
+      break;
+    case "industrial_park_productive_use": {
+      if (input.qualifyingIndustrialPark !== true
+        || input.companyEstablishedInPark !== true
+        || input.productiveUseAndFiscalDomicileOrWorkplace !== true
+        || input.activityStartedWithinLegalWindow !== true
+        || input.vatExemptionWaiverInDeed === true) {
+        throw new Error("No se acreditan los requisitos del artículo 13.10 para inmueble productivo en polígono o parque empresarial; tampoco puede concurrir renuncia a la exención de IVA.");
+      }
+      const jobs = input.directJobsExpectedWithinTwoYears ?? 0;
+      if (!Number.isFinite(jobs) || jobs < 0) throw new Error("Previsión de empleo directo no válida.");
+      if (jobs > 100) {
+        if (input.swornStatementForMoreThan100Jobs !== true) throw new Error("Para el tipo del 0,1 % por más de 100 empleos directos se exige declaración jurada de cumplimiento futuro.");
+        rate = 0.001;
+        label = "Polígono/parque empresarial: previsión de más de 100 empleos directos";
+      } else {
+        const increase = input.employmentIncreasePercent ?? 0;
+        if (!Number.isFinite(increase) || increase < 0) throw new Error("Incremento de empleo no válido.");
+        const qualifiesEmployment = input.newlyCreatedCompany === true
+          ? input.newCompanyNetEmploymentIncrease === true
+          : increase >= 10;
+        if (!qualifiesEmployment) throw new Error("No se acredita incremento de empleo mínimo del 10 % o aumento neto de empleo en empresa de nueva creación.");
+        rate = 0.005;
+        label = "Polígono/parque empresarial: incremento mínimo de empleo";
+      }
+      capped = true;
+      if (!Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar el límite reducido de 300.000 €.");
+      if (Math.abs(input.taxableBase - input.propertyValue!) > 0.01) throw new Error("La base AJD y el valor total del inmueble deben coincidir o revisarse manualmente antes de aplicar el límite.");
+      break;
+    }
+    case "qualifying_guarantee_entity":
+      if (input.qualifyingGuaranteeRightOperation !== true) throw new Error("La operación debe formalizar constitución o cancelación de derechos reales de garantía.");
+      if (input.guaranteeEntityType === "mutual_guarantee_company") {
+        rate = 0.003;
+      } else if (input.guaranteeEntityType === "public_sector_company") {
+        if (!Number.isFinite(input.cantabriaPublicOwnershipPercent) || input.cantabriaPublicOwnershipPercent! < 95) {
+          throw new Error("La entidad del sector público empresarial debe estar participada por Cantabria al menos en un 95 %.");
+        }
+        rate = 0.003;
+      } else {
+        throw new Error("Debe acreditarse que el sujeto pasivo es una sociedad de garantía recíproca o entidad pública empresarial cualificada.");
+      }
+      label = "Entidad de garantía cualificada";
       break;
     default: {
       const exhaustive: never = input.document;
