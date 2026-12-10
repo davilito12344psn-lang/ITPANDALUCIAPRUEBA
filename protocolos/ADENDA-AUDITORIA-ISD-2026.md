@@ -81,3 +81,36 @@ La lógica actual cubre parte de estos requisitos mediante casillas, pero no mod
 - ATRIAN, información oficial de Sucesiones y Donaciones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos.html
 
 **Próxima fase:** convertir los hallazgos abiertos en especificación de corrección, implementar pruebas de frontera y de regresión en esta rama, y solo después modificar los motores ISD.
+
+
+## 7. Corrección implementada en la rama de auditoría
+
+### ISD-009 — Plazo de escritura para donaciones dinerarias anteriores a 2026
+**Severidad: alta. Estado: corregido en la rama; pendiente de pruebas integrales.**
+
+Se detectó que el motor aplicaba el requisito del plazo máximo de un mes para formalizar en documento público una donación dineraria solo en ciertos supuestos de 2026, pero podía aceptar una donación dineraria anterior a 2026 con documento público fuera de plazo. La redacción anterior del artículo 40 de la Ley 5/2021 ya exigía, para metálico, formalizar el documento público dentro del mes siguiente a la entrega, además de justificar y manifestar el origen de los fondos.
+
+**Cambio aplicado en rama `audit/isd-legal-and-engine-fixes`:**
+- JavaScript gratuito: la bonificación por donación dineraria requiere ahora que la casilla de escritura dentro de plazo esté marcada, salvo la excepción legal de metálico de hasta 5.000 € para hechos imponibles desde 2026.
+- Edge Function Premium: misma condición aplicada en servidor.
+- HTML: se aclara que el plazo también afecta a hechos imponibles anteriores a 2026.
+
+**Commits:**
+- `12c7130f47f1ebf5c0f3821cad581ab3d04c2c2a` — JavaScript.
+- `be0491e5ba44c3c1facead917ee0d6cb672a2782` — Edge Function.
+- `cea13826864e626d6fc9b65289d543b21316acad` — etiqueta explicativa HTML.
+
+### Matriz mínima de regresión pendiente
+
+| Fecha del devengo | Tipo | Base imponible | Documento público | Dentro de 1 mes | Resultado esperado del requisito documental |
+|---|---|---:|---|---|---|
+| 2025 | Metálico | 2.000 € | Sí | No | No cumple |
+| 2025 | Metálico | 2.000 € | Sí | Sí | Cumple, si origen de fondos justificado y manifestado |
+| 2026 | Metálico | 5.000 € | No | No aplica | Excepción documental, si se declara espontáneamente |
+| 2026 | Metálico | 5.000,01 € | Sí | No | No cumple |
+| 2026 | Metálico | 5.000,01 € | Sí | Sí | Cumple, si origen de fondos justificado y manifestado |
+| 2026 | Bien no dinerario cuya transmisión no exige escritura | 5.000 € | No | No aplica | Excepción documental |
+| 2026 | Bien no dinerario cuya transmisión no exige escritura | 5.000,01 € | Sí | Entrega simultánea | Cumple |
+| 2026 | Bien cuya transmisión exige documento público | Cualquier importe | No | No aplica | No cumple |
+
+La tabla no cubre por sí sola el umbral acumulado trienal ni las donaciones dinerarias aplazadas; ambos continúan como bloqueos/pendientes de modelado y pruebas. No se ha desplegado la Edge Function ni publicado la rama.
