@@ -742,3 +742,20 @@ Archivos nuevos:
 - `supabase/functions/premium-isd-calculate/accumulation_test.ts`
 
 El workflow de pruebas ISD se ha ampliado para ejecutar la nueva suite. La creación del motor aislado no elimina los bloqueos existentes ni habilita todavía la liquidación automática de operaciones acumuladas. No se ha desplegado ni se ha modificado producción.
+
+
+## 44. Verificación y corrección de la primera versión del motor de acumulación
+
+La primera ejecución del workflow (run 75, commit `3ca19818d39705461b9b3df57847b9059c5f5d49`) detectó un error de TypeScript en la construcción del resultado. Se corrigió la referencia a la base actual y se revisaron los vectores numéricos: los límites de la tarifa se expresan en céntimos, por lo que la primera expectativa de prueba no correspondía a los tramos reales. La prueba principal se corrigió usando la tarifa andaluza vigente.
+
+Comprobación independiente de aritmética entera:
+- Base liquidable anterior: 600.000,00 €.
+- Base liquidable actual: 600.000,00 €.
+- Base liquidable teórica: 1.200.000,00 €.
+- Cuota íntegra teórica de tarifa: 275.620,00 €.
+- Coeficiente grupo III: 1,5.
+- Cuota tributaria teórica: 413.430,00 €.
+- Tipo medio efectivo redondeado: 34,45 %.
+- Cuota de la adquisición actual antes de bonificaciones: 206.700,00 €.
+
+La corrección se ha incorporado a `accumulation.ts` y `accumulation_test.ts`. El workflow quedó actualizado para incluir la suite. **No se ha obtenido todavía un resultado CI satisfactorio posterior a estas correcciones**; por tanto, no se declara superada la suite ni se integra el helper en el cálculo productivo. El motor sigue aislado y no modifica las liquidaciones existentes.
