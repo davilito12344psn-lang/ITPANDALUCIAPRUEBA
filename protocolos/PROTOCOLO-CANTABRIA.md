@@ -176,3 +176,57 @@ Fuente primaria: Ley de Cantabria 5/2026, apartados diez a trece del artículo 2
 **Confirmado con fuente primaria:** vigencia de la Ley 5/2026 desde 01/05/2026; tarifa progresiva vivienda habitual 7 %/9 %; edad inferior a 40 años para la vía modificada; condiciones detalladas del tipo 5 % por rehabilitación inmediata; plazo de 30 días hábiles y uso del modelo 601 como carta de pago en el procedimiento general ACAT.
 
 **No confirmado todavía:** tipo general residual vigente, contenido íntegro y condiciones de todos los apartados 3 y 5 del artículo 9, modelo y procedimiento concreto de vehículos, valoración oficial de vehículos, instrucciones técnicas de presentación por modalidad, texto consolidado vigente completo y todos los beneficios de ISD/AJD. No construir reglas de cálculo para estos puntos hasta completar el contraste.
+
+
+## 14. Matriz fiscal ampliada — ITP vivienda, vehículos y AJD
+### 14.1 ITP vivienda usada: reglas vigentes verificadas
+La versión consolidada del BOE del Decreto Legislativo 62/2008, con última actualización publicada el 30/04/2026, contiene en su artículo 9 estas reglas:
+- Tipo general: **9 %** para transmisiones de inmuebles y constitución/cesión de derechos reales sobre ellos, salvo derechos reales de garantía.
+- Vivienda habitual: tarifa progresiva **7 % hasta 300.000 € y 9 % por el exceso**.
+- Tipo reducido del **4 %** para vivienda habitual cuando concurra alguno de estos supuestos: familia numerosa/cónyuge o familia monoparental; discapacidad entre 33 % y menos de 65 %; adquirente menor de 40 años; vivienda de protección pública no exenta; o vivienda situada en municipio incluido en la delimitación oficial de riesgo de despoblamiento.
+- Copropiedad y discapacidad 33–64 %: la regla del artículo 9.3.b) incluye condición de participación mínima basada en el usufructo vitalicio y regla del 50 % si el usufructo supera ese porcentaje. No simplificar a un prorrateo genérico.
+- Copropiedad y edad inferior a 40 años: el 4 % solo corresponde a adquirentes que cumplan el requisito y en proporción a su participación.
+- Tipo reducido del **5 %** por rehabilitación inmediata: aplicar todos los requisitos y controles temporales del apartado 12.2.
+- Tipo del **4 %** para determinados inmuebles en operaciones exentas de IVA conforme al artículo 20.1.20.º y 22.º LIVA, con adquirente sujeto pasivo de IVA y derecho a deducción total/parcial o destino previsible que genere derecho a deducción, y sin renuncia a la exención. Es un supuesto profesional/empresarial específico, no una tarifa residencial general.
+- Tipo reducido del **3 %** para vivienda habitual del adquirente con discapacidad igual o superior al 65 %, con reglas de copropiedad basadas en participación mínima equivalente al usufructo vitalicio y regla del 50 % cuando proceda.
+- Los tipos reducidos del artículo 9, excepto el supuesto del apartado 5, se limitan a los primeros 300.000 € de valor del inmueble; el exceso tributa al tipo general. Aplicar esta regla conforme al apartado 7.
+- Para los tipos reducidos, el artículo 9.9 exige solicitud expresa en el documento de transmisión/promesa/opción o rectificación/subsanación en un máximo de tres meses desde que finaliza el plazo de autoliquidación, con la salvedad específica del apartado 4.
+- Bonificación del 99 % para determinadas operaciones entre entidades del sector público institucional íntegramente participadas por la Administración autonómica, si el sujeto pasivo es una de esas entidades.
+- Deducción de la tasa de valoración previa de inmuebles en TPO solo si se cumplen todas las condiciones del artículo 9.11.
+
+### 14.2 ITP vehículos usados: artículo 11 confirmado
+La redacción vigente del artículo 11 del texto refundido (BOE consolidado a 30/04/2026) confirma:
+- Tipo general de bienes muebles: **6 %**.
+- Turismos y todoterrenos no históricos con más de 10 años: cuota mínima según cilindrada: hasta 999 cc, 45 €; 1.000–1.499 cc, 60 €; 1.500–1.999 cc, 90 €.
+- Vehículos comerciales/industriales excepto camiones: cuotas mínimas según antigüedad y cilindrada: más de 12 años (50/60/100 € por bandas hasta 1.499, 1.500–1.999 y más de 1.999 cc); de 8 a 12 años (95/115/265 €); de 5 a 8 años (190/265/340 €).
+- Ciclomotores y motocicletas durante el primer año desde matriculación: cuotas mínimas diferenciadas para gasolina por cilindrada y eléctricos por potencia kW, con tabla completa en el artículo 11.
+- Resto de vehículos: tipo del 6 %.
+
+**Corrección importante de interpretación:** el texto legal califica estas cuantías como **cuotas mínimas**. La regla de cálculo debe ser mayor entre el 6 % de la base liquidable y la cuota mínima aplicable, no cuota fija sustitutiva del 6 %. La configuración JSON actual del proyecto expresa esa idea, pero requiere pruebas de bandas y no se considera validada por el mero hecho de existir.
+
+**Límites de cobertura:** la tabla no proporciona una cuota especial para camiones ni para cualquier clase no listada; los históricos están expresamente excluidos de la tabla de turismos/todoterrenos y deben pasar por el resto de la regla legal, no heredar mínimos.
+Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
+
+### 14.3 AJD: tipos identificados en el artículo 13
+- Tipo general de documentos notariales inscribibles y evaluables no sujetos a ISD ni a TPO/OS: **1,5 %**.
+- Escrituras que protocolicen adquisición de vivienda habitual: **1 %**.
+- Préstamos con garantía hipotecaria: **2 %** (determinar sujeto pasivo conforme a normativa estatal vigente, no asumir que es el prestatario).
+- Tipo reducido **0,1 %** para ciertos documentos notariales de adquisición de vivienda habitual si concurre familia numerosa/monoparental, discapacidad 33–64 % o vivienda en municipio de riesgo de despoblamiento, sujeto a requisitos específicos de copropiedad y solicitud.
+- Viviendas de Protección Pública no exentas: **0,1 %** en los actos/contratos relacionados.
+- Renuncia expresa a exención IVA en escritura: **2 %**.
+- Hay regímenes específicos para sociedades mercantiles de jóvenes empresarios y para inmuebles de uso productivo en polígonos/parques empresariales; deben extraerse completos antes de programar.
+- La adquisición de vivienda habitual por sí sola puede dar 1 %; el 0,1 % requiere acreditar uno de los supuestos especiales. No aplicar ambos simultáneamente.
+Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
+
+## 15. Auditoría del código existente — primer hallazgo
+Se ha inspeccionado el repositorio y existe ya:
+- itp-vivienda-territorios.js, con Cantabria en el selector territorial y referencia al Decreto Legislativo 62/2008.
+- itp-vehiculos-premium-rules-2026.json, con un bloque cantabria que contiene tipo general 6 % y reglas de cuotas mínimas para turismos/todoterrenos, comerciales/industriales y motocicletas/ciclomotores.
+- itp-vehiculos-gratis.js, que en el estado actual calcula tipos y mínimos de manera genérica y no acredita que el flujo gratuito ya seleccione correctamente Cantabria.
+
+**No se ha cambiado aún el motor de cálculo.** La inspección revela que el bloque de Cantabria del JSON es un punto de partida, no una validación. Deben verificarse los intervalos exactos (especialmente límites de cilindrada y años), la regla de base imponible estatal, vehículos históricos, camiones, motores eléctricos, y que la función consumidora realmente aplique las cuotas mínimas con el mayor entre cuota porcentual y mínimo. También se debe comprobar que el selector de vivienda no active una regla de Cantabria solo por elegir la comunidad, sin validar requisitos.
+
+## 16. Fuentes primarias de esta ampliación
+- Texto consolidado del Decreto Legislativo 62/2008, actualización 30/04/2026, artículos 9, 11 y 13: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
+- Ley de Cantabria 5/2026, publicación original y reformas de artículo 9: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-10431
+- Catálogo oficial ACAT, procedimiento 530: https://aplicacionesweb.cantabria.es/sede/catalogo-de-tramites/tramite/impuesto-sobre-transmisiones-patrimoniales-y-actos-juridicos-documentados/530/pdf/30b7deb742b22b0a5d35e15299d600d8b0e08d6fac760d8f6e95bf09a1bfef46
