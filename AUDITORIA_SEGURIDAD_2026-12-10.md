@@ -203,3 +203,6 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - owner-dashboard v12 distingue el acceso administrativo del plan comercial y muestra estados de suscripción con fechas.
 - La pantalla de cuenta muestra Administración como acceso separado del plan de pago; cache busting actualizado a plan-entitlements-20261210-5.
 - Rango Cliente incorporado al selector del propietario y validado en el servidor; su acceso a herramientas personales requiere Particular activo.
+- Panel del propietario actualizado: al cambiar el rango propone Cliente→Particular, Premium→Premium, Profesional→Profesional y Usuario/Registrado/Administrador→Gratuito; Autónomo y Gestoría siguen disponibles como selección manual.
+- Al seleccionar una cuenta existente, el formulario carga su rango actual y conserva el plan con la opción No modificar; no cambia de rango por defecto.
+- Se excluye la cuenta propietaria del selector de cuentas modificables.
