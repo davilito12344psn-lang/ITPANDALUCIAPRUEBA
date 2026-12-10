@@ -1,0 +1,37 @@
+const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
+const root = new URL("../../../../", import.meta.url);
+const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
+
+function assert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message);
+}
+
+Deno.test("Baleares: la bonificación del 100 % exige primera vivienda y plena propiedad", () => {
+  assert(engine.includes("firstHome&&fullOwnership&&balearicOwnership>=50"),
+    "El 100 % requiere primera vivienda y al menos el 50 % en plena propiedad.");
+  assert(html.includes("adquirir al menos el 50 % en plena propiedad"),
+    "La interfaz debe distinguir plena propiedad de usufructo o derecho de uso.");
+});
+
+Deno.test("Baleares: una adquisición parcial exige el valor total del inmueble", () => {
+  assert(engine.includes("fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0"),
+    "No debe confundirse la base de la participación adquirida con el valor total.");
+  assert(html.includes("cuando adquieras una participación"),
+    "La interfaz debe advertir que el valor total es obligatorio para compras parciales.");
+});
+
+Deno.test("Baleares: la bonificación agraria del 99 % no se acumula automáticamente con otros regímenes especiales", () => {
+  assert(engine.includes("balearicAgriculturalRural&&(balearicParcbit||balearicNoVatWaiver||balearicVpl)"),
+    "La bonificación agraria debe quedar separada de ParcBit, no renuncia a IVA y VPL.");
+  assert(engine.includes("los supuestos especiales seleccionados no se combinan automáticamente"),
+    "El servidor debe advertir de incompatibilidad y pedir simulaciones independientes.");
+});
+
+Deno.test("Baleares: la simulación personal se realiza por sujeto pasivo", () => {
+  assert(html.includes("simulación independiente por cada adquirente"),
+    "La interfaz debe indicar una simulación independiente por adquirente.");
+  assert(html.includes("autoliquidaciones individuales"),
+    "La interfaz debe informar de la individualización de autoliquidaciones.");
+  assert(engine.includes("balearicAllBuyers"),
+    "El servidor debe comprobar la confirmación de cálculo individual.");
+});
