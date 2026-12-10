@@ -450,7 +450,7 @@ Deno.serve(async (req: Request) => {
       const resaleLegal = region === "pais-vasco" && foralTerritory === "alava"
         ? {basis:"Norma Foral 11/2003 de Álava, art. 69.Uno.B.18.",url:"https://www.araba.eus/botha/Boletines/2003/043/2003_043_02488.pdf"}
         : region === "pais-vasco" && foralTerritory === "bizkaia"
-          ? {basis:"Norma Foral 1/2011 de Bizkaia, art. 58.B.21.",url:"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf?idioma=CA"}
+          ? {basis:"Norma Foral 1/2011 de Bizkaia, art. 58.21",url:"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf?idioma=CA"}
           : region === "pais-vasco" && foralTerritory === "gipuzkoa"
             ? {basis:"Norma Foral 18/1987 de Gipuzkoa, art. 41.I.B.19.",url:"https://www.gipuzkoa.eus/documents/2456431/2854433/NF+18-1987+(2025).pdf/fd85880e-c8c0-641d-eead-3869889f88ad?t=1747374492563"}
             : region === "navarra"
