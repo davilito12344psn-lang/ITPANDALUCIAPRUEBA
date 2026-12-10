@@ -79,6 +79,10 @@
     }
   }
   function calculate() {
+    const selectedRegion=$("house-region")?.value||"andalucia";
+    if($("house-free-full-ownership")?.checked!==true) throw new Error("La calculadora gratuita está pensada para la compra del 100 % de una vivienda. Para calcular una participación, varios compradores con situaciones distintas u otra operación especial, utiliza el simulador Premium.");
+    if(["navarra","pais-vasco"].includes(selectedRegion)) throw new Error("Navarra y País Vasco tienen reglas forales específicas. Para evitar una estimación incompleta, estos casos deben revisarse en el simulador avanzado.");
+
     const region=$("house-region")?.value||"andalucia";
     const baseInput=$("house-base");
     let base=parseEuro(baseInput?.value);
@@ -101,7 +105,7 @@
     if(region==="andalucia"&&$("house-andalucia-storm-replacement-free")?.checked===true)throw new Error("Andalucía: has indicado una adquisición de sustitución por daños de las borrascas de 2026. No mostramos una cuota ordinaria porque puede corresponder un tipo extraordinario del 0 % o del 3,5 % sujeto a requisitos territoriales y documentales. Revisa la norma y solicita una comprobación documental antes de liquidar.");
     const declaredPropertyValue=parseEuro($("house-property-value")?.value);
     if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
-    if(region==="andalucia"&&declaredPropertyValue<=0)throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente. Es necesario para comprobar correctamente los límites de 150.000 € y 250.000 €, aunque compres solo una parte.");
+    if(region==="andalucia"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)throw new Error("Para esta operación necesitamos revisar el valor total del inmueble en el simulador avanzado.");
     const propertyValue=declaredPropertyValue>0?declaredPropertyValue:base;
     if(propertyValue+0.01<base)throw new Error("El valor total del inmueble no puede ser inferior a la base imponible de tu participación.");
     const use=$("house-use")?.value||"other";
