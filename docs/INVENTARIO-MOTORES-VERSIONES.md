@@ -511,3 +511,10 @@ Se ha ampliado el mapa de propiedad a nivel de función:
 - `modelos-complementarios.js`: modelos 111, 115, 180, 190, 390, 347, 349, 720 y 036 son bloques distintos; no atribuir todo el archivo a un único motor.
 
 Detalle y reglas en [DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md](DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md). Los componentes ambiguos siguen bloqueando cualquier automatización de versiones.
+
+
+## 35. Primera comprobación lógica de idempotencia
+
+Se ejecutó un harness determinista en memoria con 15 comprobaciones basadas en DR-01 a DR-14 (el caso DR-10 se probó en recepción y repetición). Resultado: 15/15 resultados esperados. El informe está en [RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md](RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md).
+
+Este resultado solo valida la lógica conceptual de decisión e idempotencia. No es un detector real, no lee diffs de Git y no prueba persistencia, concurrencia, integración, despliegues ni escritura del manifiesto. El siguiente paso es construir fixtures reproducibles a partir de diffs reales y ejecutar un prototipo local sin escritura. Automatización sigue desactivada.
