@@ -11,6 +11,7 @@ export interface StandardConsolidationInput {
   effectiveAverageRateBasisPoints: bigint; // 100 = 1.00%; 10,000 = 100%
   initialDeclarationReference: string;
   initialDeclarationDate: string; // YYYY-MM-DD
+  constitutionDate: string; // YYYY-MM-DD
   extinctionDate: string; // YYYY-MM-DD
   firstBareOwner: boolean;
   singleUsufruct: boolean;
@@ -68,9 +69,10 @@ export function calculateStandardConsolidation(x: StandardConsolidationInput): S
   if (!x.initialDeclarationReference.trim() || x.initialDeclarationReference.length > 100) {
     throw new Error("Indica la referencia de la autoliquidación inicial.");
   }
-  const initialDate = validDate(x.initialDeclarationDate, "La fecha de la autoliquidación inicial");
+  validDate(x.initialDeclarationDate, "La fecha de la autoliquidación inicial");
+  const constitutionDate = validDate(x.constitutionDate, "La fecha de constitución del usufructo");
   const extinctionDate = validDate(x.extinctionDate, "La fecha de extinción");
-  if (extinctionDate < initialDate) throw new Error("La fecha de extinción no puede ser anterior a la autoliquidación inicial.");
+  if (extinctionDate < constitutionDate) throw new Error("La fecha de extinción no puede ser anterior a la constitución del usufructo.");
   const consolidationTaxableAmount = x.originalUsufructValue - x.unusedReduction;
   const estimatedQuota = (consolidationTaxableAmount * x.effectiveAverageRateBasisPoints + 5000n) / 10000n;
   return {
