@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
+import { donationBonusEligible } from "./donation-rules.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -49,12 +50,8 @@ Deno.serve(async(req:Request)=>{
   }
   const taxable=base>reduction?base-reduction:0n,gross=tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=Number(coefficientTenths)/10,preBonus=divRound(gross*coefficientTenths,10n);
   const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftArt12=x.giftArt12===true,giftDeferredInstallments=x.giftDeferredInstallments===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
-  const is2026=date>="2026-01-01";
-  if(operation==="donation"&&giftCash&&giftArt12)throw new Error("Selecciona si el objeto es metálico o un bien/derecho del artículo 12; no marques ambas categorías.");
-  if(operation==="donation"&&giftDeferredInstallments)throw new Error("Las donaciones dinerarias con entregas aplazadas requieren una escritura única que incluya todas las entregas y reglas de simultaneidad específicas. Este supuesto queda fuera del cálculo automático.");
-  const formalized=operation!=="donation"?false:!is2026?(publicDeed&&(giftCash?giftDeedTimely:giftDeliverySimultaneous)):(giftCash||giftArt12)?(base<=500000n&&!giftRequiresDeed?true:(publicDeed&&(base<=500000n||giftDeedTimely))):giftRequiresDeed?publicDeed:(base<=500000n||(publicDeed&&giftDeliverySimultaneous));
-  const fundsOk=!(giftCash||giftArt12)||(is2026&&base<=500000n)||fundsOrigin;
-  const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(voluntary)&&fundsOk?0.99:0)):0;
+  const donationEligible=operation==="donation"&&donationBonusEligible({date,base,giftCash,giftArt12,giftDeferredInstallments,giftRequiresDeed,publicDeed,giftDeliverySimultaneous,giftDeedTimely,fundsOrigin,voluntary});
+  const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(donationEligible?0.99:0)):0;
   const due=bonus===0.99?divRound(preBonus,100n):preBonus;
   return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
