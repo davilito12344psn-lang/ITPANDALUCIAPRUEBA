@@ -22,18 +22,19 @@
 ## Componentes desplegados en STAGING
 
 1. Esquema privado `engine_control`, fuera de los esquemas expuestos de la API.
-2. Registro, historial append-only, allowlist privada del propietario y eventos de límite de solicitudes.
-3. RLS habilitado; `anon` y `authenticated` sin acceso directo a las tablas privadas.
-4. RPC administrativas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida solo a `service_role`.
-5. Las RPC de servidor ya no dependen de la claim heredada `request.jwt.claim.role`: la autorización se basa en los privilegios EXECUTE exclusivos de `service_role`, y las operaciones del registro exigen además el UUID del propietario en la allowlist.
-6. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
-7. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
-8. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
-9. Copia STAGING de `admin-moderation`: v1, con gateway JWT activo, sesión, MFA AAL2, control de propietario/administrador, límite persistente de 60 acciones por actor cada cinco minutos y cuerpo limitado en streaming.
-10. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
-11. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
-12. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
-13. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
+2. Existe además `premium-isd-calculate` en STAGING v5 con gateway JWT activo; su huella de artefacto está registrada, pero todavía no se ha vinculado a un commit de origen concreto.
+3. Registro, historial append-only, allowlist privada del propietario y eventos de límite de solicitudes.
+4. RLS habilitado; `anon` y `authenticated` sin acceso directo a las tablas privadas.
+5. RPC administrativas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida solo a `service_role`.
+6. Las RPC de servidor ya no dependen de la claim heredada `request.jwt.claim.role`: la autorización se basa en los privilegios EXECUTE exclusivos de `service_role`, y las operaciones del registro exigen además el UUID del propietario en la allowlist.
+7. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
+8. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
+9. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
+10. Copia STAGING de `admin-moderation`: v1, con gateway JWT activo, sesión, MFA AAL2, control de propietario/administrador, límite persistente de 60 acciones por actor cada cinco minutos y cuerpo limitado en streaming.
+11. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
+12. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
+13. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
+14. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
 
 ## Versionado automático
 
