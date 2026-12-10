@@ -1,0 +1,105 @@
+name: Castilla-La Mancha housing validation
+
+concurrency:
+  group: clm-housing-validation-fast-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - '.github/workflows/castilla-la-mancha-housing-validation.yml'
+      - 'scripts/clm/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - '.github/workflows/castilla-la-mancha-housing-validation.yml'
+      - 'scripts/clm/**'
+
+permissions:
+  contents: write
+
+jobs:
+  castilla-la-mancha-housing:
+    needs: extract-official-territorial-catalog
+    name: Validate Castilla-La Mancha housing safeguards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Premium housing Edge Function
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run Castilla-La Mancha regression tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
+
+  extract-official-territorial-catalog:
+    name: Extract official CLM territorial attributes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Retrieve all ArcGIS records with pagination
+        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts,supabase/functions/premium-itp-housing-calculate/data,supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts,scripts/clm/audit-provincial-itp-lists.ts scripts/clm/fetch-arcgis-itp-catalog.ts
+      - name: Install PDF text extraction utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Download the five official provincial ITP lists
+        run: |
+          mkdir -p artifacts/provincial
+          mkdir -p artifacts/consultas
+          curl -fsSL --retry 3 "https://urbanismo.castillalamancha.es/sites/default/files/2022-09/decreto_108-2021_medidas_tributarias_frente_a_la_despoblacion_en_clm.pdf" -o artifacts/consultas/decreto_108_2021_de_19_octubre.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_ab_itpajd.pdf" -o artifacts/provincial/municipios_ab_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cr_itpajd.pdf" -o artifacts/provincial/municipios_cr_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cu_itpajd.pdf" -o artifacts/provincial/municipios_cu_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_gu_itpajd.pdf" -o artifacts/provincial/municipios_gu_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_to_itpajd.pdf" -o artifacts/provincial/municipios_to_itpajd.pdf
+      - name: Extract and compare all provincial lists with F10
+        run: |
+          for pdf in artifacts/provincial/*.pdf; do
+            pdftotext -layout "$pdf" "${pdf%.pdf}.txt"
+          done
+          deno run --allow-read=artifacts/provincial,supabase/functions/premium-itp-housing-calculate --allow-write=artifacts scripts/clm/audit-provincial-itp-lists.ts
+      - name: Upload source snapshot for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: clm-arcgis-itp-attributes
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Commit the validated catalogue to the PR branch
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json
+          git add supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts
+          git add scripts/clm/audit-provincial-itp-lists.ts
+          if git diff --cached --quiet; then
+            echo "Catalogue unchanged; no commit needed."
+            exit 0
+          fi
+          git commit -m "CLM: incorporar catálogo territorial oficial verificado"
+          git fetch origin "${BRANCH}"
+          git rebase "origin/${BRANCH}"
+          git push origin "HEAD:${BRANCH}"
