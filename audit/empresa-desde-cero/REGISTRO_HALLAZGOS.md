@@ -44,7 +44,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
-- 65 etiquetas de lista de apertura y 65 de cierre; sin desbalance.
+- 68 etiquetas de lista de apertura y 68 de cierre; sin desbalance.
 - Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013, EMP-016 y EMP-032; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
