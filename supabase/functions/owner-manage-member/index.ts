@@ -18,13 +18,23 @@ Deno.serve(async(req:Request)=>{
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(e){const msg=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:msg},msg==="Request too large"?413:400);}
  const target=typeof input.userId==="string"?input.userId:"";const rank=typeof input.rank==="string"?input.rank:"";
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===user.id)return reply({error:"Cuenta de destino no válida."},400);
- if(!["registrado","cliente","premium","administrador"].includes(rank))return reply({error:"Rango no permitido."},400);
+ if(!["registrado","usuario","cliente","premium","profesional","administrador"].includes(rank))return reply({error:"Rango no permitido. Gestoría se asigna mediante una cuenta empresarial aprobada."},400);
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario designado puede asignar rangos."},403);
  const {data:targetProfile,error:targetError}=await admin.from("perfiles").select("id").eq("id",target).maybeSingle();
  if(targetError||!targetProfile)return reply({error:"No se ha encontrado la cuenta seleccionada."},404);
- const update={es_admin:rank==="administrador",nivel:rank==="premium"?"premium":rank==="cliente"?"cliente":"registrado"};
+ if(rank==="profesional"){
+  const {data:application,error:applicationError}=await admin.from("professional_applications").select("id,status").eq("user_id",target).order("submitted_at",{ascending:false}).limit(1).maybeSingle();
+  if(applicationError)return reply({error:"No se pudo verificar la solicitud profesional."},503);
+  if(!application)return reply({error:"La persona debe presentar primero una solicitud Profesional."},409);
+  if(application.status!=="approved"){
+   const {error:reviewError}=await admin.from("professional_applications").update({status:"approved",reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:"Aprobación realizada por el propietario desde el panel de rangos."}).eq("id",application.id);
+   if(reviewError)return reply({error:"No se pudo aprobar la solicitud profesional."},500);
+  }
+ }
+ const level=rank==="premium"?"premium":rank==="usuario"||rank==="cliente"?"cliente":"registrado";
+ const update={es_admin:rank==="administrador",nivel:level,rango:rank==="cliente"?"usuario":rank};
  const {error:updateError}=await admin.from("perfiles").update(update).eq("id",target);
  if(updateError)return reply({error:"No se pudo actualizar el rango."},500);
  return reply({success:true,rank});
