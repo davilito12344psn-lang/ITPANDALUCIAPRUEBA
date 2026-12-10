@@ -48,6 +48,14 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   if (profile==="vpo" && yes(x.cataloniaVpoProof)) return {tax:base*.07,reason:"Tarifa THP del 7 % para vivienda de protección oficial acreditada.",source};
   if (["rural","special","rehab-rural","rehab-special"].includes(String(x.cataloniaRuralType??""))) throw new Error("Cataluña: el catálogo municipal/núcleo rural y los requisitos de rehabilitación todavía no están integrados como validación oficial de servidor. No se concede automáticamente el 3 % o 4 %; requiere revisión documental.");
   if (date >= "2025-06-27" && yes(x.cataloniaLargeHolder) && !isHabitual) {
+    const ownedHomes = finite(x.cataloniaOwnedHomes,0);
+    const ownedSurface = finite(x.cataloniaOwnedSurface,0);
+    const tensionedUnits = finite(x.cataloniaTensionedUnits,0);
+    const sameZoneUnits = finite(x.cataloniaTensionedSameZone,0);
+    if (![ownedHomes,ownedSurface,tensionedUnits,sameZoneUnits].every(v=>Number.isFinite(v)&&v>=0)) throw new Error("Cataluña: los datos del cómputo de gran tenedor deben ser números válidos y no negativos.");
+    if (!yes(x.cataloniaHolderHabitualExcluded)||!yes(x.cataloniaHolderExclusionsClear)) throw new Error("Cataluña: confirma la exclusión de vivienda habitual propia cuando proceda y que no concurre una exclusión legal de TGT.");
+    const tensionedThreshold = date >= "2026-07-14" ? tensionedUnits >= 5 : sameZoneUnits >= 5;
+    if (!(ownedHomes>10 || ownedSurface>1500 || tensionedThreshold)) throw new Error("Cataluña: los datos declarados no alcanzan los umbrales de gran tenedor (más de 10 viviendas, más de 1.500 m² residenciales o 5 viviendas equivalentes en zona tensionada según la fecha).");
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
     if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
     if (yes(x.cataloniaWholeBuilding) && share < 1) throw new Error("Cataluña: varios adquirentes con condición distinta y edificio completo; separar las tarifas TGT/TEH por sujeto pasivo.");
