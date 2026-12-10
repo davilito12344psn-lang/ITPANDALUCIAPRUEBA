@@ -178,6 +178,7 @@ Deno.test("La interfaz envía el identificador BOE y lo invalida al editar datos
   assert(ui.includes("vehicleTableId: selectedBoeVehicleId"), "La interfaz debe enviar el identificador al motor Premium.");
   assert(ui.includes("clearBoeSelection"), "La interfaz debe invalidar la selección cuando se modifican los datos.");
   assert(ui.includes("itp-motor"), "La edición manual del combustible debe invalidar la selección BOE.");
+  assert(ui.includes("itp-clase-premium"), "Cambiar la clase tributaria debe invalidar la selección BOE para no reutilizar una valoración con categoría o depreciación distinta.");
   assert(ui.includes("M: 'otro', Elc: 'electrico', H: 'otro'"), "La interfaz debe mapear los combustibles menos frecuentes.");
 });
 
