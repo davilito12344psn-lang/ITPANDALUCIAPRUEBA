@@ -40,6 +40,7 @@
 | Capital SL de 0,50 € | Marcado inválido; mensaje «no puede ser inferior a 1 €»; resultados bloqueados como «Revisar datos». |
 | Capital SL de 1 € | Validación de capital superada. |
 | Cambio de SL a autónomo | El mínimo del campo capital vuelve a 0. |
+| Restablecer ejemplo después de un error | Se limpia el aviso y se recalcula la validación con los valores restaurados. |
 | Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
 | IDs HTML | 33 IDs; cero duplicados. |
