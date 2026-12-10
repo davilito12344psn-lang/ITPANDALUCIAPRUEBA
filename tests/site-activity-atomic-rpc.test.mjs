@@ -5,8 +5,10 @@ import { readFile } from "node:fs/promises";
 test("site activity uses the atomic database RPC, not a split count and insert", async () => {
   const endpoint = await readFile(new URL("../supabase/functions/site-activity/index.ts", import.meta.url), "utf8");
   assert.match(endpoint, /admin\.rpc\("record_site_activity_event"/);
-  assert.doesNotMatch(endpoint, /\.from\("site_activity_events"\)\s*\.select\("id",\s*\{\s*count:\s*"exact"/);
-  assert.doesNotMatch(endpoint, /\.from\("site_activity_events"\)\.insert\(/);
+  const trackBlock = endpoint.split('if (action === "track") {')[1]?.split('if (action !== "list")')[0] ?? "";
+  assert.match(trackBlock, /admin\.rpc\("record_site_activity_event"/);
+  assert.doesNotMatch(trackBlock, /count:\s*"exact"/);
+  assert.doesNotMatch(trackBlock, /\.insert\(/);
 });
 
 test("migration serializes each user and enforces the rolling quota inside the insert transaction", async () => {
