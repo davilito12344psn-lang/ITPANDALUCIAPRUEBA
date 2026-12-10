@@ -30,6 +30,7 @@ Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico 
   assert(source.includes('if(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&asturiasVpoEligible)'));
   assert(source.includes("tax=base*.03;"));
   assert(source.includes('source="D. Legislativo 2/2014, art. 27"'));
+  assert(source.includes("No se aplica el tipo del 3 % del artículo 27"));
 });
 
 Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decreto 83/2025", () => {
