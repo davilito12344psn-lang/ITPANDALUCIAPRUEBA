@@ -122,6 +122,7 @@ test("la referencia oficial de IAE 722 distingue cuota IVA de módulo IRPF", () 
 test("el cliente transmite al servidor ejercicio y todas las casillas adicionales del régimen simplificado", () => {
   assert.match(modulesClient, /year: n\("s303year"\)/);
   assert.match(modulesClient, /investmentInput: n\("s303investment"\)/);
+  assert.match(modulesClient, /foreignRefund: n\("s303foreignRefund"\)/);
   assert.match(modulesClient, /intraCommunityQuota: n\("s303intra"\)/);
   assert.match(modulesClient, /fixedAssetOutputQuota: n\("s303fixedAssetOutput"\)/);
   assert.match(modulesClient, /reverseChargeQuota: n\("s303reverse"\)/);
