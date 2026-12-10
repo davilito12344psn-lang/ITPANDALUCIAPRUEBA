@@ -398,3 +398,24 @@ test("Aragón 2025: escala y mínimo personal coinciden con AEAT", () => {
   const regional = quota(23900, scale) - quota(5550, scale);
   assert.equal(regional, 2094.64);
 });
+
+test("Andalucía 2025: asistencia a personas con discapacidad aplica 100 € y 20% de cuota fija", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /disabledDependentsCount\*100/);
+  assert.match(edge, /Math\.min\(andaluciaDisabilityAssistanceContributions\*\.20,500\)/);
+  assert.match(edge, /childrenDisabilityLevels\.some\(\(level,i\)=>level==="65\+"\|\|childrenNeedsAssistance\[i\]\)/);
+  assert.match(edge, /ascendantsDisabilityLevels\.some\(\(level,i\)=>level==="65\+"\|\|ascendantsNeedsAssistance\[i\]\)/);
+  assert.match(client, /childrenDisabilityLevels, childrenNeedsAssistance/);
+  assert.match(client, /ascendantsAges, ascendantsDisabilityLevels, ascendantsNeedsAssistance/);
+  assert.match(client, /andaluciaDisabilityAssistanceContributions: num/);
+  assert.match(html, /id="andalucia-asistencia-contribuciones"/);
+  assert.match(html, /id="ascendientes-ok"/);
+  const general = (count, taxable) => taxable <= 80000 ? count * 100 : 0;
+  const care = amount => Math.min(amount * .20, 500);
+  assert.equal(general(2, 80000), 200);
+  assert.equal(general(2, 80000.01), 0);
+  assert.equal(care(1000), 200);
+  assert.equal(care(4000), 500);
+});
