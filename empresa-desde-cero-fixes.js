@@ -52,6 +52,8 @@
     field.addEventListener('change', validateSimulator);
   });
   if (form) form.addEventListener('change', validateSimulator);
+  const reset = byId('co-reset');
+  if (reset) reset.addEventListener('click', validateSimulator);
   validateSimulator();
 
   /* Quita la tarea repetida de apertura del centro si ya aparece en el bloque del local. */
