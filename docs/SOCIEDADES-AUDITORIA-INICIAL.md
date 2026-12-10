@@ -214,3 +214,16 @@ Se han comprobado independientemente las fórmulas propuestas con cuatro escenar
 - Corrección propuesta en rama: rechazar importes superiores al 25 % si INCN < 1.000.000 €, y al 20 % en los demás casos. Se conserva la advertencia de que el usuario debe verificar el incremento de fondos propios, dotación y mantenimiento de la reserva, incrementos de plantilla y demás requisitos.
 - Pruebas de frontera propuestas: base previa 100.000 € e INCN 500.000 € (límite 25.000 €); base previa 100.000 € e INCN 1.000.000 € (límite 20.000 €); importe un céntimo superior a cada límite debe rechazarse.
 - Fuente: artículo 25 LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+
+## 14. Hallazgo adicional — Calculadora gratuita Modelo 200
+
+### SOC-013 — Escala de microempresa sin duración del período en la calculadora gratuita
+- Severidad: MEDIA.
+- Estado: CONFIRMADA en `main`; propuesta corregida en rama.
+- Componentes: `sociedades.html` y `sociedades-gratis.js`.
+- Evidencia: la versión de `main` calcula la escala microempresa con tramo fijo de 50.000 € y no recoge fechas del período impositivo.
+- Norma: disposición transitoria cuadragésima cuarta.2.a LIS para períodos iniciados en 2026; el tramo del 19 % se prorratea por días/365 si el período dura menos de un año.
+- Impacto: una entidad microempresa con período corto podría obtener una cuota íntegra orientativa incorrecta.
+- Corrección propuesta en rama: añadir fecha inicial y final, limitar el inicio al ejercicio 2026 y prorratear el tramo de 50.000 € por días/365. La calculadora sigue excluyendo BIN, reservas, deducciones y regímenes especiales, como declara su aviso.
+- Pruebas: mismo conjunto de duraciones de 1, 90, 181 y 365 días utilizado en SOC-001.
