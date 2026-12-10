@@ -84,7 +84,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 2. 900.000 €: cuota general 93.000 €.
 3. 1.500.000 €: cuota general 165.000 €.
 4. 1.800.000 €: cuota general 204.000 €.
-5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 104.000 €, tipo medio 10,4 %, cuota individual 52.000 € sobre base de 500.000 €.
+5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 105.000 €, tipo medio 10,5 %, cuota individual 52.500 € sobre base de 500.000 €.
 6. Dos adquirentes con participaciones y circunstancias personales diferentes: evaluar cada uno de forma independiente.
 7. Tarifa TUJ: límites de edad y renta justo por debajo, en el límite y por encima.
 8. TUF/TMP: título vigente/ausente, renta y aumento por hijos adicionales.
@@ -108,7 +108,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA.
 - [ ] Implementar cálculo específico y desglose TGT/TEH con exclusiones y usos mixtos.
 - [ ] Integrar la lógica Premium en servidor y verificar el bloqueo de supuestos no soportados.
-- [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA.
+- [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los cuatro hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
 - [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
 
 **Progreso técnico acreditado en esta entrega: 30 % del módulo catalán completo.** La corrección de tarifa general está aplicada en el repositorio; la tarifa general queda corregida para adquisiciones parciales; se han documentado además los cortes temporales de los municipios rurales. El resto de reglas no se considerará terminado hasta implementar y probar cada bloque anterior. El objetivo de trabajo sigue siendo 95 %, sin declarar alcanzado ese porcentaje antes de las pruebas.
