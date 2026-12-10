@@ -4,6 +4,7 @@ const checks = [
   { name: "premium-access", method: "GET" },
   { name: "itprf-site-assistant", method: "POST", body: "{}" },
   { name: "premium-itp-calculate", method: "POST", body: "{}" },
+  { name: "premium-itp-vehicle-lookup", method: "POST", body: "{}" },
   { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
   { name: "premium-modelo130-calculate", method: "POST", body: "{}" },
   { name: "premium-modelo303-calculate", method: "POST", body: "{}" },
