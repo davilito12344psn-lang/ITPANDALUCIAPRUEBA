@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
     const generalRates: Record<string, number> = {
       "andalucia":0.04,"aragon":0.04,"asturias":0.04,"baleares":0.04,"canarias":0.055,
       "cantabria":0.06,"castilla-la-mancha":0.06,"castilla-y-leon":0.05,"cataluna":0.05,
-      "extremadura":0.06,"galicia":0.08,"la-rioja":0.04,"madrid":0.04,"murcia":0.04,
+      "extremadura":0.06,"galicia":0.03,"la-rioja":0.04,"madrid":0.04,"murcia":0.04,
       "navarra":0.04,"pais-vasco":0.04,"comunitat-valenciana":0.06,"ceuta":0.04,"melilla":0.04
     };
     const legal: Record<string, {basis:string; url:string; name:string}> = {
