@@ -10,6 +10,10 @@ const corsHeaders = {
   "Vary": "Origin"
 };
 const requestBuckets = new Map<string, { count: number; resetAt: number }>();
+// Protección secundaria por instancia: limita llamadas simultáneas al proveedor.
+// No sustituye un rate limit global compartido entre instancias.
+let activeUpstreamRequests = 0;
+const MAX_CONCURRENT_UPSTREAM_REQUESTS = 8;
 const SYSTEM_PROMPT = `Eres el agente virtual de ITPRF Andalucía. Tu misión es resolver dudas sobre el funcionamiento de TODA la web y orientar sobre fiscalidad, modelos tributarios, trámites administrativos y problemas técnicos. Responde siempre en español, con tono profesional, claro, empático y práctico.
 
 CAPACIDADES Y MÉTODO:
@@ -84,6 +88,11 @@ Deno.serve(async (req: Request) => {
       ...history,
       { role: "user", content: message }
     ];
+    if (activeUpstreamRequests >= MAX_CONCURRENT_UPSTREAM_REQUESTS) {
+      return json({ error: "El asistente está atendiendo muchas consultas. Inténtalo de nuevo en unos segundos." }, 429);
+    }
+    activeUpstreamRequests++;
+    try {
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json", "Accept": "application/json" },
@@ -117,6 +126,9 @@ Deno.serve(async (req: Request) => {
     const answer = result?.choices?.[0]?.message?.content;
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
     return json({ answer: answer.trim() });
+    } finally {
+      activeUpstreamRequests = Math.max(0, activeUpstreamRequests - 1);
+    }
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
       return json({ error: "El asistente ha tardado demasiado en responder. Inténtalo de nuevo más tarde." }, 504);
