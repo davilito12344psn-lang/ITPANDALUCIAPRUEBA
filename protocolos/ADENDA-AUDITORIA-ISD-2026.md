@@ -174,3 +174,18 @@ La acumulación de negocios del mismo donante al mismo donatario en los tres añ
 - `3fd63fa5526d0b2655c8fa733ad04e832ad65d87` — servidor: reglas equivalentes.
 
 **Fuentes:** artículo 40 de la Ley 5/2021, texto consolidado a 31/12/2025; Ley 8/2025, disposición final novena, apartado seis. La redacción anterior ya exigía espontaneidad y recogía el umbral, y la nueva redacción conserva esos elementos mientras detalla el tratamiento de entregas aplazadas.
+
+
+## 12. Correcciones de alcance de validaciones entre operaciones
+
+Durante la revisión de regresión se detectó que los bloqueos preventivos de ajuar, exenciones y legados, así como el bloqueo de donaciones anteriores, debían ejecutarse únicamente en la operación a la que pertenecen. Se corrigió el ámbito:
+- Ajuar, exenciones globales y legados solo bloquean la operación de herencia.
+- Donaciones anteriores solo bloquean la operación de donación.
+- El cliente y la Edge Function aplican la misma separación.
+
+Commits:
+- `9fe9a07bfc8fb1d0e7cd075ba5eb0d15d5be4375` — bloqueo hereditario limitado a herencias.
+- `25d41b8a2aeb2f9d7f961fec0b9b423fd5dd443b` — bloqueo de donaciones anteriores en cliente.
+- `2cb16e3ecd2a04497aafb145bd08687f84c7d1e2` — validación equivalente en servidor.
+
+Esta corrección evita que campos no aplicables a una operación impidan calcular la otra. Sigue pendiente ejecutar pruebas de integración reales de la interfaz y la Edge Function en entorno de pruebas.
