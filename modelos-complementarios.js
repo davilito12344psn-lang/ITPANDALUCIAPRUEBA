@@ -9,6 +9,7 @@ function show(id,lines){const box=$(id);if(!box)return;box.replaceChildren();for
 function showAccess(id,text){const box=$(id);if(!box)return;box.replaceChildren();const p=document.createElement("p");p.textContent=text;box.append(p);const a=document.createElement("a");a.href="planes.html#modulos-individuales";a.textContent="Ver compra individual de modelos";box.append(a);box.hidden=false;}
 async function waitClient(){for(let i=0;i<60;i++){if(window.supabaseClient)return window.supabaseClient;if(window.supabase?.createClient)return window.supabase.createClient(URL,KEY);await new Promise(r=>setTimeout(r,200));}throw new Error("No se pudo inicializar la sesión. Recarga la página.");}
 async function calculate(moduleKey,payload,resultId,render){
+ if(!client)client=await waitClient();
  const box=$(resultId);if(box){box.hidden=false;box.textContent="Comprobando sesión y permisos…";}
  try{
   const {data,error}=await client.auth.getSession();if(error)throw error;
