@@ -88,6 +88,8 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(client, /incomeCeutaMelilla:\s*\$\("rentas-ceuta-melilla"\)\?\.checked\s*===\s*true/);
   assert.match(client, /result\.ceutaMelillaDeduction/);
+  assert.match(client, /typeof result\.andaluciaCeliacDeduction !== "number"/);
+  assert.match(client, /!result\.modelo100Boxes/);
   assert.match(edge, /"Ceuta":\[\[12450,\.095\]/);
   assert.match(edge, /"Melilla":\[\[12450,\.095\]/);
   assert.match(edge, /const ceutaMelillaDeduction=/);
@@ -203,7 +205,7 @@ test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y p
   assert.match(edge, /andaluciaCeliacMembers>2/);
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
-  assert.match(edge, /\^\[A-Za-z0-9-\]\+\$/);
+  assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
 });
