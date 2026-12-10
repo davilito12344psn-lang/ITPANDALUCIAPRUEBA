@@ -1023,3 +1023,21 @@ Además, la RPC solo compara el commit/hash propuesto con los valores actuales d
 - definir política de bump por tipo de cambio (patch/minor/major) en un workflow, con revisión humana para releases de riesgo.
 
 No se modificaron las RPC, los triggers, el historial ni la numeración.
+
+
+
+### 11.50 Punto de control de alcance — fase estática/configuración
+
+Para medir el avance sin confundir auditoría estática con certificación de seguridad, se divide el trabajo en diez líneas:
+1. Inventario de Supabase, roles, RLS, ACL, SECURITY DEFINER y privilegios por defecto — **completado en revisión estática**.
+2. Storage privado, políticas, MIME y límites — **completado en revisión estática**; faltan pruebas cruzadas.
+3. Inventario y revisión estática de Edge Functions, JWT/MFA, cuotas y divergencia Git/deploy — **completado en gran parte**; quedan funciones sin fuente versionada y pruebas dinámicas.
+4. Frontend, CSP, scripts y sinks DOM/XSS — **completado en revisión estática**; faltan cabeceras reales del hosting y SRI.
+5. CI, workflows y PR correctivas — **revisado**; faltan las alertas CodeQL altas de PR #106 y protección de ramas.
+6. Registro ERSC de motores en STAGING — **revisado en DB y Edge Function**; faltan pruebas de flujo de release y atestación externa.
+7. Formularios públicos y superficies de abuso — **revisado estáticamente**; faltan aplicar y probar cuotas atómicas en producción.
+8. Pruebas dinámicas de aislamiento de roles y expedientes — **pendiente**; no se han creado identidades sintéticas ni usado cuentas reales.
+9. Pruebas de aislamiento Storage entre dos identidades — **pendiente**; STAGING no tiene buckets y no se han creado buckets de prueba.
+10. Verificación de PostgREST expuesto, Auth settings, cabeceras HTTP, secret scanning e infraestructura GitHub — **parcial/pendiente** por falta de herramientas de lectura específicas.
+
+El checkpoint indica que la **primera fase estática y de configuración ha superado el 50% del alcance de auditoría**. No significa que la web esté certificada, que la auditoría dinámica esté terminada ni que los hallazgos estén corregidos en producción. La fase siguiente debe centrarse en las pruebas dinámicas controladas y en resolver los hallazgos críticos antes de cualquier promoción.
