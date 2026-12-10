@@ -63,7 +63,7 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1",
       "rules": [
         {
-          "id": "AS-HIGH",
+          "id": "AS-CVF-OVER-15",
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
@@ -537,7 +537,13 @@
       "generalRate": 0.04,
       "legalBasis": "Normativa foral propia: tipo general 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; requiere identificar el territorio histórico.",
       "source": "https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados",
-      "rules": [],
+      "rules": [
+        {
+          "id": "FORAL-MOVABLE-GENERAL-4",
+          "when": "transmisión de bienes muebles entre particulares en Álava, Bizkaia o Gipuzkoa",
+          "rate": 0.04
+        }
+      ],
       "manualReview": false,
       "foralTerritories": [
         {
@@ -555,7 +561,7 @@
           "source": "https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf",
           "rules": [
             {
-              "id": "BI-SCRAP-RESELLER",
+              "id": "BI-VEHICLE-SCRAP-RESELLER-0",
               "when": "transmisión de particular a empresario revendedor, adquisición en actividad, vehículo destinado a achatarramiento y sin aplicación de REBU",
               "rate": 0
             }
