@@ -115,3 +115,12 @@ Cada deducción deberá documentarse con: norma y artículo vigente, ejercicio d
 
 Auditoría inicial y correcciones de seguridad aritmética/parametrización autonómica básica: realizadas en rama aislada.  
 Andalucía: escala autonómica y mínimo general contrastados con AEAT 2025; inventario normativo de sus 17 deducciones documentado. Seis de las 17 deducciones andaluzas tienen fórmula y captura en la rama Premium; las otras once, su mapeo completo de casillas y las pruebas integradas siguen pendientes. Auditoría de las demás comunidades: pendiente. La auditoría integral del Modelo 100 sigue pendiente; no debe anunciarse como completada ni utilizarse como declaración completa hasta terminar las fases y pruebas oficiales.
+
+## Mapeo Modelo 100 2025: Ceuta y Melilla
+
+- La deducción por rentas obtenidas en Ceuta o Melilla se consigna como importe total en la casilla **0727** del anexo A.2.
+- El reparto se traslada a cuota líquida: parte estatal **0560** y parte autonómica **0561** (50% cada una en el modelo 2025).
+- En el simulador salarial restringido, el 60% solo se calcula para residentes habituales en Ceuta o Melilla cuando todos los rendimientos del trabajo proceden de trabajos efectivamente realizados en esas ciudades. No se aplica a rendimientos del trabajo de no residentes; la regla y la exclusión se han contrastado con el Manual AEAT 2025.
+- No se modelan rentas mixtas ni el prorrateo de base liquidable general obtenida en la ciudad; por ello, el indicador solo admite la situación de salario íntegramente obtenido allí.
+
+Fuente primaria del formulario: Orden HAC/277/2026, anexo A.2, casilla 0727 y casillas 0560/0561: https://www.boe.es/eli/es/o/2026/03/25/hac277
