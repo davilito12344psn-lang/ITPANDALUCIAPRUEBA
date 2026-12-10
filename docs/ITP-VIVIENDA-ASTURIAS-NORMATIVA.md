@@ -12,6 +12,7 @@ Esta ficha documenta los criterios normativos que debe aplicar el simulador Prem
    https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707
 3. **Ley 2/2024, de 30 de abril, de Impulso Demográfico**, y portal oficial de zonificación demográfica del Principado:  
    https://www.boe.es/buscar/act.php?id=BOE-A-2024-11191  
+   https://miprincipado.asturias.es/ast/bopa/disposiciones?_pa_sede_bopa_web_portlet_SedeBopaDispositionWeb_mvcRenderCommandName=%2Fdisposition%2Fdetail&p_p_id=pa_sede_bopa_web_portlet_SedeBopaDispositionWeb&p_p_lifecycle=0&p_r_p_dispositionDate=27%2F06%2F2025&p_r_p_dispositionReference=2025-05426&p_r_p_dispositionText=2025-05426 (Decreto 83/2025, BOPA de 27/06/2025)  
    https://www.asturias.es/temas/vivienda-territorio/reto-demografico/zonificacion
 4. **Servicios Tributarios del Principado — beneficios fiscales autonómicos**, guía oficial de tipos y anexos:
    https://sede.tributasenasturias.es/sites/epstpa/default/es_ES/tributos/transmisiones-patrimoniales/Beneficios-fiscales/Principado-de-Asturias
