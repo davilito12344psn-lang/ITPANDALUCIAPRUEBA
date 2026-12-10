@@ -146,3 +146,22 @@ Deno.test("La interfaz envía el identificador BOE y lo invalida al editar datos
   assert(ui.includes("vehicleTableId: selectedBoeVehicleId"), "La interfaz debe enviar el identificador al motor Premium.");
   assert(ui.includes("clearBoeSelection"), "La interfaz debe invalidar la selección cuando se modifican los datos.");
 });
+
+
+Deno.test("Ceuta y Melilla están disponibles como ciudades autónomas", async () => {
+  assert(engine.includes('"ceuta","melilla"'), "El motor debe reconocer Ceuta y Melilla como jurisdicciones.");
+  assert(engine.includes('region === "ceuta" || region === "melilla"'), "Ambas ciudades deben tener una regla explícita.");
+  const htmlUrl = new URL("../../../../calculadora.html", import.meta.url);
+  const html = await Deno.readTextFile(htmlUrl);
+  assert(html.includes('<option value="ceuta">Ceuta</option>'), "Falta Ceuta en el selector.");
+  assert(html.includes('<option value="melilla">Melilla</option>'), "Falta Melilla en el selector.");
+});
+
+Deno.test("El catálogo BOE documenta la deduplicación del conjunto importado", () => {
+  assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70852,
+    "El total de filas únicas debe coincidir con la base de datos.");
+  assert(rules.vehiclePriceCatalog2026?.exactDuplicateRowsOmitted === 34,
+    "Las 34 filas duplicadas omitidas deben estar documentadas.");
+  assert(rules.vehiclePriceCatalog2026?.annex === "I",
+    "El origen debe identificar el Anexo I.");
+});
