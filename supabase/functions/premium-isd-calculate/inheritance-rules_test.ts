@@ -1,4 +1,4 @@
-import { calculateEstateInventory, calculateInheritance, validateBeneficiaryAllocation } from "./inheritance-rules.ts";
+import { calculateEstateInventory, calculateInheritance, calculateInheritanceDistribution, validateBeneficiaryAllocation } from "./inheritance-rules.ts";
 import { n } from "./money.ts";
 
 function expect(actual: unknown, expected: unknown, label: string) {
@@ -95,4 +95,22 @@ Deno.test("inheritance beneficiaries must allocate exactly 100 percent",()=>{
     let rejected=false;try{validateBeneficiaryAllocation(items as Parameters<typeof validateBeneficiaryAllocation>[0]);}catch{rejected=true;}
     expect(rejected,true,label);
   }
+});
+
+
+Deno.test("inheritance distribution calculates each heir separately and totals the liability",()=>{
+  const result=calculateInheritanceDistribution({
+    assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,
+    beneficiaries:[
+      {name:"Heredera grupo II",group:"II",share:n(50,"share",100)},
+      {name:"Heredero grupo IV",group:"IV",share:n(50,"share",100)},
+    ],
+  });
+  expect(result.individual,200000000n,"all estate distributed");
+  expect(result.beneficiaries[0].reduction,100000000n,"group II reduction");
+  expect(result.beneficiaries[0].due,0n,"group II 99 percent bonus after full reduction");
+  expect(result.beneficiaries[1].gross,7200000n,"group IV tariff");
+  expect(result.beneficiaries[1].due,13680000n,"group IV coefficient and liability");
+  expect(result.due,13680000n,"total tax equals sum of individual liabilities");
 });
