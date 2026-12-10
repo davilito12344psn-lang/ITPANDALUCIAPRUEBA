@@ -74,14 +74,14 @@ Deno.serve(async(req:Request)=>{
   if(mode==="s303"){
    const year=n(x.year,"ejercicio",2026,2027),period=n(x.period,"período",1,4);
    if(!Number.isInteger(year)||!Number.isInteger(period))throw new Error("Ejercicio o período no válido.");
-   const annual=n(x.annual,"cuota devengada por módulos"),percent=n(x.percent,"porcentaje de ingreso a cuenta",0,100),seasonIndex=n(x.seasonIndex,"índice corrector de temporada",0.01,10),seasonDaysPrior=n(x.seasonDaysPrior,"días de temporada ejercicio anterior",0,180),seasonDaysCurrent=n(x.seasonDaysCurrent,"días de temporada trimestre actual",0,92),seasonDaysAnnual=n(x.seasonDaysAnnual,"días de temporada ejercicio actual",0,180);
+   const annual=n(x.annual,"cuota devengada por módulos"),percent=n(x.percent,"porcentaje de ingreso a cuenta",0,100),seasonIndex=n(x.seasonIndex,"índice corrector de temporada",0.01,10),seasonDaysPrior=n(x.seasonDaysPrior,"días de temporada ejercicio anterior",0,180),seasonDaysAnnual=n(x.seasonDaysAnnual,"días de temporada ejercicio actual",0,180);
    const input=n(x.input,"cuotas soportadas por operaciones corrientes"),paid=n(x.paid,"ingresos a cuenta anteriores"),minimum=n(x.minimum,"cuota mínima"),foreignRefund=n(x.foreignRefund,"devoluciones de cuotas soportadas en otros países");
    const investmentInput=n(x.investmentInput,"IVA deducible de activos fijos");
    const intraCommunityQuota=n(x.intraCommunityQuota,"cuotas intracomunitarias");
    const fixedAssetOutputQuota=n(x.fixedAssetOutputQuota,"cuotas por entrega de activos fijos");
    const reverseChargeQuota=n(x.reverseChargeQuota,"cuotas por inversión del sujeto pasivo");
    const regularization=n(x.adjust,"regularización de bienes de inversión",-1000000000);
-   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,seasonDaysPrior,seasonDaysCurrent,seasonDaysAnnual,currentInput:input,paid,minimum,foreignRefund,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
+   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,seasonDaysPrior,seasonDaysAnnual,currentInput:input,paid,minimum,foreignRefund,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
    const additionalOutputQuotas=Math.round((intraCommunityQuota+fixedAssetOutputQuota+reverseChargeQuota)*100)/100;
    return reply({
     status:"calculated",mode,year,period,...calculated,additionalOutputQuotas,
