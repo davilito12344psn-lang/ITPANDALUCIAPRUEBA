@@ -14,6 +14,7 @@ on:
     paths:
       - 'supabase/functions/premium-itp-housing-calculate/**'
       - 'calculadora-itp-viviendas.html'
+      - 'docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md'
       - 'calculadora-itp-viviendas-server.js'
       - '.github/workflows/aragon-housing-validation.yml'
 
