@@ -889,3 +889,16 @@ test("Ceuta y Melilla 2025: escala especial idéntica y mínimo personal estatal
   assert.match(edge, /incomeCeutaMelilla&&community!=="Ceuta"&&community!=="Melilla"/);
   assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?round2\(grossQuota\*\.60\):0/);
 });
+
+test("Aragón 2025: validaciones de vivienda rural y dación no leen net antes de declararlo", () => {
+  const netDeclaration = edge.indexOf("const net=round2(Math.max(0,rnt-otherExpenses))");
+  const ruralValidation = edge.indexOf("aragonRuralHomeAmount>0&&net-5550-aragonAgeMinimum-stateDescendantMinimum>21000");
+  const dationValidation = edge.indexOf("aragonDationRent>0&&net>15000");
+  assert.ok(netDeclaration >= 0);
+  assert.ok(ruralValidation > netDeclaration);
+  assert.ok(dationValidation > netDeclaration);
+});
+test("Aragón 2025: libros escolares usa límites individuales 6.500/10.000/12.500 y familia numerosa 30.000", () => {
+  assert.match(edge, /aragonSchoolBookLargeFamily\?\(net<=30000\?75:0\):\(net<=6500\?50:net<=10000\?37\.5:net<=12500\?25:0\)/);
+  assert.match(html, /25 € si ≤12\.500 €; familia numerosa, 75 € si ≤30\.000 €/);
+});
