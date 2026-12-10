@@ -186,3 +186,30 @@ Criterios expresos que deben incorporarse a la matriz CLM:
 **Fuente primaria:** Consulta CV-172/2026, PDF oficial JCCM, salida 09-09-2026: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-172-2026-itpajd-tpo.pdf
 
 **Estado:** esta adenda corrige y fortalece la matriz jurídica; no declara integrado el catálogo territorial ni implementados los tipos rurales en el cálculo. La rama sigue sin estar lista para producción y no debe fusionarse ni desplegarse hasta completar catálogo, UI, resolución server-side y pruebas.
+
+
+### Adenda de cotitularidad y elementos accesorios — 10-12-2026 (versión 0.9)
+
+Se ha leído íntegramente la **Consulta Vinculante CV-217/2026** (27-10-2026) y la **Consulta 158/2026** (04-08-2026). Debe distinguirse el valor jurídico de ambas:
+
+**CV-217/2026 — vinculante**
+- En una adquisición conjunta, todos los adquirentes deben cumplir los requisitos del beneficio. No se puede aplicar el 3 % a la cuota de quien es menor de 36 y el 6 % a la cuota de quien no lo es: o ambos cumplen el supuesto correspondiente y se aplica el tipo a toda la adquisición, o se aplica el 9 % general.
+- Para el requisito de primera vivienda habitual, la titularidad previa de otro inmueble no excluye automáticamente el beneficio: hay que comprobar si aquel inmueble llegó a constituir vivienda habitual del adquirente conforme a la residencia efectiva y permanente y los plazos del IRPF.
+- Para el límite de 240.000 €, se toma el valor del inmueble conforme al artículo 10.2 TRLITPAJD: valor de referencia, salvo que el valor declarado o el precio pactado sean superiores, en cuyo caso se toma el mayor. No se añaden ITP ni gastos de notaría, registro o tasación.
+- La consulta confirma que el tipo rural no exige edad inferior a 36 años, pero sí todos los requisitos del artículo 19.2. Miguelturra es zona periurbana y no da derecho a los tipos rurales 5/4/3.
+
+**Consulta 158/2026 — meramente informativa**
+- La propia contestación declara que carece de valor jurídico por no acreditarse los requisitos formales del artículo 88 LGT. Se incorpora como criterio administrativo publicado, no como consulta vinculante.
+- Expone que el tipo reducido puede extenderse a un máximo de dos plazas de garaje y un trastero, si vivienda y anejos se adquieren como una única operación, están en el mismo edificio o complejo y se destinan al uso privativo accesorio del adquirente.
+- El límite de 240.000 € se comprueba sobre el valor conjunto de vivienda y anejos. La existencia de referencias catastrales o registrales independientes no impide por sí sola el beneficio.
+- No se extiende a anejos adquiridos en un momento distinto, situados fuera del mismo edificio/complejo o cuando se supera el límite conjunto.
+- La contestación menciona además una condición sobre el importe del préstamo respecto del valor declarado conjunto. Por su carácter meramente informativo y por la reforma legal de 2026, no se automatizará esa condición adicional sin cotejar la consulta posterior 173/2026 y el texto legal aplicable al devengo.
+
+**Consecuencia para el desarrollo:** no se debe bloquear automáticamente todo caso con anejos. Se debe recoger número y tipo de anejos, ubicación en el mismo edificio/complejo, uso privativo, unidad de operación, valores individualizados y financiación atribuible a la adquisición. Hasta verificar la contestación íntegra 173/2026 y convertir el criterio en una regla jurídicamente revisada, los casos de anejos se mantienen en revisión documental, pero la regla de negocio deja de describirse como una exclusión general definitiva.
+
+Fuentes:
+- CV-217/2026, PDF oficial JCCM (27-10-2026): https://portaltributario.jccm.es/sites/default/files/2026-11/CV-217-2026-%20itpajd-tpo.pdf
+- Consulta 158/2026, PDF oficial JCCM (04-08-2026): https://portaltributario.jccm.es/sites/default/files/2026-11/C-158-2026-%20itpajd-tpo.pdf
+- Índice oficial de consultas tributarias JCCM: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
+
+**Estado:** se amplía la matriz de requisitos y se corrige la documentación jurídica. No se ha modificado el motor de cálculo ni el formulario en esta adenda. La implementación de anejos y la clasificación rural siguen pendientes de catálogo, reglas verificadas y pruebas.
