@@ -164,9 +164,10 @@ Deno.serve(async (req: Request) => {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);
     adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
   }
-  if (!(profile.nivel === "premium" || (profile.es_admin === true && adminMfaVerified))) {
-    return respond({ error: profile.es_admin === true ? "Admin MFA required" : "Premium access required" }, 403);
-  }
+  if (profile.es_admin === true && !adminMfaVerified) return respond({ error: "Admin MFA required" }, 403);
+  const { data: serviceAllowed, error: serviceAccessError } = await supabase.rpc("puede_usar_servicio", { p_service_key: "itp_tools", p_action: "create" });
+  if (serviceAccessError) return respond({ error: "Service authorization unavailable" }, 503);
+  if (serviceAllowed !== true && profile.es_admin !== true) return respond({ error: "Your plan does not include ITP document extraction" }, 403);
 
   let body: { form?: string; text?: string };
   try { body = await req.json(); } catch { return respond({ error: "Invalid JSON" }, 400); }

@@ -273,10 +273,10 @@ async function updateProtectedAreas() {
     }
   }
   if ((currentProfile?.id || null) !== (profile?.id || null)) return;
-  const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
-  document.querySelectorAll("[data-premium-area]").forEach(area => {
+  const allowedFor = (area) => { const key = area.dataset.serviceKey; return !!verifiedAccess && (key ? verifiedAccess.services?.[key] === true || verifiedAccess.admin === true : verifiedAccess.premium === true || verifiedAccess.admin === true); };
+  document.querySelectorAll("[data-premium-area], [data-service-key]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
-    if (allowed) {
+    if (allowedFor(area)) {
       if (area._premiumLocked === true) { area.innerHTML = area._premiumOriginalHTML; window.dispatchEvent(new Event("itprf-premium-area-restored")); }
       area._premiumLocked = false;
       area.hidden = false;
@@ -286,8 +286,8 @@ async function updateProtectedAreas() {
       area.innerHTML = `
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
-          <h2>Este es el tramo avanzado de la calculadora</h2>
-          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una cuenta Premium activa, verificada por el servidor. Consulta los planes y precios publicados. La contratación y la pasarela de pago todavía no están habilitadas.</p>
+          <h2>Esta herramienta requiere un plan con acceso autorizado</h2>
+          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una suscripción activa o autorización válida, verificada por el servidor. Consulta los planes y precios publicados. La contratación y la pasarela de pago todavía no están habilitadas.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
             <a class="btn btn-secondary" href="planes.html">Consultar planes y precios</a>

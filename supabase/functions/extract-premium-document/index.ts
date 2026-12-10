@@ -26,8 +26,11 @@ Deno.serve(async(req:Request)=>{
  const {data:userData,error:userError}=await supabase.auth.getUser(auth.slice(7));const user=userData?.user;
  if(userError||!user)return reply({error:"Sesión no válida."},401);
  const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
- if(profileError||!profile||!(profile.nivel==="premium"||profile.es_admin===true))return reply({error:"Función exclusiva de miembros Premium y administradores."},403);
+ if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
  if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"El administrador debe completar la verificación MFA."},403);}
+ const {data:serviceAllowed,error:serviceAccessError}=await supabase.rpc("puede_usar_servicio",{p_service_key:"personal_vault",p_action:"create"});
+ if(serviceAccessError)return reply({error:"Service authorization unavailable"},503);
+ if(serviceAllowed!==true&&profile.es_admin!==true)return reply({error:"Tu plan no incluye el archivo documental seguro."},403);
  let input:Record<string,unknown>;try{input=await readSmallJson(req,2048);}catch(e){const message=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:message},message==="Request too large"?413:400);}
  const path=typeof input.path==="string"?input.path:"";
  if(!path.startsWith(user.id+"/")||path.length>500||path.includes("..")||path.includes("\\"))return reply({error:"Ruta de documento no válida."},400);

@@ -119,12 +119,14 @@ Deno.serve(async (req: Request) => {
     .eq("id", userResult.user.id)
     .maybeSingle();
   if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
-  if (profile.nivel !== "premium" && profile.es_admin !== true) return reply({ error: "Premium subscription required" }, 403);
   if (profile.es_admin === true) {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
     const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
     if (!adminMfaVerified) return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
   }
+  const { data: serviceAllowed, error: serviceAccessError } = await supabase.rpc("puede_usar_servicio", { p_service_key: "itp_tools", p_action: "create" });
+  if (serviceAccessError) return reply({ error: "Service authorization unavailable", code: "ACCESS_CHECK_FAILED" }, 503);
+  if (serviceAllowed !== true && profile.es_admin !== true) return reply({ error: "Your plan does not include this service", code: "SERVICE_ACCESS_REQUIRED" }, 403);
 
   let input: Record<string, unknown>;
   try {
