@@ -38,7 +38,7 @@ function islandLimit(date: string, island: string): number {
   return island === "ibiza" || island === "formentera" ? 378211.68 : 331859.7;
 }
 function familyLimit(date: string, island: string, enhanced: boolean): number {
-  if (date < "2026-03-01") return 270151.2;
+  if (date < "2026-03-01") return enhanced ? 350000 : 270151.2;
   if (date < "2026-06-14") {
     if (enhanced) return island === "ibiza" || island === "formentera" ? 378212 : 350000;
     return island === "mallorca" ? 307089 : island === "ibiza" || island === "formentera" ? 378212 : 270151.2;
@@ -82,6 +82,8 @@ Deno.test("Baleares: límites generales históricos por isla y fecha", () => {
 });
 
 Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparental general", () => {
+  near(familyLimit("2026-02-28", "mallorca", true), 350000, "Familia numerosa antes del 1-3-2026");
+  near(familyLimit("2026-02-28", "mallorca", false), 270151.2, "Monoparental general antes del 1-3-2026");
   near(familyLimit("2026-06-13", "mallorca", true), 350000, "Familia numerosa Mallorca hasta 13-6");
   near(familyLimit("2026-06-13", "menorca", true), 350000, "Familia numerosa Menorca hasta 13-6");
   near(familyLimit("2026-06-13", "ibiza", true), 378212, "Familia numerosa Ibiza hasta 13-6");
@@ -100,8 +102,8 @@ Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluid
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
-  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgage+0.01>=appraisalValue*.60;"),
-    "La bonificación del 100 % exige un préstamo con garantía hipotecaria de al menos el 60 % del valor de tasación.");
+  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgageFinancialEntity&&balearicMortgage+0.01>=appraisalValue*.60;"),
+    "La bonificación del 100 % exige un préstamo de entidad financiera con garantía hipotecaria de al menos el 60 % del valor de tasación.");
   assert(engine.includes("balearicAge=age>0&&age<30"), "El colectivo joven de la bonificación del 100 % es menor de 30 años.");
 });
 
