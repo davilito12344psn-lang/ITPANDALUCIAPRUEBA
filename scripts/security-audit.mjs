@@ -117,10 +117,23 @@ try {
 const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
 try {
   const assistant = read(assistantPath);
-  for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
-    if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
+  const has = (compact, spaced) => assistant.includes(compact) || assistant.includes(spaced);
+  const assistantChecks = [
+    [assistant.includes('req.headers.get("Origin")||"")!==ALLOWED_ORIGIN'), "strict request origin validation"],
+    [assistant.includes('Deno.env.get("OPENAI_API_KEY")'), "server-side OpenAI key lookup"],
+    [has('model:"gpt-5-search-api"', 'model: "gpt-5-search-api"'), "current-source search model"],
+    [assistant.includes("web_search_options"), "web search options"],
+    [assistant.includes("Access-Control-Allow-Origin"), "explicit CORS origin"],
+    [assistant.includes("consume_itprf_assistant_quota"), "shared server-side quota"],
+    [assistant.includes("readBodyWithinLimit(req,MAX_REQUEST_BYTES)") || assistant.includes("readBodyWithinLimit(req, MAX_REQUEST_BYTES)"), "streaming request-body size limit"],
+    [assistant.includes("AbortSignal.timeout(25000)"), "upstream timeout"],
+    [assistant.includes("cf-connecting-ip"), "trusted proxy IP header"],
+  ];
+  for (const [passed, label] of assistantChecks) {
+    if (!passed) fail(`${assistantPath}: missing assistant security or current-source search control: ${label}`);
   }
-  if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
+  if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")')) fail(`${assistantPath}: service-role credential must be read only from runtime environment`);
+  if (/sb_secret_[A-Za-z0-9_-]{12,}|sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: literal private credentials must not be committed`);
   const assistantConfig = read("supabase/config.toml");
   if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
   const assistantClient = read("asistente-ia.js");
