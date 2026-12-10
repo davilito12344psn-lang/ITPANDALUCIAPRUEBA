@@ -1213,6 +1213,7 @@ test("Asturias 2025: gastos vitales, tramos de edad, límite de renta y casilla 
   assert.match(client, /typeof result\.asturiasVitalDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-vital-expenses"/);
   assert.match(freeHtml, /id="free-irpf-asturias-vital-expenses"/);
+  assert.match(basic, /\[salary,ss,withheld,age,asturiasVitalExpenses,/);
   assert.match(basic, /asturiasVitalCap=age<=26\?2000:age<=31\?1500:age<=36\?1000:0/);
   const cap = age => age <= 26 ? 2000 : age <= 31 ? 1500 : age <= 36 ? 1000 : 0;
   const deduction = (age, expenses, base, confirmed) => confirmed && base <= 28000 ? Math.min(expenses, cap(age)) : 0;
