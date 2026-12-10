@@ -190,7 +190,7 @@ Deno.test("per-asset allocation rejects duplicate heirs, incomplete shares and i
 
 Deno.test("Andalusian habitual residence reduction is 99 percent, individual and capped per taxpayer",()=>{
   const result=calculateInheritanceDistribution({
-    assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
+    assets:n(4000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
     householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,housingResidenceOwnedValue:n(400000,"home"),
     beneficiaries:[
       {name:"Hereder 1",group:"II",share:5000n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
@@ -202,7 +202,7 @@ Deno.test("Andalusian habitual residence reduction is 99 percent, individual and
 });
 
 Deno.test("habitual residence reduction requires both personal eligibility and three-year maintenance confirmation",()=>{
-  const base={assets:n(1000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
+  const base={assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
     householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,housingResidenceOwnedValue:n(100000,"home")};
   const noEligibility=calculateInheritanceDistribution({...base,beneficiaries:[{name:"A",group:"II",share:10000n,housingResidenceEligible:false,housingMaintenanceConfirmed:true}]});
   const noMaintenance=calculateInheritanceDistribution({...base,beneficiaries:[{name:"A",group:"II",share:10000n,housingResidenceEligible:true,housingMaintenanceConfirmed:false}]});
