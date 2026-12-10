@@ -168,4 +168,10 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 - Calculadora Básica: debe seguir anunciándose como estimación de nómina simple, sin deducciones autonómicas.
 - Calculadora Premium: no debe anunciar estas deducciones como calculadas hasta implementar y probar las reglas.
 
-\n\n## E. Compatibilidad defensa jurídica estatal y autonómica\n\nLa consulta publicada por la Junta de Andalucía confirma que la deducción autonómica de hasta 200 € es compatible con el gasto deducible estatal del art. 19 LIRPF de hasta 300 €, con el límite conjunto del importe facturado. En el motor Premium se solicitan el total facturado y la asignación expresa a cada concepto (gasto estatal hasta 300 € y deducción autonómica hasta 200 €); se valida que la suma no supere el total de la factura, sin imponer un orden de prioridad. Esto evita duplicar el mismo importe de factura.\n\nFuentes: AEAT, gastos deducibles del art. 19 LIRPF; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html\n
+
+
+## E. Compatibilidad defensa jurídica estatal y autonómica
+
+La consulta publicada por la Junta de Andalucía confirma que la deducción autonómica de hasta 200 € es compatible con el gasto deducible estatal del art. 19 LIRPF de hasta 300 €, con el límite conjunto del importe facturado. En el motor Premium se solicitan el total facturado y la asignación expresa a cada concepto (gasto estatal hasta 300 € y deducción autonómica hasta 200 €); se valida que la suma no supere el total de la factura, sin imponer un orden de prioridad. Esto evita duplicar el mismo importe de factura.
+
+Fuentes: AEAT, gastos deducibles del art. 19 LIRPF; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html
