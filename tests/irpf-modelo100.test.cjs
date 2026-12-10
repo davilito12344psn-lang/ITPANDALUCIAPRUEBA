@@ -304,7 +304,7 @@ test("Andalucía: mínimos por descendientes suman cuantías estatales y autonó
   assert.match(edge, /a<3\?2800:0/);
   assert.match(edge, /a<3\?2920:0/);
   assert.match(edge, /childrenAges.length!==children/);
-  assert.match(client, /childrenAges, childrenEligible:/);
+  assert.match(client, /childrenAges, childrenDisabilityLevels, childrenNeedsAssistance, childrenEligible:/);
   assert.match(html, /Edades a 31 de diciembre, ordenadas del mayor al menor/);
 });
 
