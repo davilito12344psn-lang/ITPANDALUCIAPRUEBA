@@ -28,7 +28,7 @@ La ATC es la fuente operativa principal. Las normas y resoluciones prevalecen so
 - Vivienda usada transmitida por particular: TPO, modelo 600.
 - Operación sujeta a IVA: no calcular TPO como si fuera vivienda usada; determinar AJD y derivar a su regla específica.
 - La base se determina conforme a la normativa estatal del valor de referencia: como regla general, mayor entre valor de referencia y valor declarado/precio pactado, con tratamiento legal específico cuando no exista valor de referencia. No sustituir automáticamente la regla legal por una estimación de mercado.
-- En compras parciales, la tarifa progresiva se determina con el valor total del inmueble y la cuota se prorratea según participación adquirida. No aplicar la escala progresiva únicamente al porcentaje adquirido.
+- En compras parciales, la tarifa progresiva se determina con el valor total del inmueble y la cuota se prorratea según participación adquirida. Para calcular la cuota del porcentaje adquirido, usar el tipo medio redondeado conforme al ejemplo ATC (700.000 € → cuota íntegra 71.000 €, tipo medio operativo 10,1430 %; 50 % adquirido → 35.500,50 €). No aplicar la escala progresiva únicamente al porcentaje adquirido.
 - La nuda propiedad, usufructo, consolidaciones, permutas, adjudicaciones y operaciones mixtas se identifican y derivan a revisión si no está modelada la regla exacta.
 
 ## 4. Tarifas TPO
@@ -54,7 +54,7 @@ Desde 27-06-2025:
 - La condición de gran tenedor depende del número/superficie y de las zonas de mercado residencial tensionado, según la definición vigente en la fecha del devengo.
 - Desde 14-07-2026, comprobar la modificación de cómputo territorial de inmuebles residenciales y las exclusiones vigentes; para devengos previos utilizar la regla temporal anterior.
 - La condición se determina antes de la operación. No contar como gran tenedor al adquirente que solo alcanza el umbral como consecuencia de la propia compra.
-- Si hay varios compradores con condiciones distintas, separar participaciones y tipos; no aplicar un 20 % general a toda la base.
+- Si hay varios compradores con condiciones distintas, separar participaciones y tipos; no aplicar un 20 % general a toda la base. El motor pide recuento de viviendas de plena titularidad, superficie residencial computable, equivalentes de participación en zonas tensionadas (misma zona hasta 13-07-2026; zonas distintas desde 14-07-2026) y confirmación de exclusiones.\n- En TGT sobre edificio completo mixto, 20 % a entidades residenciales y tarifa general a otros usos; el desglose residencial/otros debe sumar el valor fiscal total. Para TGT, valorar los anejos residenciales admisibles (un trastero y hasta dos plazas por vivienda) cuando cumplan los requisitos ATC.
 - La adquisición progresiva de todas las viviendas de un edificio puede exigir regularización al completarse la adquisición. No automatizarla sin controlar el historial de transmisiones y plazo.
 
 ### 4.3 Tipos reducidos de vivienda habitual
@@ -107,7 +107,7 @@ No modelar bonificación sin comprobar beneficiario, destino, mantenimiento y pl
 - Vivienda habitual, fecha de ocupación prevista y compromiso de permanencia.
 - Edad de cada adquirente; número y situación de compradores.
 - Perfil familiar: familia numerosa/monoparental, discapacidad ≥65 %, víctima de violencia machista.
-- Renta computable correcta y ejercicio IRPF que corresponde según fecha de devengo.
+- Renta computable correcta y ejercicio de la última declaración IRPF presentada o que se podía presentar antes del devengo; confirmación expresa de criterio DGTJ 1/2025 y 2/2025.
 - Para rural: hijos, edades, escolarización/centro adscrito y categoría municipal.
 - Para rehabilitación: año de construcción, tipo de obra, coste y valor de referencia de comparación.
 - Para gran tenedor: inmuebles urbanos residenciales, superficie catastral residencial, titularidades, zonas tensionadas y vivienda habitual excluida.
@@ -182,8 +182,21 @@ Pendiente antes del 95 %:
 3. Ampliar verificación de gran tenedor con datos estructurados, zonas tensionadas y regla temporal de 14-07-2026; revisar el cálculo por participaciones.
 4. Resolver y documentar excepciones de TEH, edificios mixtos, adquisición progresiva y supuestos de promotores públicos/sociales.
 5. Revisar la regla completa de base imponible y valores de referencia para cada tipo de derecho y operación especial.
-6. Ejecutar y dejar en verde las pruebas Deno, pruebas de navegador y regresión de las demás CCAA.
+6. Mantener en verde las pruebas Deno, comprobación de tipos de la Edge Function integrada, pruebas de conexión de UI y sintaxis de scripts; falta prueba visual de navegador y regresión global de las demás CCAA.
 7. Validar visualmente el formulario y revisar la accesibilidad/mensajes de bloqueo.
 8. Revisión final de despliegue, publicación y comprobación en producción (solo tras autorización del coordinador).
 
 **No declarar el 95 % ni desplegar** hasta cerrar los puntos que afectan al resultado fiscal y obtener las pruebas verdes. La existencia de una rama y de código no equivale a publicación.
+
+
+## 11. Avance técnico actualizado
+
+Implementación adicional en la rama:
+- Tarifas generales históricas por periodo: 8 % (01-07-2010 a 31-07-2013), 10 % (01-08-2013 a 30-03-2017), 10/11 % (31-03-2017 a 26-06-2025) y escala progresiva actual desde 27-06-2025. Devengos anteriores a 01-07-2010 se derivan a revisión.
+- Tipo medio para compras parciales redondeado conforme al ejemplo operativo de ATC.
+- Tipos personales requieren ejercicio IRPF y confirmación de que corresponde a la última declaración aplicable antes del devengo.
+- TGT valida umbrales declarados, cambio de regla de zonas tensionadas del 14-07-2026 y exclusiones; los casos mixtos se desglosan.
+- TEH calcula el 20 % residencial y la tarifa general sobre otros usos, con bloqueo de edificios con varias personas adquirentes o viviendas habituales sin desglose individual.
+- 35 pruebas unitarias Deno y comprobaciones de conexión entre controles HTML y payload cliente-servidor; validación de sintaxis JavaScript y de tipos de la Edge Function integrada en workflow.
+
+**Pendiente crítico:** catálogo rural completo y versionado (PRE/415/2026 + PRE/3375/2026) y automatización completa de TMR/TEA/TRR/TRA. Hasta entonces, el servidor rechaza esos supuestos. También falta la prueba visual de navegador, revisión global de regresión y autorización del coordinador para fusionar/publicar.
