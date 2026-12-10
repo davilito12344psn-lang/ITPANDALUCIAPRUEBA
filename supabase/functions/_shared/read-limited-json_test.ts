@@ -14,7 +14,7 @@ Deno.test("rejects declared content length above limit", async () => {
 });
 
 Deno.test("rejects streamed body above limit without content length", async () => {
-  const req = new Request("https://example.test", { method: "POST", body: "{\\\"text\\\":\\\"this is too large\\\"}" });
+  const req = new Request("https://example.test", { method: "POST", body: JSON.stringify({ text: "this is too large" }) });
   let rejected = false;
   try { await readLimitedJsonObject(req, 8); } catch (error) { rejected = error instanceof Error && error.message === "Request too large"; }
   if (!rejected) throw new Error("Oversized streamed body was accepted");
