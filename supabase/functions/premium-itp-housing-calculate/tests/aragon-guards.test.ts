@@ -83,3 +83,22 @@ Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente
   assert(!evaluate(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
   assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120), "Una venta fuera del plazo no debe cumplir.");
 });
+
+
+Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no automatizados", () => {
+  const manualGuards = [
+    ["aragonAdjacentUnion", "vivienda contigua"],
+    ["aragonDacionOption", "dación en pago"],
+    ["aragonBusiness3Percent", "tipo del 3 %"],
+    ["aragonBusinessStart", "inicio de actividad"],
+    ["aragonVpoAssignment", "viviendas de protección oficial"],
+    ["aragonRuralSpecial", "bonificación rural del 60 %"],
+    ["aragonComplexAnnexes", "anejos complejos"],
+  ];
+  for (const [field, description] of manualGuards) {
+    assert(
+      source.includes(`if(region==="aragon"&&${field})throw new Error(`),
+      `El supuesto de ${description} debe bloquear el cálculo automático.`,
+    );
+  }
+});
