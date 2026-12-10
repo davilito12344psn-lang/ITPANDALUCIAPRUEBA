@@ -1031,3 +1031,49 @@ No se han consultado datos personales de usuarios ni se ha modificado la base de
 - La confirmación de acreditación de discapacidad es una declaración de usuario; el servidor no recibe ni verifica el documento.
 
 **Estado:** controles estáticos de autenticación, RLS y privilegios revisados sin cambios de base de datos. Pendientes pruebas de integración autenticadas y revisión de límites de uso. No se ha desplegado.
+
+
+## 50. Empresa familiar, participaciones y explotaciones agrarias: requisitos autonómicos y control territorial
+
+### 50.1 Empresa individual y negocio profesional — Andalucía
+
+Para fallecimientos desde el 1/1/2022, el artículo 30 de la Ley 5/2021 establece una reducción del 99% sobre el valor neto de los bienes y derechos necesarios para desarrollar la actividad, calculado conforme al artículo 11 de la Ley 19/1991:
+- Adquirentes de grupos I, II y III o personas equiparadas por el artículo 26.
+- El causante debe ejercer la actividad de forma habitual, personal y directa en la fecha del fallecimiento y percibir rendimientos por ella.
+- Si el causante estaba jubilado o tenía incapacidad permanente absoluta o gran invalidez, la actividad debe desarrollarse por una persona del grupo I, II o III en los términos del precepto.
+- Se incluyen los bienes y derechos comunes de ambos cónyuges o pareja equiparada usados en la actividad, si se cumplen los requisitos.
+- Mantenimiento de los bienes y derechos adquiridos durante tres años, salvo fallecimiento del adquirente.
+- El artículo 30.3 extiende la reducción a determinados adquirentes del grupo IV que acrediten contrato laboral o de servicios vigente, antigüedad de cinco años y tareas de responsabilidad en gestión o dirección durante tres años ininterrumpidos.
+
+No basta con marcar que se hereda una empresa: hay que identificar el valor neto afecto, titularidad, persona que ejercía la actividad, rendimientos, parentesco/equiparación y mantenimiento.
+
+### 50.2 Participaciones en entidades — Andalucía
+
+El artículo 31 de la Ley 5/2021 contempla una reducción del 99%, sujeta, entre otros, a estos requisitos:
+- Adquirente de grupos I, II y III o equiparado; extensión al grupo IV en los supuestos y condiciones especiales del apartado 3.
+- Participación del causante de al menos el 5% individual o el 20% conjuntamente con el grupo de parentesco legalmente definido, que puede alcanzar colaterales hasta sexto grado.
+- El causante o alguna de las personas del grupo debe ejercer funciones efectivas de dirección y percibir remuneración.
+- La entidad no puede tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario.
+- El adquirente debe mantener las participaciones durante tres años, salvo fallecimiento.
+- El porcentaje de reducción se calcula sobre la parte del valor de las participaciones correspondiente a activos necesarios para la actividad, minorados por deudas de actividad, en relación con el patrimonio neto; hay reglas específicas para beneficios no distribuidos y participaciones indirectas.
+
+La valoración de participaciones y el cálculo de activos afectos requieren datos contables y fiscales que el inventario actual no recoge. No se aplica una reducción del 99% a todo el valor nominal o contable sin efectuar el prorrateo legal.
+
+### 50.3 Explotaciones agrarias
+
+ATRIAN indica expresamente que, para fallecimientos desde el 1/1/2022, la reducción autonómica agraria independiente desaparece y queda integrada en las reducciones por adquisición de empresas o negocios individuales. Los hechos imponibles anteriores requieren análisis de la normativa temporal anterior. El motor no debe aplicar simultáneamente una reducción agraria antigua y la mejora actual por empresa/negocio.
+
+### 50.4 Control territorial y novedades de otras comunidades
+
+Se ha detectado una novedad normativa publicada en 2026 para la Comunidad de Madrid (Ley 3/2026, de 30 de junio, BOE-A-2026-16019), con reglas propias de empresa familiar, participaciones, discapacidad y mantenimiento que no deben trasladarse a Andalucía.
+
+La normativa aplicable debe fijarse mediante el punto de conexión del devengo antes de seleccionar una tabla autonómica. Una confirmación manual de Andalucía no debe tratarse como comprobación del sistema: siguen pendientes la automatización y la revisión de residencia habitual, inmuebles, no residentes y elementos forales.
+
+### 50.5 Fuentes oficiales
+
+- Ley 5/2021 de Andalucía, artículos 30 y 31: https://boe.es/buscar/act.php?id=BOE-A-2021-17915&p=20251231&tn=0
+- ATRIAN, requisitos de empresa individual y participaciones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-sucesiones/beneficios.html
+- ATRIAN, desaparición de reducción agraria independiente desde 2022: misma fuente, apartado de explotaciones agrarias.
+- Ley 3/2026 de la Comunidad de Madrid, BOE-A-2026-16019: https://www.boe.es/boe/dias/2026/07/23/pdfs/BOE-A-2026-16019.pdf
+
+**Estado:** requisitos jurídicos y datos necesarios documentados. Empresa familiar, participaciones y explotaciones agrarias permanecen bloqueadas hasta implementar captura y valoración individual y validar el punto de conexión autonómico.
