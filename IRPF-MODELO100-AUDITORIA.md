@@ -9,13 +9,13 @@ Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2;
 ### Calculadora básica
 - Estimación simplificada de rendimientos dinerarios del trabajo.
 - No es una confección del Modelo 100.
-- Solo contempla contribuyente individual de 18 a 64 años, sin otras rentas, descendientes, ascendientes, discapacidad ni retribuciones en especie.
+- El cálculo general de cuota se limita a contribuyente individual de 18 a 64 años, sin otras rentas, ascendientes, discapacidad ni retribuciones en especie. La Básica incorpora además deducciones autonómicas limitadas en algunas comunidades, pero no calcula mínimos familiares completos.
 - Antes de esta auditoría solo estaba parametrizada para Andalucía. En esta rama se ha ampliado a las 15 comunidades autónomas de régimen común para el cálculo limitado de cuota general.
 
 ### Simulador Premium
 - Asistente de seis apartados con cálculo en Edge Function.
-- El motor realmente implementado solo calcula un supuesto de rendimientos dinerarios del trabajo del ejercicio 2025, individual, 18–64 años, sin descendientes, ascendientes, discapacidad, retribuciones en especie, otras rentas, reducciones ni deducciones.
-- Los campos de otras rentas, aportaciones y donativos no significan que esos conceptos se calculen: el motor los rechaza cuando tienen importe distinto de cero.
+- El cálculo general de cuota sigue limitado a rendimientos dinerarios del trabajo del ejercicio 2025, individual, 18–64 años, sin ascendientes, discapacidad, retribuciones en especie ni otras rentas. Sobre esa base se han añadido módulos autonómicos específicos con captura restringida de descendientes/ascendientes y deducciones para Andalucía y Aragón, además de la deducción estatal de la DA 61. No equivale a mínimos familiares completos ni a un Modelo 100 integral.
+- Los campos de otras rentas, aportaciones y donativos no significan que esos conceptos se calculen: el motor los rechaza cuando tienen importe distinto de cero. Las deducciones autonómicas habilitadas tienen formularios y supuestos propios y no autorizan introducir otras rentas no soportadas.
 - El ejercicio 2026 se bloquea expresamente por no disponer todavía de un módulo anual verificado.
 - La vista de Modelo 100 es una recreación interactiva, no el formulario oficial completo.
 
@@ -44,11 +44,11 @@ Estas correcciones están en la rama de trabajo y **no se han desplegado en prod
 
 El Manual AEAT 2025 relaciona 17 deducciones autonómicas andaluzas que deben revisarse individualmente: vivienda habitual protegida/personas jóvenes; alquiler de vivienda habitual; nacimiento, adopción o acogimiento; adopción internacional; familia monoparental; familia numerosa; gastos educativos; discapacidad del contribuyente; cónyuge o pareja con discapacidad; asistencia a personas con discapacidad; ayuda doméstica; inversión en acciones/participaciones de nuevas sociedades; defensa jurídica laboral; donativos ecológicos; ejercicio físico y deporte; gastos veterinarios; familias con enfermedad celíaca diagnosticada.
 
-La guía web agrupa varias materias y no calcula automáticamente todos sus requisitos ni importes. Hay informes territoriales individuales para las quince comunidades de régimen común, Ceuta/Melilla y los regímenes forales. Andalucía: 17 deducciones con fórmula/captura Premium bajo alcance limitado. Aragón: 18/19 en Premium y 9/19 en Básica. Asturias 0/27; Illes Balears 0/24; Canarias 0/28; Cantabria 0/21; Castilla-La Mancha 0/27; Castilla y León 0/17; Cataluña 0/13; Extremadura 0/19; Galicia 0/25; Madrid 0/23; Murcia 0/28; La Rioja 0/27; Comunitat Valenciana 0/41. Ceuta/Melilla: escala especial y supuesto salarial residente limitados implementados; rentas mixtas y extensión de tres años pendientes. Álava, Bizkaia, Gipuzkoa y Navarra: 0 motores forales; se mantienen fuera del Modelo 100 común. La suite CI completó 69/69 pruebas correctas y 0 fallos en Node 22. La validación integral contra Renta WEB/simuladores forales y el despliegue en producción siguen pendientes.
+La guía web agrupa varias materias y no calcula automáticamente todos sus requisitos ni importes. Hay informes territoriales individuales para las quince comunidades de régimen común, Ceuta/Melilla y los regímenes forales. Andalucía: 17 deducciones con fórmula/captura Premium bajo alcance limitado. Aragón: 18/19 en Premium y 9/19 en Básica. Asturias 0/27 (escala y mínimo personal general contrastados; mínimos familiares pendientes); Illes Balears 0/24; Canarias 0/28; Cantabria 0/21; Castilla-La Mancha 0/27; Castilla y León 0/17; Cataluña 0/13; Extremadura 0/19; Galicia 0/25; Madrid 0/23; Murcia 0/28; La Rioja 0/27; Comunitat Valenciana 0/41. Ceuta/Melilla: escala especial y supuesto salarial residente limitados implementados; rentas mixtas y extensión de tres años pendientes. Álava, Bizkaia, Gipuzkoa y Navarra: 0 motores forales; se mantienen fuera del Modelo 100 común. La suite CI completó 69/69 pruebas correctas y 0 fallos en Node 22. La validación integral contra Renta WEB/simuladores forales y el despliegue en producción siguen pendientes.
 
 ## 3. Territorios y límites
 
-Auditorías específicas: `IRPF-ANDALUCIA-2025-AUDITORIA.md` (17 deducciones con fórmula/captura Premium bajo alcance limitado) y `IRPF-ARAGON-2025-AUDITORIA.md` (19 deducciones inventariadas; 18 implementadas en Premium y 9 en Básica).
+Auditorías específicas: `IRPF-ANDALUCIA-2025-AUDITORIA.md` (17 deducciones con fórmula/captura Premium bajo alcance limitado), `IRPF-ARAGON-2025-AUDITORIA.md` (19 inventariadas; 18 Premium y 9 Básica), `IRPF-ASTURIAS-2025-AUDITORIA.md` (27 inventariadas; 0 implementadas).
 
 - Se incluyen 15 comunidades autónomas de régimen común: Andalucía, Aragón, Asturias, Illes Balears, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Comunidad de Madrid, Región de Murcia, La Rioja y Comunitat Valenciana.
 - País Vasco y Navarra tienen regímenes forales propios y no deben calcularse con las escalas comunes.
