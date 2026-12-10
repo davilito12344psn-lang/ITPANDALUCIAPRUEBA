@@ -48,9 +48,11 @@ Deno.test("CYL: venta de vivienda anterior se controla por fecha dentro de un a�
 });
 
 Deno.test("CYL: VPO no exenta y primera vivienda", () => {
-  assert(block.includes('profile==="vpo"&&vpoNotExempt&&firstHome&&incomeOk'), "El 4 % VPO exige que no exista exención, primera vivienda y renta.");
+  assert(block.includes('profile==="vpo"&&vpoCertificate&&vpoNotExempt&&firstHome&&incomeOk'), "El 4 % VPO exige certificación, ausencia de exención, primera vivienda y renta.");
+  assert(html.includes('house-premium-cyl-vpo-certificate'), "El formulario debe recoger la calificación oficial VPO.");
   assert(html.includes('house-premium-cyl-vpo-not-exempt'), "El formulario debe confirmar que la operación no está exenta.");
-  assert(client.includes('cylVpoNotExempt:'), "El cliente debe enviar la confirmación.");
+  assert(client.includes('cylVpoNotExempt:'), "El cliente debe enviar la confirmación de no exención.");
+  assert(client.includes('cylVpoCertificate:'), "El cliente debe enviar la certificación oficial VPO.");
 });
 
 Deno.test("CYL: el 0,01 % rural no puede depender de una casilla del navegador", () => {
