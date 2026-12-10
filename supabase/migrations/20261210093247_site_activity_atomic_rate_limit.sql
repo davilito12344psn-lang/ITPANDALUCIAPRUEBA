@@ -17,16 +17,17 @@ declare
   v_count bigint;
 begin
   if p_user_id is null
+     or p_event_type is null
      or p_event_type not in ('page_view','login_success','signup_success','logout','interaction','form_submit','data_change')
      or p_page_path is null
      or pg_catalog.char_length(p_page_path) > 160
      or pg_catalog.left(p_page_path, 1) <> '/'
-     or pg_catalog.position('..' in p_page_path) > 0
+     or pg_catalog.strpos(p_page_path, '..') > 0
      or (p_action_label is not null and pg_catalog.char_length(p_action_label) > 120)
      or (p_target_path is not null and (
        pg_catalog.char_length(p_target_path) > 160
        or pg_catalog.left(p_target_path, 1) <> '/'
-       or pg_catalog.position('..' in p_target_path) > 0
+       or pg_catalog.strpos(p_target_path, '..') > 0
      )) then
     raise exception using errcode = '22023', message = 'Invalid site activity event';
   end if;
