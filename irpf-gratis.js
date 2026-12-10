@@ -1,8 +1,10 @@
 (()=> {
 "use strict";
+const BASIC_ENGINE_VERSION="1.0.0";
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 const calc=$("free-irpf-calc"); if(!calc)return;
+const versionLabel=$("free-irpf-version");if(versionLabel)versionLabel.textContent="Motor IRPF Modelo 100 Básico v"+BASIC_ENGINE_VERSION;
 const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
 const regional={
 "Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
