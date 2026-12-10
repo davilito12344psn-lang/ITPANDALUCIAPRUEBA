@@ -760,3 +760,20 @@ No se ha cambiado el motor, la interfaz ni la configuración de producción. Est
 ## 42. Estado de la decimocuarta fase
 
 Se añaden SOC-047 y SOC-048: el servidor rechaza resultados contables negativos aunque el cálculo del mínimo debe partir únicamente de un resultado positivo, y el motor no separa los pagos fraccionados previos de la cantidad ya ingresada en una declaración anterior del mismo período cuando se presenta una complementaria. Ambos supuestos quedan fuera de un uso fiable del simulador hasta su corrección o bloqueo explícito.
+
+
+
+### SOC-049 — La etiqueta del resultado contable contradice la casilla oficial que el formulario debe recoger
+- Severidad: ALTA por riesgo de introducir una magnitud contable distinta de la exigida.
+- Estado: DEFECTO DE INTERFAZ CONFIRMADO.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el formulario etiqueta el campo como «Resultado contable positivo acumulado antes de IS». Las instrucciones oficiales del Modelo 202 describen la casilla [04] como resultado de pérdidas y ganancias después del Impuesto sobre Sociedades y del Impuesto Complementario. El mismo valor se remite al backend como `accounting` y se utiliza para calcular el mínimo del 23 %. La etiqueta actual puede llevar al usuario a introducir el resultado antes del impuesto, que no es el dato que la casilla [04] solicita.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, clave [04] (resultado contable después del IS y del IC) y clave [33] (mínimo a ingresar calculado sobre el resultado positivo de pérdidas y ganancias, con exclusiones legales).
+- Impacto: el motor puede calcular el mínimo a partir de una magnitud contable diferente de la que se documenta en el modelo, incluso aunque el usuario introduzca correctamente la cifra que la interfaz le pide.
+- Acción segura: corregir la etiqueta y ayuda contextual para identificar con precisión el resultado contable acumulado del período computado después del IS y del IC, distinguirlo de la base imponible fiscal [13] y del resultado contable usado para el mínimo [33], y pedir confirmación de las exclusiones aplicables. No reutilizar un mismo dato para magnitudes distintas sin conciliación explícita.
+- Pruebas: resultado contable antes/después de IS; ajuste por Impuesto Complementario; diferencia entre resultado contable y base imponible fiscal; resultado positivo con exclusiones y resultado negativo.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-15-pago-fraccionado-is-2026/pago-fraccionado-is-2026/calculo-importe-pago-fraccionado/b-calculo-pago-fraccionado-modalidad-lis.html (casilla [04]); https://www3.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html (claves [04] y [33]).
+
+## 43. Estado de la decimoquinta fase
+
+Se detecta una contradicción adicional entre el formulario y las instrucciones oficiales: el campo utilizado para el mínimo se solicita como resultado contable «antes de IS», mientras que la casilla [04] oficial recoge el resultado después del IS y del Impuesto Complementario. Se añade SOC-049 y se mantiene el bloqueo de uso del Modelo 202 como liquidación validada hasta que las magnitudes estén separadas y conciliadas.
