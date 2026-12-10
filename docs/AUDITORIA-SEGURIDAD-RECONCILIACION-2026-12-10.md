@@ -797,3 +797,42 @@ Las funciones `premium-modelo303-calculate`, `premium-sociedades-calculate`, `pr
 La recuperación del bundle de producción `extract-premium-document` falló con un error interno del proveedor de gestión de funciones. No se declara auditada esa función ni se infiere su comportamiento a partir de otras; queda pendiente recuperar la fuente mediante una ruta alternativa de solo lectura y compararla con Git.
 
 No se alteraron los endpoints, los roles, las políticas, las pruebas ni la PR #115.
+
+
+
+### 11.38 Conciliación de PR correctivas activas con el código desplegado
+
+Se revisaron las fuentes de las ramas de corrección existentes, sin fusionarlas ni desplegarlas:
+
+**PR #115 — MFA de administradores y límite de documentos**
+- La rama incorpora `hasPremiumFunctionAccess`: si `es_admin=true`, exige AAL2 aunque el perfil también tenga Premium; para el resto exige nivel Premium.
+- `premium-itp-housing-calculate` usa el helper y conserva el límite de cuerpo streaming de 8 KiB.
+- `map-premium-document-fields` usa el helper y `readLimitedJsonObject` con límite streaming de 128 KiB; traduce cuerpo excesivo a HTTP 413.
+- La rama separa los helpers y contiene una implementación razonable del límite antes de decodificar/parsear. Es una corrección pertinente, pero no se considera desplegada hasta integrar y desplegar expresamente.
+
+**PR #108 — actividad del sitio**
+- La producción sigue en `site-activity` v2: autentica sesión, pero el cuerpo se lee con `req.text()` y el límite de 12.000 caracteres se comprueba después de cargarlo; además usa patrón count-then-insert para el límite de 120 eventos por usuario/minuto, susceptible a carrera concurrente.
+- La rama de PR #108 usa lectura streaming limitada a 16 KiB y una RPC transaccional con advisory lock por usuario, cuota comprobada e inserción atómica; la prueba descrita en la PR se ejecutó en transacción aislada y fue revertida.
+- La rama no se ha fusionado ni desplegado. No se modificó la función ni la base de datos de producción.
+
+**PR #106 — monitores normativos**
+- La rama incorpora un helper de fetch oficial que exige HTTPS, host explícitamente permitido, sin credenciales ni puerto explícito, rechaza redirecciones, aplica timeout y límite de bytes por streaming, y trata respuestas 404 vacías solo cuando están expresamente permitidas.
+- El código desplegado de `legal-normative-monitor` v12 consulta `source_url` y realiza fetch con timeout y redirecciones rechazadas, pero no se ha demostrado una allowlist de host ni un límite de bytes en streaming en esa versión.
+- La descripción de PR #106 informa de ocho alertas CodeQL nuevas de severidad alta. La PR sigue en borrador y no debe integrarse hasta revisar individualmente esas alertas y obtener una validación limpia. No se desplegó ninguna modificación en los monitores.
+
+### 11.39 Revisión de extracción temporal de documentos y correo de contacto
+
+La recuperación del bundle de `extract-premium-document` desde el panel de Supabase falló, pero el archivo homónimo de `main` se pudo leer para una inspección preliminar; **no se declara equivalencia entre ese archivo y la versión remota**.
+
+La fuente Git revisada incluye:
+- sesión verificada con `auth.getUser`;
+- acceso Premium o administrador y AAL2 para administrador;
+- cuerpo JSON de control limitado a 2 KiB por streaming;
+- ruta limitada al prefijo del UID del usuario, con rechazo de `..` y barras invertidas;
+- extensiones PDF/TXT/CSV/DOCX/XLSX permitidas, tamaño de archivo máximo 10 MiB, texto extraído máximo 50.000 caracteres, PDF máximo 40 páginas y límites de entradas/tamaño expandido en archivos ZIP Office;
+- no envía escaneos a OCR externo; devuelve aviso para revisar el texto;
+- intenta eliminar el archivo temporal en `finally`, pero no comprueba el objeto `error` que devuelve Storage. Por tanto, el código puede responder `deleted:true` aunque la eliminación haya fallado. Debe comprobarse el resultado de `remove` y no afirmar borrado hasta verificarlo.
+
+La función `notify-owner` v11 valida sesión y correo confirmado, comprueba el rango mediante RPC, limita el cuerpo a 8 KiB por streaming y registra un evento de rate limit en base de datos antes de enviar correo. El fetch a Resend no muestra timeout explícito. No se hicieron envíos de correo ni se leyeron valores de secretos.
+
+No se desplegaron funciones, no se modificaron buckets ni se leyeron documentos de usuarios.
