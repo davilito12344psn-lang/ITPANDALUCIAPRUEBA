@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.11 — cobertura de workflows para motor gratuito y 36 pruebas de regresión
+**Versión:** 1.12 — regresión de tarifa gratuita y 37 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 36 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 37 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -385,3 +385,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una regresión estática para impedir que futuras modificaciones de ese archivo queden fuera de los disparadores de CI o del análisis CodeQL.
 - Suite definida: **36 pruebas**. Aún no hay una ejecución verificable de los workflows sobre la revisión actual; la configuración y las pruebas están incorporadas, no se presentan como ejecutadas.
 - Commits: `108262d279ce9cf35366b60b531ad4c61c2307fb`, `93e58d902a3dd8983559028f25dbb058af2a3fa0` y `c5a270c436d416cda55c4fd04e05cb0039f2b61c`.
+
+
+### Regresión de tarifa gratuita canaria — 10/12/2026
+- Se incorpora una prueba estática para asegurar que la tarifa gratuita parte del 6,5 % general y que el 5 % solo se activa cuando se han declarado vivienda habitual, todos los adquirentes personas físicas/habituales, ausencia de otra vivienda y base dentro del límite de 200.000 €.
+- La prueba también protege la separación entre la tarifa gratuita simplificada y el motor Premium, que contiene las reglas personales y el prorrateo por participación.
+- Suite definida: **37 pruebas**. La nueva prueba está incorporada; falta una ejecución CI verificable de esta revisión.
+- Commit: `86ea648a71a9de56a6370db04ea1c43e22bd553b`.
