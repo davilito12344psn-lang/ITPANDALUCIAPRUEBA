@@ -28,9 +28,9 @@ function calc(x:Record<string,unknown>){
  if(region==="andalucia"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, para comprobar los límites legales.");
  if(region==="aragon"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Aragón: indica el valor total del 100 % del inmueble para calcular la escala progresiva, aunque solo compres una participación.");
  if(region==="cantabria"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Cantabria: indica el valor fiscal total del 100 % del inmueble para aplicar correctamente el límite de 300.000 €, aunque solo compres una participación.");
- if(region==="castilla-la-mancha"&&date>="2026-03-31"&&use==="habitual"&&firstHome&&clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: confirma expresamente que no se incluyen garajes, trasteros u otros anejos ni contratos separados. Si la operación incluye anejos, las consultas 158/2026 y 173/2026 requieren una regla específica para el valor y la base de cada elemento; el simulador deriva el caso a revisión.");
+ 
  if(region==="castilla-la-mancha"&&ruralZone)throw new Error("Castilla-La Mancha: el tipo rural 5 %, 4 % o 3 % solo se aplicará cuando el municipio y su zona estén verificados automáticamente contra el anexo oficial vigente. La selección manual de una zona no acredita el derecho; el supuesto queda pendiente de validación municipal.");
- if(region==="castilla-la-mancha"&&date<"2026-03-31"&&use==="habitual"&&firstHome)throw new Error("Castilla-La Mancha: los tipos reducidos anteriores al 31-03-2026 tienen requisitos y límites históricos distintos. Esta versión no aplica retroactivamente la reforma de la Ley 1/2026; solicita revisión del devengo histórico.");
+ if(region==="castilla-la-mancha"&&date<"2026-03-31"&&use==="habitual"&&firstHome&&(profile!=="none"||(propertyValue>0&&propertyValue<=180000&&mortgagePercent>50&&qualifiedLender)))throw new Error("Castilla-La Mancha: este devengo puede reunir requisitos de tipos reducidos históricos anteriores al 31-03-2026. Esta versión no aplica retroactivamente la reforma de la Ley 1/2026; solicita revisión del régimen vigente en la fecha de devengo.");
 
  if(!isForalTerritory&&propertyValue>0&&propertyValue+0.01<base)throw new Error("El valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, no puede ser inferior a la base imponible de la participación que estás adquiriendo. Revisa ambos importes antes de calcular.");
  
@@ -202,6 +202,7 @@ function calc(x:Record<string,unknown>){
   source="Ley 8/2013, arts. 19.1, 19.2, 19.6, 19.9 y 22; Ley 1/2026, vigente desde 31-03-2026";
   const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue);
   const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
+  if(clmCommon&&clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: confirma expresamente que no se incluyen garajes, trasteros u otros anejos ni contratos separados. Si la operación incluye anejos, las consultas 158/2026 y 173/2026 requieren una regla específica para el valor y la base de cada elemento; el simulador deriva el caso a revisión.");
   if(clmCommon){
     if(age>0&&age<36&&clmAllBuyersUnder36){
       tax=base*.03;
