@@ -1,4 +1,5 @@
 import { calculateEstateInventory, calculateInheritance, calculateInheritanceDistribution, validateBeneficiaryAllocation } from "./inheritance-rules.ts";
+import { allocateAssetValueByBeneficiary } from "./inheritance-rules.ts";
 import { n } from "./money.ts";
 
 function expect(actual: unknown, expected: unknown, label: string) {
@@ -160,4 +161,28 @@ Deno.test("disability reduction requires reviewed evidence and rejects unsupport
   let invalidGrade=false;
   try{validateBeneficiaryAllocation([{name:"A",group:"IV",share:10000n,disabilityGrade:50 as 0|33|65,disabilityEvidenceReviewed:true}]);}catch{invalidGrade=true;}
   expect(invalidGrade,true,"unsupported disability grade rejected");
+});
+
+
+Deno.test("per-asset allocation preserves every cent and respects beneficiary shares",()=>{
+  const result=allocateAssetValueByBeneficiary(101n,[
+    {beneficiaryReference:"H1",share:3333n},
+    {beneficiaryReference:"H2",share:3333n},
+    {beneficiaryReference:"H3",share:3334n},
+  ]);
+  expect(result.reduce((sum,item)=>sum+item.value,0n),101n,"asset value conserved");
+  expect(result[0].value+result[1].value+result[2].value,101n,"all cents allocated once");
+});
+
+Deno.test("per-asset allocation rejects duplicate heirs, incomplete shares and invalid references",()=>{
+  const invalid=[
+    [{beneficiaryReference:"H1",share:5000n},{beneficiaryReference:"H1",share:5000n}],
+    [{beneficiaryReference:"H1",share:5000n},{beneficiaryReference:"H2",share:4000n}],
+    [{beneficiaryReference:"bad ref",share:10000n}],
+  ];
+  for(const [index,items] of invalid.entries()){
+    let rejected=false;
+    try{allocateAssetValueByBeneficiary(100n,items);}catch{rejected=true;}
+    expect(rejected,true,"invalid asset allocation "+(index+1));
+  }
 });
