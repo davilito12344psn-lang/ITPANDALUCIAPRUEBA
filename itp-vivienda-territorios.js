@@ -19,7 +19,7 @@
     andalucia:"https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-transmisiones.html",
     aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
     asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1",
-    baleares:"https://atib.es/General/Mostrar_TextoLargo.aspx?idTexto=16198&lang=es",
+    baleares:"https://sede.atib.es/cva/tributos/contenido/ITPAJD_Info_Norma",
     canarias:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",
     cantabria:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",
     "castilla-la-mancha":"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
