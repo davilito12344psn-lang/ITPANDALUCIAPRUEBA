@@ -33,7 +33,7 @@ Deno.serve(async(req:Request)=>{
    if(reviewError)return reply({error:"No se pudo aprobar la solicitud profesional."},500);
   }
  }
- const level=rank==="premium"?"premium":rank==="usuario"||rank==="cliente"?"cliente":"registrado";
+ const level=rank==="premium"?"premium":"registrado";
  const update={es_admin:rank==="administrador",nivel:level,rango:rank==="cliente"?"usuario":rank};
  const {error:updateError}=await admin.from("perfiles").update(update).eq("id",target);
  if(updateError)return reply({error:"No se pudo actualizar el rango."},500);
