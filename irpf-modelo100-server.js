@@ -169,6 +169,30 @@
           panel.append(p);
         }
       }
+      const additionalEntries = Object.entries(result.modelo100AdditionalData || {})
+        .filter(([, value]) => value !== "" && value !== null && value !== undefined)
+        .sort(([a], [b]) => Number(a) - Number(b));
+      if (additionalEntries.length) {
+        const additionalHeading = document.createElement("strong");
+        additionalHeading.textContent = "Datos adicionales de anexos del Modelo 100";
+        panel.append(additionalHeading);
+        for (const [box, value] of additionalEntries) {
+          const p = document.createElement("p");
+          p.textContent = "Dato auxiliar [" + box + "]: " + value;
+          panel.append(p);
+        }
+      }
+      const auxiliaryEntries = Object.entries(result.modelo100AuxiliaryData || {});
+      if (auxiliaryEntries.length) {
+        const auxiliaryHeading = document.createElement("strong");
+        auxiliaryHeading.textContent = "Datos estructurados para Renta WEB (sin casilla numérica independiente)";
+        panel.append(auxiliaryHeading);
+        for (const [key, value] of auxiliaryEntries) {
+          const p = document.createElement("p");
+          p.textContent = key.replaceAll("_", " ") + ": " + value;
+          panel.append(p);
+        }
+      }
       const scope = document.createElement("p");
       scope.textContent = result.message;
       panel.append(scope);
