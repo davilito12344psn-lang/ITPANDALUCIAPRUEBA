@@ -45,7 +45,7 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   if (x.giftDeferredInstallments) {
     if (x.date < "2026-01-01") throw new Error("Las donaciones dinerarias con entregas aplazadas anteriores a 2026 requieren revisión de la normativa temporal aplicable.");
     if (!x.giftCash) throw new Error("El régimen especial de entregas aplazadas del artículo 40 se refiere a donaciones en metálico.");
-    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate)) return false;
+    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate) || x.date !== x.giftDeedDate) return false;
     if (!underThreshold && !x.fundsOrigin) return false;
     return x.voluntary;
   }
