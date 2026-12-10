@@ -164,8 +164,8 @@ Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se e
 });
 
 Deno.test("Castilla-La Mancha: la estructura HTML de los nuevos controles está equilibrada", () => {
-  assert((html.match(/<div\\b/g)||[]).length===(html.match(/<\\/div>/g)||[]).length, "Las etiquetas div del formulario deben estar equilibradas.");
-  assert((html.match(/<small\\b/g)||[]).length===(html.match(/<\\/small>/g)||[]).length, "Las etiquetas small del formulario deben estar equilibradas.");
+  assert((html.match(/<div/g)||[]).length===(html.match(/<[/]div>/g)||[]).length, "Las etiquetas div del formulario deben estar equilibradas.");
+  assert((html.match(/<small/g)||[]).length===(html.match(/<[/]small>/g)||[]).length, "Las etiquetas small del formulario deben estar equilibradas.");
 });
 
 Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
