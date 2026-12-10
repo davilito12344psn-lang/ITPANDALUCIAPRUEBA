@@ -143,7 +143,7 @@ Deno.test("Castilla-La Mancha: tipos reducidos 2026 y requisitos de cada supuest
   assert(engine.includes('tax=base*.06'), "La primera vivienda habitual puede aplicar el 6 % si reúne todos los requisitos.");
   assert(engine.includes('tax=base*.05'), "Discapacidad >=65 %, familia numerosa o monoparental acreditadas pueden aplicar el 5 %.");
   assert(engine.includes('tax=base*.03'), "La primera vivienda habitual de todos los adquirentes menores de 36 años puede aplicar el 3 %.");
-  assert(engine.includes('propertyValue<=240000') && engine.includes('mortgagePercent>50') && engine.includes('qualifiedLender'), "Deben validarse el límite de 240.000 €, hipoteca superior al 50 % y entidad habilitada.");
+  assert(engine.includes('clmFullPropertyValue<=240000') && engine.includes('mortgagePercent>50') && engine.includes('qualifiedLender'), "Deben validarse el límite de 240.000 €, hipoteca superior al 50 % y entidad habilitada.");
   assert(engine.includes('date>="2026-03-31"'), "La nueva redacción solo se aplica a devengos desde el 31-03-2026.");
   assert(engine.includes('clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)'), "Con referencia se exige valor declarado suficiente; sin referencia el valor declarado de la participación debe alcanzar la tasación proporcional.");
 });
