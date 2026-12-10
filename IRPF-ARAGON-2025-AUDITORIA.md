@@ -377,3 +377,10 @@ Fuentes AEAT:
 Se corrige el alcance del motor Premium para que la deducción 0869 no se limite indebidamente a un único ascendiente. La norma incluye también ascendientes y descendientes con discapacidad ≥65%, cualquiera que sea su edad. El cálculo sigue siendo una deducción única de 150 € por contribuyente (no 150 € por persona), condicionada a convivencia al menos medio año, rentas anuales no exentas ≤8.000 €, límite de base y derecho no prorrateado. La interfaz ahora describe correctamente los dos supuestos y el motor valida que exista al menos una persona que cumpla la definición. No se ha añadido el régimen de fiscalidad diferenciada ni el reparto entre varios contribuyentes.
 
 Fuente AEAT: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/cuidado-personas-dependientes.html
+
+
+### Corrección normativa: guardería (casilla 0881)
+
+La deducción por gastos de guardería tiene un límite por cada hijo inscrito (250 € si está inscrito antes de cumplir 3 años; 125 € en el ejercicio en que cumple 3 años) y exige que la suma de las bases liquidables general y del ahorro sea inferior a 35.000 € en tributación individual, además de base imponible del ahorro ≤4.000 €. El motor Premium no admite tributación conjunta ni prorrateo, y su captura solo recoge el gasto de un descendiente: se ha añadido validación estricta `children===1` para impedir aplicar el límite de un hijo cuando se introducen varios, y se ha corregido el umbral para usar `taxable` (base liquidable general) en vez de `net` (base imponible general). La limitación a un único descendiente se muestra también en la interfaz.
+
+Fuente AEAT, Manual Renta 2025, «Por gastos de guardería de hijos menores de 3 años»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-guarderia-hijos-menores-3-anos.html
