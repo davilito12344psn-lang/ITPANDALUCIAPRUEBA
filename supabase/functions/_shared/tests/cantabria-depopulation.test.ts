@@ -1,6 +1,9 @@
 import {
   cantabriaMunicipalityClass,
   isCantabriaDepopulationMunicipality,
+  CANTABRIA_RISK_MUNICIPALITY_COUNT,
+  CANTABRIA_SEVERE_RISK_MUNICIPALITY_COUNT,
+  CANTABRIA_SPECIAL_TREATMENT_MUNICIPALITY_COUNT,
 } from "../cantabria-depopulation.ts";
 
 Deno.test("Cantabria: reconoce municipios en riesgo ordinario", () => {
@@ -27,4 +30,10 @@ Deno.test("Cantabria: bloquea devengos anteriores a la vigencia del nuevo listad
 Deno.test("Cantabria: municipio desconocido no recibe beneficio", () => {
   if (cantabriaMunicipalityClass("Santander", "2026-01-01") !== "not_listed") throw new Error("Santander no figura en el anexo.");
   if (isCantabriaDepopulationMunicipality("Municipio inventado", "2026-01-01")) throw new Error("No debe inferir municipios.");
+});
+
+Deno.test("Cantabria: el anexo contiene exactamente 26, 13 y 2 municipios por categoría", () => {
+  if (CANTABRIA_RISK_MUNICIPALITY_COUNT !== 26) throw new Error("Se esperaban 26 municipios de riesgo ordinario.");
+  if (CANTABRIA_SEVERE_RISK_MUNICIPALITY_COUNT !== 13) throw new Error("Se esperaban 13 municipios de riesgo grave.");
+  if (CANTABRIA_SPECIAL_TREATMENT_MUNICIPALITY_COUNT !== 2) throw new Error("Se esperaban 2 municipios de tratamiento especial.");
 });
