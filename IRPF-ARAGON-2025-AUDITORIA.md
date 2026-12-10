@@ -145,7 +145,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico, ISDT y residencia plurianual. Debe validarse contra los listados oficiales de asentamientos por rangos.
 - Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
 - No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
-- Las diecinueve deducciones se han asociado a sus casillas oficiales del anexo B.1; las casillas 0870, 0872 y 0878 tienen fórmula activa. Los anexos auxiliares B.8, B.11 y B.12 se identifican en la tabla de trazabilidad y deben incorporarse junto con las fórmulas restantes.
+- Las diecinueve deducciones se han asociado a sus casillas de resultado del Modelo 100 y a los anexos auxiliares que correspondan. Diez tienen fórmula activa en Premium (nueve también en Básica); se han trazado los anexos B.8, B.11 y B.12 para las deducciones implementadas. Las once restantes en Premium siguen pendientes de captura y fórmula.
 
 ## 6. Estado de implementación
 
@@ -154,7 +154,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
 - Deducciones autonómicas: 10 de 19 implementadas en Premium (0869, 0870, 0871, 0872, 0873, 0874, 0876, 0878, 0879 y 1850); 9 de 19 en Básica, que no incluye cuidado de dependientes (0869). Las otras 9 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
-- La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica nueve deducciones aragonesas: vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas/I+D (0870), inversión MAB (0872), inversión en entidades nuevas (0873), vivienda en núcleo rural (0874), alquiler por dación en pago (0876), mayores de 70 años (0878), inversión en economía social (0879) y residencia en asentamiento rural de riesgo extremo (1850); no calcula las otras diez.
+- La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica nueve deducciones aragonesas: vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas/I+D (0870), inversión MAB (0872), inversión en entidades nuevas (0873), vivienda en núcleo rural (0874), alquiler por dación en pago (0876), mayores de 70 años (0878), inversión en economía social (0879) y residencia en asentamiento rural de riesgo extremo (1850); no calcula las otras diez, incluida la deducción por cuidado de personas dependientes (0869), que solo está disponible en Premium.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
 
 
@@ -210,7 +210,7 @@ Fuente: AEAT, modelo 100, información adicional del arrendamiento por dación e
 
 ### Pruebas automatizadas
 
-El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **32 pruebas superadas, 0 fallos**. Incluye regresiones de las cuatro deducciones aragonesas, los datos auxiliares del Anexo B.11/B.12 y la identificación fiscal extranjera del arrendador.
+El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **40 pruebas superadas, 0 fallos**. Incluye regresiones de las diez deducciones Premium (nueve en Básica), mínimos de ascendientes, los datos auxiliares de los anexos B.11/B.12 y la identificación fiscal extranjera del arrendador.
 
 ### Implementación verificada: vivienda habitual en núcleos rurales
 
@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 40 pruebas y la última ejecución ha finalizado con 40 correctas y 0 fallos en Node 22. Incluye las ocho deducciones aragonesas implementadas, los topes de vivienda rural, economía social y vivienda protegida, la permanencia en asentamientos Rango X, los datos del Anexo B.11/B.12 y las identificaciones fiscales de arrendadores no residentes.
+La suite CI de la rama contiene 40 pruebas y la última ejecución ha finalizado con 40 correctas y 0 fallos en Node 22. Incluye las diez deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes y los datos de los anexos B.11/B.12.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
