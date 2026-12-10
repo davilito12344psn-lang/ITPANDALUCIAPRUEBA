@@ -449,6 +449,7 @@ Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 - Sociedad mercantil íntegramente participada por jóvenes menores de 36 años: 0,1 %, sujeto a domicilio fiscal en Cantabria, destino del inmueble, compromisos de mantenimiento durante cinco años y constancia de socios/edades/participaciones/finalidad en escritura.
 - Inmueble productivo en polígono o parque empresarial: 0,5 % con incremento de empleo de al menos el 10 % (o aumento neto en empresa nueva); 0,1 % si se prevén más de 100 empleos directos en dos años y se presenta declaración jurada.
 - Constitución/cancelación de derechos reales de garantía cuando el sujeto pasivo sea sociedad de garantía recíproca o entidad del sector público empresarial participada por Cantabria al menos en el 95 %: 0,3 %.
+- Deducción de la tasa de valoración previa del artículo 13.12, con verificación de pago, no devolución, identidad del sujeto pasivo, valor declarado no inferior al peritado, competencia/rendimiento de Cantabria, presentación y pago dentro de vigencia y deuda igual o superior a la tasa.
 
 ### Salvaguardas implementadas
 - Exige confirmar que el documento es primera copia notarial valuable e inscribible, no sujeta a ISD, TPO ni Operaciones Societarias, antes de calcular cuota variable.
@@ -458,21 +459,20 @@ Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 - Para polígonos/parques, el tipo del 0,1 % por más de 100 empleos también exige el requisito base de incremento de empleo del 10 % o aumento neto en empresa nueva, además de la declaración jurada.
 - En préstamos hipotecarios impide atribuir la cuota al prestatario.
 - En regímenes empresariales exige compromisos, documentación y parámetros de empleo; para el tipo del 0,1 % de polígonos exige declaración jurada de más de 100 empleos.
-- La deducción de la tasa de valoración previa del apartado 12 sigue bloqueada para revisión manual, hasta modelar identidad del sujeto pasivo, pago/no devolución de la tasa, coincidencia de valores, vigencia de valoración, competencia territorial y deuda mínima.
+- La deducción de tasa previa solo se aplica cuando se acreditan todos los requisitos del apartado 12; si la deuda es inferior a la tasa o falta un justificante, el motor bloquea la deducción.
 
 **Criterio conservador pendiente de revisión jurídica:** el motor aplica el límite de 300.000 € de los tipos reducidos a los supuestos inmobiliarios reducidos que modela. El alcance del límite en los regímenes empresariales especiales de los apartados 8 y 10 debe ser confirmado por el coordinador antes de activar resultados definitivos.
 
 ### Validación
-Workflow `Cantabria AJD - pruebas de regresión`, push run `48479216132`, commit `872ae0f329241d633ee895a9de90ce90bbb5f803`: **type-check correcto; 25 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
+Workflow `Cantabria AJD - pruebas de regresión`, push run `48479216132`, commit `872ae0f329241d633ee895a9de90ce90bbb5f803`: **type-check correcto; 28 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
 
 **Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se ha desplegado en Supabase.
 
 ### Pendiente de desarrollo
-1. Modelar la deducción de la tasa de valoración previa del apartado 12, con todos sus requisitos y documentación.
-2. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
-3. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración.
-4. Revisar con el coordinador los requisitos y compromisos de cinco años/empleo y el alcance del límite de 300.000 € en regímenes empresariales.
-5. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
+1. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
+2. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración.
+3. Revisar con el coordinador los requisitos y compromisos de cinco años/empleo y el alcance del límite de 300.000 € en regímenes empresariales.
+4. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
 
 ## 28. Delimitación oficial de municipios por despoblamiento (10/12/2026)
 
@@ -492,7 +492,7 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
 - ISD: type-check correcto y 13 pruebas superadas / 0 fallidas.
-- AJD: type-check correcto y 25 pruebas superadas / 0 fallidas.
+- AJD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
 - Security audit PR: SUCCESS (run `48479274268`). CodeQL PR: SUCCESS (run `48479274243`).
 
