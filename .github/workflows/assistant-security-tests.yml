@@ -33,4 +33,5 @@ jobs:
       - name: Run isolated staging HTTP smoke tests
         env:
           STAGING_SUPABASE_URL: https://yfshrpzfvmrrpwscjhjz.supabase.co
+          STAGING_PUBLISHABLE_KEY: sb_publishable_w2DZzopIH5mQn9PJEccx7g_J-YgnUSM
         run: node scripts/assistant-staging-smoke.mjs
