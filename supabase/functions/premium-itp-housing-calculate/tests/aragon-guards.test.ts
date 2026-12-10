@@ -106,7 +106,7 @@ Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no a
 
 Deno.test("Aragón verifica los importes exactos en los límites de la escala progresiva", () => {
   const start = source.indexOf("function progressive(");
-  const end = source.indexOf("\\nfunction balearicPropertyLimit", start);
+  const end = source.indexOf("function balearicPropertyLimit", start);
   assert(start >= 0 && end > start, "Debe existir la función progresiva usada por el cálculo aragonés.");
   const executable = source.slice(start, end)
     .replace("function progressive(base:number, brackets:[number,number][])", "function progressive(base, brackets)");
