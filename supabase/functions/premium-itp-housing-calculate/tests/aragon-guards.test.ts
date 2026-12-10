@@ -231,7 +231,7 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
   const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
   const line = mapper.split("\n").find((item) => item.includes("const priorSaleMatch ="));
   assert(Boolean(line), "Debe existir el extractor de fecha de venta de la vivienda anterior.");
-  const start = line!.indexOf(", /") + 2;
+  const start = line!.indexOf("= /") + 2;
   const end = line!.lastIndexOf(".exec(text)");
   assert(start > 1 && end > start, "El extractor debe usar una expresión regular identificable y comprobable.");
   const pattern = new Function("return " + line!.slice(start, end) + ";")() as RegExp;
