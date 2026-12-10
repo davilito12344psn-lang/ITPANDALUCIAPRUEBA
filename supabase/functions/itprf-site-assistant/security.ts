@@ -18,7 +18,7 @@ export async function readBodyWithinLimit(req: Request | Response, maxBytes: num
       if (done) break;
       total += value.byteLength;
       if (total > maxBytes) {
-        await reader.cancel();
+        try { await reader.cancel(); } catch { /* The size rejection remains authoritative. */ }
         throw new BodyTooLargeError();
       }
       chunks.push(value);
