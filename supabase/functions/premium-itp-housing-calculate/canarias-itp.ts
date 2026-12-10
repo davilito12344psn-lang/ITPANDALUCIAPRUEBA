@@ -84,6 +84,25 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   if (!Number.isFinite(eligibleBuyerShare) || eligibleBuyerShare < 0 || eligibleBuyerShare > 1) {
     throw new Error("Canarias: la participación elegible debe estar entre 0 y 100 %.");
   }
+  // Keep the autonomous calculation module fail-closed even when called outside the Edge Function.
+  for (const [label, value] of [
+    ["renta de los arts. 32, 33 y 33 bis", canariasIncome],
+    ["base general del art. 35", canariasArt35GeneralIncome],
+    ["base del ahorro del art. 35", canariasSavingsIncome],
+  ] as const) {
+    if (!Number.isFinite(value) || (value !== -1 && (value < 0 || value > 1e9))) {
+      throw new Error("Canarias: valor inválido para " + label + ".");
+    }
+  }
+  if (!Number.isInteger(canariasMinimumFamily) || canariasMinimumFamily < 0 || canariasMinimumFamily > 30) {
+    throw new Error("Canarias: el mínimo familiar debe ser un entero entre 0 y 30.");
+  }
+  if (!Number.isInteger(canariasFamilyExtra) || canariasFamilyExtra < 0 || canariasFamilyExtra > 20) {
+    throw new Error("Canarias: los hijos adicionales deben ser un entero entre 0 y 20.");
+  }
+  if (!Number.isInteger(canariasBonusAge) || canariasBonusAge < -1 || canariasBonusAge > 120) {
+    throw new Error("Canarias: la edad debe ser un entero entre 0 y 120, o -1 si no se ha informado.");
+  }
 
   const source = "Real Decreto Legislativo 1/1993, arts. 7, 8, 10, 46 y 49; Decreto Legislativo 1/2009, arts. 17, 31 a 35, 38 y 39, redacción 2026; Ley 9/2025";
   const generalRate = canariasAuction ? 0.07 : 0.065;
