@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment","fuelAdvance"];
+  const standardInputs = ["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  for (const id of ["sinActividad","fuelAdvanceEligible","importPendingEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
+  for (const id of ["sinActividad","importPendingEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
 
   const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
   async function post(payload) {
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
          investmentInputBase: n("investmentInputBase"), investmentInputQuota: n("investmentInputQuota"), importsBase: n("importsBase"), imports: n("imports"), importsInvestmentBase: n("importsInvestmentBase"), importsInvestmentQuota: n("importsInvestmentQuota"),
         euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentBase: n("euInvestmentBase"), euInvestmentQuota: n("euInvestmentQuota"), dedCorrectionBase: n("dedCorrectionBase"),
         dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
-        carry: n("carry"), importPending: n("importPending"), importPendingEligible: checked("importPendingEligible"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance"), fuelAdvanceEligible: checked("fuelAdvanceEligible")
+        carry: n("carry"), importPending: n("importPending"), importPendingEligible: checked("importPendingEligible"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
