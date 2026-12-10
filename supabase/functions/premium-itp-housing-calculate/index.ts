@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { calculateCanariasHousingITP } from "./canarias-itp.ts";
+import { calculateCanariasHousingITP, validateCanariasSpecialOperation } from "./canarias-itp.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -88,8 +88,7 @@ function calc(x:Record<string,unknown>){
  if(region==="cataluna"&&cataloniaWholeBuilding)throw new Error("Operación en Cataluña: la adquisición de todas las viviendas de un edificio requiere un cálculo específico del tipo del 20 %, reparto entre usos residenciales y no residenciales y comprobación de excepciones. El simulador actual no dispone de todos esos datos; no se calculará una cuota potencialmente incorrecta.");
  if(!regions.includes(region))throw new Error("Comunidad autónoma o ciudad no válida.");
  if(region==="canarias"){
-  if(canariasOptionPurchase)throw new Error("Canarias: la constitución de una opción de compra tiene un hecho imponible y una base imponible propios (art. 31.1.c). Se deriva a revisión específica; no se calculará como una transmisión ordinaria.");
-  if(canarias35bis)throw new Error("Canarias: la operación puede encajar en las bonificaciones especiales del artículo 35 bis (dación en pago, arrendamiento con opción o recompra). Requiere revisión documental y no se calculará como una compraventa ordinaria.");
+  validateCanariasSpecialOperation({ canariasOptionPurchase, canarias35bis });
   if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
   if(!Number.isInteger(age)||age<0||age>120)throw new Error("Canarias: la edad debe expresarse en años completos, entre 0 y 120.");
