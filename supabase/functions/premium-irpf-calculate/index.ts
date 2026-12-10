@@ -22,9 +22,9 @@ const regional:Record<string,[number,number][]>={
 "Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]],
 "Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]],
 "La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
-"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]
+"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.265],[100000,.275],[150000,.285],[200000,.295],[Infinity,.295]]
 };
-const regionalMinimum:Record<string,number>={"Andalucía":5790,"Asturias":6105,"Canarias":5606,"Galicia":5789,"Comunidad de Madrid":5956.65,"Comunitat Valenciana":6105};
+const regionalMinimum:Record<string,number>={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105};
 function progressive(base:number,scale:[number,number][]){let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;}
 function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return 7302-1.75*(rnt-14852);if(rnt<19747.5)return 2364.34-1.14*(rnt-17673.52);return 0;}
 Deno.serve(async(req:Request)=>{
@@ -43,7 +43,7 @@ Deno.serve(async(req:Request)=>{
  let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
  try{
   const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability);
-  const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100);
+  const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100),ascendants=num(x.ascendants,"ascendientes",100);
   const salary=num(x.salary,"salario"),species=num(x.species,"retribuciones en especie"),ss=num(x.socialSecurity,"Seguridad Social"),withheld=num(x.withheld,"retenciones");
   const otherIds=["capital","rentals","business","gains","contributions","donations"];
   const other=otherIds.map(id=>num(x[id],id));
@@ -53,10 +53,11 @@ Deno.serve(async(req:Request)=>{
   else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
   else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
-  else if(children!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
+  else if(children!==0||ascendants!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes, ascendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
   else if(other.some(v=>v!==0))unsupported="Para calcular correctamente otras rentas, reducciones y deducciones hacen falta reglas de integración y compensación. Este módulo solo admite rendimientos del trabajo.";
   else if(species!==0)unsupported="Las retribuciones en especie requieren valoración fiscal e ingreso a cuenta. Este módulo admite de momento solo retribución dineraria.";
-  else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular.";
+  else if(ss>salary)unsupported="Las cotizaciones a la Seguridad Social no pueden superar las retribuciones íntegras introducidas.";
+  else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular."
   if(unsupported)return reply({status:"unsupported",message:unsupported});
   const rnt=Math.max(0,salary-ss);
   const otherExpenses=Math.min(2000,rnt);
