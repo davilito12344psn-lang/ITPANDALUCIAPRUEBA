@@ -60,7 +60,7 @@
 </section>
 <section class="admin-section admin-surface service-access-panel" id="service-access-control">
 <div class="admin-section-title"><div><p class="eyebrow">PROPIETARIO Y ADMINISTRACIÓN · MFA</p><h2>Centro de control de servicios y permisos</h2><p>Consulta y modifica qué puede ver, crear, modificar, eliminar, descargar o administrar cada categoría. Los cambios se guardan en la matriz central de Supabase.</p></div><button id="service-access-reload" class="btn btn-secondary" type="button">Actualizar matriz</button></div>
-<div class="service-access-toolbar"><label for="service-role-filter">Categoría de acceso</label><select id="service-role-filter" aria-label="Seleccionar categoría de acceso"></select></div>
+<h3>Comparativa de servicios por categoría</h3><p class="admin-footnote">✓ indica que el rango puede abrir el servicio. Los permisos de crear, modificar, descargar y administrar se detallan en la edición individual de cada categoría.</p><div id="service-access-comparison-wrap" class="service-access-comparison-wrap" aria-live="polite"></div><div class="service-access-toolbar"><label for="service-role-filter">Categoría de acceso</label><select id="service-role-filter" aria-label="Seleccionar categoría de acceso"></select></div>
 <p id="service-access-status" class="service-access-status" role="status" aria-live="polite">Esperando verificación administrativa…</p>
 <div id="service-permissions-list" class="service-permissions-list"></div>
 <p class="admin-footnote">La matriz controla la disponibilidad funcional. Las operaciones sobre expedientes, documentos y datos personales siguen sujetas además a las políticas RLS específicas y a sus límites de titularidad, asignación y pertenencia a la Gestoría.</p>
