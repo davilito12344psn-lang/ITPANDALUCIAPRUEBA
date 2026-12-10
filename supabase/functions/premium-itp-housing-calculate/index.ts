@@ -87,6 +87,7 @@ function calc(x:Record<string,unknown>){
  if(region==="cataluna"&&cataloniaWholeBuilding)throw new Error("Operación en Cataluña: la adquisición de todas las viviendas de un edificio requiere un cálculo específico del tipo del 20 %, reparto entre usos residenciales y no residenciales y comprobación de excepciones. El simulador actual no dispone de todos esos datos; no se calculará una cuota potencialmente incorrecta.");
  if(!regions.includes(region))throw new Error("Comunidad autónoma o ciudad no válida.");
  if(region==="canarias"){
+  if(canariasAllBuyers&&eligibleBuyerShare<1)throw new Error("Canarias: si confirmas que todos los adquirentes cumplen los requisitos del tipo reducido, el porcentaje elegible debe ser 100 %.");
   if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
   if(!Number.isFinite(canariasIncome)||canariasIncome< -1||canariasIncome>1e9)throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
@@ -183,7 +184,7 @@ function calc(x:Record<string,unknown>){
   const dependentIncomeLimit=46455+6825*canariasMinimumFamily;
   const familyIncomeOk=canariasIncome>=0&&canariasIncome<=familyIncomeLimit;
   const dependentIncomeOk=canariasIncome>=0&&canariasIncome<=dependentIncomeLimit;
-  const rate5Share=canariasAllBuyers?1:share;
+  const rate5Share=share;
   if(use==="habitual"&&canariasPropertyRule&&residenceCommitment&&base<=200000&&rate5Share>0){
     tax=mixedRate(.05,rate5Share);
     reason="Tipo canario del 5 % sobre la participación elegible ("+(rate5Share*100).toLocaleString("es-ES")+" %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1.a). La parte no elegible tributa al 6,5 %.";
@@ -195,7 +196,7 @@ function calc(x:Record<string,unknown>){
       reason+=" Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: "+(bonusShare*100).toLocaleString("es-ES")+" %.";
     }
   }
-  if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="vpo"&&firstHome&&canariasVpoCertificate){
+  if(use==="habitual"&&residenceCommitment&&share>0&&profile==="vpo"&&firstHome&&canariasVpoCertificate){
     tax=mixedRate(0,share);
     reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al 6,5 %.";
   }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="family"&&canariasFamilyTitle&&familyIncomeOk){
