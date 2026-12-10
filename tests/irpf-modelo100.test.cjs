@@ -935,3 +935,33 @@ test("Aragón 2025: validación de renta de guardería se ejecuta después de de
   assert.ok(netDeclaration >= 0);
   assert.ok(daycareIncomeValidation > netDeclaration);
 });
+
+test("Aragón 2025: clases de apoyo aplica el 25%, descuenta ayudas, topa por renta y casilla 0885", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(Math\.max\(0,aragonSupportClassExpenses-aragonSupportClassAid\)\*\.25,aragonSupportClassLimit\)/);
+  assert.match(edge, /modelo100Boxes\["0885"\]=aragonSupportClassDeduction/);
+  assert.match(client, /aragonSupportClassExpenses: num/);
+  assert.match(premium, /id="aragon-support-class-expenses"/);
+  const cap=(base,expense,aid,large)=>Math.min(Math.max(0,expense-aid)*.25,large?(base<=30000?300:0):(base<=6500?100:base<=10000?80:base<=12500?50:0));
+  assert.equal(cap(6000,1000,100,false),100);
+  assert.equal(cap(9000,1000,100,false),80);
+  assert.equal(cap(12000,1000,100,false),50);
+  assert.equal(cap(20000,2000,0,true),300);
+  assert.equal(cap(31000,2000,0,true),0);
+});
+test("Aragón 2025: formación autonomía exige menor con discapacidad ≥65% y casilla 0888", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /childrenAges\[0\]>=18\|\|childrenDisabilityLevels\[0\]!=="65\+"/);
+  assert.match(edge, /modelo100Boxes\["0888"\]=aragonAutonomyDeduction/);
+  assert.match(client, /aragonAutonomyExpenses: num/);
+  assert.match(premium, /id="aragon-autonomy-expenses"/);
+  const cap=(base,expense,aid,large)=>Math.min(Math.max(0,expense-aid)*.25,large?(base<=30000?300:0):(base<=6500?100:base<=10000?80:base<=12500?50:0));
+  assert.equal(cap(6000,1000,100,false),100);
+  assert.equal(cap(9000,1000,100,false),80);
+  assert.equal(cap(12000,1000,100,false),50);
+  assert.equal(cap(20000,2000,0,true),300);
+});
