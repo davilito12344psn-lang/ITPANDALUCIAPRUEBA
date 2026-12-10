@@ -508,3 +508,21 @@ Se preparó la implementación en la rama `security/assistant-hardening-20261210
 **Pendiente antes de considerar apto el cambio para producción:** probar concurrencia real/limitación global con una estrategia aislada; confirmar configuración de secretos de OpenAI en STAGING sin leer sus valores; y realizar revisión funcional del frontend antes de conectarlo. No se ha modificado el frontend ni se ha conectado producción al endpoint de STAGING.
 
 **Estado de cambios:** PR #92 sigue abierta en borrador, sin fusionar ni rebasar. PR #75 sigue abierta en borrador. No se ha desplegado nada en producción y las dos funciones existentes de ISD continúan intactas.
+
+
+### 11.21 Prueba de concurrencia inicial del limitador en STAGING
+
+Se verificó que el proyecto `ITP-ANDALUCIA-STAGING-ISD` estaba activo y se inspeccionó la definición real de `public.consume_itprf_assistant_quota(text)`:
+- La función es `SECURITY DEFINER`, propiedad de `postgres`, con `search_path` vacío.
+- La tabla `private.itprf_assistant_rate_limits` mantiene RLS activado.
+- La función realiza incrementos mediante `INSERT ... ON CONFLICT DO UPDATE` para los buckets de IP, global por minuto y global diario.
+
+Se lanzaron **10 llamadas SQL concurrentes** a la RPC, usando el mismo hash sintético de IP y sin invocar la Edge Function ni el proveedor de IA. La lectura posterior encontró el bucket sintético con contador 10 en la misma ventana de minuto, por lo que las llamadas concurrentes se contabilizaron en una única fila compartida. La fila sintética de IP se eliminó después y la consulta de limpieza no encontró filas residuales.
+
+**Limitación importante:** la salida individual de cada llamada no quedó capturada de forma fiable para contar cuántas devolvieron `true` o `false`. Por ello, esta prueba confirma la contabilización concurrente en el bucket, pero **no cierra todavía la comprobación de que solo ocho solicitudes concurrentes resultan permitidas**. Se debe repetir con captura verificable de resultados o un test automatizado aislado antes de declarar superado el umbral concurrente.
+
+Las llamadas de prueba sí incrementaron los contadores globales del entorno STAGING: la consulta posterior mostró 25 en el bucket diario y 15 en el bucket del minuto consultado. Son consumos sintéticos de esta auditoría, no tráfico de visitantes ni llamadas a OpenAI. El contador por minuto se reinicia al cambiar de ventana; el diario permanece hasta el siguiente día UTC. No se modificó el límite ni se borraron contadores globales.
+
+No se ejecutaron llamadas a OpenAI ni se leyó, mostró o modificó ningún secreto. Las herramientas disponibles en esta sesión no proporcionaron una operación de solo lectura para confirmar la mera existencia de `OPENAI_API_KEY` sin acceder a su valor; queda pendiente verificarlo desde la configuración de secretos mediante un procedimiento que solo devuelva presencia/ausencia.
+
+**Estado:** prueba concurrente parcial; no certifica el límite concurrente de ocho. Producción y frontend público siguen intactos. Las PR #75 y #92 permanecen sin fusionar.
