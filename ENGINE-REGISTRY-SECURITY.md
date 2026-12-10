@@ -12,8 +12,8 @@
 
 ## Registro de motores y fuentes
 
-- Catálogo privado: 26 motores (25 funciones productivas existentes y la API ERSC de STAGING).
-- Las 26 entradas tienen ahora una ruta de código localizada en el repositorio.
+- Catálogo privado: 28 motores (27 funciones productivas y la API ERSC exclusiva de STAGING).
+- Las 28 entradas tienen ahora una ruta de código localizada en el repositorio.
 - Se recuperaron cinco fuentes que estaban desplegadas pero no versionadas en el repositorio: tres monitores tributarios y los dos endpoints de solicitudes de plan.
 - Las fuentes recuperadas se contrastaron con el código desplegado. No se asignaron versiones históricas inventadas.
 - Los números de despliegue de Supabase se guardan separados de las versiones semánticas MAJOR.MINOR.PATCH.
@@ -31,7 +31,9 @@
 8. Edge Function `itprf-site-assistant`: STAGING v8. Límite compartido persistente de 8 solicitudes por IP/minuto, 40 globales/minuto y 500 globales/día; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON en streaming limitada a 16 KB; respuesta del proveedor limitada a 64 KB y timeout; origen exacto obligatorio; respuestas locales para preguntas frecuentes y derivación a revisión humana si no hay clave de IA. Se ignora `X-Forwarded-For`.
 9. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
 10. Copia STAGING de `admin-moderation`: v1, con gateway JWT activo, sesión, MFA AAL2, control de propietario/administrador, límite persistente de 60 acciones por actor cada cinco minutos y cuerpo limitado en streaming.
-11. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
+11. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB.
+12. Copia STAGING de `site-visitor`: v1, sin JWT de gateway pero con origen exacto, clave pública permitida, cuota HMAC persistente por IP y global, cuerpo en streaming limitado a 2 KB y hash HMAC del identificador de visita.
+13. Copia STAGING de `owner-dashboard`: v1, con validación interna de JWT, MFA AAL2, allowlist de propietario, suspensión y cuota HMAC persistente de 30 operaciones por propietario cada cinco minutos. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
 12. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
 13. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
 14. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
@@ -50,9 +52,11 @@
 
 ## Auditoría de endpoints sin JWT de gateway
 
-Se han identificado cinco endpoints productivos con `verify_jwt=false`, además de la API ERSC de STAGING:
+Se han identificado siete endpoints productivos con `verify_jwt=false`, además de la API ERSC de STAGING:
 
 - Los tres monitores tributarios exigen un token secreto de 64 caracteres verificado contra Vault mediante una RPC que no pueden ejecutar `anon` ni `authenticated`. En el código endurecido se añade limitación persistente por IP antes de verificar el token.
+- `owner-dashboard` valida JWT, MFA AAL2 y titularidad del CREADOR dentro de la función; ahora añade cuota persistente por propietario.
+- `site-visitor` es un endpoint de analítica pública con origen y clave pública permitidos, cuota HMAC persistente y cuerpo limitado.
 - El asistente y el formulario de solicitudes son endpoints públicos por diseño. Sus versiones endurecidas se han desplegado solo en STAGING.
 - `plan-requests-admin` y `site-activity` conservan `verify_jwt=true`, validación de sesión, MFA AAL2 para operaciones administrativas y comprobación de `owner_registry`.
 - La configuración de producción no incluye la función `engine-registry`, que es exclusiva de STAGING.
