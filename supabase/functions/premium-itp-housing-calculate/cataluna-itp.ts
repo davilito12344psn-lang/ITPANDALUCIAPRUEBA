@@ -30,13 +30,15 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const source = "Decreto legislativo 1/2024, libro sexto del Código tributario de Cataluña; Decreto-ley 5/2025; Ley 8/2025; Resoluciones PRE/415/2026 y PRE/3375/2026; criterios ATC/DGTJ vigentes según fecha de devengo.";
   const isHabitual = use === "habitual";
   const income = finite(x.cataloniaIncome,-1);
+  const incomeExercise = finite(x.cataloniaIncomeExercise,0);
+  const incomeExerciseOk = Number.isInteger(incomeExercise) && incomeExercise >= Number(date.slice(0,4))-2 && incomeExercise <= Number(date.slice(0,4))-1 && yes(x.cataloniaIncomeExerciseConfirmed);
   const extraChildren = finite(x.cataloniaExtraChildren,0);
   if (!Number.isInteger(extraChildren)||extraChildren<0||extraChildren>20)
     throw new Error("Cataluña: número de hijos adicionales no válido.");
   const incomeBaseLimit = date >= "2023-03-18" ? 36_000 : 30_000;
   const incomeChildIncrement = date >= "2023-03-18" ? 14_000 : 12_000;
   const incomeLimit = incomeBaseLimit + (["family","singleParent"].includes(profile) ? incomeChildIncrement*extraChildren : 0);
-  const incomeOk = income >= 0 && income <= incomeLimit;
+  const incomeOk = income >= 0 && income <= incomeLimit && incomeExerciseOk;
   const allBuyers = yes(x.cataloniaAllBuyers);
   const residence = yes(x.cataloniaResidenceCommitment);
   const fullOwnership = x.cataloniaRight === "full" || x.cataloniaRight == null;
@@ -95,8 +97,8 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (isHabitual && occupancyOk && profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €.",source};
-  if (date >= "2025-06-27" && isHabitual && occupancyOk && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
+  if (date >= "2025-06-27" && isHabitual && occupancyOk && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && incomeExerciseOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
-  if (profile!=="none") return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."};
+  if (profile!=="none") return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."+(income>=0&&!incomeExerciseOk?" Identifica y confirma el ejercicio de la última declaración IRPF aplicable antes del devengo.":"")};
   return defaultResult;
 }
