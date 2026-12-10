@@ -252,4 +252,5 @@ Deno.test("Canarias: el beneficio personal no se extiende automáticamente a las
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
+  assert(html.includes("segundas entregas de vivienda usadas sujetas a TPO") && html.includes("primeras entregas sujetas a IGIC") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
 });
