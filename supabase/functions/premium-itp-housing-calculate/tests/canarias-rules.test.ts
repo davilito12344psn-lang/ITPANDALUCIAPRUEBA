@@ -42,6 +42,7 @@ Deno.test("Canarias: vivienda protegida al 0 % solo para primera vivienda habitu
   near(mixedRate(100000, 0, .25), 8125, "25 % elegible al 0 % y resto al 6,5 %");
   const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
   assert(block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate'), "Debe exigir primera vivienda y certificado oficial de vivienda protegida.");
+  assert(!block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate&&canariasPropertyRule'), "El art. 34 no debe añadir una condición general de no titularidad ajena a su texto.");
 });
 
 Deno.test("Canarias: límites de renta actualizados desde 2026", () => {
@@ -49,7 +50,7 @@ Deno.test("Canarias: límites de renta actualizados desde 2026", () => {
   near(46455 + 6825 * 2, 60105, "Discapacidad/familia monoparental con dos personas adicionales de mínimo familiar");
   assert(engine.includes("46455+18200*canariasFamilyExtra"), "El límite de familia numerosa debe incluir 18.200 € por hijo adicional.");
   assert(engine.includes("46455+6825*canariasMinimumFamily"), "El límite de discapacidad/monoparental debe incluir 6.825 € por persona adicional.");
-  assert(engine.includes("parte general de las bases"), "La fuente formal debe determinar la parte general de las bases del IRPF del ejercicio anterior.");
+  assert(engine.includes("arts. 31 a 38"), "El motor debe identificar los artículos autonómicos aplicables.");
 });
 
 Deno.test("Canarias: bonificación del 20 % exige ausencia de cualquier otro bien inmueble", () => {
