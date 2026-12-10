@@ -1462,3 +1462,20 @@ La ejecución **162** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499853693
 
 La función utiliza como entrada un valor neto cualificado ya revisado; no sustituye la valoración fiscal ni está conectada todavía al Modelo 651. No se ha desplegado.
+
+
+## 62. Base de reglas para donación de participaciones en entidades (art. 36)
+
+El artículo 36 de la Ley 5/2021 establece una mejora del 99% para adquisiciones inter vivos de participaciones en entidades, con estos requisitos principales:
+- Donatario en grupos I, II o III o equiparado por el artículo 26. Para grupo IV se exige, además, contrato laboral o de servicios vigente y antigüedad de cinco años, más tareas de responsabilidad en gestión/dirección durante tres años ininterrumpidos, con prueba admisible.
+- Participación del donante de al menos el 5% individual o del 20% del grupo familiar conjunto (cónyuge, ascendientes, descendientes y colaterales hasta sexto grado, por consanguinidad, afinidad o adopción, incluyendo equiparaciones).
+- El donante o una persona del grupo familiar debe ejercer funciones efectivas de dirección y percibir remuneración por ellas.
+- La entidad no puede tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario.
+- El donatario debe mantener las participaciones durante tres años, salvo fallecimiento.
+- El valor reducible se limita a la proporción de activos necesarios para la actividad, minorados en deudas de la actividad, sobre el patrimonio neto; la norma contempla además determinadas tesorerías, activos financieros y créditos a terceros vinculados a beneficios no distribuidos de actividad económica de los diez ejercicios anteriores, con regla especial de dividendos de participadas.
+
+Fuente: BOE, Ley 5/2021, artículo 36: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+
+Se ha incorporado la función pura `calculateDonationOfEntityParticipation`. Esta función exige como entrada el valor neto cualificado ya calculado y revisado conforme al artículo 36; no calcula por sí misma el balance, los activos afectos, las deudas, la cadena de participadas ni los beneficios no distribuidos. Comprueba los umbrales de participación (5% individual o 20% familiar), la relación hasta sexto grado revisada, la dirección remunerada, la naturaleza operativa de la entidad, el mantenimiento trienal y los requisitos adicionales de grupo IV.
+
+**Límite:** no está integrada en el formulario ni en Modelo 651/Premium. El cálculo de la proporción de activos afectos, deudas, filiales, tesorería y beneficios acumulados requiere una captura contable estructurada y revisión específica; no se debe inferir de una casilla de confirmación. Sin despliegue ni fusión.
