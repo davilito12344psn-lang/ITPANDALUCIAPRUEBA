@@ -521,8 +521,21 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 
 **Pruebas añadidas:** validación de reparto exacto, infrarreparto, sobrerreparto, heredero sin identificar, grupo no válido y participación cero. Se añade una prueba de liquidación separada para grupos II y IV, incluyendo reducción ordinaria, tarifa y coeficiente.
 
-**CI observado:** ejecución 40 finalizada correctamente: **17 pruebas superadas y 0 fallidas**. El paso `node --check sucesiones-donaciones.js` también terminó correctamente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484471035. La ejecución 41 repitió las 17 pruebas y añadió `deno check` de la Edge Function Premium; todos los pasos finalizaron correctamente: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484605728.
+**CI observado:** ejecución 40 finalizada correctamente: **17 pruebas superadas y 0 fallidas**. El paso `node --check sucesiones-donaciones.js` también terminó correctamente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484471035. La ejecución 41 repitió las 17 pruebas y añadió deno check de la Edge Function Premium; todos los pasos finalizaron correctamente: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484605728. La ejecución 44 incorpora el reparto de céntimos y termina con 18 pruebas superadas y 0 fallidas, manteniendo correctos node --check y deno check: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484800747.
 
 **Alcance pendiente:** el reparto implementado es porcentual y homogéneo sobre la masa neta inventariada. No sustituye el análisis de testamento, legítimas, usufructos, nuda propiedad, legados, colación, partición civil, seguros de vida ni adjudicaciones de bienes concretos a herederos concretos. Los casos con esas particularidades siguen excluidos del cálculo automático. Se necesita además la validación de extremo a extremo de la Edge Function y del formulario; la suite unitaria no certifica el módulo completo.
 
 **Seguridad de cambios:** continúa en rama aislada. Sin despliegue, merge ni modificación de otros módulos.
+
+
+## 33. Reparto exacto de céntimos entre herederos
+
+**Hallazgo detectado al ampliar el reparto:** redondear cada porcentaje individual de forma independiente puede dejar céntimos sin asignar o asignar más céntimos que la masa total cuando existen porcentajes fraccionarios y varios herederos.
+
+**Corrección aplicada:** el motor distribuye primero los céntimos enteros por truncamiento y asigna los céntimos residuales mediante el método de mayores restos, con desempate estable por orden de entrada. Así, la suma de las adquisiciones individuales coincide exactamente con la masa hereditaria inventariada. El simulador gratuito replica el mismo método para mantener paridad con Premium.
+
+**Prueba de regresión:** masa de 0,02 € distribuida entre tres herederos con participaciones 33,33 %, 33,33 % y 33,34 %. Se comprueba que la suma de las tres adquisiciones es exactamente 0,02 €, sin céntimos perdidos ni duplicados.
+
+**Verificación:** ejecución 44 de GitHub Actions: 18 pruebas superadas, 0 fallidas; comprobación sintáctica del simulador y deno check de la Edge Function completados correctamente. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484800747
+
+**Límite:** el criterio de mayores restos distribuye únicamente el redondeo monetario; no resuelve controversias civiles sobre adjudicación, legítimas, usufructos, bienes específicos ni derechos sucesorios. El reparto porcentual debe corresponder a una partición jurídicamente válida.
