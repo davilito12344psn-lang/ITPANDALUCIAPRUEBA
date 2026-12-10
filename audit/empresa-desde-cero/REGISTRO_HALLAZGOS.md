@@ -26,11 +26,13 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-016 | Baja | No se diferencia expresamente denominación social, marca/nombre comercial y dominio. | Diferenciación y enlaces oficiales añadidos en rama aislada; pendiente de revisión y fusión. |
 | EMP-017 | Baja | Configurador solo contempla autónomo, SLU y SL, aunque la guía menciona otras fórmulas. | Confirmado como limitación de alcance; ofrecer salida segura. |
 | EMP-018 | Baja | Tarea de comunicación de apertura del centro aparece duplicada semánticamente si hay local y trabajadores. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
+| EMP-019 | Media | El simulador validaba importes de campos deshabilitados/no aplicables al cambiar de forma jurídica y dejaba editable el capital para autónomos. | Corregido en rama aislada: capital deshabilitado para autónomos y campos deshabilitados excluidos de la validación; pendiente de prueba en navegador. |
+| EMP-020 | Baja | La guía no indicaba el plazo general de comunicación de apertura del centro de trabajo. | Corregido en rama aislada: plazo general previo o dentro de los 30 días siguientes y enlace al BOE; pendientes de revisar especialidades autonómicas y de construcción. |
 
 ## Comprobaciones satisfactorias
 
 - 36 IDs HTML; sin duplicados.
-- 47 etiquetas de lista de apertura y 47 de cierre; sin desbalance.
+- 56 etiquetas de lista de apertura y 56 de cierre; sin desbalance.
 - Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013 y EMP-016; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
