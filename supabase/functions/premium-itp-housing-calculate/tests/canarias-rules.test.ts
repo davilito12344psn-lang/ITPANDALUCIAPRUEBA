@@ -1,4 +1,4 @@
-import { calculateCanariasHousingITP } from "../canarias-itp.ts";
+import { calculateCanariasHousingITP, validateCanariasSpecialOperation } from "../canarias-itp.ts";
 
 const root = new URL("../../../../", import.meta.url);
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
@@ -196,9 +196,9 @@ Deno.test("Canarias: no exige datos de renta si no se cumple la condición de vi
 });
 
 Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
-  assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
-  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales deben bloquear el cálculo ordinario.");
-  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
+  assert(engine.includes("validateCanariasSpecialOperation"), "El servidor debe invocar la validación de operaciones especiales de Canarias.");
+  throws(() => validateCanariasSpecialOperation({ canariasOptionPurchase: true, canarias35bis: false }), "art. 31.1.c");
+  throws(() => validateCanariasSpecialOperation({ canariasOptionPurchase: false, canarias35bis: true }), "artículo 35 bis");
   assert(html.includes('id="house-premium-canarias-option-purchase"'), "Falta el control de opción de compra.");
   assert(html.includes('id="house-premium-canarias-35bis"'), "Falta el control del art. 35 bis.");
   assert(client.includes('canariasOptionPurchase: $("house-premium-canarias-option-purchase").checked === true'), "El cliente debe enviar el supuesto de opción.");
