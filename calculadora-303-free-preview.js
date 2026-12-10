@@ -8,6 +8,11 @@ const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
 function calc(){
  const invalid=[...document.querySelectorAll("#out0,#out165Base,#out165Rate,#out153Base,#out153Rate,#out21,#out10,#out4,#euBase,#euOutput,#reverseBase,#reverseOutput,#modBase,#modQuota,#recargo05Base,#recargo14Base,#recargo52Base,#recargo175Base,#recargo16Base,#recargo16Rate,#recargoModBase,#recargoModQuota,#in21,#in10,#in4,#investmentInputBase,#investmentInputQuota,#importsBase,#imports,#importsInvestmentBase,#importsInvestmentQuota,#euInputBase,#euInput,#euInvestmentBase,#euInvestmentQuota,#dedCorrectionBase,#dedCorrectionQuota,#agriCompensation,#investmentRegularization,#prorataRegularization,#carry,#importPending,#art80Adjustment,#annualAdjustment,#fuelAdvance"].map(id=>document.getElementById(id)).find(x=>x&&!x.checkValidity());
  if(invalid){invalid.reportValidity();return;}
+ if(document.getElementById("sinActividad").checked){
+  const activityIds=["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","importPending","art80Adjustment","annualAdjustment","fuelAdvance"];
+  if(activityIds.some(id=>n(id)!==0)){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="No marques «sin actividad» si has introducido bases, cuotas, importaciones, regularizaciones o pagos a cuenta.";return;}
+  document.getElementById("result303").hidden=false;document.getElementById("total303").textContent=money(0);document.getElementById("status303").textContent="Sin actividad: no se han devengado ni soportado cuotas durante el período.";return;
+ }
  if(document.getElementById("regime").value!=="general"){
   document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";
   document.getElementById("status303").textContent=document.getElementById("regime").value==="simplified"?"Para régimen simplificado utiliza el simulador de módulos, no esta liquidación general.":document.getElementById("regime").value==="reda"?"Para el régimen anual REDA utiliza la sección C y comprueba los requisitos de elegibilidad.":"Este simulador no cubre el régimen seleccionado. Revisa las instrucciones específicas de la AEAT.";return;
@@ -43,7 +48,7 @@ document.getElementById("reset303").addEventListener("click",()=>{
  document.querySelectorAll(".tax-table td[id]").forEach(x=>x.textContent="0,00 €");
 });
 ids.forEach(id=>document.getElementById(id)?.addEventListener("input",()=>{if(!document.getElementById("result303").hidden)calc();}));
-document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction,#redaStartedPrev,#redaStartedCurrent,#redaAnnualizedVolume,#fuelAdvanceEligible,#year").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});
+document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction,#redaStartedPrev,#redaStartedCurrent,#redaAnnualizedVolume,#fuelAdvanceEligible,#sinActividad,#year").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});
 })();
 
 document.getElementById("calcReda").addEventListener("click",()=>{
