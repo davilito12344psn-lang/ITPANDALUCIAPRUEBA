@@ -144,6 +144,54 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
 }
 
 
+export interface EstateAssetBeneficiaryShare {
+  beneficiaryReference: string;
+  share: bigint;
+}
+
+export interface EstateAssetBeneficiaryValue extends EstateAssetBeneficiaryShare {
+  value: bigint;
+}
+
+/**
+ * Allocates one decedent-owned asset value among the heirs who receive it.
+ * Uses integer cents and the largest-remainder method; does not decide
+ * who is legally entitled to the asset or whether a tax relief applies.
+ */
+export function allocateAssetValueByBeneficiary(
+  assetOwnedValue: bigint,
+  allocations: EstateAssetBeneficiaryShare[],
+): EstateAssetBeneficiaryValue[] {
+  if (assetOwnedValue < 0n) throw new Error("El valor atribuible al causante no puede ser negativo.");
+  if (!Array.isArray(allocations) || allocations.length === 0 || allocations.length > 50) {
+    throw new Error("La asignación del bien debe identificar entre 1 y 50 herederos.");
+  }
+  let totalShare = 0n;
+  const seen = new Set<string>();
+  for (const item of allocations) {
+    if (!/^[A-Za-z0-9._:-]{1,64}$/.test(item.beneficiaryReference)) {
+      throw new Error("Referencia de heredero no válida en la asignación del bien.");
+    }
+    if (seen.has(item.beneficiaryReference)) throw new Error("No repitas un heredero en la asignación del mismo bien.");
+    seen.add(item.beneficiaryReference);
+    if (item.share <= 0n || item.share > 10000n) throw new Error("La participación de cada heredero en el bien debe ser superior al 0 % y no superar el 100 %.");
+    totalShare += item.share;
+  }
+  if (totalShare !== 10000n) throw new Error("La asignación individual del bien debe sumar exactamente el 100 %.");
+  const weighted = allocations.map((item, index) => {
+    const product = assetOwnedValue * item.share;
+    return { item, index, value: product / 10000n, remainder: product % 10000n };
+  });
+  const floorTotal = weighted.reduce((sum, item) => sum + item.value, 0n);
+  const residual = Number(assetOwnedValue - floorTotal);
+  const ranked = [...weighted].sort((a, b) =>
+    a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1
+  );
+  for (let i = 0; i < residual; i++) ranked[i].value += 1n;
+  const values = new Map(weighted.map(item => [item.index, item.value]));
+  return allocations.map((item, index) => ({ ...item, value: values.get(index)! }));
+}
+
 export function calculateInheritanceDistribution(
   input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[] },
 ) {
