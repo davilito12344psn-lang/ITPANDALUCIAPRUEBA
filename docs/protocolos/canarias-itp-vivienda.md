@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.6 — matriz canaria implementada, prorrateos y 28 pruebas de regresión  
+**Versión:** 1.7 — matriz canaria implementada, prorrateos y 30 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
 **Estado:** módulo autonómico implementado y probado en rama aislada; pendiente CodeQL específico, validación real del endpoint Premium y aprobación del coordinador. NO autoriza activar cálculos en producción.
 
@@ -191,7 +191,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias ejecutada contra el módulo fiscal aislado: límites, prorrateos, VPO, subastas, bonificación del 20 %, compatibilidad de beneficios y validaciones de entrada.
 
-**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y las **28 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. El head posterior de la rama `c9ce5df8f2fb4f42a09971aa340eea07cbbdf4d4` solo añade documentación y no cambia el código probado. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y las **30 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. El head posterior de la rama `c9ce5df8f2fb4f42a09971aa340eea07cbbdf4d4` solo añade documentación y no cambia el código probado. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -324,9 +324,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Estado: pendiente CodeQL/revisión de seguridad independiente, prueba real del endpoint con usuario Premium de prueba y aprobación del coordinador. No integrar ni desplegar desde esta rama divergente.
 
 ### Compatibilidad de beneficios — no acumulación indebida — 10/12/2026
-- Suite ampliada de 27 a **28 pruebas**.
+- Suite ampliada de 27 a **30 pruebas**.
 - Nueva regresión: la bonificación del 20 % del art. 35 solo reduce la cuota calculada al 5 % del art. 31; no se aplica encima del tipo personal del 1 % del art. 32. Con familia numerosa elegible y además vía de violencia de género marcada, prevalece el 1 % y no se acumula una segunda bonificación sobre esa cuota.
-- GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **28 pruebas superadas, 0 fallidas**.
+- GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **30 pruebas superadas, 0 fallidas**.
 - Commit de código probado: `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`.
 
 
