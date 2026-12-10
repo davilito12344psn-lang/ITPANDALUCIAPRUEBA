@@ -53,6 +53,7 @@ export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputChec
   const dependentLimit = 46455 + 6825 * x.canariasMinimumFamily;
   const art35IncomeLimit = dependentLimit;
   const generalIncomeAlreadyOverLimit = x.canariasArt35GeneralIncome >= 0 && x.canariasArt35GeneralIncome > art35IncomeLimit;
+  const ageAlreadyOverLimit = x.canariasBonusAge > 40;
   const familyBenefitApplies = x.profile === "family" && x.canariasFamilyTitle &&
     x.canariasIncome >= 0 && x.canariasIncome <= familyLimit;
   const disabilityBenefitApplies = x.profile === "disability65" && x.canariasDisabilityProof &&
