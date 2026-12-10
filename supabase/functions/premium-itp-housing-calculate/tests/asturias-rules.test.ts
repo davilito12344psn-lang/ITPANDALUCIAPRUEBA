@@ -63,7 +63,7 @@ Deno.test("Asturias: regímenes especiales se derivan a revisión manual", () =>
   assert(source.includes("asturiasSpecialOperation=x.asturiasSpecialOperation===true"));
   assert(source.includes("asturiasSpecialOperation)throw"));
   assert(source.includes("artículos 28, 29, 30, 32 ter, 32 quáter, 32 quinquies, 32 sexies o 32 septies"));
-  const special = source.split("\\n").find(line => line.includes("asturiasSpecialOperation)throw"));
+  const special = source.split("\n").find(line => line.includes("asturiasSpecialOperation)throw"));
   assert(special && !special.includes("30, 31,"), "El artículo 31 está derogado para devengos de 2026.");
 });
 
@@ -77,7 +77,7 @@ Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin 
 
 Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al servidor", () => {
   assert(html.includes('id="house-premium-asturias-municipality"'));
-  const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\\s\\S]*?)<\\/select>/);
+  const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\s\S]*?)<\/select>/);
   assert(municipalitySelect);
   assertEquals([...municipalitySelect[1].matchAll(/<option value="[^"]+">/g)].length, 54, "53 concejos más la opción inicial.");
   assert(html.includes('id="house-premium-asturias-annexes"'));
