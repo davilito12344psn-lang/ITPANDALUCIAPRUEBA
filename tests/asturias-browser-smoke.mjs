@@ -69,7 +69,7 @@ try {
   await page.locator("#house-premium-asturias-rural-zone").check();
   await page.locator("#house-premium-asturias-second-transfer").check();
 
-  await region.selectOption("aragon");
+  await region.selectOption("cantabria");
   assert.equal(await page.locator("#house-premium-asturias-occupation").isVisible(), false,
     "Los controles asturianos deben ocultarse al cambiar de comunidad");
   assert.equal(await profile.locator('option[value="under40"]').isDisabled(), false,
