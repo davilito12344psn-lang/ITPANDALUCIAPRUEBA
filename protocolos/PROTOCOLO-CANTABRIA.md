@@ -611,3 +611,25 @@ La revisión de integración detectó que el protocolo describía la consulta de
 - `Cantabria - listado oficial de despoblamiento`: **SUCCESS**, type-check y pruebas del registro, incluida la fecha de calendario inexistente; ejecución `48484218329` (commit `7a4ee925d97cbab471cdf3976fc1c570ea421302`).
 
 La PR **#62** permanece abierta y en borrador. GitHub informa actualmente de estado de integración `dirty` por cambios concurrentes en `main`; no se ha hecho rebase, merge ni despliegue. La Edge Function de producción no se ha modificado.
+
+## 35. Aplicación temporal de la reforma de Cantabria de 2026 (10/12/2026)
+
+Se ha detectado y corregido una aplicación retroactiva incorrecta de los nuevos umbrales de la Ley de Cantabria 5/2026. El motor Premium ahora separa los regímenes por la fecha exacta de devengo:
+
+- **Hasta el 30/04/2026:** vivienda habitual al 7 % si el valor comprobado total es inferior a 200.000 €; desde 200.000 € inclusive, 9 % sobre el valor total. El requisito de edad del artículo 9.3.c es tener menos de 36 años.
+- **Desde el 01/05/2026:** 7 % hasta 300.000 € y 9 % sobre el exceso. El requisito de edad pasa a ser tener menos de 40 años.
+- Los tipos reducidos cántabros del 4 %, 3 % y 5 % mantienen el límite de 300.000 € del valor total de la vivienda y el 9 % sobre el exceso, conforme al artículo 9.7.
+- Se crea `premium-itp-housing-calculate/cantabria-rates.ts`, que valida la fecha real del calendario y devuelve los tipos medios aplicables al valor total, además del límite de edad correspondiente.
+- El motor admite los perfiles de edad `under36` y `under40`, pero decide la elegibilidad con la edad límite vigente en la fecha de devengo. La interfaz explica el cambio temporal.
+- Se conserva el cálculo proporcional a la base del adquirente y se utiliza el valor total de la vivienda para determinar los tramos.
+
+### Pruebas y corrección de un fallo de prueba
+- Primera ejecución de la nueva batería: 48 pasadas y 4 fallidas por un escape duplicado en la expresión regular de fecha del nuevo módulo. Se corrigió el escape; no se ocultó ni se dio por válido el primer resultado.
+- Ejecución final `Cantabria ITP vivienda Premium - validación`: **SUCCESS**, type-check correcto y **53 passed / 0 failed**, run `48484632020`, commit `1e31c66edac250ac80b5fa5dada9f56615924e04`.
+- Pruebas específicas cubren el 30/04/2026 y 01/05/2026, los límites exactos de 200.000 € y 300.000 €, edad 36/40, los tipos reducidos y el rechazo de fechas inexistentes.
+
+Fuentes normativas de contraste:
+- Texto consolidado anterior a la reforma: Decreto Legislativo 62/2008, art. 9.2 y 9.3.c, redacción publicada a 30/12/2024: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20241230&tn=0
+- Reforma: Ley de Cantabria 5/2026, de 28 de abril, texto oficial: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-10431
+
+La PR #62 continúa abierta, en borrador y sin integrar. La rama sigue 5 commits por detrás de `main` y GitHub marca `mergeable_state: dirty`; no se ha hecho rebase, merge ni despliegue. Producción permanece intacta.
