@@ -36,7 +36,7 @@ Deno.test("CLM: el 3 % exige que la edad máxima de los compradores sea inferior
 
 Deno.test("CLM: la zona se resuelve en servidor con el campo oficial F10", () => {
   const block = engine.slice(engine.indexOf('case "castilla-la-mancha": {'), engine.indexOf('case "castilla-leon":'));
-  assert(block.includes('const { resolveClmRuralRate } = await import("./clm-rural-itp.ts")'), "El motor debe importar el resolvedor territorial local.");
+  assert(engine.includes('import { resolveClmRuralRate } from "./clm-rural-itp.ts"'), "El motor debe importar el resolvedor territorial local.");
   assert(block.includes("resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality)"), "La resolución debe usar provincia, municipio y localidad enviados como identificadores, no un porcentaje.");
   assert(!block.includes("clmRuralStatus"), "El selector territorial del navegador no debe decidir el tipo aplicable.");
   assert(block.includes("clmTerritory.rate") && block.includes("clmTerritory.catalogueVersion"), "La cuota debe utilizar el tipo F10 y registrar la versión del catálogo.");
