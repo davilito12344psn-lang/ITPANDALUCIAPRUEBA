@@ -500,7 +500,7 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
 - ISD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - AJD: type-check correcto y 28 pruebas superadas / 0 fallidas.
-- ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
+- ITP vivienda Premium: type-check correcto y 46 pruebas superadas / 0 fallidas.
 - Security audit PR: SUCCESS (run `48480357407`). CodeQL PR pendiente (run `48480357450`).
 
 Evidencia GitHub Actions:
@@ -521,7 +521,7 @@ Fuentes oficiales:
 
 ## 30. Validación conjunta de la rama de trabajo y estado de integración (10/12/2026)
 
-La rama `work/cantabria-final-current` se ha validado en el pull request **#52**, sobre el commit `c494b08fe8215879e5c2bf34e0e837aec9cee70a`:
+La rama `work/cantabria-final-current` se ha validado en el pull request **#52**, sobre el commit `3b2a02fc2791d1aa9e70a63a23d4eeb0abb83e1d`:
 
 | Comprobación | Resultado |
 |---|---:|
@@ -534,12 +534,22 @@ La rama `work/cantabria-final-current` se ha validado en el pull request **#52**
 | ITP vehículos Premium | **SUCCESS** |
 | Regresión general ITP vivienda / Aragón housing | **SUCCESS** |
 
-Ejecuciones PR del commit indicado: ISD `48480462481`; AJD `48480462087`; municipios `48480462290`; vivienda Premium `48480462154`; auditoría `48480462076`; CodeQL `48480462072`; vehículos `48480462095`.
+Ejecuciones PR del commit indicado: ISD `48481098539`; AJD `48481110893`; municipios `48481087158`; vivienda Premium `48481046822`; auditoría/CodeQL y regresiones generales se vuelven a ejecutar al abrir la PR de esta rama.
 
 La validación demuestra que los módulos aislados y las regresiones incluidas pasan en CI. **No demuestra integración funcional de ISD/AJD en las pantallas ni en el Edge Function Premium**, ni sustituye la revisión normativa del coordinador.
 
 ### Estado de integración
 - PR #52: abierto, en borrador, mergeable según GitHub; no fusionado.
-- La rama se encuentra 41 commits por delante y 3 por detrás de `main` en la comparación observada. Antes de integrar debe actualizarse/revisarse contra la punta vigente de `main` para resolver cualquier cambio concurrente.
+- La rama se encuentra 12 commits por delante y 1 por detrás de `main` en la comparación observada; el único cambio pendiente de incorporar en la comparación es una edición concurrente de una línea en `calculadora-itp-viviendas.html`, cuyo contenido ya se ha sincronizado con el archivo actual de `main`. Antes de integrar debe actualizarse/revisarse contra la punta vigente de `main` para resolver cualquier cambio concurrente.
 - No se ha desplegado ninguna Edge Function en Supabase ni se ha publicado una versión de producción con estas reglas.
 - Se mantiene pendiente la revisión del coordinador y la aprobación expresa antes de fusionar o desplegar.
+
+
+## 31. Revisión adicional de fechas de devengo ISD (10/12/2026)
+
+Se endureció la validación del motor ISD para rechazar fechas ISO formalmente bien escritas pero inexistentes en el calendario (por ejemplo, 30 de febrero). La comprobación compara año, mes y día después de construir la fecha UTC; no acepta normalizaciones automáticas del calendario.
+
+- Type-check ISD: correcto.
+- Regresión Deno ISD: **29 passed / 0 failed** en ejecución push `48481098539`, commit `4351ab4e9dc4c7160aa53b530ed0cda3452e0cec`.
+- La primera versión de esta validación falló porque la expresión regular se guardó con escape doble; se corrigió antes de continuar. No ocultar ese fallo: el resultado válido es el de la ejecución posterior indicada.
+- El cambio se trasladó a `work/cantabria-final-current`; la PR de esa rama debe volver a ejecutar toda la matriz antes de considerarse validada.
