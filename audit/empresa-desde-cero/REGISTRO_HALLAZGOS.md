@@ -46,6 +46,8 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-035 | Media · cobertura sectorial agraria y ganadera | El configurador remitía de forma genérica a registros agrarios/ganaderos y requisitos fitosanitarios, sin identificar REAFA, REGA, ROPO, el requisito previo para iniciar explotación ganadera ni la actualización del cuaderno de explotación aplicable en 2026. | Corregido en rama: se distinguen REAFA (con exclusión de consumo doméstico privado y plazo general de un mes), REGA (inscripción/código previo al inicio), ROPO (solo sectores/actividades sujetos) y anotaciones de fertilización/cuaderno con remisión a excepciones. Se añaden fuentes oficiales de Junta de Andalucía. Pendiente de determinar requisitos concretos por especie, cultivo, superficie, comercialización y municipio. |
 | EMP-036 | Media · validez estructural HTML | El bloque de fuentes contenía una apertura de lista mal formada (<code>&lt;ul&lt;li&gt;</code>) y un carácter &gt; suelto entre elementos, lo que podía producir un DOM distinto del pretendido y afectar a la semántica/navegación. | Corregido en rama: se normaliza la apertura como <code>&lt;ul&gt;&lt;li&gt;</code> y se elimina el carácter sobrante. Pendiente de validación del DOM en navegador real. |
 
+| EMP-037 | Alta · obligaciones de consumo en Andalucía | La ruta de comercio trataba las hojas de reclamaciones como obligación condicionada y no reflejaba el sistema electrónico Hoj@ regulado y actualizado por la Orden de 24/04/2026. Tampoco detallaba los plazos de garantía legal para bienes y contenidos/servicios digitales. | Corregido en rama: se exige comprobar hojas en papel y alta en Hoj@ Empresas, cartel oficial/QR según modalidad, entrega inmediata y gratuita y respuesta en diez días hábiles. Se resumen los plazos generales de garantía: bienes nuevos 3 años, usados con pacto individual mínimo 1 año, suministro digital puntual 2 años y continuo durante el período contratado. Se añaden referencias Junta/Consumo Responde y BOE. Pendiente de verificar cartel y procedimiento concreto para cada canal/establecimiento. |
+
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
@@ -76,7 +78,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
 
-**Recuento actualizado:** 34 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-036; EMP-004/005 consolidados).
+**Recuento actualizado:** 35 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-037; EMP-004/005 consolidados).
 
 **Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
 
@@ -87,3 +89,5 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 **Regla de cierre:** ningún hallazgo se marca como corregido hasta que exista un cambio identificable, prueba reproducible y revisión de regresión. Ningún cambio se desplegará como parte de esta auditoría sin una autorización separada.
 
 **Fuentes nuevas EMP-035:** Junta de Andalucía, REAFA: https://www.juntadeandalucia.es/servicios/sede/tramites/procedimientos/detalle/11737.html · REGA: https://www.juntadeandalucia.es/servicios/sede/tramites/procedimientos/detalle/183.htm · ROPO: https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural/areas/agricultura/sanidad-vegetal/paginas/ROPO-sectores.html · Cuaderno de explotación: https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural/areas/agricultura/cuaderno-explotacion.html · BOE, Código de las Profesiones Reguladas: https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=536&modo=1&tipo=L.
+
+**Fuentes nuevas EMP-037:** Junta de Andalucía, Orden de 24 de abril de 2026 sobre Hoj@: https://www.juntadeandalucia.es/boja/2026/82/1 · Consumo Responde, obligaciones empresariales en Andalucía: https://www.consumoresponde.es/art%C3%ADculos/obligaciones_de_las_empresas_en_materia_de_quejas_y_reclamaciones_en_andalucia · BOE, RDL 1/2007 consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555.
