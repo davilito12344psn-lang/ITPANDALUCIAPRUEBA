@@ -18,6 +18,7 @@ const checks = [
   { name: "map-premium-document-fields", method: "POST", body: "{}" },
   { name: "owner-manage-member", method: "POST", body: "{}" },
   { name: "module-purchase-admin", method: "POST", body: "{}" },
+  { name: "module-purchase-admin", method: "POST", body: "{}" },
   // These scheduled monitors intentionally disable gateway JWT, but must reject
   // every request that lacks their independent server-verified monitor token.
   { name: "legal-normative-monitor", method: "POST", body: "{}" },
