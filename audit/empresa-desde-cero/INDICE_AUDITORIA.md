@@ -17,6 +17,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 9. [Pruebas de lógica del configurador y simulador](./INFORME_FASE_8_PRUEBAS_LOGICA.md)
 10. [Enlaces externos](./INFORME_FASE_9_ENLACES.md)
 11. [Registro consolidado de hallazgos](./REGISTRO_HALLAZGOS.md)
+12. [Informe de correcciones aisladas y pruebas](./INFORME_CORRECCIONES_RAMA.md)
 
 ## Estado a 10/12/2026
 
@@ -27,7 +28,9 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 - CSP: hashes inline verificados.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
-- Correcciones en página de producción: ninguna.
+- Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003).
+- Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
+- Correcciones en `main`/producción: ninguna.
 - Despliegue: ninguno.
 
 ## Siguiente fase
