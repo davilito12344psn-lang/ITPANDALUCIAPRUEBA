@@ -3,7 +3,7 @@ const initHousingPremium = () => {
   const $ = id => document.getElementById(id);
   const parseEuro = value => { const raw=String(value??"").trim().replace(/[€\s]/g,""); if(!raw)return 0; let normalized=raw; if(raw.includes(",")){normalized=raw.replace(/\./g,"").replace(",",".");} else if(/^\d{1,3}(?:\.\d{3})+$/.test(raw)){normalized=raw.replace(/\./g,"");} const n=Number(normalized); return Number.isFinite(n)?n:NaN; };
   const premiumAccrualDate=$("house-premium-date");
-  if(premiumAccrualDate&&!premiumAccrualDate.value){const now=new Date();premiumAccrualDate.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
+  if(premiumAccrualDate&&!premiumAccrualDate.value){const now=new Date();premiumAccrualDate.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");premiumAccrualDate.dataset.itprfDocumentUntouched="true";}
   const panel = $("house-premium-panel");
   const content = $("house-premium-content");
   const toggle = $("house-premium-toggle");
