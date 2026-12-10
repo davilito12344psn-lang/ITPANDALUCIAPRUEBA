@@ -15,14 +15,14 @@ const initHousingPremium = () => {
     }
     panel?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  openTop?.addEventListener("click", openPanel);
-  toggle?.addEventListener("click", () => {
+  if (openTop) openTop.onclick = openPanel;
+  if (toggle) toggle.onclick = () => {
     if (!content) return;
     content.hidden = !content.hidden;
     toggle.setAttribute("aria-expanded", String(!content.hidden));
     toggle.textContent = content.hidden ? "Desplegar formulario y cálculo Premium" : "Ocultar formulario Premium";
     if (!content.hidden) content.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
+  };
   const baseInput = $("house-premium-base");
   const regionInput = $("house-premium-region");
   const refreshAndaluciaFields=()=>{const show=regionInput?.value==="andalucia";for(const id of ["house-premium-andalucia-rural-note","house-premium-andalucia-storm-wrap","house-premium-andalucia-married-wrap","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-storm-note"]){const field=$(id);if(field)field.hidden=!show;}const familyTitle=$( "house-premium-andalucia-family-title-wrap");if(familyTitle)familyTitle.hidden=!(show&&$("house-premium-profile")?.value==="family");};
@@ -63,7 +63,7 @@ const initHousingPremium = () => {
   button.disabled = !window.ITPRF_AUTH_INITIALIZED;
   button.textContent = window.ITPRF_AUTH_INITIALIZED ? "Calcular en servidor" : "Preparando acceso seguro…";
   window.addEventListener("itprf-auth-initialized", () => { button.disabled = false; button.textContent = "Calcular en servidor"; }, { once: true });
-  button.addEventListener("click", async event => {
+  button.onclick = async event => {
     event.preventDefault();
     event.stopImmediatePropagation();
     const baseInput = $("house-premium-base");
@@ -109,8 +109,10 @@ const initHousingPremium = () => {
       button.disabled = false;
       button.textContent = "Calcular en servidor";
     }
-  }, true);
+  };
 };
+
+window.addEventListener("itprf-premium-area-restored", initHousingPremium);
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initHousingPremium, { once: true });
