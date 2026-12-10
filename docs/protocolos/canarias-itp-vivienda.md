@@ -71,10 +71,10 @@
 
 Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a) o f), cuando sea primera vivienda habitual y el contribuyente no haya sido titular propietario, nudo propietario o usufructuario de otro inmueble, y concurra uno de estos supuestos:
 
-- Edad de **40 años o menos** al devengo y suma de las bases imponibles generales del IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
+- Edad de **40 años o menos** al devengo y suma de las rentas IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente. La renta se determina conforme al art. 17 (base general + base del ahorro); o
 - Mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme.
 
-La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. El límite de renta se calcula con la parte general de las bases imponibles conforme al art. 38.2, también para el art. 35.
+La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. Para el requisito de renta del art. 35, el propio precepto remite expresamente al concepto del art. 17: suma de base imponible general y del ahorro. El art. 38.2 se aplica a los límites formulados en función de bases imponibles; no sustituye la definición específica de renta del art. 17 para este requisito.
 
 ### 3.7 Operaciones especiales — art. 35 bis
 
@@ -114,7 +114,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
 - Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.
-- Base imponible general del IRPF de los adquirentes para verificar el límite de renta del art. 35; la base del ahorro no se suma para este límite (art. 38.2).
+- Bases imponibles general y del ahorro del IRPF de los adquirentes, separadas, para calcular la renta conjunta del art. 35 conforme al art. 17.
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
@@ -184,7 +184,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Tipo reducido del 5 % con prorrateo de la participación elegible y límite de base imponible de 200.000 €.
 - Tipos del 1 % para familia numerosa, discapacidad ≥65 % y familia monoparental, con sus límites de renta y prorrateo por contribuyente.
 - Tipo del 0 % para vivienda protegida que sea primera vivienda habitual.
-- Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble.
+- Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 19 pruebas superadas en la ejecución #77; se añade una regresión específica para el art. 35, pendiente de CI del workflow propio.
