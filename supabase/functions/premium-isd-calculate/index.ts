@@ -48,11 +48,11 @@ Deno.serve(async(req:Request)=>{
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
   }
   const taxable=base>reduction?base-reduction:0n,gross=tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=Number(coefficientTenths)/10,preBonus=divRound(gross*coefficientTenths,10n);
-  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
-  const cashSmallException=operation==="donation"&&giftCash&&base<=500000n;
-  const noDeedSmallGift=operation==="donation"&&!giftCash&&!giftRequiresDeed&&base<=500000n;
-  const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(giftCash?giftDeedTimely:(giftRequiresDeed||giftDeliverySimultaneous)));
-  const fundsOk=!giftCash||base<=500000n||fundsOrigin;
+  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftArt12=x.giftArt12===true,giftDeferredInstallments=x.giftDeferredInstallments===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
+  const is2026=date>="2026-01-01";
+  if(operation==="donation"&&giftDeferredInstallments)throw new Error("Las donaciones dinerarias con entregas aplazadas requieren una escritura única que incluya todas las entregas y reglas de simultaneidad específicas. Este supuesto queda fuera del cálculo automático.");
+  const formalized=operation!=="donation"?false:!is2026?(publicDeed&&(giftCash?giftDeedTimely:giftDeliverySimultaneous)):(giftCash||giftArt12)?(base<=500000n&&!giftRequiresDeed?true:(publicDeed&&(base<=500000n||giftDeedTimely))):giftRequiresDeed?publicDeed:(base<=500000n||(publicDeed&&giftDeliverySimultaneous));
+  const fundsOk=!(giftCash||giftArt12)||(is2026&&base<=500000n)||fundsOrigin;
   const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(voluntary)&&fundsOk?0.99:0)):0;
   const due=bonus===0.99?divRound(preBonus,100n):preBonus;
   return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
