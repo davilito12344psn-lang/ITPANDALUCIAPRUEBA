@@ -28,3 +28,5 @@ jobs:
         run: deno check supabase/functions/premium-modelo130-calculate/index.ts
       - name: Run 2026 tax-rule regression tests
         run: deno test supabase/functions/premium-modelo130-calculate/tests/tax-rules.test.ts
+      - name: Verify territorial UI and request wiring
+        run: node --test tests/modelo130-territory-payload.test.mjs
