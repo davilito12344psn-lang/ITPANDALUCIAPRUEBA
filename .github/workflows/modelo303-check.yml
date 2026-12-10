@@ -27,3 +27,5 @@ jobs:
           node --check calculadora-303-free-preview.js
           node --check calculadora-303-server.js
           node --check calculadora-303-ui.js
+      - name: Test Modelo 303 payload wiring
+        run: node --test tests/modelo303-payload.test.mjs
