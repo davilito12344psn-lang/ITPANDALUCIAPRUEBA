@@ -446,8 +446,8 @@
       "order": 11,
       "code": "galicia",
       "name": "Galicia",
-      "generalRate": 0.08,
-      "legalBasis": "Decreto Legislativo 1/2011, art. 14 Uno.2 (tipo general 8 %) y apartado Seis (tipos específicos de transporte terrestre usado y cero emisiones).",
+      "generalRate": 0.03,
+      "legalBasis": "Decreto Legislativo 1/2011, art. 14 Seis: tipo específico del 3 % para medios de transporte terrestre usados y 0 % para vehículos de cero emisiones.",
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",
       "rules": [
         {
