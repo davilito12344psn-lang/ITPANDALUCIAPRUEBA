@@ -41,6 +41,13 @@ Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decre
   assertMatch(guard, /no debe sustituirse por las categorías del Decreto 83\/2025/, "La clasificación demográfica del Decreto 83/2025 no sustituye al criterio fiscal expreso del artículo 32 bis.4.");
 });
 
+Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis", () => {
+  assert(source.includes("asturiasAnnexes=String(x.asturiasAnnexes??\\"unknown\\")"));
+  assert(source.includes("un máximo de un trastero y dos plazas de garaje"));
+  assert(source.includes("asturiasAnnexes===\\"excess\\""));
+  assert(source.includes("asturiasAnnexes===\\"unknown\\""));
+});
+
 Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
   const largeHolder = source.split("\n").find(line => line.includes("asturiasLargeHolder)throw"));
   const touristBuilding = source.split("\n").find(line => line.includes("asturiasTouristBuilding)throw"));
