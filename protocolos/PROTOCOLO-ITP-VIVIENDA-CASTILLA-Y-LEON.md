@@ -11,15 +11,17 @@ No modifica ni despliega cambios de otras comunidades autónomas, ITP de vehícu
 
 ## 2. Fuentes normativas y corte temporal
 
-Fuente principal: Decreto Legislativo 1/2013, de 12 de septiembre, texto refundido de las disposiciones legales de Castilla y León en materia de tributos propios y cedidos, especialmente artículos 10, 25 y 28. El texto consolidado del BOE consultado muestra como última actualización publicada la de 14-05-2024. Se debe comprobar adicionalmente el BOCYL y el BOE para toda modificación posterior y para cada fecha de devengo.
+Fuente principal: Decreto Legislativo 1/2013, de 12 de septiembre, texto refundido de las disposiciones legales de Castilla y León en materia de tributos propios y cedidos, especialmente artículos 10, 25 y 28. El texto consolidado del BOE consultado muestra como última actualización publicada la de 14-05-2024; se ha contrastado la Ley 4/2024 y la Ley 2/2025. Se debe comprobar adicionalmente el BOCYL y el BOE para toda modificación posterior y para cada fecha de devengo. El proyecto de medidas tributarias para 2027 está en tramitación parlamentaria a 11-12-2026 y no se aplica como norma vigente.
 
 Fuentes:
 - BOE, texto consolidado: https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254
-- Junta de Castilla y León, relación de municipios y entidades locales menores con beneficios fiscales 2024: https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_
+- Junta de Castilla y León, relación histórica de municipios y entidades locales menores con beneficios fiscales 2024: https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_
+- Junta de Castilla y León, listado de beneficios fiscales vigente desde 01-01-2026: https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html
+- Junta de Castilla y León, información ITP: https://tributos.jcyl.es/web/es/beneficios-fiscales/impuesto-sobre-transmisiones-patrimoniales.html
 - BOE, Ley 4/2024, de 9 de mayo: https://www.boe.es/buscar/doc.php?id=BOE-A-2024-14546
 - Junta de Castilla y León, Portal Tributario: https://tributos.jcyl.es/
 
-La propuesta legislativa PL/000003-01 publicada por las Cortes en octubre de 2026 se considera iniciativa parlamentaria y no norma vigente mientras no conste su aprobación, promulgación y publicación oficial. No se aplicarán propuestas ni borradores como si fueran ley.
+El Proyecto de Ley de Medidas Tributarias, Financieras y Administrativas para 2027 (PL/000003-01, publicado en octubre de 2026 y objeto de tramitación parlamentaria en diciembre) se considera iniciativa parlamentaria, no norma vigente, mientras no conste su aprobación, promulgación y publicación oficial en el BOCYL. Sus anuncios de una reducción del ITP urbano para jóvenes, familias numerosas, discapacidad, violencia machista y VPO no se aplican anticipadamente. Se revisará el texto final y su fecha de efectos antes de liquidar devengos de 2027.
 
 ## 3. Tipos TPO identificados
 
@@ -89,7 +91,7 @@ El artículo 25.4 remite al artículo 7.1.c:
 - si dista menos de 30 km de la capital provincial, población que no exceda de 3.000 habitantes;
 - valor a efectos del impuesto que grave la adquisición inferior a 150.000 €.
 
-Además, el artículo 25.4 exige que todos los adquirentes sean menores de 36 años; las reglas del artículo 28 añaden primera vivienda para todos y límite de renta. El listado territorial se actualiza anualmente con las cifras oficiales de población y la Junta publica una relación de municipios y entidades locales menores. La lista consultada en la página de la Junta corresponde a beneficios fiscales 2024 y utiliza el padrón oficial a 1 de enero de 2023; no se reutilizará para devengos posteriores sin comprobar si existe una actualización anual.
+Además, el artículo 25.4 exige que todos los adquirentes sean menores de 36 años; las reglas del artículo 28 añaden primera vivienda para todos y límite de renta. El listado territorial se actualiza anualmente con las cifras oficiales de población y la Junta publica una relación de municipios y entidades locales menores. La Junta publica un apartado vigente desde 01-01-2026; el documento se identifica como relación de municipios y entidades locales menores que a 1-1-2025 exceden de los umbrales, con el padrón oficial de 2025. Debe descargarse el PDF oficial, extraerse íntegramente y cotejarlo con el listado INE de municipios y las entidades locales menores antes de habilitar el 0,01 %. No se reutilizará el listado de 2024 para devengos de 2026.
 
 **Salvaguarda vigente en esta rama:** el tipo del 0,01 % queda bloqueado. Se ha eliminado la confianza en la casilla manual del navegador; el servidor rechaza la declaración de ruralidad enviada por cliente. No se activará hasta incorporar el listado oficial vigente, validar las cifras de población, distancia a capital provincial, entidades locales menores, valor y fecha de devengo.
 
