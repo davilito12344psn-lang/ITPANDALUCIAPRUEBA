@@ -1,0 +1,40 @@
+name: Site activity request security tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/site-activity/**'
+      - 'supabase/functions/_shared/read-limited-json*'
+      - 'supabase/migrations/*site_activity_atomic_rate_limit.sql'
+      - 'tests/site-activity-atomic-rpc.test.mjs'
+      - '.github/workflows/site-activity-security.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/site-activity/**'
+      - 'supabase/functions/_shared/read-limited-json*'
+      - 'supabase/migrations/*site_activity_atomic_rate_limit.sql'
+      - 'tests/site-activity-atomic-rpc.test.mjs'
+      - '.github/workflows/site-activity-security.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  site-activity-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check site activity function
+        run: deno check supabase/functions/site-activity/index.ts
+      - name: Test bounded JSON reader
+        run: deno test supabase/functions/_shared/read-limited-json_test.ts
+      - name: Test atomic quota wiring
+        run: node --test tests/site-activity-atomic-rpc.test.mjs
