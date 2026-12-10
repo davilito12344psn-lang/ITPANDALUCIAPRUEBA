@@ -196,13 +196,13 @@
     {
       "code": "PLAT-NOTIFY",
       "name": "Notificaciones",
-      "observedDistinctCommits": 7,
+      "observedDistinctCommits": 8,
       "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
       "files": [
         "contacto-form.js",
         "supabase/functions/notify-owner/index.ts"
       ],
-      "observedPeriodUTC": "2026-12-08T10:35:38Z/2026-12-10T04:22:42Z"
+      "observedPeriodUTC": "2026-12-08T10:33:28Z/2026-12-08T12:33:36Z"
     },
     {
       "code": "PLAT-ADMIN",
@@ -260,6 +260,7 @@
     "PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-AUDIT, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA, LEGAL-REVIEW and LEGAL-NORM now have preliminary path-based history counts; these are not functional versions.",
     "Some paths have overlapping responsibilities; ownership must be split at component/function level before enabling automatic increments.",
     "Ownership refinement dated 2026-12-10: case workflow and priority conversations are proposed separate candidates PLAT-CASE and PLAT-COMMS; not added as active engines pending scope approval. PLAT-DOC excludes expediente workflow from canonical ownership; PLAT-NOTIFY covers contact-form email delivery, not persistent priority conversations. Historical commit counts remain provisional and must be recalculated after path ownership is finalized.",
-    "Three deployed monitor names were not found in the complete main tree (220 paths, not truncated); source provenance remains pending and must be recovered before inclusion in version automation."
+    "Three deployed monitor names were not found in the complete main tree (220 paths, not truncated); source provenance remains pending and must be recovered before inclusion in version automation.",
+    "PLAT-NOTIFY path count recalculated as 8 distinct commits across contacto-form.js (2) and notify-owner Edge (6); persistent priority-channel client/migrations are excluded and proposed as PLAT-COMMS."
   ]
 }
