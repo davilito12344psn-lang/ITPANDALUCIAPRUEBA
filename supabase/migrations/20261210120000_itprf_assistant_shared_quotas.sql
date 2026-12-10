@@ -25,7 +25,7 @@ as $function$
 declare
   v_now timestamptz := pg_catalog.clock_timestamp();
   v_minute timestamptz := pg_catalog.date_trunc('minute', v_now);
-  v_day timestamptz := pg_catalog.date_trunc('day', v_now);
+  v_day timestamptz := (pg_catalog.date_trunc('day', v_now at time zone 'UTC') at time zone 'UTC');
   v_ip_count integer;
   v_global_minute_count integer;
   v_global_day_count integer;
