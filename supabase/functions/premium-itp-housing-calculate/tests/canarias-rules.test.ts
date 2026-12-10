@@ -188,15 +188,15 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
 
 
 Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el beneficio puede aplicarse", () => {
-  assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);'), "Solo debe exigir renta personal cuando también se cumple la condición de vivienda previa.");
-  assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
+  assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);'), "Solo debe exigir renta personal cuando también se cumple la condición de vivienda previa.");
+  assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
   assert(engine.includes("if(canariasFivePercentPossible&&firstHome&&canariasBonusAge>0&&canariasBonusAge<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
 });
 
 
 // Regresión: los campos de renta no deben bloquear casos que ya incumplen el requisito de vivienda previa.
 Deno.test("Canarias: no exige datos de renta si no se cumple la condición de vivienda anterior", () => {
-  assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);'), "La validación de rentas debe quedar condicionada a la ausencia o transmisión de la vivienda anterior.");
+  assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);'), "La validación de rentas debe quedar condicionada a la ausencia o transmisión de la vivienda anterior.");
 });
 
 Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
