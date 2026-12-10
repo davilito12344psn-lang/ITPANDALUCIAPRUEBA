@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { readLimitedJson, RequestBodyTooLargeError } from "../_shared/read-limited-json.ts";
 
 const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
 const corsHeaders = {
@@ -53,10 +54,12 @@ Deno.serve(async (req: Request) => {
   else bucket.count++;
   if (requestBuckets.size > 2000) for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
 
-  const contentLength = Number(req.headers.get("content-length") || 0);
-  if (contentLength > 20_000) return json({ error: "La consulta es demasiado larga." }, 413);
+  const contentType = req.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().startsWith("application/json")) {
+    return json({ error: "El contenido debe ser JSON." }, 415);
+  }
   try {
-    const body = await req.json();
+    const body = await readLimitedJson(req, 20_000);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 2000) return json({ error: "Escribe una consulta de hasta 2.000 caracteres." }, 400);
     const page = body?.page && typeof body.page === "object" ? body.page : {};
@@ -97,6 +100,12 @@ Deno.serve(async (req: Request) => {
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
     return json({ answer: answer.trim() });
   } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return json({ error: "La consulta es demasiado larga." }, 413);
+    }
+    if (error instanceof SyntaxError || error instanceof TypeError) {
+      return json({ error: "La solicitud JSON no es válida." }, 400);
+    }
     console.error("Assistant request failed:", error);
     return json({ error: "No se ha podido procesar la consulta." }, 400);
   }
