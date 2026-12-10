@@ -291,3 +291,17 @@ Suite de regresión común: GitHub Actions completó 72/72 pruebas correctas y 0
 Se corrige el uso de la magnitud de renta en los límites andaluces. El Manual AEAT exige sumar las bases imponibles general y del ahorro ([0435] + [0460]); en el alcance de nómina única de este motor, esa magnitud corresponde al rendimiento neto integrado en base imponible (`net`), no a la base liquidable general tras la reducción por rendimientos del trabajo. Se ajustan los límites de vivienda, alquiler, discapacidad, cónyuge con discapacidad, adopción internacional, monoparental, familia numerosa, educación, asistencia y veterinaria. Además, la deducción monoparental se incrementa ahora en 100 € por cada ascendiente mayor de 75 años que genere el mínimo por ascendientes y conviva con la familia; se mantiene la limitación del formulario a familia monoparental con descendiente menor de edad y derecho íntegro.
 
 Fuentes AEAT: Manual Renta 2025, familia monoparental y límites de base imponible general + ahorro: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/padre-madre-familia-monoparental-ascendientes-anos.html ; discapacidad/asistencia: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/asistencia-personas-discapacidad.html
+
+
+### Correspondencia documental de anexos B.11 y B.14 (Modelo 100 2025)
+
+Se ha completado la captura de datos adicionales necesarios para que las deducciones andaluzas no devuelvan solo importes aislados:
+
+- **Alquiler (0853):** identifica al arrendador en 1122 (y 1123 si la identificación es extranjera), separa total pagado (1124/1128) de la cantidad con derecho a deducción (1129) y traslada el importe calculado a 1130. El formulario limita esta captura a un arrendador.
+- **Inversión en acciones/participaciones (0854):** permite hasta dos entidades y traslada NIF e inversión a 1131–1134, total invertido a 1135 y deducción generada a 1136. Se aplica el 20% hasta 4.000 € para inversión general y el 50% hasta 12.000 € para entidad creada o participada por universidad/centro de investigación, según la marca por entidad.
+- **Ejercicio físico/deporte (0921):** permite hasta siete prestadores; traslada el indicador de contribuyente con derecho a 2104, NIF e importes a 2105–2118 y deducción calculada a 2122.
+- **Celiaquía:** 1476 contiene el número de personas diagnosticadas, 2244 el CNP/número de colegiado del profesional y 0865 la cuantía de la deducción (100 € por persona elegible). No debe confundirse el campo de número de personas con la cuantía.
+
+La correspondencia se ha cotejado con el Anexo B.1, B.11 y B.14 del Modelo D-100 2025 aprobado por Orden HAC/277/2026, BOE-A-2026-7041, páginas 45931 y 45941–45944: https://www.boe.es/boe/dias/2026/03/27/pdfs/BOE-A-2026-7041.pdf
+
+La casilla total 0564 continúa sin generarse automáticamente: el formulario oficial suma solo determinadas casillas y la integración completa del resto de líneas autonómicas debe validarse contra Renta WEB antes de producir un Modelo 100 integral.
