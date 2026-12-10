@@ -90,6 +90,8 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(client, /result\.ceutaMelillaDeduction/);
   assert.match(client, /typeof result\.andaluciaCeliacDeduction !== "number"/);
   assert.match(client, /typeof result\.workIncomeDeduction !== "number"/);
+  assert.match(client, /typeof result\.stateMinimum !== "number"/);
+  assert.match(client, /typeof result\.regionMinimum !== "number"/);
   assert.match(client, /!result\.modelo100Boxes/);
   assert.match(edge, /"Ceuta":\[\[12450,\.095\]/);
   assert.match(edge, /"Melilla":\[\[12450,\.095\]/);
@@ -248,4 +250,18 @@ test("Andalucía: discapacidad propia ajusta mínimos estatal/autonómico y dedu
   assert.match(edge, /regionalDisabilityAssistance/);
   assert.match(edge, /andaluciaDisabilityDeduction=community==="Andalucía"&&disability!=="no"&&taxable<=25000\?150:0/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
+});
+
+
+test("Premium: muestra los mínimos aplicados y limita la asistencia según el grado", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /stateMinimum=Math\.min\(5550\+stateDisabilityMinimum\+stateDisabilityAssistance,taxable\)/);
+  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+regionalDisabilityMinimum\+regionalDisabilityAssistance,taxable\)/);
+  assert.match(edge, /disability!==\"no\"\&\&community!==\"Andalucía\"/);
+  assert.match(client, /disabilityWrap\.hidden=disabilitySelect\.value!==\"33-64\"/);
+  assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
+  assert.match(client, /Mínimo personal\/familiar estatal aplicado/);
+  assert.match(client, /Mínimo personal\/familiar autonómico aplicado/);
 });
