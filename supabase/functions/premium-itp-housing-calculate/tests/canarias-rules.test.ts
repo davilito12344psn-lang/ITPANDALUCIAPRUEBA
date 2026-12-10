@@ -62,6 +62,19 @@ Deno.test("Canarias: la confirmación TPO está conectada entre formulario, clie
   assert(engine.includes("if(!canariasTpoConfirmed)"), "La Edge Function debe bloquear operaciones sin confirmación TPO.");
 });
 
+Deno.test("Canarias: la confirmación TPO es estricta, local al territorio y no premarcada", () => {
+  const blockStart = html.indexOf('<div id="house-premium-canarias-fields" hidden>');
+  const blockEnd = html.indexOf("</div>", html.indexOf('id="house-premium-canarias-single-parent-title"', blockStart));
+  const canariasBlock = html.slice(blockStart, blockEnd);
+  assert(blockStart >= 0 && blockEnd > blockStart, "El bloque específico de Canarias debe existir y estar bien delimitado.");
+  assert(canariasBlock.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox"'), "La confirmación TPO debe estar dentro del bloque exclusivo de Canarias.");
+  assert(!canariasBlock.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox" checked'), "La confirmación TPO nunca debe aparecer premarcada.");
+  assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "Los controles de Canarias deben permanecer ocultos en el resto de territorios.");
+  const regionGuard = engine.slice(engine.indexOf('if(region==="canarias"){'), engine.indexOf('case "canarias":'));
+  assert(regionGuard.includes("if(!canariasTpoConfirmed)"), "La validación de confirmación TPO debe estar dentro de la condición exclusiva de Canarias.");
+  assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), 'El servidor no debe aceptar el texto "true" ni otros valores truthy como confirmación.');
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
