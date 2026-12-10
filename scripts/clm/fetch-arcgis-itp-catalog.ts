@@ -15,6 +15,7 @@ const features: Feature[] = [];
 const pageSize = 2000;
 let offset = 0;
 let exceeded = false;
+let pageCount = 0;
 
 do {
   const params = new URLSearchParams({
@@ -32,6 +33,7 @@ do {
   if (payload.error) throw new Error(`ArcGIS error: ${JSON.stringify(payload.error)}`);
   if (!Array.isArray(payload.features)) throw new Error("Respuesta ArcGIS sin array features.");
   const page = payload.features as Feature[];
+  pageCount += 1;
   if (page.length === 0 && offset === 0) throw new Error("La consulta ArcGIS no devolvió registros.");
   for (const feature of page) {
     if (!feature.attributes || typeof feature.attributes !== "object") throw new Error("Registro ArcGIS sin atributos.");
@@ -44,39 +46,80 @@ do {
 } while (exceeded || features.length === offset && offset % pageSize === 0);
 
 const required = ["F01_Provincia","F02_Código_INE","F03_Municipio","F04_Código_Zona","F05_Clasificación_Zona","F10_ITP_AJD_red_adq_1VH","F19_Observaciones"];
-for (const feature of features) {
-  for (const field of required) {
-    if (!(field in feature.attributes)) throw new Error(`Falta campo requerido ${field}`);
-  }
-}
-const byIne = new Map<string, Feature[]>();
-for (const feature of features) {
-  const ine = String(feature.attributes["F02_Código_INE"] ?? "");
-  if (!ine) throw new Error("Registro sin código INE.");
-  const rows = byIne.get(ine) ?? [];
-  rows.push(feature);
-  byIne.set(ine, rows);
-}
+const byIne = new Map<string, Feature>();
 const f10Counts: Record<string, number> = {};
+const provinceNames = new Set(["ALBACETE","CIUDAD REAL","CUENCA","GUADALAJARA","TOLEDO"]);
+const classRate: Record<string, string> = {
+  "EN RIESGO": "5",
+  "INTENSA DESPOBLACIÓN": "4",
+  "EXTREMA DESPOBLACIÓN": "3",
+};
+const records: Record<string, unknown>[] = [];
 for (const feature of features) {
-  const value = String(feature.attributes["F10_ITP_AJD_red_adq_1VH"] ?? "<null>").trim() || "<empty>";
-  f10Counts[value] = (f10Counts[value] ?? 0) + 1;
+  const a = feature.attributes;
+  for (const field of required) if (!(field in a)) throw new Error(`Falta campo requerido ${field}`);
+  const ine = String(a["F02_Código_INE"] ?? "").trim();
+  const province = String(a["F01_Provincia"] ?? "").trim();
+  const classification = String(a["F05_Clasificación_Zona"] ?? "").trim();
+  const municipality = String(a["F03_Municipio"] ?? "").trim();
+  const zoneCode = String(a["F04_Código_Zona"] ?? "").trim();
+  const f10 = String(a["F10_ITP_AJD_red_adq_1VH"] ?? "").trim();
+  if (!/^\\d{5}$/.test(ine) || !provinceNames.has(province) || !municipality || !zoneCode) throw new Error(`Identidad territorial inválida: ${JSON.stringify(a)}`);
+  if (byIne.has(ine)) throw new Error(`Código INE repetido en la capa: ${ine}; requiere revisión antes de generar catálogo.`);
+  byIne.set(ine, feature);
+  f10Counts[f10 || "<empty>"] = (f10Counts[f10 || "<empty>"] ?? 0) + 1;
+  let rate: number | null = null;
+  let localities: Record<string, number | null> | null = null;
+  if (/^[345]$/.test(f10)) {
+    if (classRate[classification] !== f10) throw new Error(`F10 ${f10} no concuerda con la clasificación ${classification} para ${ine}.`);
+    rate = Number(f10);
+  } else if (f10 === "-") {
+    if (classRate[classification]) throw new Error(`Zona elegible ${classification} sin tipo F10 para ${ine}.`);
+  } else {
+    if (classification !== "Varias") throw new Error(`Valor F10 no reconocido para ${ine}: ${f10}`);
+    localities = {};
+    for (const part of f10.split(",")) {
+      const match = part.trim().match(/^(.+?):\\s*([345-]|-)$/);
+      if (!match) throw new Error(`Entrada de núcleo F10 no reconocida para ${ine}: ${part}`);
+      const name = match[1].trim();
+      const rawRate = match[2].trim();
+      if (localities[name] !== undefined) throw new Error(`Núcleo duplicado en F10 para ${ine}: ${name}`);
+      localities[name] = rawRate === "-" ? null : Number(rawRate);
+    }
+    if (!Object.keys(localities).length) throw new Error(`Registro de zonas múltiples vacío para ${ine}`);
+  }
+  records.push({
+    ine, province, municipality, zoneCode, classification, f10,
+    rate, localities, observations: a["F19_Observaciones"] ?? null,
+    objectId: a["OBJECTID"],
+  });
 }
-const duplicateIne = [...byIne.entries()]
-  .filter(([, rows]) => rows.length > 1)
-  .map(([ine, rows]) => ({ ine, count: rows.length, rows: rows.map(x => x.attributes) }));
+const duplicateIneCount = 0;
 const result = {
   source: endpoint,
   retrievedAt: new Date().toISOString(),
   layer: "MedidasRetoDemografico2025",
   layerId: 0,
   pageSize,
+  pageCount,
   featureCount: features.length,
   f10Counts,
-  duplicateIneCount: duplicateIne.length,
-  duplicateIne,
+  duplicateIneCount,
   features: features.map(x => x.attributes),
 };
+const catalog = {
+  schemaVersion: "1.0.0",
+  catalogueVersion: new Date().toISOString().slice(0,10),
+  sourceLayer: "MedidasRetoDemografico2025 / FeatureServer/0",
+  sourceLayerLastEdited: "2026-05-15",
+  sourceUrl: "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0",
+  sourceField: "F10_ITP_AJD_red_adq_1VH",
+  retrievedAt: result.retrievedAt,
+  featureCount: records.length,
+  records,
+};
 await Deno.mkdir("artifacts", { recursive: true });
-await Deno.writeTextFile("artifacts/clm-arcgis-itp-attributes.json", JSON.stringify(result, null, 2) + "\n");
-console.log(JSON.stringify({ featureCount: result.featureCount, f10Counts, duplicateIneCount: result.duplicateIneCount }));
+await Deno.writeTextFile("artifacts/clm-arcgis-itp-attributes.json", JSON.stringify(result, null, 2) + "\\n");
+await Deno.mkdir("supabase/functions/premium-itp-housing-calculate/data", { recursive: true });
+await Deno.writeTextFile("supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json", JSON.stringify(catalog, null, 2) + "\\n");
+console.log(JSON.stringify({ featureCount: catalog.featureCount, pageCount, f10Counts, specialLocalityRecords: records.filter(x => x.localities).length }));
