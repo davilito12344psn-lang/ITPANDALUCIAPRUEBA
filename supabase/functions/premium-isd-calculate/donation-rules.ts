@@ -196,3 +196,42 @@ export function calculateDonationOfHabitualHome(
     donationHousingCap(x.recipientCondition),
   );
 }
+
+
+export interface DonationBusinessCreationInput {
+  date: string;
+  donationCents: bigint;
+  priorQualifiedBaseCents: bigint;
+  donorRelationshipGroup: "I" | "II" | "III" | "IV";
+  amountAppliedExclusivelyToBusinessCents: bigint;
+  businessManagementAndDirectionInAndalusia: boolean;
+  managementAndDirectionMaintainedForThreeYears: boolean;
+  businessEstablishedOrExpandedWithinSixMonths: boolean;
+  publicDeedExpresslyStatesExclusiveBusinessPurpose: boolean;
+  businessNotPrimarilyAssetManagement: boolean;
+}
+
+/** Article 34, Law 5/2021: money donated by a relative for business creation or expansion. */
+export function calculateDonationForBusinessCreationExpansion(
+  x: DonationBusinessCreationInput,
+): AndalusianDonationReductionResult {
+  const valid = validDonationReductionInputs(
+    x.date, x.donationCents, x.priorQualifiedBaseCents, 0n,
+  );
+  const eligible = valid
+    && x.donorRelationshipGroup !== "IV"
+    && x.amountAppliedExclusivelyToBusinessCents === x.donationCents
+    && x.businessManagementAndDirectionInAndalusia
+    && x.managementAndDirectionMaintainedForThreeYears
+    && x.businessEstablishedOrExpandedWithinSixMonths
+    && x.publicDeedExpresslyStatesExclusiveBusinessPurpose
+    && x.businessNotPrimarilyAssetManagement;
+  if (!eligible) {
+    return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
+  }
+  return calculateDonationHousingReduction(
+    x.donationCents,
+    x.priorQualifiedBaseCents,
+    100000000n,
+  );
+}
