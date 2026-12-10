@@ -196,3 +196,18 @@ Deno.test("La interfaz balear envía importes en euros y el valor fiscal total d
   assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
   assert(freeEngine.includes("r.region===\"baleares\""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
 });
+
+Deno.test("Cantabria: el tipo rural se valida en servidor con la Orden PRE/1/2025", () => {
+  assert(engine.includes('import { isCantabriaDepopulationMunicipality } from "../_shared/cantabria-depopulation.ts";'),
+    "El motor debe importar el registro oficial compartido de municipios.");
+  assert(engine.includes("cantabriaRuralListed=isCantabriaDepopulationMunicipality(municipality,date)"),
+    "La elegibilidad debe derivarse en servidor del municipio y la fecha.");
+  assert(!engine.includes("cantabriaRuralListed=x.cantabriaRuralListed===true"),
+    "El servidor no debe confiar en una bandera enviada por el navegador.");
+  assert(!engine.includes("la lista municipal oficial aún no está integrada"),
+    "No debe permanecer el bloqueo obsoleto que impedía aplicar el tipo rural.");
+  assert(html.includes("el simulador verifica automáticamente el municipio"),
+    "La interfaz debe explicar la comprobación automática.");
+  assert(!client.includes("cantabriaRuralListed:"),
+    "El cliente no debe enviar una autodeclaración de elegibilidad municipal.");
+});
