@@ -65,8 +65,10 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     ? "Tipo general canario del 7 % para transmisión de inmueble en subasta judicial, administrativa o notarial (art. 31.1.f)."
     : "Tipo general canario del 6,5 % (art. 31.1.a).";
 
-  // The taxable base of the acquired share, not the full property market value,
-  // is tested against the €200,000 ceiling in art. 31.1.a/f.
+  // The €200,000 ceiling applies to the taxable base of the whole transfer
+  // (including jointly transferred garages/annexes); with several taxpayers,
+  // the sum of their attributable taxable bases must not exceed that ceiling.
+  // The reduced 5% rate is then prorated only to the qualifying taxpayer's share.
   if (use === "habitual" && canariasAllBuyers && propertyRule && residenceCommitment && base <= 200000 && share > 0) {
     tax = mixedRate(0.05, share);
     reason = "Tipo canario del 5 % sobre la participación elegible (" +
