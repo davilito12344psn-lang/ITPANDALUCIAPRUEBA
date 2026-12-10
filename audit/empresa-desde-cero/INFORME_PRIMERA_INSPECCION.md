@@ -63,7 +63,26 @@ Comprobaciones estáticas:
 - Plataforma ONE/CIRCE: https://www.one.gob.es/es/tramites/creacion-de-empresas
 - Seguridad Social/Importass, alta de trabajo autónomo y antelación máxima de 60 días: https://portal.seg-social.gob.es/wps/wcm/connect/importass/importass_contenidos/categorias/altas%2C%2Bbajas%2By%2Bmodificaciones/altas%2By%2Bafiliacion%2Bde%2Btrabajadores/alta_trabajo_autonomo
 
-## 5. Próxima secuencia
+
+## 5. Matriz normativa preliminar contrastada
+
+| Materia | Regla contrastada | Consecuencia para la página |
+|---|---|---|
+| Censo AEAT | El modelo 037 quedó suprimido con efectos de 03/02/2025; el 036 cubre las declaraciones censales. El alta se presenta antes del inicio. | El texto actual que menciona 036 y la supresión del 037 es correcto. Mantener fecha y fuente. |
+| Alta RETA | Importass indica que el alta debe solicitarse antes del inicio y permite tramitarla con una antelación máxima de 60 días. | Añadir expresamente el margen de 60 días y el enlace directo. |
+| IAE | Están exentas, entre otras, las personas físicas, quienes inician actividad durante los dos primeros períodos impositivos y las entidades con INCN inferior a 1.000.000 €, con las condiciones legales. Si se está exento por todas las actividades, el 036 sustituye al 840; si no, procede declaración específica 840. | El texto actual es correcto en términos generales, pero se recomienda explicar estos supuestos de forma resumida y enlazar al asistente AEAT. |
+| Modelo 130 | En estimación directa, salvo excepciones; profesionales no presentan pago fraccionado por esa actividad si en el año anterior al menos el 70 % de ingresos estuvo sometido a retención. Existen reglas análogas para actividades agrícolas/ganaderas/forestales con matices. | El resumen actual es correcto pero debe evitar generalizar la excepción del 70 % a cualquier actividad. |
+| Modelo 131 | Corresponde a personas físicas en estimación objetiva (módulos), si reúnen requisitos y no han renunciado o quedado excluidas. | Mantenerlo condicionado al régimen y a los límites vigentes. |
+| Modelo 347 | Regla general: operaciones con cada tercero superiores a 3.005,06 € en el año, con exclusiones subjetivas y objetivas; los obligados al SII están excluidos en los términos reglamentarios. | La frase actual «cuando se superen los límites y no exista exclusión» es correcta, pero la guía completa deberá explicar umbral y excepciones. |
+
+Fuentes oficiales adicionales:
+- Importass, alta autónomo: https://portal.seg-social.gob.es/wps/wcm/connect/importass/importass_contenidos/categorias/altas%2C%2Bbajas%2By%2Bmodificaciones/altas%2By%2Bafiliacion%2Bde%2Btrabajadores/alta_trabajo_autonomo
+- AEAT, exenciones y declaración IAE: https://sede.agenciatributaria.gob.es/Sede/censos-nif-domicilio-fiscal/tramites-censales-relacionados-empresarios-profesionales-retenedores/impuesto-sobre-actividades-economicas.html
+- AEAT, pagos fraccionados 130/131: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados.html
+- AEAT, obligados al modelo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
+- AEAT, exclusiones del modelo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
+
+## 6. Próxima secuencia
 
 1. Contrastar RETA, IAE, alta censal, socios/administradores y trámites de constitución con fuentes oficiales específicas.
 2. Construir matriz completa de modelos tributarios por tipo de empresario, régimen y operación.
