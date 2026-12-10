@@ -130,6 +130,7 @@ Deno.serve(async (req: Request) => {
       const regularization = amount(x.regularization ?? 0, "otros ajustes deducibles", -1000000000);
       const year = amount(x.year, "ejercicio", 2026, 2027);
       if (!Number.isInteger(year)) throw new Error("Ejercicio no válido.");
+      if (year !== 2026) throw new Error("El cálculo general está validado para 2026; el ejercicio 2027 requiere las instrucciones oficiales y una revisión específica.");
       const period = String(x.period);
       if (!["1T","2T","3T","4T","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","M11","M12"].includes(period)) throw new Error("Período no válido.");
       const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
@@ -178,7 +179,7 @@ Deno.serve(async (req: Request) => {
           : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
           : "Resultado aritmético cero.",
-        note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina el porcentaje definitivo de prorrata, la prorrata especial, rectificaciones, sectores diferenciados ni regímenes especiales; aplica únicamente el porcentaje provisional introducido a las bases interiores de las casillas 28-29."
+        note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina el porcentaje definitivo de prorrata, la prorrata especial, rectificaciones, sectores diferenciados ni regímenes especiales. El porcentaje provisional se aplica automáticamente solo a las bases interiores de las casillas 28-29; las demás cuotas introducidas directamente deben estar ya ajustadas por prorrata o afectación cuando proceda."
       });
     }
     if (mode === "reda") {
