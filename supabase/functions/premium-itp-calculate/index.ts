@@ -213,7 +213,7 @@ Deno.serve(async (req: Request) => {
     const candidates = [
       { name: "Precio real del contrato", value: price },
       { name: "Valor declarado en la autoliquidación", value: declared },
-      { name: "Valor fiscal oficial de tablas / ATRIAN", value: table },
+      { name: "Valor fiscal oficial de tablas / valoración autonómica", value: table },
       { name: "Valor fiscal individual fijado por la Administración", value: adminValue },
     ].filter((candidate) => candidate.value > 0);
     if (!candidates.length) throw new Error("Introduce al menos un importe para calcular la base");
