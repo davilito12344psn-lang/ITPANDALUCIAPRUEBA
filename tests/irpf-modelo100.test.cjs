@@ -57,24 +57,24 @@ function runBasicCase({ community, cityWork = false, salary = "30000", socialSec
 test("Andalucía 2025: aplica escala autonómica y mínimo general oficiales", () => {
   const result = runBasicCase({ community: "Andalucía" });
   assert.equal(result.alerts.length, 0);
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra estatal: 2.455,50")));
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra autonómica: 2.391,95")));
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4.847,45")));
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra estatal: 2455,50")));
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra autonómica: 2391,95")));
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4847,45")));
   assert.ok(result.cityWrapHidden);
 });
 
 test("Ceuta: aplica escala especial y deducción del 60% si el salario se obtuvo allí", () => {
   const result = runBasicCase({ community: "Ceuta", cityWork: true });
   assert.equal(result.alerts.length, 0);
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4.911,00")));
-  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2.946,60")));
-  assert.ok(result.output.some(line => line.includes("1.964,40 € a ingresar")));
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4911,00")));
+  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2946,60")));
+  assert.ok(result.output.some(line => line.includes("1964,40 € a ingresar")));
   assert.equal(result.cityWrapHidden, false);
 });
 
 test("Melilla: aplica la escala especial y la deducción del 60% bajo la misma condición", () => {
   const result = runBasicCase({ community: "Melilla", cityWork: true });
-  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2.946,60")));
+  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2946,60")));
   assert.equal(result.cityWrapHidden, false);
 });
 
