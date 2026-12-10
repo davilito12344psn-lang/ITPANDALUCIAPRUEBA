@@ -131,12 +131,12 @@ Deno.serve(async(req:Request)=>{
   if(community==="Andalucía"&&andaluciaFamilyNumerosaCategory!=="no"&&taxable>25000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 25.000 € para la deducción por familia numerosa."});
   const stateDisabilityMinimum=disability==="33-64"?3000:disability==="65+"?9000:0;
   const stateDisabilityAssistance=disability!=="no"&&(disability==="65+"||disabilityAssistance)?3000:0;
-  const regionalDisabilityMinimum=community==="Andalucía"?(disability==="33-64"?3130:disability==="65+"?9390:0):stateDisabilityMinimum;
-  const regionalDisabilityAssistance=community==="Andalucía"?(disability!=="no"&&(disability==="65+"||disabilityAssistance)?3130:0):stateDisabilityAssistance;
+  const regionalDisabilityMinimum=community==="Andalucía"?(disability==="33-64"?3130:disability==="65+"?9390:0):community==="Aragón"?stateDisabilityMinimum:0;
+  const regionalDisabilityAssistance=community==="Andalucía"?(disability!=="no"&&(disability==="65+"||disabilityAssistance)?3130:0):community==="Aragón"?stateDisabilityAssistance:0;
   const stateDescendantMinimum=childrenAges.reduce((sum,a,i)=>{const level=childrenDisabilityLevels[i],assist=childrenNeedsAssistance[i];return sum+[2400,2700,4000,4500][Math.min(i,3)]+(a<3?2800:0)+(level==="33-64"?3000:level==="65+"?9000:0)+((level==="65+"||assist)?3000:0);},0);
   const regionalDescendantMinimum=community==="Andalucía"?childrenAges.reduce((sum,a,i)=>{const level=childrenDisabilityLevels[i],assist=childrenNeedsAssistance[i];return sum+[2510,2820,4170,4700][Math.min(i,3)]+(a<3?2920:0)+(level==="33-64"?3130:level==="65+"?9390:0)+((level==="65+"||assist)?3130:0);},0):stateDescendantMinimum;
   const stateAscendantMinimum=ascendantsAges.reduce((sum,a,i)=>{const level=ascendantsDisabilityLevels[i],assist=ascendantsNeedsAssistance[i];return sum+(a>65?1150:0)+(a>75?1400:0)+(level==="33-64"?3000:level==="65+"?9000:0)+((level==="65+"||assist)?3000:0);},0);
-  const regionalAscendantMinimum=community==="Andalucía"?ascendantsAges.reduce((sum,a,i)=>{const level=ascendantsDisabilityLevels[i],assist=ascendantsNeedsAssistance[i];return sum+(a>65?1200:0)+(a>75?1460:0)+(level==="33-64"?3130:level==="65+"?9390:0)+((level==="65+"||assist)?3130:0);},0):stateAscendantMinimum;
+  const regionalAscendantMinimum=community==="Andalucía"?ascendantsAges.reduce((sum,a,i)=>{const level=ascendantsDisabilityLevels[i],assist=ascendantsNeedsAssistance[i];return sum+(a>65?1200:0)+(a>75?1460:0)+(level==="33-64"?3130:level==="65+"?9390:0)+((level==="65+"||assist)?3130:0);},0):community==="Aragón"?stateAscendantMinimum:0;
   const aragonAgeMinimum=community==="Aragón"?((age>65?1150:0)+(age>75?1400:0)):0;
    const stateMinimum=Math.min(5550+aragonAgeMinimum+stateDisabilityMinimum+stateDisabilityAssistance+stateDescendantMinimum+stateAscendantMinimum,taxable);
   const regionMinimum=Math.min(regionalMinimum[community]+aragonAgeMinimum+regionalDisabilityMinimum+regionalDisabilityAssistance+regionalDescendantMinimum+regionalAscendantMinimum,taxable);
