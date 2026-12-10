@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  for (const id of ["sinActividad","importPendingEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
+  for (const id of ["sinActividad","importPendingEligible","jointTerritory","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
 
   const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
   async function post(payload) {
