@@ -23,7 +23,10 @@ export const CYL_RULES_2026 = Object.freeze({
 const fail = (code, message) => ({ status: "review", code, message });
 const validMoney = n => Number.isFinite(n) && n >= 0;
 const validDate = s => {
-  if (typeof s !== "string" || !/^2026-\\d{2}-\\d{2}$/.test(s)) return false;
+  if (typeof s !== "string" || !new RegExp("^2026-[0-9]{2}-[0-9]{2}$").test(s)) return false;
+  const d = new Date(`${s}T00:00:00.000Z`);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
   const d = new Date(`${s}T00:00:00.000Z`);
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
