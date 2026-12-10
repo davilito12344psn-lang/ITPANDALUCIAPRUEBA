@@ -76,3 +76,6 @@ verify_jwt = false
 
 [functions.module-purchase-admin]
 verify_jwt = true
+
+[functions.premium-complementary-models-calculate]
+verify_jwt = true
