@@ -511,7 +511,7 @@ Deno.test("Aragón incorpora modalidad AJD independiente con tipo general y boni
   assert(source.includes('if(taxMode==="ajd"){'), "Debe existir una rama de cálculo AJD separada de TPO.");
   assert(source.includes('x.vatFirstDelivery!==true'), "Debe exigir confirmación de primera entrega sujeta a IVA.");
   assert(source.includes("const gross=base*.015;"), "El tipo general AJD aragonés debe ser del 1,5 %.");
-  assert(source.includes("const bonus=rural?.70:.60;"), "La bonificación familiar AJD debe ser 60 % ordinaria y 70 % rural.");
+  assert(source.includes("const bonus=rural ? 0.70 : 0.60;"), "La bonificación familiar AJD debe ser 60 % ordinaria y 70 % rural.");
   assert(source.includes("bonusFraction+=.30*aragonUnder35Share/100"), "Debe contemplar bonificación personal AJD del 30 % por edad.");
   assert(source.includes("bonusFraction+=.30*aragonDisabilityShare/100"), "Debe contemplar bonificación personal AJD del 30 % por discapacidad.");
   assert(source.includes("bonusFraction+=.30*aragonVawgShare/100"), "Debe contemplar bonificación personal AJD del 30 % por violencia de género.");
