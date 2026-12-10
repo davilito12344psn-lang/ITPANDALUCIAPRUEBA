@@ -550,3 +550,12 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 **CI:** ejecución 46 satisfactoria: node --check, deno check y 18 pruebas superadas, 0 fallidas. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484941165
 
 **Pendiente:** pruebas DOM reales y de extremo a extremo con autenticación y datos de prueba en Supabase. No se ha desplegado ni fusionado a producción.
+
+
+## 35. Bloqueo expreso de usufructo, nuda propiedad y consolidación de dominio
+
+Se añade una salvaguarda específica para adquisiciones que incluyan usufructo, nuda propiedad, derechos de uso o habitación o consolidación de dominio. El formulario exige confirmar que ninguno de estos supuestos concurre; si no se confirma, el simulador gratuito y la Edge Function Premium bloquean el cálculo.
+
+La medida evita tratar como pleno dominio una adquisición que requiere reglas específicas de valoración, desmembración o consolidación. La confirmación es una manifestación del usuario, no una verificación documental ni un cálculo automático. Estos casos quedan pendientes de desarrollo jurídico y matemático propio.
+
+Se añade prueba unitaria de bloqueo en el motor hereditario. **Ejecución 52:** 18 pruebas superadas, 0 fallidas; node --check del simulador y deno check de la Edge Function completados correctamente. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48485181583
