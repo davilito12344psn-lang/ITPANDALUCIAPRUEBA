@@ -172,7 +172,7 @@ Deno.serve(async (req: Request) => {
       }
       const endsAt = kind === "temporary" ? new Date(Date.now() + durationHours * 3600000).toISOString() : null;
       await admin.from("admin_user_suspensions").update({ lifted_at: new Date().toISOString(), lifted_reason: "Cierre automático de suspensión anterior caducada." })
-        .eq("user_id", targetId).is("lifted_at", null).lt("ends_at", new Date().toISOString());
+        .eq("user_id", targetId).is("lifted_at", null).lte("ends_at", new Date().toISOString());
       const { data: suspension, error: insertError } = await admin.from("admin_user_suspensions").insert({
         user_id: targetId, suspension_type: kind, reason, ends_at, created_by: actor.id,
       }).select("id").single();
@@ -218,9 +218,12 @@ Deno.serve(async (req: Request) => {
       const { data: bucket, error: bucketError } = await admin.storage.getBucket(bucketId);
       if (bucketError || !bucket) return json({ error: "No se ha encontrado el almacén." }, 404);
       const { error: updateError } = await admin.storage.updateBucket(bucketId, {
-        public: false, versioningStatus: "ENABLED",
+        public: bucket.public === true, versioningStatus: "ENABLED",
       });
       if (updateError) throw updateError;
+      const { data: verifiedBucket, error: verifyError } = await admin.storage.getBucket(bucketId);
+      const verifiedStatus = verifiedBucket?.versioning_status ?? verifiedBucket?.versioningStatus;
+      if (verifyError || verifiedStatus !== "ENABLED") throw new Error("No se pudo verificar la activación del historial.");
       await audit("storage_versioning_enabled", null, "Activación del historial de versiones para proteger documentos futuros.", { bucket_id: bucketId });
       return json({ success: true, bucket_id: bucketId, versioning_status: "ENABLED", historical_limit: "Solo protege operaciones posteriores a su activación." });
     }
@@ -232,7 +235,8 @@ Deno.serve(async (req: Request) => {
       if (prefix !== "" && !safeStoragePath(prefix)) return json({ error: "Ruta de archivo no válida." }, 400);
       const { data: bucket, error: bucketError } = await admin.storage.getBucket(bucketId);
       if (bucketError || !bucket) return json({ error: "No se ha encontrado el almacén." }, 404);
-      if (bucket.versioning_status !== "ENABLED") return json({ success: true, versioning_enabled: false, files: [] });
+      const versioningStatus = bucket.versioning_status ?? bucket.versioningStatus;
+      if (versioningStatus !== "ENABLED") return json({ success: true, versioning_enabled: false, files: [] });
       const { data, error } = await admin.storage.from(bucketId).listV2({
         prefix: typeof prefix === "string" ? prefix : "",
         limit: 100, offset: 0, sortBy: { column: "created_at", order: "desc" },
@@ -253,7 +257,8 @@ Deno.serve(async (req: Request) => {
       if (typeof bucketId !== "string" || !ALLOWED_BUCKETS.has(bucketId) || !safeStoragePath(path) ||
           typeof versionId !== "string" || versionId.length > 200) return json({ error: "Archivo o versión no válidos." }, 400);
       const { data: bucket, error: bucketError } = await admin.storage.getBucket(bucketId);
-      if (bucketError || !bucket || bucket.versioning_status !== "ENABLED") return json({ error: "El historial de versiones no está activo para este almacén." }, 409);
+      const versioningStatus = bucket?.versioning_status ?? bucket?.versioningStatus;
+      if (bucketError || !bucket || versioningStatus !== "ENABLED") return json({ error: "El historial de versiones no está activo para este almacén." }, 409);
       const { data: versions, error: listError } = await admin.storage.from(bucketId).listV2({
         prefix: path, exactMatch: true, limit: 100,
         noncurrentVersions: "include", deleteMarkers: "include",
@@ -261,6 +266,9 @@ Deno.serve(async (req: Request) => {
       if (listError) throw listError;
       const selected = (versions ?? []).find((v) => v.version === versionId);
       if (!selected) return json({ error: "La versión solicitada no existe o no está disponible." }, 404);
+      if (selected.is_delete_marker !== true && !selected.archived_at) {
+        return json({ error: "La versión seleccionada ya es la versión actual y no necesita restauración." }, 409);
+      }
       if (selected.is_delete_marker === true) {
         const { error } = await admin.storage.from(bucketId).remove([{ path, versionId }]);
         if (error) throw error;
