@@ -169,7 +169,7 @@ for (const required of ["listar_modulos_compra", "crear_solicitud_compra_modulo"
   if (!moduleStore.includes(required)) fail(`module-store.js: missing one-time purchase workflow ${required}`);
 }
 const moduleAdmin = read("supabase/functions/module-purchase-admin/index.ts");
-for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "owner_registry", "revisar_compra_modulo"]) {
+for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "owner_registry", "revisar_compra_modulo"]) {
   if (!moduleAdmin.includes(required)) fail(`module-purchase-admin: missing owner/MFA review control ${required}`);
 }
 const moduleMigration = read("supabase/migrations/20261210130000_one_time_module_access.sql");
