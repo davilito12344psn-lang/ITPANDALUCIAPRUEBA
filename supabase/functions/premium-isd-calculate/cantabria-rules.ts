@@ -99,7 +99,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     throw new Error("Operación o grupo de parentesco no válido.");
   }
   if (input.territorialJurisdictionConfirmed !== true) throw new Error("Debe confirmarse que Cantabria es la comunidad competente según las reglas de conexión del ISD.");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
   if (input.specialCasesChecked !== true || input.lifeInsuranceChecked !== true || input.disabilityChecked !== true) throw new Error("Antes de calcular deben revisarse expresamente reducciones especiales, acumulaciones, usufructos, no residencia, seguros de vida y discapacidad.");
   for (const [name, value] of [["adquisición", taxableAcquisition], ["seguro de vida", lifeInsuranceBenefit]] as const) {
     if (!Number.isFinite(value) || value < 0) throw new Error("Importe de " + name + " no válido.");
