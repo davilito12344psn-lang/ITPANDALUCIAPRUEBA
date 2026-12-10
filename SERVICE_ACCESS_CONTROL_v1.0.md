@@ -13,7 +13,8 @@
 | no_registrado | Visitante | Sin sesión |
 | registrado | Cuenta sin plan activo | Sesión, sin suscripción particular/premium vigente |
 | usuario | Particular de pago | Suscripción `particular` activa |
-| premium | Premium | Nivel Premium o suscripción Premium activa |\n| autonomo | Autónomo (entitlement comercial) | Suscripción `autonomo` activa; no modifica el rango del perfil |
+| premium | Premium | Nivel Premium o suscripción Premium activa |
+| autonomo | Autónomo (entitlement comercial) | Suscripción `autonomo` activa; no modifica el rango del perfil |
 | profesional | Profesional | Rango aprobado `profesional` |
 | gestoria | Gestoría | Propietario o miembro activo de cuenta Gestoría activa |
 | administrador | Administrador | Rango/flag administrativo y MFA AAL2 |
@@ -69,7 +70,11 @@ Todas las tablas anteriores tienen RLS habilitado. Los cambios administrativos s
 9. El panel administrativo permite editar la matriz y activar/desactivar servicios; los cambios se registran en auditoría.
 10. No se debe activar una suscripción por aprobar una solicitud o por un pago meramente informativo. La confirmación de pago debe proceder de una integración de pagos verificada.
 
-## Comparativa de planes y acceso gratuito\n\nLa interfaz administrativa incluye una matriz comparativa de los servicios visibles por categoría: No registrado, Registrado gratis, Particular, Premium, Profesional y Gestoría. La ejecución de calculadoras básicas está autorizada también para usuarios anónimos; las herramientas de pago permanecen bloqueadas hasta disponer de una suscripción o autorización válida. Particular conserva acceso al catálogo público además de sus herramientas personales contratadas. Premium añade IRPF avanzado, simuladores autonómicos, informes personales y asistente fiscal; Autónomo añade modelos fiscales, calendario, control de obligaciones, historial de ejercicios y herramientas agrarias; Profesional añade modelos 200/202 y 650/660/651, análisis e informes profesionales y expedientes asignados; Gestoría añade directorio, expedientes compartidos y gestión de equipo dentro de su cuenta empresarial.\n\n## Pendiente antes de publicación web
+## Comparativa de planes y acceso gratuito
+
+La interfaz administrativa incluye una matriz comparativa de los servicios visibles por categoría: No registrado, Registrado gratis, Particular, Premium, Profesional y Gestoría. La ejecución de calculadoras básicas está autorizada también para usuarios anónimos; las herramientas de pago permanecen bloqueadas hasta disponer de una suscripción o autorización válida. Particular conserva acceso al catálogo público además de sus herramientas personales contratadas. Premium añade IRPF avanzado, simuladores autonómicos, informes personales y asistente fiscal; Autónomo añade modelos fiscales, calendario, control de obligaciones, historial de ejercicios y herramientas agrarias; Profesional añade modelos 200/202 y 650/660/651, análisis e informes profesionales y expedientes asignados; Gestoría añade directorio, expedientes compartidos y gestión de equipo dentro de su cuenta empresarial.
+
+## Pendiente antes de publicación web
 
 - Revisar y desplegar la rama con el panel de matriz.
 - Conectar cada enlace, tarjeta, calculadora y acción de la web a la comprobación central del servicio.
