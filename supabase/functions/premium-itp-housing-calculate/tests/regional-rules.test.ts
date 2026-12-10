@@ -208,6 +208,7 @@ Deno.test("Cantabria: el tipo rural se valida en servidor con la Orden PRE/1/202
     "No debe permanecer el bloqueo obsoleto que impedía aplicar el tipo rural.");
   assert(html.includes("el simulador verifica automáticamente el municipio"),
     "La interfaz debe explicar la comprobación automática.");
+  assert(html.includes("Cantabria: comprobación automática de la Orden PRE/1/2025 según municipio y fecha de devengo."), "El campo de municipio debe explicar la validación rural cántabra.");
   assert(!client.includes("cantabriaRuralListed:"),
     "El cliente no debe enviar una autodeclaración de elegibilidad municipal.");
 });
