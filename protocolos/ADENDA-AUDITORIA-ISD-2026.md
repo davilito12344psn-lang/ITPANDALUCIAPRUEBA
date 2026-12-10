@@ -1112,3 +1112,16 @@ Archivos:
 - `supabase/functions/premium-isd-calculate/inheritance-rules_test.ts`
 
 **Estado:** implementación aislada realizada; ejecución CI 119 pendiente. No se ha desplegado.
+
+
+## 53. CI de la asignación por bien y heredero
+
+La ejecución **119** del workflow `ISD isolated tests` ha finalizado con éxito:
+- Run ID: `48493567113`
+- Commit probado: `8c94895326335640c24fb0bf7fa74368816e2da1`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente, `deno check` de la Edge Function y todas las suites unitarias, incluida la nueva prueba de asignación de céntimos por bien.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48493567113
+
+La prueba valida la función aislada, no su integración con el formulario ni con una reducción fiscal. La integración funcional por bien y heredero sigue pendiente.
