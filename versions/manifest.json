@@ -270,6 +270,26 @@
       "source_commit": null,
       "artifact_sha256": null,
       "updated_at": null
+    },
+    "site-visitor": {
+      "display_name": "Registro de visitantes",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/site-visitor/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "owner-dashboard": {
+      "display_name": "Panel del creador",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/owner-dashboard/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
     }
   },
   "platform": {
