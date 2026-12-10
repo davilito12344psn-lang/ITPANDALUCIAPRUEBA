@@ -59,12 +59,19 @@ Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núc
   assert(resolveClmRuralRate("GUADALAJARA", "Sigüenza").rate === 3, "Sigüenza debe resolver el 3 % rural F10.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Agra").rate === 3, "Agra debe conservar el 3 % como núcleo de Hellín.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Isso").rate === null, "Isso no debe heredar el tipo de otros núcleos de Hellín.");
+  assert(resolveClmRuralRate("ALBACETE", "Hellín", "Hellín").rate === null, "El casco de Hellín no debe recibir el tipo de las pedanías.");
   assert(resolveClmRuralRate("CUENCA", "Cuenca", "Tondos").rate === 3, "Tondos debe conservar el 3 % como núcleo de Cuenca.");
   assert(resolveClmRuralRate("CUENCA", "Cuenca", "Nohales").rate === null, "Nohales no debe heredar el tipo de otros núcleos de Cuenca.");
   assert(resolveClmRuralRate("TOLEDO", "Toledo").rate === null, "Toledo capital no debe recibir tipo rural.");
   let missingLocalityBlocked = false;
   try { resolveClmRuralRate("ALBACETE", "Hellín"); } catch { missingLocalityBlocked = true; }
   assert(missingLocalityBlocked, "Hellín debe exigir identificación del núcleo.");
+  let unknownMunicipalityBlocked = false;
+  try { resolveClmRuralRate("ALBACETE", "Municipio inventado"); } catch { unknownMunicipalityBlocked = true; }
+  assert(unknownMunicipalityBlocked, "Un municipio no incluido no debe recibir un tipo rural por aproximación.");
+  let unknownLocalityBlocked = false;
+  try { resolveClmRuralRate("CUENCA", "Cuenca", "Núcleo inventado"); } catch { unknownLocalityBlocked = true; }
+  assert(unknownLocalityBlocked, "Un núcleo no incluido debe quedar bloqueado para revisión.");
 });
 
 Deno.test("CLM: una vivienda habitual anterior sigue excluyendo aunque se transmita antes de la nueva compra", () => {
