@@ -165,14 +165,14 @@ for (const [slug, key] of Object.entries(moduleKeys)) {
   }
 }
 const moduleStore = read("module-store.js");
-for (const required of ["listar_modulos_compra", "crear_solicitud_compra_modulo", "mis_solicitudes_compra_modulo", "/functions/v1/module-purchase-admin", "MODULE_ALREADY_UNLOCKED"]) {
+for (const required of ["listar_modulos_compra", "crear_solicitud_compra_modulo", "mis_compras_modulos", "/functions/v1/module-purchase-admin", "MODULE_ALREADY_UNLOCKED"]) {
   if (!moduleStore.includes(required)) fail(`module-store.js: missing one-time purchase workflow ${required}`);
 }
 const moduleAdmin = read("supabase/functions/module-purchase-admin/index.ts");
 for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "owner_registry", "revisar_compra_modulo"]) {
   if (!moduleAdmin.includes(required)) fail(`module-purchase-admin: missing owner/MFA review control ${required}`);
 }
-const moduleMigration = read("supabase/migrations/20261210130000_one_time_module_access.sql");
+const moduleMigration = read("supabase/migrations/20261210173000_one_time_module_access.sql");
 for (const required of ["private.module_catalog", "private.module_purchase_requests", "enable row level security", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
   if (!moduleMigration.includes(required)) fail(`One-time module migration: missing secure purchase control ${required}`);
 }
@@ -371,7 +371,7 @@ try {
 const legalAdminPath = "supabase/functions/legal-review-admin/index.ts";
 try {
   const legalAdmin = read(legalAdminPath);
-  for (const required of ["getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'action==="run_monitor"', 'action==="verify_citation"', "verified_source_hash", "crypto.subtle.digest", 'action==="review_procedure"']) {
+  for (const required of ["getAuthenticatorAssuranceLevel", 'aal?.currentLevel', 'action==="run_monitor"', 'action==="verify_citation"', "verified_source_hash", "crypto.subtle.digest", 'action==="review_procedure"']) {
     if (!legalAdmin.includes(required)) fail(`${legalAdminPath}: missing legal-review control ${required}`);
   }
 } catch { fail(`${legalAdminPath}: missing MFA-protected legal review API`); }
