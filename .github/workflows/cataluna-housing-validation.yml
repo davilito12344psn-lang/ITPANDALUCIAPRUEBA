@@ -4,10 +4,20 @@ on:
     branches: [work/cataluna-itp-housing-v1]
     paths:
       - "supabase/functions/premium-itp-housing-calculate/**"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - "itp-vivienda-territorios.js"
+      - "itp-vivienda-ui.js"
+      - "tests/cataluna-itp-ui.test.mjs"
       - ".github/workflows/cataluna-housing-validation.yml"
   pull_request:
     paths:
       - "supabase/functions/premium-itp-housing-calculate/**"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - "itp-vivienda-territorios.js"
+      - "itp-vivienda-ui.js"
+      - "tests/cataluna-itp-ui.test.mjs"
 jobs:
   deno-tests:
     runs-on: ubuntu-latest
@@ -27,3 +37,5 @@ jobs:
           node --check calculadora-itp-viviendas-server.js
           node --check itp-vivienda-territorios.js
           node --check itp-vivienda-ui.js
+      - name: Run Catalonia UI wiring tests
+        run: node --test tests/cataluna-itp-ui.test.mjs
