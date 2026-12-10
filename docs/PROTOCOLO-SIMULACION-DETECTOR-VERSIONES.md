@@ -122,6 +122,9 @@ La simulación no puede considerarse aprobada hasta que:
 
 Se ejecutó un harness determinista no persistente con los casos DR-01 a DR-14; DR-10 se comprobó en recepción inicial y repetición (15 comprobaciones). Resultado 15/15 esperado. El detalle está en [RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md](RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md). Esta ejecución valida únicamente la lógica conceptual de decisión e idempotencia; no prueba un detector que lea Git diffs, ni resolución de propiedad automática, persistencia, concurrencia o integración.
 
+
+Se añadió una segunda pasada con cinco fixtures basados en commits reales, clasificados manualmente, con resultado 5/5 esperado. Véase [FIXTURES-REALES-OWNERSHIP-DRYRUN.md](FIXTURES-REALES-OWNERSHIP-DRYRUN.md) y el informe actualizado de resultados. La suma de ambas pasadas es 20 comprobaciones conceptuales superadas, no 20 pruebas de un detector real.
+
 ## 10. Próxima secuencia
 
 1. Completar ownership de componentes mixtos y migraciones.
