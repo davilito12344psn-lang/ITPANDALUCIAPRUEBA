@@ -545,3 +545,24 @@ El aviso del linter indica que RLS está activo sin políticas, no que exista ex
 La actualización documental anterior generó el commit `df1c47b6052125ee4a76555f02b0be7e19fffaf6`. Para ese commit, GitHub Actions ha iniciado `Security audit` y `CodeQL security analysis`; ambos figuraban en curso al consultar. No se atribuye todavía un resultado final de CI.
 
 **Estado:** no se aplicaron cambios de esquema, RLS o ACL. STAGING sigue separado de producción; las PR #75 y #92 siguen abiertas, en borrador y sin fusionar.
+
+
+### 11.23 Revalidación de STAGING: cambio concurrente de la Edge Function del asistente
+
+En una inspección posterior, `itprf-site-assistant` ya no figuraba en la versión 2 documentada tras nuestro despliegue. La lista remota de funciones mostró **versión 4**, activa, con SHA-256 `dfec07c3eb4a0d248405abe85b67d06455634b3655b5ac515811d19783f231db`. El contenido recuperado corresponde a una implementación distinta de la versión 2 que habíamos desplegado (usa otra RPC y otra tabla). No se ejecutó ninguna llamada de despliegue de esta función en esta intervención después de la versión 2. El cambio v2→v4 es concurrente/externo y **no se atribuye a esta auditoría**.
+
+Se revisó el contenido remoto de v4 sin modificarlo:
+- El código utiliza `public.consume_site_assistant_rate_limit(p_ip_hash, p_limit, p_window_seconds)`, no la RPC `consume_itprf_assistant_quota` de la implementación documentada en PR #92.
+- La IP aparente se transforma con SHA-256 directo, no HMAC con secreto; el hash no contiene la IP en claro, pero es susceptible de ataques de diccionario y no ofrece la misma protección frente a correlación que un HMAC con clave secreta.
+- La función admite cabecera `cf-connecting-ip` o, como alternativa, `x-real-ip`; no usa `x-forwarded-for`. La confianza de `x-real-ip` requiere confirmar que el proxy la sobrescribe y no permite que el cliente la controle.
+- El código remoto limita el cuerpo a 20.000 bytes, no a los 16 KiB de la rama PR #92.
+- La llamada al proveedor usa timeout de 20 segundos, pero el código recuperado no aplica un límite explícito de bytes a la respuesta upstream.
+- En la versión recuperada no se observan los buckets globales de 40 solicitudes/minuto y 500/día previstos en PR #92; el limitador invocado es por identificador y ventana, con límite 8/60 segundos por defecto.
+- El endpoint conserva `verify_jwt=false`, Origin restringido y comprobación de publishable key; estas dos últimas medidas no equivalen a autenticar a cada persona.
+- El código devuelve 503 si faltan variables server-side de Supabase o la clave de OpenAI, pero no se verificó presencia/ausencia de `OPENAI_API_KEY`: no se dispone aquí de una operación segura de metadatos de secretos que devuelva solo un booleano. No se leyó ningún valor secreto.
+
+La RPC `public.consume_site_assistant_rate_limit` existe, es `SECURITY DEFINER`, propiedad de `postgres`, configura `search_path` vacío y comprueba que el rol JWT sea `service_role`. Su ACL permite EXECUTE a `service_role` y lo deniega a `anon` y `authenticated`. Escribe en `engine_control.site_assistant_rate_limits`, tabla con RLS activado y grants observados únicamente para `postgres` y `service_role`.
+
+**Acción tomada:** ninguna modificación al código v4, a su RPC, a la tabla `engine_control`, ni a secretos. No se hicieron llamadas HTTP a este endpoint para evitar posibles consumos de OpenAI bajo una versión remota no conciliada. Se requiere que el responsable de ISD confirme el cambio v2→v4 y que la versión desplegada se concilie con Git antes de nuevas pruebas de proveedor o despliegue.
+
+La prueba concurrente descrita en 11.21/11.22 se realizó sobre la RPC de la rama de endurecimiento `consume_itprf_assistant_quota` antes de detectar esta versión v4. No debe interpretarse como validación del limitador diferente que usa actualmente la Edge Function v4.
