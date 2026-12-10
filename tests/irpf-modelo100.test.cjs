@@ -66,9 +66,9 @@ test("Andalucía 2025: aplica escala autonómica y mínimo general oficiales", (
 test("Ceuta: aplica escala especial y deducción del 60% si el salario se obtuvo allí", () => {
   const result = runBasicCase({ community: "Ceuta", cityWork: true });
   assert.equal(result.alerts.length, 0);
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4.911,00")));
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4911,00")));
   assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2946,60")));
-  assert.ok(result.output.some(line => line.includes("1.964,40 € a ingresar")));
+  assert.ok(result.output.some(line => line.includes("1964,40 € a ingresar")));
   assert.equal(result.cityWrapHidden, false);
 });
 
