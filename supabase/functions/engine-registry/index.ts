@@ -72,6 +72,10 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
+  const { data: rateAllowed, error: rateError } = await service.rpc("engine_registry_rate_limit", { p_actor: user.id });
+  if (rateError) return reply({ error: "No se pudo verificar el límite de seguridad." }, 503);
+  if (rateAllowed !== true) return reply({ error: "Límite de operaciones alcanzado. Espera cinco minutos." }, 429);
+
   if (req.method === "GET") {
     const view = new URL(req.url).searchParams.get("view") ?? "registry";
     if (view === "registry") {
@@ -107,7 +111,7 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "status") {
     if (typeof payload.engine_key !== "string" || !/^[a-z][a-z0-9-]{2,63}$/.test(payload.engine_key)) return reply({ error: "Identificador de motor no válido." }, 400);
-    if (!["inventory_pending", "development", "testing", "stable", "maintenance", "deprecated", "disabled", "incident"].includes(String(payload.status))) return reply({ error: "Estado no válido." }, 400);
+    if (!["inventory_pending", "development", "testing", "maintenance", "deprecated", "disabled", "incident"].includes(String(payload.status))) return reply({ error: "Estado no válido." }, 400);
   }
 
   const { data, error } = await service.rpc("engine_registry_mutate", {
