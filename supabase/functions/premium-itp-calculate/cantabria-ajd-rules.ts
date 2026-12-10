@@ -50,6 +50,10 @@ export interface CantabriaAjdInput {
   coOwnership?: boolean;
   /** Confirms the statutory minimum share is met by the qualifying co-owner. */
   coOwnershipShareRuleSatisfied?: boolean;
+  /** All buyers meet a family-based condition when required. */
+  allBuyersEligible?: boolean;
+  /** Percentage of the acquired property belonging to buyers under 40. */
+  eligibleBuyerSharePercent?: number;
   /** Confirms that the reduced rate was expressly requested in the public deed. */
   reducedRateRequestedInDeed?: boolean;
   /** For mortgage loans, the taxable person is the lender under state law. */
@@ -110,6 +114,16 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       if (!input.habitualResidence) throw new Error("Debe acreditarse que la vivienda va a constituir la vivienda habitual.");
       if (input.homeBenefit && input.homeBenefit !== "none") {
         if (!input.reducedRateRequestedInDeed) throw new Error("Debe quedar acreditada la solicitud expresa del tipo reducido en el documento notarial cuando sea exigible.");
+        if (input.homeBenefit === "large_or_single_parent_family" && input.allBuyersEligible !== true) {
+          throw new Error("Para el beneficio familiar debe confirmarse que todos los sujetos pasivos cumplen la condición o que la distribución de cuota se ha revisado manualmente.");
+        }
+        if (input.homeBenefit === "under_40") {
+          if (input.coOwnership === undefined) throw new Error("Debe indicarse si la adquisición es individual o en copropiedad.");
+          const share = input.eligibleBuyerSharePercent;
+          if (!Number.isFinite(share) || share! <= 0 || share! > 100 || (!input.coOwnership && share !== 100)) {
+            throw new Error("Debe indicarse el porcentaje exacto adquirido por compradores menores de 40 años.");
+          }
+        }
         if (input.homeBenefit === "depopulation_municipality") {
           if (!input.municipality || !input.devengoDate || !isCantabriaDepopulationMunicipality(input.municipality, input.devengoDate)) {
             throw new Error("El municipio no figura como riesgo o riesgo grave en la Orden PRE/1/2025 aplicable al devengo, o pertenece a la categoría especial pendiente de interpretación. No se aplica el tipo reducido automáticamente.");
@@ -158,7 +172,8 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       label = "Renuncia expresa a la exención de IVA";
       break;
     case "youth_entrepreneur_company":
-      if (input.allCompanyShareholdersUnder36 !== true
+      if (!input.reducedRateRequestedInDeed
+        || input.allCompanyShareholdersUnder36 !== true
         || input.companyFiscalDomicileCantabria !== true
         || !input.companyUseOfProperty
         || input.fiveYearCompanyCommitment !== true
@@ -173,7 +188,8 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       if (Math.abs(input.taxableBase - input.propertyValue!) > 0.01) throw new Error("La base AJD y el valor total del inmueble deben coincidir o revisarse manualmente antes de aplicar el límite.");
       break;
     case "industrial_park_productive_use": {
-      if (input.qualifyingIndustrialPark !== true
+      if (!input.reducedRateRequestedInDeed
+        || input.qualifyingIndustrialPark !== true
         || input.companyEstablishedInPark !== true
         || input.productiveUseAndFiscalDomicileOrWorkplace !== true
         || input.activityStartedWithinLegalWindow !== true
@@ -182,17 +198,17 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       }
       const jobs = input.directJobsExpectedWithinTwoYears ?? 0;
       if (!Number.isFinite(jobs) || jobs < 0) throw new Error("Previsión de empleo directo no válida.");
+      const increase = input.employmentIncreasePercent ?? 0;
+      if (!Number.isFinite(increase) || increase < 0) throw new Error("Incremento de empleo no válido.");
+      const qualifiesEmployment = input.newlyCreatedCompany === true
+        ? input.newCompanyNetEmploymentIncrease === true
+        : increase >= 10;
+      if (!qualifiesEmployment) throw new Error("No se acredita incremento de empleo mínimo del 10 % o aumento neto de empleo en empresa de nueva creación.");
       if (jobs > 100) {
         if (input.swornStatementForMoreThan100Jobs !== true) throw new Error("Para el tipo del 0,1 % por más de 100 empleos directos se exige declaración jurada de cumplimiento futuro.");
         rate = 0.001;
-        label = "Polígono/parque empresarial: previsión de más de 100 empleos directos";
+        label = "Polígono/parque empresarial: incremento de empleo y más de 100 empleos directos";
       } else {
-        const increase = input.employmentIncreasePercent ?? 0;
-        if (!Number.isFinite(increase) || increase < 0) throw new Error("Incremento de empleo no válido.");
-        const qualifiesEmployment = input.newlyCreatedCompany === true
-          ? input.newCompanyNetEmploymentIncrease === true
-          : increase >= 10;
-        if (!qualifiesEmployment) throw new Error("No se acredita incremento de empleo mínimo del 10 % o aumento neto de empleo en empresa de nueva creación.");
         rate = 0.005;
         label = "Polígono/parque empresarial: incremento mínimo de empleo";
       }
@@ -223,10 +239,15 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
 
   let taxableAtReducedRate = input.taxableBase;
   let taxableAtGeneralRate = 0;
+  let reducedSharePercent = 100;
+  if (input.document === "habitual_home" && input.homeBenefit === "under_40") {
+    reducedSharePercent = input.eligibleBuyerSharePercent!;
+  }
   if (capped) {
-    const cap = Math.min(input.propertyValue!, 300_000);
-    taxableAtReducedRate = Math.min(input.taxableBase, cap);
-    taxableAtGeneralRate = Math.max(0, input.taxableBase - cap);
+    const cap = Math.min(input.propertyValue!, 300_000) * reducedSharePercent / 100;
+    const eligibleShareBase = input.taxableBase * reducedSharePercent / 100;
+    taxableAtReducedRate = Math.min(eligibleShareBase, cap);
+    taxableAtGeneralRate = Math.max(0, input.taxableBase - taxableAtReducedRate);
   }
   const reducedQuota = money(taxableAtReducedRate * rate);
   const generalQuota = money(taxableAtGeneralRate * 0.015);
