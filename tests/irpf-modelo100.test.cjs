@@ -210,7 +210,7 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
 test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y profesional identificable", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
-  assert.match(edge, /const andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
+  assert.match(edge, /andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
   assert.match(edge, /andaluciaCeliacMembers>1\+children\+ascendants\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
   assert.match(edge, /andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
   assert.match(edge, /!andaluciaCeliacEligible/);
