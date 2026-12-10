@@ -1,4 +1,5 @@
 name: ISD isolated tests
+# Accumulation helper is tested separately until the UI/server data contract is complete.
 # Keep the tax-engine regression suites isolated from unrelated modules.
 
 on:
