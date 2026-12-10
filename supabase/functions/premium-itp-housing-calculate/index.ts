@@ -30,6 +30,7 @@ function calc(x:Record<string,unknown>){
  if(region==="aragon"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Aragón: indica el valor total del 100 % del inmueble para calcular la escala progresiva, aunque solo compres una participación.");
  if(region==="cantabria"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Cantabria: indica el valor fiscal total del 100 % del inmueble para aplicar correctamente el límite de 300.000 €, aunque solo compres una participación.");
  if(region==="castilla-la-mancha"&&clmOldestBuyerAge!==0&&(!Number.isInteger(clmOldestBuyerAge)||clmOldestBuyerAge<1||clmOldestBuyerAge>120))throw new Error("Castilla-La Mancha: indica una edad entera y válida para el adquirente de mayor edad.");
+ if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Castilla-La Mancha: indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €, aunque solo adquieras una participación.");
  if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
 
  
