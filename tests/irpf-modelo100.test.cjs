@@ -94,7 +94,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las cuatro deducciones y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las seis deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -104,7 +104,7 @@ test("Andalucía 2025: motor Premium aplica las cuatro deducciones y sus topes",
   assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
   assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
   assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
-  assert.match(edge, /taxable<=80000/);
+  assert.match(edge, /net<=80000/);
   assert.match(edge, /andaluciaDeductionsRequested>regionalQuota/);
 });
 
@@ -122,7 +122,7 @@ test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base má
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /Math\.min\(andaluciaHousingAmounts,9040\)\*\.06/);
   assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,1200\)/);
-  assert.match(edge, /taxable<=25000/);
+  assert.match(edge, /net<=25000/);
   assert.match(edge, /andaluciaHousingHabitualEligible/);
   assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
   assert.match(edge, /age<35\|\|andaluciaHousingProtected/);
@@ -162,4 +162,13 @@ test("La deducción por rentas de Ceuta/Melilla puede aplicarse residiendo en ot
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?/);
   assert.doesNotMatch(edge, /incomeCeutaMelilla\s*&&\s*community/);
+});
+
+
+test("Andalucía: los límites de renta usan la base imponible antes de reducciones, no la base liquidable", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaHousingHabitualEligible/);
+  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaRentalHabitualEligible/);
+  assert.match(edge, /andaluciaVeterinaryEligible&&net<=80000/);
+  assert.doesNotMatch(edge, /andalucia(?:Housing|Rental|Veterinary)[^;\n]*taxable<=/);
 });
