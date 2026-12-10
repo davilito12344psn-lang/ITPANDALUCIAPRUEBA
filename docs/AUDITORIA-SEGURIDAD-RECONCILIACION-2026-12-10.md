@@ -454,3 +454,27 @@ Se inspeccionó el cliente `asistente-ia.js` de `main` (blob `5d5830730ef3f02767
 - El informe se ha actualizado en la rama documental aislada; no se ha fusionado ni rebasado la rama.
 
 **Siguiente puerta de control:** conseguir un entorno Supabase STAGING independiente (o crear uno solo tras revisar coste y autorización), recuperar y reconciliar la fuente v9 sin perder las respuestas locales, y preparar pruebas automatizadas. No se ha creado ninguna rama ni proyecto Supabase, no se ha desplegado código y no se ha tocado producción.
+
+
+
+### 11.19 Implementación propuesta de hardening del asistente (sin despliegue)
+
+Se preparó una implementación aislada en la rama `security/assistant-hardening-20261210` y la PR de código #92:
+- Se preservan las respuestas FAQ locales y los mensajes de fallback/revisión humana recuperados de la versión desplegada v9; no se sustituye la función por la versión incompleta de `main`.
+- Se mantiene `verify_jwt=false` para no romper el acceso de visitantes. La clave publishable y el control Origin siguen sin considerarse autenticación.
+- Se añade cuota compartida en PostgreSQL mediante una función RPC pública con EXECUTE concedido únicamente a `service_role`; tabla privada con RLS y sin grants a `anon`/`authenticated`.
+- Límites iniciales propuestos: 8 solicitudes/minuto por hash HMAC de IP, 40 solicitudes/minuto globales y 500 solicitudes/día globales. Son límites operativos provisionales, no un presupuesto monetario de OpenAI.
+- La IP en claro no se persiste: se genera HMAC con una clave secreta disponible solo en Edge Function. La identificación por IP confía exclusivamente en `cf-connecting-ip`; no se usa `x-forwarded-for`. Si el proxy no entrega esa cabecera, el código cae a un identificador común, lo que puede limitar a todos los visitantes; hay que verificar este comportamiento en STAGING antes de aceptar la configuración.
+- Se añade lectura del cuerpo por stream con máximo 16 KiB antes de parsear JSON, respuesta upstream limitada a 64 KiB, timeout de 25 segundos y fallback humano ante errores del proveedor.
+- Se añaden tests Deno para el límite de cuerpo y HMAC, además de un workflow de CI.
+
+**Estado de validación:** código y migración escritos en GitHub; no se ha aplicado el SQL ni desplegado la función. La PR #92 está abierta en borrador, con 5 archivos (workflow, Edge Function, helper, tests y migración). La rama se creó desde el commit `1d5b4443825f041426e877957925c07e93d5eada`; `main` avanzó después con 7 commits en archivos ajenos a esta implementación. La comparación informa `diverged` (8 ahead / 7 behind), sin cambios solapados en los archivos revisados. No se rebasó la rama.
+
+La consulta de ejecuciones de Actions no devuelve todavía una ejecución asociada a la PR. Deno no está instalado en el entorno de revisión, por lo que los tests aún no se han ejecutado. La revisión de SQL es estática; no se ha ejecutado contra PostgreSQL. **La PR debe permanecer en borrador y no fusionarse ni desplegarse** hasta:
+1. Crear/identificar STAGING independiente.
+2. Validar sintaxis y permisos de migración, RPC y RLS.
+3. Confirmar que el proxy aporta `cf-connecting-ip` real.
+4. Ejecutar tests Deno y pruebas dinámicas de límites concurrentes, fallo de RPC, abuso y fallback.
+5. Ajustar límites según tráfico legítimo y gasto observado.
+
+No se han modificado producción, secretos, configuración JWT, tablas ni funciones desplegadas.
