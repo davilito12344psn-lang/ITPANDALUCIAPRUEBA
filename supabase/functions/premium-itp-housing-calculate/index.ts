@@ -59,7 +59,7 @@ function calc(x:Record<string,unknown>){
    const rural=aragonRuralSpecial;
    const bonus=rural ? 0.70 : 0.60;
    tax=gross*(1-bonus*aragonFamilyShare/100);
-   reason="Bonificación aragonesa de AJD del "+(bonus*100)+" % para adquisición de vivienda habitual por familia numerosa, aplicada a la participación elegible ("+aragonFamilyShare+" %). Requisitos del artículo 122-3"+(rural+"")+".";
+   reason="Bonificación aragonesa de AJD del "+(bonus*100)+" % para adquisición de vivienda habitual por familia numerosa, aplicada a la participación elegible ("+aragonFamilyShare+" %). Requisitos del artículo 122-3.";
    if(rural)reason="Bonificación aragonesa rural de AJD del 70 % (art. 160-3.3), al concurrir los requisitos del artículo 122-3 y el régimen de fiscalidad diferenciada del artículo 160-1. Se aplica sobre la cuota íntegra a la participación elegible.";
   }else{
    if(aragonRuralSpecial)throw new Error("Aragón AJD rural: no se puede aplicar el 70 % si no se cumplen todos los requisitos familiares y territoriales.");
