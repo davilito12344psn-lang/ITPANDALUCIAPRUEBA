@@ -175,7 +175,7 @@ Deno.test("Cantabria AJD: sociedad joven empresaria aplica 0,1 % hasta el límit
     document: "youth_entrepreneur_company", taxableBase: 350_000, propertyValue: 350_000,
     allCompanyShareholdersUnder36: true, companyFiscalDomicileCantabria: true,
     companyUseOfProperty: "workplace", fiveYearCompanyCommitment: true,
-    companyFormActivityAndMajorityMaintained: true,
+    companyFormActivityMajorityAndShareholderDomicileMaintained: true,
     deedIdentifiesShareholdersAgesSharesAndPurpose: true,
   });
   near(r.reducedQuota, 300, "Tipo 0,1 % sobre 300.000 €");
@@ -189,7 +189,7 @@ Deno.test("Cantabria AJD: parque empresarial aplica 0,5 % con incremento de empl
     document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
     qualifyingIndustrialPark: true, companyEstablishedInPark: true,
     productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
-    employmentIncreasePercent: 10,
+    vatExemptionWaiverInDeed: false, employmentIncreasePercent: 10,
   });
   near(r.estimatedDue, 1_000, "Tipo 0,5 %");
 });
@@ -200,7 +200,7 @@ Deno.test("Cantabria AJD: parque empresarial aplica 0,1 % con más de 100 empleo
     document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
     qualifyingIndustrialPark: true, companyEstablishedInPark: true,
     productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
-    directJobsExpectedWithinTwoYears: 101, swornStatementForMoreThan100Jobs: true,
+    vatExemptionWaiverInDeed: false, directJobsExpectedWithinTwoYears: 101, swornStatementForMoreThan100Jobs: true,
   });
   near(r.estimatedDue, 200, "Tipo 0,1 %");
 });
@@ -240,7 +240,7 @@ Deno.test("Cantabria AJD: bloquea el 0,1 % empresarial sin compromiso de cinco a
       document: "youth_entrepreneur_company", taxableBase: 100_000, propertyValue: 100_000,
       allCompanyShareholdersUnder36: true, companyFiscalDomicileCantabria: true,
       companyUseOfProperty: "workplace", fiveYearCompanyCommitment: false,
-      companyFormActivityAndMajorityMaintained: true,
+      companyFormActivityMajorityAndShareholderDomicileMaintained: true,
       deedIdentifiesShareholdersAgesSharesAndPurpose: true,
     });
   } catch { blocked = true; }
