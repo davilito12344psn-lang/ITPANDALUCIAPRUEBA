@@ -21,7 +21,7 @@ Deno.test("Cantabria AJD: vivienda habitual aplica 1 %", () => {
 Deno.test("Cantabria AJD: tipo reducido 0,1 % hasta 300.000 y general sobre exceso", () => {
   const r = calculateCantabriaAjd({
     document: "habitual_home", taxableBase: 350_000, propertyValue: 350_000,
-    habitualResidence: true, homeBenefit: "under_40", reducedRateRequestedInDeed: true,
+    habitualResidence: true, homeBenefit: "under_40", reducedRateRequestedInDeed: true, eligibilityCertified: true,
   });
   near(r.reducedQuota, 300, "Cuota reducida");
   near(r.generalQuota, 750, "Exceso al tipo general 1,5 %");
@@ -32,15 +32,14 @@ Deno.test("Cantabria AJD: discapacidad igual o superior al 65 % aplica 0,05 %", 
   const r = calculateCantabriaAjd({
     document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
     habitualResidence: true, homeBenefit: "disability_65_or_more",
-    reducedRateRequestedInDeed: true, coOwnershipShareRuleSatisfied: true,
+    reducedRateRequestedInDeed: true, eligibilityCertified: true, coOwnershipShareRuleSatisfied: true,
   });
   near(r.estimatedDue, 50, "Cuota discapacidad severa");
 });
 
 Deno.test("Cantabria AJD: vivienda protegida no exenta aplica 0,1 %", () => {
   const r = calculateCantabriaAjd({
-    document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
-    habitualResidence: true, homeBenefit: "protected_public_housing",
+    document: "protected_public_housing", taxableBase: 100_000, propertyValue: 100_000,
     protectedHousingNotExempt: true, reducedRateRequestedInDeed: true,
   });
   near(r.estimatedDue, 100, "Cuota VPP");
@@ -74,7 +73,7 @@ Deno.test("Cantabria AJD: bloquea tipo reducido sin solicitud expresa", () => {
   try {
     calculateCantabriaAjd({
       document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
-      habitualResidence: true, homeBenefit: "under_40",
+      habitualResidence: true, homeBenefit: "under_40", eligibilityCertified: true,
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de solicitud.");
@@ -89,4 +88,28 @@ Deno.test("Cantabria AJD: bloquea regímenes empresariales aún no implementados
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse el régimen empresarial especial.");
+});
+
+Deno.test("Cantabria AJD: bloquea discapacidad en copropiedad sin acreditar la cuota mínima", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
+      habitualResidence: true, homeBenefit: "disability_33_to_64",
+      reducedRateRequestedInDeed: true, eligibilityCertified: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de confirmación de copropiedad.");
+});
+
+Deno.test("Cantabria AJD: bloquea base distinta al valor del inmueble para aplicar el límite reducido", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      document: "habitual_home", taxableBase: 280_000, propertyValue: 320_000,
+      habitualResidence: true, homeBenefit: "under_40",
+      reducedRateRequestedInDeed: true, eligibilityCertified: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la base no reconciliada.");
 });
