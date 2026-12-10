@@ -51,6 +51,7 @@ Deno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipo
 
 Deno.test("CLM: el límite de 240.000 € excluye impuestos y gastos accesorios", () => {
   assert(html.includes("límite de 240.000 €"), "La interfaz debe explicar el límite legal.");
+  assert(html.includes("no se suman el ITP ni los gastos de notaría, registro o tasación"), "La interfaz debe excluir impuestos y gastos accesorios del límite.");
   assert(engine.includes("propertyValue<=240000"), "El motor debe mantener el tope de valor total de vivienda.");
 });
 
