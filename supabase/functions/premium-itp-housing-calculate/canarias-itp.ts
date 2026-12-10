@@ -7,6 +7,7 @@ export interface CanariasHousingInput {
   canariasPriorHomeSold: boolean;
   canariasMinimumFamily: number;
   canariasIncome: number;
+  canariasSavingsIncome: number;
   canariasFamilyExtra: number;
   canariasFamilyTitle: boolean;
   canariasVpoCertificate: boolean;
@@ -29,7 +30,7 @@ export interface CanariasHousingResult {
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
     base, use, profile, eligibleBuyerShare, canariasNoHome, canariasPriorHomeSold,
-    canariasMinimumFamily, canariasIncome, canariasFamilyExtra, canariasFamilyTitle,
+    canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
   } = x;
@@ -67,7 +68,8 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
-    const bonusAgeOk = age > 0 && age <= 40 && canariasIncome >= 0 && canariasIncome <= bonusIncomeLimit;
+    const bonusIncomeTotal = canariasIncome + canariasSavingsIncome;
+    const bonusAgeOk = age >= 0 && age <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncomeTotal <= bonusIncomeLimit;
     if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
@@ -88,7 +90,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     tax = mixedRate(0.01, share);
     reason = "Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al tipo general del " +
       (generalRate * 100).toLocaleString("es-ES") + " %.";
-  } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "singleParent" && canariasSingleParentTitle && dependentIncomeOk) {
+  } else if (use === "habitual" && residenceCommitment && share > 0 && profile === "singleParent" && canariasSingleParentTitle && dependentIncomeOk) {
     tax = mixedRate(0.01, share);
     reason = "Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al tipo general del " +
       (generalRate * 100).toLocaleString("es-ES") + " %.";
