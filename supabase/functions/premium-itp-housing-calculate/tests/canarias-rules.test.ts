@@ -149,7 +149,7 @@ Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
   const result = calculate({ base: 180000, use: "other" });
   near(result.tax, 11700, "Cuota general sobre 180.000 €");
   assert(result.reason.includes("6,5 %"), "Debe explicar el tipo general del 6,5 %.");
-  assert(result.source.includes("Real Decreto Legislativo 1/1993, arts. 7 y 10 a 12") && result.source.includes("Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39"), "Debe citar la norma autonómica vigente.");
+  assert(result.source.includes("Real Decreto Legislativo 1/1993, arts. 7, 8, 10, 46 y 49") && result.source.includes("Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39"), "Debe citar la norma autonómica vigente.");
 });
 
 Deno.test("Canarias: tipo general del 7 % para subastas", () => {
