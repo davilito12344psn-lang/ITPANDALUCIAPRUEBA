@@ -566,3 +566,12 @@ La RPC `public.consume_site_assistant_rate_limit` existe, es `SECURITY DEFINER`,
 **Acción tomada:** ninguna modificación al código v4, a su RPC, a la tabla `engine_control`, ni a secretos. No se hicieron llamadas HTTP a este endpoint para evitar posibles consumos de OpenAI bajo una versión remota no conciliada. Se requiere que el responsable de ISD confirme el cambio v2→v4 y que la versión desplegada se concilie con Git antes de nuevas pruebas de proveedor o despliegue.
 
 La prueba concurrente descrita en 11.21/11.22 se realizó sobre la RPC de la rama de endurecimiento `consume_itprf_assistant_quota` antes de detectar esta versión v4. No debe interpretarse como validación del limitador diferente que usa actualmente la Edge Function v4.
+
+
+### 11.24 Disponibilidad de Storage en STAGING
+
+Se consultó el catálogo `storage.buckets` del proyecto `ITP-ANDALUCIA-STAGING-ISD` mediante una consulta de solo lectura. El resultado fue **cero buckets**.
+
+Por tanto, no es posible ejecutar todavía en este proyecto STAGING pruebas dinámicas de subida, descarga, políticas por propietario ni aislamiento cruzado de documentos. Esto no demuestra que Storage de producción esté vacío ni cambia los hallazgos previos sobre sus dos buckets privados. Tampoco se crearon buckets de prueba, porque ello supondría modificar la configuración de Storage y no es necesario para esta comprobación inicial.
+
+**Pendiente:** disponer de un entorno de pruebas de Storage autorizado y de dos identidades sintéticas independientes antes de probar aislamiento entre usuarios. No se consultaron ni mostraron documentos, nombres de usuario, tokens ni datos personales.
