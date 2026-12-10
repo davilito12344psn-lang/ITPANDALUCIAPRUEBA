@@ -210,7 +210,7 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
 test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y profesional identificable", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
-  assert.match(edge, /andaluciaCeliacMembers>2/);
+  assert.match(edge, /andaluciaCeliacMembers>1\+children\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
@@ -337,6 +337,7 @@ test("Andalucía: nacimiento, adopción internacional, monoparental, numerosa y 
 test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades vacías se rechazan", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /childrenAges=Array\.isArray\(x\.childrenAges\)/);
   assert.match(edge, /childrenEligible=x\.childrenEligible===true/);
   assert.match(edge, /andaluciaCeliacMembers>1\+children\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
