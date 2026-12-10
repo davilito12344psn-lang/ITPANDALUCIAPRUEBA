@@ -275,12 +275,12 @@ El repositorio confirma `has_pages=true`, rama por defecto `main`, sin URL de ho
 
 ### 11.8 Estado de la PR de auditoría
 
-La PR 75 permanece abierta, en borrador y sin fusionar. Su último commit documental es `11ba3a78374f2beae095f65d932170f3a4c78038`. Los dos workflows anteriores finalizaron correctamente para ese commit.
+La PR 75 permanece abierta, en borrador y sin fusionar. Esta sección conserva el estado histórico de la revisión anterior; el head vigente y sus comprobaciones se registran en §11.9.
 
 
 ### 11.9 Revalidación del último commit y revisión de alertas
 
-Se consultaron las ejecuciones asociadas al head actual de la PR 75, commit `dd5a373bee9e21c0e3b22b83bed75007323d3d00`, mediante el evento `pull_request`:
+Se consultaron las ejecuciones asociadas al commit `dd5a373bee9e21c0e3b22b83bed75007323d3d00` mediante el evento `pull_request`:
 - Security audit, run `48505840381`: `completed / success`. Los pasos de auditoría estática, política JWT y smoke test de rechazo de llamadas no autenticadas finalizaron correctamente.
 - CodeQL security analysis, run `48505840346`: `completed / success`. El análisis JavaScript/TypeScript finalizó correctamente.
 
@@ -294,4 +294,4 @@ Se revisó `.github/workflows/security-alert-email.yml`. El workflow:
 
 El repositorio se confirmó como **público**, por lo que esa dirección de destino queda visible para cualquier persona que consulte el archivo. Se registra como exposición innecesaria de dato de contacto del propietario, no como filtración de credenciales ni como acceso a la cuenta. Recomendación: sustituir el literal por un secreto de Actions, por ejemplo `SECURITY_ALERT_TO_EMAIL`, y revisar el historial del repositorio y la configuración del workflow antes de dar el dato por retirado. No se modificó el workflow ni se enviaron correos.
 
-La PR 75 sigue abierta, en borrador y sin fusionar. Su head continúa en `dd5a373bee9e21c0e3b22b83bed75007323d3d00`. No se ha actualizado ni rebasado la rama.
+Tras documentar este hallazgo, la PR 75 avanzó al commit `360f80a565b7629480b8791235de4eba73b91ee0`. Para ese nuevo head, la ejecución Security audit (`48506396698`) estaba `in_progress` en la última consulta; no se atribuye todavía un resultado final a ese commit. La PR sigue abierta, en borrador y sin fusionar. No se ha rebasado ni fusionado la rama.
