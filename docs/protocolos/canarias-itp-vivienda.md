@@ -639,7 +639,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se excluyen del alcance automático los anejos situados en otro edificio o transmitidos por separado, así como usufructo y nuda propiedad. La base total y el límite de 200.000 € siguen computándose conforme al precepto.
 
 ### Perfiles de adquirentes con circunstancias distintas — 10/12/2026
-- Se amplía la advertencia Premium: una simulación representa un único perfil y una composición familiar. Si los compradores difieren en tipo de beneficio, edad, titularidad previa, acreditaciones, mínimos familiares o hijos adicionales de familia numerosa, deben hacerse cálculos separados por participación y sumar cuotas. Esto evita extender una bonificación personal a otro adquirente con circunstancias distintas.
+- Se amplía la advertencia Premium: una simulación representa un único perfil y una composición familiar. Si los compradores difieren en tipo de beneficio, edad, titularidad previa, acreditaciones, mínimos familiares o hijos adicionales de familia numerosa, el simulador no combina los beneficios. En cada cálculo la participación no elegible tributa al tipo general; no deben sumarse resultados de simulaciones separadas, porque cada una vuelve a incluir las participaciones restantes al tipo general. El reparto de varios beneficios personales distintos requiere cálculo individual completo por sujeto pasivo y revisión profesional.
 - La confirmación Premium de todos los adquirentes para el 5 % también deja explícitos los plazos del art. 41 bis RIRPF: ocupación dentro de 12 meses y permanencia de al menos tres años, salvo excepciones.
 
 ### Reinicio de confirmaciones al cambiar de CCAA — 10/12/2026
