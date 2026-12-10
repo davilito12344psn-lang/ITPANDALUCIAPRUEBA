@@ -250,7 +250,7 @@ test("Básica reproduce el ejemplo AEAT 2025 de la DA 61 y aplica el límite de 
 test("Andalucía: discapacidad propia ajusta mínimos estatal/autonómico y deducción 0856", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateDisabilityMinimum=disability==="33-64"\?3000:disability==="65\+"\?9000:0/);
-  assert.match(edge, /regionalDisabilityMinimum=community==="Andalucía"\?\(disability==="33-64"\?3130:disability==="65\+"\?9390:0\):community==="Aragón"\?stateDisabilityMinimum:0/);
+  assert.match(edge, /regionalDisabilityMinimum=community==="Andalucía"\?\(disability==="33-64"\?3130:disability==="65\+"\?9390:0\):community==="Aragón"\?stateDisabilityMinimum:community==="Asturias"\?\(disability==="33-64"\?3300:disability==="65\+"\?9900:0\):0/);
   assert.match(edge, /stateDisabilityAssistance/);
   assert.match(edge, /regionalDisabilityAssistance/);
   assert.match(edge, /andaluciaDisabilityDeduction=community==="Andalucía"&&disability!=="no"&&net<=25000\?150:0/);
@@ -262,9 +262,9 @@ test("Premium: muestra los mínimos aplicados y limita la asistencia según el g
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /stateMinimum=Math\.min\(5550\+aragonAgeMinimum\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum\+stateAscendantMinimum,taxable\)/);
-  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+aragonAgeMinimum\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum\+regionalAscendantMinimum,taxable\)/);
-  assert.match(edge, /disability!==\"no\"\&\&!\[\"Andalucía\",\"Aragón\"\]\.includes\(community\)/);
+  assert.match(edge, /stateMinimum=Math\.min\(5550\+stateAgeMinimum\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum\+stateAscendantMinimum,taxable\)/);
+  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+aragonAgeMinimum\+asturiasAgeMinimum\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum\+regionalAscendantMinimum,taxable\)/);
+  assert.match(edge, /disability!==\"no\"\&\&!\[\"Andalucía\",\"Aragón\",\"Asturias\"\]\.includes\(community\)/);
   assert.match(client, /disabilityWrap\.hidden=disabilitySelect\.value!==\"33-64\"/);
   assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
   assert.match(client, /Mínimo personal\/familiar estatal aplicado/);
@@ -635,7 +635,7 @@ test("Aragón 2025: cuidado de dependientes aplica 150 € en casilla 0869 y mí
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /aragonDependentCareEligible&&aragonDependentCareHasQualifiedPerson&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
   assert.match(edge, /modelo100Boxes\["0869"\]=aragonDependentCareDeduction/);
-  assert.match(edge, /community==="Aragón"\?stateAscendantMinimum:0/);
+  assert.match(edge, /community==="Aragón"\?stateAscendantMinimum:community==="Asturias"\?ascendantsAges\.reduce/);
   assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
   assert.match(client, /aragonDependentCareEligible: \$\("aragon-dependent-care-ok"\)\?\.checked === true/);
   assert.match(client, /result\.aragonDependentCareDeduction/);
