@@ -403,14 +403,14 @@ Fuentes oficiales:
 
 ## 26. Motor ISD Cantabria — núcleo aislado inicial (10/12/2026)
 
-Se ha recuperado e incorporado a la rama `work/cantabria-ajd-engine-current`:
+Se ha incorporado a la rama `work/cantabria-ajd-engine-current`:
 - `supabase/functions/premium-isd-calculate/cantabria-rules.ts`.
 - `supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts`.
-- Workflow `.github/workflows/cantabria-isd-tests.yml`, activado también para esta rama y para pull requests.
+- Workflow `.github/workflows/cantabria-isd-tests.yml`, activado para esta rama y para pull requests.
 
 ### Reglas ordinarias incluidas
 - Tarifa general progresiva del 7,65 % al 34 %, con cuotas acumuladas por tramos del artículo 6.
-- Donaciones de grupos I y II: tarifa especial del 1 %, 10 %, 20 % y 30 %, con cuotas acumuladas revisadas en los límites de 50.000 €, 100.000 € y 400.000 €.
+- Donaciones de grupos I y II: tarifa especial del 1 %, 10 %, 20 % y 30 %, con cuotas acumuladas corregidas: 500 € a 50.000 €, 5.500 € a 100.000 €, 65.500 € a 400.000 € y 95.500 € a 500.000 €.
 - Reducciones mortis causa: grupos I/II 50.000 €; grupo I añade 5.000 € por cada año menor de 21; grupo III 25.000 € para segundo grado por consanguinidad y 8.000 € para el resto.
 - Seguro de vida: reducción ordinaria para grupos I/II, limitada a 50.000 €.
 - Discapacidad: 50.000 € para grado 33–64 % y 200.000 € para grado igual o superior al 65 %.
@@ -422,9 +422,12 @@ Se ha recuperado e incorporado a la rama `work/cantabria-ajd-engine-current`:
 - Exige revisión expresa de reducciones especiales, acumulaciones, usufructos/nuda propiedad, no residencia, seguros de vida y discapacidad.
 - Bloquea supuestos especiales no modelados, en vez de calcular una cuota potencialmente errónea.
 - La adquisición sujeta a gravamen se trata separadamente del seguro de vida, que se añade una sola vez y puede generar su reducción específica.
+- La fecha de devengo debe llegar en formato ISO `AAAA-MM-DD`.
 
 ### Validación y límites
-La suite Deno incluye pruebas de límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones. **Este núcleo no incluye todavía** empresa familiar, vivienda habitual, patrimonio histórico/protegido, aportaciones a patrimonios protegidos, acumulaciones, usufructos ni situaciones internacionales.
+Workflow `Cantabria ISD - pruebas de regresión`, commit `64c40721df49c996f8653d7c8f3a91a70bfc06ad`: **type-check correcto; 13 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
+
+**No incluye todavía** empresa familiar, vivienda habitual, patrimonio histórico/protegido, aportaciones a patrimonios protegidos, acumulaciones, usufructos ni situaciones internacionales. Estos supuestos se bloquean.
 
 **Importante:** el motor es independiente y no está conectado al formulario ISD ni al Edge Function Premium. No se integra en producción ni se despliega en Supabase hasta completar las reducciones especiales, captura de datos, pruebas de integración y revisión del coordinador.
 
