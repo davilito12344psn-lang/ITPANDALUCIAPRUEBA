@@ -49,8 +49,8 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
-- 73 etiquetas de lista de apertura y 73 de cierre; sin desbalance.
-- Se incorporan aclaraciones fiscales, societarias y ambientales en EMP-007 a EMP-013, EMP-016, EMP-032, EMP-033 y EMP-034; EMP-017 queda advertido como límite funcional.
+- 78 etiquetas de lista de apertura y 78 de cierre; sin desbalance.
+- Se incorporan aclaraciones fiscales, societarias y ambientales en EMP-007 a EMP-013, EMP-016, EMP-032, EMP-033, EMP-034, EMP-035 y EMP-036; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
 - Los dos hashes CSP de scripts inline se verificaron contra el contenido exacto: el primero se conserva y el segundo se actualizó para reflejar el script de la rama.
@@ -76,7 +76,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
 
-**Recuento actualizado:** 34 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-034; EMP-004/005 consolidados).
+**Recuento actualizado:** 34 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-036; EMP-004/005 consolidados).
 
 **Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
 
