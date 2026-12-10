@@ -230,3 +230,15 @@ Se ha inspeccionado el repositorio y existe ya:
 - Texto consolidado del Decreto Legislativo 62/2008, actualización 30/04/2026, artículos 9, 11 y 13: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
 - Ley de Cantabria 5/2026, publicación original y reformas de artículo 9: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-10431
 - Catálogo oficial ACAT, procedimiento 530: https://aplicacionesweb.cantabria.es/sede/catalogo-de-tramites/tramite/impuesto-sobre-transmisiones-patrimoniales-y-actos-juridicos-documentados/530/pdf/30b7deb742b22b0a5d35e15299d600d8b0e08d6fac760d8f6e95bf09a1bfef46
+
+
+## 17. Incidencia crítica corregida en el motor Premium de vivienda
+Durante la revisión del código real de Cantabria en `supabase/functions/premium-itp-housing-calculate/index.ts` se detectó que el supuesto de discapacidad igual o superior al 65 % aplicaba por error `0,05 %` (`0.0005`) en vez del tipo legal del **3 %** (`0.03`) previsto en el artículo 9.6 del Decreto Legislativo 62/2008.
+
+**Corrección aplicada:** el cálculo se ha cambiado al 3 % hasta 300.000 € y al 9 % sobre el exceso, manteniendo la condición de acreditación y las reglas de participación/copropiedad pendientes de auditoría exhaustiva.
+- Commit de corrección: `4ab6f3811b8a62abb3258ca5257fa33659db2419`.
+- Se añadió una prueba de regresión que exige el 3 % y prohíbe el literal erróneo del 0,05 %.
+- Commit de prueba: `a5c9752f8bb916a2bba8aefc9e04da68605ce3de`.
+- **Estado de ejecución:** prueba añadida al repositorio, pero no ejecutada localmente ni confirmada aún por una ejecución verde de GitHub Actions. No declarar validada hasta obtener esa evidencia.
+
+**Pendiente asociado:** revisar la regla de copropiedad del artículo 9.6 (participación mínima equivalente al usufructo vitalicio y regla del 50 % si el usufructo representa más) y la interacción del límite de 300.000 € con el apartado 7. El cambio corrige el porcentaje, pero no certifica por sí solo todos los requisitos de elegibilidad.
