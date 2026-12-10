@@ -549,3 +549,22 @@ test("Aragón 2025: economía social aplica 20%, máximo 4.000 €, casilla 0879
   assert.equal(deduction(20000), 4000);
   assert.equal(deduction(30000), 4000);
 });
+
+test("Aragón 2025: vivienda protegida para víctimas del terrorismo aplica 3%, base 9.040 €, casilla 0871", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /Math\.min\(aragonTerrorismHomeAmount,9040\)\*\.03/);
+  assert.match(edge, /modelo100Boxes\["0871"\]=aragonTerrorismHomeDeduction/);
+  assert.match(client, /aragonTerrorismHomeAmount: num/);
+  assert.match(client, /result\.aragonTerrorismHomeDeduction/);
+  assert.match(basic, /Math\.min\(aragonTerrorismHomeAmount,9040\)\*\.03/);
+  assert.match(premium, /id="aragon-terrorism-home-amount"/);
+  assert.match(free, /id="free-irpf-aragon-terrorism-home-amount"/);
+  const deduction = amount => Math.min(amount,9040)*.03;
+  assert.equal(deduction(5000),150);
+  assert.equal(deduction(9040),271.2);
+  assert.equal(deduction(12000),271.2);
+});
