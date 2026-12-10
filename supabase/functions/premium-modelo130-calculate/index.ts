@@ -159,7 +159,7 @@ Deno.serve(async (req: Request) => {
       gross = income;
       const preNet = Math.max(0, gross - expenses - extra);
       if (method === "simplified") {
-        difficult = calculateDifficultExpenses(preNet, year, ceuta);
+        difficult = calculateDifficultExpenses(preNet, year, quarter, ceuta);
       }
       net = Math.max(0, preNet - difficult);
       rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
