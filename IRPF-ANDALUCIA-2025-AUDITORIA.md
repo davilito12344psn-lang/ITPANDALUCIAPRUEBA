@@ -47,7 +47,7 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 
 ### 2. Alquiler de vivienda habitual
 - Cuantía: 15% de cantidades satisfechas.
-- Límite: 1.200 €; 1.500 € para contribuyente con discapacidad.
+- Límite: 1.200 € con carácter general; 1.500 € si el contribuyente tiene discapacidad reconocida conforme al art. 3 de la Ley 5/2021 (incluidas las equiparaciones transitorias aplicables).
 - Beneficiarios: menores de 35 años, mayores de 65 años o víctimas de violencia doméstica/terrorismo/personas afectadas en los términos de la ley.
 - Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
 - Debe identificarse el NIF del arrendador; solo deduce quien sea titular del contrato y por las cantidades que satisfaga. En conjunta existe límite por declaración. Puede coexistir con la deducción por vivienda protegida si ambas viviendas cumplen habitualidad.
@@ -264,3 +264,9 @@ La rama Premium calcula 100 € por cada persona diagnosticada incluida entre el
 Se implementa la deducción de 20% de la cuota fija de Seguridad Social por cuenta del empleador correspondiente a una persona empleada del hogar, con máximo anual de 500 €. Se exige vivienda habitual, titularidad del hogar familiar (o cónyuge/pareja inscrita con derecho), afiliación al Sistema Especial de Empleados de Hogar en Andalucía, importe efectivamente pagado y CCC de 11 dígitos. Debe cumplirse uno de estos supuestos: (a) el contribuyente y su cónyuge/pareja inscrita son padres de descendientes con derecho al mínimo y ambos perciben rendimientos del trabajo o actividades económicas; o (b) el cónyuge/pareja inscrita tiene 75 años o más. El motor actual, que limita la edad del contribuyente a 18–64 años, admite el primer supuesto cuando hay descendientes con derecho al mínimo y ambos trabajan, y el segundo cuando el cónyuge/pareja inscrita tiene 75 años o más. El CCC se devuelve en la casilla adicional 0861 y el importe en la casilla 0862. La deducción es incompatible con la asistencia a personas con discapacidad cuando sea el mismo empleado/a; esa otra deducción permanece pendiente.
 
 Fuente AEAT 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/ayuda-domestica.html
+
+### Corrección normativa: límite de alquiler para discapacidad
+
+La revisión directa del Manual práctico de Renta 2025 confirma que el límite de la deducción por alquiler es de 1.200 € con carácter general y de 1.500 € cuando el contribuyente tiene la consideración legal de persona con discapacidad. La fórmula Premium se ha corregido para aplicar 1.500 € cuando existe discapacidad propia reconocida en el selector; en el supuesto sin discapacidad mantiene 1.200 €. La edad superior a 65 años y otras situaciones de discapacidad no capturadas siguen fuera del alcance del módulo limitado y se rechazan por sus validaciones generales.
+
+Fuente: AEAT, «Por cantidades invertidas en el alquiler de la vivienda habitual», Manual Renta 2025: https://sede.agenciatributaria.gob.es/Sede/eu_es/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/cantidades-invertidas-alquiler-vivienda-habitual.html
