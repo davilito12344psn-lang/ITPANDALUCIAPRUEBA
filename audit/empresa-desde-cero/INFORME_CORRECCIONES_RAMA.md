@@ -95,7 +95,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, modelo 347: exclusiones: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
 - AEAT, exoneración del modelo 390: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2026/capitulo-09-declaraciones-informativas-iva-379/declaracion-resumen-anual-modelo-390/obligados-presentar-declaracion.html
 - AEAT, pagos fraccionados 130/131 y excepciones: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados.html
-- AEAT, novedades normativas 2026: cambios del modelo 130 desde 2027: https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026.html
+- AEAT, novedades normativas 2026: cambios del modelo 130 desde 2027 y prórroga de límites de módulos: https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026.html
 - BOE, Real Decreto-ley 43/2026, de 24 de noviembre: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701
 - AEAT, declaración del IAE y exenciones: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html
 - BOE, LGSS, artículo 305.2.b: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724
