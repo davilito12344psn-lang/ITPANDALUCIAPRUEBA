@@ -8,8 +8,8 @@ Estado: inventario normativo de las 28 deducciones y revisión de parámetros te
 - AEAT, escala autonómica 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-canarias.html
 - AEAT, mínimos autonómicos Canarias: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-autonoma-canarias.html
 - BOE, Ley 5/2024, de Presupuestos Generales de Canarias para 2025: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-4913
-- BOE, Ley 9/2025, de Presupuestos Generales de Canarias para 2026, que modifica la escala aplicable al ejercicio 2025: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-XXXX
-- BOE, Decreto Legislativo 1/2009, texto refundido de tributos cedidos de Canarias: https://www.boe.es/buscar/act.php?id=BOE-A-2009-10918
+- BOE, Ley 9/2025, de Presupuestos Generales de Canarias para 2026, que modifica la escala aplicable al ejercicio 2025: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
+- BOE, Decreto Legislativo 1/2009, texto refundido de tributos cedidos de Canarias: https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008
 - BOE, Orden HAC/277/2026, Modelo 100 ejercicio 2025, Anexo B.3: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
 
 ## 2. Parámetros autonómicos
