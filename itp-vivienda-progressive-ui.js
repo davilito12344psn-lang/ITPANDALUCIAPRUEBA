@@ -117,7 +117,7 @@
     set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
     set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
     set("house-premium-andalucia-family-disability-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile));
-    set("house-premium-andalucia-married-wrap",isAndalucia&&eligible);
+    set("house-premium-andalucia-married-wrap",isAndalucia&&eligible&&Number($( "house-premium-eligible-share")?.value||100)<100);
     set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
     set("house-premium-andalucia-storm-wrap",isAndalucia);
@@ -129,6 +129,8 @@
     const grid=root?.querySelector(".house-grid");
     if(!grid) return;
     grid.querySelectorAll(":scope > .house-field").forEach(field=>{
+      const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
+      if(premium&&ids.some(id=>["house-premium-region","house-premium-use"].includes(id))){field.hidden=true;return;}
       const group=classify(field,premium);
       if(group==="shared") field.hidden=false;
       else if(Array.isArray(group)) field.hidden=!group.includes(region);
@@ -155,6 +157,9 @@
     premium?.addEventListener("change",()=>syncRegion(premium));
     $("house-premium-profile")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-eligible-share")?.addEventListener("input",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
+    $("house-use")?.addEventListener("change",()=>{const premiumUse=$("house-premium-use");if(premiumUse)premiumUse.value=$("house-use").value;});
+    const basicUse=$("house-use"),premiumUse=$("house-premium-use");if(basicUse&&premiumUse)premiumUse.value=basicUse.value;
     syncRegion(free||premium);
     $("house-premium-open-top")?.addEventListener("click",()=>{
       const panel=$("house-premium-panel"),content=$("house-premium-content"),toggle=$("house-premium-toggle");
