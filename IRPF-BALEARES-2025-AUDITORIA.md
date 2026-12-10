@@ -123,5 +123,7 @@ El motor actual es solo individual, salario dinerario como única renta, y no ca
 - Mínimo autonómico base 5.550 € para 18–64 años: incorporado y correcto para el supuesto limitado.
 - Mínimos familiares y discapacidad autonómicos: no están implementados en su totalidad para Balears; no se admiten como resultado definitivo.
 - Deducciones autonómicas: 0 de 24 implementadas en Básica y Premium.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
