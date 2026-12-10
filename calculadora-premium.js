@@ -98,13 +98,13 @@
     boeSearchButton?.addEventListener('click', async () => {
       const status = $('itp-boe-status');
       const resultsBox = $('itp-boe-results');
-      const brand = brandSelect.value === '__other__'
+      const brand = !brandOther.hidden
         ? brandOther.value.trim()
         : (brandSelect.selectedOptions?.[0]?.textContent || '').trim();
-      const model = modelSelect.value === '__other__'
+      const model = !modelOther.hidden
         ? modelOther.value.trim()
         : (modelSelect.selectedOptions?.[0]?.textContent || '').trim();
-      if (!brand || !model || !modelSelect.value || modelSelect.value === '') {
+      if (!brand || !model) {
         status.textContent = 'Selecciona o escribe primero la marca y el modelo del vehículo.';
         return;
       }
