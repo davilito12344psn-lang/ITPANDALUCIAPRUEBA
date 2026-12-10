@@ -339,7 +339,9 @@ test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   assert.match(edge, /childrenAges=Array\.isArray\(x\.childrenAges\)/);
   assert.match(edge, /childrenEligible=x\.childrenEligible===true/);
-  assert.match(edge, /andaluciaCeliacMembers>2\+children/);
+  assert.match(edge, /andaluciaCeliacMembers>1\+children\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
+  assert.match(client, /andaluciaCeliacSpouseIncluded: \$\("andalucia-celiac-spouse"\)\?\.checked === true/);
+  assert.ok(html.includes('id="andalucia-celiac-spouse"'));
   assert.match(edge, /childrenAges\.length!==children/);
   assert.match(client, /value\.trim\(\) === "" \? NaN/);
 });
