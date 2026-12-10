@@ -33,7 +33,9 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const extraChildren = finite(x.cataloniaExtraChildren,0);
   if (!Number.isInteger(extraChildren)||extraChildren<0||extraChildren>20)
     throw new Error("Cataluña: número de hijos adicionales no válido.");
-  const incomeLimit = 36_000 + (["family","singleParent"].includes(profile) ? 14_000*extraChildren : 0);
+  const incomeBaseLimit = date >= "2023-03-18" ? 36_000 : 30_000;
+  const incomeChildIncrement = date >= "2023-03-18" ? 14_000 : 12_000;
+  const incomeLimit = incomeBaseLimit + (["family","singleParent"].includes(profile) ? incomeChildIncrement*extraChildren : 0);
   const incomeOk = income >= 0 && income <= incomeLimit;
   const allBuyers = yes(x.cataloniaAllBuyers);
   const residence = yes(x.cataloniaResidenceCommitment);
@@ -47,7 +49,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     if (yes(x.cataloniaLargeHolder)) {
       const share = finite(x.cataloniaLargeHolderShare,100)/100;
       if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
-      if (yes(x.cataloniaWholeBuilding)) throw new Error("Cataluña: declara gran tenedor y edificio completo simultáneamente; requiere desglose por tarifa TGT/TEH.");
+      if (yes(x.cataloniaWholeBuilding) && share < 1) throw new Error("Cataluña: varios adquirentes con condición distinta y edificio completo; separar las tarifas TGT/TEH por sujeto pasivo.");
       return {tax:base*.20*share + ordinaryTax*(1-share),reason:"Tarifa TGT del 20 % solo sobre la participación del adquirente que ya era gran tenedor antes del devengo; resto a tarifa general. Verificar número de inmuebles, superficie catastral residencial, zonas tensionadas y vivienda habitual excluida.",source};
     }
     if (yes(x.cataloniaWholeBuilding)) {
@@ -60,7 +62,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     throw new Error("Cataluña: el derecho adquirido no es pleno dominio; los tipos personales reducidos no se conceden automáticamente para nuda propiedad/usufructo.");
   if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence"].includes(profile))
     return defaultResult;
-  if (profile==="under36" && age>=1 && age<=35 && incomeOk && allBuyers)
+  if (profile==="under36" && age>=1 && age<=(date >= "2025-06-27" ? 35 : 32) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de 35 años o menos, renta computable ≤36.000 € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
   if (profile==="family" && yes(x.cataloniaFamilyTitle) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUF del 5 %: familia numerosa acreditada y renta computable dentro del límite de 36.000 € más 14.000 € por cada hijo que exceda del mínimo legal.",source};
@@ -68,7 +70,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite de 36.000 € más el incremento legal de 14.000 € por cada hijo que exceda del mínimo de categoría especial.",source};
   if (profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤36.000 €.",source};
-  if (profile==="domesticViolence" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
+  if (date >= "2025-06-27" && profile==="domesticViolence" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
   const rural = String(x.cataloniaRuralType??"");
   if (["rural","special"].includes(rural) && yes(x.cataloniaRuralVerified) && yes(x.cataloniaRuralFamily) && income>=0 && income<=36_000 && yes(x.cataloniaRuralSchooling) && fullOwnership && residence) {
