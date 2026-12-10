@@ -88,7 +88,7 @@ Fuentes oficiales adicionales:
 2. Construir matriz completa de modelos tributarios por tipo de empresario, régimen y operación.
 3. Probar todas las combinaciones del configurador.
 4. Probar el simulador con casos límite y verificar cada subtotal.
-5. Revisar CSP y hashes de scripts inline, carga de scripts, accesibilidad y errores de consola en navegador.
+5. Ejecutar pruebas de navegador, accesibilidad y errores de consola. Los hashes CSP de los dos scripts inline ya se han verificado criptográficamente y coinciden con la política declarada.
 6. Registrar correcciones en un cambio acotado y ejecutar regresiones antes de proponer su integración.
 
 **Conclusión provisional:** la estructura funcional principal está localizada y las primeras comprobaciones estáticas no muestran rutas locales ausentes ni IDs duplicados. Hay tres mejoras/hallazgos documentados. No se ha modificado la página de producción ni se ha desplegado ningún cambio.
