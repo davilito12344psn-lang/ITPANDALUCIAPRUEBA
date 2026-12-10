@@ -62,6 +62,7 @@ Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núc
   assert(resolveClmRuralRate("CUENCA", "La Alberca de Záncara").rate === 4, "La normalización debe reconocer el artículo pospuesto de la denominación oficial.");
   assert(resolveClmRuralRate("GUADALAJARA", "Sigüenza").rate === 3, "Sigüenza debe resolver el 3 % rural F10.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Agra").rate === 3, "Agra debe conservar el 3 % como núcleo de Hellín.");
+  assert(resolveClmRuralRate("ALBACETE", "Hellín", "Agra").classification === "EXTREMA DESPOBLACIÓN", "La clasificación de cada núcleo debe derivarse de su F10, no del literal Varias del municipio.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Isso").rate === null, "Isso no debe heredar el tipo de otros núcleos de Hellín.");
   assert(resolveClmRuralRate("ALBACETE", "Hellín", "Hellín").rate === null, "El casco de Hellín no debe recibir el tipo de las pedanías.");
   assert(resolveClmRuralRate("CUENCA", "Cuenca", "Tondos").rate === 3, "Tondos debe conservar el 3 % como núcleo de Cuenca.");
