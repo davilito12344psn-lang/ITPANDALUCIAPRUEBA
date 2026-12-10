@@ -189,7 +189,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 19 pruebas superadas en la ejecución #77; se añade una regresión específica para el art. 35, pendiente de CI del workflow propio.
 
-**Límites actuales:** GitHub Actions #77 completó correctamente la comprobación TypeScript y las 19 pruebas, con 0 fallos. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #87 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
