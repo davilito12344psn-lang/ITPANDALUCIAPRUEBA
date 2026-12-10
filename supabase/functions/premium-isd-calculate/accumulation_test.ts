@@ -30,9 +30,13 @@ Deno.test("zero prior taxable base is allowed when a previous acquisition was fu
   if (result.priorTaxableBase !== 0n || result.theoreticalTaxableBase !== 100_000n) throw new Error("Zero prior liquidable base should remain explicit and valid.");
 });
 
+Deno.test("zero current taxable base yields zero current quota when earlier taxable base exists", () => {
+  const result = calculateAccumulatedTax({ currentTaxableBase: 0n, priorTaxableBases: [100_000n], group: "II" });
+  if (result.currentTaxQuota !== 0n) throw new Error("A zero current taxable base must not create a current tax quota.");
+});
+
 Deno.test("invalid or absent accumulation inputs are rejected", () => {
   const invalid = [
-    () => calculateAccumulatedTax({ currentTaxableBase: 0n, priorTaxableBases: [1n], group: "I" }),
     () => calculateAccumulatedTax({ currentTaxableBase: 1n, priorTaxableBases: [], group: "I" }),
     () => calculateAccumulatedTax({ currentTaxableBase: 1n, priorTaxableBases: [-1n], group: "I" }),
   ];
