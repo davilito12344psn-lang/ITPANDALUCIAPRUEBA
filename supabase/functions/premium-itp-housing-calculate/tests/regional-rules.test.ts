@@ -29,7 +29,7 @@ function meanRate(totalValue: number): number {
   return (hundredths + (third > 5 ? 1 : 0)) / 10000;
 }
 function islandLimit(date: string, island: string): number {
-  if (date < "2026-03-01") return enhanced ? 350000 : 270151.2;
+  if (date < "2026-03-01") return 270151.2;
   if (date < "2026-06-14") {
     if (island === "mallorca") return 307089;
     if (island === "menorca") return 270151.2;
@@ -38,7 +38,7 @@ function islandLimit(date: string, island: string): number {
   return island === "ibiza" || island === "formentera" ? 378211.68 : 331859.7;
 }
 function familyLimit(date: string, island: string, enhanced: boolean): number {
-  if (date < "2026-03-01") return 270151.2;
+  if (date < "2026-03-01") return enhanced ? 350000 : 270151.2;
   if (date < "2026-06-14") {
     if (enhanced) return island === "ibiza" || island === "formentera" ? 378212 : 350000;
     return island === "mallorca" ? 307089 : island === "ibiza" || island === "formentera" ? 378212 : 270151.2;
