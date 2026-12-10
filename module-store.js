@@ -1,55 +1,86 @@
 (() => {
 "use strict";
-const URL="https://mlfdqdroqtzptfjbgbjt.supabase.co",KEY="sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
+const URL="https://mlfdqdroqtzptfjbgbjt.supabase.co";
+const KEY="sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
 const money=c=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(Number(c||0)/100);
 const $=id=>document.getElementById(id);
-const names={pending:"Pendiente de verificación",paid:"Pagado · acceso permanente",rejected:"Rechazada",refunded:"Reembolsada",cancelled:"Cancelada"};
-let catalog=[];
+const labels={pending:"Pendiente de verificación",paid:"Pagado · acceso permanente",rejected:"Rechazada",refunded:"Reembolsada",cancelled:"Cancelada"};
+let client=null,catalog=[];
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
-function status(text,kind=""){const n=$("module-store-account-status");if(n){n.textContent=text;n.className="status "+kind;}}
-async function waitClient(){for(let i=0;i<80;i++){if(typeof supabaseClient!=="undefined"&&supabaseClient)return supabaseClient;await new Promise(r=>setTimeout(r,150));}throw new Error("No se pudo inicializar el módulo de autenticación.");}
-async function getSession(){const c=await waitClient();const {data,error}=await c.auth.getSession();if(error)throw error;return {c,session:data.session};}
+function message(id,text,kind=""){const n=$(id);if(n){n.textContent=text;n.className="status "+kind;}}
+async function waitClient(){for(let i=0;i<60;i++){if(window.supabaseClient)return window.supabaseClient;if(window.supabase?.createClient)return window.supabase.createClient(URL,KEY);await new Promise(r=>setTimeout(r,200));}throw new Error("No se pudo inicializar el acceso. Recarga la página.");}
 async function loadCatalog(){
- const box=$("module-store-list");if(!box)return;box.replaceChildren(el("p","","Cargando catálogo…"));
- const {c}=await getSession();const {data,error}=await c.rpc("listar_modulos_compra");if(error)throw error;
- catalog=Array.isArray(data)?data:[];box.replaceChildren();
- for(const m of catalog){const card=el("article","plan");card.append(el("h3","",m.module_name),el("p","",m.description),el("div","price",money(m.price_cents)),el("small","","Pago único · sin renovación"));
- const btn=el("button","btn btn-primary","Solicitar acceso");btn.type="button";btn.addEventListener("click",()=>requestPurchase(m,btn));card.append(btn);box.append(card);}
- if(!catalog.length)box.textContent="No hay módulos disponibles.";
+ const grid=$("module-store-grid");if(!grid)return;
+ const {data,error}=await client.rpc("listar_modulos_compra");
+ if(error||!Array.isArray(data)){message("module-store-status","No se pudo cargar el catálogo de módulos.","error");return;}
+ catalog=data;grid.replaceChildren();
+ for(const item of catalog){
+  const card=el("article","plan");card.append(el("h2","",item.module_name),el("p","module-meta",item.description),el("div","price",money(item.price_cents)),el("small","module-meta","Pago único · acceso permanente"));
+  const button=el("button","btn btn-primary","Solicitar desbloqueo");button.type="button";button.addEventListener("click",()=>requestPurchase(item,button));card.append(button);grid.append(card);
+ }
+ message("module-store-status",catalog.length+" módulos disponibles. No hay renovación ni cobro automático.","success");
 }
-async function requestPurchase(m,button){
- try{const {c,session}=await getSession();if(!session){status("Inicia sesión para solicitar este módulo.");document.querySelector(".login-open")?.click();return;}
- button.disabled=true;const {data,error}=await c.rpc("crear_solicitud_compra_modulo",{p_module_key:m.module_key,p_payment_method:"manual",p_payment_reference:null});
- if(error)throw error;status("Solicitud "+data+" registrada. Está pendiente: no se ha cobrado ni desbloqueado todavía.","success");await loadHistory();
- }catch(e){status(e.message==="MODULE_ALREADY_UNLOCKED"?"Tu plan ya incluye este módulo o ya tienes acceso permanente.":e.message||"No se pudo registrar la solicitud.","error");}finally{button.disabled=false;}
+async function requestPurchase(item,button){
+ try{
+  const {data:sessionData}=await client.auth.getSession();if(!sessionData?.session){message("module-store-status","Inicia sesión para solicitar la compra. No se concede acceso a visitantes.","error");document.querySelector(".login-open")?.click();return;}
+  button.disabled=true;button.textContent="Registrando…";
+  const {data,error}=await client.rpc("crear_solicitud_compra_modulo",{p_module_key:item.module_key,p_payment_method:"manual",p_payment_reference:null});
+  if(error)throw error;
+  message("module-store-status","Solicitud registrada ("+data+"). Sigue pendiente: aún no se ha cobrado ni desbloqueado.","success");await loadMyPurchases();
+ }catch(e){message("module-store-status",String(e?.message||"No se pudo registrar la solicitud.").includes("MODULE_ALREADY_UNLOCKED")?"Tu plan ya incluye este módulo o ya tienes acceso permanente.":e?.message||"No se pudo registrar la solicitud.","error");}
+ finally{button.disabled=false;button.textContent="Solicitar desbloqueo";}
 }
-async function loadHistory(){
- const box=$("module-store-history");if(!box)return;box.replaceChildren();
- try{const {c,session}=await getSession();if(!session){status("Inicia sesión para comprar módulos y consultar tu historial.");return;}
- const {data,error}=await c.rpc("mis_compras_modulos");if(error)throw error;
- if(!data?.length){box.textContent="Todavía no tienes solicitudes de compra individual.";return;}
- data.forEach(x=>{const row=el("div","cart-line"),left=el("div",""),right=el("strong","",money(x.amount_cents)+" · "+(names[x.status]||x.status));left.append(el("strong","",x.module_name),el("small","",new Date(x.created_at).toLocaleString("es-ES")));row.append(left,right);box.append(row);});
- }catch(e){status(e.message||"No se pudo consultar el historial.","error");}
+async function loadMyPurchases(){
+ const target=$("module-my-purchases");if(!target)return;
+ const {data:sessionData}=await client.auth.getSession();
+ if(!sessionData?.session){target.textContent="Inicia sesión para consultar las solicitudes vinculadas a tu cuenta.";return;}
+ const {data,error}=await client.rpc("mis_solicitudes_compra_modulo");
+ if(error){target.textContent="No se pudieron consultar tus compras.";return;}
+ target.replaceChildren();
+ if(!data?.length){target.textContent="Todavía no tienes solicitudes de compra individual.";return;}
+ for(const item of data){
+  const module=catalog.find(x=>x.module_key===item.module_key);
+  const row=el("div","module-purchase-row"),info=el("div");
+  info.append(el("strong","",module?.module_name||item.module_key),el("small","",money(item.amount_cents)+" · "+new Date(item.created_at).toLocaleString("es-ES")));
+  row.append(info,el("span","module-status",labels[item.status]||item.status));target.append(row);
+ }
 }
 async function adminCall(payload){
- const {c,session}=await getSession();if(!session)throw new Error("Sesión no disponible.");
- const res=await fetch(URL+"/functions/v1/module-purchase-admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
+ const {data}=await client.auth.getSession();const token=data?.session?.access_token;if(!token)throw new Error("Sesión no disponible.");
+ const res=await fetch(URL+"/functions/v1/module-purchase-admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
  const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||"No autorizado.");return out;
 }
 async function loadAdmin(){
- const panel=$("module-store-admin"),box=$("module-store-admin-list");if(!panel||!box)return;
- try{const out=await adminCall({action:"list"});panel.hidden=false;box.replaceChildren();
- if(!out.requests?.length){box.textContent="No hay solicitudes pendientes ni anteriores.";return;}
- out.requests.forEach(x=>{const row=el("div","cart-line"),left=el("div",""),right=el("div","");left.append(el("strong","",(x.module_name||x.module_key)+" · "+money(x.amount_cents)),el("small","", "Usuario: "+x.user_id+" · "+new Date(x.created_at).toLocaleString("es-ES")),el("small","", "Referencia: "+(x.payment_reference||"No aportada")+" · "+(names[x.status]||x.status)));if(x.review_note)left.append(el("small","",x.review_note));
- if(x.status==="pending"){const note=document.createElement("textarea");note.maxLength=1000;note.placeholder="Documenta la comprobación del ingreso";const approve=el("button","btn btn-primary","Confirmar pago verificado"),reject=el("button","btn btn-secondary","Rechazar");approve.type=reject.type="button";approve.addEventListener("click",()=>review(x.id,"paid",note.value,approve));reject.addEventListener("click",()=>review(x.id,"rejected",note.value,reject));right.append(note,approve,reject);}
- if(x.status==="paid"){const refund=el("button","btn btn-secondary","Registrar reembolso y revocar");refund.type="button";refund.addEventListener("click",()=>review(x.id,"refunded","Reembolso comprobado por el propietario.",refund));right.append(refund);}
- row.append(left,right);box.append(row);});
- }catch(_){panel.hidden=true;}
+ const panel=$("module-purchase-admin"),list=$("module-admin-list");if(!panel||!list)return;
+ try{
+  const out=await adminCall({action:"list"});panel.hidden=false;message("module-admin-status","Solicitudes registradas: "+(out.requests?.length||0));
+  list.replaceChildren();if(!out.requests?.length){list.textContent="No hay solicitudes registradas.";return;}
+  for(const item of out.requests){
+   const row=el("div","module-purchase-row"),info=el("div"),actions=el("div","module-purchase-actions");
+   info.append(el("strong","",(item.module_name||item.module_key)+" · "+money(item.amount_cents)),el("small","",(item.email||item.user_id)+" · "+new Date(item.created_at).toLocaleString("es-ES")),el("span","module-status",labels[item.status]||item.status));
+   if(item.payment_reference)info.append(el("small","","Referencia: "+item.payment_reference));
+   if(item.review_note)info.append(el("small","","Nota: "+item.review_note));
+   row.append(info);
+   if(item.status==="pending"){
+    const note=document.createElement("textarea");note.className="module-admin-note";note.rows=2;note.maxLength=1000;note.placeholder="Nota de verificación del pago (obligatoria para aprobar)";
+    const approve=el("button","btn btn-primary","Confirmar pago");approve.type="button";const reject=el("button","btn btn-secondary","Rechazar");reject.type="button";
+    approve.addEventListener("click",()=>review(item.id,"paid",note.value,approve,reject));reject.addEventListener("click",()=>review(item.id,"rejected",note.value,reject,approve));actions.append(note,approve,reject);row.append(actions);
+   }else if(item.status==="paid"){
+    const refund=el("button","btn btn-secondary","Registrar reembolso y revocar");refund.type="button";refund.addEventListener("click",()=>review(item.id,"refunded","Reembolso comprobado por el propietario.",refund));row.append(refund);
+   }
+   list.append(row);
+  }
+ }catch(e){if(String(e?.message||"").includes("No autorizado"))panel.hidden=true;else{panel.hidden=true;message("module-admin-status","Panel reservado al propietario con MFA AAL2.");}}
 }
-async function review(id,decision,note,button){
- if(decision==="paid"&&String(note).trim().length<5){status("Documenta cómo se verificó el pago antes de aprobar.","error");return;}
- button.disabled=true;try{const out=await adminCall({action:"review",id,decision,note});if(!out.updated)throw new Error("No se aplicó el cambio; comprueba el estado actual.");status("Revisión guardada.","success");await loadAdmin();await loadHistory();}catch(e){status(e.message||"No se pudo guardar la revisión.","error");button.disabled=false;}
+async function review(id,decision,note,button,other){
+ if(decision==="paid"&&String(note).trim().length<5){message("module-admin-status","Documenta cómo se verificó el pago antes de aprobar.","error");return;}
+ button.disabled=true;if(other)other.disabled=true;
+ try{const out=await adminCall({action:"review",id,decision,note});if(!out.updated)throw new Error("No se aplicó el cambio; comprueba el estado actual.");message("module-admin-status","Revisión guardada.","success");await loadAdmin();await loadMyPurchases();}
+ catch(e){message("module-admin-status",e.message||"No se pudo guardar la revisión.","error");button.disabled=false;if(other)other.disabled=false;}
 }
-async function init(){try{await loadCatalog();await loadHistory();await loadAdmin();const {c}=await getSession();c.auth.onAuthStateChange(()=>{void loadHistory();void loadAdmin();});}catch(e){status(e.message||"No se pudo iniciar el catálogo.","error");}}
+async function init(){
+ try{client=await waitClient();await loadCatalog();await loadMyPurchases();await loadAdmin();client.auth.onAuthStateChange(()=>{void loadMyPurchases();void loadAdmin();});}
+ catch(e){message("module-store-status",e.message||"No se pudo iniciar el catálogo.","error");}
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
