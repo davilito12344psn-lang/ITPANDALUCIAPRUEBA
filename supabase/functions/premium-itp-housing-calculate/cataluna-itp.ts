@@ -8,10 +8,10 @@ const finite = (v: unknown, fallback = 0) => {
 };
 const yes = (v: unknown) => v === true;
 const progressive = (value: number, date: string) => {
-  if (date < "2025-06-27") {
-    const tax = Math.min(value, 1_000_000) * .10 + Math.max(0, value - 1_000_000) * .11;
-    return tax;
-  }
+  if (date < "2010-07-01") throw new Error("Cataluña: no se automatizan devengos anteriores al 01-07-2010; requieren revisión histórica.");
+  if (date < "2013-08-01") return value*.08;
+  if (date < "2017-03-31") return value*.10;
+  if (date < "2025-06-27") return Math.min(value,1_000_000)*.10 + Math.max(0,value-1_000_000)*.11;
   return Math.min(value,600_000)*.10
     + Math.max(0,Math.min(value,900_000)-600_000)*.11
     + Math.max(0,Math.min(value,1_500_000)-900_000)*.12
@@ -27,7 +27,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     throw new Error("Cataluña: fecha de devengo no válida.");
   if (base > propertyValue + .01)
     throw new Error("Cataluña: la base de la participación no puede superar el valor fiscal total del inmueble.");
-  const source = "Decreto legislativo 1/2024, libro sexto del Código tributario de Cataluña; Decreto-ley 5/2025; Ley 8/2025; Resolución PRE/415/2026; criterios ATC/DGTJ vigentes según fecha de devengo.";
+  const source = "Decreto legislativo 1/2024, libro sexto del Código tributario de Cataluña; Decreto-ley 5/2025; Ley 8/2025; Resoluciones PRE/415/2026 y PRE/3375/2026; criterios ATC/DGTJ vigentes según fecha de devengo.";
   const isHabitual = use === "habitual";
   const income = finite(x.cataloniaIncome,-1);
   const extraChildren = finite(x.cataloniaExtraChildren,0);
@@ -59,7 +59,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
     if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
     if (yes(x.cataloniaWholeBuilding) && share < 1) throw new Error("Cataluña: varios adquirentes con condición distinta y edificio completo; separar las tarifas TGT/TEH por sujeto pasivo.");
-    return {tax:base*.20*share + ordinaryTax*(1-share),reason:"Tarifa TGT del 20 % solo sobre la participación del adquirente que ya era gran tenedor antes del devengo; resto a tarifa general. Verificar número de inmuebles, superficie catastral residencial, zonas tensionadas y vivienda habitual excluida.",source};
+    return {tax:base*.20*share + ordinaryTax*(1-share),reason:"Tarifa TGT del 20 % sobre la participación del adquirente que ya era gran tenedor antes del devengo; el resto tributa por tarifa general. Se han contrastado los umbrales declarados de inmuebles, superficie residencial o viviendas en zona tensionada y las exclusiones marcadas.",source};
   }
   if (yes(x.cataloniaWholeBuilding)) {
     if (date < "2025-06-27") return defaultResult;
@@ -81,13 +81,13 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence","cataloniaVawg"].includes(profile))
     return defaultResult;
   if (profile==="under36" && age>=1 && age<=(date >= "2025-06-27" ? 35 : 32) && incomeOk && allBuyers)
-    return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de 35 años o menos, renta computable ≤36.000 € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
+    return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de "+(date >= "2025-06-27" ? "35" : "32")+" años o menos, renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
   if (profile==="family" && yes(x.cataloniaFamilyTitle) && incomeOk && allBuyers)
-    return {tax:base*.05,reason:"Tarifa TUF del 5 %: familia numerosa acreditada y renta computable dentro del límite de 36.000 € más 14.000 € por cada hijo que exceda del mínimo legal.",source};
+    return {tax:base*.05,reason:"Tarifa TUF del 5 %: familia numerosa acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (profile==="singleParent" && yes(x.cataloniaSingleParent) && incomeOk && allBuyers)
-    return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite de 36.000 € más el incremento legal de 14.000 € por cada hijo que exceda del mínimo de categoría especial.",source};
+    return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
-    return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤36.000 €.",source};
+    return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (date >= "2025-06-27" && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
   if (profile!=="none") return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."};
