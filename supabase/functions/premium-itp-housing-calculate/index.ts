@@ -205,7 +205,7 @@ function calc(x:Record<string,unknown>){
   const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue);
   const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
   if(clmCommon&&clmRuralStatus!=="no")throw new Error("Castilla-La Mancha: antes de aplicar un tipo reducido no rural, confirma que el municipio no está incluido en zonas de riesgo, intensa o extrema despoblación. Si está incluido o no puedes verificarlo, el tipo rural 5/4/3 requiere revisión municipal; la selección manual no aplicará automáticamente ese beneficio.");
-  if(clmCommon&&clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: confirma expresamente que no se incluyen garajes, trasteros u otros anejos ni contratos separados. Si la operación incluye anejos, las consultas 158/2026 y 173/2026 requieren una regla específica para el valor y la base de cada elemento; el simulador deriva el caso a revisión.");
+  if(clmCommon&&clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: la presencia de garajes o trasteros no excluye automáticamente el tipo reducido. Puede extenderse a un máximo de dos plazas de garaje y un trastero si forman una unidad de operación con la vivienda, están en el mismo edificio o complejo, se destinan al uso privativo y el valor conjunto no supera 240.000 €. Esta versión aún no recoge todos esos datos ni acredita la unidad de operación; el caso requiere revisión y no se calculará automáticamente.");
   if(clmCommon){
     if(clmOldestBuyerAge>0&&clmOldestBuyerAge<36){
       tax=base*.03;
