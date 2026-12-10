@@ -63,7 +63,8 @@
         andaluciaRentalAmounts: num("andalucia-alquiler"), andaluciaRentalHabitualEligible: $("andalucia-alquiler-habitual-ok")?.checked === true, andaluciaRentalContractHolder: $("andalucia-alquiler-contrato-ok")?.checked === true, andaluciaRentalLandlordNifAvailable: $("andalucia-alquiler-nif-ok")?.checked === true, andaluciaRentalVictimEligible: $("andalucia-alquiler-victima-ok")?.checked === true,
         andaluciaEcologicalDonations: num("andalucia-ecologico"), andaluciaEcologicalDonationEligible: $("andalucia-ecologico-ok")?.checked === true,
         andaluciaSportExpenses: num("andalucia-deporte"), andaluciaSportEligible: $("andalucia-deporte-ok")?.checked === true,
-        andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true
+        andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true,
+        andaluciaCeliacMembers: num("andalucia-celiacos"), andaluciaCeliacEligible: $("andalucia-celiac-ok")?.checked === true, andaluciaCeliacMedicalId: $("andalucia-celiac-medical-id")?.value?.trim() || ""
       };
       const response = await fetch(SUPABASE_URL + "/functions/v1/premium-irpf-calculate", {
         method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
@@ -97,6 +98,7 @@
         ["Deducción Andalucía · donativos ecológicos", -result.andaluciaEcologicalDonationDeduction],
         ["Deducción Andalucía · práctica deportiva", -result.andaluciaSportDeduction],
         ["Deducción Andalucía · gastos veterinarios", -result.andaluciaVeterinaryDeduction],
+        ["Deducción Andalucía · enfermedad celíaca", -result.andaluciaCeliacDeduction],
         ["Total deducciones autonómicas Andalucía aplicadas", -result.andaluciaDeductionsApplied],
         ["Deducción por rentas obtenidas en Ceuta/Melilla", -result.ceutaMelillaDeduction],
         ["Retenciones introducidas", -result.withheld]
