@@ -155,7 +155,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     reason += " No se aplica el tipo del 5 % del art. 31.1.a/f porque la base imponible total de la transmisión supera los 200.000 €.";
   }
   if (use === "habitual" && !propertyRule && residenceCommitment && base <= 200000) {
-    reason += " No se aplica el tipo del 5 % ni los tipos personales del 1 % porque no se ha declarado la ausencia de otra vivienda ni el compromiso de transmitirla en escritura pública dentro de dos años.";
+    reason += " No se aplica el tipo del 5 % ni los tipos personales del 1 % porque no se ha declarado la ausencia de otra vivienda ni el compromiso de transmitir en escritura pública todas las viviendas o derechos incompatibles dentro de dos años.";
   }
   if (use === "habitual" && !residenceCommitment && base <= 200000) {
     reason += " No se aplican los tipos reducidos vinculados a vivienda habitual porque no se ha confirmado el destino y compromiso de vivienda habitual.";
