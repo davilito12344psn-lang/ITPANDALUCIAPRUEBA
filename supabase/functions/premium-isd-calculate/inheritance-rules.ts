@@ -222,6 +222,9 @@ export function calculateInheritanceDistribution(
   input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[]; housingResidenceOwnedValue?: bigint },
 ) {
   const allocations = validateBeneficiaryAllocation(input.beneficiaries);
+  const housingOwnedValue = input.housingResidenceOwnedValue ?? 0n;
+  if (housingOwnedValue < 0n || housingOwnedValue > input.assets) throw new Error("El valor de la vivienda habitual atribuible al causante no puede superar el caudal inventariado.");
+  const housingAllocations = allocateAssetValueByBeneficiary(housingOwnedValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
   let individual = 0n, reduction = 0n, taxable = 0n, gross = 0n, preBonus = 0n, due = 0n;
   // Allocate integer cents with the largest-remainder method so every cent
   // of the estate is assigned exactly once, even with many fractional shares.
@@ -242,7 +245,7 @@ export function calculateInheritanceDistribution(
       group: beneficiary.group,
       disabilityGrade: beneficiary.disabilityGrade,
       disabilityEvidenceReviewed: beneficiary.disabilityEvidenceReviewed,
-      housingResidenceValue: input.housingResidenceOwnedValue === undefined ? 0n : divRound(input.housingResidenceOwnedValue * beneficiary.share, 10000n),
+      housingResidenceValue: housingAllocations[index].value,
       housingResidenceEligible: beneficiary.housingResidenceEligible,
       housingMaintenanceConfirmed: beneficiary.housingMaintenanceConfirmed,
     });
