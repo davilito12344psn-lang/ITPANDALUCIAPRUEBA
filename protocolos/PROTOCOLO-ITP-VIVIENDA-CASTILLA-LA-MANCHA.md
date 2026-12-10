@@ -306,3 +306,26 @@ URLs de los documentos 2025:
 ### 14.4 Estado
 
 La fuente oficial más reciente ya está identificada, pero todavía no se ha completado una extracción íntegra y cotejada de las cinco tablas 2025 frente a los anexos ITP. No se habilitan aún los tipos rurales 5/4/3 en el motor. Se mantiene la resolución territorial server-side como requisito obligatorio y el bloqueo preventivo para selecciones desconocidas o ambiguas.
+
+
+
+### 15. Adenda de verificación documental de listados 2025 — versión 1.4 (10-12-2026)
+
+La búsqueda de las publicaciones oficiales ha permitido corregir y precisar las rutas de algunos PDF y confirmar que las tablas de 2025 no son simples listados de municipios: en Cuenca mantienen filas separadas por núcleo con el mismo código INE y pueden asignar categorías diferentes dentro del mismo término municipal.
+
+**Rutas oficiales verificadas en resultados indexados del Portal Tributario:**
+- Albacete: [ab-renta-2025_1.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/ab-renta-2025_1.pdf). La ruta anterior sin sufijo no es la que devuelve el documento provincial consultado.
+- Ciudad Real: [cr-renta-2025.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/cr-renta-2025.pdf).
+- Cuenca: [cu-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/default/files/documentos/pdf/20260331/cu-renta-2025_0.pdf).
+- Guadalajara: [gu-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/default/files/documentos/pdf/20260331/gu-renta-2025_0.pdf).
+- Toledo: [to-renta-2025_0.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/to-renta-2025_0.pdf).
+
+La página de Campaña de Renta 2025 de la JCCM explica que la clasificación se basa en los artículos 11 a 15 de la Ley 2/2021 y el Decreto 108/2021, y remite a la relación de municipios o núcleos del medio rural. La propia finalidad de las tablas es el IRPF 2025; por ello siguen siendo fuente comparativa de la clasificación geográfica, no fuente directa del porcentaje de TPO.
+
+**Comprobación de granularidad en la tabla de Cuenca 2025:** la tabla separa el código INE 16078 en filas distintas: Cuenca-Cólliga, Cuenca-Cuenca, Cuenca-La Melgosa, Cuenca-Mohorte, Cuenca-Nohales, Cuenca-Tondos, Cuenca-Valdecabras y Cuenca-Villanueva de los Escuderos. Las categorías de zona varían entre filas (por ejemplo, Cólliga aparece en extrema despoblación; Cuenca capital y Nohales figuran como urbanas; Tondos aparece en extrema despoblación). Esta evidencia confirma que una resolución basada únicamente en el código INE 16078 produciría asignaciones incorrectas. Además, la nota del PDF indica que para determinadas deducciones IRPF se considera la población total del municipio; esa regla de población IRPF no se traslada al ITP.
+
+**Comprobación de Hellín en Albacete 2025:** el PDF identifica expresamente los núcleos Agra, Agramón, Cancarix, Cañada de Agra, La Horca, Las Minas, Minateda, Mingogil, Nava Campaña, Rincón del Moro y Torre Uchea. La nota de población total de Hellín está referida a la aplicación de las deducciones autonómicas del IRPF y no decide por sí sola el tratamiento de TPO.
+
+**Consecuencia técnica:** el catálogo futuro debe ser de granularidad localidad/núcleo y conservar cada fila oficial; nunca debe colapsar filas de igual INE. Para el tipo rural ITP se exigirá correspondencia exacta con el ámbito territorial que establezca la fuente ITP/AJD y el Decreto 108/2021. Cuando la fuente ITP/AJD y el listado IRPF 2025 no coincidan, se conservará la discrepancia como incidencia y se bloqueará la asignación automática hasta resolverla con la norma/anexo competente.
+
+**Estado:** se han corregido rutas y documentado dos casos concretos que prueban la necesidad de granularidad por núcleo. No se ha generado todavía un catálogo exhaustivo ni se habilitan los tipos 5/4/3. Continúan pendientes la extracción completa de las cinco provincias, la comparación fila a fila con los anexos ITP/AJD y el Decreto 108/2021, y la validación jurídica/técnica antes de cambiar el motor.
