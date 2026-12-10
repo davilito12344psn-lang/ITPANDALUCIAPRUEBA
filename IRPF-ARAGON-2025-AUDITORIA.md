@@ -384,3 +384,10 @@ Fuente AEAT: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-fo
 La deducción por gastos de guardería tiene un límite por cada hijo inscrito (250 € si está inscrito antes de cumplir 3 años; 125 € en el ejercicio en que cumple 3 años) y exige que la suma de las bases liquidables general y del ahorro sea inferior a 35.000 € en tributación individual, además de base imponible del ahorro ≤4.000 €. El motor Premium no admite tributación conjunta ni prorrateo, y su captura solo recoge el gasto de un descendiente: se ha añadido validación estricta `children===1` para impedir aplicar el límite de un hijo cuando se introducen varios, y se ha corregido el umbral para usar `taxable` (base liquidable general) en vez de `net` (base imponible general). La limitación a un único descendiente se muestra también en la interfaz.
 
 Fuente AEAT, Manual Renta 2025, «Por gastos de guardería de hijos menores de 3 años»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-guarderia-hijos-menores-3-anos.html
+
+
+### Precisión adicional: residencia en asentamiento de riesgo extremo
+
+La deducción de 600 € (casilla 1850) no se limita a residir en un asentamiento de rango X: también exige que el Índice Sintético de Desarrollo Territorial (ISDT) del asentamiento sea inferior a 100 y mantener residencia habitual en el ejercicio y los cuatro siguientes. Se ha añadido expresamente esta condición a la confirmación de la interfaz. El motor no consulta automáticamente el padrón/listado oficial ni verifica el ISDT; la elegibilidad depende de la declaración expresa del contribuyente y debe acreditarse documentalmente.
+
+Fuente AEAT, Manual Renta 2025, «Por residencia en determinados municipios»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/residencia-determinados-municipios.html
