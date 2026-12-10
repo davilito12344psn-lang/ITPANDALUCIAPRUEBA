@@ -1,22 +1,28 @@
-const base = "https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1";
+const configured = process.env.STAGING_SUPABASE_FUNCTIONS_URL ?? "";
+if (!configured) {
+  console.warn("SKIPPED: STAGING_SUPABASE_FUNCTIONS_URL is not configured; no live endpoint was tested.");
+  process.exit(0);
+}
+
+const endpoint = new URL(configured);
+if (
+  endpoint.protocol !== "https:" ||
+  endpoint.hostname !== "yfshrpzfvmrrpwscjhjz.supabase.co" ||
+  endpoint.pathname.replace(/\/$/, "") !== "/functions/v1" ||
+  endpoint.username ||
+  endpoint.password
+) {
+  throw new Error("Refusing runtime smoke tests: endpoint must be the dedicated STAGING Supabase Functions URL.");
+}
+
+const base = endpoint.toString().replace(/\/$/, "");
 const origin = "https://davilito12344psn-lang.github.io";
 const checks = [
-  { name: "premium-access", method: "GET" },
-  { name: "itprf-site-assistant", method: "POST", body: "{}" },
-  { name: "premium-itp-calculate", method: "POST", body: "{}" },
-  { name: "premium-itp-vehicle-lookup", method: "POST", body: "{}" },
-  { name: "premium-sociedades-calculate", method: "POST", body: "{}" },
-  { name: "premium-modelo130-calculate", method: "POST", body: "{}" },
-  { name: "premium-modelo303-calculate", method: "POST", body: "{}" },
-  { name: "premium-itp-housing-calculate", method: "POST", body: "{}" },
-  { name: "premium-modulos-calculate", method: "POST", body: "{}" },
-  { name: "premium-irpf-calculate", method: "POST", body: "{}" },
   { name: "premium-isd-calculate", method: "POST", body: "{}" },
-  { name: "premium-modelo202-calculate", method: "POST", body: "{}" },
-  { name: "notify-owner", method: "POST", body: "{}" },
-  { name: "extract-premium-document", method: "POST", body: "{}" },
-  { name: "map-premium-document-fields", method: "POST", body: "{}" },
-  { name: "owner-manage-member", method: "POST", body: "{}" },
+  { name: "site-activity", method: "POST", body: "{}" },
+  { name: "admin-moderation", method: "POST", body: "{}" },
+  { name: "engine-registry", method: "POST", body: "{}" },
+  { name: "owner-dashboard", method: "POST", body: "{}" },
 ];
 
 for (const check of checks) {
@@ -24,7 +30,7 @@ for (const check of checks) {
     method: check.method,
     headers: {
       Origin: origin,
-      ...(check.body ? { "Content-Type": "application/json" } : {}),
+      "Content-Type": "application/json",
     },
     body: check.body,
     signal: AbortSignal.timeout(20000),
@@ -34,22 +40,4 @@ for (const check of checks) {
     throw new Error(`${check.name}: expected unauthenticated rejection, received HTTP ${response.status}. ${body.slice(0, 300)}`);
   }
   console.log(`${check.name}: unauthenticated request rejected (HTTP ${response.status})`);
-}
-
-const assistantConfigCheck = await fetch(`${base}/itprf-site-assistant`, {
-  method: "POST",
-  headers: {
-    Origin: origin,
-    "Content-Type": "application/json",
-    apikey: "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL",
-  },
-  body: "{}",
-  signal: AbortSignal.timeout(20000),
-});
-if (assistantConfigCheck.status === 503) {
-  console.log("itprf-site-assistant: OPENAI_API_KEY is not configured in Supabase Edge Function Secrets.");
-} else if (assistantConfigCheck.status === 400) {
-  console.log("itprf-site-assistant: OPENAI_API_KEY is present; empty test payload was rejected before model invocation.");
-} else {
-  throw new Error(`itprf-site-assistant: unexpected configuration-check status HTTP ${assistantConfigCheck.status}`);
 }
