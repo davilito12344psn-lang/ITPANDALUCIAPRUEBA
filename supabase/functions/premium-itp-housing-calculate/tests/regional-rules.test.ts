@@ -100,8 +100,8 @@ Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluid
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
-  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgage+0.01>=appraisalValue*.60;"),
-    "La bonificación del 100 % exige un préstamo con garantía hipotecaria de al menos el 60 % del valor de tasación.");
+  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgageFinancialEntity&&balearicMortgage+0.01>=appraisalValue*.60;"),
+    "La bonificación del 100 % exige un préstamo de entidad financiera con garantía hipotecaria de al menos el 60 % del valor de tasación.");
   assert(engine.includes("balearicAge=age>0&&age<30"), "El colectivo joven de la bonificación del 100 % es menor de 30 años.");
 });
 
