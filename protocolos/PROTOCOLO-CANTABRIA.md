@@ -213,8 +213,11 @@ Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=2026043
 - Préstamos con garantía hipotecaria: **2 %** (determinar sujeto pasivo conforme a normativa estatal vigente, no asumir que es el prestatario).
 - Tipo reducido **0,1 %** para ciertos documentos notariales de adquisición de vivienda habitual si concurre familia numerosa/monoparental, discapacidad 33–64 % o vivienda en municipio de riesgo de despoblamiento, sujeto a requisitos específicos de copropiedad y solicitud.
 - Viviendas de Protección Pública no exentas: **0,1 %** en los actos/contratos relacionados.
+- Vivienda habitual de adquirente con discapacidad igual o superior al 65 %: **0,05 %**, sujeto a la regla de copropiedad cuando proceda.
 - Renuncia expresa a exención IVA en escritura: **2 %**.
-- Hay regímenes específicos para sociedades mercantiles de jóvenes empresarios y para inmuebles de uso productivo en polígonos/parques empresariales; deben extraerse completos antes de programar.
+- Regímenes especiales: sociedad de jóvenes empresarios (**0,1 %**), inmuebles productivos en polígonos/parques empresariales (**0,5 %**, con posible **0,1 %** si se generan más de 100 empleos directos), y garantía recíproca/entidad pública empresarial participada al menos al 95 % (**0,3 %**).
+- En préstamos con garantía hipotecaria, el sujeto pasivo es el prestamista, no el prestatario, conforme al artículo 29 del RDL 1/1993 tras el RDL 17/2018.
+- Los tipos reducidos deben tratarse con el límite legal de 300.000 € y las condiciones documentales aplicables; no extrapolar ese límite a tipos ordinarios sin base legal.
 - La adquisición de vivienda habitual por sí sola puede dar 1 %; el 0,1 % requiere acreditar uno de los supuestos especiales. No aplicar ambos simultáneamente.
 Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
 
@@ -397,3 +400,39 @@ Fuentes oficiales:
 - **Comprobaciones manuales pendientes para el final:** validación documental de usufructo/participaciones; contraste del listado de municipios de despoblamiento; prueba de la Oficina Virtual ACAT y del Modelo 621/601; revisión colegiada de supuestos especiales; aprobación del coordinador y autorización de despliegue Supabase.
 
 **Conclusión:** el protocolo documental está elaborado y la parte automatizable de ITP vivienda/vehículos ha avanzado con pruebas verificadas. Cantabria todavía NO está terminada ni habilitada en producción; permanecen pendientes ISD, AJD, lista municipal rural, CodeQL/Pages y despliegue autorizado de la función Supabase.
+
+
+## 27. Motor AJD Cantabria — núcleo aislado y pruebas (10/12/2026)
+
+Se ha añadido en la rama `work/cantabria-ajd-engine`:
+- `supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts`: núcleo regional independiente.
+- `supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts`: pruebas Deno.
+- `.github/workflows/cantabria-ajd-tests.yml`: type-check y regresión aislados.
+
+### Reglas modeladas
+- Documentos notariales ordinarios evaluables, inscribibles y no sujetos a ISD/TPO/OS: 1,5 %.
+- Escritura de adquisición de vivienda habitual: 1 % ordinario. Este tipo se conserva sobre toda la base y no se cambia al 1,5 % por superar 300.000 €.
+- Vivienda habitual con circunstancias personales o municipales legalmente previstas: 0,1 %.
+- Vivienda habitual con discapacidad igual o superior al 65 %: 0,05 %.
+- Vivienda de Protección Pública no exenta: 0,1 %, modelada como supuesto separado porque el artículo 13.5 no exige que sea vivienda habitual.
+- Renuncia expresa a la exención de IVA: 2 %.
+- Préstamo con garantía hipotecaria: 2 %, con sujeto pasivo prestamista conforme al artículo 29 del RDL 1/1993, modificado por RDL 17/2018.
+
+### Salvaguardas implementadas
+- Exige base imponible AJD confirmada y, en beneficios inmobiliarios con límite, valor total del inmueble.
+- No calcula automáticamente el exceso de base reducida si la base AJD y el valor total del inmueble no coinciden: lo bloquea para revisión jurídica.
+- Exige acreditación de elegibilidad, solicitud expresa cuando corresponda y confirmación de las reglas de copropiedad por discapacidad.
+- Impide atribuir al prestatario la cuota del préstamo hipotecario.
+- Bloquea, sin estimación automática, los regímenes especiales de jóvenes empresarios, polígonos/parques empresariales, sociedades de garantía recíproca/entidades públicas y la deducción de tasa de valoración previa, hasta modelar todos sus requisitos.
+
+### Validación
+Workflow `Cantabria AJD - pruebas de regresión`, commit `25977de72cf858a32e024da9a64395b201078c98`: **type-check correcto; 14 passed / 0 failed**. La suite cubre tipo general, vivienda habitual ordinaria, 0,1 %, 0,05 %, VPP, préstamo hipotecario y sujeto pasivo, renuncia a exención de IVA, límite de 300.000 €, copropiedad y bloqueos conservadores.
+
+**Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se integra en `main` ni se despliega en Supabase.
+
+### Pendiente de desarrollo
+1. Extraer y modelar los regímenes empresariales de los apartados 8 y 10 del artículo 13, incluidos los compromisos de mantenimiento, empleo, domicilio fiscal, actividad y subsanaciones.
+2. Modelar la deducción de la tasa de valoración previa del apartado 12, con controles de identidad, vigencia, deuda mínima y documentación.
+3. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
+4. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración y revisión del coordinador.
+5. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
