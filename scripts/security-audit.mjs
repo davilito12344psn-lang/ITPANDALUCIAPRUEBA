@@ -360,6 +360,39 @@ for (const name of ["extranjeria-premium", "legal-review-admin"]) {
   if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
+
+const privateSchemaMigrationPath = "supabase/migrations/20261210111000_lock_down_private_schema_client_access.sql";
+try {
+  const privateSchemaMigration = read(privateSchemaMigrationPath);
+  for (const required of [
+    "SECURITY DEFINER",
+    "SET search_path TO ''",
+    "REVOKE USAGE ON SCHEMA private FROM anon",
+    "REVOKE EXECUTE ON FUNCTION private.modelo303_normative_status_data() FROM PUBLIC, anon, authenticated, service_role",
+    "REVOKE EXECUTE ON FUNCTION private.audit_service_access_change() FROM PUBLIC, anon, authenticated, service_role",
+    "REVOKE EXECUTE ON FUNCTION private.marcar_expediente_eliminado() FROM PUBLIC, anon, authenticated, service_role",
+    "REVOKE EXECUTE ON FUNCTION private.set_business_default_seats() FROM PUBLIC, anon, authenticated, service_role",
+    "has_schema_privilege('anon', 'private', 'USAGE')",
+    "has_function_privilege('authenticated', 'private.es_dueno_gestoria(uuid)', 'EXECUTE')",
+  ]) {
+    if (!privateSchemaMigration.includes(required)) fail(`${privateSchemaMigrationPath}: missing private-schema hardening control ${required}`);
+  }
+} catch { fail(`${privateSchemaMigrationPath}: missing private-schema hardening migration`); }
+
+try {
+  const smoke = read("scripts/security-runtime-smoke.mjs");
+  if (!smoke.includes("STAGING_SUPABASE_FUNCTIONS_URL")) fail("security-runtime-smoke.mjs: staging URL must be explicit");
+  if (!smoke.includes("yfshrpzfvmrrpwscjhjz.supabase.co")) fail("security-runtime-smoke.mjs: exact staging project allowlist missing");
+  if (smoke.includes("mlfdqdroqtzptfjbgbjt")) fail("security-runtime-smoke.mjs: production project reference must never be embedded");
+  if (!smoke.includes("SKIPPED: STAGING_SUPABASE_FUNCTIONS_URL is not configured")) fail("security-runtime-smoke.mjs: must skip rather than fall back to production when staging is unconfigured");
+} catch { fail("security-runtime-smoke.mjs: missing safe staging-only runtime smoke test"); }
+
+try {
+  const workflow = read(".github/workflows/security-audit.yml");
+  if (!workflow.includes('branches: [main, "audit/**"]')) fail("security-audit.yml: audit branch pushes must run static security checks");
+  if (!workflow.includes("STAGING_SUPABASE_FUNCTIONS_URL: ${{ secrets.STAGING_SUPABASE_FUNCTIONS_URL }}")) fail("security-audit.yml: runtime smoke tests must receive the explicit STAGING endpoint");
+} catch { fail("security-audit.yml: missing security audit workflow"); }
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
