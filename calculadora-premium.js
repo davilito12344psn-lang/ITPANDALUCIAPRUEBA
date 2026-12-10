@@ -144,16 +144,16 @@
           choice.type = 'button';
           choice.className = 'itp-boe-result';
           const period = row.commercialStart
-            ? String(row.commercialStart) + '–' + (row.commercialEnd || 'actualidad')
+            ? String(row.commercialStart) + '–' + (row.commercialEnd || 'sin fin indicado')
             : 'Periodo no indicado';
           const tech = [
             period,
             row.engineCc ? Number(row.engineCc).toLocaleString('es-ES') + ' cc' : '',
             row.cylinders ? row.cylinders + ' cilindros' : '',
             fuelLabels[row.engineType] || row.engineType || '',
-            row.powerKw ? row.powerKw + ' kW' : '',
+            row.powerKw ? Number(row.powerKw).toLocaleString('es-ES') + ' kW' : '',
             row.powerCv ? row.powerCv + ' CV' : '',
-            row.cvf ? 'CVF ' + row.cvf : ''
+            row.cvf ? 'CVF ' + Number(row.cvf).toLocaleString('es-ES') : ''
           ].filter(Boolean).join(' · ');
           const title = document.createElement('strong');
           title.textContent = row.modelType;
