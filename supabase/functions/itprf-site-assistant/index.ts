@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { BodyTooLargeError, hmacSha256Hex, readBodyWithinLimit } from "./security.ts";
+import { BodyTooLargeError, hmacSha256Hex, readBodyWithinLimit, resolveRateLimitIdentity } from "./security.ts";
 const ALLOWED_ORIGIN = "https://davilito12344psn-lang.github.io";
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_UPSTREAM_BYTES = 64 * 1024;
@@ -103,7 +103,7 @@ Deno.serve(async(req:Request)=>{
  try{
   // Solo se confía en cf-connecting-ip del proxy; nunca en x-forwarded-for del cliente.
   const cfIp=req.headers.get("cf-connecting-ip");
-  const ipMaterial=cfIp&&/^[0-9a-fA-F:.]{2,80}$/.test(cfIp)?cfIp:"unavailable";
+  const ipMaterial=resolveRateLimitIdentity(cfIp,crypto.randomUUID());
   const ipHash=await hmacSha256Hex(serviceKey,ipMaterial);
   if(!await consumeSharedQuota(ipHash)) return json({error:"El asistente ha alcanzado temporalmente su límite de consultas. Espera un poco y vuelve a intentarlo."},429);
   const raw=await readBodyWithinLimit(req,MAX_REQUEST_BYTES);
