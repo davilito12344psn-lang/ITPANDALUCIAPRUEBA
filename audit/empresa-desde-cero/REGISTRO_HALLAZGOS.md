@@ -10,7 +10,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | ID | Prioridad | Hallazgo resumido | Estado de auditoría |
 |---|---|---|---|
 | EMP-001 | Media | Simulador permite capital SL/SLU inferior a 1 €. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
-| EMP-002 | Media | Operaciones UE y terceros países agrupadas; no distingue bienes/servicios ni compras/ventas. | Confirmado por código; pendiente de diseño y corrección. |
+| EMP-002 | Media | Operaciones UE y terceros países agrupadas; no distingue bienes/servicios ni compras/ventas. | Corregido en rama aislada con seis rutas; pendiente de revisión en navegador y fusión. |
 | EMP-003 | Baja | Falta indicar que el alta RETA puede tramitarse hasta 60 días antes. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Confirmado como mejora informativa. |
