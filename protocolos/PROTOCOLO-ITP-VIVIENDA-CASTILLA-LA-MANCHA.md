@@ -357,3 +357,14 @@ Esta fuente es especialmente prometedora porque no solo contiene la zonificació
 6. Implementar la resolución en servidor a partir de identificador territorial validado o localización contrastada; jamás aceptar del navegador un tipo, categoría o porcentaje.
 
 **Estado:** fuente oficial identificada y esquema documentado; todavía no se ha recuperado ni auditado el conjunto íntegro de entidades y valores F10. No se habilitan los tipos rurales en el motor hasta superar todas las comprobaciones anteriores.
+
+
+### 17. Consulta 173/2026 y adquisiciones separadas de anexos — revisión de alcance (10-12-2026)
+
+La ficha oficial de Consultas Tributarias identifica la Consulta 173/2026 con este supuesto: vivienda por 232.000 €, dos plazas de garaje y un trastero por 27.000 € mediante compraventa independiente, y un único préstamo hipotecario por 259.000 €. La pregunta es si puede aplicarse el 3 % únicamente a la vivienda por quedar esta por debajo de 240.000 €, tributando los anexos por separado.
+
+La ficha enlaza el documento 173-2026-itpajd-tpo.pdf, pero la descarga directa no ha podido leerse en esta revisión. Por tanto, no se atribuye todavía una conclusión a la Consulta 173/2026 ni se programa una regla basada únicamente en el resumen.
+
+La Consulta 158/2026 sí contiene un criterio administrativo transcrito sobre adquisiciones conjuntas de vivienda y anexos: hasta dos garajes y un trastero, unidad de operación, mismo edificio o complejo, uso privativo accesorio y límite conjunto de 240.000 €. Sin embargo, la propia consulta 158/2026 declara que su respuesta es meramente informativa y no vinculante. Su criterio no resuelve automáticamente el supuesto distinto de compraventas independientes descrito en la Consulta 173/2026.
+
+**Regla de implementación provisional:** mantener bloqueo/revisión manual para cualquier adquisición con anexos, compraventas separadas, préstamo único que financie varios bienes o discrepancia entre valor individual y valor conjunto. No aplicar el 3 % solo a la vivienda ni separar bases hasta recuperar y analizar íntegramente la Consulta 173/2026 y verificar su encaje con los artículos 19.2 y 19.9 vigentes. No cambiar el comportamiento conservador actual del motor.
