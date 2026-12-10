@@ -176,3 +176,27 @@ Deno.test("Canarias: la interfaz advierte cuando hay perfiles de beneficio disti
   assert(html.includes("esta simulación admite un único perfil de beneficio por cálculo"), "Debe advertir que cada simulación admite un solo perfil de beneficio.");
   assert(html.includes("realiza cálculos separados por cada participación"), "Debe indicar que los perfiles diferentes se calculan por separado.");
 });
+
+
+Deno.test("Canarias: el beneficio personal no elimina el 5 % ordinario de las participaciones restantes", () => {
+  const family = calculate({
+    base: 180000,
+    eligibleBuyerShare: 0.5,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 46455,
+    canariasAllBuyers: true,
+  });
+  // 50% al 1% por familia numerosa y 50% al 5% ordinario: cuota total 5.400 €.
+  near(family.tax, 5400, "La mitad no beneficiaria conserva el 5 % de vivienda habitual");
+  const vpo = calculate({
+    base: 180000,
+    eligibleBuyerShare: 0.25,
+    profile: "vpo",
+    firstHome: true,
+    canariasVpoCertificate: true,
+    canariasAllBuyers: true,
+  });
+  // 25% al 0% VPO y 75% al 5% ordinario: cuota total 6.750 €.
+  near(vpo.tax, 6750, "La parte no beneficiaria VPO conserva el 5 % ordinario");
+});
