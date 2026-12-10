@@ -500,7 +500,7 @@ Se preparó la implementación en la rama `security/assistant-hardening-20261210
 **CI en el commit `299ee3694de0367cfe72de84d90cbea788e1126a` de la rama de código:**
 - `Security audit`: SUCCESS; auditoría estática, política JWT explícita y smoke checks de rechazo no autenticado completados.
 - `Assistant security checks`: SUCCESS; `deno check`, `deno test` y pruebas HTTP de STAGING completados.
-- `CodeQL security analysis`: seguía `in_progress` en la última consulta; no se atribuye resultado hasta su finalización.
+- `CodeQL security analysis`: SUCCESS; el análisis JavaScript/TypeScript terminó correctamente.
 - Se corrigió el script de auditoría estática para reconocer el formato real del código minificado y distinguir el nombre de una variable de entorno server-side de un valor secreto literal. Se añadieron comprobaciones explícitas para cuota compartida, límite de cuerpo, timeout y cabecera de IP confiable; no se eliminaron controles de seguridad.
 
 **Pendiente antes de considerar apto el cambio para producción:** esperar resultado CodeQL; revisar las alertas finales; probar concurrencia/limitación global y diaria con una estrategia aislada; confirmar configuración de secretos de OpenAI en STAGING sin leer sus valores; y realizar revisión funcional del frontend antes de conectarlo. No se ha modificado el frontend ni se ha conectado producción al endpoint de STAGING.
