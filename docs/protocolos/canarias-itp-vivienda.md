@@ -336,3 +336,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade `.github/workflows/codeql-canarias.yml`, workflow aislado de CodeQL para JavaScript/TypeScript con consultas `security-extended`, limitado a los archivos del simulador Premium de vivienda y su módulo autonómico.
 - La existencia del workflow no equivale a una ejecución satisfactoria: debe comprobarse un run completado y revisar sus alertas antes de solicitar integración.
 - Fuente normativa oficial: Decreto Legislativo 1/2009, arts. 36, 37 y 38, texto consolidado BOE actualizado a 29/12/2025: https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1
+
+
+### Validación defensiva del módulo autonómico — 10/12/2026
+- El módulo de cálculo canario valida de forma autónoma, además de las validaciones de la Edge Function, las tres magnitudes de renta, los contadores de mínimo familiar e hijos adicionales y la edad del contribuyente.
+- Se mantiene `-1` únicamente como marcador de dato de renta/edad no informado; no se aceptan rentas negativas reales, edades decimales ni contadores fraccionarios.
+- Se añade una prueba unitaria de validación directa del módulo para valores negativos, no finitos, fuera de rango y edad cero válida.
+- La suite queda ampliada de 28 a 29 pruebas. La ejecución CI de esta nueva versión todavía debe confirmarse; no se da por superada hasta disponer del resultado de GitHub Actions.
+- Commit de endurecimiento: `a7ec194b98e629a894e15bcdea47612473497561`; commit de prueba: `da81373efcd68891b819a8edcd24e03d305a7c69`.
