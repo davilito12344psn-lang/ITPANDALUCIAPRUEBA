@@ -1,0 +1,42 @@
+name: Castilla y León housing validation
+
+concurrency:
+  group: cyl-housing-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - '.github/workflows/castilla-y-leon-housing-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - '.github/workflows/castilla-y-leon-housing-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  castilla-y-leon-housing:
+    name: Validate Castilla y León housing rules and regressions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Premium housing Edge Function
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run Castilla y León safeguards
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/castilla-y-leon.test.ts
+      - name: Run shared regional regressions
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts supabase/functions/premium-itp-housing-calculate/tests/baleares-regression.test.ts supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts supabase/functions/premium-itp-housing-calculate/tests/asturias-rules.test.ts supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
