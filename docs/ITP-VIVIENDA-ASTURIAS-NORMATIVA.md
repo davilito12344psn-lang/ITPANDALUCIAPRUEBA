@@ -20,6 +20,8 @@ Esta ficha documenta los criterios normativos que debe aplicar el simulador Prem
 6. **Consultas vinculantes 7/2026 y 8/2026**, artículo 31 bis: el umbral general de gran tenedor computa el patrimonio residencial del adquirente en toda España; las cuotas en copropiedad se computan proporcionalmente. Para el umbral específico de zona tensionada solo se cuentan los inmuebles situados en esa zona:
    https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B7-2026.pdf/9c03209e-3377-797e-44dd-730c1d2b1f21#page=5
    https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B8-2026.pdf/db9f4d4a-2d0f-045e-d382-a77e4f7909bf#page=4
+7. **Ley del Principado de Asturias 5/2025, de Presupuestos Generales para 2026**, artículos 39.18 a 39.20: modifica el artículo 32 bis para incluir concejos en riesgo o crisis demográfica conforme al Decreto 83/2025 y suprime el apartado 4; deroga el artículo 31. Entrada en vigor general: 1 de enero de 2026:
+   https://www.boe.es/buscar/doc.php?id=BOE-A-2026-2888
 
 ## Reglas que deben reflejarse en el motor
 
@@ -56,13 +58,19 @@ Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor supe
 
 La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente.
 
-**Importante sobre el criterio rural vigente a 10/12/2026:** el artículo 32 bis.4 define a estos efectos los concejos como aquellos con población de hasta 20.000 habitantes cuya población se haya reducido al menos un 10 % desde el año 2000. No debe sustituirse este criterio tributario por las categorías demográficas del Decreto 83/2025. Existe un texto de proyecto presupuestario para 2027 que propone cambiar la referencia a la zonificación del Decreto 83/2025, pero ese proyecto no se trata como derecho vigente hasta su aprobación, publicación y entrada en vigor. Hasta integrar y contrastar la serie oficial de población por concejo, el simulador debe derivar este supuesto a revisión documental y no calcularlo automáticamente.
+**Criterio rural vigente para devengos de 2026:** la Ley 5/2025 modificó el artículo 32 bis.1 para incluir segundas o ulteriores transmisiones de vivienda habitual situadas en zonas rurales de concejos clasificados en riesgo de despoblamiento o en crisis demográfica conforme al Decreto 83/2025. Suprimió el antiguo apartado 4, por lo que ya no se utiliza el umbral anterior de 20.000 habitantes y caída del 10 % desde 2000. La clasificación oficial del Principado identifica 23 concejos en riesgo y 30 en crisis (53 en total); la calculadora solicita el concejo y lo valida en el servidor contra esa relación oficial.
+
+**Concejos en riesgo de despoblamiento (23):** Allande, Aller, Amieva, Belmonte de Miranda, Boal, Caso, Colunga, Degaña, Grandas de Salime, Ibias, Illano, Pesoz, Ponga, Proaza, Riosa, San Martín de Oscos, Santa Eulalia de Oscos, Somiedo, Taramundi, Teverga, Tineo, Villanueva de Oscos y Villayón.
+
+**Concejos en crisis demográfica (30):** Bimenes, Cabrales, Candamo, Cangas del Narcea, Castropol, Cudillero, Grado, Laviana, Lena, Valdés, Mieres, Morcín, Nava, Onís, Parres, Peñamellera Alta, Peñamellera Baja, Piloña, Pravia, Quirós, Las Regueras, Ribadedeva, Ribadesella, Salas, San Martín del Rey Aurelio, San Tirso de Abres, Sobrescobio, Soto del Barco, Tapia de Casariego y Yernes y Tameza.
+
+La clasificación demográfica se revisa cada dos años; el conjunto incorporado queda identificado como relación oficial 2026 y deberá revisarse cuando el Principado publique una nueva zonificación.
 
 **Anexos:** la guía oficial del Principado indica que el tipo del artículo 32 bis también se aplica a los anexos adquiridos conjuntamente, con el límite de un trastero y dos plazas de garaje por vivienda. La calculadora solicita confirmar este límite; si se supera o no se adquieren conjuntamente, bloquea el cálculo automático para separar las bases. La consulta 2/2024 sobre anexos se emitió antes de la modificación legal que incorporó expresamente el apartado 3, por lo que no se usa para negar la extensión actualmente recogida en la ley y en la guía oficial.
 
 ## Casos especiales fuera del cálculo automático ordinario
 
-Los artículos 28, 29, 30 y 31 contemplan supuestos específicos (transmisión global de empresas o negocios, determinadas transmisiones con exención de IVA, explotaciones agrarias prioritarias y adquisiciones por sociedades inmobiliarias para arrendamiento habitual). Deben identificarse y derivarse a revisión especializada si la operación coincide con ellos; no se deben tratar como una compraventa ordinaria de vivienda entre particulares.
+Los artículos 28, 29 y 30, así como los artículos 32 ter, 32 quáter, 32 quinquies, 32 sexies y 32 septies, contemplan supuestos específicos (transmisión global de empresas o negocios, determinadas transmisiones con exención de IVA, explotaciones o maquinaria agrarias, suelo rústico, terrenos para vivienda protegida y supuestos de empresa pública). El artículo 31 fue derogado por la Ley 5/2025 desde el 1 de enero de 2026; no se aplicará su antiguo régimen del 3 % para sociedades inmobiliarias. Deben identificarse y derivarse a revisión especializada si la operación coincide con ellos; no se deben tratar como una compraventa ordinaria de vivienda entre particulares.
 
 ## Criterio de implementación
 
