@@ -1,0 +1,33 @@
+name: ITP Vehículos Premium
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'calculadora.html'
+      - 'calculadora-premium.js'
+      - 'itp-vehiculos-premium-rules-2026.json'
+      - 'supabase/functions/premium-itp-calculate/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'calculadora.html'
+      - 'calculadora-premium.js'
+      - 'itp-vehiculos-premium-rules-2026.json'
+      - 'supabase/functions/premium-itp-calculate/**'
+
+jobs:
+  regional-rules:
+    name: Validate regional vehicle ITP rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the Premium Edge Function
+        run: deno check supabase/functions/premium-itp-calculate/index.ts
+      - name: Run regional ruleset tests
+        run: deno test --allow-read supabase/functions/premium-itp-calculate/tests/regional-rules.test.ts
