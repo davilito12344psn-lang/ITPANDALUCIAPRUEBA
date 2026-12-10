@@ -53,12 +53,12 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
 Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () => {
   assert(source.includes("function validIsoDate(value:string){"),
     "Debe existir la función estricta de validación de fecha ISO.");
-  assert(source.includes('if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;'),
+  assert(source.includes('if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;'),
     "La función de servidor debe exigir el formato ISO YYYY-MM-DD.");
   assert(source.includes('d.toISOString().slice(0,10)===value'),
     "La función de servidor debe rechazar fechas de calendario imposibles.");
   const validIsoDate = (value: string) => {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(value + "T00:00:00Z");
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   };
@@ -93,7 +93,7 @@ Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente
   const expression = "const familyPriorOk=aragonFamilyFirstHome||(aragonPriorHomeSold&&!!saleMin&&!!saleMax&&validIsoDate(aragonPriorHomeSaleDate)&&aragonPriorHomeSaleDate>=saleMin&&aragonPriorHomeSaleDate<=saleMax&&aragonPriorSurface>0&&aragonNewUsefulArea>aragonPriorSurface*1.10);";
   assert(source.includes(expression),
     "Debe existir la condición legal completa de vivienda anterior y primera vivienda.");
-  const validIsoDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+  const validIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(new Date(value + "T00:00:00Z").getTime())
     && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
   const eligible = (firstHome: boolean, sold: boolean, min: string, max: string, saleDate: string, prior: number, next: number) =>
@@ -280,7 +280,7 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
   const start = line!.indexOf("= /") + 2;
   const end = line!.lastIndexOf(".exec(text)");
   assert(start > 1 && end > start, "El extractor debe usar una expresión regular identificable y comprobable.");
-  const pattern = /Fecha de venta de la vivienda habitual anterior:\\s*(\\d{2}\\/\\d{2}\\/\\d{4}|\\d{4}-\\d{2}-\\d{2})/i;
+  const pattern = /Fecha de venta de la vivienda habitual anterior:\s*(\d{2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2})/i;
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 15/04/2025")?.[1] === "15/04/2025",
     "Debe reconocer la fecha española día/mes/año.");
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
