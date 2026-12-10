@@ -9,7 +9,7 @@
 <title>Administración | ITP Andalucía</title>
 <link rel="stylesheet" href="styles.css?v=20261209-motion1">
 <link rel="stylesheet" href="administracion.css?v=2">
-<link rel="stylesheet" href="paneles-premium.css?v=1">
+<link rel="stylesheet" href="paneles-premium.css?v=1">\n<link rel="stylesheet" href="service-access-control.css?v=1">
 </head>
 <body>
 <header class="navbar">
@@ -57,7 +57,7 @@
 <div id="creator-users-pagination" class="creator-users-pagination"></div>
 </article>
 </section>
-<section class="admin-section admin-grid">
+<section class="admin-section admin-surface service-access-panel" id="service-access-control">\n<div class="admin-section-title"><div><p class="eyebrow">PROPIETARIO Y ADMINISTRACIÓN · MFA</p><h2>Centro de control de servicios y permisos</h2><p>Consulta y modifica qué puede ver, crear, modificar, eliminar, descargar o administrar cada categoría. Los cambios se guardan en la matriz central de Supabase.</p></div><button id="service-access-reload" class="btn btn-secondary" type="button">Actualizar matriz</button></div>\n<div class="service-access-toolbar"><label for="service-role-filter">Categoría de acceso</label><select id="service-role-filter" aria-label="Seleccionar categoría de acceso"></select></div>\n<p id="service-access-status" class="service-access-status" role="status" aria-live="polite">Esperando verificación administrativa…</p>\n<div id="service-permissions-list" class="service-permissions-list"></div>\n<p class="admin-footnote">La matriz controla la disponibilidad funcional. Las operaciones sobre expedientes, documentos y datos personales siguen sujetas además a las políticas RLS específicas y a sus límites de titularidad, asignación y pertenencia a la Gestoría.</p>\n</section>\n<section class="admin-section admin-grid">
 <article class="admin-surface">
 <p class="eyebrow">CONTROL OPERATIVO</p><h2>Áreas de administración</h2>
 <ul class="admin-checklist">
@@ -65,7 +65,7 @@
 <li><span class="check-read">Consulta</span><div><strong>Expedientes</strong><small>Recuento agregado sujeto a la autorización de base de datos.</small></div></li>
 <li><span class="check-read">Consulta</span><div><strong>Comunicación</strong><small>Recuento de mensajes y avisos, sin abrir conversaciones privadas.</small></div></li>
 <li><span class="check-read">Activo</span><div><strong>Actividad de la web</strong><small>Accesos, páginas visitadas e interacciones autenticadas, visibles solo con autorización administrativa y MFA.</small></div></li>
-<li><span class="check-pending">Pendiente</span><div><strong>Roles y permisos</strong><small>Sin controles de asignación o modificación en esta fase.</small></div></li>
+<li><span class="check-read">Activo</span><div><strong>Roles y permisos</strong><small>Matriz central de servicios con edición protegida por MFA y RLS.</small></div></li>
 </ul>
 </article>
 <article class="admin-surface">
@@ -79,7 +79,7 @@
 </section>
 <section class="admin-section admin-surface admin-boundaries">
 <p class="eyebrow">LÍMITES DE ESTA FASE</p><h2>Protección de la titularidad y de las cuentas</h2>
-<p>Este panel no contiene acciones para cambiar propietarios, asignar o retirar rangos, modificar membresías, revocar sesiones, editar políticas de seguridad ni abrir expedientes de terceros. La titularidad y los permisos efectivos permanecen exactamente bajo el control actual del titular humano.</p>
+<p>La matriz permite configurar permisos de acceso a servicios. La asignación de rangos, la aprobación de solicitudes profesionales, las altas de Gestoría y los cambios de suscripción siguen separados y requieren sus flujos administrativos específicos. La titularidad de la plataforma no puede modificarse desde este panel.</p>
 </section>
 <section class="admin-section admin-surface admin-moderation" id="admin-user-moderation">
 <div class="admin-section-title"><div><p class="eyebrow">SEGURIDAD DE CUENTAS</p><h2>Suspender, expulsar y restaurar usuarios</h2></div><p>El CREADOR y el ADMINISTRADOR pueden suspender cuentas. La cuenta CREADOR queda protegida frente a sanciones desde este panel.</p></div>
@@ -122,6 +122,6 @@
 </main>
 <footer>© ITPRF Andalucía · Administración</footer>
 <script src="app.js?v=visitor-dashboard-20261210"></script>
-<script src="administracion.js?v=creator-dashboard-1" defer></script>
+<script src="administracion.js?v=creator-dashboard-1" defer></script>\n<script src="service-access-control.js?v=1" defer></script>
 <script src="ui-motion.js?v=2" defer></script>
 </body></html>
