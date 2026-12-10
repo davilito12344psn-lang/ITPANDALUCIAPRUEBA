@@ -36,9 +36,48 @@ function planFor(profile: any, isOwner: boolean) {
   if (profile?.nivel === "cliente") return "Cliente · sin suscripción identificada";
   return "Usuario · sin plan de pago asignado";
 }
+
+async function readJsonWithinLimit(req: Request, maxBytes = 4000): Promise<Record<string, unknown>> {
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Request body required.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("Request too large.");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid request.");
+  return parsed as Record<string, unknown>;
+}
+async function hashActorId(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function consumeOwnerDashboardQuota(actorHash: string): Promise<boolean> {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_owner_dashboard_quota", {
+    method: "POST",
+    headers: { "apikey": SERVICE_KEY, "Authorization": "Bearer " + SERVICE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_actor_hash: actorHash, p_limit: 30, p_window_seconds: 300 }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("Owner dashboard quota service unavailable.");
+  return await response.json() === true;
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
-  if (origin && origin !== SITE_ORIGIN) return reply({ error: "Origen no permitido." }, 403);
+  if (origin !== SITE_ORIGIN) return reply({ error: "Origen no permitido." }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
     "Access-Control-Allow-Origin": SITE_ORIGIN,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -70,14 +109,19 @@ Deno.serve(async (req: Request) => {
   const isSuspended = (suspension ?? []).some((s) => s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now()));
   if (isSuspended) return reply({ error: "La cuenta creadora está suspendida." }, 403);
 
-  let body: Record<string, unknown>;
   try {
-    const raw = await req.text();
-    if (raw.length > 4000) return reply({ error: "Solicitud demasiado grande." }, 413);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Solicitud no válida." }, 400);
-    body = parsed as Record<string, unknown>;
-  } catch { return reply({ error: "Solicitud no válida." }, 400); }
+    const allowed = await consumeOwnerDashboardQuota(await hashActorId(actor.id));
+    if (!allowed) return reply({ error: "Se ha alcanzado el límite de operaciones del panel. Espera unos minutos." }, 429);
+  } catch {
+    return reply({ error: "No se pudo verificar el límite de seguridad." }, 503);
+  }
+
+  let body: Record<string, unknown>;
+  try { body = await readJsonWithinLimit(req); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "Solicitud no válida.";
+    return reply({ error: message }, message === "Request too large." ? 413 : 400);
+  }
   const action = body.action;
   if (action === "overview") {
     const [{ count: totalUsers, error: countError }, { data: visits, error: visitError }] = await Promise.all([
