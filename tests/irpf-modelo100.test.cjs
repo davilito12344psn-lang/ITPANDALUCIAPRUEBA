@@ -1237,7 +1237,7 @@ test("Asturias 2025: transporte público nominal en concejo de riesgo, casilla 0
   assert.match(edge, /asturiasTransportDeduction=community==="Asturias"&&asturiasTransportEligible&&net<=35000\?round2\(Math\.min\(asturiasTransportExpenses,100\)\):0/);
   assert.match(edge, /modelo100Boxes\["0813"\]=asturiasTransportDeduction/);
   assert.match(edge, /asturiasTransportExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\)/);
   assert.match(client, /asturiasTransportExpenses: num\("asturias-transport-expenses"\)/);
   assert.match(client, /typeof result\.asturiasTransportDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-transport-expenses"/);
@@ -1260,7 +1260,7 @@ test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 
   assert.match(edge, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
   assert.match(edge, /modelo100Boxes\["1849"\]=asturiasEmancipationDeduction/);
   assert.match(edge, /asturiasEmancipationExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\)/);
   assert.match(client, /asturiasEmancipationExpenses: num\("asturias-emancipation-expenses"\)/);
   assert.match(client, /typeof result\.asturiasEmancipationDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-emancipation-expenses"/);
