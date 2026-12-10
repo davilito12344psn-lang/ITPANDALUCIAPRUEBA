@@ -305,3 +305,16 @@ El cotejo directo de la redacción original publicada en el BOE en 2021 con la r
 - Ley 8/2025, disposición final novena, apartado seis: https://www.boe.es/eli/es-an/l/2025/12/22/8
 
 **Estado:** corrección de alto impacto aplicada en la rama; pendiente de ejecución de pruebas Deno y revisión final.
+
+
+## 20. Verificación técnica de los módulos aislados
+
+Se ha compilado con TypeScript en modo estricto el código de los módulos de cálculo monetario y de requisitos de bonificación por donaciones. Se ha ejecutado un harness de pruebas en Node.js sobre esos mismos módulos:
+- 12 vectores de tarifa progresiva.
+- Conversión decimal a céntimos, redondeo de medio céntimo, notación científica y participación individual.
+- 14 escenarios temporales de bonificación (2025 frente a 2026).
+- 2 bloqueos expresos: categorías de activo contradictorias y entregas aplazadas.
+
+**Resultado del harness: todos los casos superados.** Esta comprobación no equivale a ejecutar `deno test` ni a compilar el archivo completo de la Edge Function con el runtime Supabase. La prueba Deno permanece preparada y la integración final continúa pendiente.
+
+La función Premium activa del proyecto se ha inspeccionado en modo lectura: sigue en versión 12 y conserva la implementación anterior con aritmética decimal `Number/Math.round`. Los cambios de esta rama no están desplegados ni activos en producción.
