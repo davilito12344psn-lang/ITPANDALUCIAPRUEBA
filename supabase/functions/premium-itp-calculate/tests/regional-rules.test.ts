@@ -41,6 +41,19 @@ Deno.test("La exclusión de vehículos históricos se aplica a la cuota mínima 
     "La regla aragonesa de cuotas fijas no debe introducir una exclusión no prevista en el artículo 121-6.");
 });
 
+Deno.test("Cantabria incluye el umbral exacto de cinco años para vehículos comerciales", () => {
+  assert(engine.includes('vehicleClass === "comercial" && registration !== null && isAtLeastYears(registration, purchase, 5)'),
+    "La tabla de Cantabria incluye desde cinco años; el aniversario exacto debe entrar en el tramo.");
+  assert(engine.includes("if (isOlderThanYears(registration!, purchase, 12))"),
+    "El tramo de más de doce años debe seguir teniendo prioridad.");
+});
+
+Deno.test("Canarias reserva las cuotas fijas a turismos no históricos", () => {
+  assert(engine.includes('region === "canarias" && vehicleClass === "turismo" && registration !== null && isOlderThanYears(registration, purchase, 10) && !isHistorical'),
+    "El art. 38 ter de Canarias limita las cuotas fijas a turismos de más de diez años y excluye históricos.");
+  assert(engine.includes('"canarias":0.055'), "El resto de transmisiones de vehículos debe usar el 5,5 % general.");
+});
+
 Deno.test("Los identificadores documentados existen en el motor desplegable", () => {
   for (const jurisdiction of rules.jurisdictions) {
     for (const rule of jurisdiction.rules ?? []) {
