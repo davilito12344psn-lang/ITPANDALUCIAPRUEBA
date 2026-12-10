@@ -47,7 +47,7 @@ Deno.serve(async(req:Request)=>{
   const is2026=date>="2026-01-01";
   const cashSmallException=operation==="donation"&&is2026&&giftCash&&base<=5000;
   const noDeedSmallGift=operation==="donation"&&is2026&&!giftCash&&!giftRequiresDeed&&base<=5000;
-  const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(!giftCash||!is2026||base<=5000||giftDeedTimely));
+  const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(!giftCash||giftDeedTimely));
   const fundsOk=!giftCash||(is2026&&base<=5000)||fundsOrigin;
   const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(!is2026||voluntary)&&fundsOk?0.99:0)):0;
   const due=Math.round(preBonus*(1-bonus)*100)/100;
