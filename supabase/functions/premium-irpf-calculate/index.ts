@@ -90,7 +90,7 @@ Deno.serve(async(req:Request)=>{
   else if(aragonSchoolBookEligible&&(community!=="Aragón"||children===0||!childrenEligible||aragonSchoolBookChildren!==1||aragonSchoolBookChildren>children||!Number.isInteger(aragonSchoolBookChildren)||aragonSchoolBookExpenses<=0))unsupported="La deducción por libros y material escolar exige descendientes con derecho al mínimo en Primaria/ESO, gasto elegible neto de becas/ayudas, justificantes y pago por medios bancarios; incluye los descendientes en los datos familiares.";
   else if(!aragonSchoolBookEligible&&(aragonSchoolBookChildren>0||aragonSchoolBookExpenses>0||aragonSchoolBookLargeFamily))unsupported="Marca la confirmación de requisitos para aplicar la deducción por libros y material escolar.";
    else if(aragonDaycareExpenses>0&&community!=="Aragón")unsupported="La deducción por gastos de guardería solo corresponde a residentes en Aragón.";
-   else if(aragonDaycareExpenses>0&&(!aragonDaycareEligible||children===0||!childrenEligible||childrenAges.length!==children||childrenAges[0]>3|| (childrenAges[0]===3&&!aragonDaycareTurnedThree) || (childrenAges[0]<3&&aragonDaycareTurnedThree)))unsupported="La deducción de guardería exige un descendiente con derecho al mínimo, menor de 3 años o que cumpla 3 en 2025, centro autorizado, pago bancario y ausencia de prorrateo no admitido.";
+   else if(aragonDaycareExpenses>0&&(!aragonDaycareEligible||children!==1||!childrenEligible||childrenAges.length!==1||childrenAges[0]>3|| (childrenAges[0]===3&&!aragonDaycareTurnedThree) || (childrenAges[0]<3&&aragonDaycareTurnedThree)))unsupported="La deducción de guardería exige un descendiente con derecho al mínimo, menor de 3 años o que cumpla 3 en 2025, centro autorizado, pago bancario y ausencia de prorrateo no admitido.";
    
    else if(aragonDaycareEligible&&aragonDaycareExpenses===0)unsupported="Introduce el gasto de guardería efectivamente satisfecho para aplicar la deducción.";
    else if((aragonSupportClassExpenses>0||aragonSupportClassAid>0)&&community!=="Aragón")unsupported="La deducción por clases de apoyo o refuerzo solo corresponde a residentes en Aragón.";
@@ -153,7 +153,7 @@ Deno.serve(async(req:Request)=>{
   const net=round2(Math.max(0,rnt-otherExpenses));
   const reduction=workReduction(rnt);
   const taxable=round2(Math.max(0,net-reduction));
-   if(community==="Aragón"&&aragonDaycareExpenses>0&&net>=35000)return reply({status:"unsupported",message:"La deducción de guardería exige que la base imponible general y del ahorro se sitúe por debajo de 35.000 € en tributación individual; no se admiten rentas del ahorro."});
+   if(community==="Aragón"&&aragonDaycareExpenses>0&&taxable>=35000)return reply({status:"unsupported",message:"La deducción de guardería exige que la base imponible general y del ahorro se sitúe por debajo de 35.000 € en tributación individual; no se admiten rentas del ahorro."});
    if(community==="Aragón"&&aragonExtremeResidenceEligible&&taxable>=35000)return reply({status:"unsupported",message:"La deducción por residencia en asentamiento de riesgo extremo exige base liquidable general + ahorro inferior a 35.000 € en declaración individual; esta calculadora no admite tributación conjunta ni rentas del ahorro."});
   if(community==="Andalucía"&&(andaluciaHousingAmounts>0||andaluciaRentalAmounts>0)&&net>25000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 25.000 € para las deducciones andaluzas de vivienda/alquiler en tributación individual."});
   if(community==="Andalucía"&&andaluciaVeterinaryExpenses>0&&net>80000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 80.000 € para la deducción veterinaria andaluza en tributación individual."});
@@ -196,7 +196,7 @@ Deno.serve(async(req:Request)=>{
     const aragonInternationalAdoptionDeduction=community==="Aragón"&&aragonInternationalAdoptionEligible?round2(aragonInternationalAdoptionCount*600):0;
     const aragonSchoolBookLimitPerChild=aragonSchoolBookLargeFamily?(net<=30000?75:0):(net<=6500?50:net<=10000?37.5:net<=12500?25:0);
     const aragonSchoolBookDeduction=community==="Aragón"&&aragonSchoolBookEligible?round2(Math.min(aragonSchoolBookExpenses,aragonSchoolBookLimitPerChild)):0;
-    const aragonDaycareDeduction=community==="Aragón"&&aragonDaycareEligible&&aragonDaycareExpenses>0&&childrenAges[0]<=3&&net<35000?round2(Math.min(aragonDaycareExpenses*.15,childrenAges[0]===3?125:250)):0;
+    const aragonDaycareDeduction=community==="Aragón"&&aragonDaycareEligible&&aragonDaycareExpenses>0&&children===1&&childrenAges[0]<=3&&taxable<35000?round2(Math.min(aragonDaycareExpenses*.15,childrenAges[0]===3?125:250)):0;
     const aragonSupportClassLimit=aragonSupportClassLargeFamily?(net<=30000?300:0):(net<=6500?100:net<=10000?80:net<=12500?50:0);
     const aragonSupportClassDeduction=community==="Aragón"&&aragonSupportClassEligible?round2(Math.min(Math.max(0,aragonSupportClassExpenses-aragonSupportClassAid)*.25,aragonSupportClassLimit)):0;
     const aragonAutonomyLimit=aragonAutonomyLargeFamily?(net<=30000?300:0):(net<=6500?100:net<=10000?80:net<=12500?50:0);
