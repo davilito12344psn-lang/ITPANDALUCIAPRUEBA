@@ -71,10 +71,22 @@ Deno.serve(async(req:Request)=>{
     note:"Simulación orientativa del Modelo 131. Comprueba los datos-base, índices, reducciones, exclusiones y requisitos de vivienda y territoriales con las instrucciones oficiales."});
   }
   if(mode==="s303"){
-   const period=n(x.period,"período",1,4);if(!Number.isInteger(period))throw new Error("Período no válido.");
-   const annual=n(x.annual,"cuota anual por módulos"),percent=n(x.percent,"porcentaje trimestral",0,100),input=n(x.input,"IVA soportado deducible"),paid=n(x.paid,"ingresos a cuenta"),minimum=n(x.minimum,"cuota mínima"),adjust=n(x.adjust,"regularizaciones",-1000000000);
-   const result=period<4?annual*percent/100-input+adjust:Math.max(annual-input,minimum)-paid+adjust;
-   return reply({status:"calculated",mode,amount:Math.round(result*100)/100,message:result>0?"Estimación positiva. Verifica cuotas mínimas, porcentaje y ajustes propios del epígrafe.":result<0?"Estimación negativa. Comprueba las reglas de compensación/devolución del período.":"Resultado estimado cero.",note:"Estimación del régimen simplificado; debes comprobar el porcentaje y la cuota mínima en el anexo oficial de tu actividad."});
+   const year=n(x.year,"ejercicio",2026,2027),period=n(x.period,"período",1,4);
+   if(!Number.isInteger(year)||!Number.isInteger(period))throw new Error("Ejercicio o período no válido.");
+   const annual=n(x.annual,"cuota devengada por módulos"),percent=n(x.percent,"porcentaje de ingreso a cuenta",0,100),seasonIndex=n(x.seasonIndex,"índice corrector de temporada",0.01,10);
+   const input=n(x.input,"cuotas soportadas por operaciones corrientes"),paid=n(x.paid,"ingresos a cuenta anteriores"),minimum=n(x.minimum,"cuota mínima"),foreignRefund=n(x.foreignRefund,"devoluciones de cuotas soportadas en otros países");
+   const investmentInput=n(x.investmentInput,"IVA deducible de activos fijos");
+   const intraCommunityQuota=n(x.intraCommunityQuota,"cuotas intracomunitarias");
+   const fixedAssetOutputQuota=n(x.fixedAssetOutputQuota,"cuotas por entrega de activos fijos");
+   const reverseChargeQuota=n(x.reverseChargeQuota,"cuotas por inversión del sujeto pasivo");
+   const regularization=n(x.adjust,"regularización de bienes de inversión",-1000000000);
+   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,currentInput:input,paid,minimum,foreignRefund,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
+   const additionalOutputQuotas=Math.round((intraCommunityQuota+fixedAssetOutputQuota+reverseChargeQuota)*100)/100;
+   return reply({
+    status:"calculated",mode,year,period,...calculated,additionalOutputQuotas,
+    message:calculated.amount>0?"Estimación positiva a ingresar.":calculated.amount<0?"Resultado negativo estimado; revisa el destino (compensar/devolver) según el período y tus circunstancias.":"Resultado estimado cero.",
+    note:"Cálculo orientativo del régimen simplificado. En 1T–3T no se descuentan las cuotas soportadas corrientes; en 4T se añade automáticamente el 1 % de difícil justificación y se aplica la cuota mínima. El índice de temporada Z se aplica al ingreso a cuenta en 1T–3T y a la cuota derivada en 4T. Introduce los módulos, porcentajes, reducciones y mínimos correctos del epígrafe. No se automatizan todos los supuestos especiales."
+   });
   }
   if(mode==="annual"){
    const year=n(x.year,"ejercicio",2026,2027);if(!Number.isInteger(year))throw new Error("Ejercicio no válido.");
