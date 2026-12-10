@@ -126,7 +126,7 @@ test("Defensa jurídica: gasto estatal y deducción andaluza no superan la factu
 test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base máxima", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /Math\.min\(andaluciaHousingAmounts,9040\)\*\.06/);
-  assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,1200\)/);
+  assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,disability!=="no"\?1500:1200\)/);
   assert.match(edge, /taxable<=25000/);
   assert.match(edge, /andaluciaHousingHabitualEligible/);
   assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
@@ -365,4 +365,13 @@ test("Andalucía: ayuda doméstica calcula el 20%, limita a 500 € y devuelve C
   assert.equal(deduction(1000), 200);
   assert.equal(deduction(3000), 500);
   assert.equal(deduction(5000), 500);
+});
+
+test("Andalucía 2025: alquiler aplica límite de 1.500 € a contribuyentes con discapacidad", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,disability!=="no"\?1500:1200\)/);
+  const deduction = (rent, disabled) => Math.min(rent * .15, disabled ? 1500 : 1200);
+  assert.equal(deduction(10000, false), 1200);
+  assert.equal(deduction(10000, true), 1500);
+  assert.equal(deduction(12000, true), 1500);
 });
