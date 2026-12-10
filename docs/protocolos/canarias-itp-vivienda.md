@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.10 — bloqueo de compras parciales en gratuita y 35 pruebas de regresión
+**Versión:** 1.11 — cobertura de workflows para motor gratuito y 36 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 35 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 36 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -378,3 +378,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática de regresión para el bloqueo y el estado inicial de la casilla.
 - Suite definida: **35 pruebas**; pendiente ejecución CI verificable sobre el último commit.
 - Commits: `020d746300f705628b0ff845792c026369c5d111` (control) y `247539fcae7247cea12052fc7bf5a6b839424ce4` (prueba).
+
+
+### Cobertura de workflows para el motor gratuito — 10/12/2026
+- Los filtros de rutas de las acciones de regresión y CodeQL incorporan `itp-vivienda-territorios.js`, ya que contiene la regla gratuita canaria y el bloqueo de adquisiciones parciales.
+- Se añade una regresión estática para impedir que futuras modificaciones de ese archivo queden fuera de los disparadores de CI o del análisis CodeQL.
+- Suite definida: **36 pruebas**. Aún no hay una ejecución verificable de los workflows sobre la revisión actual; la configuración y las pruebas están incorporadas, no se presentan como ejecutadas.
+- Commits: `108262d279ce9cf35366b60b531ad4c61c2307fb`, `93e58d902a3dd8983559028f25dbb058af2a3fa0` y `c5a270c436d416cda55c4fd04e05cb0039f2b61c`.
