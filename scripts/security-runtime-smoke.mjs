@@ -44,7 +44,7 @@ for (const check of checks) {
   console.log(`${check.name}: unauthenticated request rejected (HTTP ${response.status})`);
 }
 const assistantKey = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
-const assistantHeaders = { Origin: origin, "Content-Type": "application/json", apikey: assistantKey, "cf-connecting-ip": "203.0.113.254" };
+const assistantHeaders = { Origin: origin, "Content-Type": "application/json", apikey: assistantKey, "x-real-ip": "203.0.113.254" };
 const assistantConfigCheck = await fetch(`${base}/itprf-site-assistant`, {
   method: "POST", headers: assistantHeaders, body: "{}", signal: AbortSignal.timeout(20000),
 });
