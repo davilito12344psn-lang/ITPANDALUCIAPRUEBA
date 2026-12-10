@@ -92,7 +92,7 @@ La fórmula oficial del total 0564 incluye las casillas [0946] a [0948], [0951] 
 - Escala autonómica 2025: incorporada en Básica y Premium y coincide con AEAT.
 - Mínimo general de 5.550 €: correcto para el supuesto básico de 18–64 años; no hay mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 21 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 52/52 pruebas correctas y 0 fallos en Node 22, incluida la prueba de escala y mínimo de Cantabria.
+- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
 - Las deducciones de Cantabria ligadas a riesgo de despoblamiento requieren catálogo municipal versionado, convivencia, residencia plurianual, gastos y controles de incompatibilidad; no se deben activar con un simple selector de provincia.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
