@@ -340,3 +340,11 @@ Fuentes adicionales:
 - AEAT, formación para autonomía y vida independiente: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025-Deducciones-autonomicas/ManualRenta2025Parte2_es_es.pdf#page=86
 - AEAT, inversión en entidades de economía social: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/inversion-entidades-economia-social.html
 - AEAT, guardería: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-guarderia-hijos-menores-3-anos.html
+
+### Incidencias de implementación detectadas y corregidas en la revisión actual
+
+1. Dos validaciones Premium de Aragón consultaban el rendimiento neto antes de su declaración, lo que podía provocar un error de ejecución al introducir importes de vivienda rural o alquiler por dación en pago. Las validaciones se han reubicado después de calcular la base y los mínimos necesarios.
+2. La deducción por libros/material escolar tenía límites individuales incorrectos: el código comparaba con 26.000 € y usaba la base liquidable. El Manual AEAT 2025 fija para tributación individual los topes de 50 € hasta 6.500 €, 37,50 € hasta 10.000 € y 25 € hasta 12.500 €; para familia numerosa, 75 € hasta 30.000 €. Se corrige el cálculo y el texto de la interfaz. El módulo continúa limitado a un descendiente con gasto.
+3. Los umbrales de otras deducciones que usan la base imponible [0435] se mantienen asociados al rendimiento neto del trabajo del supuesto salarial simple; no se confunden con la base liquidable [0500]. La deducción por residencia Rango X usa base liquidable, como exige su norma.
+
+Fuentes: AEAT, libros/material escolar Aragón 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-libros-texto-material-escolar.html ; AEAT, dación en pago: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-habitual-vinculado-operaciones-pago.html
