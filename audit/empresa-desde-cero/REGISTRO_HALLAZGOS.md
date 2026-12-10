@@ -13,22 +13,24 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-002 | Media | Operaciones UE y terceros países agrupadas; no distingue bienes/servicios ni compras/ventas. | Corregido en rama aislada con seis rutas; pendiente de revisión en navegador y fusión. |
 | EMP-003 | Baja | Falta indicar que el alta RETA puede tramitarse hasta 60 días antes. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
-| EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Confirmado como mejora informativa. |
-| EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Confirmado como mejora y actualización temporal 2027. |
-| EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Confirmado como mejora informativa. |
-| EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Confirmado como mejora informativa. |
-| EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Confirmado como mejora informativa. |
-| EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Confirmado como mejora informativa. |
-| EMP-013 | Baja | CIRCE/DUE sin aclarar que no sustituye licencias ni todas las autorizaciones. | Confirmado como mejora informativa. |
+| EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Aclarado en rama aislada; pendiente de revisión en navegador y fusión. |
+| EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Aclarado en rama aislada; excepción 2027 fechada y condicionada; pendiente de revisión y fusión. |
+| EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Aclarado en rama aislada; pendiente de revisión y fusión. |
+| EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Aclarado en rama aislada; pendiente de revisión y fusión. |
+| EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Aclarado en rama aislada con referencia al art. 305.2.b LGSS; requiere revisión de caso y fusión. |
+| EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Aclarado en rama aislada: 3 meses para escritura y 6 meses de reserva; pendiente de revisión y fusión. |
+| EMP-013 | Baja | CIRCE/DUE sin aclarar que no sustituye licencias ni todas las autorizaciones. | Aclarado en rama aislada; pendiente de revisión y fusión. |
 | EMP-014 | Media | CTA «Solicitar valoración» lleva a formulario desactivado. | Texto corregido en rama aislada; pendiente de revisión y fusión. |
 | EMP-015 | Baja | CTA «Continuar con Premium» conduce a página con pago aún no disponible. | Texto corregido en rama aislada; pendiente de revisión y fusión. |
-| EMP-016 | Baja | No se diferencia expresamente denominación social, marca/nombre comercial y dominio. | Confirmado como mejora informativa. |
+| EMP-016 | Baja | No se diferencia expresamente denominación social, marca/nombre comercial y dominio. | Diferenciación y enlaces oficiales añadidos en rama aislada; pendiente de revisión y fusión. |
 | EMP-017 | Baja | Configurador solo contempla autónomo, SLU y SL, aunque la guía menciona otras fórmulas. | Confirmado como limitación de alcance; ofrecer salida segura. |
 | EMP-018 | Baja | Tarea de comunicación de apertura del centro aparece duplicada semánticamente si hay local y trabajadores. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 
 ## Comprobaciones satisfactorias
 
 - 36 IDs HTML; sin duplicados.
+- 47 etiquetas de lista de apertura y 47 de cierre; sin desbalance.
+- Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013 y EMP-016; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
 - Los dos hashes CSP de scripts inline coinciden con la política declarada.
