@@ -178,7 +178,7 @@ Deno.serve(async (req: Request) => {
           : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
           : "Resultado aritmético cero.",
-        note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina el porcentaje definitivo de prorrata, la prorrata especial, rectificaciones, sectores diferenciados ni regímenes especiales; aplica únicamente el porcentaje provisional introducido a las bases interiores de las casillas 28-29."
+        note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina el porcentaje definitivo de prorrata, la prorrata especial, rectificaciones, sectores diferenciados ni regímenes especiales. El porcentaje provisional se aplica automáticamente solo a las bases interiores de las casillas 28-29; las demás cuotas introducidas directamente deben estar ya ajustadas por prorrata o afectación cuando proceda."
       });
     }
     if (mode === "reda") {
