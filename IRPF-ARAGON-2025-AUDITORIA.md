@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado nueve deducciones de las diecinueve inventariadas en Básica y Premium: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), inversión en entidades nuevas o recientes (0873), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) y residencia en asentamiento de riesgo extremo (1850). Las otras diez siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado diez deducciones de las diecinueve inventariadas en Premium y nueve en Básica: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), inversión en entidades nuevas o recientes (0873), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) residencia en asentamiento de riesgo extremo (1850) y cuidado de personas dependientes (0869, solo Premium). Las otras nueve siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -265,3 +265,9 @@ Fuentes:
 ### Suite automatizada
 
 La suite CI de la rama contiene 37 pruebas y la última ejecución ha finalizado con 37 correctas y 0 fallos en Node 22.
+
+### Décima deducción implementada en Premium: cuidado de personas dependientes
+
+Premium admite ahora un ascendiente cualificado para la deducción de 150 € (casilla 0869) cuando es mayor de 75 años o tiene discapacidad ≥65%, convivió al menos medio año, sus rentas anuales no superan 8.000 €, el contribuyente es familiar de grado más cercano y único titular con derecho, y la base imponible general menos el mínimo del contribuyente no supera 21.000 €. El ascendiente debe introducirse también en los datos de mínimos familiares; el motor incorpora el mínimo estatal por ascendiente tanto a la cuota estatal como a la autonómica aragonesa, ya que Aragón aplica el mínimo estatal. Se admite un solo ascendiente cualificado para la deducción; otros ascendientes pueden introducirse para el cálculo del mínimo cuando se cumplan los requisitos de convivencia/rentas. La Calculadora Básica no aplica esta deducción porque no admite ascendientes.
+
+La cumplimentación de Renta WEB exige consignar el número de personas dependientes en la casilla «Del titular» y el número de contribuyentes con derecho; el motor limita el caso a un dependiente y un único contribuyente con derecho, por lo que la captura auxiliar debe reflejar 1 y 1, respectivamente. Esta información de cumplimentación no se representa como una casilla numérica adicional independiente.
