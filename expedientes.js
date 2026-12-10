@@ -33,11 +33,13 @@
   async function fetchCases(){
     let all=[];
     for(let offset=0;;offset+=500){
-      const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion").order("fecha_actualizacion",{ascending:false}).range(offset,offset+499);
+      const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion,deleted_at,deleted_by,deletion_reason").order("fecha_actualizacion",{ascending:false}).range(offset,offset+499);
       if(r.error)throw r.error;
       all.push(...(r.data||[]));
       if(!r.data||r.data.length<500)break;
     }
+    const actorIds=[...new Set(all.filter(x=>x.deleted_by).map(x=>x.deleted_by))];
+    if(actorIds.length){const actors=await client.from("perfiles").select("id,email").in("id",actorIds);if(!actors.error){const names=new Map((actors.data||[]).map(x=>[x.id,x.email]));all.forEach(x=>{if(x.deleted_by)x.deleted_by_email=names.get(x.deleted_by)||x.deleted_by;});}}
     cases=all; return cases;
   }
   async function loadMessages(caseId,box){
@@ -61,7 +63,9 @@
     const card=node("article","case-workflow-card"),head=node("div","case-workflow-card-head");
     head.append(node("h4","",item.titulo+" · "+item.codigo),node("span","case-status",labels[item.estado]||item.estado));
     card.append(head,node("p","case-workflow-meta",(item.area||"General")+" · Actualizado "+new Date(item.fecha_actualizacion).toLocaleString("es-ES")));
+    if(item.deleted_at){card.classList.add("is-deleted");card.append(node("p","case-workflow-deleted","ELIMINADO · "+new Date(item.deleted_at).toLocaleString("es-ES")+(item.deleted_by?" · Eliminado por: "+(item.deleted_by_email||item.deleted_by):"")+(item.deletion_reason?" · "+item.deletion_reason:"")));}
     if(staff){
+      if(isAdmin){const actions=node("div","case-workflow-admin-actions");const action=node("button","btn btn-secondary",item.deleted_at?"Restaurar expediente":"Eliminar expediente");action.type="button";action.addEventListener("click",async()=>{if(item.deleted_at){if(!confirm("¿Restaurar este expediente?"))return;action.disabled=true;const r=await client.rpc("restaurar_expediente",{p_expediente_id:item.id});if(r.error){alert("No se pudo restaurar: "+r.error.message);action.disabled=false;return;}}else{if(!confirm("¿Enviar a la papelera? Se conservarán el expediente, sus mensajes, documentos vinculados e historial."))return;action.disabled=true;const r=await client.from("expedientes").delete().eq("id",item.id);if(r.error){alert("No se pudo eliminar: "+r.error.message);action.disabled=false;return;}}await refresh();});actions.append(action);card.append(actions);}
       card.append(node("p","case-workflow-meta","Cliente: "+item.cliente_id+(item.profesional_id?" · Profesional asignado":" · Sin profesional asignado")));
       const form=document.createElement("form");form.className="case-update-form";
       const select=stateSelect(item.estado),note=document.createElement("textarea");
@@ -97,12 +101,12 @@
   }
   async function renderStaff(){
     const box=$("#case-workflow-list");if(!box)return;box.replaceChildren();
-    if(!cases.length){box.append(node("p","case-muted","No hay expedientes asignados o creados todavía."));return;}
+    if(!cases.length){box.append(node("p","case-muted","No hay expedientes visibles para esta cuenta."));return;}
     for(const item of cases)box.append(await renderCard(item,true));
   }
   async function renderClient(){
     const box=$("#my-case-list");if(!box)return;
-    const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion").eq("cliente_id",user.id).order("fecha_actualizacion",{ascending:false}).limit(100);
+    const r=await client.from("expedientes").select("id,cliente_id,profesional_id,creado_por,codigo,titulo,area,estado,resumen,fecha_apertura,fecha_actualizacion,deleted_at,deleted_by,deletion_reason").eq("cliente_id",user.id).order("fecha_actualizacion",{ascending:false}).limit(100);
     box.replaceChildren();
     if(r.error){box.append(node("p","case-error","No se pudieron cargar tus expedientes."));return;}
     if(!r.data?.length){box.append(node("p","case-muted","Todavía no tienes expedientes asociados a esta cuenta."));return;}
