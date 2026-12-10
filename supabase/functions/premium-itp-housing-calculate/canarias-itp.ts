@@ -19,7 +19,7 @@ export interface CanariasHousingInput {
   canariasDisabilityProof: boolean;
   canariasSingleParentTitle: boolean;
   canariasBonusAge: number;
-  firstHome: boolean;
+  canariasFirstHome: boolean;
   residenceCommitment: boolean;
 }
 
@@ -39,7 +39,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     date, base, use, profile, eligibleBuyerShare, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
     canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
-    canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, firstHome, residenceCommitment,
+    canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, canariasFirstHome, residenceCommitment,
   } = x;
   const parsedAccrualDate = new Date(date + "T00:00:00Z");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedAccrualDate.getTime()) || parsedAccrualDate.toISOString().slice(0, 10) !== date) {
@@ -87,7 +87,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
     const bonusIncome = canariasIncome + canariasSavingsIncome;
     const bonusAgeOk = canariasBonusAge > 0 && canariasBonusAge <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncome <= bonusIncomeLimit;
-    if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
+    if (canariasFirstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
         (bonusShare * 100).toLocaleString("es-ES") + " %.";
@@ -99,7 +99,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   }
 
   // Personal/family benefits are evaluated for each taxpayer and prorated.
-  if (use === "habitual" && residenceCommitment && share > 0 && profile === "vpo" && firstHome && canariasVpoCertificate) {
+  if (use === "habitual" && residenceCommitment && share > 0 && profile === "vpo" && canariasFirstHome && canariasVpoCertificate) {
     tax = mixedRate(0, share);
     reason = "Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del " +
       (generalRate * 100).toLocaleString("es-ES") + " %.";
