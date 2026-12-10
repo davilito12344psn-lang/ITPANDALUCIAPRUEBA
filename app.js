@@ -715,7 +715,7 @@ function initializeSite() {
     if (!target || target.closest("#auth-panel") || target.dataset.auditIgnore === "true" ||
         target.matches(".theme-toggle,.nav-menu-btn") || target.closest("form")) return;
     const actionLabel = (target.getAttribute("aria-label") || target.getAttribute("title") || target.textContent || "")
-      .replace(/\\s+/g, " ").trim().slice(0, 120);
+      .replace(/\s+/g, " ").trim().slice(0, 120);
     if (!actionLabel) return;
     void recordSiteActivity("interaction", {
       actionLabel,
