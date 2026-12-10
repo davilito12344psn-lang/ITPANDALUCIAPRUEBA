@@ -119,7 +119,18 @@ Murcia no ha aprobado importes autonómicos distintos de los estatales para 2025
 - Mínimo general 5.550 €: correcto para el supuesto básico; Murcia no fija mínimos autonómicos diferentes.
 - Deducciones autonómicas: 0 de 28 implementadas en Básica y Premium.
 - Las deducciones de Murcia incluyen reglas complejas de orden y arrastres (vehículos eléctricos, puntos de recarga y renovables); no basta con sumar porcentajes.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 8. Contraste oficial de escala y cobertura
+
+El índice AEAT confirma 28 deducciones autonómicas. La escala 2025 incorporada en ambos motores coincide con los cinco tramos oficiales: 9,5 % hasta 12.450 €, 11,2 % hasta 20.200 €, 13,3 % hasta 34.000 €, 17,9 % hasta 60.000 € y 22,5 % en adelante. Murcia no modifica los mínimos personales/familiares estatales para 2025; el mínimo general de 5.550 € es correcto para el caso de 18–64 años sin circunstancias familiares/discapacidad.
+
+El orden de aplicación de las deducciones por renovables, vehículo eléctrico e infraestructura de recarga es vinculante y tiene arrastres de dos o tres ejercicios. La inversión en nuevas entidades, MAB y economía social es incompatible por la misma inversión. Las deducciones de gasto (guardería, gafas, deporte, enfermedad rara, veterinaria) requieren facturas, identificación de beneficiarios y prorrateo; no se deben admitir como importes netos libres.
+
+Fuentes:
+- Índice AEAT de 28 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-region-murcia.html
+- Escala oficial Murcia 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-region-murcia.html
+- Modelo 100 2025, Anexos B.7/B.8, casillas 0991–2166: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
