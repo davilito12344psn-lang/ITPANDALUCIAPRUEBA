@@ -40,7 +40,12 @@ const updateForm=()=>{
  }
  const round2=value=>Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;
  const dedBases=round2(num("in21")+num("in10")+num("in4"));
- const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("investmentInputQuota")+num("imports")+num("importsInvestmentQuota")+num("euInput")+num("euInvestmentQuota")+Number($("dedCorrectionQuota")?.value||0)+num("agriCompensation")+Number($("investmentRegularization")?.value||0)+Number($("prorataRegularization")?.value||0));
+ const deductionFactor=Math.min(100,num("deductiblePercent"))/100;
+ const i21=round2(num("in21")*.21*deductionFactor);
+ const i10=round2(num("in10")*.10*deductionFactor);
+ const i4=round2(num("in4")*.04*deductionFactor);
+ const dedQuotas=round2(i21+i10+i4+num("investmentInputQuota")+num("imports")+num("importsInvestmentQuota")+num("euInput")+num("euInvestmentQuota")+Number($("dedCorrectionQuota")?.value||0)+num("agriCompensation")+Number($("investmentRegularization")?.value||0)+Number($("prorataRegularization")?.value||0));
+ put("qin21",money(i21));put("qin10",money(i10));put("qin4",money(i4));
  const output165=round2(num("out165Base")*num("out165Rate")/100),output153=round2(num("out153Base")*num("out153Rate")/100);
  const recargo05=round2(num("recargo05Base")*.005),recargo14=round2(num("recargo14Base")*.014),recargo52=round2(num("recargo52Base")*.052),recargo175=round2(num("recargo175Base")*.0175),recargo16=round2(num("recargo16Base")*num("recargo16Rate")/100);
  put("qout165",money(output165));put("qout153",money(output153));put("qrecargo16",money(recargo16));
