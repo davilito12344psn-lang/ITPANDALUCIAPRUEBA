@@ -85,6 +85,15 @@ STAGING contiene las migraciones específicas de control de motores y pruebas IS
 
 Se verificaron los dos buckets de producción, ambos privados, con límite de 10 MiB y MIME types permitidos. Las políticas RLS restringen lectura/subida/borrado por carpeta propia y entitlement; una política restrictiva bloquea operaciones a cuentas suspendidas. No hay políticas anon y no hay buckets públicos. Los grants SQL de anon siguen existiendo a nivel tabla, pero RLS bloquea acceso efectivo. La revocación adicional requiere permisos del propietario `supabase_storage_admin`; está pendiente y documentada en `docs/audits/STORAGE-SECURITY-AUDIT-2026-12-10.md`.
 
+
+## Barrido estático de puertas traseras
+
+Se descargó y examinó el código desplegado de las 11 Edge Functions activas en STAGING. El barrido no encontró bloques de claves privadas, claves Supabase secret, claves live de pagos/webhook, claves service-role incrustadas, ejecución dinámica mediante `eval`/`new Function`/`Deno.Command`/`Deno.run`, ni funciones de acceso a archivos del servidor o `dblink`. También se inspeccionó PostgreSQL: ninguna función `SECURITY DEFINER` de los esquemas `public`/ `private` carece de `search_path` fijo; no aparecieron patrones de `dblink`, lectura de archivos del servidor ni llamadas HTTP desde funciones SQL.
+
+La revisión de roles confirma que `anon` y `authenticated` no son superusuarios, no pueden crear roles/bases de datos y no tienen `BYPASSRLS`. `service_role` conserva `BYPASSRLS` por diseño de Supabase y solo se usa desde Edge Functions con secretos de entorno; `postgres`/`supabase_admin` son roles privilegiados de plataforma.
+
+Este barrido es estático y limitado al código desplegado y a las funciones SQL consultadas; no demuestra que no exista una puerta trasera en dependencias, hosting, DNS, cuentas externas o código que no haya sido inspeccionado.
+
 ## Configuración de Auth pendiente
 
 El Security Advisor de producción informa que la protección contra contraseñas filtradas está desactivada. Requiere activación desde configuración de Auth del proyecto; no se ha cambiado durante esta fase.
