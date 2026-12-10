@@ -441,6 +441,7 @@ async function renderClientWorkspace(profile) {
     };
   }
   await renderCaseTracking(profile);
+  window.dispatchEvent(new CustomEvent("itprf-case-workspace-ready", { detail: { userId: profile?.id || null } }));
 }
 
 async function renderCaseTracking(profile) {
