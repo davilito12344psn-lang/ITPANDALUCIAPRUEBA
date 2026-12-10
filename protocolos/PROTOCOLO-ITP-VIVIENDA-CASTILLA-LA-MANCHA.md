@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 2.3 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** 95 % completado · **Versión:** 2.4 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -88,7 +88,7 @@ La consulta vinculante **172/2026** confirma expresamente la aplicación del 4 %
 
 El Decreto 108/2021 delimita las zonas, municipios y núcleos, con códigos INE. La implementación debe preservar la clasificación territorial que resulte del anexo y de las relaciones provinciales oficiales vinculadas por el Portal Tributario. No se debe inferir la categoría a partir de población, provincia, comarca, código postal ni de una lista IRPF distinta.
 
-**Regla de implementación pendiente:** incorporar los cinco listados completos en un catálogo versionado con provincia, código INE municipal, denominación oficial, categoría (riesgo/intensa/extrema), indicador de ámbito (municipio completo o núcleo/localidad), fuente, fecha de consulta y vigencia. Los documentos están actualmente enlazados en la página oficial de beneficios ITP/AJD; sus nombres de archivo conservan la fecha de 2022, por lo que la vigencia debe contrastarse con el anexo vigente del Decreto 108/2021 y con cualquier actualización posterior antes de desplegar.
+**Regla de implementación completada en la rama:** se ha incorporado un catálogo versionado con 919 entidades, provincia, código INE, denominación, F10, clasificación, localidades diferenciadas, observaciones y fecha de extracción. Los cinco listados provinciales específicos de ITP/AJD se han cotejado automáticamente: 738/738 filas coincidentes, sin ausencias, sobrantes ni diferencias de denominación/tipo. El workflow vuelve a extraer y cotejar las fuentes en cada validación; el catálogo solo se incorpora a esta rama de trabajo, no a `main`.
 
 **Hallazgo crítico de granularidad territorial:** los PDF se titulan «Municipios o núcleos de población» y contienen filas distintas con el mismo código INE municipal pero diferentes núcleos. Ejemplos visibles en la lista de Albacete: varias pedanías de Hellín con INE 02037; en Cuenca: localidades del municipio de Cuenca con INE 16078. Por tanto, provincia + código INE no basta en esos casos: la resolución debe recibir municipio y núcleo/localidad o una identificación catastral inequívoca. No se asignará a todo el término municipal una categoría que el listado solo atribuya a un núcleo concreto. Los municipios no encontrados, núcleos no identificados y discrepancias entre fuentes deben derivarse a revisión, no asignarse por aproximación.
 
@@ -98,9 +98,17 @@ Una vez resuelta la categoría en el servidor, se aplicará el tipo rural corres
 
 ## 8. Garajes, trasteros y otros anejos
 
-Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos reducidos y la base imponible cuando se adquieren garajes y trasteros conjuntamente o mediante contratos separados. La ficha oficial de la 173/2026 describe vivienda de 232.000 € y anejos en contrato independiente por 27.000 €, con un único préstamo hipotecario por 259.000 €. La ficha de la 158/2026 plantea la compra conjunta de vivienda, garaje y trastero por 180.000 €. No se debe inferir el criterio final solo a partir de las descripciones: es obligatorio incorporar la contestación íntegra antes de automatizar el tratamiento de anejos.
+Se han leído las contestaciones completas de las consultas 158/2026 y 173/2026. Ambas respuestas se identifican expresamente como informativas/no vinculantes por no acreditarse los requisitos formales del artículo 88 LGT; se documentan como criterio administrativo publicado, no como consulta vinculante.
 
-**Estado de implementación:** el formulario exige declarar si existen anejos. Si se incluyen anejos o contratos separados, la operación se deriva a revisión. No se aplicará automáticamente el tipo reducido a la base conjunta hasta incorporar y probar el criterio íntegro de esas consultas y separar, cuando proceda, la base y el tipo de cada elemento.
+El criterio transcrito en la Consulta 158/2026 y reiterado en la 173/2026 permite extender el tipo reducido a la vivienda y hasta dos plazas de garaje y un trastero cuando:
+- la adquisición sea simultánea y constituya una unidad de operación, aunque se presenten autoliquidaciones separadas;
+- los anejos estén en el mismo edificio o complejo inmobiliario;
+- se destinen al uso privativo del adquirente como accesorios de la vivienda;
+- el valor conjunto de vivienda y anejos no supere 240.000 €.
+
+Las referencias catastrales o registrales independientes no impiden por sí solas el beneficio. Si solo existe tasación hipotecaria de la vivienda, la Consulta 158/2026 indica que ello no excluye necesariamente el beneficio conjunto si se acredita la unidad de operación y el préstamo no excede del valor declarado de todos los bienes adquiridos. La Consulta 173/2026 aclara que, cuando los bienes cumplen los requisitos de unidad, simultaneidad, ubicación y uso accesorio, se suman para el límite: vivienda por 232.000 € más anejos por 27.000 € (259.000 €) lleva la operación completa al tipo general; no se puede aplicar el reducido solo a la vivienda. Si los anejos están fuera del mismo edificio o complejo, no se integran en el límite de vivienda, pero las bases imponibles deben tratarse separadamente.
+
+**Estado de implementación:** el formulario identifica la existencia de anejos y el motor deriva a revisión manual cualquier operación que incluya garajes, trasteros, otros anejos o contratos separados. No se aplica automáticamente el tipo reducido a esos supuestos porque la versión actual no recoge los valores y bases imponibles individualizados de cada finca ni puede comprobar unidad de operación, simultaneidad, ubicación y uso privativo. Es un bloqueo deliberado para evitar cuotas incorrectas, no una conclusión de que los anejos nunca puedan beneficiarse.
 
 ## 9. Valoración y base imponible
 
@@ -147,7 +155,7 @@ La rama incorpora:
 5. Obtener resultado satisfactorio de CodeQL.
 6. Revisión del coordinador, sincronización final con `main` y aprobación antes de cualquier integración.
 
-**No se considera terminado ni apto para producción mientras haya tareas de esta sección pendientes.**
+**Estado:** 95 % completado en la rama de trabajo. No se considera apto para producción ni se integra mientras queden las tareas residuales de revisión, anejos y coordinador.
 
 ### Adenda territorial y jurisprudencial — 10-12-2026 (versión 0.7)
 
@@ -359,30 +367,30 @@ Esta fuente es especialmente prometedora porque no solo contiene la zonificació
 **Estado:** fuente oficial identificada y esquema documentado; todavía no se ha recuperado ni auditado el conjunto íntegro de entidades y valores F10. No se habilitan los tipos rurales en el motor hasta superar todas las comprobaciones anteriores.
 
 
-### 17. Consulta 173/2026 y adquisiciones separadas de anexos — revisión de alcance (10-12-2026)
+### 17. Consultas 158/2026 y 173/2026: criterio de anejos y alcance de la revisión
 
-La ficha oficial de Consultas Tributarias identifica la Consulta 173/2026 con este supuesto: vivienda por 232.000 €, dos plazas de garaje y un trastero por 27.000 € mediante compraventa independiente, y un único préstamo hipotecario por 259.000 €. La pregunta es si puede aplicarse el 3 % únicamente a la vivienda por quedar esta por debajo de 240.000 €, tributando los anexos por separado.
+Las contestaciones íntegras se han recuperado y leído. La Consulta 158/2026 (salida 04-08-2026) y la Consulta 173/2026 (salida 27-08-2026) son respuestas informativas/no vinculantes por no acreditarse los requisitos formales del artículo 88 LGT. Su criterio administrativo se resume en la sección 8 y se conserva como referencia interpretativa, con esa cautela de rango.
 
-La ficha enlaza el documento 173-2026-itpajd-tpo.pdf, pero la descarga directa no ha podido leerse en esta revisión. Por tanto, no se atribuye todavía una conclusión a la Consulta 173/2026 ni se programa una regla basada únicamente en el resumen.
+La 173/2026 no convierte el contrato separado ni el préstamo único en criterio decisivo por sí solos. Lo relevante es la unidad de operación y simultaneidad, que los anejos estén en el mismo edificio o complejo y su uso privativo accesorio. Si se cumplen, se computa el valor conjunto para el límite de 240.000 €; si no se cumplen, se excluyen del concepto accesorio de vivienda y deben separarse las bases. La operación de 259.000 € descrita por la consulta supera el límite y tributa íntegramente al tipo general cuando se trata de una unidad de operación con anejos accesorios.
 
-La Consulta 158/2026 sí contiene un criterio administrativo transcrito sobre adquisiciones conjuntas de vivienda y anexos: hasta dos garajes y un trastero, unidad de operación, mismo edificio o complejo, uso privativo accesorio y límite conjunto de 240.000 €. Sin embargo, la propia consulta 158/2026 declara que su respuesta es meramente informativa y no vinculante. Su criterio no resuelve automáticamente el supuesto distinto de compraventas independientes descrito en la Consulta 173/2026.
+**Regla aplicada en el motor:** mantener bloqueo/revisión manual para cualquier adquisición con anejos, compraventas separadas, préstamo único que financie varios bienes o discrepancia entre valor individual y valor conjunto. El bloqueo se mantendrá hasta que el formulario recoja las bases por finca y pueda comprobarse de forma fiable la unidad de operación, simultaneidad, ubicación, uso privativo y máximo de dos garajes más un trastero. No se separan ni se combinan bases por inferencia.
 
-**Regla de implementación provisional:** mantener bloqueo/revisión manual para cualquier adquisición con anexos, compraventas separadas, préstamo único que financie varios bienes o discrepancia entre valor individual y valor conjunto. No aplicar el 3 % solo a la vivienda ni separar bases hasta recuperar y analizar íntegramente la Consulta 173/2026 y verificar su encaje con los artículos 19.2 y 19.9 vigentes. No cambiar el comportamiento conservador actual del motor.
+### 18. Pruebas funcionales, regresión y control de integración — versión 2.4 (10-12-2026)
 
+La suite CLM se ha ampliado desde pruebas principalmente estáticas hasta pruebas funcionales directas del motor real de cálculo (`calc`), importado sin iniciar el servidor HTTP. El `Deno.serve` solo se ejecuta cuando el módulo es el punto de entrada, de modo que la misma lógica productiva puede probarse con fixtures reproducibles sin credenciales ni llamadas a Supabase.
 
+**Validación CI del commit `58373a8c7305b42679ffc62fc8d0abf7e97eb158`:**
+- extracción territorial oficial y artefacto de auditoría: `success`;
+- cotejo de los cinco listados provinciales: 738/738;
+- `deno check` de la Edge Function: `success`;
+- suite CLM: **32 pruebas superadas, 0 fallidas**;
+- CodeQL: `success`;
+- auditoría de seguridad: `success`;
+- regresiones de Aragón y Baleares: `success`.
 
-### 18. Pruebas de regresión autonómicas y control de integración — versión 1.7 (10-12-2026)
+La suite funcional cubre tipo general 9 %, tipo 6 %, tipos rurales 3/4/5 %, tipo personal 5 %, tipo joven 3 %, límites exactos y superiores a 240.000 €, hipoteca exactamente al 50 % y superior, valor de referencia frente a tasación, cotitularidad, antecedentes de vivienda habitual, compromiso de residencia, conflictos de beneficios, municipios/núcleos desconocidos, operaciones con anejos bloqueadas, payload manipulado, edad inválida y compras parciales.
 
-Se han añadido dos artefactos exclusivos de Castilla-La Mancha:
-
-- `supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts`: pruebas de regresión estáticas de la fecha de entrada en vigor, requisitos comunes del 6 %, acreditaciones del 5 %, edad máxima para el 3 %, bloqueos rurales y de anejos, ramas de valor de referencia/tasación y limpieza de campos al cambiar de comunidad.
-- `.github/workflows/castilla-la-mancha-housing-validation.yml`: comprobación de tipos del Edge Function con Deno y ejecución del conjunto de pruebas CLM en eventos de PR y cambios relevantes.
-
-**Resultado de CI comprobado:** ejecución del workflow «Castilla-La Mancha housing validation», run 3, sobre el commit `8950ad22e0d1bbb03941c17444008191a49ad4c8`, finalizada con resultado `success`. La ejecución confirma que el chequeo de tipos y las pruebas estáticas pasan en CI.
-
-**Límite de estas pruebas:** verifican la presencia y conexión de guardas de código; no simulan todavía peticiones completas al Edge Function, no validan resultados de cuota con fixtures jurídicos exhaustivos y no prueban el catálogo territorial. No deben interpretarse como certificación fiscal ni como validación de los tipos rurales.
-
-**Control de alcance e integración:** los dos artefactos se encuentran en la rama de trabajo y en el PR #44, que permanece abierto y en borrador. No se ha fusionado ni desplegado. La resolución territorial oficial, el catálogo exhaustivo, las pruebas funcionales de casos reales y la revisión del coordinador siguen siendo bloqueantes.
+**Control de alcance:** la lógica fiscal modificada sigue limitada a Castilla-La Mancha. Los cambios de infraestructura de prueba permiten importar el motor sin permisos de entorno y no alteran reglas de otras comunidades. El PR #44 continúa abierto y en borrador, sin merge ni despliegue.
 
 ### 19. Catálogo territorial F10 extraído y resolución server-side — versión 1.8 (10-12-2026)
 
@@ -426,7 +434,7 @@ La resolución territorial está implementada en la rama de trabajo, pero no se 
 
 **Pruebas añadidas:** cobertura de las 919 entidades, ejemplos positivos de tipos 3 %, 4 % y 5 %, zonas sin tipo rural, Hellín/Agra frente a Hellín/Isso, Cuenca/Tondos frente a Cuenca/Nohales, municipio desconocido y exigencia de núcleo. La suite sigue siendo principalmente estática y de unidad del resolvedor; aún faltan peticiones completas de la Edge Function con fixtures de valoración, cotitularidad y manipulación del payload.
 
-**Pendiente antes de cierre:** cotejar la totalidad del snapshot con los cinco listados provinciales específicos de ITP/AJD y el Anexo vigente del Decreto 108/2021; cerrar la lectura íntegra de las consultas 217/2026, 158/2026 y 173/2026; probar compras parciales y el valor proporcional frente al valor íntegro del inmueble; ampliar pruebas de extremo a extremo; obtener revisión del coordinador. El PR sigue sin merge ni despliegue. El catálogo habilita la resolución territorial en esta rama, no la autorización para producción.
+**Pendiente real para el cierre total:** (1) implementar desglose individual de bases imponibles para vivienda y anejos, si se decide automatizar esos supuestos; (2) obtener criterio jurídico adicional o revisión profesional sobre compatibilidad entre tipo rural, tipo personal y tipo joven, manteniendo entretanto el bloqueo; (3) verificar la ubicación declarada con referencia catastral/parcelaria o conservar revisión documental; y (4) revisión del coordinador y sincronización aprobada con `main`. El cotejo territorial, la lectura de consultas y las pruebas funcionales descritas ya están completados. El PR sigue sin merge ni despliegue.
 
 ### 20. Valoración, cotitularidad y anejos — versión 1.9 (10-12-2026)
 
@@ -440,7 +448,7 @@ La resolución territorial está implementada en la rama de trabajo, pero no se 
 
 **Consulta vinculante CV-217/2026 (27-10-2026):** confirma que la mera cotitularidad de otro inmueble no excluye el tipo reducido: lo determinante es si ese inmueble llegó a constituir vivienda habitual del adquirente conforme a la normativa del IRPF. Si sí fue habitual, la nueva compra no es primera vivienda aunque el adquirente ya no resida allí. En compras conjuntas, los requisitos deben cumplirlos todos los compradores; si uno no cumple, no se puede aplicar el 3 % a su pareja y el 6 % al otro: toda la adquisición queda al 9 %, salvo que ambos cumplan el mismo tipo. Para el 3 % joven, ambos deben ser menores de 36 años. La consulta también confirma que los tipos rurales del 5/4/3 no exigen edad, pero sí los mismos requisitos comunes que el 6 %. Miguelturra se clasifica como zona rural periurbana y no da derecho a esos tipos rurales.
 
-La CV-217 resuelve además que el límite de 240.000 € se comprueba sobre el valor íntegro del inmueble que constituye la base imponible, aunque se adquiera una mitad indivisa. Si hay valor de referencia, se toma este salvo que el valor declarado o el precio pactado sean superiores; no se incluyen ITP ni gastos de notaría, registro o tasación. En el motor, propertyValue representa el valor fiscal íntegro del 100 % del inmueble y las magnitudes de base, declarado, referencia y tasación de la operación se introducen proporcionalmente a la participación cuando se adquiere una cuota.
+La CV-217 resuelve además que el límite de 240.000 € se comprueba sobre el valor íntegro del inmueble que constituye la base imponible, aunque se adquiera una mitad indivisa. Si hay valor de referencia, se toma este salvo que el valor declarado o el precio pactado sean superiores; no se incluyen ITP ni gastos de notaría, registro o tasación. En el motor, propertyValue representa el valor fiscal íntegro del 100 % del inmueble y las magnitudes de base, declarado, referencia y tasación de la operación se introducen proporcionalmente a la participación cuando se adquiere una cuota. Se ha añadido el campo `clmAcquiredSharePercent`, que representa el porcentaje del pleno dominio transmitido en la compraventa por todos los adquirentes (no el porcentaje de compradores que cumplen). Para comprobar el límite, el servidor toma el mayor entre el valor íntegro declarado y la base imponible proporcional dividida por el porcentaje transmitido; así una compra del 50 % con base proporcional de 120.001 € no puede recibir el reducido aunque el usuario declare un valor total inferior a 240.000 €. El control es conservador y no sustituye la comprobación del valor de referencia completo en Catastro.
 
 **Consulta 158/2026 (respuesta oficial expresamente informativa/no vinculante por no acreditarse los requisitos formales de consulta):**
 - Con valor de referencia, el valor declarado por el adquirente debe ser igual o superior al valor de referencia. La base imponible es el mayor entre valor de referencia, valor declarado y precio pactado.
@@ -485,3 +493,14 @@ Se han descargado los cinco PDF oficiales del Portal Tributario de Castilla-La M
 **Resultado:** 738 filas en los listados provinciales y 738 entradas elegibles en F10; cero filas ausentes, cero filas sobrantes, cero discrepancias de tipo y cero diferencias de denominación detectadas. El cotejo confirma también el desglose de Hellín y Cuenca por núcleo. El informe y los cinco PDF, junto con sus textos extraídos, se conservan en el artefacto de CI «clm-arcgis-itp-attributes» (run 48506751487, retención de 14 días).
 
 El cotejo valida la correspondencia entre la capa F10 y los listados provinciales publicados por la Junta. Además, se ha contrastado la granularidad de los dos municipios con núcleos diferenciados contra el Anexo del Decreto 108/2021: en Hellín, el casco y Isso figuran en zona intermedia agrícola, mientras que Agra y los demás núcleos rurales identificados figuran en extrema despoblación; en Cuenca, los seis núcleos con tipo F10 (Cólliga, La Melgosa, Mohorte, Tondos, Valdecabras y Villanueva de los Escuderos) figuran en extrema despoblación, mientras que Cuenca capital y Nohales no se incluyen como núcleos rurales de ese anexo. Este contraste confirma que no debe heredarse el tipo rural de una pedanía a todo el término municipal. No sustituye la revisión jurídica de cualquier modificación posterior del Decreto ni acredita que la ubicación declarada por el usuario corresponda a la parcela catastral concreta.
+
+
+### 22. Pruebas E2E y salvaguarda de compras parciales — versión 2.4 (10-12-2026)
+
+Se exporta la función pura `calc` para probar la lógica real de cálculo directamente, sin levantar el servidor ni depender de una sesión Supabase. La lectura de variables de entorno se hace de forma segura: si el proceso de pruebas no tiene permiso, usa valores vacíos; en ejecución productiva la Edge Function conserva la lectura normal de su configuración. El servidor HTTP solo se inicia cuando `index.ts` es el módulo principal.
+
+La suite CLM contiene **32 pruebas** y el workflow específico del commit `58373a8c7305b42679ffc62fc8d0abf7e97eb158` finalizó correctamente. Se verifican cuotas y tasas de salida, requisitos, bloqueos y entradas manipuladas; no es una llamada autenticada a un proyecto Supabase productivo ni una validación de expedientes reales.
+
+**Compras parciales:** el formulario distingue el porcentaje de propiedad transmitido en la operación del porcentaje de compradores elegibles. El servidor estima el valor fiscal íntegro de forma conservadora como el mayor entre el valor total declarado y la base imponible proporcional dividida por la participación transmitida. Las pruebas verifican el umbral exacto: adquisición del 50 % con base proporcional de 120.000 € equivale a 240.000 €; con 120.001 € equivale a 240.002 € y no obtiene el tipo reducido. Se rechazan porcentajes transmitidos fuera del intervalo válido.
+
+**Estado final de esta fase:** catálogo F10, cotejo provincial, motor CLM, formulario, controles server-side y pruebas funcionales están implementados en la rama. Permanecen fuera del cálculo automático los anejos y conflictos interpretativos; el usuario debe confirmar la ubicación y el coordinador debe aprobar la integración. Sin merge ni despliegue.
