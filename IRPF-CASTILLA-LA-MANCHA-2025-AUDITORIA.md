@@ -103,7 +103,18 @@ La fórmula del total 0564 del Anexo B.4 suma las casillas [0957] a [0969], [076
 - Escala autonómica 2025: incorporada en Básica y Premium y coincide con AEAT y el portal tributario regional.
 - Mínimo general 5.550 €: correcto para el supuesto básico de 18–64 años; no hay mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión: la ejecución CI actualizada completó 69/69 pruebas correctas y 0 fallos en Node 22.
 - Las deducciones de zonas rurales requieren catálogo municipal versionado, población, densidad, clasificación oficial, residencia y estancia efectiva; no deben activarse con un simple selector de provincia.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste oficial de escala, mínimos y deducciones
+
+El índice AEAT confirma 27 deducciones. La escala de 2025 codificada en ambos motores coincide con los cinco tramos oficiales: 9,5 % hasta 12.450 €, 12 % hasta 20.200 €, 15 % hasta 35.200 €, 18,5 % hasta 60.000 € y 22,5 % en adelante. Castilla-La Mancha no modifica los mínimos estatales para 2025; el mínimo general de 5.550 € es correcto para el supuesto de 18–64 años sin circunstancias familiares/discapacidad.
+
+La revisión de las deducciones rurales debe mantener separadas cuatro reglas: alquiler de jóvenes, residencia rural como porcentaje de cuota, adquisición/rehabilitación de vivienda con límites de inversión/patrimonio y traslado por motivos laborales. Los códigos de municipio y la categoría rural dependen de la Ley 2/2021 y de los listados oficiales vigentes; no deben inferirse por provincia o por una marca genérica de «rural».
+
+Fuentes directas:
+- Índice AEAT de 27 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-castilla-mancha.html
+- Escala oficial 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-castilla-mancha.html
+- Modelo 100 2025, Anexo B.4, casillas 0201–1909: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
