@@ -122,10 +122,12 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     reason += " No se aplica el 1 % de familia monoparental: falta acreditar la renta dentro del límite legal.";
   }
   if (tax < base * generalRate) {
-    reason += " Si posteriormente se incumple un requisito del beneficio fiscal, debe presentarse la declaración correspondiente dentro de un mes desde el día siguiente al hecho determinante y una autoliquidación complementaria con los intereses de demora (art. 39).";
+    reason += " La aplicación de tipos reducidos y bonificaciones exige certificación acreditativa de los requisitos (art. 38.1).";
+    reason += " Si posteriormente se incumple un requisito del beneficio fiscal, debe presentarse la declaración correspondiente dentro de un mes desde el día siguiente al hecho determinante y una autoliquidación complementaria con los intereses de demora (art. 39.2).";
   }
   if (use === "habitual" && canariasPriorHomeSold && !canariasNoHome) {
     reason += " Se ha declarado el compromiso de transmitir la vivienda anterior en escritura pública dentro de dos años desde el devengo. Si no se cumple, deberá regularizarse el beneficio fiscal con los intereses que procedan.";
   }
+  reason += " Plazo general de presentación de la autoliquidación del Modelo 600: un mes desde el momento en que se cause el acto o contrato (art. 39.1).";
   return { tax, reason, source };
 }
