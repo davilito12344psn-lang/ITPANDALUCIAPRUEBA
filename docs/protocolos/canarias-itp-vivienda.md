@@ -637,3 +637,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Precisión sobre garajes y anejos — 10/12/2026
 - El artículo 31.1.a incluye garajes y anejos situados en el mismo edificio cuando se transmiten conjuntamente. No exige que tengan la misma finca registral que la vivienda; por ello, el formulario aclara que pueden tener finca registral propia si cumplen simultáneamente edificio común y transmisión conjunta.
 - Se excluyen del alcance automático los anejos situados en otro edificio o transmitidos por separado, así como usufructo y nuda propiedad. La base total y el límite de 200.000 € siguen computándose conforme al precepto.
+
+### Perfiles de adquirentes con circunstancias distintas — 10/12/2026
+- Se amplía la advertencia Premium: una simulación representa un único perfil y una composición familiar. Si los compradores difieren en tipo de beneficio, edad, titularidad previa, acreditaciones, mínimos familiares o hijos adicionales de familia numerosa, deben hacerse cálculos separados por participación y sumar cuotas. Esto evita extender una bonificación personal a otro adquirente con circunstancias distintas.
+- La confirmación Premium de todos los adquirentes para el 5 % también deja explícitos los plazos del art. 41 bis RIRPF: ocupación dentro de 12 meses y permanencia de al menos tres años, salvo excepciones.
