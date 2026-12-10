@@ -31,6 +31,8 @@ Deno.serve(async(req:Request)=>{
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
    const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
+   if(x.estateOwnershipReviewed!==true)throw new Error("Confirma que los bienes introducidos son exclusivamente la parte que pertenecía al causante, una vez liquidado el régimen económico matrimonial y separada la titularidad de terceros.");
+   if(Number(x.added)>0||Number(x.charges)>0||Number(x.debts)>0||Number(x.expenses)>0)throw new Error("Bienes adicionables, cargas, deudas y gastos requieren identificación y comprobación individual conforme a la LISD. Este simulador aún no los calcula.");
    if(x.householdReviewed!==true)throw new Error("Confirma la revisión del ajuar doméstico. Si existe ajuar sujeto a presunción o cálculo, el supuesto queda fuera del simulador.");
    if(Number(x.household)>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
    if(Number(x.exemptions)>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
