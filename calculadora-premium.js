@@ -96,7 +96,7 @@
     });
     let selectedBoeVehicleId = null;
     const clearBoeSelection = () => { selectedBoeVehicleId = null; };
-    [brandSelect, modelSelect, brandOther, modelOther, $('itp-clase'), $('itp-cilindrada'), $('itp-potencia-kw'), $('itp-potencia'), $('itp-motor'), $('itp-tabla-inicial')].forEach(field => {
+    [brandSelect, modelSelect, brandOther, modelOther, $('itp-clase'), $('itp-clase-premium'), $('itp-cilindrada'), $('itp-potencia-kw'), $('itp-potencia'), $('itp-motor'), $('itp-tabla-inicial')].forEach(field => {
       field?.addEventListener('input', clearBoeSelection);
       field?.addEventListener('change', clearBoeSelection);
     });
