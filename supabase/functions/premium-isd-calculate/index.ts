@@ -76,7 +76,7 @@ Deno.serve(async(req:Request)=>{
    beneficiaryResults=distribution.beneficiaries.map((beneficiary,index)=>{
     const reference=String(inputBeneficiaries[index]?.referenceId??"");
     const priorBases=matchingHistory.filter(record=>record.recipientReference===reference).map(record=>record.taxableBase);
-    const accumulated=priorBases.length?calculateAccumulatedTax({currentTaxableBase:beneficiary.taxable,priorTaxableBases:priorBases,group:beneficiary.group}):null;
+    const accumulated=priorBases.length&&(beneficiary.taxable>0n||priorBases.some(value=>value>0n))?calculateAccumulatedTax({currentTaxableBase:beneficiary.taxable,priorTaxableBases:priorBases,group:beneficiary.group}):null;
     const effectivePreBonus=accumulated?.currentTaxQuota??beneficiary.preBonus;
     const effectiveDue=beneficiary.bonus===99?divRound(effectivePreBonus,100n):effectivePreBonus;
     inheritancePreBonus+=effectivePreBonus-beneficiary.preBonus;
