@@ -1,0 +1,1 @@
+revoke all on function public.mis_compras_modulos() from public,anon,authenticated;
