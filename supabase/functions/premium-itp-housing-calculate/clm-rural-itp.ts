@@ -18,6 +18,14 @@ type ClmCatalog = {
 };
 
 const data = catalog as ClmCatalog;
+if (!Array.isArray(data.records) || data.records.length !== data.featureCount || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(data.catalogueVersion)) throw new Error('Catálogo CLM incompleto o sin versión válida.');
+const uniqueIne = new Set<string>();
+for (const record of data.records) {
+  if (!/^[0-9]{5}$/.test(record.ine) || uniqueIne.has(record.ine)) throw new Error('Catálogo CLM con código INE inválido o duplicado.');
+  uniqueIne.add(record.ine);
+  if (record.localities && record.rate !== null) throw new Error('Catálogo CLM ambiguo: un registro con localidades no puede tener tipo municipal único.');
+  if (!record.localities && record.rate !== null && ![3, 4, 5].includes(record.rate)) throw new Error('Catálogo CLM contiene un tipo rural no permitido.');
+}
 
 export function normalizeClmTerritorialName(value: string): string {
   let normalized = value.normalize("NFD")
@@ -43,6 +51,7 @@ export function resolveClmRuralRate(
   localityInput = "",
 ): { rate: number | null; classification: string; zoneCode: string; ine: string; catalogueVersion: string; locality: string | null } {
   const province = provinceInput.trim().toUpperCase();
+  if (municipalityInput.length > 100 || localityInput.length > 100) throw new Error('Castilla-La Mancha: municipio o núcleo demasiado largo.');
   const municipality = normalizeClmTerritorialName(municipalityInput);
   if (!["ALBACETE", "CIUDAD REAL", "CUENCA", "GUADALAJARA", "TOLEDO"].includes(province) || !municipality) {
     throw new Error("Castilla-La Mancha: selecciona provincia e introduce el nombre oficial del municipio para comprobar el catálogo territorial.");
