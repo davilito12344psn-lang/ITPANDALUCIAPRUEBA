@@ -63,3 +63,7 @@ Deno.test("Baleares: la bonificación del 100 % exige préstamo de entidad finan
   assert(engine.includes("balearicMortgageFinancialEntity=x.balearicMortgageFinancialEntity===true"), "El servidor debe leer la confirmación de entidad financiera.");
   assert(engine.includes("appraisalValue>0&&balearicMortgageFinancialEntity&&balearicMortgage+0.01>=appraisalValue*.60"), "El préstamo debe alcanzar el 60 % del valor de tasación y proceder de una entidad financiera.");
 });
+Deno.test("Baleares: los garajes anexos e independientes siguen reglas distintas", () => {
+  assert(html.includes("Hasta dos plazas de garaje anexas a la vivienda siguen la tarifa general"), "La interfaz debe aclarar el tratamiento de hasta dos garajes anexos.");
+  assert(html.includes("un garaje independiente se calcula aparte al 8 % hasta 30.000 € y al 9 % sobre el exceso"), "La interfaz debe advertir de la tarifa separada del garaje independiente.");
+});
