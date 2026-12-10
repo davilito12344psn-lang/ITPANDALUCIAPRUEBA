@@ -37,6 +37,9 @@ Se ejecutó el script del simulador con elementos DOM simulados y valores inicia
 | Valores iniciales como autónomo | 525,00 € de gastos iniciales; 0,00 € de capital; 90,00 € mensuales. |
 | Capital SL de 0,50 € | Se muestra como 0,50 € sin error ni aviso. |
 | Gasto inicial negativo de -100 € | Se convierte silenciosamente en 0 € en el cálculo; el campo conserva -100. |
+| Campo vacío o texto no numérico en el entorno simulado | Se interpreta como 0 € sin mensaje de validación. |
+| Importe decimal de 0,50 € en un campo con `step=1` | Se computa como 0,50 €; no se aplica validación de paso. |
+| Importe extremo de 100.000.000.000.000.000.000 € | Se admite y se muestra; no existe límite superior. |
 | Valores iniciales SL | 943,19 € de gastos iniciales; 3.000,00 € de capital; 90,00 € mensuales. |
 
 **Resultado:** las sumas predeterminadas coinciden con el recálculo manual. La ejecución confirma los hallazgos EMP-001 y EMP-006: se admite capital inferior al mínimo legal y los negativos se ocultan del cálculo sin informar al usuario.
