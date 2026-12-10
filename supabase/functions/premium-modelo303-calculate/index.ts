@@ -104,9 +104,10 @@ Deno.serve(async (req: Request) => {
       const recargo16 = round2(recargo16Base * recargo16Rate / 100);
       const recargoModBase = amount(x.recargoModBase ?? 0, "modificación base recargo", -1000000000);
       const recargoModQuota = amount(x.recargoModQuota ?? 0, "modificación cuota recargo", -1000000000);
-      const input21 = round2(amount(x.input21, "base deducible al 21 %") * 0.21);
-      const input10 = round2(amount(x.input10, "base deducible al 10 %") * 0.10);
-      const input4 = round2(amount(x.input4, "base deducible al 4 %") * 0.04);
+      const deductiblePercent = amount(x.deductiblePercent ?? 100, "porcentaje de deducción provisional", 0, 100);
+      const input21 = round2(amount(x.input21, "base deducible al 21 %") * 0.21 * deductiblePercent / 100);
+      const input10 = round2(amount(x.input10, "base deducible al 10 %") * 0.10 * deductiblePercent / 100);
+      const input4 = round2(amount(x.input4, "base deducible al 4 %") * 0.04 * deductiblePercent / 100);
       const investmentInputBase = amount(x.investmentInputBase ?? 0, "base bienes de inversión interiores");
       const investmentInputQuota = amount(x.investmentInputQuota ?? 0, "cuota bienes de inversión interiores");
       const importsBase = amount(x.importsBase ?? 0, "base importaciones corrientes");
@@ -144,6 +145,7 @@ Deno.serve(async (req: Request) => {
       if (year === 2026 && fuelAdvance > 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 se incorpora desde febrero o el segundo trimestre de 2026.");
       const lastPeriod = period === "4T" || period === "M12";
       if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
+      if (prorataRegularization !== 0 && !lastPeriod) throw new Error("La casilla 44 solo puede cumplimentarse en el último período del ejercicio, salvo cese de actividad.");
       
       if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
       const outputTotal = round2(output165 + output153 + output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargo16 + recargoModQuota);
@@ -158,7 +160,7 @@ Deno.serve(async (req: Request) => {
       const sinActivity = flag(x.sinActivity);
       const activityValues = [output0Base, output165Base, output153Base, euBase, reverseBase, modBase, output21, output10, output4,
         otherOutput, euOutput, reverseOutput, modQuota, recargo05, recargo14, recargo52, recargo175, recargo16, recargoModBase, recargoModQuota,
-        input21, input10, input4, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
+        input21, input10, input4, deductiblePercent, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
         euInputBase, euInput, euInvestmentBase, euInvestmentQuota, dedCorrectionBase, dedCorrectionQuota, agriCompensation,
         investmentRegularization, prorataRegularization, importPending, art80Adjustment, annualAdjustment, fuelAdvance];
       if (sinActivity && activityValues.some(value => value !== 0)) throw new Error("No marques «sin actividad» si has introducido bases, cuotas, importaciones, regularizaciones o pagos a cuenta.");
