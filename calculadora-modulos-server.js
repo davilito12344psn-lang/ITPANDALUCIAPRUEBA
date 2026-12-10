@@ -77,13 +77,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   btnS303.addEventListener("click", async event => {
     event.preventDefault(); event.stopImmediatePropagation();
-    const numeric = ["s303year","s303period","s303annual","s303percent","s303input","s303paid","s303minimum","s303adjust"];
+    const numeric = ["s303year","s303period","s303annual","s303percent","s303season","s303input","s303paid","s303minimum","s303foreignRefund","s303investment","s303intra","s303fixedAssetOutput","s303reverse","s303adjust"];
     const invalid = numeric.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     setBusy(btnS303, true, "Verificando y calculando…");
     $("resultS303").hidden = false; $("totalS303").textContent = "—"; $("statusS303").textContent = "El servidor está verificando tu acceso Premium.";
     try {
-      const result = await post({ mode: "s303", period: n("s303period"), annual: n("s303annual"), percent: n("s303percent"), input: n("s303input"), paid: n("s303paid"), minimum: n("s303minimum"), adjust: n("s303adjust") });
+      const result = await post({ mode: "s303", year: n("s303year"), period: n("s303period"), annual: n("s303annual"), percent: n("s303percent"), seasonIndex: n("s303season"), input: n("s303input"), paid: n("s303paid"), minimum: n("s303minimum"), foreignRefund: n("s303foreignRefund"), investmentInput: n("s303investment"), intraCommunityQuota: n("s303intra"), fixedAssetOutputQuota: n("s303fixedAssetOutput"), reverseChargeQuota: n("s303reverse"), adjust: n("s303adjust") });
       if (result.status !== "calculated") throw new Error(result.error || "Respuesta del IVA simplificado no válida.");
       $("totalS303").textContent = money(result.amount);
       $("statusS303").textContent = result.message + " " + result.note;
