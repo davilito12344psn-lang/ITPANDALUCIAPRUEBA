@@ -108,7 +108,9 @@ Deno.serve(async (req: Request) => {
     const body = await readJson(req);
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message || message.length > 2000) return json({ error: "Escribe una consulta de hasta 2.000 caracteres." }, 400);
-    const page = body?.page && typeof body.page === "object" ? body.page : {};
+    const page = body.page && typeof body.page === "object" && !Array.isArray(body.page)
+      ? body.page as Record<string, unknown>
+      : {};
     const history = Array.isArray(body?.history)
       ? body.history.slice(-8).filter((m: any) => ["user","assistant"].includes(m?.role) && typeof m?.content === "string")
           .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1500) }))
