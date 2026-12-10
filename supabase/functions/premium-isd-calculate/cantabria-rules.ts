@@ -62,6 +62,8 @@ export interface CantabriaIsdInput {
   /** Inter-vivos protected-patrimony contribution portion exceeding employment-income limit. */
   protectedPatrimonyContributionExcessOfEmploymentIncome?: number;
   protectedPatrimonyContributionFormalitiesConfirmed?: boolean;
+  /** Confirms that distinct special-asset values do not overlap and are part of the acquisition. */
+  specialReductionsNonOverlappingConfirmed?: boolean;
   /** Statutory disability grade, if officially recognized. */
   disabilityPercent?: number;
   /** Explicitly rejects unsupported special regimes rather than silently ignoring them. */
@@ -138,6 +140,8 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   const valuationFee = input.priorValuationFeeAmount ?? 0;
   const specialAmounts = [input.habitualResidenceValue ?? 0, input.familyBusinessValue ?? 0, input.historicHeritageValue ?? 0, input.protectedPatrimonyReversionValue ?? 0, input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0];
   for (const amount of specialAmounts) if (!Number.isFinite(amount) || amount < 0) throw new Error("Importe de reducción especial no válido.");
+  if (specialAmounts.reduce((sum, amount) => sum + amount, 0) > taxableAcquisition + 0.01) throw new Error("El valor conjunto de los bienes con reducción especial no puede superar la adquisición sujeta al impuesto.");
+  if (specialAmounts.filter((amount) => amount > 0).length > 1 && input.specialReductionsNonOverlappingConfirmed !== true) throw new Error("Debe confirmarse que los valores de las reducciones especiales son distintos y no se solapan.");
   if (!Number.isFinite(valuationFee) || valuationFee < 0) throw new Error("Tasa de valoración previa no válida.");
   if (valuationFee > 0 && (
     input.priorValuationFeePaid !== true
