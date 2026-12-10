@@ -821,7 +821,7 @@ La revisión se mantiene documental. No se ha modificado el simulador ni se ha d
 - Fuente: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf (capítulo 6, esquema de liquidación y cuota diferencial).
 
 ### SOC-053 — No existe fase de ajustes finales entre cuota diferencial y resultado de la autoliquidación
-- Severidad: MEDIA-ALTA para contribuyentes con regularizaciones o abonos; MEDIA en supuestos ordinarios sin ajustes.
+- Severidad: MEDIA para contribuyentes con regularizaciones o abonos; BAJA en supuestos ordinarios sin ajustes, porque la interfaz sí advierte que el saldo se muestra «antes de otras regularizaciones».
 - Estado: AUSENCIA FUNCIONAL CONFIRMADA.
 - Componentes: `calculadora-sociedades-premium.js`, `calculadora-sociedades.html`, `supabase/functions/premium-sociedades-calculate/index.ts`.
 - Evidencia: el endpoint termina el cálculo en `liquid - withheld - installments`; no recibe ni calcula incrementos por pérdida de beneficios fiscales de ejercicios anteriores, incumplimientos SOCIMI, intereses de demora, importes vinculados a devoluciones/ingresos de declaraciones originarias ni abonos de deducciones I+D+i o producciones audiovisuales. El cliente presenta ese saldo como «Saldo orientativo a ingresar / devolver».
