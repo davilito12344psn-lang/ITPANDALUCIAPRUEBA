@@ -2,13 +2,13 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.34 — auditoría normativa y funcional de la rama; no integrada ni desplegada
+**Versión:** 1.35 — auditoría normativa y funcional de la rama; no integrada ni desplegada
 **Fecha de revisión:** 10-12-2026  
 
 
 > **Nota de lectura del historial:** las entradas posteriores a este encabezado forman un registro cronológico. Los estados de pruebas, commits, divergencia y tareas pendientes que aparecen en entradas antiguas describen el momento de aquella revisión; no sustituyen el estado vigente indicado en este encabezado y en la última sección de validación.
 
-**Estado:** Último commit de código `88826b1eb68f82e622f4879dab240d370f44f84d`: GitHub Actions #263 validó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas; CodeQL #72 completó el análisis y subió SARIF tras analizar 25 JS, 24 TS, 14 HTML y 10 workflows. La revisión manual del panel de alertas, la prueba real del endpoint Premium con cuenta autorizada y la aprobación/estrategia de integración del coordinador siguen pendientes. La función remota permanece en versión 200 sin módulo Canarias. NO autoriza activar cálculos en producción.
+**Estado:** Último código de la rama validado por GitHub Actions **#292**: TypeScript correcto y 44/44 pruebas superadas; CodeQL **#101** completado y SARIF subido tras analizar 25 JS, 24 TS, 14 HTML y 10 workflows. La revisión manual del panel Code Scanning y las pruebas E2E con Premium siguen pendientes. La Edge Function remota está en versión **203**, pero contiene solo `index.ts`, no incluye `canarias-itp.ts` ni las confirmaciones estrictas TPO/alcance de esta rama; conserva un bloque Canarias antiguo. La rama sigue divergida de `main` y PR #28 sigue DRAFT. No se ha desplegado esta rama.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -654,3 +654,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Invalidación de resultados obsoletos — 10/12/2026
 - Se detectó que un resultado podía permanecer visible si el usuario cambiaba una casilla de confirmación después de calcular. Free y Premium ahora ocultan el resultado cuando cambia cualquier control específico de Canarias; al cambiar de CCAA también se oculta el resultado y se reinician los controles canarios.
 - Se añaden aserciones estáticas para ambos flujos.
+
+### Validación y estado de integración más recientes — 10/12/2026
+- GitHub Actions **#292**: TypeScript correcto y **44/44 pruebas superadas, 0 fallidas**. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48514877535 .
+- CodeQL **#101**: finalizado correctamente; analizó 25/25 archivos JS, 24/24 TS, 14/14 HTML y 10/10 workflows, exportó y subió SARIF correctamente. Esto no equivale a afirmar que el panel no tenga alertas; su revisión manual sigue pendiente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48514877915 .
+- Último commit de pruebas: `eb120ed835194c2539ebe1dad76e567e26cd5ee2`; el último commit posterior `e6f3743b8a5331214635d51a3c7d5a399169b7cb` solo actualiza documentación. Los últimos cambios ejecutables incluidos en esa validación son los cambios de formularios, reinicio de controles, invalidación de resultados y reglas Canarias de esta rama.
+- Comparación actual con `main`: **403 commits por delante y 175 por detrás**, estado `diverged`; GitHub no permite fusionar directamente. La PR #28 sigue **DRAFT**, abierta y sin merge.
+- Edge Function remota `premium-itp-housing-calculate`: versión **203**, estado ACTIVE, `verify_jwt=true`, pero solo contiene `index.ts`; no incluye el módulo `canarias-itp.ts` ni los flags `canariasTpoConfirmed` y `canariasPropertyScopeConfirmed`. El bloque Canarias desplegado es una implementación anterior y no equivale a la de esta rama. No se ha desplegado ni modificado desde este trabajo.
+- Pendiente: revisión manual de alertas Code Scanning; prueba E2E con cuenta Premium autorizada una vez exista despliegue controlado; estrategia de integración y resolución de divergencia por el coordinador. No integrar ni desplegar directamente.
