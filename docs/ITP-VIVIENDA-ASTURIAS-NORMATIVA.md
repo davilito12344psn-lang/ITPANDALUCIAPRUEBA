@@ -13,6 +13,13 @@ Esta ficha documenta los criterios normativos que debe aplicar el simulador Prem
 3. **Ley 2/2024, de 30 de abril, de Impulso Demográfico**, y portal oficial de zonificación demográfica del Principado:  
    https://www.boe.es/buscar/act.php?id=BOE-A-2024-11191  
    https://www.asturias.es/temas/vivienda-territorio/reto-demografico/zonificacion
+4. **Servicios Tributarios del Principado — beneficios fiscales autonómicos**, guía oficial de tipos y anexos:
+   https://sede.tributasenasturias.es/sites/epstpa/default/es_ES/tributos/transmisiones-patrimoniales/Beneficios-fiscales/Principado-de-Asturias
+5. **Consulta vinculante 6/2026**, artículo 27: confirma que la vivienda debe conservar la calificación protegida y estar sujeta a precio máximo de venta en la fecha del devengo:
+   https://www.asturias.es/documents/4911212/4919217/extracto-consulta-6-2026.pdf/45e00e24-6ff8-9f68-4941-63736a4cfbc7#page=2
+6. **Consultas vinculantes 7/2026 y 8/2026**, artículo 31 bis: el umbral general de gran tenedor computa el patrimonio residencial del adquirente en toda España; las cuotas en copropiedad se computan proporcionalmente. Para el umbral específico de zona tensionada solo se cuentan los inmuebles situados en esa zona:
+   https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B7-2026.pdf/9c03209e-3377-797e-44dd-730c1d2b1f21#page=5
+   https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B8-2026.pdf/db9f4d4a-2d0f-045e-d382-a77e4f7909bf#page=4
 
 ## Reglas que deben reflejarse en el motor
 
@@ -32,7 +39,7 @@ Tipo del 3 % en segundas o ulteriores transmisiones de vivienda calificada como 
 
 ### Artículo 31 bis — grandes tenedores y edificios de uso turístico
 
-Tipo del 20 % en los supuestos definidos legalmente. Para grandes tenedores, deben comprobarse los umbrales generales (>10 viviendas residenciales o hasta 10 con superficie construida conjunta >1.500 m²) y los específicos de zona de mercado residencial tensionado (>5 viviendas o hasta 5 con superficie >750 m²). Garajes y trasteros se excluyen. La ley prevé excepciones para promotores sociales y adquisiciones destinadas a sede social o centro de trabajo.
+Tipo del 20 % en los supuestos definidos legalmente. Para grandes tenedores, deben comprobarse los umbrales generales (>10 viviendas residenciales o hasta 10 con superficie construida conjunta >1.500 m²) y los específicos de zona de mercado residencial tensionado (>5 viviendas o hasta 5 con superficie >750 m²). Garajes y trasteros se excluyen. La consulta vinculante 7/2026 aclara que el umbral general computa inmuebles residenciales de cualquier comunidad autónoma, mientras que el umbral de zona tensionada solo computa los ubicados en esa zona. La consulta vinculante 8/2026 aclara que las copropiedades se computan en proporción a la cuota de participación. La ley prevé excepciones para promotores sociales y adquisiciones destinadas a sede social o centro de trabajo.
 
 Para edificios enteros destinados a uso turístico, deben verificarse la definición legal de edificio (al menos tres viviendas), el umbral de al menos el 25 % de viviendas destinadas a ese uso en el plazo de cuatro años y las adquisiciones parciales equiparadas realizadas por el mismo adquirente en los cuatro años anteriores.
 
@@ -49,7 +56,9 @@ Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor supe
 
 La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente.
 
-**Importante sobre el criterio rural vigente a 10/12/2026:** el artículo 32 bis.4 define a estos efectos los concejos como aquellos con población de hasta 20.000 habitantes cuya población se haya reducido al menos un 10 % desde el año 2000. No debe sustituirse este criterio tributario por las categorías demográficas del Decreto 83/2025. Existe un texto de proyecto presupuestario para 2027 que propone cambiar la referencia a la zonificación del Decreto 83/2025, pero ese proyecto no se trata como derecho vigente hasta su aprobación, publicación y entrada en vigor. Hasta integrar y contrastar la serie oficial de población por concejo, el simulador debe derivar este supuesto a revisión documental y no calcularlo automáticamente.\n\n**Anexos:** la guía oficial del Principado indica que el tipo del artículo 32 bis también se aplica a los anexos adquiridos conjuntamente, con el límite de un trastero y dos plazas de garaje por vivienda. La calculadora solicita confirmar este límite; si se supera o no se adquieren conjuntamente, bloquea el cálculo automático para separar las bases. La consulta 2/2024 sobre anexos se emitió antes de la modificación legal que incorporó expresamente el apartado 3, por lo que no se usa para negar la extensión actualmente recogida en la ley y en la guía oficial.
+**Importante sobre el criterio rural vigente a 10/12/2026:** el artículo 32 bis.4 define a estos efectos los concejos como aquellos con población de hasta 20.000 habitantes cuya población se haya reducido al menos un 10 % desde el año 2000. No debe sustituirse este criterio tributario por las categorías demográficas del Decreto 83/2025. Existe un texto de proyecto presupuestario para 2027 que propone cambiar la referencia a la zonificación del Decreto 83/2025, pero ese proyecto no se trata como derecho vigente hasta su aprobación, publicación y entrada en vigor. Hasta integrar y contrastar la serie oficial de población por concejo, el simulador debe derivar este supuesto a revisión documental y no calcularlo automáticamente.
+
+**Anexos:** la guía oficial del Principado indica que el tipo del artículo 32 bis también se aplica a los anexos adquiridos conjuntamente, con el límite de un trastero y dos plazas de garaje por vivienda. La calculadora solicita confirmar este límite; si se supera o no se adquieren conjuntamente, bloquea el cálculo automático para separar las bases. La consulta 2/2024 sobre anexos se emitió antes de la modificación legal que incorporó expresamente el apartado 3, por lo que no se usa para negar la extensión actualmente recogida en la ley y en la guía oficial.
 
 ## Casos especiales fuera del cálculo automático ordinario
 
