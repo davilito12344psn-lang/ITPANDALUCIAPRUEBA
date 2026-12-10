@@ -130,6 +130,7 @@
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
     set("house-premium-andalucia-storm-wrap",isAndalucia);
     set("house-premium-andalucia-reseller-wrap",isAndalucia);
+    set("house-premium-andalucia-annex-count-wrap",isAndalucia);
     const residenceField=$("house-premium-residence-commitment")?.closest(".house-field");
     if(residenceField) residenceField.hidden=!(isAndalucia&&$("house-premium-use")?.value==="habitual");
     const residenceLabel=residenceField?.querySelector("label");
