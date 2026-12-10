@@ -1,4 +1,8 @@
-import { donationBonusEligible } from "./donation-rules.ts";
+import {
+  donationBonusEligible,
+  calculateDonationForHabitualHomePurchase,
+  calculateDonationOfHabitualHome,
+} from "./donation-rules.ts";
 
 const common = {
   date: "2026-01-01",
@@ -90,4 +94,97 @@ Deno.test("deferred cash donation rejects impossible or missing ISO dates",()=>{
   const base={...common,date:"2026-02-28",base:600000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-31",giftDeedDate:"2026-02-28",publicDeed:true,giftDeedTimely:true,fundsOrigin:true};
   expect(donationBonusEligible({...base,giftFirstDeliveryDate:"2026-02-31"}),false,"impossible first delivery date");
   expect(donationBonusEligible({...base,giftDeedDate:""}),false,"missing deed date");
+});
+
+
+const homePurchase = {
+  date: "2026-06-15",
+  donationCents: 20000000n,
+  priorQualifiedBaseCents: 0n,
+  donorIsAscendantOrEquivalent: true,
+  recipientCondition: "under35" as const,
+  preexistingWealthCents: 10000000n,
+  amountAppliedToPurchaseCents: 20000000n,
+  propertyInAndalusia: true,
+  purchaseWithinDonationFilingPeriod: true,
+  purchaseDeedIdentifiesDonationAndApplication: true,
+  recipientMaintainsHabitualResidenceForThreeYears: true,
+};
+
+Deno.test("article 32 donation for habitual-home purchase requires every statutory condition", () => {
+  const result = calculateDonationForHabitualHomePurchase(homePurchase);
+  expect(result.eligible, true, "qualifying purchase");
+  if (result.eligibleBaseCents !== 15000000n || result.reductionCents !== 14850000n) {
+    throw new Error("Article 32 general cap and 99% reduction were not applied correctly.");
+  }
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, donorIsAscendantOrEquivalent:false}).eligible, false, "non-ascendant donor");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, recipientCondition:"none"}).eligible, false, "no qualifying personal condition");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, preexistingWealthCents:40267812n}).eligible, false, "wealth above first state bracket");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, amountAppliedToPurchaseCents:19999999n}).eligible, false, "donation not fully applied to purchase");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, propertyInAndalusia:false}).eligible, false, "property outside Andalusia");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseWithinDonationFilingPeriod:false}).eligible, false, "purchase outside filing period");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseDeedIdentifiesDonationAndApplication:false}).eligible, false, "purchase deed does not identify donation");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, recipientMaintainsHabitualResidenceForThreeYears:false}).eligible, false, "no three-year maintenance commitment");
+});
+
+Deno.test("article 32 disability increases the aggregate cap to 250,000 EUR", () => {
+  const result = calculateDonationForHabitualHomePurchase({
+    ...homePurchase,
+    donationCents:30000000n,
+    amountAppliedToPurchaseCents:30000000n,
+    recipientCondition:"disability",
+  });
+  if (result.eligibleBaseCents !== 25000000n || result.reductionCents !== 24750000n) {
+    throw new Error("Article 32 disability cap was not applied correctly.");
+  }
+});
+
+Deno.test("article 32 cap aggregates qualifying gifts from any ascendant", () => {
+  const result = calculateDonationForHabitualHomePurchase({
+    ...homePurchase,
+    donationCents:8000000n,
+    amountAppliedToPurchaseCents:8000000n,
+    priorQualifiedBaseCents:12000000n,
+  });
+  if (result.eligibleBaseCents !== 3000000n || result.reductionCents !== 2970000n) {
+    throw new Error("Article 32 aggregate cap was not reduced by prior gifts.");
+  }
+});
+
+const homeGift = {
+  date: "2026-06-15",
+  donatedPropertyValueCents:20000000n,
+  priorQualifiedBaseCents:0n,
+  donorIsAscendantOrEquivalent:true,
+  recipientCondition:"under35" as const,
+  preexistingWealthCents:10000000n,
+  recipientReceivesFullOwnership:true,
+  propertyBecomesRecipientHabitualResidence:true,
+  publicDeedStatesHabitualUseAndThreeYearCommitment:true,
+  recipientMaintainsHabitualResidenceForThreeYears:true,
+};
+
+Deno.test("article 33 donation of habitual home requires full ownership and deed commitments", () => {
+  const result=calculateDonationOfHabitualHome(homeGift);
+  expect(result.eligible,true,"qualifying habitual-home gift");
+  if(result.eligibleBaseCents!==15000000n||result.reductionCents!==14850000n) throw new Error("Article 33 general cap and 99% reduction were not applied.");
+  expect(calculateDonationOfHabitualHome({...homeGift,recipientReceivesFullOwnership:false}).eligible,false,"not full ownership");
+  expect(calculateDonationOfHabitualHome({...homeGift,propertyBecomesRecipientHabitualResidence:false}).eligible,false,"not recipient habitual residence");
+  expect(calculateDonationOfHabitualHome({...homeGift,publicDeedStatesHabitualUseAndThreeYearCommitment:false}).eligible,false,"deed lacks required statements");
+  expect(calculateDonationOfHabitualHome({...homeGift,recipientMaintainsHabitualResidenceForThreeYears:false}).eligible,false,"no three-year maintenance");
+});
+
+Deno.test("article 33 disability cap and aggregation across donor co-owners", () => {
+  const result=calculateDonationOfHabitualHome({
+    ...homeGift,
+    donatedPropertyValueCents:20000000n,
+    priorQualifiedBaseCents:10000000n,
+    recipientCondition:"disability",
+  });
+  if(result.eligibleBaseCents!==15000000n||result.reductionCents!==14850000n) throw new Error("Article 33 disability cap aggregation failed.");
+});
+
+Deno.test("donation habitual-home reductions reject dates before their effective period and negative values", () => {
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase,date:"2021-12-31"}).eligible,false,"pre-2022 purchase donation");
+  expect(calculateDonationOfHabitualHome({...homeGift,donatedPropertyValueCents:-1n}).eligible,false,"negative property value");
 });
