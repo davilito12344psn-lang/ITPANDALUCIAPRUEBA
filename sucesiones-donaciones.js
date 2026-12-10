@@ -108,7 +108,7 @@ if(op==="inheritance"){
   const taxablePart=acquisition>appliedReduction?acquisition-appliedReduction:0n;
   const grossPart=tariff(taxablePart);
   const coefficientTenths=beneficiary.group==="I"||beneficiary.group==="II"?10n:beneficiary.group==="III"?15n:19n;
-  let preBonusPart=divRound(grossPart*coefficientTenths,10n);const priorBases=matchingHistory.filter(record=>record.recipientReference===beneficiary.referenceId).map(record=>BigInt(record.taxableBaseCents));const accumulated=priorBases.length?accumulatedQuota(taxablePart,priorBases,beneficiary.group):null;if(accumulated)preBonusPart=accumulated.quota;
+  let preBonusPart=divRound(grossPart*coefficientTenths,10n);const priorBases=matchingHistory.filter(record=>record.recipientReference===beneficiary.referenceId).map(record=>BigInt(record.taxableBaseCents));const accumulated=priorBases.length&&(taxablePart>0n||priorBases.some(value=>value>0n))?accumulatedQuota(taxablePart,priorBases,beneficiary.group):null;if(accumulated)preBonusPart=accumulated.quota;
   const bonusPart=beneficiary.group==="I"||beneficiary.group==="II"?0.99:0;
   const duePart=bonusPart===0.99?divRound(preBonusPart,100n):preBonusPart;
   individual+=acquisition;base+=acquisition;reduction+=appliedReduction;taxable+=taxablePart;gross+=grossPart;preBonus+=preBonusPart;due+=duePart;
