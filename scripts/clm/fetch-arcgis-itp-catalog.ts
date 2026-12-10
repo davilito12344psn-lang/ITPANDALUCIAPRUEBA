@@ -1,5 +1,5 @@
 const endpoint = "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0/query";
-const layerUrl = endpoint.replace(/\\/query$/, "");
+const layerUrl = endpoint.split("/query")[0];
 const metadataResponse = await fetch(`${layerUrl}?f=json`);
 if (!metadataResponse.ok) throw new Error(`ArcGIS metadata HTTP ${metadataResponse.status}`);
 const layerMetadata = await metadataResponse.json();
