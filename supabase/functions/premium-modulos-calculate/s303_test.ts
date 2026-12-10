@@ -2,7 +2,7 @@ import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { calculateSimplifiedVat } from "./s303.ts";
 
 const base = {
-  annual: 6092.74, percent: 5, seasonIndex: 1, seasonDaysPrior: 0, seasonDaysCurrent: 0, currentInput: 0,
+  annual: 6092.74, percent: 5, seasonIndex: 1, seasonDaysPrior: 0, seasonDaysCurrent: 0, seasonDaysAnnual: 0, currentInput: 0,
   paid: 0, minimum: 0, foreignRefund: 0, regularization: 0, investmentInput: 0,
   intraCommunityQuota: 0, fixedAssetOutputQuota: 0, reverseChargeQuota: 0,
 };
@@ -77,4 +77,21 @@ Deno.test("1T-3T: temporada calcula cuota diaria por días del trimestre y aplic
 
 Deno.test("1T-3T: temporada exige días actuales y del ejercicio anterior", () => {
   assertThrows(() => calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.25, seasonDaysPrior: 0, seasonDaysCurrent: 30 }));
+});
+
+Deno.test("1T-3T: rechaza índice de temporada que no corresponde a los días del ejercicio anterior", () => {
+  assertThrows(() => calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.5, seasonDaysPrior: 120, seasonDaysCurrent: 30 }));
+});
+
+Deno.test("1T-3T: actividad ordinaria exige índice Z igual a 1", () => {
+  assertThrows(() => calculateSimplifiedVat({ ...base, period: 1, seasonIndex: 1.25 }));
+});
+
+Deno.test("4T: deriva y valida índice Z con los días reales de temporada del ejercicio", () => {
+  const result = calculateSimplifiedVat({ ...base, period: 4, seasonIndex: 1.35, seasonDaysAnnual: 90, minimum: 609.27 });
+  assertEquals(result.derivedQuota, 822.51);
+});
+
+Deno.test("4T: rechaza índice de temporada incompatible con su duración anual", () => {
+  assertThrows(() => calculateSimplifiedVat({ ...base, period: 4, seasonIndex: 1.5, seasonDaysAnnual: 90 }));
 });
