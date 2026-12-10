@@ -121,7 +121,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   // Este cálculo representa un solo perfil; no sumar resultados de simulaciones distintas.
   const mixedRate = (reducedRate: number, eligibleShare: number) =>
     base * (reducedRate * eligibleShare + generalRate * (1 - eligibleShare));
-  if (canariasLaPalmaProperty && canariasLaPalmaAffectedBuyer) {
+  if (canariasLaPalmaProperty === true && canariasLaPalmaAffectedBuyer === true) {
     if (canariasLaPalmaZeroRequirements !== true) {
       throw new Error("La Palma: para aplicar el tipo cero del art. 6.1.b del Decreto-ley 12/2021 debes acreditar la titularidad como persona física de una vivienda destruida por la lava, que la vivienda adquirida está en La Palma, que es la única vivienda acogida por persona y que se entrega la declaración al transmitente antes o simultáneamente (incorporada a la escritura pública cuando proceda). Si no puedes confirmarlo, requiere revisión fiscal específica.");
     }
@@ -130,7 +130,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     const tax = mixedRate(0, share);
     return {
       tax,
-      reason: "Tipo cero especial de La Palma (art. 6.1.b del Decreto-ley 12/2021) aplicado a la participación de los adquirentes personas físicas titulares de vivienda destruida por la lava, con vivienda adquirida situada en La Palma, límite de una vivienda por persona y declaración al transmitente. La participación restante se liquida al tipo general.",
+      reason: "Tipo cero especial de La Palma (art. 6.1.b del Decreto-ley 12/2021) aplicado a la participación de los adquirentes personas físicas propietarias, usufructuarias o nudas propietarias de vivienda destruida por la lava, con vivienda adquirida situada en La Palma, devengo anterior al 31/12/2026, límite de una vivienda por persona y declaración al transmitente. La participación restante se liquida al tipo general.",
       source,
     };
   }
