@@ -158,7 +158,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
   const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, age: 41, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000 });
   near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
-  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000.01 });
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
   near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
@@ -201,7 +201,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes('canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)'), "Solo debe exigir rentas de discapacidad/monoparentalidad cuando el uso habitual y la residencia estén comprometidos.");
   assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
   assert(engine.includes('profile==="singleParent"&&canariasSingleParentTitle')&&engine.includes("canariasNoHome||canariasPriorHomeSold"), "El art. 33 bis exige ausencia de otra vivienda o transmisión en dos años.");
-  assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro separada de la base general.");
+  assert(!engine.includes("canariasSavingsIncome"), "El motor no debe exigir la base del ahorro para el límite de renta del art. 35.");
   assert(engine.includes("date,base,use,profile,eligibleBuyerShare"), "El motor debe transmitir la fecha de devengo al módulo autonómico.");
   throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
 });
