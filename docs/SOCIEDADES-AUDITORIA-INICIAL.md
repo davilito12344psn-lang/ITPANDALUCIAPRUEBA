@@ -973,3 +973,18 @@ La revisión ha sido estática y documental. No se ha modificado código funcion
 Se registra SOC-060 al comprobar que el resultado contable principal del Modelo 200 puede omitirse en pantalla y convertirse silenciosamente en cero en el cliente Premium. La validación numérica del endpoint no detecta la omisión porque recibe un número válido. Se propone exigir presencia explícita sin prohibir resultados contables reales iguales a cero o negativos.
 
 Se mantiene la protección de producción. Revisión estática del HTML, cliente y endpoint; sin cambios funcionales, pruebas de navegador, integración o despliegue.
+
+
+## 26. Estado de la vigesimosexta fase — revisión estática de seguridad de los endpoints
+
+Se ha completado una nueva lectura de los dos endpoints Premium y de `supabase/config.toml`, limitada a controles observables en código:
+
+- Ambos endpoints tienen `verify_jwt = true` en la configuración versionada.
+- Ambos comprueban método POST, origen de navegador permitido cuando existe cabecera Origin, autenticación Bearer y validación de usuario mediante `auth.getUser`.
+- Ambos consultan el perfil en servidor y exigen nivel Premium; a administradores les exigen nivel MFA `aal2`.
+- Ambos limitan el cuerpo a 4 KiB también mediante lectura incremental, validan objeto JSON y tipos/rangos numéricos.
+- Las respuestas incorporan `Cache-Control: no-store`, `Pragma: no-cache` y cabeceras defensivas; no se han observado claves privadas o secretos embebidos en los dos archivos inspeccionados.
+
+No se registra un hallazgo nuevo de seguridad crítica o alta a partir de esta lectura estática. Esto no equivale a verificar RLS efectivo de la tabla de perfiles, comportamiento de los roles en Supabase desplegado, validez de MFA en tiempo real, CORS desde navegador, expiración de sesión, abuso de endpoints ni configuración productiva. Esos controles permanecen pendientes de pruebas dinámicas autorizadas en entorno no productivo. La configuración de `verify_jwt` del repositorio tampoco prueba por sí sola la configuración del proyecto desplegado.
+
+No se han modificado archivos funcionales, configuración Supabase, Auth, RLS, secretos, permisos, datos ni despliegues. No se ha ejecutado fuzzing ni prueba destructiva.
