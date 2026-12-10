@@ -2,7 +2,7 @@ import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts
 const record=(overrides:Partial<PriorTransfer>={}):PriorTransfer=>({date:"2024-06-01",donorReference:"D1",recipientReference:"R1",amount:250000n,taxableBase:200000n,kind:"donation",requiresPublicDeed:false,...overrides});
 Deno.test("donation history matches same parties within three calendar years",()=>{
  const r=assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record()]});
- if(r.matching.length!==1||r.thresholdPriorCents!==250000n)throw new Error("Expected one matching prior gift and 2,500 EUR threshold value");
+ if(r.matching.length!==1||r.thresholdPriorCents!==250000n||r.matching[0].taxableBase!==200000n)throw new Error("Expected prior taxable base and 2,500 EUR threshold value to remain separate");
 });
 Deno.test("three-year boundary is inclusive and earlier transfers are outside window",()=>{
  const r=assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({date:"2023-06-01"}),record({date:"2023-05-31"})]});
@@ -37,4 +37,10 @@ Deno.test("inheritance beneficiary references must be unique",()=>{
 Deno.test("same-day matching transfers are conservatively flagged because the form has date-only precision",()=>{
  const r=assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({date:"2026-06-01"})]});
  if(r.matching.length!==1)throw new Error("Same-day prior transaction was not conservatively matched");
+});
+
+Deno.test("prior taxable base is mandatory and cannot be negative",()=>{
+ let rejected=false;
+ try{assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({taxableBase:-1n})]});}catch{rejected=true;}
+ if(!rejected)throw new Error("Negative prior taxable base was accepted");
 });
