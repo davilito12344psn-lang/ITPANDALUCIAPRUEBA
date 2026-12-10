@@ -36,6 +36,20 @@ export interface CantabriaIsdInput {
   groupIIISecondDegreeConsanguinity?: boolean;
   /** Separate life-insurance benefit added to the taxable acquisition; only ordinary reduction is modeled. */
   lifeInsuranceBenefit?: number;
+  /** Mortis-causa habitual residence value, including eligible annexes. */
+  habitualResidenceValue?: number;
+  habitualResidenceMaintainedFiveYears?: boolean;
+  collateralRelativeAgeAtDevengo?: number;
+  livedWithDeceasedTwoYears?: boolean;
+  /** Mortis-causa Spanish/regional historic heritage value. */
+  historicHeritageValue?: number;
+  historicHeritageMaintainedFiveYears?: boolean;
+  /** Mortis-causa reversal of assets contributed to a protected patrimony. */
+  protectedPatrimonyReversionValue?: number;
+  protectedPatrimonyReversionConfirmed?: boolean;
+  /** Inter-vivos protected-patrimony contribution portion exceeding employment-income limit. */
+  protectedPatrimonyContributionExcessOfEmploymentIncome?: number;
+  protectedPatrimonyContributionFormalitiesConfirmed?: boolean;
   /** Statutory disability grade, if officially recognized. */
   disabilityPercent?: number;
   /** Explicitly rejects unsupported special regimes rather than silently ignoring them. */
@@ -110,6 +124,8 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
   if (input.specialCasesChecked !== true || input.lifeInsuranceChecked !== true || input.disabilityChecked !== true) throw new Error("Antes de calcular deben revisarse expresamente reducciones especiales, acumulaciones, usufructos, no residencia, seguros de vida y discapacidad.");
   const valuationFee = input.priorValuationFeeAmount ?? 0;
+  const specialAmounts = [input.habitualResidenceValue ?? 0, input.historicHeritageValue ?? 0, input.protectedPatrimonyReversionValue ?? 0, input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0];
+  for (const amount of specialAmounts) if (!Number.isFinite(amount) || amount < 0) throw new Error("Importe de reducción especial no válido.");
   if (!Number.isFinite(valuationFee) || valuationFee < 0) throw new Error("Tasa de valoración previa no válida.");
   if (valuationFee > 0 && (
     input.priorValuationFeePaid !== true
@@ -129,6 +145,8 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   if (!Number.isInteger(disabilityPercent) || disabilityPercent < 0 || disabilityPercent > 100) throw new Error("Grado de discapacidad no válido.");
   let reduction = 0;
   let insuranceReduction = 0;
+  let specialReduction = 0;
+  const specialReductionDetails: string[] = [];
   const disabilityReduction = operation === "inheritance" && disabilityPercent >= 65 ? 200_000 : operation === "inheritance" && disabilityPercent >= 33 ? 50_000 : 0;
   let acquisition = taxableAcquisition;
   if (operation === "inheritance") {
@@ -141,8 +159,39 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     else if (group === "III") reduction = groupIIISecondDegreeConsanguinity ? 25_000 : 8_000;
     insuranceReduction = group === "I" || group === "II" ? Math.min(lifeInsuranceBenefit, 50_000) : 0;
     acquisition += lifeInsuranceBenefit;
+    if ((input.habitualResidenceValue ?? 0) > 0) {
+      if (group !== "I" && group !== "II" && group !== "III") throw new Error("La reducción por vivienda habitual del causante solo corresponde a grupos I, II y III.");
+      if (input.habitualResidenceMaintainedFiveYears !== true) throw new Error("Debe confirmarse el mantenimiento de la vivienda habitual durante cinco años.");
+      if (group === "III" && (!Number.isInteger(input.collateralRelativeAgeAtDevengo) || input.collateralRelativeAgeAtDevengo! < 65 || input.livedWithDeceasedTwoYears !== true)) {
+        throw new Error("Para colaterales del grupo III se exige edad superior a 65 años y convivencia mínima de dos años con el causante.");
+      }
+      specialReduction += Math.min((input.habitualResidenceValue ?? 0) * 0.95, 125_000);
+      specialReductionDetails.push("Vivienda habitual del causante: 95 %, máximo 125.000 € por sujeto pasivo.");
+    }
+    if ((input.historicHeritageValue ?? 0) > 0) {
+      if (group !== "I" && group !== "II") throw new Error("La reducción por patrimonio histórico mortis causa exige parentesco de grupo I o II.");
+      if (input.historicHeritageMaintainedFiveYears !== true) throw new Error("Debe confirmarse el mantenimiento del patrimonio histórico durante cinco años.");
+      specialReduction += (input.historicHeritageValue ?? 0) * 0.95;
+      specialReductionDetails.push("Patrimonio histórico: 95 %.");
+    }
+    if ((input.protectedPatrimonyReversionValue ?? 0) > 0) {
+      if (input.protectedPatrimonyReversionConfirmed !== true) throw new Error("Debe acreditarse que se trata de reversión al aportante por extinción del patrimonio protegido tras el fallecimiento de su titular.");
+      specialReduction += input.protectedPatrimonyReversionValue ?? 0;
+      specialReductionDetails.push("Reversión de patrimonio protegido: 100 %.");
+    }
+    if ((input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0) > 0) throw new Error("La reducción por aportación a patrimonio protegido solo se aplica en adquisiciones inter vivos.");
   }
-  const totalReduction = Math.min(acquisition, reduction + insuranceReduction + disabilityReduction);
+  if (operation === "donation") {
+    if ((input.habitualResidenceValue ?? 0) > 0 || (input.historicHeritageValue ?? 0) > 0 || (input.protectedPatrimonyReversionValue ?? 0) > 0) {
+      throw new Error("Las reducciones por vivienda habitual, patrimonio histórico y reversión de patrimonio protegido son mortis causa.");
+    }
+    if ((input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0) > 0) {
+      if (input.protectedPatrimonyContributionFormalitiesConfirmed !== true) throw new Error("Debe acreditarse el cumplimiento de los requisitos y formalidades de la Ley 41/2003 para aportaciones a patrimonios protegidos.");
+      specialReduction += Math.min(input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0, 100_000);
+      specialReductionDetails.push("Aportación a patrimonio protegido: 100 % de la parte sujeta a ISD, máximo 100.000 €.");
+    }
+  }
+  const totalReduction = Math.min(acquisition, reduction + insuranceReduction + disabilityReduction + specialReduction);
   const taxableBase = cents(Math.max(0, acquisition - totalReduction));
   const brackets = operation === "donation" && (group === "I" || group === "II")
     ? DONATION_GROUP_I_II_BRACKETS : GENERAL_BRACKETS;
@@ -161,6 +210,8 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     group,
     acquisition: cents(acquisition),
     reduction: cents(totalReduction),
+    specialReduction: cents(Math.min(specialReduction, Math.max(0, acquisition - reduction - insuranceReduction - disabilityReduction))),
+    specialReductionDetails,
     taxableBase,
     tariff: operation === "donation" && (group === "I" || group === "II") ? "cantabria-donation-groups-I-II" : "cantabria-general",
     gross,
@@ -170,6 +221,6 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     quotaBeforeValuationDeduction: dueBeforeValuationDeduction,
     priorValuationFeeDeduction: valuationFeeDeduction,
     estimatedDue: due,
-    supportedScope: "Reglas ordinarias de parentesco, tarifa, patrimonio preexistente y bonificaciones de los artículos 5 a 8. No incluye reducciones especiales ni regímenes complejos.",
+    supportedScope: "Reglas ordinarias y reducciones de vivienda habitual, patrimonio histórico, reversión de patrimonio protegido y aportaciones a patrimonio protegido. No incluye empresa familiar ni regímenes complejos.",
   };
 }
