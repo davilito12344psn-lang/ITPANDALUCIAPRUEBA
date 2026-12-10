@@ -39,6 +39,29 @@
 - Se añade que el alta puede tramitarse con una antelación máxima de 60 días.
 - Se sustituye el enlace genérico de Importass por el enlace directo al trámite de alta en trabajo autónomo.
 
+### FIX-007 — Resumen fiscal más operativo
+- Se incorpora el umbral general del modelo 347: más de 3.005,06 € por tercero y año, con referencia a exclusiones y SII.
+- Se explican ejemplos habituales de exoneración del modelo 390 y la obligación de completar la información adicional en el último 303.
+- Se añaden las excepciones del 70 % para actividades profesionales y agrícolas/ganaderas/forestales en pagos fraccionados.
+- Se informa, con fecha de efectos 1/1/2027 y condiciones acumulativas, de la excepción nueva de pagos fraccionados en ciertos casos de estimación directa.
+- Se resumen los supuestos generales de exención del IAE y la obligación del modelo 840 cuando corresponda.
+
+### FIX-008 — Socios y administradores
+- Se incorporan los umbrales orientativos del artículo 305.2.b LGSS: 50 % de participación, presunciones de un tercio, un cuarto con funciones de dirección/gerencia y participación familiar conviviente.
+- Se conserva la advertencia de que el encuadramiento exige valorar funciones, habitualidad, remuneración y hechos concretos; los umbrales no se convierten en una clasificación automática.
+
+### FIX-009 — Constitución y CIRCE
+- Se explican los tres meses de vigencia de la certificación negativa para otorgar escritura y los seis meses de reserva de la denominación.
+- Se aclara que CIRCE/DUE coordina los trámites integrados, pero no sustituye licencias municipales ni autorizaciones sectoriales.
+
+### FIX-010 — Identidad del negocio
+- Se separan expresamente denominación social, marca/nombre comercial y dominio web.
+- Se incorporan enlaces al Registro Mercantil Central y a la OEPM.
+
+### FIX-011 — Límite del configurador
+- Se advierte que el configurador solo genera rutas para autónomo, SLU y SL.
+- Se indica que cooperativas, sociedades civiles, comunidades de bienes y otras fórmulas requieren análisis específico; no se ofrece una lista SL por defecto como si fuera aplicable.
+
 ## 2. Pruebas ejecutadas
 
 | Prueba | Resultado |
@@ -54,7 +77,7 @@
 | Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
+| Estructura HTML | 47 etiquetas `<li>` de apertura y 47 de cierre; sin desbalance. 15 enlaces externos verificados en el marcado. |\n| CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
 Las pruebas del script se han realizado con un DOM simulado/controlado y ejecución de la lógica JavaScript. No equivalen a una prueba en navegador real.
@@ -67,6 +90,14 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, importaciones y exportaciones: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/importaciones-exportaciones.html
 - AEAT, EORI: https://sede.agenciatributaria.gob.es/Sede/EORI.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- AEAT, modelo 347: umbral y obligados: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
+- AEAT, modelo 347: exclusiones: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
+- AEAT, exoneración del modelo 390: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2026/capitulo-09-declaraciones-informativas-iva-379/declaracion-resumen-anual-modelo-390/obligados-presentar-declaracion.html
+- AEAT, pagos fraccionados 130/131 y excepción de 2027: https://sede.agenciatributaria.gob.es/Sede/irpf/retenciones-ingresos-cuenta-pagos-fraccionados/pagos-fraccionados.html
+- AEAT, declaración del IAE y exenciones: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html
+- BOE, LGSS, artículo 305.2.b: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724
+- Registro Mercantil Central, vigencia de la certificación y distinción entre denominación, marca y dominio: https://www.rmc.es/informacion/denominacionsocial.aspx
+- OEPM, marcas y nombres comerciales: https://www.oepm.es/es/
 
 La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro, la localización del servicio y la presentación del modelo 349 dependen de la operación concreta; las tareas se redactan como comprobaciones y no como obligaciones automáticas.
 
