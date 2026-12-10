@@ -90,7 +90,7 @@ function calc(x:Record<string,unknown>){
  if(region==="canarias"){
   validateCanariasSpecialOperation({ canariasOptionPurchase, canarias35bis });
   if(!canariasTpoConfirmed)throw new Error("Canarias: confirma que es una segunda o ulterior entrega de vivienda usada sujeta a TPO y no una operación sujeta a IGIC/IVA o AJD.");
-  if(!canariasPropertyScopeConfirmed)throw new Error("Canarias: confirma que la participación adquirida corresponde al pleno dominio de una vivienda usada y que los anejos incluidos se transmiten conjuntamente en el mismo edificio. El usufructo, la nuda propiedad y los anejos independientes requieren cálculo separado.");
+  if(!canariasPropertyScopeConfirmed)throw new Error("Canarias: confirma que la participación adquirida corresponde al pleno dominio de una vivienda usada y que los anejos incluidos se transmiten conjuntamente en el mismo edificio. El usufructo, la nuda propiedad y los anejos situados en otro edificio o transmitidos por separado requieren cálculo separado.");
   if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
   if(!Number.isInteger(canariasBonusAge)||canariasBonusAge< -1||canariasBonusAge>120)throw new Error("Canarias: la edad del contribuyente que solicita la bonificación debe expresarse en años completos, entre 0 y 120.");
