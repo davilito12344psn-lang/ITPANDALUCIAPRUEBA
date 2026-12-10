@@ -44,4 +44,5 @@ jobs:
           deno test --fail-fast \
             supabase/functions/premium-isd-calculate/money_test.ts \
             supabase/functions/premium-isd-calculate/donation-rules_test.ts \
-            supabase/functions/premium-isd-calculate/inheritance-rules_test.ts
+            supabase/functions/premium-isd-calculate/inheritance-rules_test.ts \
+            supabase/functions/premium-isd-calculate/transfer-history_test.ts
