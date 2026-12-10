@@ -109,7 +109,7 @@ test("el clic de cálculo envía el payload real al servidor con opciones y base
 });
 
 test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
-  assert.ok(modulesHtml.includes("En 1T–3T, el ingreso a cuenta es (C − D) × Z × E"));
+  assert.ok(modulesHtml.includes("el ingreso a cuenta ordinario es C × E"));
   assert.match(modulesHtml, /IVA deducible por adquisición\/importación de activos fijos \(casilla 55; cualquier período\)/);
   assert.match(modulesHtml, /Regularización de bienes de inversión \(casilla 56; solo 4T\)/);
 });
@@ -186,8 +186,10 @@ test("el clic del IVA simplificado envía el ejercicio, Z y las casillas 51–56
   assert.equal(sent.reverseChargeQuota, 50);
   assert.equal(sent.adjust, 25);
 });
-test("el formulario contempla reducciones D y las transmite al motor de IVA simplificado", () => {
-  assert.ok(modulesHtml.includes("Reducciones aplicables sobre C (D"));
-  assert.ok(modulesClient.includes('reduction: n("s303reduction")'));
-  assert.match(modulesClient, /"s303reduction"/);
+
+test("el formulario contempla días de temporada y los transmite al motor", () => {
+  assert.ok(modulesHtml.includes("s303seasonDaysPrior"));
+  assert.ok(modulesHtml.includes("s303seasonDaysCurrent"));
+  assert.ok(modulesClient.includes('seasonDaysPrior: n("s303seasonDaysPrior")'));
+  assert.ok(modulesClient.includes('seasonDaysCurrent: n("s303seasonDaysCurrent")'));
 });
