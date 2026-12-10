@@ -759,3 +759,60 @@ Comprobación independiente de aritmética entera:
 - Cuota de la adquisición actual antes de bonificaciones: 206.700,00 €.
 
 La corrección se ha incorporado a `accumulation.ts` y `accumulation_test.ts`. El workflow quedó actualizado para incluir la suite. **No se ha obtenido todavía un resultado CI satisfactorio posterior a estas correcciones**; por tanto, no se declara superada la suite ni se integra el helper en el cálculo productivo. El motor sigue aislado y no modifica las liquidaciones existentes.
+
+
+## 45. Integración de acumulación del artículo 30 LISD y umbral documental separado
+
+### 45.1 Criterio oficial de cálculo contrastado
+
+Se ha contrastado la fórmula con la Guía del Impuesto sobre Donaciones de la Agencia Tributaria de Andalucía, actualización 12/05/2025, apartado 13.c, páginas 33–34:
+- La base liquidable teórica suma las bases liquidables de las operaciones acumuladas y la adquisición actual.
+- Sobre esa base se aplica la tarifa vigente en el devengo de la última adquisición.
+- A la cuota íntegra teórica se aplica el coeficiente multiplicador para obtener la cuota tributaria teórica.
+- El tipo medio resulta de dividir la cuota tributaria teórica entre la base liquidable teórica y multiplicar por 100.
+- Ese tipo medio se aplica únicamente a la base liquidable de la última adquisición.
+
+La guía oficial ofrece el ejemplo de 10.000 €, 20.000 € y 15.000 €: base teórica 45.000 €, cuota teórica 4.420 €, tipo medio 9,82 % y cuota de la última adquisición 1.473 € antes de la bonificación. Se ha incorporado como prueba de regresión exacta.
+
+Fuente: https://www.juntadeandalucia.es/sites/default/files/inline-files/2025/05/Gu%C3%ADa%20Donaciones%2012-05-2025.pdf
+
+### 45.2 Datos históricos separados
+
+La interfaz y el contrato de servidor distinguen ahora dos importes por operación anterior:
+- **Base imponible/importe computable para el artículo 40 andaluz:** se utiliza exclusivamente para el subtotal del umbral documental, excluyendo las operaciones marcadas como transmisiones que requieren documento público para su eficacia.
+- **Base liquidable acreditada en la autoliquidación anterior:** se utiliza para la base liquidable teórica del artículo 30 LISD.
+
+No se permite confundir valor del bien, base imponible, base liquidable y cuota ingresada. Se admite base liquidable anterior igual a cero cuando así resulte de la liquidación anterior; se rechazan importes negativos o campos omitidos. La persona usuaria debe transcribir el dato desde la autoliquidación anterior: el simulador no verifica documentos ni acredita por sí mismo la veracidad del dato.
+
+### 45.3 Integración funcional
+
+La acumulación ya no se bloquea por sistema cuando existe una coincidencia válida:
+- Donaciones: se calcula por donante y donatario, con operaciones acumulables en los tres años anteriores.
+- Sucesiones: se calcula separadamente por heredero, con operaciones del mismo causante a favor de ese heredero dentro de los cuatro años anteriores.
+- Se utiliza la base liquidable de cada operación previa, la base liquidable actual y el grupo del adquirente actual.
+- El tipo medio se redondea a dos decimales porcentuales, siguiendo el ejemplo oficial andaluz.
+- La bonificación autonómica de la adquisición actual se aplica después del cálculo de la cuota por tipo medio.
+- En herencias, cada heredero conserva su propio cálculo y su propio historial; no se mezclan las bases de los demás herederos.
+
+La lógica está conectada al simulador gratuito y a la Edge Function Premium. El resultado muestra el tipo medio aplicado cuando existe acumulación.
+
+### 45.4 Independencia del artículo 40 de la Ley 5/2021
+
+El subtotal del artículo 40 permanece separado del cálculo del artículo 30. El importe de operaciones anteriores que sí computa para el umbral documental se suma a la base/importe actual. Las operaciones anteriores marcadas como transmisiones que requieren documento público para su eficacia se excluyen de ese subtotal, pero permanecen dentro del conjunto de bases liquidables que se acumulan conforme al artículo 30 cuando cumplen sus requisitos.
+
+Se ha ampliado `donation-rules.ts` y su suite para comprobar que una donación actual de 4.000 € más operaciones anteriores computables por 2.000 € supera el umbral de 5.000 € y exige los requisitos de formalización y origen de fondos correspondientes.
+
+### 45.5 Archivos y pruebas añadidas o modificadas
+
+- `transfer-history.ts`: nuevo campo `taxableBase`, independiente del importe computable para el artículo 40.
+- `transfer-history_test.ts`: validación de base liquidable previa, no negatividad y separación de importes.
+- `accumulation.ts` y `accumulation_test.ts`: tipo medio, redondeo, base previa cero, base actual cero y ejemplo oficial andaluz.
+- `donation-rules.ts` y `donation-rules_test.ts`: suma de operaciones previas al umbral documental del artículo 40.
+- `index.ts`: integración en Premium, con cálculo individual por heredero.
+- `sucesiones-donaciones.js` y `sucesiones-donaciones.html`: campos históricos diferenciados, cálculo gratuito y presentación del tipo medio.
+
+### 45.6 Límites pendientes
+
+La base liquidable anterior es una declaración introducida por el usuario y no una extracción/validación de la autoliquidación previa. Siguen requiriendo revisión especializada los expedientes con operaciones de varios donantes, atribución de bienes gananciales entre cónyuges, transmisiones con particularidades de usufructo/nuda propiedad, reglas internacionales o puntos de conexión entre varias comunidades autónomas, y cualquier reducción especial que afecte a la base liquidable teórica. La integración no constituye una presentación de modelos ni sustituye la revisión de las autoliquidaciones anteriores.
+
+**Estado:** integración funcional realizada en cliente y servidor; pendiente de CI satisfactorio y pruebas reales de navegador/Edge Function en entorno de pruebas. No se ha desplegado.
