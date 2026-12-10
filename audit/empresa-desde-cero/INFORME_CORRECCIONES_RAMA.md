@@ -80,6 +80,11 @@
 - Modelo 390: se precisa que la exoneración trimestral puede mantenerse con otras actividades sin obligación de autoliquidación periódica y que no opera si no existe obligación de presentar el último 303.
 - Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
 
+### FIX-015 — Minimización de solicitudes a terceros
+- Se sustituye la fotografía remota de Unsplash del hero por un fondo CSS degradado.
+- La página ya no necesita solicitar esa imagen a un dominio externo para representar su cabecera.
+- La revisión estática de los recursos específicos de la página no encuentra llamadas propias a `fetch`, XHR, `sendBeacon`, almacenamiento web, cookies ni ejecución dinámica de código. La página sigue cargando `app.js` y `styles.css` compartidos; no se modifican y sus dependencias se mantienen fuera del alcance de este parche.
+
 ## 2. Pruebas ejecutadas
 
 | Prueba | Resultado |
