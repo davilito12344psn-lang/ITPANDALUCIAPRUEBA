@@ -101,3 +101,13 @@ Navarra no utiliza el Modelo 100 estatal. La autoliquidación navarra se present
 - La tarifa y deducciones navarras no se han incorporado al Modelo 100 estatal.
 - Se requiere una fase de desarrollo foral separada, con validación integral del formulario y simulador de Hacienda Foral.
 
+
+## 9. Contraste oficial de tarifa y obligación de declarar
+
+La tarifa general navarra de 2025 coincide con la tabla del Manual teórico 2025 y el Presupuesto de Beneficios Fiscales 2025: 13 %, 22 %, 25 %, 28 %, 36,5 %, 41,5 %, 44 %, 47 %, 49 %, 50,5 % y 52 % con los umbrales de 4.458 €, 10.030 €, 21.175 €, 35.663 €, 51.266 €, 66.869 €, 89.159 €, 139.310 €, 195.034 € y 334.344 €. La obligación de declarar por rendimientos del trabajo exclusivamente usa el umbral de 14.500 € íntegros anuales en 2025; el aumento a 17.000 € del Reglamento entra en vigor en 2026 y no se debe anticipar.
+
+Fuentes:
+- Manual teórico Hacienda Foral Navarra, campaña 2025: https://www.navarra.es/documents/48192/35409067/Manual%2Bte%C3%B3rico%2Bde%2Bla%2Bcampa%C3%B1a%2Bde%2B2025.pdf/c9e11ce5-ae6f-eb9a-040b-265f1f040525
+- Presupuesto de beneficios fiscales Navarra 2025, tarifa general: https://www.navarra.es/documents/48192/23311040/Presupuesto%2Bbeneficios%2Bfiscales%2B2025.pdf
+- Orden Foral 24/2026, de 13 de marzo, modelos IRPF 2025 y obligación de declarar: https://www.navarra.es/es/web/normativa-hacienda/-/normas-declaraci%C3%B3n-y-presentaci%C3%B3n-electr%C3%B3nica-irpf-2025-of-24/2026-de-13-de-marzo-2
+- Texto Refundido de la Ley Foral IRPF (DFL 4/2008): https://www.navarra.es/es/web/normativa-hacienda/-/texto-refundido-de-la-ley-foral-del-impuesto-sobre-la-renta-de-las-personas-f%C3%ADsicas-dfl-4/2008-de-2-de-junio-
