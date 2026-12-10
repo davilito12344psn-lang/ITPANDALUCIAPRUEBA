@@ -190,3 +190,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 **Límites actuales:** la suite se ha creado, pero aún no hay resultado de ejecución de GitHub Actions disponible. No se afirma que las pruebas, CodeQL o la validación en Supabase hayan pasado. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
+
+
+### Revisión adicional v1.2 — 10/12/2026
+- El tipo del 5 % del artículo 31.1.a y f queda condicionado a una confirmación expresa de que todos los adquirentes son personas físicas y que el inmueble será vivienda habitual de todos ellos.
+- Se añade el control visible de esa condición en el formulario Canarias, su transmisión al servidor y la comprobación en el módulo autonómico.
+- Si no se confirma, se conserva el tipo general (6,5 %, o 7 % en subasta) y se explica el motivo; no se presume el requisito.
+- Prueba de regresión añadida para el escenario ordinario y el de subasta sin confirmación.
+- Fundamento: texto consolidado del Decreto Legislativo 1/2009, art. 31.1.a y f, redacción con efectos desde 1/1/2026.
