@@ -3,6 +3,9 @@
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 const calc=$("free-irpf-calc"); if(!calc)return;
+const citySelect=$("free-irpf-community"),cityFlag=$("free-irpf-city-work"),cityWrap=$("free-irpf-city-work-wrap");
+const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;};
+citySelect.addEventListener("change",syncCityFlag);syncCityFlag();
 const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
 const regional={
 "Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
