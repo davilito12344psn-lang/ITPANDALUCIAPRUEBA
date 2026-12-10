@@ -14,7 +14,7 @@
 3. RLS habilitado en las cuatro tablas, sin políticas cliente.
 4. Privilegios revocados a `PUBLIC`, `anon` y `authenticated`; acceso operativo reservado a `service_role`.
 5. RPC públicas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida exclusivamente a `service_role`.
-6. Edge Function `engine-registry`, versión 3, activa en STAGING.
+6. Edge Function `engine-registry`, versión 4, activa en STAGING.
 7. La Edge Function valida explícitamente la sesión contra el Auth de PRODUCCIÓN, verifica MFA AAL2 y compara el UUID autenticado con la allowlist privada de STAGING. Se desactiva la verificación JWT del gateway STAGING únicamente porque el token pertenece al proyecto Auth de PRODUCCIÓN; la función realiza su propia validación criptográfica/servidor mediante `auth.getUser(token)` y comprueba AAL2 antes de cualquier operación.
 8. La allowlist de STAGING se ha inicializado a partir de la identidad protegida del propietario de PRODUCCIÓN. Ninguna otra cuenta queda autorizada.
 9. CORS limitado al origen GitHub Pages del sitio, respuestas `no-store`, límites de cuerpo, validación de entradas y respuestas de error sin detalles internos.
@@ -26,6 +26,7 @@
 - Los incrementos MAJOR, MINOR y PATCH se calculan en servidor.
 - El contador de release se incrementa automáticamente cuando cambia la versión.
 - Se rechazan retrocesos de versión.
+- Cada incremento de versión exige un commit nuevo y un SHA-256 de artefacto nuevo; se rechazan los valores ausentes, repetidos o mal formados.
 - Cambiar commit o SHA-256 sin incrementar versión es rechazado.
 - Cada alta, versión, cambio de estado o metadatos genera un evento de historial.
 - El historial es append-only: UPDATE y DELETE están bloqueados por trigger.
