@@ -237,3 +237,15 @@ Al cambiar los scripts cliente, se han actualizado también sus parámetros de v
 - `calculadora-202.js?v=20261210-1`
 
 La invalidación de caché forma parte del cambio funcional: no basta con actualizar el archivo JavaScript si la página continúa solicitando la URL versionada anterior.
+
+
+## 16. Hallazgo adicional — Año fiscal no restringido en el backend Premium
+
+### SOC-014 — El backend Premium aceptaba fechas de ejercicios distintos de 2026
+- Severidad: MEDIA.
+- Estado: CONFIRMADA en la versión de `main`; control añadido en rama.
+- Componente: `premium-sociedades-calculate/index.ts`.
+- Evidencia: el simulador tiene tipos de gravamen fijos para períodos iniciados en 2026, pero el backend solo validaba que las fechas fueran válidas y que el período no superase 12 meses.
+- Impacto: una petición directa al endpoint podía enviar un período iniciado en 2025 o 2027 y recibir un cálculo con tipos de 2026.
+- Corrección propuesta en rama: rechazar cualquier fecha inicial cuyo año no sea 2026. La fecha final puede estar en 2027 si el período iniciado en 2026 no supera 12 meses.
+- Pruebas: inicio 2025/2027 rechazado; inicio 2026 aceptado si el rango es válido.
