@@ -67,3 +67,6 @@ Deno.test("Baleares: los garajes anexos e independientes siguen reglas distintas
   assert(html.includes("Hasta dos plazas de garaje anexas a la vivienda siguen la tarifa general"), "La interfaz debe aclarar el tratamiento de hasta dos garajes anexos.");
   assert(html.includes("un garaje independiente se calcula aparte al 8 % hasta 30.000 € y al 9 % sobre el exceso"), "La interfaz debe advertir de la tarifa separada del garaje independiente.");
 });
+Deno.test("Baleares: la bonificación del 100 % no elimina la obligación de presentar Modelo 600", () => {
+  assert(html.includes("no exime de presentar el Modelo 600, aunque la cuota resulte cero"), "La interfaz debe recordar que la bonificación no exime de presentar la autoliquidación.");
+});
