@@ -12,13 +12,13 @@ if (rejectedOrigin.status !== 403) {
 }
 console.log("site assistant STAGING: untrusted origin rejected (HTTP 403)");
 
-const rejectedKey = await fetch(url, {
+const invalidMessage = await fetch(url, {
   method: "POST",
-  headers: { Origin: allowedOrigin, apikey: "invalid-publishable-key", "Content-Type": "application/json" },
+  headers: { Origin: allowedOrigin, "Content-Type": "application/json" },
   body: "{}",
   signal: AbortSignal.timeout(15000)
 });
-if (rejectedKey.status !== 401) {
-  throw new Error("site assistant: expected invalid-key HTTP 401, received " + rejectedKey.status);
+if (invalidMessage.status !== 400) {
+  throw new Error("site assistant: empty message must be rejected with HTTP 400, received " + invalidMessage.status);
 }
-console.log("site assistant STAGING: invalid application key rejected (HTTP 401)");
+console.log("site assistant STAGING: bounded request parser rejected empty message (HTTP 400)");
