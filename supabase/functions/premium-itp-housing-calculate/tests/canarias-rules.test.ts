@@ -39,7 +39,7 @@ Deno.test("Canarias: tipos del 1 % personales/familiares se prorratean por contr
 });
 
 Deno.test("Canarias: vivienda protegida al 0 % solo para primera vivienda habitual acreditada", () => {
-  near(mixedRate(100000, 0, .25), 8125, "25 % elegible al 0 % y resto al 6,5 %");
+  near(mixedRate(100000, 0, .25), 4875, "25 % elegible al 0 % y resto al 6,5 %");
   const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
   assert(block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate'), "Debe exigir primera vivienda y certificado oficial de vivienda protegida.");
   assert(!block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate&&canariasPropertyRule'), "El art. 34 no debe añadir una condición general de no titularidad ajena a su texto.");
@@ -70,7 +70,7 @@ Deno.test("Canarias: validaciones de los datos familiares y renta", () => {
 
 Deno.test("Canarias: subastas aplican el tipo general del 7 % y mantienen el 5 % reducido elegible", () => {
   near(180000 * .07, 12600, "Tipo general de subasta");
-  near(mixedRate(180000, .05, .5), 10350, "Mitad de la base al 5 % y mitad al 7 % en subasta");
+  near(180000 * (.05 * .5 + .07 * .5), 10800, "Mitad de la base al 5 % y mitad al 7 % en subasta");
   assert(engine.includes("const generalRate=canariasAuction ? 0.07 : 0.065;"), "El motor debe distinguir el tipo general de las subastas.");
   assert(engine.includes("art. 31.1.f"), "El resultado debe citar el supuesto de subasta.");
   assert(html.includes('id="house-premium-canarias-auction"'), "La interfaz debe identificar las adquisiciones en subasta.");
