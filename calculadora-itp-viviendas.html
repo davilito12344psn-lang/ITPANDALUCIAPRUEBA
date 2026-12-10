@@ -45,6 +45,15 @@
 #house-data .house-field input:not([type=checkbox]),#house-data .house-field select{min-height:50px;font-size:1rem}
 #house-free-calc{background:#087e79;border-color:#087e79;color:#fff;font-weight:800}
 #house-free-result{scroll-margin-top:24px}
+
+/* Paso interactivo de beneficios fiscales */
+.house-benefit-step{grid-column:1/-1;margin:8px 0 2px;padding:15px 17px;border:1px solid #e8ce8e;border-radius:14px;background:linear-gradient(135deg,#fff8e9,#f7f2ff)}
+.house-benefit-step>summary{cursor:pointer;list-style:none;font-weight:850;color:#76551e;font-size:1rem}
+.house-benefit-step>summary::-webkit-details-marker{display:none}
+.house-benefit-step>summary:before{content:"＋";display:inline-grid;place-items:center;width:25px;height:25px;margin-right:9px;border-radius:8px;background:#f2e1b8;color:#805a17}
+.house-benefit-step[open]>summary:before{content:"−"}
+.house-benefit-step>p{margin:10px 0 14px;color:#586b75;font-size:.88rem;line-height:1.5}
+.house-benefit-step .house-grid{margin-top:0}
 </style></head><body>
 <header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="index.html">Inicio</a><a href="modelos-online.html">Modelos online</a><a href="calculadora.html">ITP vehículos</a><a href="calculadora-itp-viviendas.html" aria-current="page">ITP vivienda</a><a href="irpf.html">IRPF · Modelo 100</a><a href="modelos-complementarios.html">Modelos complementarios</a><a href="servicios.html">Servicios</a><a href="tarifas.html">Tarifas</a><a href="cuenta.html">Mi cuenta</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
 <main class="container house-shell"><p class="eyebrow">CATEGORÍA PROPIA · ITP VIVIENDA · ESPAÑA</p><h1>ITP de vivienda usada: calculadora gratuita y simulador Premium por territorio</h1><p>Obtén una estimación inicial en menos de un minuto. Para comprobar reducciones y situaciones especiales, puedes utilizar el simulador avanzado.</p><div class="house-actions"><a class="btn btn-secondary" id="house-premium-open-top" href="#house-premium-intro">Ver opciones Premium</a></div><p>Solo necesitas indicar el territorio, el precio y si será tu vivienda habitual. No incluye operaciones sujetas a IVA ni AJD.</p><nav class="house-steps" aria-label="Pasos de la calculadora"><a class="house-step" href="#house-data"><b>1</b><span>Datos básicos</span></a><a class="house-step" href="#house-free-result"><b>2</b><span>Resultado</span></a><a class="house-step" href="#house-premium-panel"><b>3</b><span>Simulador avanzado</span></a></nav>
