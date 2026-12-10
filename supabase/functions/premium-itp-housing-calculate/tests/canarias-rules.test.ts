@@ -156,6 +156,8 @@ Deno.test("Canarias: la calculadora gratuita exige confirmar que la operación t
   assert(freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del hecho imponible TPO.");
   assert(!freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox" checked'), "La confirmación TPO gratuita no debe aparecer premarcada.");
   assert(freeBlock.includes("segunda o ulterior entrega de vivienda usada sujeta a TPO"), "La interfaz debe distinguir las segundas y ulteriores entregas sujetas a TPO de IGIC/IVA y AJD.");
+  assert(freeBlock.includes("un derecho de opción de compra") && freeBlock.includes("supuesto del artículo 35 bis"), "La calculadora gratuita debe excluir expresamente opciones de compra y supuestos del art. 35 bis.");
+  assert(freeCalculator.includes("no una opción de compra ni un supuesto del art. 35 bis"), "El motor gratuito debe bloquear operaciones especiales que no modela.");
   assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear el cálculo cuando no se confirma TPO.");
   assert(freeCalculator.includes('"house-canarias-free-tpo-confirmed"'), "El botón de limpiar debe reiniciar la confirmación TPO.");
 });
