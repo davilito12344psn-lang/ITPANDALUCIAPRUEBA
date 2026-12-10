@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.7 — matriz canaria implementada, prorrateos y 30 pruebas de regresión
+**Versión:** 1.7 — matriz canaria implementada, prorrateos y 32 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 30 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 32 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -191,7 +191,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias ejecutada contra el módulo fiscal aislado: límites, prorrateos, VPO, subastas, bonificación del 20 %, compatibilidad de beneficios y validaciones de entrada.
 
-**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y **28 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. Después se añadieron validaciones directas y dos regresiones adicionales; la suite actual contiene 30 pruebas, pero todavía no existe una ejecución verificable de esa versión ampliada. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #191 completó correctamente la comprobación TypeScript y **28 pruebas**, con 0 fallos, sobre el commit de código `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`. Después se añadieron validaciones directas y dos regresiones adicionales; la suite actual contiene 32 pruebas, pero todavía no existe una ejecución verificable de esa versión ampliada. La cobertura incluye los tipos generales y reducidos, subastas, prorrateo de participaciones, beneficios personales, bonificación del art. 35 y no acumulación indebida de beneficios. CodeQL específico de esta PR y validación real del endpoint Supabase siguen pendientes. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -344,4 +344,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba unitaria de validación directa del módulo para valores negativos, no finitos, fuera de rango y edad cero válida.
 - La suite pasa de 28 a **29 pruebas** tras añadir validación directa del módulo; la ejecución CI de esta nueva versión queda pendiente.
 - Commit de endurecimiento: `a7ec194b98e629a894e15bcdea47612473497561`; commit de prueba: `da81373efcd68891b819a8edcd24e03d305a7c69`.
-- Nueva prueba de límites del art. 35: 40 años inclusive, 41 años excluido y vía de violencia de género sin datos de edad/renta. Suite actual: **30 pruebas**; pendiente ejecución CI. Commit: `ff416714e7f2be6accc1f8e7bb8e0023402f148b`.
+- Nueva prueba de límites del art. 35: 40 años inclusive, 41 años excluido y vía de violencia de género sin datos de edad/renta. Suite actual: **32 pruebas**; pendiente ejecución CI. Commit: `ff416714e7f2be6accc1f8e7bb8e0023402f148b`.
+
+
+### Confirmación expresa del hecho imponible TPO — 10/12/2026
+- Se incorpora una confirmación obligatoria, no premarcada, en la pantalla de Canarias: el usuario debe confirmar que se trata de una segunda entrega de vivienda usada sujeta a TPO y no de una operación sujeta a IGIC/IVA o AJD.
+- La Edge Function vuelve a validar el booleano de forma estricta y bloquea el cálculo si falta la confirmación; no depende solo del control visual del navegador.
+- Se añade una prueba de cálculo bloqueado y otra de integración estática del flujo formulario → cliente → Edge Function.
+- Suite actual: **32 pruebas**. La última ejecución CI verificable sigue siendo la de 28 pruebas del run #191; esta ampliación aún requiere ejecución manual de GitHub Actions.
+- Commits de esta ampliación: `eee26ed5a070ca8a53e3f00cb88cc0801c1282fd`, `7ea12bff9edb2a8dde9367f4f953d8bd6b733a64`, `14072bc2853092b00e98913174d752c230c23ecd`, `e205764942927e89a0894261db144032de49fbce`, `e478fe94d4c581babfd87e41ed073664295e1474`, `b8b223e2b3c58efc8ccc40386f000247ffaf599d`.
