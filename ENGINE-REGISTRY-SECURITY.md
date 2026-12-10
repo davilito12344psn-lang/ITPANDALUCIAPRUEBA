@@ -37,12 +37,12 @@
 
 - Workflow: `.github/workflows/automatic-versioning.yml`.
 - En cada PR hacia `main`, el workflow calcula una vista previa de los incrementos sin publicar ni modificar el manifiesto.
-- Al integrar cambios de código en `main`, incrementa automáticamente la versión del sitio y la de cada motor afectado.
+- Al integrar cambios en `main`, incrementa automáticamente la versión del sitio, de cada motor afectado, de la base de datos cuando cambia una migración SQL y de la plataforma cuando cambia `supabase/config.toml`.
 - Clasificación: cambios ordinarios y `fix` incrementan PATCH; `feat` incrementa MINOR; `!` o `BREAKING CHANGE` incrementa MAJOR.
 - Un cambio en varios archivos del mismo motor dentro de una misma integración genera un solo incremento de versión para ese motor.
-- Calcula SHA-256 determinista del conjunto de archivos del motor o del sitio y registra commit, fecha, número de release y tipo de incremento en `versions/manifest.json`.
+- Calcula SHA-256 determinista del conjunto de archivos del motor, del sitio, de las migraciones SQL o de la configuración de plataforma; registra commit, fecha, número de release y tipo de incremento en `versions/manifest.json`.
 - La recuperación de una fuente que faltaba, sin cambio funcional, se registra como línea base y no inventa un release. Si esa fuente también se endurece o modifica, sí se programa un incremento.
-- El panel ya no solicita introducir manualmente versiones o hashes.
+- El panel ya no solicita introducir manualmente versiones o hashes y muestra las versiones de web, plataforma y base de datos.
 - **Límite importante:** el manifiesto versiona el código del repositorio. El workflow todavía no despliega funciones a Supabase ni sincroniza automáticamente el registro privado de STAGING/PRODUCCIÓN. Esa sincronización requiere un pipeline de despliegue con secreto limitado y controles de aprobación.
 
 ## Auditoría de endpoints sin JWT de gateway
