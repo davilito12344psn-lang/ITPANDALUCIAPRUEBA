@@ -22,7 +22,9 @@ const regional:Record<string,[number,number][]>={
 "Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]],
 "Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]],
 "La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
-"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]
+"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]],
+"Ceuta":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Melilla":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]
 };
 const regionalMinimum:Record<string,number>={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105,"Ceuta":5550,"Melilla":5550};
 function round2(value:number){return Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;}
@@ -52,7 +54,8 @@ Deno.serve(async(req:Request)=>{
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
   else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants))unsupported="La edad y el número de descendientes y ascendientes deben ser números enteros.";
-  else if(incomeCeutaMelilla && community!=="Ceuta" && community!=="Melilla")unsupported="La confirmación de trabajo realizado en Ceuta/Melilla solo es válida si resides en una de esas ciudades.";\n  else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
+  else if(incomeCeutaMelilla && community!=="Ceuta" && community!=="Melilla")unsupported="La confirmación de trabajo realizado en Ceuta/Melilla solo es válida si resides en una de esas ciudades.";
+  else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
   else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
   else if(children!==0||ascendants!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes, ascendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
@@ -71,7 +74,8 @@ Deno.serve(async(req:Request)=>{
   const stateQuota=round2(Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale)));
   const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
   const grossQuota=round2(stateQuota+regionalQuota);
-  const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;\n  const balance=round2(grossQuota-ceutaMelillaDeduction-withheld);
+  const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;
+  const balance=round2(grossQuota-ceutaMelillaDeduction-withheld);
   return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,ceutaMelillaDeduction,withheld,balance,
    message:"Cálculo de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. En Ceuta/Melilla aplica la escala especial 2025 y, si se confirma que el trabajo se realizó efectivamente en esa ciudad, la deducción del 60% sobre la cuota correspondiente a esa renta. No se calcula la extensión por residencia de tres años ni el requisito patrimonial para rentas obtenidas fuera. No incluye otras deducciones, cuota del ahorro ni Modelo 100 completo."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
