@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 2.0 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 2.1 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -431,6 +431,10 @@ La resolución territorial está implementada en la rama de trabajo, pero no se 
 ### 20. Valoración, cotitularidad y anejos — versión 1.9 (10-12-2026)
 
 **Consulta vinculante 217/2026:** todos los adquirentes deben cumplir los requisitos del tipo reducido. No se puede aplicar el 3 % a la cuota de un comprador y el 6 % a la de otro que no cumple. El motor exige que el porcentaje declarado de adquirentes que cumplen sea el 100 % para cualquier beneficio CLM. Si es inferior, calcula el tipo general del 9 % y explica el motivo; no prorratea el beneficio.
+
+**Consulta vinculante CV-217/2026 (27-10-2026):** confirma que la mera cotitularidad de otro inmueble no excluye el tipo reducido: lo determinante es si ese inmueble llegó a constituir vivienda habitual del adquirente conforme a la normativa del IRPF. Si sí fue habitual, la nueva compra no es primera vivienda aunque el adquirente ya no resida allí. En compras conjuntas, los requisitos deben cumplirlos todos los compradores; si uno no cumple, no se puede aplicar el 3 % a su pareja y el 6 % al otro: toda la adquisición queda al 9 %, salvo que ambos cumplan el mismo tipo. Para el 3 % joven, ambos deben ser menores de 36 años. La consulta también confirma que los tipos rurales del 5/4/3 no exigen edad, pero sí los mismos requisitos comunes que el 6 %. Miguelturra se clasifica como zona rural periurbana y no da derecho a esos tipos rurales.
+
+La CV-217 resuelve además que el límite de 240.000 € se comprueba sobre el valor íntegro del inmueble que constituye la base imponible, aunque se adquiera una mitad indivisa. Si hay valor de referencia, se toma este salvo que el valor declarado o el precio pactado sean superiores; no se incluyen ITP ni gastos de notaría, registro o tasación. En el motor, propertyValue representa el valor fiscal íntegro del 100 % del inmueble y las magnitudes de base, declarado, referencia y tasación de la operación se introducen proporcionalmente a la participación cuando se adquiere una cuota.
 
 **Consulta 158/2026 (respuesta oficial expresamente informativa/no vinculante por no acreditarse los requisitos formales de consulta):**
 - Con valor de referencia, el valor declarado por el adquirente debe ser igual o superior al valor de referencia. La base imponible es el mayor entre valor de referencia, valor declarado y precio pactado.
