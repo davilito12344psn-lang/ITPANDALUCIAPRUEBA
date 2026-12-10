@@ -29,6 +29,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-019 | Media | El simulador validaba importes de campos deshabilitados/no aplicables al cambiar de forma jurídica y dejaba editable el capital para autónomos. | Corregido en rama aislada: capital deshabilitado para autónomos y campos deshabilitados excluidos de la validación; pendiente de prueba en navegador. |
 | EMP-020 | Baja | La guía no indicaba el plazo general de comunicación de apertura del centro de trabajo. | Corregido en rama aislada: plazo general previo o dentro de los 30 días siguientes y enlace al BOE; pendientes de revisar especialidades autonómicas y de construcción. |
 | EMP-021 | Media | La síntesis fiscal omitía matices del inicio de actividad en la regla del 70 % del modelo 130 y detalles relevantes de exclusión en 347/390. | Corregido en rama aislada conforme a criterios AEAT: cálculo del 70 % durante el período de pago al iniciar actividad; exclusiones del 347 y compras del régimen simplificado; matices de exoneración y último 303 del 390. Pendiente de revisión jurídica final. |
+| EMP-022 | Baja | La cabecera de la página cargaba una fotografía de un proveedor externo sin necesidad funcional. | Corregido en rama aislada: sustituida por un fondo CSS degradado para evitar la petición a Unsplash desde esta página. Las dependencias compartidas permanecen fuera de alcance. |
 
 ## Comprobaciones satisfactorias
 
