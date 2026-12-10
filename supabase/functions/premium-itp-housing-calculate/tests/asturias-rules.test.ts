@@ -42,10 +42,10 @@ Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decre
 });
 
 Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis", () => {
-  assert(source.includes("asturiasAnnexes=String(x.asturiasAnnexes??\\"unknown\\")"));
+  assert(source.includes('asturiasAnnexes=String(x.asturiasAnnexes??\"unknown\")'));
   assert(source.includes("un máximo de un trastero y dos plazas de garaje"));
-  assert(source.includes("asturiasAnnexes===\\"excess\\""));
-  assert(source.includes("asturiasAnnexes===\\"unknown\\""));
+  assert(source.includes('asturiasAnnexes===\"excess\"'));
+  assert(source.includes('asturiasAnnexes===\"unknown\"'));
 });
 
 Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
