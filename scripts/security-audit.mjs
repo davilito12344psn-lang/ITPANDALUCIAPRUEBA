@@ -136,6 +136,15 @@ try {
   }
 } catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
 
+for (const monitor of ["boe-modelo303-monitor", "legal-normative-monitor", "official-tax-pages-monitor"]) {
+  const monitorPath = "supabase/functions/" + monitor + "/index.ts";
+  const monitorSource = read(monitorPath);
+  for (const required of ["consumeMonitorLimit", "hashClientIp", "HMAC", "consume_monitor_rate_limit", "x-boe-monitor-token", "verify_boe_modelo303_monitor_token"]) {
+    if (!monitorSource.includes(required)) fail(`${monitorPath}: missing token authentication or persistent abuse control: ${required}`);
+  }
+  if (monitorSource.includes("x-forwarded-for")) fail(`${monitorPath}: untrusted forwarding header used for rate limiting`);
+}
+
 const planSubmitPath = "supabase/functions/plan-requests-submit/index.ts";
 try {
   const planSubmit = read(planSubmitPath);
