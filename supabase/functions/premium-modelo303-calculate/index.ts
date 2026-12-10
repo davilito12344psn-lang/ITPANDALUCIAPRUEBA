@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
       const sinActivity = flag(x.sinActivity);
       const activityValues = [output0Base, output165Base, output153Base, euBase, reverseBase, modBase, output21, output10, output4,
         otherOutput, euOutput, reverseOutput, modQuota, recargo05, recargo14, recargo52, recargo175, recargo16, recargoModBase, recargoModQuota,
-        input21, input10, input4, deductiblePercent, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
+        input21, input10, input4, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
         euInputBase, euInput, euInvestmentBase, euInvestmentQuota, dedCorrectionBase, dedCorrectionQuota, agriCompensation,
         investmentRegularization, prorataRegularization, importPending, art80Adjustment, annualAdjustment, fuelAdvance];
       if (sinActivity && activityValues.some(value => value !== 0)) throw new Error("No marques «sin actividad» si has introducido bases, cuotas, importaciones, regularizaciones o pagos a cuenta.");
