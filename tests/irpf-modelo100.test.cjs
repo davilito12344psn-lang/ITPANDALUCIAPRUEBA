@@ -1151,3 +1151,20 @@ test("Andalucía: datos auxiliares exponen número de personas celíacas y prest
   assert.match(edge, /andalucia_celiaquia_personas_nucleo/);
   assert.match(edge, /andalucia_deporte_prestadores/);
 });
+
+
+test("Versionado IRPF: cliente, Basic y Edge comparten versión y bloqueo de motor obsoleto", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const basicHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const version = fs.readFileSync(path.join(__dirname, "..", "IRPF-MODELO100-VERSION.txt"), "utf8").trim();
+  assert.match(edge, new RegExp("const ENGINE_VERSION=\"" + version.replaceAll(".", "\\.") + "\""));
+  assert.match(client, new RegExp("const EXPECTED_ENGINE_VERSION=\"" + version.replaceAll(".", "\\.") + "\""));
+  assert.match(basic, new RegExp("const BASIC_ENGINE_VERSION=\"" + version.replaceAll(".", "\\.") + "\""));
+  assert.match(client, /result\.engineVersion !== EXPECTED_ENGINE_VERSION/);
+  assert.match(edge, /x\.clientEngineVersion!==ENGINE_VERSION/);
+  assert.match(premiumHtml, new RegExp("irpf-modelo100-server\\.js\\?v=" + version.replaceAll(".", "\\.")));
+  assert.match(basicHtml, new RegExp("irpf-gratis\\.js\\?v=" + version.replaceAll(".", "\\.")));
+});
