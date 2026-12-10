@@ -1,3 +1,5 @@
+import { isCantabriaDepopulationMunicipality } from "../_shared/cantabria-depopulation.ts";
+
 /**
  * Cantabria AJD (Actos Jurídicos Documentados), isolated regional core.
  *
@@ -28,6 +30,9 @@ export interface CantabriaAjdInput {
   taxableBase: number;
   /** Full property value is required to apply the statutory 300,000 € cap. */
   propertyValue?: number;
+  /** Official municipality name and taxable event date for the rural reduced rate. */
+  municipality?: string;
+  devengoDate?: string;
   /** Only relevant for a habitual-home acquisition. */
   homeBenefit?: CantabriaAjdHomeBenefit;
   /** Confirms the deed actually documents habitual residence where required. */
@@ -84,7 +89,13 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       if (!input.habitualResidence) throw new Error("Debe acreditarse que la vivienda va a constituir la vivienda habitual.");
       if (input.homeBenefit && input.homeBenefit !== "none") {
         if (!input.reducedRateRequestedInDeed) throw new Error("Debe quedar acreditada la solicitud expresa del tipo reducido en el documento notarial cuando sea exigible.");
-        if (!input.eligibilityCertified) throw new Error("Debe acreditarse documentalmente la circunstancia personal o municipal que da derecho al tipo reducido.");
+        if (input.homeBenefit === "depopulation_municipality") {
+          if (!input.municipality || !input.devengoDate || !isCantabriaDepopulationMunicipality(input.municipality, input.devengoDate)) {
+            throw new Error("El municipio no figura como riesgo o riesgo grave en la Orden PRE/1/2025 aplicable al devengo, o pertenece a la categoría especial pendiente de interpretación. No se aplica el tipo reducido automáticamente.");
+          }
+        } else if (!input.eligibilityCertified) {
+          throw new Error("Debe acreditarse documentalmente la circunstancia personal que da derecho al tipo reducido.");
+        }
         if (input.homeBenefit === "disability_33_to_64" || input.homeBenefit === "disability_65_or_more") {
           if (input.coOwnership === undefined) throw new Error("Debe indicarse si la adquisición es individual o en copropiedad.");
           if (input.coOwnership && input.coOwnershipShareRuleSatisfied !== true) throw new Error("Debe confirmarse el cumplimiento de la regla legal de participación mínima en copropiedad para el beneficio por discapacidad.");
