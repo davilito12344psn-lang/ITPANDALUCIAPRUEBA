@@ -1,0 +1,367 @@
+{
+  "schemaVersion": "1.0.0",
+  "rulesetId": "ES-ITP-VEHICULOS-2026-12-10",
+  "tax": "ITP-TPO",
+  "scope": "Compraventas onerosas de vehículos usados entre particulares. El punto de conexión ordinario para persona física es la residencia habitual del adquirente; para persona jurídica, domicilio fiscal, sin perjuicio de reglas forales.",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": "2026-12-31",
+  "verifiedAt": "2026-12-10",
+  "currency": "EUR",
+  "safety": "No calcular cuando falte un dato determinante, el supuesto no esté cubierto por una regla verificada o la operación pueda estar sujeta a IVA/ISD. Las cuotas mínimas no deben confundirse con cuotas fijas excluyentes.",
+  "jurisdictions": [
+    {
+      "order": 1,
+      "code": "andalucia",
+      "name": "Andalucía",
+      "generalRate": 0.04,
+      "legalBasis": "Ley 5/2021, arts. 46 y 47",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",
+      "rules": [
+        {
+          "id": "AN-ZERO",
+          "when": "turismo|motocicleta|ciclomotor y distintivo DGT 0 emisiones",
+          "rate": 0.01
+        },
+        {
+          "id": "AN-HIGH",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "code": "aragon",
+      "name": "Aragón",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2005, art. 121-6",
+      "source": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006&p=20250707&tn=1",
+      "rules": [
+        {
+          "id": "AR-OLD-1000",
+          "when": "vehículo usado no histórico, más de 10 años y cilindrada <= 1000 cc",
+          "fixed": 0
+        },
+        {
+          "id": "AR-OLD-1500",
+          "when": "vehículo usado no histórico, más de 10 y <= 1500 cc",
+          "fixed": 20
+        },
+        {
+          "id": "AR-OLD-2000",
+          "when": "vehículo usado no histórico, más de 10 y <= 2000 cc",
+          "fixed": 30
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "code": "asturias",
+      "name": "Principado de Asturias",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 2/2014, art. 32",
+      "source": "https://www.hacienda.gob.es/DocLeyes/onlinelt/c07.03.cd.transmisiones.autonomias_te_23162.htm",
+      "rules": [
+        {
+          "id": "AS-HIGH",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "code": "baleares",
+      "name": "Illes Balears",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2014, art. 14.1 y 14.2",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
+      "rules": [
+        {
+          "id": "IB-MOPED",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "IB-HIGH",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "code": "canarias",
+      "name": "Canarias",
+      "generalRate": 0.055,
+      "legalBasis": "Decreto Legislativo 1/2009, art. 38-ter",
+      "source": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1",
+      "rules": [
+        {
+          "id": "CN-OLD-1000",
+          "when": "turismo no histórico, más de 10 años, cilindrada <= 1000 cc",
+          "fixed": 40
+        },
+        {
+          "id": "CN-OLD-1500",
+          "when": "turismo no histórico, más de 10 años, cilindrada >1000 y <=1500 cc",
+          "fixed": 70
+        },
+        {
+          "id": "CN-OLD-2000",
+          "when": "turismo no histórico, más de 10 años, cilindrada >1500 y <=2000 cc",
+          "fixed": 115
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "code": "cantabria",
+      "name": "Cantabria",
+      "generalRate": 0.06,
+      "legalBasis": "Decreto Legislativo 62/2008, art. 11, redacción Ley 3/2024; actualización Ley 5/2026 comprobada",
+      "source": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20260430&tn=1",
+      "rules": [
+        {
+          "id": "CB-CAR-999",
+          "when": "turismo|todoterreno no histórico, más de 10 años, cc <=999",
+          "minimum": 45
+        },
+        {
+          "id": "CB-CAR-1499",
+          "when": "turismo|todoterreno no histórico, más de 10 años, cc 1000-1499",
+          "minimum": 60
+        },
+        {
+          "id": "CB-CAR-1999",
+          "when": "turismo|todoterreno no histórico, más de 10 años, cc 1500-1999",
+          "minimum": 90
+        },
+        {
+          "id": "CB-MOTO-FIRST-YEAR",
+          "when": "motocicleta|ciclomotor durante el primer año desde matriculación; requiere cc o kW y combustible",
+          "minimumSchedule": "official-table-art-11"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "code": "castilla-la-mancha",
+      "name": "Castilla-La Mancha",
+      "generalRate": 0.06,
+      "legalBasis": "Ley 8/2013, art. 20",
+      "source": "https://www.boe.es/eli/es-cm/l/2013/11/21/8/con/20210512",
+      "rules": []
+    },
+    {
+      "order": 8,
+      "code": "castilla-y-leon",
+      "name": "Castilla y León",
+      "generalRate": 0.05,
+      "legalBasis": "Decreto Legislativo 1/2013, arts. 24.1.b y 25.2",
+      "source": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",
+      "rules": [
+        {
+          "id": "CL-HIGH",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "code": "cataluna",
+      "name": "Cataluña",
+      "generalRate": 0.05,
+      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6, redacción consolidada 13-07-2026",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951&p=20260713&tn=0",
+      "rules": [
+        {
+          "id": "CT-EXEMPT-MOPED",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "CT-EXEMPT-10Y",
+          "when": "vehículo con antigüedad >=10 años, excepto histórico o valor sin depreciación >=40000",
+          "rate": 0,
+          "filingExempt": true
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "code": "extremadura",
+      "name": "Extremadura",
+      "generalRate": 0.06,
+      "legalBasis": "Decreto Legislativo 1/2018, art. 45",
+      "source": "https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",
+      "rules": [
+        {
+          "id": "EX-COMMERCIAL-ECONOMIC",
+          "when": "vehículo comercial/industrial ligero usado, MMA <=3500 kg, adquirido por contribuyente con actividad económica y afecto a ella",
+          "rate": 0.04
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "code": "galicia",
+      "name": "Galicia",
+      "generalRate": 0.08,
+      "legalBasis": "Decreto Legislativo 1/2011, art. 14, apartado Seis",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",
+      "rules": [
+        {
+          "id": "GA-ZERO",
+          "when": "vehículo usado con distintivo ambiental DGT 0 emisiones",
+          "rate": 0
+        },
+        {
+          "id": "GA-USED-TRANSPORT",
+          "when": "medio de transporte terrestre usado",
+          "rate": 0.03
+        },
+        {
+          "id": "GA-OLD-1199",
+          "when": "turismo|todoterreno con uso >=15 años y cc <=1199",
+          "fixed": 22
+        },
+        {
+          "id": "GA-OLD-1599",
+          "when": "turismo|todoterreno con uso >=15 años y cc 1200-1599",
+          "fixed": 38
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "code": "la-rioja",
+      "name": "La Rioja",
+      "generalRate": 0.04,
+      "legalBasis": "Ley 10/2017, art. 44.2",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",
+      "rules": []
+    },
+    {
+      "order": 13,
+      "code": "madrid",
+      "name": "Comunidad de Madrid",
+      "generalRate": 0.04,
+      "legalBasis": "Tipo estatal supletorio para bienes muebles (RDL 1/1993, art. 11.1)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "rules": []
+    },
+    {
+      "order": 14,
+      "code": "murcia",
+      "name": "Región de Murcia",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2010, art. 6.10",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542&p=20250724&tn=1",
+      "rules": [
+        {
+          "id": "MU-OLD-1000",
+          "when": "vehículo no histórico con más de 12 años y cc <=1000",
+          "fixed": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "MU-OLD-1500",
+          "when": "vehículo no histórico con más de 12 años y cc 1001-1500",
+          "fixed": 30
+        },
+        {
+          "id": "MU-OLD-2000",
+          "when": "vehículo no histórico con más de 12 años y cc 1501-2000",
+          "fixed": 50
+        },
+        {
+          "id": "MU-OLD-OVER2000",
+          "when": "vehículo no histórico con más de 12 años y cc >2000",
+          "fixed": 75
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "code": "navarra",
+      "name": "Comunidad Foral de Navarra",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Foral Legislativo 129/1999, arts. 8 y exención 23",
+      "source": "https://www.boe.es/buscar/act.php?id=BON-n-1999-90001&p=20260420&tn=0",
+      "rules": [
+        {
+          "id": "NA-MOPED",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "NA-OLD-10",
+          "when": "motocicleta|turismo|todoterreno con antigüedad >=10 años, no histórico y base imponible <40000",
+          "rate": 0,
+          "filingExempt": true
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "code": "pais-vasco",
+      "name": "País Vasco",
+      "generalRate": null,
+      "legalBasis": "Normativa foral propia: requiere identificar territorio histórico (Álava, Bizkaia o Gipuzkoa) y validar su norma vigente.",
+      "source": "https://www.boe.es/eli/es-pv/l/2002/05/23/12/con",
+      "rules": [],
+      "manualReview": true
+    },
+    {
+      "order": 17,
+      "code": "comunitat-valenciana",
+      "name": "Comunitat Valenciana",
+      "generalRate": 0.06,
+      "legalBasis": "Ley 13/1997, art. 13.Tres.3, redacción consolidada 10-08-2026",
+      "source": "https://www.boe.es/eli/es-vc/l/1997/12/23/13/con/20260810",
+      "rules": [
+        {
+          "id": "VC-HIGH",
+          "when": "turismo|todoterreno|mixto|motocicleta|ciclomotor, antigüedad <=5 años y cc >2000 o valor >=20000",
+          "rate": 0.08
+        },
+        {
+          "id": "VC-OLD-5-12",
+          "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >5 y <=12; cuota según cc",
+          "fixedSchedule": "valencia-5-12"
+        },
+        {
+          "id": "VC-OLD-12",
+          "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >12; cuota según cc",
+          "fixedSchedule": "valencia-over-12"
+        },
+        {
+          "id": "VC-END-OF-LIFE",
+          "when": "vehículo adquirido al final de su vida útil para valorización y eliminación conforme normativa de residuos",
+          "rate": 0.02
+        }
+      ]
+    }
+  ],
+  "specialTerritories": [
+    {
+      "code": "ceuta",
+      "name": "Ceuta",
+      "generalRate": 0.04,
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica"
+    },
+    {
+      "code": "melilla",
+      "name": "Melilla",
+      "generalRate": 0.04,
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica"
+    }
+  ],
+  "foralWarning": "País Vasco requiere elegir territorio histórico y su normativa propia; no usar el tipo de la comunidad común ni calcular automáticamente mientras no esté identificado.",
+  "sourceMethodology": "Las reglas autonómicas se ordenan alfabéticamente. Las cuotas mínimas se aplican como mínimo frente a la cuota porcentual; las cuotas fijas sustituyen al porcentaje solo cuando la norma así lo establece. La exención de presentar autoliquidación se diferencia de un tipo cero. Las normas y tablas deben volver a verificarse antes de cualquier devengo posterior a 2026."
+}
