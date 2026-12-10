@@ -12,6 +12,9 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/premium-modelo130-calculate/**"
+      - "calculadora-130.html"
+      - "calculadora-130-server.js"
+      - "tests/modelo130-territory-payload.test.mjs"
       - ".github/workflows/modelo130-check.yml"
 
 permissions:
