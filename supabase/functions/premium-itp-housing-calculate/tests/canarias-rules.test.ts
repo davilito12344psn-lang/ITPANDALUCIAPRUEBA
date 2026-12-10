@@ -26,6 +26,7 @@ const defaults = {
   use: "habitual",
   profile: "none",
   eligibleBuyerShare: 1,
+  canariasTpoConfirmed: true,
   canariasAllBuyers: true,
   canariasNoHome: true,
   canariasPriorHomeSold: false,
@@ -48,6 +49,11 @@ const defaults = {
 function calculate(overrides: Partial<typeof defaults> = {}) {
   return calculateCanariasHousingITP({ ...defaults, ...overrides });
 }
+
+Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tributa por TPO", () => {
+  throws(() => calculate({ canariasTpoConfirmed: false }), "segunda entrega de vivienda usada sujeta a TPO");
+  near(calculate({ canariasTpoConfirmed: true, use: "other" }).tax, 11700, "Con confirmación expresa mantiene el tipo general del 6,5 %");
+});
 
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
