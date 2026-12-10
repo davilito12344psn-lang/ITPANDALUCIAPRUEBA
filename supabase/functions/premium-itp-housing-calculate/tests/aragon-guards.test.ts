@@ -234,7 +234,7 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
   const start = line!.indexOf(", /") + 2;
   const end = line!.lastIndexOf(".exec(text)");
   assert(start > 1 && end > start, "El extractor debe usar una expresión regular identificable y comprobable.");
-  const pattern = new Function(\`return \${line!.slice(start, end)};\`)() as RegExp;
+  const pattern = new Function("return " + line!.slice(start, end) + ";")() as RegExp;
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 15/04/2025")?.[1] === "15/04/2025",
     "Debe reconocer la fecha española día/mes/año.");
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
