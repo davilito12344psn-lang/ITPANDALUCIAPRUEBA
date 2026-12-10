@@ -109,7 +109,7 @@ Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta prev
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de todos los adquirentes debe tener una etiqueta visible.");
   assert(freeBlock.includes('id="house-canarias-free-no-home"') && freeBlock.includes("No soy propietario"), "La declaración de ausencia de otra vivienda debe tener una etiqueta visible.");
-  assert(freeBlock.includes('id="house-canarias-free-prior-home-sold"') && freeBlock.includes("transmitirla en escritura pública dentro de los dos años"), "La interfaz gratuita debe ofrecer el compromiso legal de venta dentro de dos años.");
+  assert(freeBlock.includes('id="house-canarias-free-prior-home-sold"') && freeBlock.includes("transmitirlos todos en escritura pública dentro de los dos años"), "La interfaz gratuita debe ofrecer el compromiso legal de venta dentro de dos años.");
   assert(freeCalculator.includes("(canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000"), "El 5 % gratuito debe aceptar cualquiera de las dos vías legales de titularidad previa.");
   assert(freeCalculator.includes("no puedes declarar simultáneamente que no eres titular de otra vivienda"), "El motor debe bloquear declaraciones contradictorias.");
   assert(freeCalculator.includes('"house-canarias-free-prior-home-sold"'), "El botón de limpiar debe reiniciar el nuevo campo.");
