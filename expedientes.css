@@ -29,3 +29,7 @@
 .case-form-status[data-type=error],.case-error{color:#a33}
 .case-form-status[data-type=success]{color:#26734a}
 @media(max-width:640px){.case-workspace{padding:14px}.case-message{max-width:100%}.case-workflow-card{padding:14px}}
+/* Papelera y trazabilidad de expedientes */
+.case-workflow-card.is-deleted{border-style:dashed;opacity:.94;background:linear-gradient(135deg,rgba(120,120,120,.08),transparent)}
+.case-workflow-deleted{padding:.65rem .8rem;border-radius:.65rem;background:rgba(160,70,50,.09);color:var(--color-danger,#a33);font-size:.88rem;font-weight:650}
+.case-workflow-admin-actions{display:flex;justify-content:flex-end;gap:.6rem;margin:.75rem 0}
