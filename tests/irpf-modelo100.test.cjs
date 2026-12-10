@@ -529,3 +529,23 @@ test("Aragón 2025: vivienda en núcleo rural aplica 5% sobre base máxima 9.040
   assert.equal(deduction(9040),452);
   assert.equal(deduction(12000),452);
 });
+
+test("Aragón 2025: economía social aplica 20%, máximo 4.000 €, casilla 0879 y Anexo B.11", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /Math\.min\(\(aragonSocialEconomyInvestment1\+aragonSocialEconomyInvestment2\)\*\.20,4000\)/);
+  assert.match(edge, /modelo100Boxes\["0879"\]=aragonSocialEconomyDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1179"\]=String\(aragonSocialEconomyDeduction\)/);
+  assert.match(client, /aragonSocialEconomyInvestment1: num/);
+  assert.match(client, /result\.aragonSocialEconomyDeduction/);
+  assert.match(basic, /Math\.min\(\(aragonSocialAmount1\+aragonSocialAmount2\)\*\.20,4000\)/);
+  assert.match(premium, /id="aragon-social-nif1"/);
+  assert.match(free, /id="free-irpf-aragon-social-nif1"/);
+  const deduction = amount => Math.min(amount * .20, 4000);
+  assert.equal(deduction(10000), 2000);
+  assert.equal(deduction(20000), 4000);
+  assert.equal(deduction(30000), 4000);
+});
