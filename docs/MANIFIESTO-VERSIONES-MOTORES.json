@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestId": "VER-MANIFEST-001",
+  "generatedAt": "2026-12-10",
+  "policy": "CODIGO_CANONICO.N",
+  "versioning": {
+    "functionalVersion": null,
+    "initialVersionRule": "Assign .1 only after verified baseline approval; do not infer from raw commit count.",
+    "incrementRule": "Increment once per accepted functional delivery affecting the engine; do not increment for editorial-only changes or equivalent refactors.",
+    "idempotencyRequired": true,
+    "automaticMode": "DISABLED_PENDING_COMPONENT_OWNERSHIP_AND_DRY_RUN"
+  },
+  "engines": [
+    {
+      "code": "TAX-ITP-VEH",
+      "name": "ITP de vehículos",
+      "observedDistinctCommits": 38,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "itp-vehiculos-gratis.js",
+        "calculadora-premium.js",
+        "supabase/functions/premium-itp-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-ITP-HOU",
+      "name": "ITP de vivienda",
+      "observedDistinctCommits": 249,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "itp-vivienda-territorios.js",
+        "calculadora-itp-viviendas-server.js",
+        "supabase/functions/premium-itp-housing-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IRPF-100",
+      "name": "IRPF anual / Modelo 100",
+      "observedDistinctCommits": 11,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "irpf-gratis.js",
+        "irpf-modelo100-server.js",
+        "irpf-wizard.js",
+        "supabase/functions/premium-irpf-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IVA-303",
+      "name": "IVA / Modelo 303",
+      "observedDistinctCommits": 11,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-303-ui.js",
+        "calculadora-303-server.js",
+        "calculadora-303-free-preview.js",
+        "supabase/functions/premium-modelo303-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IRPF-130",
+      "name": "IRPF / Modelo 130",
+      "observedDistinctCommits": 7,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-130-server.js",
+        "supabase/functions/premium-modelo130-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IS-202",
+      "name": "Pagos fraccionados / Modelo 202",
+      "observedDistinctCommits": 10,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-202.js",
+        "supabase/functions/premium-modelo202-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IVA-SIM",
+      "name": "IVA simplificado / módulos",
+      "observedDistinctCommits": 7,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-modulos-server.js",
+        "supabase/functions/premium-modulos-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IS-200",
+      "name": "Impuesto sobre Sociedades / Modelo 200",
+      "observedDistinctCommits": 17,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-sociedades-premium.js",
+        "sociedades-gratis.js",
+        "supabase/functions/premium-sociedades-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-ISD",
+      "name": "Sucesiones y Donaciones",
+      "observedDistinctCommits": 20,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "sucesiones-donaciones.js",
+        "supabase/functions/premium-isd-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "LEGAL-IMM",
+      "name": "Extranjería e inmigración",
+      "observedDistinctCommits": 44,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "extranjeria-orientador.js",
+        "extranjeria-premium.js",
+        "supabase/functions/extranjeria-premium/index.ts"
+      ]
+    },
+    {
+      "code": "LEGAL-NORM",
+      "name": "Normativa y vigencia",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "LEGAL-REVIEW",
+      "name": "Revisión jurídica",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-AUTH",
+      "name": "Identidad, acceso y permisos",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-DOC",
+      "name": "Servicio documental",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-AI",
+      "name": "Asistente general de plataforma",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-AUDIT",
+      "name": "Auditoría y actividad",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-NOTIFY",
+      "name": "Notificaciones",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-ADMIN",
+      "name": "Administración y moderación",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "PLAT-VEH-DATA",
+      "name": "Consulta de datos de vehículos",
+      "observedDistinctCommits": null,
+      "baseline": "HISTORY_NOT_RECONSTRUCTED",
+      "files": []
+    },
+    {
+      "code": "MON-BOE-303",
+      "name": "Monitor BOE Modelo 303",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    },
+    {
+      "code": "MON-TAX-SOURCES",
+      "name": "Monitor de páginas tributarias oficiales",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    },
+    {
+      "code": "MON-LEGAL-NORM",
+      "name": "Monitor jurídico-normativo",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    }
+  ],
+  "notes": [
+    "Observed commit counts are not functional versions.",
+    "Counts are deduplicated within each engine across listed paths only.",
+    "Some commits may affect multiple engines; do not sum counts as repository-wide unique commits.",
+    "Three deployed monitors still have unresolved source provenance; do not overwrite or redeploy them."
+  ]
+}
