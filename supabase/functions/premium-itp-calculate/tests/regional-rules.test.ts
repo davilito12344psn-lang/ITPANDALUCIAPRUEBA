@@ -140,7 +140,7 @@ Deno.test("La selección BOE se verifica en servidor antes de usar el precio", (
 });
 
 Deno.test("La interfaz envía el identificador BOE y lo invalida al editar datos", async () => {
-  const uiUrl = new URL("../../../../../calculadora-premium.js", import.meta.url);
+  const uiUrl = new URL("../../../../calculadora-premium.js", import.meta.url);
   const ui = await Deno.readTextFile(uiUrl);
   assert(ui.includes("selectedBoeVehicleId = Number(row.id)"), "La interfaz debe guardar el identificador de la versión elegida.");
   assert(ui.includes("vehicleTableId: selectedBoeVehicleId"), "La interfaz debe enviar el identificador al motor Premium.");
