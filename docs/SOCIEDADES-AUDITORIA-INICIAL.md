@@ -185,3 +185,18 @@ Estos importes son valores de prueba de las fórmulas, no liquidaciones fiscales
 Se han comprobado independientemente las fórmulas propuestas con cuatro escenarios (1, 90, 181 y 365 días). Los importes calculados coinciden con la operación de prorrateo documentada en el apartado 10. También se han probado las reglas de rechazo para fecha inexistente, fecha final anterior al inicio y período superior a 12 meses.
 
 **Límite de esta verificación:** son pruebas de fórmula/casos de aceptación; todavía no equivalen a compilación TypeScript, pruebas de integración de Supabase ni validación del formulario en navegador. No se ha desplegado el parche. La paridad confirmada anteriormente se refiere a la versión desplegada original, no a esta propuesta de auditoría.
+
+
+## 12. Hallazgo adicional — Modelo 202
+
+### SOC-011 — Umbral de obligatoriedad del artículo 40.3 tratado como inclusivo
+- Severidad: MEDIA.
+- Estado: CONFIRMADA.
+- Componentes: `calculadora-202.js` y `premium-modelo202-calculate/index.ts`.
+- Evidencia: el cliente y el servidor usan `INCN >= 6.000.000 €` para imponer la modalidad 40.3. El servidor solo exige acreditar la opción voluntaria cuando la cifra es inferior a 6 millones.
+- Norma: artículo 40.3 LIS: la modalidad es obligatoria cuando el INCN haya **superado** 6 millones de euros en los 12 meses anteriores al inicio del período. La igualdad exacta no equivale a superar el umbral.
+- Impacto: con INCN exactamente igual a 6.000.000 €, el simulador bloquea indebidamente el 40.2 y no exige acreditar la opción voluntaria para el 40.3.
+- Corrección propuesta en rama: usar `> 6.000.000` para obligatoriedad y exigir opción acreditada para modalidad 40.3 cuando INCN sea igual o inferior a 6 millones.
+- Casos de frontera: 5.999.999,99 €; 6.000.000,00 €; 6.000.000,01 €.
+- Fuente: artículo 40.3 LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
