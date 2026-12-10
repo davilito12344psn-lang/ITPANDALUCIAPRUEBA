@@ -189,9 +189,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 20 pruebas superadas en la ejecución #104 del workflow propio, incluida la regresión del límite de renta del art. 35 y los bloqueos efectivos de opción de compra y art. 35 bis.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 20 pruebas superadas en la ejecución #132 del workflow propio, incluida la regresión del límite de renta del art. 35, edad y primera vivienda por contribuyente, titularidad y bloqueos efectivos de opción de compra y art. 35 bis.
 
-**Límites actuales:** GitHub Actions #105 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. Las ejecuciones #104 y #105 validaron los bloqueos de operaciones especiales, el flujo de base del ahorro, la documentación del resultado y el aviso de exclusión IGIC/AJD. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #132 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, los avisos de titularidad y la transmisión de esos datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -238,9 +238,16 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Todos los resultados Canarias muestran el plazo general de un mes para presentar la autoliquidación del Modelo 600 desde que se cause el acto o contrato (art. 39.1).
 - Si se incumple posteriormente un requisito, el aviso diferencia la regularización del art. 39.2: declaración y autoliquidación complementaria dentro de un mes desde el día siguiente al hecho determinante, con intereses.
 - El bloque Canarias del formulario incluye enlaces directos al texto consolidado del Decreto Legislativo 1/2009 y al Decreto-ley 5/2026. Se aclara que este último modifica el art. 37.2 (AJD para sociedades de garantía recíproca), no el tipo reducido de adquisición de vivienda habitual del art. 37.1.
-- GitHub Actions #105: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
+- GitHub Actions #132: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
 
 
 ### Clasificación previa de la operación en Canarias
 - La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
 - Las primeras entregas sujetas a IGIC, las operaciones con AJD y los supuestos de renuncia a exención deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
+
+
+### Individualización de requisitos personales — 10/12/2026
+- Para los arts. 34 y 35, el formulario solicita por separado si la primera vivienda habitual corresponde al contribuyente cuya participación se está evaluando; no se reutiliza la casilla genérica de otras CCAA.
+- Para el art. 35, la edad (40 años o menos) corresponde al contribuyente que solicita la bonificación, no a su cónyuge o pareja. La renta computable sigue sumando las bases general y del ahorro de todos los adquirentes.
+- La declaración de no titularidad de ningún otro inmueble, exigida para el art. 35, también acredita la ausencia de otra vivienda requerida para el 5 % del art. 31 y los tipos del 1 % de los arts. 32, 33 y 33 bis.
+- Se rechazan declaraciones incompatibles entre afirmar que no se ha sido titular de otra vivienda/inmueble y marcar que se transmitirá una vivienda anterior dentro de dos años.
