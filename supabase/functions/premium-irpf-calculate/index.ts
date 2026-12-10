@@ -71,7 +71,8 @@ Deno.serve(async(req:Request)=>{
   else if(ss>salary)unsupported="Las cotizaciones a la Seguridad Social no pueden superar las retribuciones íntegras introducidas.";
   else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular."
   if(unsupported)return reply({status:"unsupported",message:unsupported});
-  const rnt=round2(Math.max(0,salary-ss));
+  const stateLegalDefenseExpense=legalDefenseEligible?round2(Math.min(legalDefenseExpenses,300)):0;
+  const rnt=round2(Math.max(0,salary-ss-stateLegalDefenseExpense));
   const otherExpenses=round2(Math.min(2000,rnt));
   const net=round2(Math.max(0,rnt-otherExpenses));
   const reduction=workReduction(rnt);
