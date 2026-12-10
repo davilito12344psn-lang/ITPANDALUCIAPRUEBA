@@ -54,7 +54,7 @@ Deno.serve(async(req:Request)=>{
     specialReductionsNonOverlappingConfirmed:x.specialReductionsNonOverlappingConfirmed===true,
     hasUnsupportedSpecialReduction:x.hasUnsupportedSpecialReduction===true,hasAccumulatedDonationOrInheritance:x.hasAccumulatedDonationOrInheritance===true,
     hasUsufructOrBareOwnership:x.hasUsufructOrBareOwnership===true,nonResidentOrMultiRegion:x.nonResidentOrMultiRegion===true,
-    hasUnsupportedSpecialReduction:x.specialCasesChecked!==true,
+    
     hasAccumulatedDonationOrInheritance:x.accumulatedDonationOrInheritance===true,
     hasUsufructOrBareOwnership:x.usufructOrBareOwnership===true,
     nonResidentOrMultiRegion:x.nonResidentOrMultiRegion===true,
