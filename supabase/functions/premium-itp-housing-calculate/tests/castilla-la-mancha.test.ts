@@ -81,7 +81,7 @@ Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núc
 });
 
 Deno.test("CLM: una vivienda habitual anterior sigue excluyendo aunque se transmita antes de la nueva compra", () => {
-  assert(html.includes("aunque solo fuera de una parte") && html.includes("no se recupera el requisito de «primera vivienda» por venderla o transmitirla antes de la nueva compra"), "La interfaz debe reflejar el criterio vinculante CV-186/2026 sobre titularidad anterior de vivienda habitual.");
+  assert(html.includes("propietario total o parcial de una vivienda que llegó a ser habitual") && html.includes("no recupera el requisito de «primera vivienda» por venderla, transmitirla o perder su uso tras un divorcio"), "La interfaz debe reflejar el criterio vinculante CV-186/2026 sobre titularidad anterior de vivienda habitual.");
   assert(html.includes("Este requisito también se exige para el tipo del 5 % por familia monoparental"), "La familia monoparental no elimina el requisito de primera vivienda habitual.");
   assert(engine.includes("clmNoPriorHabitualHome"), "El servidor debe seguir exigiendo la declaración de ausencia de vivienda habitual anterior para CLM.");
 });
