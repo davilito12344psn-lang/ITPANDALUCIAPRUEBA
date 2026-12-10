@@ -173,7 +173,7 @@ try {
   const modelo130Page = read("calculadora-130.html");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
-  for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()", "turnoverStartedPrev: checked(\"turnoverStartedPrev130\")", "turnoverAnnualized: number(\"turnoverAnnualized130\")"]) {
+  for (const required of ["/functions/v1/premium-modelo130-calculate", "stopImmediatePropagation()", "auth.getSession()", "turnoverStartedPrev: checked(\"turnoverStartedPrev130\")", "turnoverAnnualized: number(\"turnoverAnnualized130\")", "melilla: checked(\"melilla130\")"]) {
     if (!modelo130Client.includes(required)) fail(`calculadora-130-server.js: missing secure server integration ${required}`);
   }
 } catch { fail(`${modelo130Path}: missing protected Model 130 calculation`); }
