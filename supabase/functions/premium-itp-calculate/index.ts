@@ -201,6 +201,10 @@ Deno.serve(async (req: Request) => {
     if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean" || typeof input.specialUseOver6Months !== "boolean") throw new Error("Invalid boolean input");
     if (!["sin", "b", "c", "eco", "cero"].includes(String(environmental))) throw new Error("Invalid environmental label");
 
+    if (!tableDirect && tableInitial > 0 && !registration) {
+      return reply({ status: "review_required", message: "La fecha de primera matriculación es obligatoria cuando utilizas el precio medio inicial del BOE, porque el Anexo IV exige aplicar la depreciación por años de uso. Introduce esa fecha o aporta un valor final ya depreciado." }, 422);
+    }
+
     let age: number | null = null;
     let table = tableDirect;
     let appliedDepreciation: number | null = null;
