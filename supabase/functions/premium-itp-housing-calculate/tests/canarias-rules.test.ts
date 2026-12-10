@@ -51,6 +51,7 @@ function calculate(overrides: Partial<typeof defaults> = {}) {
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
+  throws(() => calculate({ date: "2026-02-31" }), "fecha de devengo real y válida");
 });
 
 
