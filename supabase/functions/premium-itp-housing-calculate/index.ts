@@ -92,6 +92,7 @@ export function calc(x:Record<string,unknown>){
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Castilla-La Mancha: indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €, aunque solo adquieras una participación.");
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(clmAcquiredSharePercent)||clmAcquiredSharePercent<=0||clmAcquiredSharePercent>100))throw new Error("Castilla-La Mancha: indica el porcentaje de propiedad transmitido en esta operación, entre más de 0 y 100 %.");
  const clmFullPropertyValue=region==="castilla-la-mancha"&&clmAcquiredSharePercent>0?Math.max(propertyValue,base/(clmAcquiredSharePercent/100)):propertyValue;
+ if(region==="castilla-leon"&&x.cylVpoCertificate===true&&x.cylVpoNotExempt!==true)throw new Error("Castilla y León: se ha indicado que la vivienda es protegida, pero no se ha confirmado si la transmisión está exenta del ITP. Comprueba el artículo 45 del texto refundido estatal antes de calcular TPO.");
  if(region==="castilla-leon"&&cylFamilyTitle&&(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20))throw new Error("Castilla y León: indica un número entero válido de miembros que exceden el mínimo legal de familia numerosa.");
  if(region==="castilla-leon"&&profile==="under36"&&(!Number.isInteger(age)||age<1||age>120))throw new Error("Castilla y León: indica una edad entera y válida para comprobar el requisito de menor de 36 años.");
  if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
@@ -345,12 +346,14 @@ case "castilla-leon": {
   const saleDeadline=shiftIsoYear(date,1);
   const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned;
   const priorSaleOk=!priorSaleRequired||(cylPriorHomeSold&&!!saleDeadline&&validIsoDate(priorSaleDate)&&priorSaleDate>=date&&priorSaleDate<=saleDeadline);
-  const commonOk=use==="habitual"&&residenceCommitment&&allAcquirersEligible&&priorSaleOk;
+  const vpoCertificate=x.cylVpoCertificate===true;
+  const vpoNotExempt=x.cylVpoNotExempt===true;
+  const firstHomeRequired=(age>0&&age<36)||allBuyersUnder36||x.cylAnyBuyerUnder36===true||profile==="under36"||profile==="vpo"||(vpoCertificate&&vpoNotExempt);
+  const firstHomeOk=!firstHomeRequired||firstHome;
+  const commonOk=use==="habitual"&&residenceCommitment&&allAcquirersEligible&&priorSaleOk&&firstHomeOk;
   const youngOk=commonOk&&profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&firstHome&&incomeOk;
   const familyOk=commonOk&&profile==="family"&&cylFamilyTitle&&incomeOk&&priorSaleOk;
   const disabilityOk=commonOk&&profile==="disability65"&&cylDisabilityProof&&incomeOk&&priorSaleOk;
-  const vpoNotExempt=x.cylVpoNotExempt===true;
-  const vpoCertificate=x.cylVpoCertificate===true;
   const vpoOk=commonOk&&profile==="vpo"&&vpoCertificate&&vpoNotExempt&&firstHome&&incomeOk;
   if(youngOk){
     tax=base*.04;
@@ -371,7 +374,7 @@ case "castilla-leon": {
     if(profile==="family"&&!cylFamilyTitle)reasons.push("falta el título oficial de familia numerosa vigente");
     if(profile==="disability65"&&!cylDisabilityProof)reasons.push("falta la acreditación oficial de discapacidad ≥65 % del adquirente o de un miembro de su unidad familiar");
     if((profile==="family"||profile==="disability65")&&!priorSaleOk)reasons.push("la vivienda anterior no consta vendida dentro del año siguiente a la nueva adquisición");
-    if((profile==="under36"||profile==="vpo")&&!firstHome)reasons.push("la adquisición no consta como primera vivienda de cada adquirente conforme a la definición legal");
+    if(firstHomeRequired&&!firstHome)reasons.push("la adquisición no consta como primera vivienda de cada adquirente conforme a la definición legal");
     if(profile==="under36"&&(!allBuyersUnder36||age<=0||age>=36))reasons.push("no todos los adquirentes son menores de 36 años");
     if(profile==="vpo"&&!vpoCertificate)reasons.push("falta la calificación o certificación oficial vigente de vivienda protegida");
     if(profile==="vpo"&&!vpoNotExempt)reasons.push("no se ha confirmado que la transmisión de la vivienda protegida no esté exenta de TPO");
