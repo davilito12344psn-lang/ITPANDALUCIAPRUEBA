@@ -509,7 +509,7 @@ async function loadMessages(profile) {
   if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
   const { data: directory } = await supabaseClient.from("directorio_usuarios").select("user_id,alias").eq("visible", true);
   const aliases = new Map((directory || []).map(person => [person.user_id, person.alias]));
-  const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"};
+  const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
   for (const item of data) {
     const article=document.createElement("article"); article.className="message-item";
     const title=document.createElement("h3"); title.textContent=item.asunto;
@@ -519,7 +519,7 @@ async function loadMessages(profile) {
     if (item.sender_id === profile.id) direction.textContent = item.recipient_id ? "ENVIADO A " + (aliases.get(item.recipient_id) || "OTRO USUARIO") : "ENVIADO A LA GESTORÍA";
     else direction.textContent = "DE " + (aliases.get(item.sender_id) || "USUARIO");
     const senderRank=item.sender_rank||"registrado";
-    const rank=document.createElement("span");rank.className="membership-pill "+(senderRank==="premium"||senderRank==="administrador"||senderRank==="propietario"?"is-premium":"is-basic");
+    const rank=document.createElement("span");rank.className="membership-pill "+(senderRank==="premium"||senderRank==="profesional"||senderRank==="administrador"||senderRank==="propietario"?"is-premium":"is-basic");
     rank.textContent=rankLabels[senderRank]||"Registrado";
     article.append(direction,rank,title,body,meta);
     if (item.recipient_id===profile.id && !item.leido_en) {
