@@ -116,7 +116,7 @@
     const isAndalucia=region==="andalucia";
     const profile=$("house-premium-profile")?.value||"none";
     const storm=$("house-premium-andalucia-storm-replacement")?.checked===true;
-    const eligible=["under35","disability33to65","disability65","familyDisability"].includes(profile);
+    const eligible=["under35","disability33to65","disability65"].includes(profile);
     const set=(id,show)=>{const el=$(id);if(el)el.hidden=!show;};
     set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
     set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
