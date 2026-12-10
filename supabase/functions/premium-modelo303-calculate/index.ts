@@ -149,14 +149,22 @@ Deno.serve(async (req: Request) => {
       const carryRemaining = round2(Math.max(0, carry - carryApplied));
       const result69 = round2(attributedResult + importPending - carryApplied + annualAdjustment);
       const result = round2(result69 - fuelAdvance);
+      const sinActivity = flag(x.sinActivity);
+      const activityValues = [output0Base, output165Base, output153Base, euBase, reverseBase, modBase, output21, output10, output4,
+        otherOutput, euOutput, reverseOutput, modQuota, recargo05, recargo14, recargo52, recargo175, recargo16, recargoModBase, recargoModQuota,
+        input21, input10, input4, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
+        euInputBase, euInput, euInvestmentBase, euInvestmentQuota, dedCorrectionBase, dedCorrectionQuota, agriCompensation,
+        investmentRegularization, prorataRegularization, importPending, art80Adjustment, annualAdjustment, fuelAdvance];
+      if (sinActivity && activityValues.some(value => value !== 0)) throw new Error("No marques «sin actividad» si has introducido bases, cuotas, importaciones, regularizaciones o pagos a cuenta.");
       return reply({
         status: "calculated", mode,
         output0Base, output165Base, output165Rate, output165, output153Base, output153Rate, output153, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
         recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, fuelAdvanceEligible, result69,
+        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, fuelAdvanceEligible, result69, sinActivity,
         importPending, annualAdjustment, result,
-        message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
+        message: sinActivity ? "Sin actividad: no se han devengado ni soportado cuotas durante el período."
+          : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
           : "Resultado aritmético cero.",
         note: "Estimación aritmética del régimen general. No presenta el Modelo 303 ni determina casillas especiales, prorrata, rectificaciones, sectores diferenciados ni regímenes especiales."
