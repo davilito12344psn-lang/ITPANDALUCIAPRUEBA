@@ -373,3 +373,16 @@ La revisión de la normativa andaluza vigente a 31/12/2025 confirma que el régi
 **Pendiente:** implementar formularios y motores separados para los artículos 32 a 36, con acumulación de donaciones, límites conjuntos, requisitos personales, plazos de inversión/mantenimiento, localización y compatibilidad con la bonificación del artículo 40.
 
 **Fuente oficial:** Ley 5/2021, de 20 de octubre, texto consolidado a 31/12/2025, artículos 32 a 36: https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20251231
+
+
+## 24. Control de reducciones no soportadas y automatización de pruebas
+
+Se exige una confirmación expresa, tanto en el cliente como en la Edge Function, de que se han revisado las reducciones especiales y que no concurre ninguna no contemplada por el motor. La advertencia identifica vivienda habitual, empresa/negocio, participaciones, explotaciones agrarias, discapacidad y otros beneficios. Si el usuario no confirma, se bloquea el cálculo.
+
+La confirmación es una salvaguarda de uso y no una comprobación jurídica automática. El motor debe seguir sin certificarse para supuestos que puedan beneficiarse de reducciones especiales.
+
+Se ha añadido el workflow aislado `.github/workflows/isd-tests.yml`, que ejecuta exclusivamente:
+- `money_test.ts`
+- `donation-rules_test.ts`
+
+**Estado de ejecución:** no se ha recibido todavía ninguna ejecución de GitHub Actions asociada al commit que añade el workflow. Las pruebas están definidas, pero no se declara que hayan pasado en CI.
