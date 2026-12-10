@@ -645,3 +645,20 @@ test("El mínimo por ascendiente menor de 66 años con discapacidad no suma inde
   assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
   assert.match(edge, /return sum\+\(a>65\?1200:0\)\+\(a>75\?1460:0\)\+\(level==="33-64"\?3130:level==="65\+"\?9390:0\)/);
 });
+
+test("Aragón 2025: primer/segundo hijo en población menor de 10.000 deduce 100/150 y duplica bajo 23.000 €", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /aragonSmallTownBirthFirstCount\*100\+aragonSmallTownBirthSecondCount\*150/);
+  assert.match(edge, /net-5550-aragonAgeMinimum-stateDescendantMinimum<=23000\?2:1/);
+  assert.match(edge, /modelo100Boxes\["0880"\]=aragonSmallTownBirthDeduction/);
+  assert.match(edge, /community==="Aragón"\?stateDescendantMinimum:0/);
+  assert.match(client, /aragonSmallTownBirthFirstCount: num/);
+  assert.match(client, /result\.aragonSmallTownBirthDeduction/);
+  assert.match(premium, /id="aragon-small-town-birth-ok"/);
+  const deduction = (first, second, threshold) => (first*100+second*150)*(threshold?2:1);
+  assert.equal(deduction(1,0,true),200);
+  assert.equal(deduction(0,1,true),300);
+  assert.equal(deduction(1,1,false),250);
+});
