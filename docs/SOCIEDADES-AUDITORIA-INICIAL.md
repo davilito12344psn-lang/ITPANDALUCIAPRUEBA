@@ -750,8 +750,8 @@ No se ha cambiado el motor, la interfaz ni la configuración de producción. Est
 - Severidad: MEDIA-ALTA para declaraciones complementarias.
 - Estado: AUSENCIA FUNCIONAL CONFIRMADA.
 - Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
-- Evidencia: el endpoint recibe `prior`, que la interfaz identifica como pagos fraccionados de períodos anteriores del mismo período impositivo, pero no existe un campo independiente para el resultado de una declaración anterior del mismo concepto y período ni un flujo de declaración complementaria. Las instrucciones distinguen expresamente la clave [30] (pagos fraccionados de períodos anteriores) de la clave [31] (resultado ingresado en la declaración anterior cuando la actual es complementaria).
-- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, claves [30], [31] y [32].
+- Evidencia: el endpoint recibe `prior`, que la interfaz identifica como pagos fraccionados de períodos anteriores del mismo período impositivo, pero no existe un campo independiente para el resultado ingresado en una declaración anterior del mismo concepto y período ni un flujo de declaración complementaria. Las instrucciones oficiales del Modelo 202 denominan clave [02] al importe del pago fraccionado ingresado previamente en la declaración que se complementa. La clave [30] no es la referencia aplicable en las instrucciones oficiales 2025 y siguientes consultadas.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, claves [02] y [03].
 - Impacto: si se usa la herramienta para una complementaria, el importe ya ingresado en la declaración que se rectifica no queda identificado ni descontado como concepto separado. La estimación no debe utilizarse para ese supuesto.
 - Acción segura: declarar expresamente que no se calculan complementarias y bloquear ese supuesto; o añadir tipo de presentación, referencia/código de la declaración anterior e importe ingresado, validando que corresponde al mismo concepto y período y descontándolo en la etapa legal correcta.
 - Pruebas: primera declaración; complementaria con ingreso previo; complementaria con resultado previo cero; declaración previa sin ingreso; discrepancia de período y duplicidad de pagos.
@@ -777,3 +777,33 @@ Se añaden SOC-047 y SOC-048: el servidor rechaza resultados contables negativos
 ## 43. Estado de la decimoquinta fase
 
 Se detecta una contradicción adicional entre el formulario y las instrucciones oficiales: el campo utilizado para el mínimo se solicita como resultado contable «antes de IS», mientras que la casilla [04] oficial recoge el resultado después del IS y del Impuesto Complementario. Se añade SOC-049 y se mantiene el bloqueo de uso del Modelo 202 como liquidación validada hasta que las magnitudes estén separadas y conciliadas.
+
+
+
+### SOC-050 — La calculadora gratuita bloquea indebidamente el INCN exactamente igual a 6.000.000 €
+- Severidad: MEDIA-ALTA.
+- Estado: DEFECTO DE UMBRAL CONFIRMADO EN MAIN.
+- Componentes: `calculadora-202.js`, `calculadora-202.html`.
+- Evidencia: el flujo gratuito 40.2 rechaza el cálculo cuando `t >= 6000000` y muestra que la modalidad 40.3 es obligatoria con INCN de «al menos 6 millones». Las instrucciones oficiales dicen que la modalidad 40.3 es obligatoria cuando la cifra de negocios es **superior** a 6.000.000 €. Por tanto, el límite exacto no activa por sí solo la obligatoriedad; puede existir opción voluntaria por 40.3, pero no se debe bloquear 40.2 solo por igualdad.
+- Norma y referencia: art. 40.3 LIS e instrucciones AEAT Modelo 202 2025 y siguientes, apartado B: «superior a 6.000.000 de euros».
+- Impacto: una entidad con INCN exactamente 6.000.000 € no puede utilizar la modalidad 40.2 en el simulador gratuito aunque la obligatoriedad legal no nace de la igualdad exacta.
+- Acción segura: cambiar la condición del cliente gratuito a `t > 6000000`; mantener separado el supuesto de opción voluntaria por 40.3 y las demás circunstancias que puedan obligar a esa modalidad. Asegurar que los textos del cliente, Premium y servidor usan el mismo operador legal.
+- Pruebas: 5.999.999,99 €; 6.000.000,00 €; 6.000.000,01 €; entidad que optó voluntariamente por 40.3 con INCN igual a 6m; entidad naviera por tonelaje.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html
+
+### SOC-051 — El Modelo 202 no permite introducir el pago ingresado en la declaración anterior al presentar una complementaria
+- Severidad: MEDIA-ALTA para declaraciones complementarias.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA EN CLIENTE Y ENDPOINT.
+- Componentes: `calculadora-202.js`, `calculadora-202.html`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el payload contiene `prior`, mostrado como pagos fraccionados anteriores del mismo período impositivo, pero no envía un indicador de declaración complementaria ni el importe ingresado en la autoliquidación anterior. El endpoint solo descuenta `prior` de la cuota calculada. Las instrucciones oficiales asignan a la clave [02] el pago fraccionado previamente ingresado cuando la declaración actual es complementaria; ese importe se resta del resultado calculado en clave [03].
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, claves [02] y [03].
+- Impacto: una complementaria no puede estimarse de forma correcta con el campo de pagos de períodos anteriores, porque son conceptos distintos. Se podría descontar dos veces o no descontar el importe previo.
+- Acción segura: bloquear expresamente las complementarias hasta disponer de flujo separado. Si se implementa, incorporar indicador de complementaria, código electrónico de la declaración anterior e importe ingresado [02], mantener separado `prior` (pagos anteriores del mismo período en 40.3) y aplicar cada importe solo en su casilla/modalidad legal.
+- Pruebas: primera declaración; complementaria con ingreso anterior; complementaria con importe anterior cero; importe previo mayor que la cuota recalculada; discrepancia de modalidad y período.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html (clave [02]).
+
+## 44. Estado de la decimosexta fase
+
+La revisión del código de la modalidad gratuita 40.2 ha confirmado un error de frontera: el cliente bloquea INCN exactamente igual a 6 millones aunque la obligatoriedad del art. 40.3 se activa por superar esa cifra. Se añade SOC-050. También se concreta el defecto de complementarias: el campo ausente corresponde a la clave [02] oficial del Modelo 202, no a una clave [31]; se corrige la referencia normativa de SOC-048 y se añade SOC-051 para separar esta carencia del simple descuento de pagos previos en modalidad 40.3.
+
+La revisión se mantiene documental. No se ha modificado el simulador ni se ha desplegado código.
