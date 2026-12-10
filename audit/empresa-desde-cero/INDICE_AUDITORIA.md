@@ -22,14 +22,14 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 ## Estado a 10/12/2026
 
 - Protocolo: establecido.
-- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-020 (18 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
+- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-021 (19 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
 - Pruebas lógicas: 432 combinaciones del configurador ejecutadas sin excepciones.
 - Simulador: sumas base verificadas; defectos de validación confirmados.
 - CSP: hashes inline verificados.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
 - Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-002, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003). La validación rechaza además el capital SL vacío, deshabilita capital para autónomos y omite campos deshabilitados y la matriz internacional se actualiza si cambia la selección e incluye ruta específica para Canarias, Ceuta y Melilla.
-- Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013 y EMP-016. La limitación EMP-017 se comunica en la interfaz, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027 y los límites del modelo 131/método objetivo para 2026-2027, con fuente AEAT y BOE.
+- Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013 y EMP-016. La limitación EMP-017 se comunica en la interfaz, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027, la regla del 70 % al iniciar actividad, exclusiones de 347/390 y límites del modelo 131/método objetivo para 2026-2027, con fuentes AEAT y BOE.
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
 - Despliegue: ninguno.
