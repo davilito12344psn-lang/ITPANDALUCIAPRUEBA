@@ -110,7 +110,7 @@ Deno.test("inheritance distribution calculates each heir separately and totals t
   expect(result.individual,200000000n,"all estate distributed");
   expect(result.beneficiaries[0].reduction,100000000n,"group II reduction");
   expect(result.beneficiaries[0].due,0n,"group II 99 percent bonus after full reduction");
-  expect(result.beneficiaries[1].gross,7200000n,"group IV tariff");
-  expect(result.beneficiaries[1].due,13680000n,"group IV coefficient and liability");
-  expect(result.due,13680000n,"total tax equals sum of individual liabilities");
+  expect(result.beneficiaries[1].gross,22362000n,"group IV tariff above the 800,000 EUR bracket");
+  expect(result.beneficiaries[1].due,42487800n,"group IV coefficient and liability");
+  expect(result.due,42487800n,"total tax equals sum of individual liabilities");
 });
