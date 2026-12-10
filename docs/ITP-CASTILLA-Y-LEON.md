@@ -24,7 +24,7 @@
 - Ministerio de Hacienda, *Tributación autonómica. Medidas 2026*, capítulo IV, actualizado a 29-04-2026, apartado Castilla y León, págs. 438-443: https://www.hacienda.gob.es/sgfal/financiacionterritorial/autonomica/capitulo-iv-tributacion-autonomica-2026.pdf
 - Portal de las Cortes de Castilla y León: comprobar expediente y texto definitivo de cualquier proyecto de ley de medidas 2026 antes de actualizar el motor: https://www.ccyl.es/
 
-**Alerta legislativa a 11-12-2026:** se ha localizado tramitación parlamentaria de un proyecto de medidas tributarias de 2026 con propuestas de modificación de los artículos 25, 26 y 28. Los textos de proyecto/enmiendas no se tratarán como derecho vigente. Antes de cerrar reglas para devengos posteriores a su eventual entrada en vigor, cotejar ley aprobada, publicación en BOCYL y disposición de entrada en vigor. La fuente ministerial 2026 es una foto normativa actualizada el 29-04-2026 y no sustituye esta comprobación final.
+**Alerta legislativa a 11-12-2026:** el proyecto PL/000003-11 aparece en el BOCCL nº 68/12, publicado el 09-12-2026, como *Informe de la Ponencia*; el propio documento indica que las enmiendas no aceptadas se trasladan a la Comisión para debate y votación. Por tanto, sigue siendo texto parlamentario y no norma vigente acreditada. El texto propuesto incluye TPO del 3,75 % para colectivos tasados, 0,01 % rural con independencia de edad y AJD 0,01 % rural; no se incorporan a las tarifas de 2026. Para devengos 2027, esperar ley definitiva, publicación en BOCYL y entrada en vigor. Fuentes: https://www.ccyl.es/Publicaciones/TextoEntradaBOCCL?Fichero=%5C%5CSIRDOCfiles%5Csirdoc%24%5CXML%5CEBOCCL%5C12L%5CBOCCL1200068%5CBOCCL-12-002291.xml y https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254.
 
 ## 3. Matriz fiscal inicial (base de trabajo; sujeta a cotejo final por fecha)
 
@@ -132,5 +132,25 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [ ] Formulario y desglose explicativo.
 - [ ] Pruebas unitarias, de integración, regresión y seguridad.
 - [ ] Revisión de PR, merge y despliegue verificado.
+
+## 10. Implementación técnica aislada añadida (no conectada aún al motor en producción)
+
+- `src/tax/cyl-housing-rules.mjs`: módulo puro de reglas 2026 TPO/AJD, validación de datos por adquirente y rechazo seguro del tipo rural si no llega una validación de catálogo oficial del servidor.
+- `tests/cyl-housing-rules.test.mjs`: casos de frontera y de denegación segura.
+- Este módulo aún no está importado por la Edge Function activa ni por el formulario web. La Edge Function actual contiene una rama propia para Castilla y León y mantiene el tipo rural en revisión manual; hay que integrar y sustituir esa lógica mediante un despliegue controlado, no con cambios parciales en producción.
+
+## 11. Estado real tras esta fase
+
+- [x] Rama aislada creada.
+- [x] Expediente normativo y técnico añadido.
+- [x] Módulo de reglas puro añadido a la rama.
+- [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
+- [ ] Ejecución de pruebas en CI confirmada.
+- [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado.
+- [ ] Integración del módulo en Edge Function y formulario.
+- [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
+- [ ] Regresión de todas las demás CCAA.
+- [ ] Pull request revisada y merge.
+- [ ] Despliegue real y comprobación HTTP/funcional.
 
 **No declarar 95 % ni 100 % hasta que los bloques pendientes estén acreditados con cambios, evidencias y resultados de pruebas. No afirmar publicación antes de comprobar el despliegue real.**
