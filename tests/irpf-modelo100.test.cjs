@@ -99,7 +99,8 @@ test("Andalucía 2025: motor Premium aplica las cuatro deducciones y sus topes",
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
   assert.match(edge, /stateLegalDefenseExpenseInput\+andaluciaLegalDefenseDeductionInput>legalDefenseInvoiceTotal/);
-  assert.match(edge, /legalDefenseEligible/);\n  assert.match(edge, /andaluciaLegalDefenseTypeEligible!==true/);
+  assert.match(edge, /legalDefenseEligible/);
+  assert.match(edge, /andaluciaLegalDefenseTypeEligible!==true/);
   assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
   assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
   assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
