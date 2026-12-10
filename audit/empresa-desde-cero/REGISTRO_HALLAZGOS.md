@@ -9,10 +9,10 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 
 | ID | Prioridad | Hallazgo resumido | Estado de auditoría |
 |---|---|---|---|
-| EMP-001 | Media | Simulador permite capital SL/SLU inferior a 1 €. | Confirmado por ejecución; pendiente de corrección. |
+| EMP-001 | Media | Simulador permite capital SL/SLU inferior a 1 €. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-002 | Media | Operaciones UE y terceros países agrupadas; no distingue bienes/servicios ni compras/ventas. | Confirmado por código; pendiente de diseño y corrección. |
-| EMP-003 | Baja | Falta indicar que el alta RETA puede tramitarse hasta 60 días antes. | Confirmado; corrección informativa pendiente. |
-| EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Confirmado por ejecución; pendiente de corrección. |
+| EMP-003 | Baja | Falta indicar que el alta RETA puede tramitarse hasta 60 días antes. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
+| EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Confirmado como mejora informativa. |
 | EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Confirmado como mejora y actualización temporal 2027. |
 | EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Confirmado como mejora informativa. |
@@ -20,11 +20,11 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Confirmado como mejora informativa. |
 | EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Confirmado como mejora informativa. |
 | EMP-013 | Baja | CIRCE/DUE sin aclarar que no sustituye licencias ni todas las autorizaciones. | Confirmado como mejora informativa. |
-| EMP-014 | Media | CTA «Solicitar valoración» lleva a formulario desactivado. | Confirmado en destino; ajustar texto en página origen. |
-| EMP-015 | Baja | CTA «Continuar con Premium» conduce a página con pago aún no disponible. | Confirmado en destino; ajustar texto en página origen. |
+| EMP-014 | Media | CTA «Solicitar valoración» lleva a formulario desactivado. | Texto corregido en rama aislada; pendiente de revisión y fusión. |
+| EMP-015 | Baja | CTA «Continuar con Premium» conduce a página con pago aún no disponible. | Texto corregido en rama aislada; pendiente de revisión y fusión. |
 | EMP-016 | Baja | No se diferencia expresamente denominación social, marca/nombre comercial y dominio. | Confirmado como mejora informativa. |
 | EMP-017 | Baja | Configurador solo contempla autónomo, SLU y SL, aunque la guía menciona otras fórmulas. | Confirmado como limitación de alcance; ofrecer salida segura. |
-| EMP-018 | Baja | Tarea de comunicación de apertura del centro aparece duplicada semánticamente si hay local y trabajadores. | Confirmado por ejecución; pendiente de corrección. |
+| EMP-018 | Baja | Tarea de comunicación de apertura del centro aparece duplicada semánticamente si hay local y trabajadores. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 
 ## Comprobaciones satisfactorias
 
