@@ -18,6 +18,7 @@ Deno.test("Asturias: escala general del artículo 26 usa el valor íntegro del i
   assert(source.includes("const asturiasValue=propertyValue;"));
   assert(html.includes("Obligatorio en Asturias") && html.includes("tramos generales del 8/9/10 %"), "La interfaz debe indicar que el valor íntegro es obligatorio en Asturias y explica su uso para los tramos.");
   assert(source.includes('propertyValue<=0)throw new Error("Asturias: introduce el valor fiscal íntegro del 100 % del inmueble.'));
+  assert(source.includes('propertyValue<base)throw new Error("Asturias: el valor íntegro declarado del inmueble no puede ser inferior a la base imponible de la participación adquirida.'), "El servidor debe bloquear incoherencias entre el valor íntegro y la base de la participación.");
   assert(source.includes("tax=base*rate;"), "La cuota debe aplicar el tipo al importe de base liquidable, usando el valor íntegro para seleccionar el tramo.");
 });
 
