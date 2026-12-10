@@ -137,21 +137,40 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       const users = data.users ?? [];
       const ids = users.map((u) => u.id);
-      const [{ data: profiles }, { data: owners }, { data: suspensions }] = await Promise.all([
-        admin.from("perfiles").select("id,es_admin,nivel").in("id", ids),
+      const [{ data: profiles }, { data: owners }, { data: suspensions }, { data: subscriptions }, { data: ownedBusinesses }, { data: memberships }] = await Promise.all([
+        admin.from("perfiles").select("id,es_admin,nivel,rango").in("id", ids),
         admin.from("owner_registry").select("user_id").in("user_id", ids),
         admin.from("admin_user_suspensions").select("user_id,suspension_type,reason,ends_at,created_at").in("user_id", ids).is("lifted_at", null),
+        admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at").in("user_id", ids).eq("status", "active").lte("starts_at", new Date().toISOString()),
+        admin.from("business_accounts").select("id,owner_user_id,plan_code,account_type,legal_name,status").in("owner_user_id", ids).eq("status", "active"),
+        admin.from("business_members").select("user_id,business_id,member_role,status").in("user_id", ids).eq("status", "active"),
       ]);
+      const memberBusinessIds = [...new Set((memberships ?? []).map((m) => m.business_id))];
+      const { data: memberBusinesses } = memberBusinessIds.length
+        ? await admin.from("business_accounts").select("id,plan_code,account_type,legal_name,status").in("id", memberBusinessIds).eq("status", "active")
+        : { data: [] };
       const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
       const ownerSet = new Set((owners ?? []).map((o) => o.user_id));
       const sMap = new Map((suspensions ?? []).map((s) => [s.user_id, s]));
-      return json({ success: true, users: users.map((u) => ({
-        id: u.id, email: u.email ?? "", created_at: u.created_at,
-        last_sign_in_at: u.last_sign_in_at ?? null, banned_until: u.banned_until ?? null,
-        is_creator: ownerSet.has(u.id), is_admin: pMap.get(u.id)?.es_admin === true,
-        level: pMap.get(u.id)?.nivel ?? "registrado",
-        suspension: sMap.get(u.id) ?? null,
-      })), next_page: users.length === perPage ? page + 1 : null });
+      const subscriptionMap = new Map((subscriptions ?? []).filter((s) => !s.ends_at || new Date(s.ends_at).getTime() > Date.now()).map((s) => [s.user_id, s]));
+      const businessMap = new Map((ownedBusinesses ?? []).map((b) => [b.owner_user_id, b]));
+      const memberBusinessMap = new Map((memberships ?? []).map((m) => [m.user_id, memberBusinesses?.find((b) => b.id === m.business_id)]).filter((entry) => entry[1]));
+      return json({ success: true, users: users.map((u) => {
+        const profile = pMap.get(u.id);
+        const business = businessMap.get(u.id) ?? memberBusinessMap.get(u.id);
+        const subscription = subscriptionMap.get(u.id);
+        const rank = ownerSet.has(u.id) ? "propietario" : profile?.es_admin === true ? "administrador" : profile?.rango || (profile?.nivel === "premium" ? "premium" : "usuario");
+        const plan = business ? "gestoria" : subscription?.plan_code || (profile?.nivel === "premium" ? "premium" : "sin_suscripcion");
+        return {
+          id: u.id, email: u.email ?? "", created_at: u.created_at,
+          last_sign_in_at: u.last_sign_in_at ?? null, banned_until: u.banned_until ?? null,
+          is_creator: ownerSet.has(u.id), is_admin: profile?.es_admin === true,
+          level: profile?.nivel ?? "registrado", rank, plan,
+          business_name: business?.legal_name ?? null, business_account_type: business?.account_type ?? null,
+          billing_period: subscription?.billing_period ?? null, subscription_ends_at: subscription?.ends_at ?? null,
+          suspension: sMap.get(u.id) ?? null,
+        };
+      }), next_page: users.length === perPage ? page + 1 : null });
     }
 
     if (action === "suspend_user") {
