@@ -1,0 +1,166 @@
+# Auditoría autonómica IRPF 2025 — Andalucía
+
+Estado: revisión normativa y funcional en curso. No se considera implementada ninguna deducción por el mero hecho de estar documentada.
+
+## Fuentes oficiales
+
+- AEAT, Manual práctico de Renta 2025, Parte 2, sección «Comunidad Autónoma de Andalucía», páginas 37–60: https://www3.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025-Deducciones-autonomicas/ManualRenta2025Parte2_es_es.pdf
+- AEAT, Manual práctico de Renta 2025, Parte 1, mínimo personal y familiar autonómico y gravamen autonómico: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf
+- Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía (arts. 2–23 bis y disposiciones adicionales/transitorias aplicables). Debe comprobarse su redacción consolidada vigente a 31-12-2025 antes de activar cada fórmula.
+
+## A. Parámetros autonómicos verificados
+
+### Escala autonómica 2025
+
+Normativa: art. 23 Ley 5/2021. La escala oficial AEAT se reproduce así:
+
+| Base liquidable hasta | Tipo marginal |
+|---:|---:|
+| 13.000 € | 9,50 % |
+| 21.100 € | 12,00 % |
+| 35.200 € | 15,00 % |
+| 60.000 € | 18,50 % |
+| En adelante | 22,50 % |
+
+La tabla de Andalucía de la Calculadora Básica y de la Edge Function coincide con los límites y tipos publicados por AEAT.
+
+### Mínimo personal y familiar autonómico 2025
+
+Normativa: art. 23 bis Ley 5/2021. Para el contribuyente general:
+- Mínimo del contribuyente: 5.790 €.
+- Incremento por edad superior a 65 años: 1.200 €.
+- Incremento adicional por edad superior a 75 años: 1.460 €.
+- Mínimos por descendientes: 2.510 € (primero), 2.820 € (segundo), 4.170 € (tercero), 4.700 € (cuarto y siguientes), más 2.920 € por cada descendiente menor de tres años.
+- Mínimo por ascendientes: 1.200 € por cada ascendiente mayor de 65 años o con discapacidad, más 1.460 € si es mayor de 75 años.
+- Mínimos por discapacidad: 3.130 € para grado igual o superior al 33% e inferior al 65%; 9.390 € para grado igual o superior al 65%; incremento adicional de 3.130 € cuando proceda por ayuda de terceras personas, movilidad reducida o grado igual/superior al 65%.
+
+La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de edad 18–64 sin familiares ni discapacidad. No debe ampliarse a otras situaciones hasta implementar y probar todas las reglas de mínimos y prorrateos.
+
+## B. Inventario de las 17 deducciones autonómicas
+
+### 1. Vivienda habitual protegida y jóvenes
+- Cuantía: 6% de cantidades satisfechas por adquisición o rehabilitación de vivienda habitual.
+- Requisito alternativo: vivienda protegida o adquirente menor de 35 años a devengo.
+- Límite de base: 9.040 €.
+- Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
+- Requiere controlar habitualidad, inversión, financiación, reinversión, inversiones anteriores y supuestos de separación/divorcio.
+
+### 2. Alquiler de vivienda habitual
+- Cuantía: 15% de cantidades satisfechas.
+- Límite: 1.200 €; 1.500 € para contribuyente con discapacidad.
+- Beneficiarios: menores de 35 años, mayores de 65 años o víctimas de violencia doméstica/terrorismo/personas afectadas en los términos de la ley.
+- Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
+- Debe identificarse el NIF del arrendador; solo deduce quien sea titular del contrato y por las cantidades que satisfaga. En conjunta existe límite por declaración. Puede coexistir con la deducción por vivienda protegida si ambas viviendas cumplen habitualidad.
+
+### 3. Nacimiento, adopción o acogimiento familiar
+- Cuantía general: 200 € por hijo/menor.
+- Cuantía incrementada: 400 € si se reside en municipio andaluz con problemas de despoblación (menos de 3.000 habitantes, según relación oficial anual).
+- Parto/adopción/acogimiento múltiple: incremento adicional de 200 € por hijo/menor.
+- Si dos contribuyentes tienen derecho, prorrateo por partes iguales. Para acogimiento se exige convivencia mínima de 90 días y no haber recibido determinadas ayudas autonómicas.
+- Incompatible, respecto de los mismos hijos, con adopción internacional; e incompatible en todo caso con familia numerosa.
+
+### 4. Adopción internacional
+- Cuantía: 600 € por hijo adoptado e inscrito en el Registro Civil durante el ejercicio.
+- Límite de bases imponibles general + ahorro: 80.000 € individual / 100.000 € conjunta.
+- Prorrateo entre adoptantes con derecho, salvo que uno no pueda aplicar por superar límites, en cuyo caso el otro puede aplicar el total.
+- Incompatible, respecto del mismo hijo, con nacimiento/adopción/acogimiento.
+
+### 5. Padre o madre de familia monoparental y ascendientes mayores de 75 años
+- Cuantía: 100 € por familia monoparental.
+- Incremento: 100 € por cada ascendiente mayor de 75 años que conviva y genere derecho al mínimo por ascendientes.
+- Límite de bases imponibles general + ahorro: 80.000 € individual / 100.000 € conjunta.
+- Requiere verificar la definición autonómica de familia monoparental, convivencia, derecho a mínimos y prorrateos.
+
+### 6. Familia numerosa
+- Cuantía: 200 € categoría general / 400 € categoría especial.
+- Requiere título oficial vigente a devengo y condición legal de familia numerosa.
+- Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
+- Prorrateo entre contribuyentes con derecho en declaraciones individuales; puede corresponder el total a uno si el otro no cumple.
+- Incompatible en todo caso con nacimiento/adopción/acogimiento.
+
+### 7. Gastos educativos
+- Cuantía: 15% de gastos de enseñanza escolar o extraescolar de idiomas y/o informática.
+- Límite: 150 € anuales por descendiente.
+- Solo por descendientes que generen derecho al mínimo por descendientes.
+- Límite de bases imponibles general + ahorro: 80.000 € individual / 100.000 € conjunta.
+- Deducción para quien soporte efectivamente el gasto; reglas de reparto si se pagan con dinero ganancial o por varios contribuyentes. Requiere factura/justificante y conservación documental.
+
+### 8. Contribuyentes con discapacidad
+- Cuantía: 150 € por contribuyente con discapacidad reconocida igual o superior al 33%, con equiparaciones legales aplicables.
+- Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
+- En conjunta, revisar criterio AEAT: no acumular con asistencia a persona con discapacidad por el mismo hijo cuando proceda la incompatibilidad interpretativa señalada en el Manual 2025.
+
+### 9. Cónyuge o pareja de hecho con discapacidad
+- Cuantía: 100 € por cónyuge/pareja que no sea declarante individual y tenga discapacidad igual o superior al 65% (con equiparaciones transitorias).
+- Pareja de hecho inscrita en registro autonómico o análogo.
+- Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
+- Incompatible si la persona con discapacidad aplica la deducción autonómica por discapacidad propia.
+
+### 10. Asistencia a personas con discapacidad
+- Cuantía general: 100 € por persona con discapacidad que genere derecho al mínimo por discapacidad de ascendientes/descendientes.
+- Límite de bases imponibles general + ahorro: 80.000 € individual / 100.000 € conjunta.
+- Incremento por asistencia de terceros: 20% de la cuota fija de Seguridad Social a cargo del empleador en el Sistema Especial de Empleados de Hogar, máximo 500 € por contribuyente, cuando la persona con discapacidad necesite ayuda de terceras personas y genere derecho al mínimo de gastos de asistencia.
+- Requiere titularidad del hogar y código de cuenta de cotización (CCC) correspondiente.
+- Incompatible con ayuda doméstica si la misma persona empleada origina ambas deducciones.
+
+### 11. Ayuda doméstica
+- Cuantía: 20% de las cantidades satisfechas por el empleador a la Seguridad Social por cotización anual de empleado/a de hogar.
+- Límite: 500 €.
+- Supuestos: unidad familiar con hijos con derecho a mínimo por descendientes y ambos cónyuges/pareja inscrita perciben rendimientos del trabajo o actividades económicas; o titular/cónyuge/pareja con edad igual o superior a 75 años.
+- Requiere titularidad del hogar, afiliación en Andalucía y CCC.
+- Incompatible con asistencia a persona con discapacidad cuando el mismo empleado da derecho a ambas.
+
+### 12. Inversión en acciones/participaciones de sociedades
+- Cuantía general: 20% de inversión; límite 4.000 €.
+- Cuantía incrementada: 50% y límite 12.000 € para sociedades creadas o participadas por universidades/centros de investigación; límite independiente del general.
+- Participación conjunta con cónyuge/parientes hasta tercer grado no puede superar 40% del capital/derechos de voto en ningún día del año.
+- Mantener la participación al menos tres años; no ejercer funciones ejecutivas/de dirección ni mantener relación laboral con la entidad.
+- Escritura pública con identidad e importe de inversión; entidad con domicilio social y fiscal en Andalucía y actividad económica. Requisitos de empleo y mantenimiento varían según constitución o ampliación de capital.
+
+### 13. Defensa jurídica laboral
+- Deducción por el importe satisfecho por defensa jurídica en procedimientos judiciales de despido, extinción contractual o reclamación de cantidades.
+- Límite: 200 € por declaración, individual o conjunta.
+- Conservar justificantes.
+
+### 14. Donativos con finalidad ecológica
+- Cuantía: 10% de donaciones a entidades públicas andaluzas con fines de defensa/conservación medioambiental o entidades sin ánimo de lucro/mecenazgo con fin exclusivo de defensa ambiental e inscritas en los registros correspondientes.
+- Límite: 150 €.
+- Certificación de la entidad beneficiaria conforme a Ley 49/2002.
+
+### 15. Ejercicio físico y práctica deportiva
+- Cuantía: 15% de cuotas de pertenencia/adhesión a gimnasios, centros y clubes deportivos, federaciones y secciones deportivas elegibles.
+- Beneficiarios del gasto: contribuyente, cónyuge/pareja inscrita o personas que generen mínimos por descendientes/ascendientes.
+- Límite: 100 € por contribuyente.
+- Solo deduce quien soporta efectivamente el gasto; documentar titularidad de cuenta, pagos gananciales y reparto entre contribuyentes.
+
+### 16. Gastos veterinarios por animales de compañía o perros de asistencia
+- Cuantía: 30% de gastos veterinarios elegibles (tratamientos obligatorios, vacunación, desparasitación y esterilización obligatoria, entre otros delimitados legalmente).
+- Límite: 100 € por contribuyente.
+- Periodo: año siguiente a adquisición; tres años siguientes a adopción; durante toda la tenencia para perro de asistencia.
+- Límite de bases imponibles general + ahorro: 80.000 € individual / 100.000 € conjunta.
+- Solo adquisiciones formalizadas desde 1-1-2025 (salvo perros de asistencia); gastos satisfechos desde 1-1-2025 y factura de profesional/centro autorizado.
+
+### 17. Familias con enfermedad celíaca diagnosticada
+- Cuantía: 100 € por cada integrante del núcleo familiar con diagnóstico de enfermedad celíaca.
+- Núcleo: contribuyente, cónyuge/pareja inscrita y personas que generen derecho a mínimos por ascendientes o descendientes.
+- Diagnóstico acreditado mediante informe médico oficial definitivo de profesionales del sistema público o aseguradora privada debidamente identificados.
+- Si varios contribuyentes tienen derecho por la misma persona, reparto por partes iguales.
+
+## C. Riesgos de implementación detectados
+
+1. El motor actual rechaza descendientes, ascendientes y discapacidad; por ello no puede calcular con rigor deducciones familiares, educativas, discapacidad, monoparentalidad, familia numerosa o celiaquía.
+2. El motor actual no solicita bases imponibles general/ahorro, importes de alquiler, inversión en vivienda, gastos educativos, cotizaciones de empleado de hogar, inversión societaria, honorarios jurídicos, donativos ecológicos, cuotas deportivas, gastos veterinarios ni certificados/requisitos. No puede calcular las 17 deducciones con los campos existentes.
+3. Los límites de base imponible y los límites de cuota deben comprobarse con las casillas oficiales del ejercicio, no con el salario bruto ni con una estimación parcial de la base.
+4. Deben programarse incompatibilidades y prorrateos explícitos; no basta con sumar importes.
+5. Algunas deducciones exigen validación documental y/o anexos informativos específicos del Modelo 100. La aplicación no debe afirmar que acredita documentalmente el derecho.
+6. Las deducciones autonómicas minoran la cuota íntegra autonómica y nunca deben producir una cuota líquida autonómica negativa.
+
+## D. Estado de implementación
+
+- Escala autonómica andaluza: verificada contra AEAT 2025 y coincide con los parámetros existentes.
+- Mínimo general de 5.790 € para contribuyente de 18–64 años: verificado contra AEAT 2025 y coincide con el mapa actual.
+- Inventario y reglas de las 17 deducciones: documentados a nivel normativo inicial.
+- Fórmulas y captura de datos de las 17 deducciones: no implementadas todavía. Se requiere ampliar el modelo de datos y el formulario Premium, además de desarrollar pruebas de compatibilidad, límites y casillas.
+- Calculadora Básica: debe seguir anunciándose como estimación de nómina simple, sin deducciones autonómicas.
+- Calculadora Premium: no debe anunciar estas deducciones como calculadas hasta implementar y probar las reglas.
+
