@@ -266,7 +266,8 @@ Deno.test("Aragón enlaza directamente la publicación oficial de la clasificaci
   assert(html.includes("clasificación oficial de asentamientos 2025"),
     "El enlace debe identificar que la orden corresponde a la actualización 2025.");
 });
-\nDeno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
+
+Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
   const match = source.match(/if\(region==="aragon"&&aragonRuralSpecial\)throw new Error\((["'`])([\s\S]*?)\1\);/);
   assert(Boolean(match), "Debe existir una guarda ejecutable para el supuesto rural aragonés.");
   const executable = new Function(
