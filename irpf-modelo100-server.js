@@ -50,7 +50,7 @@
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
       const payload = {
         year: $("ejercicio").value, community: $("comunidad").value,
-        filing: $("situacion").value, age: num("edad"), children: num("hijos"),
+        filing: $("situacion").value, age: num("edad"), children: num("hijos"), ascendants: num("ascendientes"),
         disability: $("discapacidad").value, salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
