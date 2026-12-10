@@ -87,7 +87,7 @@ export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput
     if (disabilityGrade > 0 && disabilityEvidenceReviewed !== true) throw new Error("Para aplicar la reducción por discapacidad de " + name + " debes confirmar que dispones de acreditación válida a la fecha del fallecimiento.");
     if (typeof housingResidenceEligible !== "boolean" || typeof housingMaintenanceConfirmed !== "boolean") throw new Error("Las confirmaciones de vivienda habitual de " + name + " no son válidas.");
     totalShare += item.share;
-    return { name, group: item.group, share: item.share, disabilityGrade, disabilityEvidenceReviewed, housingResidenceEligible, housingMaintenanceConfirmed };
+    return { name, referenceId: item.referenceId, group: item.group, share: item.share, disabilityGrade, disabilityEvidenceReviewed, housingResidenceEligible, housingMaintenanceConfirmed };
   });
   if (totalShare !== 10000n) {
     throw new Error("El reparto de participaciones debe sumar exactamente el 100 %. Actualmente suma " + (Number(totalShare) / 100).toLocaleString("es-ES") + " %.");
@@ -242,6 +242,9 @@ export function calculateInheritanceDistribution(
   const allocations = validateBeneficiaryAllocation(input.beneficiaries);
   const housingOwnedValue = input.housingResidenceOwnedValue ?? 0n;
   if (housingOwnedValue < 0n || housingOwnedValue > input.assets) throw new Error("El valor de la vivienda habitual atribuible al causante no puede superar el caudal inventariado.");
+  const reliefAssets = input.businessReliefAssets ?? [];
+  const totalQualifiedBusinessValue = reliefAssets.reduce((sum, asset) => sum + (asset.businessRelief?.qualifies ? asset.businessRelief.qualifyingNetValue : 0n), 0n);
+  if (totalQualifiedBusinessValue > input.assets) throw new Error("El valor neto cualificado de empresas y participaciones no puede superar el caudal hereditario.");
   const housingAllocations = allocateAssetValueByBeneficiary(housingOwnedValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
   const businessValues = allocations.map(() => 0n);
   for (const asset of input.businessReliefAssets ?? []) {
@@ -278,6 +281,7 @@ export function calculateInheritanceDistribution(
       housingResidenceValue: housingAllocations[index].value,
       housingResidenceEligible: beneficiary.housingResidenceEligible,
       housingMaintenanceConfirmed: beneficiary.housingMaintenanceConfirmed,
+      businessReliefValue: businessValues[index],
     });
     const taxablePart = acquisition.individual > acquisition.reduction
       ? acquisition.individual - acquisition.reduction : 0n;
@@ -298,6 +302,7 @@ export function calculateInheritanceDistribution(
       individual: acquisition.individual, reduction: acquisition.reduction,
       kinshipReduction: acquisition.kinshipReduction, disabilityReduction: acquisition.disabilityReduction,
       housingResidenceReduction: acquisition.housingResidenceReduction,
+      businessReliefReduction: acquisition.businessReliefReduction,
       taxable: taxablePart, gross: grossPart,
       coefficient: Number(coefficientTenths) / 10,
       preBonus: preBonusPart, bonus, due: duePart,
