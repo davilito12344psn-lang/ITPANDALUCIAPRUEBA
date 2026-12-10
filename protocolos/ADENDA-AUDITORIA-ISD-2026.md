@@ -950,3 +950,84 @@ Archivos modificados:
 **Implementación realizada en la rama de auditoría; pendiente de CI posterior a estos cambios, revisión del resultado visual en navegador y prueba de integración Premium en entorno de pruebas.** No se ha desplegado ni fusionado.
 
 Este apartado actualiza el estado descrito en el apartado 46. La discapacidad deja de estar completamente bloqueada para el supuesto ordinario individualizado; los demás beneficios especiales continúan bloqueados hasta su implementación específica.
+
+
+## 48. Reducción por vivienda habitual: requisitos jurídicos y bloqueo técnico
+
+### 48.1 Regla vigente contrastada
+
+Para fallecimientos desde el 1/1/2022:
+- Artículo 27 de la Ley 5/2021: la reducción estatal por adquisición mortis causa de la vivienda habitual del causante pasa al 99%.
+- Beneficiarios: cónyuge, ascendientes, descendientes y personas equiparadas por el artículo 26; también pariente colateral mayor de 65 años que hubiera convivido con el causante durante los dos años anteriores al fallecimiento.
+- Mantenimiento de la adquisición durante los tres años siguientes al fallecimiento, salvo fallecimiento del adquirente dentro de ese plazo.
+- El artículo 27 modifica el porcentaje y el plazo de mantenimiento, pero no elimina el límite cuantitativo estatal del artículo 20.2.c LISD: la reducción queda limitada a 122.606,47 € por sujeto pasivo.
+
+Fuentes:
+- Ley 5/2021, artículo 27, texto consolidado: https://boe.es/buscar/act.php?id=BOE-A-2021-17915&p=20251231&tn=0
+- LISD, artículo 20.2.c, límite por sujeto pasivo: https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141
+- ATRIAN, requisitos de vivienda habitual: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-sucesiones/beneficios.html
+
+### 48.2 Cálculo que deberá implementar el motor
+
+La reducción no puede aplicarse sobre el valor íntegro del inmueble sin conocer:
+1. Qué inmueble era la vivienda habitual del causante y si cumple la definición fiscal aplicable.
+2. Valor fiscal del inmueble en la fecha del devengo.
+3. Porcentaje de titularidad real del causante, una vez separado el régimen económico matrimonial y los derechos de terceros.
+4. Porción del inmueble adjudicada a cada heredero.
+5. Parentesco/equiparación o convivencia y edad del colateral, cuando proceda.
+6. Cumplimiento del mantenimiento de tres años.
+7. Límite máximo de reducción de 122.606,47 € para cada sujeto pasivo.
+
+La fórmula debe operar por heredero: 99% del valor fiscal de la parte de vivienda habitual efectivamente adquirida por ese sujeto pasivo, limitado a 122.606,47 €, y sin superar la base imponible que corresponda. No debe multiplicarse el límite por el número de inmuebles ni duplicarse entre coherederos.
+
+### 48.3 Brecha actual
+
+El inventario actual registra descripción, tipo, valor bruto y porcentaje del causante, pero no identifica:
+- cuál de los inmuebles era la vivienda habitual;
+- la porción de cada bien adjudicada a cada heredero;
+- los requisitos personales de cada adquirente;
+- la obligación de mantenimiento.
+
+Por tanto, el motor no puede determinar con seguridad qué valor de vivienda habitual corresponde a cada Modelo 650. Se mantiene el bloqueo general de beneficios especiales y no se habilita una casilla genérica que pueda duplicar la reducción entre herederos.
+
+### 48.4 Requisitos de aceptación
+
+La futura implementación deberá incorporar distribución por bien y por heredero, controles para que las participaciones asignadas no superen el 100% del valor atribuible al causante, validación de elegibilidad individual, límite por sujeto pasivo, prueba de mantenimiento y escenarios de incumplimiento. El beneficio se aplicará antes de tarifa y acumulación, respetando la secuencia legal y el cálculo de tipo medio cuando corresponda.
+
+**Estado:** regla jurídica documentada; implementación pendiente por falta de asignación de bienes concretos a cada heredero. Bloqueado para evitar cálculos duplicados o excesivos.
+
+## 49. Revisión de seguridad del acceso Premium ISD y perfiles
+
+### 49.1 Comprobaciones de código
+
+Se ha revisado la Edge Function `premium-isd-calculate`:
+- Comprueba el método HTTP y restringe el origen del navegador al dominio configurado.
+- Exige token Bearer y valida el usuario mediante `auth.getUser(token)`.
+- Obtiene el nivel y rol administrativo desde la tabla `perfiles`, no desde `user_metadata` del JWT.
+- Requiere nivel Premium para usuarios ordinarios.
+- Exige AAL2 para administradores.
+- Limita el cuerpo de la petición a 64 KiB, incluso cuando falta o es incorrecto `Content-Length`, mediante lectura limitada del stream.
+- Devuelve respuestas sin caché y cabeceras defensivas.
+- El cliente utiliza clave publicable/anon y token de sesión; no se ha encontrado uso de service-role en el código de navegador de este módulo.
+
+### 49.2 Verificación de base de datos en solo lectura
+
+En el proyecto Supabase activo se ha comprobado:
+- `public.perfiles` tiene RLS habilitado.
+- La política SELECT permite consultar el perfil propio o el acceso administrativo autorizado.
+- La política UPDATE está limitada a administradores y exige la condición tanto en `USING` como en `WITH CHECK`.
+- El rol `authenticated` tiene permiso de columna UPDATE sobre `nivel`, pero la política RLS limita la actualización efectiva a administradores.
+- El rol `authenticated` solo tiene SELECT sobre `es_admin`; no aparece permiso UPDATE de esa columna.
+- Las funciones auxiliares `private.es_administrador()` y `private.es_propietario()` están en el esquema privado, usan `SECURITY DEFINER` con `search_path` fijado y comprueban el nivel de autenticación/identidad.
+
+No se han consultado datos personales de usuarios ni se ha modificado la base de datos.
+
+### 49.3 Riesgos todavía abiertos
+
+- No se ha probado una llamada real de Premium con cuentas de prueba de cada perfil (Premium, usuario ordinario, administrador sin AAL2 y administrador con AAL2).
+- No se ha verificado el ciclo de vida de la suscripción (caducidad, cancelación, impago y sincronización del campo `nivel`).
+- No se ha implantado ni probado limitación de frecuencia específica para esta Edge Function; debe evaluarse para prevenir abuso de consumo.
+- La comprobación de origen es una defensa adicional, no sustituye autenticación ni autorización.
+- La confirmación de acreditación de discapacidad es una declaración de usuario; el servidor no recibe ni verifica el documento.
+
+**Estado:** controles estáticos de autenticación, RLS y privilegios revisados sin cambios de base de datos. Pendientes pruebas de integración autenticadas y revisión de límites de uso. No se ha desplegado.
