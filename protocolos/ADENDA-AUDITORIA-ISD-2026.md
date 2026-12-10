@@ -1125,3 +1125,63 @@ La ejecución **119** del workflow `ISD isolated tests` ha finalizado con éxito
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48493567113
 
 La prueba valida la función aislada, no su integración con el formulario ni con una reducción fiscal. La integración funcional por bien y heredero sigue pendiente.
+
+
+## 54. Integración de la mejora por vivienda habitual del causante (art. 27 Ley 5/2021)
+
+### 54.1 Regla jurídica verificada
+
+Para devengos desde el 1/1/2022, el artículo 27 de la Ley 5/2021 de Andalucía mejora al 99% la reducción estatal por adquisición mortis causa de la vivienda habitual. Requiere:
+- Adquirente cónyuge, ascendiente o descendiente, persona equiparada conforme al artículo 26, o pariente colateral mayor de 65 años que hubiera convivido con el causante durante los dos años anteriores.
+- Mantenimiento de la adquisición durante los tres años siguientes al fallecimiento, salvo fallecimiento del adquirente dentro de ese plazo.
+- La reducción estatal del artículo 20.2.c LISD conserva el límite de 122.606,47 euros por sujeto pasivo. El artículo 27 autonómico mejora el porcentaje al 99%, no elimina ese límite.
+
+Fuentes oficiales:
+- BOE, Ley 5/2021, artículo 27, texto consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915
+- BOE, Ley 29/1987, artículo 20.2.c: https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141
+- ATRIAN, beneficios fiscales en sucesiones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-sucesiones/beneficios.html
+
+### 54.2 Integración realizada
+
+La reducción se ha conectado en el motor gratuito y en la Edge Function Premium:
+- El inventario permite marcar un único inmueble como vivienda habitual del causante.
+- El servidor comprueba que sea un inmueble y rechaza marcar más de uno.
+- Cada heredero dispone de dos confirmaciones individuales: elegibilidad personal del artículo 27 y mantenimiento durante tres años.
+- El cálculo aplica el 99% del valor de vivienda atribuible al causante y asignado al heredero.
+- El importe se limita a 122.606,47 euros por heredero y al remanente de su base imponible después de las reducciones personales ya modeladas.
+- La reducción aparece desglosada por heredero, junto a parentesco y discapacidad.
+- Se ha añadido la transmisión y validación de estos datos en Premium.
+
+### 54.3 Salvaguarda de reparto
+
+El inventario actual permite repartir la masa global por porcentajes de heredero, pero aún no permite documentar adjudicaciones distintas para cada bien. Para evitar atribuir a un heredero una parte de vivienda que realmente no recibe:
+- El cálculo solo aplica esta reducción si el usuario confirma que la vivienda se adjudica a los herederos en la misma proporción que su participación hereditaria global.
+- Si la vivienda se adjudica en porcentajes distintos, el cálculo se bloquea y exige revisión individual.
+- La distribución de céntimos usa mayores restos, sin pérdida ni duplicación.
+- Esta confirmación es una declaración del usuario; la aplicación no comprueba escritura de partición, cuaderno particional ni adjudicación registral.
+
+### 54.4 Límites restantes
+
+- No se verifica documentalmente la condición de vivienda habitual del causante.
+- No se verifica certificado de empadronamiento, convivencia, edad o parentesco/equiparación.
+- No se controla automáticamente el cumplimiento futuro del plazo de mantenimiento ni una eventual regularización por incumplimiento.
+- Los supuestos de usufructo, nuda propiedad, legado, seguros de vida, adjudicación desigual, no residentes y puntos de conexión complejos continúan bloqueados o fuera de este motor.
+- La reducción se calcula sobre la participación del causante previamente introducida en el inventario; la exactitud de esa titularidad depende de los documentos y de la revisión del usuario.
+
+### 54.5 Pruebas incorporadas
+
+Se han añadido pruebas para:
+- Aplicación del 99% y límite individual de 122.606,47 euros por sujeto pasivo.
+- Compatibilidad con la reducción por parentesco y limitación al remanente de adquisición.
+- Exclusión cuando no se confirma elegibilidad o mantenimiento.
+- Rechazo de más de una vivienda habitual o de marcar como vivienda habitual un activo que no sea inmueble.
+- Flujo del valor de vivienda marcado en el inventario hacia el reparto individual, conservando los céntimos.
+
+Archivos modificados:
+- `supabase/functions/premium-isd-calculate/inheritance-rules.ts`
+- `supabase/functions/premium-isd-calculate/inheritance-rules_test.ts`
+- `supabase/functions/premium-isd-calculate/index.ts`
+- `sucesiones-donaciones.js`
+- `sucesiones-donaciones.html`
+
+**Estado:** integración técnica implementada en la rama de auditoría. Pendiente CI posterior a los últimos cambios, comprobación de interfaz en navegador y prueba autenticada Premium. No desplegado ni fusionado.
