@@ -186,3 +186,40 @@ Deno.test("per-asset allocation rejects duplicate heirs, incomplete shares and i
     expect(rejected,true,"invalid asset allocation "+(index+1));
   }
 });
+
+
+Deno.test("Andalusian habitual residence reduction is 99 percent, individual and capped per taxpayer",()=>{
+  const result=calculateInheritanceDistribution({
+    assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
+    householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,housingResidenceOwnedValue:n(400000,"home"),
+    beneficiaries:[
+      {name:"Hereder 1",group:"II",share:5000n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
+      {name:"Hereder 2",group:"IV",share:5000n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
+    ],
+  });
+  expect(result.beneficiaries[0].housingResidenceReduction,12260647n,"first heir cap");
+  expect(result.beneficiaries[1].housingResidenceReduction,12260647n,"second heir cap applied independently");
+});
+
+Deno.test("habitual residence reduction requires both personal eligibility and three-year maintenance confirmation",()=>{
+  const base={assets:n(1000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
+    householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,housingResidenceOwnedValue:n(100000,"home")};
+  const noEligibility=calculateInheritanceDistribution({...base,beneficiaries:[{name:"A",group:"II",share:10000n,housingResidenceEligible:false,housingMaintenanceConfirmed:true}]});
+  const noMaintenance=calculateInheritanceDistribution({...base,beneficiaries:[{name:"A",group:"II",share:10000n,housingResidenceEligible:true,housingMaintenanceConfirmed:false}]});
+  const eligible=calculateInheritanceDistribution({...base,beneficiaries:[{name:"A",group:"II",share:10000n,housingResidenceEligible:true,housingMaintenanceConfirmed:true}]});
+  expect(noEligibility.beneficiaries[0].housingResidenceReduction,0n,"ineligible beneficiary");
+  expect(noMaintenance.beneficiaries[0].housingResidenceReduction,0n,"maintenance not confirmed");
+  expect(eligible.beneficiaries[0].housingResidenceReduction,9900000n,"99 percent reduction");
+});
+
+Deno.test("estate inventory permits only one identified deceased habitual residence",()=>{
+  let rejected=false;
+  try{calculateEstateInventory([
+    {description:"Casa A",kind:"real_estate",grossValue:n(100000,"a"),ownership:10000n,isDeceasedPrincipalResidence:true},
+    {description:"Casa B",kind:"real_estate",grossValue:n(100000,"b"),ownership:10000n,isDeceasedPrincipalResidence:true},
+  ]);}catch{rejected=true;}
+  expect(rejected,true,"multiple principal residences rejected");
+  let wrongType=false;
+  try{calculateEstateInventory([{description:"Cuenta",kind:"bank_account",grossValue:n(1000,"account"),ownership:10000n,isDeceasedPrincipalResidence:true}]);}catch{wrongType=true;}
+  expect(wrongType,true,"non-real-estate residence rejected");
+});
