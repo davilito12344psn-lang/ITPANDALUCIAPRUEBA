@@ -55,6 +55,7 @@ Deno.test("Baleares: los tipos reducidos exigen mantener la vivienda habitual du
   assert(engine.includes('balearicHabitualThreeYears&&firstHome'), "El tipo reducido para menores de 36 años debe exigirlo.");
   assert(engine.includes('balearicHabitualThreeYears&&totalPropertyValue<=islandLimit'), "El tipo reducido por discapacidad debe exigirlo.");
   assert(engine.includes("no transmitirse la vivienda en ese plazo"), "El 100 % debe advertir la prohibición de transmitir durante tres años, salvo excepciones.");
+  assert(html.includes("La regla general de mantenimiento de vivienda habitual es de tres años, salvo excepciones legalmente previstas"), "La interfaz debe explicar la regla general y sus excepciones legales.");
 });
 
 Deno.test("Baleares: la bonificación del 100 % exige préstamo de entidad financiera por el 60 % de la tasación", () => {
