@@ -633,3 +633,10 @@ La casilla de revisión del historial es una manifestación del usuario; no veri
 No se ha implementado la liquidación acumulada del tipo medio ni la deducción de cuotas previamente satisfechas; los casos coincidentes permanecen bloqueados. La clasificación de qué transmisión exige documento público debe basarse en la naturaleza jurídica concreta y requiere validación documental. La captura del valor histórico no sustituye la base imponible/liquidable definitiva de la autoliquidación previa.
 
 **Fundamento normativo:** artículo 40.2.a de la Ley 5/2021, de Tributos Cedidos de Andalucía, y artículo 30 de la Ley 29/1987, del Impuesto sobre Sucesiones y Donaciones.
+
+
+## 39. Integridad de referencias del historial
+
+Se refuerza la calidad del historial para impedir que una misma referencia interna identifique a la vez al transmitente y al adquirente, y para impedir que dos herederos compartan la misma referencia. Las mismas validaciones se ejecutan en cliente y servidor. Se aclara también que el importe histórico solicitado es la base imponible o valor fiscal pertinente, no la cuota ingresada ni un importe arbitrario.
+
+Se amplía la suite con pruebas de referencias duplicadas y autoidentificación. Estas comprobaciones son controles de integridad del formulario; no acreditan identidad civil ni sustituyen la documentación de cada negocio.
