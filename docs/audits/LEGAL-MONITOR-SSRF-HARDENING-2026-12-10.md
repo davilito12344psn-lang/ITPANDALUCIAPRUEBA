@@ -3,7 +3,7 @@
 Fecha: 10-12-2026  
 Proyecto desplegado: STAGING `yfshrpzfvmrrpwscjhjz`  
 Función: `legal-normative-monitor`  
-Versión desplegada: **v2 ACTIVE** (`verify_jwt=false`, autenticación propia por token secreto)  
+Versión desplegada: **v3 ACTIVE** (`verify_jwt=false`, autenticación propia por token secreto)  
 Producción: sin cambios.
 
 ## Riesgo identificado
@@ -38,11 +38,11 @@ La versión anterior también consumía la cuota por IP antes de validar el toke
 
 ## Limitaciones y siguientes pasos
 
-- El BOE diario se consulta mediante una URL fija oficial, no controlada por la tabla; debe mantenerse así.
+- El BOE diario se consulta mediante una URL fija oficial, no controlada por la tabla; también pasa por la misma validación de host, redirecciones manuales y límite de respuesta.
 - Si una fuente oficial cambia de dominio, el monitor la rechazará de forma segura hasta revisar y ampliar la allowlist.
 - La ausencia de una prueba autenticada no permite declarar funcionalidad integral verificada.
 - Repetir las pruebas de integración cuando se complete el esquema de STAGING y se disponga de un token de pruebas no productivo.
 
 ## Reversión
 
-La versión anterior del monitor era v1. La versión v2 puede revertirse desde el historial de despliegues de Edge Functions si una fuente oficial legítima deja de funcionar. No se modificaron tablas, registros, secretos ni funciones de producción.
+La versión anterior del monitor era v1. La versión v3 puede revertirse desde el historial de despliegues de Edge Functions si una fuente oficial legítima deja de funcionar. No se modificaron tablas, registros, secretos ni funciones de producción.
