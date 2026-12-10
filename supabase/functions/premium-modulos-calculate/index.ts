@@ -74,19 +74,19 @@ Deno.serve(async(req:Request)=>{
   if(mode==="s303"){
    const year=n(x.year,"ejercicio",2026,2027),period=n(x.period,"período",1,4);
    if(!Number.isInteger(year)||!Number.isInteger(period))throw new Error("Ejercicio o período no válido.");
-   const annual=n(x.annual,"cuota devengada por módulos"),percent=n(x.percent,"porcentaje de ingreso a cuenta",0,100);
+   const annual=n(x.annual,"cuota devengada por módulos"),percent=n(x.percent,"porcentaje de ingreso a cuenta",0,100),seasonIndex=n(x.seasonIndex,"índice corrector de temporada",0.01,10);
    const input=n(x.input,"cuotas soportadas por operaciones corrientes"),paid=n(x.paid,"ingresos a cuenta anteriores"),minimum=n(x.minimum,"cuota mínima");
    const investmentInput=n(x.investmentInput,"IVA deducible de activos fijos");
    const intraCommunityQuota=n(x.intraCommunityQuota,"cuotas intracomunitarias");
    const fixedAssetOutputQuota=n(x.fixedAssetOutputQuota,"cuotas por entrega de activos fijos");
    const reverseChargeQuota=n(x.reverseChargeQuota,"cuotas por inversión del sujeto pasivo");
    const regularization=n(x.adjust,"regularización de bienes de inversión",-1000000000);
-   const calculated=calculateSimplifiedVat({period,annual,percent,currentInput:input,paid,minimum,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
+   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,currentInput:input,paid,minimum,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
    const additionalOutputQuotas=Math.round((intraCommunityQuota+fixedAssetOutputQuota+reverseChargeQuota)*100)/100;
    return reply({
     status:"calculated",mode,year,period,...calculated,additionalOutputQuotas,
     message:calculated.amount>0?"Estimación positiva a ingresar.":calculated.amount<0?"Resultado negativo estimado; revisa el destino (compensar/devolver) según el período y tus circunstancias.":"Resultado estimado cero.",
-    note:"Cálculo orientativo del régimen simplificado. En 1T–3T no se descuentan las cuotas soportadas corrientes; en 4T se añade automáticamente el 1 % de difícil justificación y se aplica la cuota mínima. Introduce los módulos, porcentajes, reducciones, mínimos e índices correctos del epígrafe. No se automatizan todas las actividades de temporada ni otros supuestos especiales."
+    note:"Cálculo orientativo del régimen simplificado. En 1T–3T no se descuentan las cuotas soportadas corrientes; en 4T se añade automáticamente el 1 % de difícil justificación y se aplica la cuota mínima. El índice de temporada Z se aplica al ingreso a cuenta en 1T–3T y a la cuota derivada en 4T. Introduce los módulos, porcentajes, reducciones y mínimos correctos del epígrafe. No se automatizan todos los supuestos especiales."
    });
   }
   if(mode==="annual"){
