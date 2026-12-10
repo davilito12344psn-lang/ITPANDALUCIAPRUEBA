@@ -200,3 +200,8 @@ Deno.test("Canarias: el beneficio personal no se extiende automáticamente a las
   // 25% al 0% VPO y 75% al 6,5% general: cuota total 4.875 €.
   near(vpo.tax, 4875, "La parte no beneficiaria VPO tributa al tipo general");
 });
+
+Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
+  assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
+  assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
+});
