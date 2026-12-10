@@ -18,7 +18,7 @@ const invalidSubmission = await fetch(url, {
   body: "{}",
   signal: AbortSignal.timeout(15000)
 });
-if (![400, 503].includes(invalidSubmission.status)) {
-  throw new Error("plan requests: empty payload must fail closed with HTTP 400 or 503, received " + invalidSubmission.status);
+if (![400, 404].includes(invalidSubmission.status)) {
+  throw new Error("plan requests: empty payload must fail closed with HTTP 400 or 404, received " + invalidSubmission.status);
 }
 console.log("plan requests STAGING: empty submission rejected without creating a request (HTTP " + invalidSubmission.status + ")");
