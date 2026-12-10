@@ -11,7 +11,8 @@ export type CantabriaAjdDocument =
   | "ordinary_notarial"
   | "habitual_home"
   | "mortgage_loan"
-  | "vat_waiver";
+  | "vat_waiver"
+  | "protected_public_housing";
 
 export type CantabriaAjdHomeBenefit =
   | "none"
@@ -19,7 +20,6 @@ export type CantabriaAjdHomeBenefit =
   | "disability_33_to_64"
   | "under_40"
   | "depopulation_municipality"
-  | "protected_public_housing"
   | "disability_65_or_more";
 
 export interface CantabriaAjdInput {
@@ -34,6 +34,8 @@ export interface CantabriaAjdInput {
   habitualResidence?: boolean;
   /** Confirms VPP status and that the transaction is not exempt. */
   protectedHousingNotExempt?: boolean;
+  /** Confirms official evidence for the selected personal or municipal eligibility. */
+  eligibilityCertified?: boolean;
   /** Required when a benefit depends on joint acquisition. */
   coOwnershipShareRuleSatisfied?: boolean;
   /** Confirms that the reduced rate was expressly requested in the public deed. */
@@ -79,28 +81,35 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
     case "habitual_home": {
       if (!input.habitualResidence) throw new Error("Debe acreditarse que la vivienda va a constituir la vivienda habitual.");
       if (input.homeBenefit && input.homeBenefit !== "none") {
-        if (input.homeBenefit === "protected_public_housing") {
-          if (!input.protectedHousingNotExempt) throw new Error("Debe acreditarse la calificación de Vivienda de Protección Pública y que la operación no está exenta.");
-        } else {
-          if (!input.reducedRateRequestedInDeed) throw new Error("El tipo reducido debe solicitarse expresamente en el documento notarial o en la subsanación dentro del plazo legal.");
-          if ((input.homeBenefit === "disability_33_to_64" || input.homeBenefit === "disability_65_or_more") && input.coOwnershipShareRuleSatisfied === false) {
-            throw new Error("No se cumple la regla legal de participación mínima en copropiedad para el beneficio por discapacidad.");
-          }
+        if (!input.reducedRateRequestedInDeed) throw new Error("Debe quedar acreditada la solicitud expresa del tipo reducido en el documento notarial cuando sea exigible.");
+        if (!input.eligibilityCertified) throw new Error("Debe acreditarse documentalmente la circunstancia personal o municipal que da derecho al tipo reducido.");
+        if ((input.homeBenefit === "disability_33_to_64" || input.homeBenefit === "disability_65_or_more") && input.coOwnershipShareRuleSatisfied !== true) {
+          throw new Error("Debe confirmarse el cumplimiento de la regla legal de participación mínima en copropiedad para el beneficio por discapacidad.");
         }
         rate = input.homeBenefit === "disability_65_or_more" ? 0.0005 : 0.001;
         label = input.homeBenefit === "disability_65_or_more"
           ? "Vivienda habitual, discapacidad igual o superior al 65 %"
-          : input.homeBenefit === "protected_public_housing"
-            ? "Vivienda de Protección Pública no exenta"
-            : "Vivienda habitual con tipo reducido";
+          : "Vivienda habitual con tipo reducido";
       } else {
         rate = 0.01;
         label = "Adquisición de vivienda habitual";
       }
       capped = true;
       if (!Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar correctamente el límite de 300.000 €.");
+      if (rate < 0.01 && Math.abs(input.taxableBase - input.propertyValue!) > 0.01) {
+        throw new Error("Para el tipo reducido se requiere confirmar la base AJD y el valor total del inmueble; si difieren, debe revisarse manualmente el límite de 300.000 €.");
+      }
       break;
     }
+    case "protected_public_housing":
+      if (!input.protectedHousingNotExempt) throw new Error("Debe acreditarse la calificación oficial de Vivienda de Protección Pública y que la operación no está exenta.");
+      if (!input.reducedRateRequestedInDeed) throw new Error("Debe acreditarse la solicitud del tipo reducido en el documento notarial cuando sea exigible.");
+      rate = 0.001;
+      label = "Vivienda de Protección Pública no exenta";
+      capped = true;
+      if (!Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar el límite de 300.000 €.");
+      if (Math.abs(input.taxableBase - input.propertyValue!) > 0.01) throw new Error("La base AJD y el valor total de la vivienda protegida deben verificarse manualmente antes de aplicar el límite reducido.");
+      break;
     case "mortgage_loan":
       rate = 0.02;
       label = "Préstamo con garantía hipotecaria";
