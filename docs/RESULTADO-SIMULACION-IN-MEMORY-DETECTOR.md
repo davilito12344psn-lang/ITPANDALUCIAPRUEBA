@@ -71,3 +71,19 @@ El harness fue ejecutado en memoria en la sesión de trabajo y no se guardó ni 
 La lógica conceptual supera los 15 escenarios preparados. El siguiente paso sigue siendo completar el ownership y crear fixtures reproducibles a partir de diffs reales, para probar un prototipo local sin escritura. Solo después de validar ese prototipo y recibir autorización expresa podrá considerarse implementar un detector real.
 
 **Estado global:** automatización desactivada; ninguna versión funcional asignada; ninguna ruta funcional, migración, permiso, secreto o despliegue modificado.
+
+## 6. Segunda pasada: fixtures de commits reales clasificados manualmente
+
+Se incorporaron cinco fixtures basados en diffs reales de `main`, descritos en [FIXTURES-REALES-OWNERSHIP-DRYRUN.md](FIXTURES-REALES-OWNERSHIP-DRYRUN.md). Se ejecutó otra comprobación en memoria de deduplicación por propietario dentro de cada entrega.
+
+**Resultado: 5/5 fixtures coinciden con la matriz de expectativa.**
+
+| Fixture | Propietarios esperados | Resultado |
+|---|---|---|
+| FX-01 · gestión profesional y panel administrativo | PLAT-ADMIN, PLAT-CASE, PLAT-AUTH, PLAT-DOC | Correcto |
+| FX-02 · papelera de expedientes | PLAT-CASE | Correcto |
+| FX-03 · panel de actividad | PLAT-AUDIT, PLAT-ADMIN | Correcto |
+| FX-04 · canal prioritario | PLAT-COMMS | Correcto |
+| FX-05 · mapeo documental ITP vivienda | PLAT-DOC, TAX-ITP-HOU | Correcto |
+
+Esta prueba usa propietarios asignados manualmente a partir de la lectura de los diffs; no demuestra que un detector pueda descubrirlos automáticamente. Los resultados siguen siendo simulación conceptual en memoria.
