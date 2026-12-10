@@ -103,7 +103,7 @@ La fórmula del total 0564 del Anexo B.4 suma las casillas [0957] a [0969], [076
 - Escala autonómica 2025: incorporada en Básica y Premium y coincide con AEAT y el portal tributario regional.
 - Mínimo general 5.550 €: correcto para el supuesto básico de 18–64 años; no hay mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 54/54 pruebas correctas y 0 fallos en Node 22, incluida la prueba de escala y mínimo general de Castilla-La Mancha.
+- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
 - Las deducciones de zonas rurales requieren catálogo municipal versionado, población, densidad, clasificación oficial, residencia y estancia efectiva; no deben activarse con un simple selector de provincia.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
