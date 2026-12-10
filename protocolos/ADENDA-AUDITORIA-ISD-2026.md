@@ -664,3 +664,10 @@ GitHub Actions run 48487677522 finalizó correctamente:
 La revisión del reinicio de la interfaz añadió la limpieza de operaciones previas y referencias actuales. Las referencias automáticas de herederos buscan el siguiente identificador libre para evitar duplicados al eliminar y volver a añadir filas. Se exige que la referencia del causante sea distinta de las referencias de los herederos tanto en cliente como en servidor.
 
 **Límite:** no se ha ejecutado una prueba real de navegador/DOM ni una integración autenticada contra Supabase. No se ha desplegado ni fusionado.
+
+
+## 41. Coherencia de los textos de ayuda sobre la bonificación inter vivos
+
+Se corrigen las etiquetas del formulario que limitaban por error la declaración espontánea y el plazo de un mes a determinados devengos desde 2026. El requisito de declaración espontánea se presenta ahora como aplicable a todos los devengos incluidos en el ámbito temporal del motor. También se aclara que la escritura dentro del mes para metálico y bienes/derechos del artículo 12 cuando se supera el umbral no se debe confundir con la entrega simultánea exigida para otros bienes no dinerarios que no requieren escritura para su eficacia.
+
+La casilla de entrega simultánea queda descrita para el supuesto correcto: otros bienes no dinerarios, distintos del metálico y de los bienes/derechos del artículo 12, cuya transmisión no exige documento público para su eficacia. La corrección evita que el usuario marque un requisito documental equivocado por una etiqueta ambigua.
