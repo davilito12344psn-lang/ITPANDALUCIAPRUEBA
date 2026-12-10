@@ -16,7 +16,7 @@ Deno.test("inheritance mass uses only the decedent-owned estate share",()=>{
   const r=calculateInheritance(input());
   expect(r.mass,30000000n,"mass");
   expect(r.individual,15000000n,"50 percent individual acquisition");
-  expect(r.reduction,100000000n,"group II reduction");
+  expect(r.reduction,15000000n,"group II reduction capped at individual acquisition");
 });
 Deno.test("group reductions are assigned and capped at the individual acquisition",()=>{
   expect(calculateInheritance(input({group:"I"})).reduction,15000000n,"group I capped at acquisition");
