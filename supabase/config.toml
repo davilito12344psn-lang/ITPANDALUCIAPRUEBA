@@ -73,3 +73,8 @@ verify_jwt = false
 # limita cuerpo y peticiones en servidor. No debe recibir secretos desde el navegador.
 [functions.itprf-site-assistant]
 verify_jwt = false
+
+# ERSC: the function validates the production Auth JWT and AAL2 itself,
+# then authorizes the owner against a private staging allowlist.
+[functions.engine-registry]
+verify_jwt = false
