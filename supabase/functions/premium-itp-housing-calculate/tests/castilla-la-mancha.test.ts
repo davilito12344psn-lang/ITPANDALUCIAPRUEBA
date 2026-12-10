@@ -43,7 +43,7 @@ Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables
   assert(html.includes('id="house-premium-clm-annexes-status"') && client.includes("clmAnnexesStatus:"), "La presencia de anejos debe transmitirse al servidor.");
 });
 
-Deno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipos por cuotas", () => {
+Deno.test("CLM: una vivienda habitual anterior sigue excluyendo aunque se transmita antes de la nueva compra", () => {\n  assert(html.includes("aunque solo fuera de una parte") && html.includes("no se recupera el requisito de «primera vivienda» por venderla o transmitirla antes de la nueva compra"), "La interfaz debe reflejar el criterio vinculante CV-186/2026 sobre titularidad anterior de vivienda habitual.");\n  assert(html.includes("Este requisito también se exige para el tipo del 5 % por familia monoparental"), "La familia monoparental no elimina el requisito de primera vivienda habitual.");\n  assert(engine.includes("clmNoPriorHabitualHome"), "El servidor debe seguir exigiendo la declaración de ausencia de vivienda habitual anterior para CLM.");\n});\n\nDeno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipos por cuotas", () => {
   assert(engine.includes('clmOldestBuyerAge>0&&clmOldestBuyerAge<36'), "El 3 % requiere que todos los adquirentes sean menores de 36; se usa la edad máxima.");
   assert(engine.includes("clmAllBuyersPersonalBenefit"), "El 5 % requiere que todos los adquirentes cumplan la condición personal.");
   assert(html.includes("no se pueden combinar tipos distintos por porcentajes de propiedad"), "La interfaz debe advertir que no se combinan tipos por cuotas.");
