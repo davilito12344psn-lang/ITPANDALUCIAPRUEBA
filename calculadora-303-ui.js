@@ -62,6 +62,7 @@ const updateForm=()=>{
  put("box303-65",territoryPercent.toFixed(2).replace(".",",")+" %");
  put("box303-66",money(attributed));
  put("box303-77",money(importPending));
+ put("box303-110",money(carry));
  put("box303-78",money(carryApplied));
  put("box303-87",money(carryRemaining));
  put("box303-68",money(annualAdjustment));
