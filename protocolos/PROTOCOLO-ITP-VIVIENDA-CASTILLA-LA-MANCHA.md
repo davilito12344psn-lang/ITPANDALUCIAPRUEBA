@@ -311,14 +311,14 @@ La fuente oficial más reciente ya está identificada, pero todavía no se ha co
 
 ### 15. Adenda de verificación documental de listados 2025 — versión 1.4 (10-12-2026)
 
-La búsqueda de las publicaciones oficiales ha permitido corregir y precisar las rutas de algunos PDF y confirmar que las tablas de 2025 no son simples listados de municipios: en Cuenca mantienen filas separadas por núcleo con el mismo código INE y pueden asignar categorías diferentes dentro del mismo término municipal.
+La búsqueda de las publicaciones oficiales ha permitido corregir y precisar las rutas de algunos PDF y confirmar que las tablas de 2025 no son simples listados de municipios: en Cuenca mantienen filas separadas por núcleo con el mismo código INE y pueden asignar categorías diferentes dentro del mismo término municipal. La URL de Albacete está confirmada por el resultado indexado; la de Cuenca y Guadalajara también devuelven el documento y tablas. Para Ciudad Real queda pendiente comprobar el acceso directo; para Toledo el buscador devuelve la tabla provincial.
 
-**Rutas oficiales verificadas en resultados indexados del Portal Tributario:**
+**Rutas localizadas en el Portal Tributario (la comprobación directa de cada fichero sigue en curso):**
 - Albacete: [ab-renta-2025_1.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/ab-renta-2025_1.pdf). La ruta anterior sin sufijo no es la que devuelve el documento provincial consultado.
-- Ciudad Real: [cr-renta-2025.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/cr-renta-2025.pdf).
+- Ciudad Real: [cr-renta-2025.pdf](https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/cr-renta-2025.pdf). Ruta identificada en la relación oficial de adjuntos; pendiente de lectura directa del PDF.
 - Cuenca: [cu-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/default/files/documentos/pdf/20260331/cu-renta-2025_0.pdf).
-- Guadalajara: [gu-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/default/files/documentos/pdf/20260331/gu-renta-2025_0.pdf).
-- Toledo: [to-renta-2025_0.pdf](https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/to-renta-2025_0.pdf).
+- Guadalajara: [gu-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/gu-renta-2025_0.pdf). La búsqueda indexada devuelve este fichero y su tabla provincial.
+- Toledo: [to-renta-2025_0.pdf](https://portaltributario.castillalamancha.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/to-renta-2025_0.pdf). La búsqueda indexada devuelve este fichero y su tabla provincial.
 
 La página de Campaña de Renta 2025 de la JCCM explica que la clasificación se basa en los artículos 11 a 15 de la Ley 2/2021 y el Decreto 108/2021, y remite a la relación de municipios o núcleos del medio rural. La propia finalidad de las tablas es el IRPF 2025; por ello siguen siendo fuente comparativa de la clasificación geográfica, no fuente directa del porcentaje de TPO.
 
