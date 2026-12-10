@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateCylTpo2026, calculateCylAjd2026 } from "./cyl-housing-rules.mjs";
+const base = { accrualDate:"2026-12-11", base:250000, totalPropertyValue:250000, use:"habitual", residenceCommitment:true, incomeAfterMinimums:30000, buyers:[{age:40,firstHome:false}] };
+test("TPO general hasta 250.000 al 8 %",()=>assert.equal(calculateCylTpo2026({...base,use:"other"}).tax,20000));
+test("TPO escala supera 250.000: 8 % + 10 % exceso",()=>assert.equal(calculateCylTpo2026({...base,use:"other",base:300000,totalPropertyValue:300000}).tax,26000));
+test("jovenes: todos <36 y primera vivienda => 4 %",()=>assert.equal(calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true},{age:22,firstHome:true}]}).tax,10000));
+test("no aplica tipo joven si un cotitular tiene 36",()=>assert.equal(calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true},{age:36,firstHome:true}]}).rate,.08));
+test("familia numerosa con renta sobre limite no obtiene 4 %",()=>assert.equal(calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,incomeAfterMinimums:37801}).rate,.08));
+test("discapacidad requiere acreditacion",()=>assert.equal(calculateCylTpo2026({...base,disability65:true,disabilityProofVerified:false}).rate,.08));
+test("rural no se activa con declaracion del cliente",()=>assert.notEqual(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:false,population:1000,distanceKmToProvinceCapital:50}}).benefit,"rural-young-0.01"));
+test("rural verificado con limites activa 0,01 %",()=>assert.equal(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}}).rate,.0001));
+test("umbral rural cercano a capital exige <=3000 habitantes",()=>assert.notEqual(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:3001,distanceKmToProvinceCapital:29.9}}).benefit,"rural-young-0.01"));
+test("AJD general 1,5 %",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"other"}).tax,1500));
+test("AJD reducido 0,5 % para joven elegible",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,buyers:[{age:35,firstHome:true}]}).tax,500));
+test("AJD no sujeto no calcula",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:false,use:"habitual"}).status,"review"));
+test("devengo 2027 no usa tarifas 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2027-01-01"}).status,"review"));
