@@ -423,7 +423,7 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 
 ## 27. Estado de integración y control de cambios
 
-En la última comparación con `main`, la rama de auditoría contiene 103 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+En la última comparación con `main`, la rama de auditoría mantiene divergencia respecto de `main`; consultar la comparación actual antes de cualquier integración y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
 
 Los cambios ISD de esta rama afectan a 11 archivos:
 - HTML y JavaScript del simulador.
@@ -484,3 +484,24 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 - `d3b300e4b9d682b21821348b0df4829966766981` — corrección de escape de la expresión regular.
 
 **Verificación:** inspección del código final y comparación del criterio cliente/servidor. El workflow Deno no contiene pruebas de navegador para esta validación; sigue pendiente una prueba DOM automatizada. La validación no altera el cálculo de hechos imponibles válidos.
+
+
+## 31. Inventario hereditario individualizado y atribución de titularidad por bien
+
+**Objetivo:** dejar de introducir la masa hereditaria como una cifra única sin trazabilidad y permitir identificar cada elemento patrimonial antes de sumar la parte atribuible al causante.
+
+**Cambios realizados:**
+- El formulario incorpora filas de inventario para inmuebles, cuentas y depósitos, vehículos, acciones/participaciones, empresas/negocios y otros bienes o derechos.
+- Cada fila exige descripción, naturaleza, valor íntegro y porcentaje de titularidad del causante.
+- El simulador gratuito calcula la suma de las partes atribuibles al causante, con redondeo monetario a céntimos.
+- El formulario permite añadir y eliminar bienes, con máximo de 100 registros; el reinicio limpia también el inventario.
+- La Edge Function Premium exige el inventario estructurado para herencias y vuelve a validar en servidor descripción, categoría, valor y porcentaje. No confía en el total calculado por el navegador.
+- El resultado devuelve el desglose por bien: valor íntegro, porcentaje declarado y valor imputado al causante.
+- Se incorporan pruebas de titularidad parcial y total, suma de varios bienes, categorías no válidas, valor negativo, descripción vacía y porcentajes fuera de rango.
+- La fecha inicial del simulador se establece en la fecha local actual para evitar que un valor fijo quede obsoleto.
+
+**Límite jurídico y funcional importante:** el porcentaje por bien lo declara el usuario. El inventario no determina por sí solo el régimen económico matrimonial, la titularidad real, cargas, usufructos, nuda propiedad, bienes gananciales, cotitularidades controvertidas ni puntos de conexión territoriales. Antes de introducir porcentajes debe liquidarse el régimen económico matrimonial cuando proceda y documentarse la titularidad. Los bienes adicionables, ajuar, cargas, deudas, gastos, legados y seguros siguen sujetos a las salvaguardas ya descritas; no se han incorporado como deducciones automáticas.
+
+**Pruebas automatizadas:** GitHub Actions, ejecución 24, finalizada correctamente: **15 pruebas superadas y 0 fallidas** (4 monetarias, 6 de donaciones y 5 hereditarias). Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48483679129
+
+**Pendiente:** pruebas DOM reales del formulario, prueba de extremo a extremo de la Edge Function autenticada, validación con Supabase de extremo a extremo y revisión jurídica de cada clase de activo y régimen económico matrimonial. La ejecución unitaria no certifica el módulo completo ni autoriza su uso como autoliquidación definitiva. No se ha desplegado ni fusionado a producción.
