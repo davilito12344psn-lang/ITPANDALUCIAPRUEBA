@@ -1375,3 +1375,16 @@ Para integrarlas faltan:
 - Verificación de compatibilidad con bonificación del artículo 40 y cálculo de la base liquidable sin duplicar beneficios.
 
 **Estado:** funciones y pruebas unitarias incorporadas en rama de auditoría. Pendiente resultado final de CI 158, integración de interfaz/servidor y validación de navegador. Sin despliegue ni fusión.
+
+
+## 59.4 CI satisfactoria de la base de reglas de vivienda habitual en donaciones
+
+La ejecución **158** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48499585350`
+- Commit probado: `b8adcd902569473799f420e7f757c1abacee4792`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias, incluidas las nuevas funciones puras de los artículos 32 y 33.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499585350
+
+La CI valida la base técnica aislada, no una integración de la reducción en Modelo 651 ni una comprobación visual del formulario. Se mantiene expresamente bloqueada la aplicación automática hasta cerrar los requisitos del apartado 59.3.
