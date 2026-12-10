@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.9 — alcance TPO visible en gratuita y 34 pruebas de regresión
+**Versión:** 1.10 — bloqueo de compras parciales en gratuita y 35 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 34 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 35 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -369,3 +369,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática del aviso y de la separación respecto de la confirmación Premium.
 - Suite definida: **34 pruebas**. La prueba está añadida, pero sigue pendiente una ejecución CI verificable del último estado de la rama.
 - Commits: `7ccf85bde6cd75a27e3d6238b5a4a15ce68f4929` (interfaz) y `a2fdc1b29be8316e6f11a140ac79c968a4c64357` (prueba).
+
+
+### Control de compras parciales en la calculadora gratuita — 10/12/2026
+- La calculadora gratuita de Canarias no tiene entradas suficientes para separar la base total de la transmisión de las bases individuales ni para prorratear beneficios por adquirente.
+- Se añade un bloqueo explícito cuando el usuario desmarca la compra del 100 %: se deriva al simulador avanzado, que sí dispone de participación elegible y aplica el umbral de 200.000 € sobre la base total de la transmisión.
+- El control se limita a Canarias; no se modifica el cálculo gratuito de los demás territorios.
+- Se añade una prueba estática de regresión para el bloqueo y el estado inicial de la casilla.
+- Suite definida: **35 pruebas**; pendiente ejecución CI verificable sobre el último commit.
+- Commits: `020d746300f705628b0ff845792c026369c5d111` (control) y `247539fcae7247cea12052fc7bf5a6b839424ce4` (prueba).
