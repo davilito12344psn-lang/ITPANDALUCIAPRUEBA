@@ -134,7 +134,13 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   assert(client.includes('canariasSavingsIncome: Number($("house-premium-canarias-savings-income").value || -1)'), "El cliente debe enviar la base del ahorro.");
 });
 
-Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
+
+Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el beneficio puede aplicarse", () => {
+  assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0;'), "Debe detectar que la operación es vivienda habitual y existe participación elegible.");
+  assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
+  assert(engine.includes("if(canariasFivePercentPossible&&firstHome&&age>0&&age<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
+});
+\nDeno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
   assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales deben bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
@@ -149,7 +155,9 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(client.includes('canariasAuction: $("house-premium-canarias-auction").checked === true'), "El cliente debe enviar el indicador de subasta.");
   assert(engine.includes("Number.isInteger(canariasMinimumFamily)"), "El número de mínimos familiares debe ser entero.");
   assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
-  assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
+  assert(engine.includes('canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "Solo debe exigir renta familiar cuando la compra pueda acogerse al beneficio de familia numerosa.");
+  assert(engine.includes("canariasFivePercentPossible&&firstHome&&canariasNoOtherProperty"), "Solo debe exigir edad/rentas del art. 35 si la operación puede aplicar el 5 %.");
+  assert(engine.includes('canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)'), "Solo debe exigir rentas de discapacidad/monoparentalidad cuando el uso habitual y la residencia estén comprometidos.");
   assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
   assert(engine.includes('profile==="singleParent"&&canariasSingleParentTitle')&&engine.includes("canariasNoHome||canariasPriorHomeSold"), "El art. 33 bis exige ausencia de otra vivienda o transmisión en dos años.");
   assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro separada de la base general.");
