@@ -1,6 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { BodyTooLargeError, hmacSha256Hex, readBodyWithinLimit } from "./security.ts";
-const PUBLISHABLE_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const VALID_API_KEYS = [
+  Deno.env.get("SUPABASE_ANON_KEY"),
+  Deno.env.get("SUPABASE_PUBLISHABLE_KEY"),
+  // Backward-compatible public key used by the current production website.
+  "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL",
+].filter((key): key is string => Boolean(key));
 const ALLOWED_ORIGIN = "https://davilito12344psn-lang.github.io";
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_UPSTREAM_BYTES = 64 * 1024;
@@ -99,7 +104,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS") return new Response("ok",{headers:corsHeaders});
  if((req.headers.get("Origin")||"")!==ALLOWED_ORIGIN) return json({error:"Origen no autorizado."},403);
  if(req.method!=="POST") return json({error:"Método no permitido."},405);
- if(req.headers.get("apikey")!==PUBLISHABLE_KEY) return json({error:"Clave de aplicación no válida."},401);
+ if(!VALID_API_KEYS.includes(req.headers.get("apikey") ?? "")) return json({error:"Clave de aplicación no válida."},401);
  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!serviceKey) return json({error:"El asistente no está disponible temporalmente."},503);
  try{
