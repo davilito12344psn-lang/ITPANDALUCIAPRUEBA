@@ -163,6 +163,11 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
 });
 
 
+Deno.test("Asturias: el resultado enlaza la versión consolidada vigente del texto refundido", () => {
+  assert(source.includes("https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1"), "El enlace de fuente del resultado debe incorporar la consolidación que incluye la Ley 5/2025.");
+  assert(!source.includes("BOE-A-2015-945&p=20251202"), "No debe mantenerse el enlace a la versión anterior a la actualización de 31/12/2025.");
+});
+
 Deno.test("Asturias: la ficha recoge ambas categorías demográficas del artículo 32 bis", async () => {
   const docs = await Deno.readTextFile(new URL("../../../../docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md", import.meta.url));
   assert(docs.includes("en riesgo de despoblamiento o en crisis demográfica"), "La descripción de elegibilidad rural debe incluir riesgo y crisis demográfica.");
