@@ -114,7 +114,7 @@ Cada deducción deberá documentarse con: norma y artículo vigente, ejercicio d
 ## 8. Estado
 
 Auditoría inicial y correcciones de seguridad aritmética/parametrización autonómica básica: realizadas en rama aislada.  
-Andalucía: escala autonómica y mínimo general contrastados con AEAT 2025; inventario normativo de sus 17 deducciones documentado. Seis de las 17 deducciones andaluzas tienen fórmula y captura en la rama Premium; las otras once, su mapeo completo de casillas y las pruebas integradas siguen pendientes. Auditoría de las demás comunidades: pendiente. La auditoría integral del Modelo 100 sigue pendiente; no debe anunciarse como completada ni utilizarse como declaración completa hasta terminar las fases y pruebas oficiales.
+Andalucía: escala autonómica y mínimo general contrastados con AEAT 2025; inventario normativo de sus 17 deducciones documentado. Quince de las 17 deducciones andaluzas tienen fórmula y captura en la rama Premium; quedan pendientes la asistencia a personas con discapacidad a cargo y la ayuda doméstica. Los mínimos por descendientes se admiten solo en Andalucía 2025 bajo condiciones estrictas. La validación completa de Renta WEB y las pruebas integradas de la Edge Function siguen pendientes. Auditoría de las demás comunidades: pendiente. La auditoría integral del Modelo 100 sigue pendiente; no debe anunciarse como completada ni utilizarse como declaración completa hasta terminar las fases y pruebas oficiales.
 
 ## Mapeo Modelo 100 2025: Ceuta y Melilla
 
