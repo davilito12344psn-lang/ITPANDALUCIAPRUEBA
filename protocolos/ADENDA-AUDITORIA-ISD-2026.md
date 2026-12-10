@@ -577,3 +577,15 @@ Se añade prueba unitaria de bloqueo en el motor hereditario. **Ejecución 52:**
 
 **Límite:** no se ha implementado todavía el historial trienal de negocios gratuitos del mismo donante al mismo donatario. El bloqueo preventivo del campo de operaciones anteriores debe mantenerse hasta que se modele dicho historial. Estas correcciones no certifican el tratamiento de donaciones complejas ni sustituyen la revisión del título y de la documentación.
 
+
+
+## 37. Verificación automatizada de la corrección del apartado 36
+
+La ejecución de GitHub Actions **48486020754 (run 55)** terminó correctamente:
+- node --check sucesiones-donaciones.js: correcto.
+- deno check de la Edge Function Premium: correcto.
+- Pruebas Deno: **16 superadas, 0 fallidas** (4 monetarias, 4 de bonificación de donaciones y 8 de herencias).
+
+La suite cubre ahora el límite exacto de 5.000 €, el exceso de un céntimo, espontaneidad, origen de fondos, escritura en plazo, entrega simultánea, escritura legalmente necesaria y bloqueo de entregas aplazadas, para devengos anteriores y posteriores al 1/1/2026.
+
+**Alcance de la evidencia:** son pruebas unitarias de reglas y comprobaciones estáticas/tipado. No son pruebas de integración con Supabase real, navegador, autenticación, ni validación de documentos. La rama sigue sin desplegarse ni fusionarse.
