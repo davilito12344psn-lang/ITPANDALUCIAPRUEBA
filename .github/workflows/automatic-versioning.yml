@@ -9,20 +9,45 @@ on:
       - "scripts/**"
       - "versions/**"
       - "supabase/migrations/**"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: automatic-versioning-main
+  group: automatic-versioning-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  version:
-    name: Increment app and engine versions
+  preview:
+    if: github.event_name == 'pull_request'
+    name: Preview automatic version increments
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Calculate proposed versions without publishing
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node scripts/auto-version.mjs
+          echo "Preview only: the generated manifest is not committed by this job."
+          git diff --stat -- versions/manifest.json
+
+  publish:
+    if: github.event_name != 'pull_request'
+    name: Publish automatic app and engine versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
       - name: Checkout complete history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
