@@ -1,5 +1,5 @@
 -- Account moderation, server-side audit, and a global RLS suspension gate.
--- This migration is staged for review; it has NOT been applied to production.
+-- Applied to the Supabase project on 2026-12-10; retained here for reproducible deployments.
 
 create table if not exists public.admin_user_suspensions (
   id uuid primary key default gen_random_uuid(),
