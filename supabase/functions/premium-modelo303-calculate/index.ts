@@ -135,12 +135,9 @@ Deno.serve(async (req: Request) => {
       if (importPending > 0 && !importPendingEligible) throw new Error("Para aplicar la casilla 77 debes confirmar que cumples los requisitos del artículo 74.1 del Reglamento del IVA.");
       const art80Adjustment = amount(x.art80Adjustment ?? 0, "regularización artículo 80.Cinco.5.ª", -1000000000);
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
-      const fuelAdvance = amount(x.fuelAdvance ?? 0, "pago a cuenta hidrocarburos");
-      const fuelAdvanceEligible = flag(x.fuelAdvanceEligible);
-      if (fuelAdvance > 0 && !fuelAdvanceEligible) throw new Error("Para aplicar la casilla 112 debes confirmar que tienes derecho a deducir pagos a cuenta del modelo 319.");
       const lastPeriod = period === "4T" || period === "M12";
       if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
-      if (year === 2026 && fuelAdvance !== 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 no se incorporó al primer período de 2026; se aplica desde febrero o el segundo trimestre de 2026.");
+      
       if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
       const outputTotal = round2(output165 + output153 + output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargo16 + recargoModQuota);
       const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
@@ -150,20 +147,20 @@ Deno.serve(async (req: Request) => {
       const carryApplied = round2(Math.min(carry, Math.max(0, attributedResult + importPending)));
       const carryRemaining = round2(Math.max(0, carry - carryApplied));
       const result69 = round2(attributedResult + importPending - carryApplied + annualAdjustment);
-      const result = round2(result69 - fuelAdvance);
+      const result = result69;
       const sinActivity = flag(x.sinActivity);
       const activityValues = [output0Base, output165Base, output153Base, euBase, reverseBase, modBase, output21, output10, output4,
         otherOutput, euOutput, reverseOutput, modQuota, recargo05, recargo14, recargo52, recargo175, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, investmentInputQuota, importsBase, imports, importsInvestmentBase, importsInvestmentQuota,
         euInputBase, euInput, euInvestmentBase, euInvestmentQuota, dedCorrectionBase, dedCorrectionQuota, agriCompensation,
-        investmentRegularization, prorataRegularization, importPending, art80Adjustment, annualAdjustment, fuelAdvance];
+        investmentRegularization, prorataRegularization, importPending, art80Adjustment, annualAdjustment];
       if (sinActivity && activityValues.some(value => value !== 0)) throw new Error("No marques «sin actividad» si has introducido bases, cuotas, importaciones, regularizaciones o pagos a cuenta.");
       return reply({
         status: "calculated", mode,
         output0Base, output165Base, output165Rate, output165, output153Base, output153Rate, output153, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
         recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, fuelAdvanceEligible, result69, sinActivity,
+        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, result69, sinActivity,
         importPending, importPendingEligible, annualAdjustment, result,
         message: sinActivity ? "Sin actividad: no se han devengado ni soportado cuotas durante el período."
           : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
