@@ -844,3 +844,13 @@ test("Madrid 2025: escala autonómica y mínimo personal propio coinciden con AE
   assert.match(edge, /"Comunidad de Madrid":5956\.65/);
   assert.match(basic, /"Comunidad de Madrid":5956\.65/);
 });
+
+test("Región de Murcia 2025: escala autonómica y mínimo personal estatal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Región de Murcia":5550/);
+  assert.match(basic, /"Región de Murcia":5550/);
+});
