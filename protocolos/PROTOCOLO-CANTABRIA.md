@@ -213,8 +213,10 @@ Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=2026043
 - Préstamos con garantía hipotecaria: **2 %** (determinar sujeto pasivo conforme a normativa estatal vigente, no asumir que es el prestatario).
 - Tipo reducido **0,1 %** para ciertos documentos notariales de adquisición de vivienda habitual si concurre familia numerosa/monoparental, discapacidad 33–64 % o vivienda en municipio de riesgo de despoblamiento, sujeto a requisitos específicos de copropiedad y solicitud.
 - Viviendas de Protección Pública no exentas: **0,1 %** en los actos/contratos relacionados.
+- Vivienda habitual con discapacidad igual o superior al 65 %: **0,05 %**, con regla de copropiedad cuando proceda.
 - Renuncia expresa a exención IVA en escritura: **2 %**.
-- Hay regímenes específicos para sociedades mercantiles de jóvenes empresarios y para inmuebles de uso productivo en polígonos/parques empresariales; deben extraerse completos antes de programar.
+- Regímenes especiales de sociedades jóvenes, polígonos/parques empresariales y entidades de garantía: extraídos en el motor AJD, con validación documental y bloqueos conservadores.
+- En préstamos con garantía hipotecaria, el sujeto pasivo es el prestamista, no el prestatario, conforme al artículo 29 del RDL 1/1993 tras el RDL 17/2018.
 - La adquisición de vivienda habitual por sí sola puede dar 1 %; el 0,1 % requiere acreditar uno de los supuestos especiales. No aplicar ambos simultáneamente.
 Fuente: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0
 
@@ -397,3 +399,72 @@ Fuentes oficiales:
 - **Comprobaciones manuales pendientes para el final:** validación documental de usufructo/participaciones; contraste del listado de municipios de despoblamiento; prueba de la Oficina Virtual ACAT y del Modelo 621/601; revisión colegiada de supuestos especiales; aprobación del coordinador y autorización de despliegue Supabase.
 
 **Conclusión:** el protocolo documental está elaborado y la parte automatizable de ITP vivienda/vehículos ha avanzado con pruebas verificadas. Cantabria todavía NO está terminada ni habilitada en producción; permanecen pendientes ISD, AJD, lista municipal rural, CodeQL/Pages y despliegue autorizado de la función Supabase.
+
+
+## 27. Motor AJD Cantabria — núcleo aislado y pruebas (10/12/2026)
+
+Se ha añadido en la rama `work/cantabria-ajd-engine`:
+- `supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts`: núcleo regional independiente.
+- `supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts`: pruebas Deno.
+- `.github/workflows/cantabria-ajd-tests.yml`: type-check y regresión aislados.
+
+### Reglas modeladas
+- Documentos notariales ordinarios evaluables, inscribibles y no sujetos a ISD/TPO/OS: 1,5 %.
+- Escritura de adquisición de vivienda habitual: 1 % ordinario. Este tipo se conserva sobre toda la base y no se cambia al 1,5 % por superar 300.000 €.
+- Vivienda habitual con circunstancias personales o municipales legalmente previstas: 0,1 %.
+- Vivienda habitual con discapacidad igual o superior al 65 %: 0,05 %.
+- Vivienda de Protección Pública no exenta: 0,1 %, modelada como supuesto separado porque el artículo 13.5 no exige que sea vivienda habitual.
+- Renuncia expresa a la exención de IVA: 2 %.
+- Préstamo con garantía hipotecaria: 2 %, con sujeto pasivo prestamista conforme al artículo 29 del RDL 1/1993, modificado por RDL 17/2018.
+
+### Salvaguardas implementadas
+- Exige base imponible AJD confirmada y, en beneficios inmobiliarios con límite, valor total del inmueble.
+- No calcula automáticamente el exceso de base reducida si la base AJD y el valor total del inmueble no coinciden: lo bloquea para revisión jurídica.
+- Exige acreditación de elegibilidad, solicitud expresa cuando corresponda y confirmación de las reglas de copropiedad por discapacidad.
+- Impide atribuir al prestatario la cuota del préstamo hipotecario.
+- Bloquea, sin estimación automática, los regímenes especiales de jóvenes empresarios, polígonos/parques empresariales, sociedades de garantía recíproca/entidades públicas y la deducción de tasa de valoración previa, hasta modelar todos sus requisitos.
+
+### Validación
+Workflow `Cantabria AJD - pruebas de regresión`, commit `25977de72cf858a32e024da9a64395b201078c98`: **type-check correcto; 14 passed / 0 failed**. La suite cubre tipo general, vivienda habitual ordinaria, 0,1 %, 0,05 %, VPP, préstamo hipotecario y sujeto pasivo, renuncia a exención de IVA, límite de 300.000 €, copropiedad y bloqueos conservadores.
+
+**Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se integra en `main` ni se despliega en Supabase.
+
+### Pendiente de desarrollo
+1. Extraer y modelar los regímenes empresariales de los apartados 8 y 10 del artículo 13, incluidos los compromisos de mantenimiento, empleo, domicilio fiscal, actividad y subsanaciones.
+2. Modelar la deducción de la tasa de valoración previa del apartado 12, con controles de identidad, vigencia, deuda mínima y documentación.
+3. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
+4. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración y revisión del coordinador.
+5. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
+
+
+## 28. Delimitación oficial de municipios por despoblamiento (10/12/2026)
+
+Se ha localizado la norma que faltaba para dejar de depender de una casilla declarativa del navegador: **Orden PRE/1/2025, de 2 de enero**, publicada en BOC núm. 2 de 03/01/2025, CVE-2025-29. La orden derogó expresamente la delimitación anterior PRE/134/2020, establece la aplicación a hechos imponibles desde el 01/01/2025 y prevé actualizar el anexo cada dos años.
+
+El anexo distingue tres categorías:
+- **26 municipios en riesgo de despoblamiento**.
+- **13 municipios en riesgo grave de despoblamiento**.
+- **2 municipios con tratamiento especial y diferenciado**: Tresviso y Valle de Villaverde.
+
+Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supabase/functions/_shared/cantabria-depopulation.ts`. El helper reconoce tildes y variantes de artículos en los nombres y controla la fecha del devengo.
+
+**Criterio conservador aplicado:** los 26 municipios de riesgo ordinario y los 13 de riesgo grave se consideran incluidos para el beneficio por riesgo de despoblamiento. Los dos municipios de tratamiento especial y diferenciado se mantienen separados y bloqueados para el beneficio automático, porque el artículo 9.3.e del DL 62/2008 y el artículo 13.4.d remiten a municipios afectados por riesgo de despoblamiento, mientras que la Orden PRE/1/2025 clasifica estos dos municipios en una categoría distinta. Esta interpretación debe confirmarla el coordinador/revisión jurídica antes de ampliar el beneficio a Tresviso o Valle de Villaverde.
+
+### Integración y validación técnica
+- ITP vivienda Premium: `premium-itp-housing-calculate/index.ts` ya no confía en `cantabriaRuralListed` enviado por el cliente; consulta el listado oficial en servidor mediante nombre del municipio y fecha de devengo.
+- AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
+- Listado: 5 pruebas superadas / 0 fallidas.
+- AJD: 16 pruebas superadas / 0 fallidas.
+- ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
+
+Evidencia GitHub Actions:
+- `Cantabria - listado oficial de despoblamiento`, run `48477337272`.
+- `Cantabria AJD - pruebas de regresión`, run `48477363502`.
+- `Cantabria ITP vivienda Premium - validación`, run `48477433646`.
+
+Fuentes oficiales:
+- Orden PRE/1/2025 y anexo: BOC 03/01/2025, CVE-2025-29; copia de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
+- Convocatorias oficiales de 2026 siguen remitiendo a la Orden PRE/1/2025: BOC CVE-2026-1879 y CVE-2026-1887.
+- Cartografía oficial de Cantabria: servicio geográfico de población, capa «Municipios en Riesgo de Despoblamiento según la Orden PRE_1_2025»: https://geoservicios.cantabria.es/inspire/rest/services/Poblacion/MapServer
+
+**Límites:** la validación del motor Premium en CI no acredita que el nuevo código esté desplegado en Supabase ni que la interfaz ya capture/valide todos los datos. No se ha desplegado. Debe revisarse también la actualización bienal del anexo antes de devengos futuros posteriores a cualquier nueva orden.
