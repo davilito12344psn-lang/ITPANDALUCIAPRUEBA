@@ -607,3 +607,22 @@ test("Aragón 2025: entidades nuevas aplica 20% solo sobre exceso de 100.000 €
   assert.equal(deduction(20000),4000);
   assert.equal(deduction(30000),4000);
 });
+
+test("Los campos autonómicos de Aragón permanecen dentro del panel territorial ocultable", () => {
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const premiumStart = premium.indexOf('id="aragon-deductions"');
+  const premiumEnd = premium.indexOf('<section class="irpf-section"><h2>6.', premiumStart);
+  const freeStart = free.indexOf('id="free-irpf-aragon-donations-wrap"');
+  const freeEnd = free.indexOf('id="free-irpf-city-work-wrap"', freeStart);
+  assert.ok(premiumStart >= 0 && premiumEnd > premiumStart);
+  assert.ok(freeStart >= 0 && freeEnd > freeStart);
+  for (const id of ["aragon-rural-home-amount","aragon-social-nif1","aragon-terrorism-home-amount","aragon-extreme-residence-ok","aragon-new-entity-nif1"]) {
+    const pos = premium.indexOf('id="'+id+'"');
+    assert.ok(pos > premiumStart && pos < premiumEnd, id+" must be inside Premium Aragón panel");
+  }
+  for (const id of ["free-irpf-aragon-rural-home-amount","free-irpf-aragon-social-nif1","free-irpf-aragon-terrorism-home-amount","free-irpf-aragon-extreme-residence-ok","free-irpf-aragon-new-entity-nif1"]) {
+    const pos = free.indexOf('id="'+id+'"');
+    assert.ok(pos > freeStart && pos < freeEnd, id+" must be inside Basic Aragón panel");
+  }
+});
