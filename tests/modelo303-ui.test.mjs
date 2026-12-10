@@ -114,6 +114,11 @@ test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
   assert.match(modulesHtml, /Regularización de bienes de inversión \(casilla 56; solo 4T\)/);
 });
 
+test("el resultado del régimen simplificado se identifica con la casilla 58, no con la antigua 61", () => {
+  assert.match(modulesHtml, /el resultado del régimen simplificado se refleja en la casilla 58/);
+  assert.match(modulesHtml, /La antigua casilla 61 .* solo se utilizaba en períodos anteriores a julio de 2021/);
+});
+
 test("la referencia oficial de IAE 722 distingue cuota IVA de módulo IRPF", () => {
   assert.match(modulesHtml, /4\.149,99 € por personal empleado y 388,55 € por tonelada de carga; la cuota mínima por operaciones corrientes es el 10 %/);
   assert.match(modulesHtml, /126,21 €\/tonelada corresponden al módulo de rendimiento de IRPF, no a la cuota de IVA/);
