@@ -188,7 +188,7 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["0851"\]=andaluciaEcologicalDonationDeduction/);
   assert.match(edge, /modelo100Boxes\["0921"\]=andaluciaSportDeduction/);
   assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
-  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
   assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
   assert.match(edge, /modelo100Boxes\["0854"\]=andaluciaSharesDeduction/);
@@ -216,7 +216,7 @@ test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y p
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
-  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
 });
 
@@ -291,7 +291,7 @@ test("Andalucía: inversión general y universitaria usa porcentajes y límites 
   assert.match(edge, /Math\.min\(andaluciaSharesGeneralAmounts\*\.20,4000\)\+Math\.min\(andaluciaSharesUniversityAmounts\*\.50,12000\)/);
   assert.match(edge, /andaluciaSharesGeneralAmounts>0&&!andaluciaSharesGeneralEligible/);
   assert.match(edge, /andaluciaSharesUniversityAmounts>0&&\(!andaluciaSharesGeneralEligible\|\|!andaluciaSharesUniversityEligible\)/);
-  assert.match(client, /andaluciaSharesGeneralAmounts: num\("andalucia-shares-general"\)/);
+  assert.match(client, /andaluciaSharesNif1: \$\("andalucia-shares-nif1"\)/);
   assert.match(html, /sociedades creadas o participadas por universidades/);
 });
 
@@ -1048,4 +1048,39 @@ test("Aragón: guardería limita el cálculo a un descendiente y usa base liquid
 test("Aragón: residencia en municipio de riesgo extremo exige ISDT inferior a 100", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(html, /asentamiento rural de riesgo extremo[\s\S]*?Índice Sintético de Desarrollo Territorial \(ISDT\) es inferior a 100/);
+});
+
+
+test("Andalucía: anexo B.11 identifica arrendador e importes de alquiler", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(client, /andaluciaRentalLandlordNif: \$\("andalucia-alquiler-arrendador-nif"\)/);
+  assert.match(edge, /modelo100AdditionalData\["1122"\]=andaluciaRentalLandlordNif/);
+  assert.match(edge, /modelo100AdditionalData\["1124"\]=String\(andaluciaRentalAmounts\)/);
+  assert.match(edge, /modelo100AdditionalData\["1130"\]=String\(andaluciaRentalDeduction\)/);
+});
+
+test("Andalucía: inversión en acciones identifica dos entidades y completa anexo B.11", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(client, /andaluciaSharesNif1:[\s\S]*?andaluciaSharesNif2:/);
+  assert.match(edge, /modelo100AdditionalData\["1131"\]=andaluciaSharesNif1/);
+  assert.match(edge, /modelo100AdditionalData\["1133"\]=andaluciaSharesNif2/);
+  assert.match(edge, /modelo100AdditionalData\["1135"\]=String\(andaluciaSharesAnyAmount\)/);
+  assert.match(edge, /modelo100AdditionalData\["1136"\]=String\(andaluciaSharesDeduction\)/);
+});
+
+test("Andalucía: deporte identifica hasta siete prestadores en el anexo B.14", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(client, /andaluciaSportNif7:[\s\S]*?andaluciaSportAmount7:/);
+  assert.match(edge, /modelo100AdditionalData\["2104"\]="X"/);
+  assert.match(edge, /modelo100AdditionalData\["2117"\]=andaluciaSportNif7/);
+  assert.match(edge, /modelo100AdditionalData\["2118"\]=String\(andaluciaSportAmount7\)/);
+  assert.match(edge, /modelo100AdditionalData\["2122"\]=String\(andaluciaSportDeduction\)/);
+});
+
+test("Andalucía: celiaquía separa número de personas y cuantía en Modelo 100", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
 });
