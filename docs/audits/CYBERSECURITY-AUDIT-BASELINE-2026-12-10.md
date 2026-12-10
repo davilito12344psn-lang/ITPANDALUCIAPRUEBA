@@ -1,5 +1,7 @@
 # Ciberseguridad — auditoría y plan de cierre de accesos
 
+Hito documentado: `docs/audits/CYBERSECURITY-PHASE-1-50-PERCENT-2026-12-10.md`.
+
 Fecha: 10-12-2026  
 Entorno de inspección: producción en modo exclusivamente lectura; STAGING separado.  
 Rama de trabajo: `audit/isd-legal-and-engine-fixes`.
