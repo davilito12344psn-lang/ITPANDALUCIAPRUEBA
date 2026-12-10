@@ -29,6 +29,21 @@ Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2;
 
 Estas correcciones están en la rama de trabajo y **no se han desplegado en producción**.
 
+## 3.1. Comprobaciones técnicas de la primera corrección
+
+- Se han comprobado las 15 escalas autonómicas en el código de la calculadora Básica y en la Edge Function Premium.
+- Las dos tablas contienen los mismos 15 territorios y sus límites son estrictamente crecientes, con tramo final abierto.
+- Se ha comprobado que el mapa de mínimos generales contiene las 15 comunidades y coincide entre Básica y Premium.
+- La escala valenciana corregida coincide con la tabla oficial AEAT 2025.
+- Se han comprobado la presencia del campo de ascendientes en la interfaz Premium, su envío al servidor y los bloqueos de validación.
+- Estas son pruebas de consistencia de datos y validación; todavía no equivalen a una batería completa de casos fiscales contra Renta WEB.
+
+## 3.2. Inventario inicial de deducciones de Andalucía (orden de auditoría)
+
+El Manual AEAT 2025 relaciona 17 deducciones autonómicas andaluzas que deben revisarse individualmente: vivienda habitual protegida/personas jóvenes; alquiler de vivienda habitual; nacimiento, adopción o acogimiento; adopción internacional; familia monoparental; familia numerosa; gastos educativos; discapacidad del contribuyente; cónyuge o pareja con discapacidad; asistencia a personas con discapacidad; ayuda doméstica; inversión en acciones/participaciones de nuevas sociedades; defensa jurídica laboral; donativos ecológicos; ejercicio físico y deporte; gastos veterinarios; familias con enfermedad celíaca diagnosticada.
+
+La guía web actual agrupa varias de estas materias y no calcula automáticamente sus requisitos ni importes. La implementación Premium de estas 17 deducciones sigue pendiente de revisión de límites, incompatibilidades, requisitos y casillas.
+
 ## 3. Territorios y límites
 
 - Se incluyen 15 comunidades autónomas de régimen común: Andalucía, Aragón, Asturias, Illes Balears, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Comunidad de Madrid, Región de Murcia, La Rioja y Comunitat Valenciana.
