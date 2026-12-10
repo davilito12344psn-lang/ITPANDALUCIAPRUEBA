@@ -79,7 +79,10 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
   assert(html.includes('id="house-premium-asturias-municipality"'));
   const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\s\S]*?)<\/select>/);
   assert(municipalitySelect);
-  assertEquals([...municipalitySelect[1].matchAll(/<option value="[^"]+">/g)].length, 54, "53 concejos más la opción inicial.");
+  const uiMunicipalities = [...municipalitySelect[1].matchAll(/<option value="([^"]+)">/g)].map(item => item[1]).filter(Boolean);
+  assertEquals(uiMunicipalities.length, 53);
+  const serverMunicipalities = [...source.match(/const ASTURIAS_RURAL_2026=new Set\(\[([\s\S]*?)\]\.map\(normalizeMunicipality\)\);/)![1].matchAll(/"([^"]+)"/g)].map(item => item[1]);
+  assertEquals(uiMunicipalities.sort(), serverMunicipalities.sort(), "La lista visible debe coincidir con la lista validada en servidor.");
   assert(html.includes('id="house-premium-asturias-annexes"'));
   assert(html.includes('id="house-premium-asturias-vpo-eligible"'));
   assert(html.includes('id="house-premium-asturias-special-operation"'));
