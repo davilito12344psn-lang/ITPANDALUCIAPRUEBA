@@ -178,7 +178,7 @@ Deno.test("Canarias: la interfaz advierte cuando hay perfiles de beneficio disti
 });
 
 
-Deno.test("Canarias: el beneficio personal no elimina el 5 % ordinario de las participaciones restantes", () => {
+Deno.test("Canarias: el beneficio personal no se extiende automáticamente a las participaciones restantes", () => {
   const family = calculate({
     base: 180000,
     eligibleBuyerShare: 0.5,
@@ -187,8 +187,8 @@ Deno.test("Canarias: el beneficio personal no elimina el 5 % ordinario de las pa
     canariasIncome: 46455,
     canariasAllBuyers: true,
   });
-  // 50% al 1% por familia numerosa y 50% al 5% ordinario: cuota total 5.400 €.
-  near(family.tax, 5400, "La mitad no beneficiaria conserva el 5 % de vivienda habitual");
+  // 50% al 1% por familia numerosa y 50% al 6,5% general: cuota total 6.750 €.
+  near(family.tax, 6750, "La mitad no beneficiaria no hereda el beneficio personal del adquirente elegible");
   const vpo = calculate({
     base: 180000,
     eligibleBuyerShare: 0.25,
@@ -197,6 +197,6 @@ Deno.test("Canarias: el beneficio personal no elimina el 5 % ordinario de las pa
     canariasVpoCertificate: true,
     canariasAllBuyers: true,
   });
-  // 25% al 0% VPO y 75% al 5% ordinario: cuota total 6.750 €.
-  near(vpo.tax, 6750, "La parte no beneficiaria VPO conserva el 5 % ordinario");
+  // 25% al 0% VPO y 75% al 6,5% general: cuota total 4.875 €.
+  near(vpo.tax, 4875, "La parte no beneficiaria VPO tributa al tipo general");
 });
