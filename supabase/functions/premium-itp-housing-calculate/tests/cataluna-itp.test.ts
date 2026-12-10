@@ -16,3 +16,8 @@ Deno.test("Edificio entero mixto requiere revisión",()=>{assertThrows(()=>calcu
 Deno.test("Base superior al valor total se rechaza",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:800000,propertyValue:700000}));});
 
 Deno.test("Rural no se concede sin catálogo oficial integrado",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"none",cataloniaRuralType:"rural",cataloniaRuralVerified:true,cataloniaRuralFamily:true,cataloniaRuralSchooling:true,cataloniaIncome:30000,cataloniaResidenceCommitment:true}));});
+
+Deno.test("Joven de 32 años cumple límite histórico hasta 26-06-2025",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2025-06-26",use:"habitual",profile:"under36",age:32,cataloniaIncome:30000,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,5000));
+Deno.test("Joven de 33 años no cumple límite histórico",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2025-06-26",use:"habitual",profile:"under36",age:33,cataloniaIncome:30000,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,10000));
+Deno.test("Gran tenedor: 20 % solo desde 27-06-2025",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2025-06-26",use:"other",cataloniaLargeHolder:true,cataloniaLargeHolderShare:100}).tax,10000));
+Deno.test("Familia numerosa con un hijo adicional: límite 50.000 € desde 2023",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"family",cataloniaIncome:50000,cataloniaExtraChildren:1,cataloniaFamilyTitle:true,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,5000));
