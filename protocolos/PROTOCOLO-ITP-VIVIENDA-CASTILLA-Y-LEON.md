@@ -156,3 +156,14 @@ La suite no sustituye pruebas funcionales de extremo a extremo ni una revisión 
 9. Desplegar la Edge Function solo tras aprobación e integración; verificar versión activa y una simulación Premium real.
 
 **Estado:** trabajo iniciado; no apto para producción ni desplegado. No se declarará completado hasta cerrar los pendientes anteriores.
+
+## 12. Proyecto de reforma para 2027 — no vigente a 11-12-2026
+
+El Proyecto de Ley PL/000003-01 presentado en las Cortes de Castilla y León contiene una reforma sustancial del artículo 25 y del artículo 28, pendiente de aprobación definitiva, promulgación y publicación en BOCYL. Debe mantenerse en una rama de reglas futuras y no aplicarse a devengos de 2026:
+
+- Art. 25.3 propuesto: 3,75 % para vivienda habitual cuando el adquirente sea titular de familia numerosa; el adquirente o un miembro de su unidad familiar tenga discapacidad ≥65 %; todos los adquirentes sean menores de 36; se trate de vivienda protegida; o el adquirente sea víctima de violencia contra la mujer.
+- Art. 25.4 propuesto: 0,01 % rural con independencia de la edad, remitiendo solo al requisito territorial y de valor del art. 7.2.c propuesto.
+- Art. 7.2.c propuesto: municipio o entidad local menor con hasta 20.000 habitantes, o hasta 3.000 si dista menos de 30 km de la capital provincial, y valor total a efectos del impuesto ≤200.000 €. El art. 25.4 remite específicamente a esta letra c); no se deben importar a ese tipo rural los requisitos de edad, primera vivienda o nueva construcción de otras letras del art. 7.
+- Art. 28.2 propuesto: mantiene los límites de renta 31.500 € y 37.800 € + 6.000 € por miembro adicional; mantiene primera vivienda para menores de 36 y VPO; para familia numerosa, discapacidad y víctima de violencia contra la mujer incorpora además que no exista derecho de plena propiedad ≥50 % sobre otra vivienda distinta de la que fuera residencia habitual, que debe venderse dentro del año siguiente.
+
+La aplicación futura exige revisar el texto definitivo, enmiendas, disposición de entrada en vigor y listado rural que se publique para 2027. No programar la fecha de vigencia por mera previsión parlamentaria.
