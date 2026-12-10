@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
   return response({
     authenticated: true,
     user_id: userResult.user.id,
-    premium: profile.nivel === "premium",
+    premium: profile.nivel === "premium" || profile.rango === "profesional",
     admin: profile.es_admin === true && adminMfaVerified,
     admin_mfa_required: profile.es_admin === true && !adminMfaVerified,
   });
