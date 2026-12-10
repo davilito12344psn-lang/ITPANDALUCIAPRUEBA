@@ -1138,3 +1138,16 @@ test("Aragón: Básica y Premium bloquean NIF repetido entre categorías de inve
   assert.match(edge, /aragonInvestmentCrossOverlap/);
   assert.match(edge, /el mismo NIF de entidad en más de una categoría de inversión aragonesa/);
 });
+
+
+test("Andalucía: anexo B.11 y B.14 impiden repetir entidad o prestador", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaSharesAmount1>0&&andaluciaSharesAmount2>0&&andaluciaSharesNif1===andaluciaSharesNif2/);
+  assert.match(edge, /new Set\(andaluciaSportProviders\.filter\(p=>p\.amount>0\)\.map\(p=>p\.nif\)\)/);
+});
+
+test("Andalucía: datos auxiliares exponen número de personas celíacas y prestadores deportivos", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andalucia_celiaquia_personas_nucleo/);
+  assert.match(edge, /andalucia_deporte_prestadores/);
+});
