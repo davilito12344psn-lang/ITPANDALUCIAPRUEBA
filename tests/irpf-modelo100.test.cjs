@@ -344,7 +344,7 @@ test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades
   assert.match(client, /andaluciaCeliacSpouseIncluded: \$\("andalucia-celiac-spouse"\)\?\.checked === true/);
   assert.ok(html.includes('id="andalucia-celiac-spouse"'));
   assert.match(edge, /childrenAges\.length!==children/);
-  assert.match(client, /value\.trim\(\) === "" \? NaN/);
+  assert.match(client, /value === "" \? NaN/);
 });
 
 
