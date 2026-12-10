@@ -119,7 +119,7 @@ Esta rama corrige parcialmente esos defectos: campos CYL ocultos fuera de su com
 
 ## 9. Anejos y supuestos que requieren investigación adicional
 
-No se aplicará automáticamente el 4 % o el 0,01 % a operaciones con garajes, trasteros, anexos, fincas registrales independientes, varios inmuebles o contratos separados hasta verificar el alcance del concepto de vivienda habitual, la unidad de adquisición y el tratamiento de la base imponible en la normativa y doctrina administrativa de Castilla y León.
+No se aplicará automáticamente el 4 % o el 0,01 % a operaciones con garajes, trasteros, anexos, fincas registrales independientes, varios inmuebles o contratos separados hasta verificar el alcance del concepto de vivienda habitual, la unidad de adquisición y el tratamiento de la base imponible en la normativa y doctrina administrativa de Castilla y León. Las adquisiciones con compradores que no comparten todos el mismo requisito personal se bloquean conservadoramente: el motor exige el 100 % de participación elegible hasta revisar si la regla puede aplicarse por sujeto pasivo y porcentaje de adquisición.
 
 También requieren revisión:
 - usufructo, nuda propiedad, consolidación de dominio y adquisición de cuotas;
