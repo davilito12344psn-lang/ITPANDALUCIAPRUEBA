@@ -114,7 +114,7 @@ const catalog = {
   sourceLayerLastEdited: "2026-05-15",
   sourceUrl: "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0",
   sourceField: "F10_ITP_AJD_red_adq_1VH",
-  retrievedAt: result.retrievedAt,
+  retrievedAt: result.retrievedAt.slice(0,10),
   featureCount: records.length,
   records,
 };
