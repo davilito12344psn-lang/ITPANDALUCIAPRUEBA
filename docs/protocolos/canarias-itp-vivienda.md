@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.30 — CI #257 y CodeQL v4 #66 superados
+**Versión:** 1.31 — auditoría de alcance PR #28 y estado de integración
 **Fecha de revisión:** 10-12-2026  
 **Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 finalizó correctamente y subió el análisis SARIF. La revisión manual del panel de alertas, la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
@@ -555,3 +555,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - El log indica que un archivo minificado ajeno a este módulo (`premium-document-upload.js`) se omitió por estar minificado; no es un archivo de Canarias.
 - El job terminó en éxito, pero este resultado por sí solo no demuestra que el repositorio tenga cero alertas. La revisión del panel de alertas de Code Scanning queda pendiente porque la integración disponible no permite consultar ese listado.
 - La suite de regresión **#257** también está verde: TypeScript correcto y 44/44 pruebas superadas.
+
+
+### Auditoría de alcance y estado de integración de la PR #28 — 10/12/2026
+- La comparación de la PR contra `main` contiene **9 archivos**, todos relacionados con el módulo canario, sus dos motores (gratuito y Premium), el cableado de formulario/Edge Function, pruebas, documentación y workflows.
+- La revisión de líneas añadidas/eliminadas no encuentra modificaciones de lógica fiscal de otras CCAA. Los cambios en archivos compartidos se ejecutan únicamente bajo `region === "canarias"`; el motor gratuito también limita sus nuevas validaciones a Canarias.
+- Estado de Git: rama **344 commits por delante y 149 por detrás** de `main`; la PR registra 344 commits, 9 archivos, 1.526 adiciones y 39 eliminaciones, y GitHub la marca no mergeable.
+- No se rebasea ni fusiona desde este módulo: la integración debe coordinarla el responsable general para no mezclar los trabajos paralelos ni resolver conflictos fuera del alcance de Canarias.
+- PR #28 permanece **DRAFT**, abierta, sin merge. La Edge Function remota sigue en la versión anterior; no se ha desplegado.
