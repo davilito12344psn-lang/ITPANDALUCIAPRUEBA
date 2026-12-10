@@ -35,3 +35,5 @@ jobs:
         run: node scripts/engine-registry-staging-smoke.mjs
       - name: Verify site assistant staging origin and key controls
         run: node scripts/site-assistant-staging-smoke.mjs
+      - name: Verify plan request staging abuse controls
+        run: node scripts/plan-requests-staging-smoke.mjs
