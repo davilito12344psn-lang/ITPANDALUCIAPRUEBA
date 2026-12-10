@@ -23,6 +23,11 @@ export interface CanariasHousingInput {
   residenceCommitment: boolean;
 }
 
+export function validateCanariasSpecialOperation(input: { canariasOptionPurchase: boolean; canarias35bis: boolean }): void {
+  if (input.canariasOptionPurchase) throw new Error("Canarias: la constitución de una opción de compra tiene un hecho imponible y una base imponible propios (art. 31.1.c). Se deriva a revisión específica; no se calculará como una transmisión ordinaria.");
+  if (input.canarias35bis) throw new Error("Canarias: la operación puede encajar en las bonificaciones especiales del artículo 35 bis (dación en pago, arrendamiento con opción o recompra). Requiere revisión documental y no se calculará como una compraventa ordinaria.");
+}
+
 export interface CanariasHousingResult {
   tax: number;
   reason: string;
