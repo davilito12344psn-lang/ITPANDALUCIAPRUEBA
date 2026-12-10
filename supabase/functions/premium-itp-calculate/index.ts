@@ -66,9 +66,12 @@ function isAtLeastYears(firstRegistration: Date, purchase: Date, years: number):
   return purchase >= anniversary;
 }
 
-function depreciation(firstRegistration: Date, purchase: Date): number {
-  const factors = [1, 0.84, 0.67, 0.56, 0.47, 0.39, 0.34, 0.28, 0.24, 0.19, 0.17, 0.13, 0.10];
-  for (let years = 1; years <= 12; years++) {
+function depreciation(firstRegistration: Date, purchase: Date, vehicleClass: string): number {
+  // Orden HAC/1501/2025, Anexo IV: autocaravanas/campers tienen una escala propia.
+  const camperFactors = [1, 0.87, 0.77, 0.71, 0.65, 0.59, 0.53, 0.48, 0.43, 0.38, 0.33, 0.29, 0.25, 0.22, 0.19, 0.16, 0.14, 0.12, 0.10];
+  const standardFactors = [1, 0.84, 0.67, 0.56, 0.47, 0.39, 0.34, 0.28, 0.24, 0.19, 0.17, 0.13, 0.10];
+  const factors = vehicleClass === "autocaravana" ? camperFactors : standardFactors;
+  for (let years = 1; years <= factors.length; years++) {
     const year = firstRegistration.getUTCFullYear() + years;
     const month = firstRegistration.getUTCMonth();
     const day = firstRegistration.getUTCDate();
@@ -76,7 +79,7 @@ function depreciation(firstRegistration: Date, purchase: Date): number {
     const anniversary = new Date(Date.UTC(year, month, Math.min(day, lastDay)));
     if (purchase <= anniversary) return factors[years - 1];
   }
-  return 0.10;
+  return factors[factors.length - 1];
 }
 
 Deno.serve(async (req: Request) => {
@@ -203,7 +206,7 @@ Deno.serve(async (req: Request) => {
     let appliedDepreciation: number | null = null;
     if (!table && tableInitial > 0 && registration) {
       age = ageInYears(registration, purchase);
-      appliedDepreciation = depreciation(registration, purchase);
+      appliedDepreciation = depreciation(registration, purchase, vehicleClass);
       const qualifyingUse = ["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse)) && input.specialUseOver6Months === true;
       if (qualifyingUse) appliedDepreciation *= 0.70;
       table = Math.round(tableInitial * appliedDepreciation * 100) / 100;
