@@ -865,3 +865,14 @@ La comprobación se ha realizado mediante lectura estática de los archivos de `
 El contraste del Modelo 202 con el calendario de vencimiento del Modelo 200 ha detectado una carencia distinta de la anualización de períodos cortos (SOC-046): la calculadora 40.2 no identifica qué ejercicio del Modelo 200 constituye la base legal de cada pago ni verifica que su plazo de declaración estuviese vencido el día 1 del mes correspondiente. Se documenta como SOC-055. El ejemplo oficial AEAT confirma que para pagos de abril de 2026 se toma el ejercicio 2024 y para octubre/diciembre de 2026 el ejercicio 2025.
 
 La revisión es estática y documental. No se ha modificado código funcional ni desplegado. No se han ejecutado pruebas dinámicas de Deno, integración o navegador.
+
+
+## 19. Estado de la decimonovena fase
+
+Se ha realizado una comprobación específica de la secuencia de cálculo de la modalidad 40.3 en el endpoint Premium, contrastando las casillas [27]-[34] con las instrucciones oficiales del Modelo 202 2025 y siguientes. No se abre un nuevo hallazgo por el orden de bonificaciones, retenciones y porcentaje territorial: el endpoint rechaza expresamente la tributación conjunta con Hacienda Foral y, por tanto, el único supuesto territorial que admite es la tributación íntegra al Estado, cuyo porcentaje [29] es el 100 %. En ese escenario, restar bonificaciones y retenciones antes o después de multiplicar por el 100 % produce el mismo resultado. La secuencia de pagos previos y la comparación entre el pago porcentual y el mínimo siguen sujetas a las limitaciones ya documentadas en SOC-018, SOC-042, SOC-047, SOC-048 y SOC-051.
+
+La revisión confirma, además, que el cálculo del mínimo del 23 % no implementa las exclusiones y especialidades de la disposición adicional decimocuarta LIS; estas continúan cubiertas por los hallazgos existentes SOC-018/SOC-042 y por el bloqueo de supuestos especiales. No se ha certificado el motor como apto para autoliquidaciones reales.
+
+La revisión de esta fase ha sido estática y documental. No se ha modificado código funcional, no se ha desplegado, y no se han ejecutado Deno check, pruebas de integración ni pruebas de navegador. No se han alterado tablas, políticas RLS, Auth, permisos, secretos ni configuración productiva.
+
+Fuente oficial contrastada: https://www3.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-15-pago-fraccionado-is-2026/pago-fraccionado-is-2026/calculo-importe-pago-fraccionado/b-calculo-pago-fraccionado-modalidad-lis/calculo-resultado-cantidad-ingresar.html y https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones.html.
