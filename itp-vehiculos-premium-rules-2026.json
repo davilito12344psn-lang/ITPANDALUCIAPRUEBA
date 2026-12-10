@@ -311,11 +311,41 @@
       "order": 16,
       "code": "pais-vasco",
       "name": "País Vasco",
-      "generalRate": null,
-      "legalBasis": "Normativa foral propia: requiere identificar territorio histórico (Álava, Bizkaia o Gipuzkoa) y validar su norma vigente.",
-      "source": "https://www.boe.es/eli/es-pv/l/2002/05/23/12/con",
+      "generalRate": 0.04,
+      "legalBasis": "Normativa foral propia: tipo general 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; requiere identificar el territorio histórico.",
+      "source": "https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados",
       "rules": [],
-      "manualReview": true
+      "manualReview": false,
+      "foralTerritories": [
+        {
+          "code": "alava",
+          "name": "Álava",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 11/2003; Hacienda de Álava confirma tipo 4 % para vehículos usados.",
+          "source": "https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados"
+        },
+        {
+          "code": "bizkaia",
+          "name": "Bizkaia",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 1/2011, art. 13.d; tipo general 4 %. Tipo 0 % condicionado para vehículos destinados al achatarramiento adquiridos por revendedores.",
+          "source": "https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf",
+          "rules": [
+            {
+              "id": "BI-SCRAP-RESELLER",
+              "when": "transmisión de particular a empresario revendedor, adquisición en actividad, vehículo destinado a achatarramiento y sin aplicación de REBU",
+              "rate": 0
+            }
+          ]
+        },
+        {
+          "code": "gipuzkoa",
+          "name": "Gipuzkoa",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 18/1987, art. 11.1.d; tipo general 4 %.",
+          "source": "https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf"
+        }
+      ]
     },
     {
       "order": 17,
@@ -362,6 +392,6 @@
       "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica"
     }
   ],
-  "foralWarning": "País Vasco requiere elegir territorio histórico y su normativa propia; no usar el tipo de la comunidad común ni calcular automáticamente mientras no esté identificado.",
+  "foralWarning": "El País Vasco requiere identificar territorio histórico. Se aplica el tipo general del 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; Bizkaia contempla una regla del 0 % condicionada para vehículos destinados al achatarramiento adquiridos por revendedores, que exige comprobar todos los requisitos.",
   "sourceMethodology": "Las reglas autonómicas se ordenan alfabéticamente. Las cuotas mínimas se aplican como mínimo frente a la cuota porcentual; las cuotas fijas sustituyen al porcentaje solo cuando la norma así lo establece. La exención de presentar autoliquidación se diferencia de un tipo cero. Las normas y tablas deben volver a verificarse antes de cualquier devengo posterior a 2026."
 }
