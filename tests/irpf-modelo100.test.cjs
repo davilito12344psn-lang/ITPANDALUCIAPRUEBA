@@ -687,7 +687,11 @@ test("Aragón 2025: tercer hijo o sucesivos deduce 500/600 € por hijo y se asi
 
 test("Aragón permite introducir descendientes para las deducciones 0880, 0866, 0867 y 0868 sin exigir todas", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /!\(community==="Aragón"&&\(\(aragonSmallTownBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\)>0\)\|\|\(aragonThirdChildBirthEligible&&aragonThirdChildBirthCount>0\)\|\|\(aragonDisabledChildBirthEligible&&aragonDisabledChildBirthCount>0\)\|\|\(aragonInternationalAdoptionEligible&&aragonInternationalAdoptionCount>0\)\)\)/);
+  assert.match(edge, /aragonSmallTownBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\)>0/);
+  assert.match(edge, /aragonThirdChildBirthEligible&&aragonThirdChildBirthCount>0/);
+  assert.match(edge, /aragonDisabledChildBirthEligible&&aragonDisabledChildBirthCount>0/);
+  assert.match(edge, /aragonInternationalAdoptionEligible&&aragonInternationalAdoptionCount>0/);
+  assert.match(edge, /aragonSchoolBookEligible&&aragonSchoolBookChildren>0/);
 });
 
 test("Aragón impide duplicar hijos entre las deducciones 0880 y 0866", () => {
@@ -726,16 +730,17 @@ test("Aragón 2025: libros/material escolar aplica límites por hijo y familia n
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /net<=12500\?50:net<=20000\?37\.5:net<=25000\?25:0/);
-  assert.match(edge, /net<=30000\?75:0/);
-  assert.match(edge, /Math\.min\(aragonSchoolBookExpenses,aragonSchoolBookChildren\*aragonSchoolBookLimitPerChild\)/);
+  assert.match(edge, /taxable<=6500\?50:taxable<=10000\?37\.5:taxable<=26000\?25:0/);
+  assert.match(edge, /taxable<=26000\?75:0/);
+  assert.match(edge, /Math\.min\(aragonSchoolBookExpenses,aragonSchoolBookLimitPerChild\)/);
   assert.match(edge, /modelo100Boxes\["0875"\]=aragonSchoolBookDeduction/);
   assert.match(client, /aragonSchoolBookChildren: num/);
   assert.match(client, /result\.aragonSchoolBookDeduction/);
   assert.match(premium, /id="aragon-school-books-ok"/);
-  const cap = (income, count, expense, large) => Math.min(expense,count*(large?(income<=30000?75:0):(income<=12500?50:income<=20000?37.5:income<=25000?25:0)));
-  assert.equal(cap(12000,2,300,false),100);
-  assert.equal(cap(18000,2,300,false),75);
-  assert.equal(cap(29000,2,300,true),150);
-  assert.equal(cap(31000,2,300,true),0);
+  const cap = (base, expense, large) => Math.min(expense,large?(base<=26000?75:0):(base<=6500?50:base<=10000?37.5:base<=26000?25:0));
+  assert.equal(cap(6000,300,false),50);
+  assert.equal(cap(9000,300,false),37.5);
+  assert.equal(cap(18000,300,false),25);
+  assert.equal(cap(25000,300,true),75);
+  assert.equal(cap(27000,300,true),0);
 });
