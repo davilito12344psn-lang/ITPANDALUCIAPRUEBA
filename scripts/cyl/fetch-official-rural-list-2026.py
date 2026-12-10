@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Download the official Castilla y León rural-benefit exclusion list for 2026.
 
-The Junta publishes the municipalities and minor local entities that are EXCLUDED.
-This script follows the official portal links from the Junta's 2024 notice to the
-current 2026 section and extracts the PDF text for human verification. It
-deliberately does not infer eligible places or create a production catalogue
-from unreviewed PDF text.
+This audit follows only official Junta URLs. It downloads the exclusion list
+and extracts text for manual verification; it never creates an eligible-place
+catalogue from unreviewed PDF text.
 """
 from __future__ import annotations
 
@@ -14,20 +12,34 @@ import html
 import json
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
-NOTICE_URL = "https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_"
+START_URLS = [
+    "https://tributos.jcyl.es/web/es/beneficios-fiscales/impuesto-sobre-transmisiones-patrimoniales.html",
+    "https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html",
+    "https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_",
+    "https://www.tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html",
+    "https://www.tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_",
+    "https://tributos.jcyl.es/",
+]
 OUT = Path("artifacts/cyl-rural-2026")
 OUT.mkdir(parents=True, exist_ok=True)
 
 def get(url: str) -> bytes:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "ITPRF-Andalucia-tax-protocol-audit/1.0"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
+            "Referer": "https://tributos.jcyl.es/",
+            "Cache-Control": "no-cache",
+        },
     )
     with urllib.request.urlopen(req, timeout=60) as response:
         return response.read()
@@ -60,44 +72,63 @@ def links_from(url: str) -> list[tuple[str, str]]:
     parser.feed(raw)
     return [(urllib.parse.urljoin(url, html.unescape(href)), label) for href, label in parser.links if href]
 
-notice_links = links_from(NOTICE_URL)
-portal_candidates = [
-    url for url, label in notice_links
-    if "municipios y entidades locales menores con beneficios fiscales" in label.casefold()
-    or "portal tributario" in label.casefold()
-]
-if not portal_candidates:
-    print("No se encontró desde la noticia oficial el enlace al apartado de beneficios fiscales.")
-    for url, label in notice_links:
-        if any(term in label.casefold() for term in ("municipios", "beneficios", "portal tributario")):
-            print("ANCHOR: " + label + " -> " + url)
+accessible: list[tuple[str, list[tuple[str, str]]]] = []
+failures: list[str] = []
+for url in START_URLS:
+    try:
+        accessible.append((url, links_from(url)))
+    except urllib.error.HTTPError as exc:
+        failures.append(f"{exc.code} {url}")
+    except Exception as exc:
+        failures.append(f"{type(exc).__name__} {url}: {exc}")
+
+if not accessible:
+    print("No se pudo acceder a las páginas oficiales de la Junta desde el runner.")
+    print("\n".join(failures))
     sys.exit(2)
 
-portal_url = portal_candidates[0]
-portal_links = links_from(portal_url)
-year_candidates = [
-    url for url, label in portal_links
-    if "vigente desde 01/01/2026" in label.casefold()
-    or "vigente desde 01/01/2026" in url.casefold()
-]
-if not year_candidates:
-    (OUT / "portal-page.html").write_bytes(get(portal_url))
-    print("No se encontró la versión vigente desde 01/01/2026 en el apartado oficial.")
-    for url, label in portal_links:
-        if any(term in label.casefold() for term in ("vigente", "2026", "municipios", "entidades")):
-            print("ANCHOR: " + label + " -> " + url)
+year_pages: list[str] = []
+portal_pages: list[str] = []
+for source_url, links in accessible:
+    if "vigente-desde-01012026" in source_url.casefold():
+        year_pages.append(source_url)
+    for url, label in links:
+        lower_label = label.casefold()
+        if "vigente desde 01/01/2026" in lower_label or "vigente-desde-01012026" in url.casefold():
+            year_pages.append(url)
+        if "municipios y entidades locales menores con beneficios fiscales" in lower_label:
+            portal_pages.append(url)
+
+for portal_url in portal_pages:
+    try:
+        portal_links = links_from(portal_url)
+        for url, label in portal_links:
+            if "vigente desde 01/01/2026" in label.casefold() or "vigente-desde-01012026" in url.casefold():
+                year_pages.append(url)
+    except Exception as exc:
+        failures.append(f"{type(exc).__name__} {portal_url}: {exc}")
+
+year_pages = list(dict.fromkeys(year_pages))
+if not year_pages:
+    print("No se encontró la página oficial vigente desde 01/01/2026.")
+    print("Páginas accesibles:")
+    for source_url, links in accessible:
+        print("PAGE: " + source_url)
+        for url, label in links:
+            if any(term in label.casefold() for term in ("municipios", "beneficios", "vigente", "2026")):
+                print("ANCHOR: " + label + " -> " + url)
+    print("Errores:")
+    print("\n".join(failures))
     sys.exit(3)
 
-year_url = year_candidates[0]
+year_url = year_pages[0]
 year_links = links_from(year_url)
 pdf_candidates = [
     (label, url) for url, label in year_links
-    if "excluid" in label.casefold()
-    and ("10.000" in label or "3.000" in label)
+    if "excluid" in label.casefold() and ("10.000" in label or "3.000" in label)
 ]
 if not pdf_candidates:
-    (OUT / "year-page.html").write_bytes(get(year_url))
-    print("No se encontró el PDF oficial de entidades excluidas en la página 2026.")
+    print("No se encontró el PDF oficial de entidades excluidas en la página 2026: " + year_url)
     for url, label in year_links:
         if any(term in label.casefold() for term in ("excluid", "10.000", "3.000", "municipios")):
             print("ANCHOR: " + label + " -> " + url)
@@ -112,8 +143,6 @@ subprocess.run(["pdftotext", "-layout", str(pdf_path), str(text_path)], check=Tr
 text = text_path.read_text(encoding="utf-8", errors="replace")
 
 metadata = {
-    "official_notice": NOTICE_URL,
-    "portal_page": portal_url,
     "year_page": year_url,
     "source_label": label,
     "source_pdf": pdf_url,
