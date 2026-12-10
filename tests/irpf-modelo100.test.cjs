@@ -94,7 +94,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las seis deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las siete deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -194,4 +194,16 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
   assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)\&\&taxable>25000/);
   assert.match(edge, /andaluciaVeterinaryExpenses>0\&\&taxable>80000/);
   assert.match(edge, /andaluciaCeliacMembers>0\&\&\(community!=="Andalucía"\|\|!andaluciaCeliacEligible\|\|!andaluciaCeliacMedicalId\)/);
+});
+
+
+test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y profesional identificable", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
+  assert.match(edge, /andaluciaCeliacMembers>2/);
+  assert.match(edge, /!andaluciaCeliacEligible/);
+  assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
+  assert.match(edge, /\^\[A-Za-z0-9-\]\+\$/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
 });
