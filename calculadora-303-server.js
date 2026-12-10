@@ -108,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const breakdown = $("break303");
       row(breakdown, "IVA devengado · operaciones interiores y regímenes de inversión", result.outputTotal);
       row(breakdown, "IVA deducible · todas las categorías introducidas", result.inputTotal);
+      row(breakdown, "Saldo previo pendiente de compensar (casilla 110)", result.carry);
       row(breakdown, "Cuotas de períodos anteriores aplicadas (casilla 78)", result.carryApplied);
       row(breakdown, "Saldo de cuotas pendiente para períodos posteriores (casilla 87)", result.carryRemaining);
       row(breakdown, "IVA a la importación pendiente de ingreso (casilla 77)", result.importPending);
