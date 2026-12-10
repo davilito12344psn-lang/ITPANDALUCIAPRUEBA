@@ -447,3 +447,10 @@ Se ha incorporado el informe `docs/RECONSTRUCCION-HISTORIAL-ACTUALIZACIONES-MOTO
 **Resultado principal:** ITP vehículos 38; ITP vivienda 249; IRPF Modelo 100 11; IVA Modelo 303 11; IRPF Modelo 130 7; Modelo 202 10; IVA simplificado/módulos 7; Sociedades/Modelo 200 17; Sucesiones y Donaciones 20; Extranjería 44.
 
 Estos valores son recuentos de commits observados, no números de versión funcional. Antes de asignar el sufijo `.N` se deben agrupar commits por entregas funcionales y separar correcciones, interfaz, seguridad, mantenimiento y documentación. Los motores transversales y monitores quedan pendientes de reconstrucción.
+
+
+## 27. Manifiesto central legible por automatización
+
+Se crea `docs/MANIFIESTO-VERSIONES-MOTORES.json` (código `VER-MANIFEST-001`) como registro estructurado inicial de los 22 códigos canónicos. Incluye rutas conocidas, recuentos históricos observados, estado de línea base y reglas de versionado. Los motores sin reconstrucción histórica quedan marcados expresamente como pendientes; los tres monitores conservan estado de procedencia pendiente.
+
+El manifiesto está validado como JSON. El campo de versión funcional permanece sin asignar y la automatización se declara `DISABLED_PENDING_COMPONENT_OWNERSHIP_AND_DRY_RUN`: es una estructura preparada para el futuro, no un workflow activado ni un cambio de código funcional.
