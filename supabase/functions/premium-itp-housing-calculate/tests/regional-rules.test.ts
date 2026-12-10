@@ -145,6 +145,7 @@ Deno.test("Castilla-La Mancha: el valor declarado se compara con el valor de ref
 
 Deno.test("Castilla-La Mancha: todos los adquirentes y acreditaciones personales se validan", () => {
   assert(engine.includes("&&clmAllBuyersEligible&&"), "El artículo 22.2 exige que todos los adquirentes cumplan los requisitos.");
+  assert(engine.includes("clmResidenceCommitment") && client.includes("clmResidenceCommitment:") && html.includes('id="house-premium-clm-residence-commitment"'), "La vivienda debe ocuparse en 12 meses y mantenerse al menos 3 años, salvo excepciones legales.");
   assert(engine.includes("age>0&&age<36&&clmAllBuyersUnder36"), "El 3 % para menores de 36 años exige que todos los adquirentes sean menores de 36.");
   assert(client.includes("clmAllBuyersUnder36:") && html.includes('id="house-premium-clm-all-buyers-under36"'), "La interfaz debe confirmar y enviar la edad de todos los adquirentes.");
   assert(engine.includes('profile==="family"&&clmFamilyTitle') && engine.includes('profile==="singleParent"&&clmSingleParentTitle') && engine.includes('profile==="disability65"&&clmDisabilityProof'), "Los tipos personales del 5 % requieren la acreditación correspondiente.");
