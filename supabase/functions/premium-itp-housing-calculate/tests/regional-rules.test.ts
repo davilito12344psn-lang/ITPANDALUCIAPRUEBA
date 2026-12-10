@@ -137,6 +137,14 @@ Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no e
     "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
 });
 
+Deno.test("Cantabria: discapacidad en copropiedad usa el umbral especial de usufructo y no exige discapacidad a todos", () => {
+  assert(engine.includes("cantabriaDisabilityShareOk=x.cantabriaDisabilityShareOk===true"), "El servidor debe recibir la confirmación del umbral legal de participación.");
+  assert(engine.includes('profile==="disability33to65"?cantabriaDisabilityShareOk:cantabriaAllBuyers'), "El 4 % por discapacidad del 33 % al 64 % debe usar la regla específica de copropiedad.");
+  assert(engine.includes('profile==="disability65"&&cantabriaDisability65Proof&&cantabriaDisabilityShareOk'), "El 3 % por discapacidad ≥65 % debe usar la regla específica de copropiedad.");
+  assert(html.includes("house-premium-cantabria-disability-share-ok"), "La interfaz debe explicar el umbral del usufructo vitalicio.");
+  assert(client.includes("cantabriaDisabilityShareOk:"), "El cliente debe enviar la confirmación al servidor.");
+});
+
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
   assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
