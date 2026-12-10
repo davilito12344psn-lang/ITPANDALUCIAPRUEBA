@@ -146,7 +146,7 @@ Deno.test("Cantabria: discapacidad en copropiedad usa el umbral especial de usuf
 });
 
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
-  assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
+  assert(html.includes("house-premium-eligible-share") && html.includes("participación de los compradores que cumplen los requisitos"), "La interfaz debe permitir separar la participación de los adquirentes que cumplen los requisitos.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
   assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
 });
