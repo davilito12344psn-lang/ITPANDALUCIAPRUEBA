@@ -177,7 +177,7 @@ Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente 
   assert(client.includes("clmRuralStatus:") && html.includes('id="house-premium-clm-rural-status"'), "El formulario debe enviar la declaración de clasificación rural CLM.");
   assert(engine.includes('date<"2026-03-31"&&use==="habitual"&&firstHome'), "Los devengos anteriores a la reforma deben derivarse a revisión histórica.");
   assert(engine.includes("propertyValue<=180000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "El bloqueo histórico debe reconocer el antiguo límite de 180.000 € y las condiciones hipotecarias previas.");
-  assert(html.includes("No se aplicará un tipo rural hasta integrar la clasificación vigente"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
+  assert(html.includes("si el municipio es rural o no puedes verificarlo, el cálculo reducido se deriva a revisión"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
 });
 
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
