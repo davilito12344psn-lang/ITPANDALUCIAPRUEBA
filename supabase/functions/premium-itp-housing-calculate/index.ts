@@ -179,7 +179,7 @@ function calc(x:Record<string,unknown>){
  }
  case "canarias": {
   const canariasResult=calculateCanariasHousingITP({
-    base,use,profile,eligibleBuyerShare,
+    date,base,use,profile,eligibleBuyerShare,
     canariasNoHome,canariasPriorHomeSold,canariasMinimumFamily,canariasIncome,canariasSavingsIncome,
     canariasFamilyExtra,canariasFamilyTitle,canariasVpoCertificate,canariasVawg,
     canariasNoOtherProperty,canariasAuction,canariasDisabilityProof,
