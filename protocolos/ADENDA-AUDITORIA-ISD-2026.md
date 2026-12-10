@@ -423,7 +423,7 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 
 ## 27. Estado de integración y control de cambios
 
-En la última comparación con `main`, la rama de auditoría contiene 102 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+En la última comparación con `main`, la rama de auditoría contiene 103 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
 
 Los cambios ISD de esta rama afectan a 11 archivos:
 - HTML y JavaScript del simulador.
@@ -463,10 +463,12 @@ El workflow `.github/workflows/isd-tests.yml` se ha ejecutado en GitHub Actions 
 - **Corrección:** se actualizó la expectativa del test, sin revertir la corrección jurídica/técnica del motor.
 - **Ejecución 14:** finalizada correctamente. Resultado: **13 pruebas superadas, 0 fallidas**. Incluye 4 pruebas monetarias, 6 de reglas de donaciones y 3 de adquisición hereditaria.
 - **Ejecución 15:** finalizada correctamente tras actualizar el workflow. Resultado satisfactorio.
+- **Ejecución 17:** repetición posterior a la corrección de validación de fechas del cliente. Finalizada correctamente con **13 pruebas superadas y 0 fallidas**.
 
 Referencias de ejecución:
 - Run 14: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479805704
 - Run 15: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479825143
+- Run 17: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479904362
 
 **Alcance de esta aprobación:** únicamente las tres suites unitarias Deno enumeradas en el workflow. No acredita la compilación ni invocación integral de la Edge Function, el comportamiento DOM del simulador, la integración con Supabase, el cálculo de supuestos sucesorios complejos ni la aptitud para presentar autoliquidaciones. No se ha desplegado ni fusionado a producción.
 
