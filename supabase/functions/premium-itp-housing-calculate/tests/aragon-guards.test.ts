@@ -245,7 +245,7 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
 Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias para validar el régimen rural", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("Orden VFL/1310/2026"), "La interfaz debe identificar la actualización oficial de asentamientos publicada en septiembre de 2026.");
-  assert(html.includes("ISDT oficial por asentamientos (XLSX)"), "La interfaz debe enlazar el índice oficial a nivel de asentamiento, no sustituirlo por datos municipales.");
+  assert(html.includes("ISDT oficial por asentamientos (valores 2021 vigentes, XLSX)"), "La interfaz debe enlazar el índice oficial a nivel de asentamiento, no sustituirlo por datos municipales.");
   assert(html.includes("isdt_asentamientos_01.xlsx"), "El enlace debe apuntar al recurso oficial de Open Data Aragón.");
   assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
     "La bonificación rural no debe calcularse hasta validar conjuntamente asentamiento, ISDT y criterio tributario.");
