@@ -1226,3 +1226,26 @@ test("Asturias 2025: gastos vitales, tramos de edad, límite de renta y casilla 
   assert.equal(deduction(36, 1800, 28000, false), 0);
   assert.equal(deduction(30, 1800, 28000.01, true), 0);
 });
+
+
+test("Asturias 2025: transporte público nominal en concejo de riesgo, casilla 0813", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasTransportDeduction=community==="Asturias"&&asturiasTransportEligible&&net<=35000\?round2\(Math\.min\(asturiasTransportExpenses,100\)\):0/);
+  assert.match(edge, /modelo100Boxes\["0813"\]=asturiasTransportDeduction/);
+  assert.match(edge, /asturiasTransportExpenses>0&&net>35000/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\)/);
+  assert.match(client, /asturiasTransportExpenses: num\("asturias-transport-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasTransportDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-transport-expenses"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-transport-expenses"/);
+  assert.match(basic, /asturiasTransportDeduction=community==="Asturias"&&asturiasTransportEligible&&net<=35000\?round2\(Math\.min\(asturiasTransportExpenses,100\)\):0/);
+  const deduction = (expense, income, eligible) => eligible && income <= 35000 ? Math.min(expense, 100) : 0;
+  assert.equal(deduction(80, 35000, true), 80);
+  assert.equal(deduction(180, 35000, true), 100);
+  assert.equal(deduction(180, 35000.01, true), 0);
+  assert.equal(deduction(180, 25000, false), 0);
+});
