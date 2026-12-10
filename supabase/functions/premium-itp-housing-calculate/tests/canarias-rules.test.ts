@@ -55,6 +55,13 @@ Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tri
   near(calculate({ canariasTpoConfirmed: true, use: "other" }).tax, 11700, "Con confirmación expresa mantiene el tipo general del 6,5 %");
 });
 
+Deno.test("Canarias: la confirmación TPO está conectada entre formulario, cliente y Edge Function", () => {
+  assert(html.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox"'), "El formulario debe exigir una confirmación expresa y no premarcada.");
+  assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El cliente debe enviar la confirmación seleccionada.");
+  assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), "La Edge Function debe interpretar la confirmación como un booleano estricto.");
+  assert(engine.includes("if(!canariasTpoConfirmed)"), "La Edge Function debe bloquear operaciones sin confirmación TPO.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
