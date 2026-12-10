@@ -24,7 +24,7 @@
     cantabria:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",
     "castilla-la-mancha":"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
     "castilla-leon":"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",
-    cataluna:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
+    cataluna:"https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/",
     extremadura:"https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159",
     galicia:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",
     madrid:"https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068",
@@ -62,7 +62,7 @@
       case "cantabria": return {tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};
       case "castilla-la-mancha": return {tax:base*.09,rate:.09,label:"Tipo general del 9 %",source:"Ley 8/2013, art. 19"};
       case "castilla-leon": {const t=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;return {tax:t,rate:effective(t,base),label:"8 % hasta 250.000 € y 10 % sobre el exceso",source:"D. Legislativo 1/2013, art. 25"};}
-      case "cataluna": {const t=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tarifa general progresiva: 10 % hasta 600.000 €, 11 % entre 600.000 y 900.000 €, 12 % entre 900.000 y 1.500.000 € y 13 % sobre el exceso",source:"D. Legislativo 1/2024, art. 641-1.1, redacción del Decreto-ley 5/2025"};}
+      case "cataluna": {const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);const mean=totalTax/total;const tax=base*mean;return {tax,rate:mean,label:"Tarifa general progresiva catalana calculada sobre el valor total del inmueble y aplicada a la base de la participación: 10 % hasta 600.000 €, 11 % entre 600.000 y 900.000 €, 12 % entre 900.000 y 1.500.000 € y 13 % sobre el exceso",source:"ATC · tarifas TPO vigentes · D. Legislativo 1/2024, libro sexto, título I, capítulo IV",note:"En compras de participaciones, el tipo medio se determina atendiendo al valor total del inmueble y se aplica a la base imponible de cada adquirente. Verifica los datos de todos los compradores y el valor fiscal total."};}
       case "extremadura": {const t=progressive(base,[[360000,.08],[600000,.10],[Infinity,.11]]);return {tax:t,rate:effective(t,base),label:"Escala general extremeña por tramos",source:"D. Legislativo 1/2018, art. 36"};}
       case "galicia": return {tax:base*.08,rate:.08,label:"Tipo general gallego del 8 %; posible 7 % para vivienda habitual con límites de precio y patrimonio",source:"D. Legislativo 1/2011, art. 14, redacción 27-3-2026"};
       case "madrid": return {tax:base*.06,rate:.06,label:"Tipo general madrileño del 6 %",source:"D. Legislativo 1/2010, art. 28"};
