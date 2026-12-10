@@ -8,6 +8,7 @@ on:
       - "calculadora-303-server.js"
       - "calculadora-303-ui.js"
       - "supabase/functions/premium-modelo303-calculate/index.ts"
+      - "tests/modelo303-ui.test.mjs"
       - ".github/workflows/modelo303-check.yml"
 
 jobs:
@@ -27,3 +28,4 @@ jobs:
           node --check calculadora-303-free-preview.js
           node --check calculadora-303-server.js
           node --check calculadora-303-ui.js
+          node --test tests/modelo303-ui.test.mjs
