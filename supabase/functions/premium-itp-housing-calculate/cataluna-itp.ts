@@ -23,7 +23,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     throw new Error("Cataluña: indica la base de la participación y el valor fiscal total del inmueble.");
   if (!Number.isFinite(eligibleBuyerShare)||eligibleBuyerShare<0||eligibleBuyerShare>1)
     throw new Error("Cataluña: porcentaje de participación elegible fuera de rango.");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(Date.parse(date+"T00:00:00Z")))
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(Date.parse(date+"T00:00:00Z"))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)
     throw new Error("Cataluña: fecha de devengo no válida.");
   if (base > propertyValue + .01)
     throw new Error("Cataluña: la base de la participación no puede superar el valor fiscal total del inmueble.");
