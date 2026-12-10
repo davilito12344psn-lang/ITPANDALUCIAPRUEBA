@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "rulesetId": "ES-ITP-VEHICULOS-2026-12-10",
   "tax": "ITP-TPO",
-  "scope": "Compraventas onerosas de vehículos usados entre particulares. El punto de conexión ordinario para persona física es la residencia habitual del adquirente; para persona jurídica, domicilio fiscal, sin perjuicio de reglas forales.",
+  "scope": "Compraventas onerosas de vehículos usados entre particulares. El punto de conexión ordinario para persona física es la residencia habitual del adquirente; para persona jurídica, domicilio fiscal, sin perjuicio de reglas forales. Los adquirentes no residentes, operaciones sujetas a IVA, donaciones, herencias y categorías no clasificadas se derivan a revisión manual.",
   "effectiveFrom": "2026-01-01",
   "effectiveTo": "2026-12-31",
   "verifiedAt": "2026-12-10",
@@ -665,5 +665,12 @@
     "schedule": "Cada 4 horas (cron legal-normative-monitor-every-4h)",
     "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado.",
     "cronExpression": "0 */4 * * *"
-  }
+  },
+  "limitations": [
+    "Vigencia exclusiva para devengos de 2026.",
+    "Solo compraventas onerosas con vendedor particular.",
+    "No calcula adquisiciones de no residentes; exige revisar el punto de conexión internacional.",
+    "No calcula operaciones sujetas a IVA, donaciones, herencias ni clases de vehículo no identificadas.",
+    "No sustituye la consulta de la tabla oficial de valoración exacta ni el asesoramiento ante una comprobación de valores."
+  ]
 }
