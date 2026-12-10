@@ -340,3 +340,25 @@ Por tanto, el código desplegado se ha **recuperado como evidencia de producció
 ### 11.12 Estado de control tras recuperar evidencia de producción
 
 En la última consulta de seguimiento, la PR 75 permanece abierta, en borrador, sin fusionar y con un único archivo documental modificado. Head: `c0789eb507d136f8e31d3eb4cf41e7dd02babbeb`. La comparación con `main` devuelve `diverged`, 12 commits ahead y 11 behind, con merge base `fba7fa278e932db297af41336b1c667bdbc813df`. El head documental más reciente no tenía una ejecución de workflow asociada devuelta por la consulta de GitHub. No se realizó rebase, merge ni actualización de `main`.
+
+
+### 11.13 Revisión adicional de migraciones registradas, RPC y catálogo normativo
+
+La consulta directa a `supabase_migrations.schema_migrations` confirma que la base de datos registra cinco migraciones relacionadas con estos monitores:
+- `20261208232810` `boe_modelo303_daily_normative_monitor`
+- `20261208233444` `official_tax_pages_monitor`
+- `20261209011649` `create_central_legal_normative_monitor`
+- `20261209011829` `store_full_legal_text_and_article_versions`
+- `20261209013310` `add_boe_daily_sumario_discovery`
+
+La existencia de esas entradas demuestra que las migraciones se aplicaron en la base de datos; no permite recuperar su texto SQL original desde el registro. Las rutas de archivo correspondientes no se localizaron en `main` durante esta revisión. No se recrearon migraciones aproximadas ni se aplicó DDL.
+
+**Modelo de datos jurídico:** se confirmaron las tablas de fuentes, ejecuciones, eventos y artículos. Hay 1.790 artículos capturados de 20 fuentes distintas en `public.legal_normative_articles`, entre el 9 y el 10 de diciembre de 2026. La tabla de artículos tiene unicidad por `(source_id, article_ref, content_hash)`, índice por `(source_id, article_ref)` y trigger posterior a INSERT/UPDATE que invalida asesoramiento jurídico obsoleto cuando cambia un artículo. Los identificadores de eventos, ejecuciones y artículos son columnas identity; no se observó un problema de generación de IDs.
+
+**Hallazgo de permisos que requiere aclaración:** `private.modelo303_normative_status_data()` es `SECURITY DEFINER`, fija `search_path` vacío y tiene EXECUTE concedido a `anon` y `authenticated`. La función devuelve únicamente datos agregados del monitor (última revisión, estado, documentos escaneados, número de eventos pendientes y fecha de publicación más reciente), no el texto de expedientes ni el contenido de artículos. Sin embargo, la exposición real depende de si el esquema `private` está incluido en los esquemas expuestos por PostgREST, dato que sigue sin confirmarse. No se ha demostrado acceso remoto ni se ha probado la RPC desde un cliente. Recomendación: confirmar `pgrst.db_schemas`; si `private` está expuesto o no hay necesidad funcional, revocar EXECUTE a `anon` y `authenticated` y mantenerlo solo en roles internos. No se cambió ningún permiso.
+
+**ACL de las RPC de escritura/verificación:** `record_boe_modelo303_monitor_scan(jsonb,jsonb)`, `record_official_tax_page_snapshot(jsonb)` y `verify_boe_modelo303_monitor_token(text)` son `SECURITY DEFINER`, fijan `search_path` vacío y solo permiten EXECUTE a `postgres` y `service_role`; no se concede EXECUTE a `anon` ni `authenticated`. Esto reduce el riesgo de invocación directa desde clientes, aunque la clave de servicio en el runtime sigue siendo una credencial de alto privilegio.
+
+**Estado cron confirmado:** se verificó de nuevo que `boe-modelo303-daily-check` (cada cuatro horas) está inactivo, mientras `official-tax-pages-check` y `legal-normative-monitor-every-4h` están activos. La base registra 19 fuentes comprobadas y 1 cambio en la ejecución jurídica 31, completada correctamente el 10-12-2026 a las 08:00 UTC. El catálogo incluye fuentes oficiales de BOE, AEAT, Hacienda, Migraciones y normativa autonómica para ITP de vehículos; las fuentes con límites de recursos o timeouts permanecen desactivadas con motivo registrado.
+
+**Pendientes de esta fase:** recuperar los cinco SQL de migración desde el repositorio/artefactos originales o reconstruirlos solo como migraciones nuevas y revisadas, no como sustitutos silenciosos; verificar la exposición real de `private`; decidir si el estado agregado del monitor debe ser público; y obtener confirmación funcional sobre el cron BOE inactivo. Ninguna de estas acciones se ha ejecutado sobre producción.
