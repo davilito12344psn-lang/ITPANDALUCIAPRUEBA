@@ -56,7 +56,7 @@ Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor supe
 - Mujeres víctimas de violencia de género.
 - Segundas o ulteriores transmisiones de viviendas situadas en zonas rurales en riesgo de despoblación.
 
-La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente.
+La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente. En compras con varios adquirentes, el simulador exige que todos cumplan el supuesto para aplicar el tipo automáticamente; si solo algunos reúnen los requisitos, deriva la distribución de la cuota a revisión individual.
 
 **Criterio rural vigente para devengos de 2026:** la Ley 5/2025 modificó el artículo 32 bis.1 para incluir segundas o ulteriores transmisiones de vivienda habitual situadas en zonas rurales de concejos clasificados en riesgo de despoblamiento o en crisis demográfica conforme al Decreto 83/2025. Suprimió el antiguo apartado 4, por lo que ya no se utiliza el umbral anterior de 20.000 habitantes y caída del 10 % desde 2000. La clasificación oficial del Principado identifica 23 concejos en riesgo y 30 en crisis (53 en total); la calculadora solicita el concejo y lo valida en el servidor contra esa relación oficial.
 
