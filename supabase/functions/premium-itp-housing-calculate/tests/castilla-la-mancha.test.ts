@@ -43,6 +43,17 @@ Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables
   assert(html.includes('id="house-premium-clm-annexes-status"') && client.includes("clmAnnexesStatus:"), "La presencia de anejos debe transmitirse al servidor.");
 });
 
+Deno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipos por cuotas", () => {
+  assert(engine.includes('clmOldestBuyerAge>0&&clmOldestBuyerAge<36'), "El 3 % requiere que todos los adquirentes sean menores de 36; se usa la edad máxima.");
+  assert(engine.includes("clmAllBuyersPersonalBenefit"), "El 5 % requiere que todos los adquirentes cumplan la condición personal.");
+  assert(html.includes("no se pueden combinar tipos distintos por porcentajes de propiedad"), "La interfaz debe advertir que no se combinan tipos por cuotas.");
+});
+
+Deno.test("CLM: el límite de 240.000 € excluye impuestos y gastos accesorios", () => {
+  assert(html.includes("límite de 240.000 €"), "La interfaz debe explicar el límite legal.");
+  assert(engine.includes("propertyValue<=240000"), "El motor debe mantener el tope de valor total de vivienda.");
+});
+
 Deno.test("CLM: referencia catastral y tasación sin referencia siguen ramas distintas", () => {
   assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)"), "Con valor de referencia se contrasta el declarado; sin él se exige tasación y valor íntegro suficiente.");
   assert(html.includes("introduce también la tasación del 100 % de la vivienda"), "La interfaz debe pedir la tasación total cuando proceda.");
