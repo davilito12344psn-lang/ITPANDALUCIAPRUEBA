@@ -730,19 +730,20 @@ test("Aragón 2025: libros/material escolar aplica límites por hijo y familia n
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /taxable<=6500\?50:taxable<=10000\?37\.5:taxable<=26000\?25:0/);
-  assert.match(edge, /taxable<=26000\?75:0/);
+  assert.match(edge, /net<=6500\?50:net<=10000\?37\.5:net<=12500\?25:0/);
+  assert.match(edge, /net<=30000\?75:0/);
   assert.match(edge, /Math\.min\(aragonSchoolBookExpenses,aragonSchoolBookLimitPerChild\)/);
   assert.match(edge, /modelo100Boxes\["0875"\]=aragonSchoolBookDeduction/);
   assert.match(client, /aragonSchoolBookChildren: num/);
   assert.match(client, /result\.aragonSchoolBookDeduction/);
   assert.match(premium, /id="aragon-school-books-ok"/);
-  const cap = (base, expense, large) => Math.min(expense,large?(base<=26000?75:0):(base<=6500?50:base<=10000?37.5:base<=26000?25:0));
+  const cap = (base, expense, large) => Math.min(expense,large?(base<=30000?75:0):(base<=6500?50:base<=10000?37.5:base<=12500?25:0));
   assert.equal(cap(6000,300,false),50);
   assert.equal(cap(9000,300,false),37.5);
-  assert.equal(cap(18000,300,false),25);
+  assert.equal(cap(12000,300,false),25);
+  assert.equal(cap(18000,300,false),0);
   assert.equal(cap(25000,300,true),75);
-  assert.equal(cap(27000,300,true),0);
+  assert.equal(cap(31000,300,true),0);
 });
 
 test("Asturias 2025: escala autonómica y mínimo personal propio coinciden con AEAT", () => {
@@ -891,6 +892,7 @@ test("Ceuta y Melilla 2025: escala especial idéntica y mínimo personal estatal
 });
 
 test("Aragón 2025: validaciones de vivienda rural y dación no leen net antes de declararlo", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const netDeclaration = edge.indexOf("const net=round2(Math.max(0,rnt-otherExpenses))");
   const ruralValidation = edge.indexOf("aragonRuralHomeAmount>0&&net-5550-aragonAgeMinimum-stateDescendantMinimum>21000");
   const dationValidation = edge.indexOf("aragonDationRent>0&&net>15000");
@@ -899,6 +901,8 @@ test("Aragón 2025: validaciones de vivienda rural y dación no leen net antes d
   assert.ok(dationValidation > netDeclaration);
 });
 test("Aragón 2025: libros escolares usa límites individuales 6.500/10.000/12.500 y familia numerosa 30.000", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /aragonSchoolBookLargeFamily\?\(net<=30000\?75:0\):\(net<=6500\?50:net<=10000\?37\.5:net<=12500\?25:0\)/);
   assert.match(html, /25 € si ≤12\.500 €; familia numerosa, 75 € si ≤30\.000 €/);
 });
