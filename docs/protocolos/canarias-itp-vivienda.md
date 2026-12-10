@@ -322,3 +322,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - El commit posterior `e7ab2a22d48c1ef629f259d78f829dcf99f641bb` solo documenta la cobertura ampliada en el workflow; no cambia el motor ni los tests.
 - Comprobación del proyecto Supabase remoto: la función `premium-itp-housing-calculate` está activa en versión 200 y su código desplegado no contiene todavía el módulo Canarias de esta rama. No se ha desplegado ni modificado la función remota.
 - Estado: pendiente CodeQL/revisión de seguridad independiente, prueba real del endpoint con usuario Premium de prueba y aprobación del coordinador. No integrar ni desplegar desde esta rama divergente.
+
+### Compatibilidad de beneficios — no acumulación indebida — 10/12/2026
+- Suite ampliada de 27 a **28 pruebas**.
+- Nueva regresión: la bonificación del 20 % del art. 35 solo reduce la cuota calculada al 5 % del art. 31; no se aplica encima del tipo personal del 1 % del art. 32. Con familia numerosa elegible y además vía de violencia de género marcada, prevalece el 1 % y no se acumula una segunda bonificación sobre esa cuota.
+- GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **28 pruebas superadas, 0 fallidas**.
+- Commit de código probado: `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`.
