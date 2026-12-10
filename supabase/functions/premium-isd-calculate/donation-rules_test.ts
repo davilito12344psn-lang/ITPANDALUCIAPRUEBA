@@ -246,7 +246,7 @@ const individualBusinessTransfer = {
   donorExercisedActivityHabituallyPersonallyAndDirectly:true,
   donorReceivedActivityIncome:true,
   donorRetiredOrAbsolutelyIncapacitated:false,
-  qualifyingRelativeContinuesActivityIfDonorRetired:false,
+  eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired:false,
   recipientMaintainsAcquiredAssetsForThreeYears:true,
   valuationReviewedUnderArticle11WealthTaxLaw:true,
   groupIVEmploymentOrServiceContractCurrent:false,
@@ -263,7 +263,8 @@ Deno.test("article 35 inter vivos business transfer applies 99% only to reviewed
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorReceivedActivityIncome:false}).eligible,false,"no activity income");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,recipientMaintainsAcquiredAssetsForThreeYears:false}).eligible,false,"assets not maintained three years");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,valuationReviewedUnderArticle11WealthTaxLaw:false}).eligible,false,"net valuation not reviewed");
-  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,qualifyingRelativeContinuesActivityIfDonorRetired:false}).eligible,false,"retired donor exception not evidenced");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,donorExercisedActivityHabituallyPersonallyAndDirectly:false,donorReceivedActivityIncome:false,eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired:true}).eligible,true,"retired donor exception with eligible relative operating activity");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired:false}).eligible,false,"retired donor exception not evidenced");
 });
 
 Deno.test("article 35 group IV requires current contract, five years seniority and three years management",()=>{
