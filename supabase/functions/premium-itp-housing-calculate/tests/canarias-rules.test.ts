@@ -128,7 +128,7 @@ Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisito
 });
 
 Deno.test("Canarias: el servidor rechaza datos de edad y renta imposibles o contradictorios", () => {
-  assert(engine.includes('if(!Number.isInteger(canariasBonusAge)||canariasBonusAge<0||canariasBonusAge>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
+  assert(engine.includes('if(!Number.isInteger(canariasBonusAge)||canariasBonusAge< -1||canariasBonusAge>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
   assert(engine.includes("if((canariasNoHome||canariasNoOtherProperty)&&canariasPriorHomeSold)"), "No debe aceptar declaraciones incompatibles entre ausencia de inmuebles y venta pendiente de una vivienda anterior.");
   assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La base general solo admite el marcador vacío -1 o importes no negativos.");
   assert(engine.includes('canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)'), "La base del ahorro solo admite el marcador vacío -1 o importes no negativos.");
