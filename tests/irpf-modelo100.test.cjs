@@ -1196,3 +1196,32 @@ test("Asturias 2025: deducción celíaca propia, límite de renta y casillas Mod
   assert.equal(deduction(20000, true, false, true), 0);
   assert.equal(deduction(20000, true, true, false), 0);
 });
+
+
+test("Asturias 2025: gastos vitales, tramos de edad, límite de renta y casilla 1630", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasVitalCap=age<=26\?2000:age<=31\?1500:age<=36\?1000:0/);
+  assert.match(edge, /asturiasVitalDeduction=community==="Asturias"&&asturiasVitalEligible&&net<=28000\?round2\(Math\.min\(asturiasVitalExpenses,asturiasVitalCap\)\):0/);
+  assert.match(edge, /modelo100Boxes\["1630"\]=asturiasVitalDeduction/);
+  assert.match(edge, /asturiasVitalExpenses>0&&net>28000/);
+  assert.match(edge, /asturiasDeductionsTotal>regionalQuota/);
+  assert.match(client, /asturiasVitalExpenses: num\("asturias-vital-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasVitalDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-vital-expenses"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-vital-expenses"/);
+  assert.match(basic, /asturiasVitalCap=age<=26\?2000:age<=31\?1500:age<=36\?1000:0/);
+  const cap = age => age <= 26 ? 2000 : age <= 31 ? 1500 : age <= 36 ? 1000 : 0;
+  const deduction = (age, expenses, base, confirmed) => confirmed && base <= 28000 ? Math.min(expenses, cap(age)) : 0;
+  assert.equal(deduction(25, 2600, 28000, true), 2000);
+  assert.equal(deduction(26, 2600, 28000, true), 2000);
+  assert.equal(deduction(27, 1800, 28000, true), 1500);
+  assert.equal(deduction(31, 1800, 28000, true), 1500);
+  assert.equal(deduction(32, 1800, 28000, true), 1000);
+  assert.equal(deduction(36, 1800, 28000, true), 1000);
+  assert.equal(deduction(36, 1800, 28000, false), 0);
+  assert.equal(deduction(30, 1800, 28000.01, true), 0);
+});
