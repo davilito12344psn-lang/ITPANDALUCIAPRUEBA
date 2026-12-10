@@ -131,6 +131,8 @@ Deno.serve(async (req: Request) => {
       const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
+      const importPendingEligible = flag(x.importPendingEligible);
+      if (importPending > 0 && !importPendingEligible) throw new Error("Para aplicar la casilla 77 debes confirmar que cumples los requisitos del artículo 74.1 del Reglamento del IVA.");
       const art80Adjustment = amount(x.art80Adjustment ?? 0, "regularización artículo 80.Cinco.5.ª", -1000000000);
       const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
       const fuelAdvance = amount(x.fuelAdvance ?? 0, "pago a cuenta hidrocarburos");
@@ -162,7 +164,7 @@ Deno.serve(async (req: Request) => {
         recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
         outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, fuelAdvance, fuelAdvanceEligible, result69, sinActivity,
-        importPending, annualAdjustment, result,
+        importPending, importPendingEligible, annualAdjustment, result,
         message: sinActivity ? "Sin actividad: no se han devengado ni soportado cuotas durante el período."
           : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
