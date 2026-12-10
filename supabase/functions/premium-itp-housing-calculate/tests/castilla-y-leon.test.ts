@@ -44,6 +44,8 @@ Deno.test("CYL: discapacidad requiere grado igual o superior al 65 % y acreditac
 Deno.test("CYL: venta de vivienda anterior se controla por fecha dentro de un año", () => {
   assert(block.includes('priorSaleDate>=date&&priorSaleDate<=saleDeadline'), "La fecha efectiva debe estar dentro del año siguiente al devengo.");
   assert(block.includes('cylPriorHomeOwned'), "La regla debe controlar la titularidad de alguna vivienda, no solo una vivienda habitual.");
+  assert(block.includes('const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned'), "La obligación de venta debe aplicarse a cualquier tipo reducido si concurre familia numerosa o discapacidad y titularidad previa.");
+  assert(block.includes('allAcquirersEligible&&priorSaleOk'), "La venta previa debe ser una condición común incluso si se aplica otro perfil reducido.");
   assert(html.includes('house-premium-cyl-prior-home-sale-date'), "La interfaz debe solicitar fecha de venta.");
   assert(client.includes('cylPriorHomeSaleDate:'), "El cliente debe enviar la fecha de venta.");
 });
