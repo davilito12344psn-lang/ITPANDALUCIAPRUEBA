@@ -153,3 +153,7 @@ La Edge Function y el control Premium de esta rama se han preparado para aceptar
 ## Visualización de casillas soportadas en Premium
 
 La vista de resultados Premium ahora exige los importes de las deducciones de guardería, clases de apoyo y formación para autonomía de Aragón, los presenta individualmente y calcula el total autonómico aragonés. Además, muestra las casillas del Modelo 100 con importe positivo que el motor sí ha calculado (por ejemplo, 0414, 0727 y las casillas autonómicas habilitadas). El renderizado utiliza textContent y no inserta HTML procedente de la respuesta. Esta vista es un resumen parcial de casillas calculadas, no un formulario D-100 completo ni una validación de presentación.
+
+## Hallazgo de seguridad en el backend activo (solo lectura)
+
+La inspección de solo lectura del proyecto Supabase activo confirma que la Edge Function `premium-access` (versión 10) comprueba suspensión, propietario y MFA, pero la Edge Function `premium-irpf-calculate` activa (versión 7) solo verifica el perfil y la membresía. Por ello, un usuario con nivel Premium que esté suspendido podría intentar invocar directamente la función de cálculo aunque la interfaz le oculte el área Premium. También falta en la función activa la herencia del rango «profesional». La rama de auditoría incorpora la misma comprobación de propietario, suspensión y MFA en el backend de cálculo y permite el rango profesional, pero no se ha desplegado. Hasta que se autorice y realice el despliegue, la protección visual no sustituye al control de acceso del servidor.
