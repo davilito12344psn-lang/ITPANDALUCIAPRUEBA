@@ -449,6 +449,7 @@ test("Aragón 2025: inversión MAB aplica 20%, máximo 10.000 €, y completa ca
   assert.match(client, /aragonMabInvestment1: num/);
   assert.match(client, /aragonMabNif1:/);
   assert.match(basic, /Math\.min\(\(aragonMabAmount1\+aragonMabAmount2\)\*\.20,10000\)/);
+  assert.match(basic, /gross-ceutaMelillaDeduction-aragonDeductionsTotal-workIncomeDeduction-withheld/);
   assert.match(html, /id="aragon-mab-nif1"/);
   const deduction = investment => Math.min(investment * .20, 10000);
   assert.equal(deduction(10000), 2000);
