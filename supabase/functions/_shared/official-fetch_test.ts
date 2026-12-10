@@ -31,3 +31,15 @@ Deno.test("accepts bounded official response and disables redirects", async () =
     assertEquals(redirect, "error");
   } finally { globalThis.fetch = original; }
 });
+
+Deno.test("returns an explicitly allowed 404 even when the response has no body", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(null, { status: 404 });
+  try {
+    const result = await fetchOfficialText("https://www.boe.es/a", ["www.boe.es"], {
+      maxBytes: 10, timeoutMs: 1000, allowedStatuses: [404],
+    });
+    assertEquals(result.response.status, 404);
+    assertEquals(result.text, "");
+  } finally { globalThis.fetch = original; }
+});
