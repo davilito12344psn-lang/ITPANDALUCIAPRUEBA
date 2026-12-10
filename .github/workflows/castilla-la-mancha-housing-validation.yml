@@ -43,8 +43,10 @@ jobs:
     name: Extract official CLM territorial attributes
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout PR branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Install Deno
         uses: denoland/setup-deno@v2
         with:
