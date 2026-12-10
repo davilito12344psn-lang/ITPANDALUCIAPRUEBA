@@ -52,7 +52,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Retrieve all ArcGIS records with pagination
-        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts scripts/clm/fetch-arcgis-itp-catalog.ts
+        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts,supabase/functions/premium-itp-housing-calculate/data scripts/clm/fetch-arcgis-itp-catalog.ts
       - name: Upload source snapshot for audit
         uses: actions/upload-artifact@v4
         with:
