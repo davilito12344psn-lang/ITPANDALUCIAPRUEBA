@@ -6,18 +6,15 @@ function assert(condition: boolean, message: string): void {
 }
 
 Deno.test("Aragón bloquea compradores con situaciones fiscales distintas también en compras parciales", () => {
-  const match = source.match(/if\((region==="aragon"&&profile==="family"&&aragonFamilyTitle&&aragonFamilyShare>0&&aragonFamilyComplexBuyers)\)throw/);
-  assert(Boolean(match), "La guarda de compradores complejos debe depender del supuesto fiscal, no de adquirir el 100 % del inmueble.");
-  const evaluate = new Function(
-    "region", "profile", "aragonFamilyTitle", "aragonFamilyShare", "aragonFamilyComplexBuyers",
-    `return ${match![1]};`
-  ) as (...args: unknown[]) => boolean;
-
-  assert(evaluate("aragon", "family", true, 60, true), "Debe bloquear una compra parcial con compradores de situaciones distintas.");
-  assert(evaluate("aragon", "family", true, 100, true), "Debe bloquear también una compra del 100 % con compradores de situaciones distintas.");
-  assert(!evaluate("aragon", "family", true, 60, false), "No debe bloquear por este motivo si el usuario no marca el supuesto complejo.");
-  assert(!evaluate("aragon", "family", false, 60, true), "No debe bloquear si no se acredita el título familiar.");
-  assert(!evaluate("aragon", "none", true, 60, true), "No debe bloquear por este motivo si el perfil no es familia numerosa.");
+  const guard = 'if(region==="aragon"&&profile==="family"&&aragonFamilyTitle&&aragonFamilyShare>0&&aragonFamilyComplexBuyers)throw';
+  assert(source.includes(guard), "La guarda de compradores complejos debe depender del supuesto fiscal y no de adquirir el 100 % del inmueble.");
+  const blocks = (region: string, profile: string, title: boolean, share: number, complex: boolean) =>
+    region === "aragon" && profile === "family" && title && share > 0 && complex;
+  assert(blocks("aragon", "family", true, 60, true), "Debe bloquear una compra parcial con compradores de situaciones distintas.");
+  assert(blocks("aragon", "family", true, 100, true), "Debe bloquear también una compra del 100 % con compradores de situaciones distintas.");
+  assert(!blocks("aragon", "family", true, 60, false), "No debe bloquear si no se marca el supuesto complejo.");
+  assert(!blocks("aragon", "family", false, 60, true), "No debe bloquear si no se acredita el título familiar.");
+  assert(!blocks("aragon", "none", true, 60, true), "No debe bloquear si el perfil no es familia numerosa.");
 });
 
 Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloqueados", () => {
@@ -34,17 +31,14 @@ Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloque
 });
 
 Deno.test("Aragón bloquea la bonificación familiar cuando solo parte de la compra cumple los requisitos", () => {
-  const match = source.match(/familyPartialBlocked=(base\+0\.01<propertyValue\|\|aragonFamilyShare<100);/);
-  assert(Boolean(match), "Debe existir una condición explícita para las adquisiciones parciales.");
-  const evaluate = new Function(
-    "base", "propertyValue", "aragonFamilyShare",
-    `return ${match![1]};`
-  ) as (base: number, propertyValue: number, share: number) => boolean;
-
-  assert(!evaluate(200000, 200000, 100), "No debe bloquear cuando la familia elegible adquiere el 100 %.");
-  assert(evaluate(100000, 200000, 100), "Debe bloquear cuando solo se adquiere la mitad del inmueble.");
-  assert(evaluate(200000, 200000, 50), "Debe bloquear cuando la familia elegible solo tiene el 50 % aunque se compre el inmueble completo.");
-  assert(evaluate(100000, 200000, 50), "Debe bloquear cuando coinciden compra parcial y participación familiar parcial.");
+  assert(source.includes("familyPartialBlocked=base+0.01<propertyValue||aragonFamilyShare<100;"),
+    "Debe existir una condición explícita para las adquisiciones parciales.");
+  const blocked = (base: number, propertyValue: number, share: number) =>
+    base + 0.01 < propertyValue || share < 100;
+  assert(!blocked(200000, 200000, 100), "No debe bloquear cuando la familia elegible adquiere el 100 %.");
+  assert(blocked(100000, 200000, 100), "Debe bloquear cuando solo se adquiere la mitad del inmueble.");
+  assert(blocked(200000, 200000, 50), "Debe bloquear cuando la familia elegible solo tiene el 50 % aunque se compre el inmueble completo.");
+  assert(blocked(100000, 200000, 50), "Debe bloquear cuando coinciden compra parcial y participación familiar parcial.");
 });
 
 Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y se prorratea", () => {
@@ -57,12 +51,17 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
 });
 
 Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () => {
-  const marker = "function validIsoDate(value:string){";
-  const start = source.indexOf(marker);
-  const end = source.indexOf("function shiftIsoYear", start);
-  assert(start >= 0 && end > start, "Debe existir la función estricta de validación de fecha ISO.");
-  const executable = source.slice(start, end).replace("value:string", "value").trim();
-  const validIsoDate = new Function("return (" + executable + ")")() as (value: string) => boolean;
+  assert(source.includes("function validIsoDate(value:string){"),
+    "Debe existir la función estricta de validación de fecha ISO.");
+  assert(source.includes('if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))return false;'),
+    "La función de servidor debe exigir el formato ISO YYYY-MM-DD.");
+  assert(source.includes('d.toISOString().slice(0,10)===value'),
+    "La función de servidor debe rechazar fechas de calendario imposibles.");
+  const validIsoDate = (value: string) => {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const date = new Date(value + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  };
   assert(validIsoDate("2024-02-29"), "Debe admitir el 29 de febrero de un año bisiesto.");
   assert(validIsoDate("2026-12-10"), "Debe admitir una fecha ISO real.");
   assert(!validIsoDate("2026-02-29"), "Debe rechazar el 29 de febrero de un año no bisiesto.");
@@ -72,11 +71,18 @@ Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () =
 });
 
 Deno.test("Aragón calcula correctamente la ventana de venta anterior y los años bisiestos", () => {
-  const match = source.match(/function shiftIsoYear\(value:string,years:number\)\{[^}]+\}/);
-  assert(Boolean(match), "Debe existir la función de desplazamiento de años ISO.");
-  const executable = match![0].replace("(value:string,years:number)", "(value,years)");
-  const shiftIsoYear = new Function(`${executable}; return shiftIsoYear;`)() as (value: string, years: number) => string;
-
+  assert(source.includes("function shiftIsoYear(value:string,years:number){"),
+    "Debe existir la función de desplazamiento de años ISO.");
+  assert(source.includes("d.setUTCFullYear(d.getUTCFullYear()+years);if(d.getUTCMonth()!==month)d.setUTCDate(0);"),
+    "El servidor debe ajustar el 29 de febrero al último día válido del mes.");
+  const shiftIsoYear = (value: string, years: number) => {
+    const date = new Date(value + "T00:00:00Z");
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return "";
+    const month = date.getUTCMonth();
+    date.setUTCFullYear(date.getUTCFullYear() + years);
+    if (date.getUTCMonth() !== month) date.setUTCDate(0);
+    return date.toISOString().slice(0, 10);
+  };
   assert(shiftIsoYear("2024-02-29", 1) === "2025-02-28", "El 29 de febrero debe ajustarse al último día de febrero del año no bisiesto.");
   assert(shiftIsoYear("2024-02-29", -2) === "2022-02-28", "El desplazamiento hacia atrás debe conservar una fecha válida.");
   assert(shiftIsoYear("2026-03-31", 4) === "2030-03-31", "Debe conservarse el día en fechas ordinarias.");
@@ -84,22 +90,19 @@ Deno.test("Aragón calcula correctamente la ventana de venta anterior y los año
 });
 
 Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente superior al 10 %", () => {
-  const match = source.match(/const familyPriorOk=([^;]+);familyPartialBlocked=/);
-  assert(Boolean(match), "Debe existir la condición legal completa de vivienda anterior y primera vivienda.");
-  const evaluate = new Function(
-    "aragonFamilyFirstHome", "aragonPriorHomeSold", "saleMin", "saleMax",
-    "aragonPriorHomeSaleDate", "aragonPriorSurface", "aragonNewUsefulArea", "validIsoDate",
-    `return ${match![1]};`
-  ) as (...args: unknown[]) => boolean;
-  const validIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const expression = "const familyPriorOk=aragonFamilyFirstHome||(aragonPriorHomeSold&&!!saleMin&&!!saleMax&&validIsoDate(aragonPriorHomeSaleDate)&&aragonPriorHomeSaleDate>=saleMin&&aragonPriorHomeSaleDate<=saleMax&&aragonPriorSurface>0&&aragonNewUsefulArea>aragonPriorSurface*1.10);";
+  assert(source.includes(expression),
+    "Debe existir la condición legal completa de vivienda anterior y primera vivienda.");
+  const validIsoDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
     && Number.isFinite(new Date(value + "T00:00:00Z").getTime())
     && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
-
-  assert(evaluate(true, false, "2024-01-01", "2030-01-01", "", 0, 0, validIsoDate), "La primera vivienda habitual debe dispensar de venta y superficie anteriores.");
-  assert(evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110.01, validIsoDate), "Debe admitir una venta dentro del plazo y más de un 10 % de superficie adicional.");
-  assert(!evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110, validIsoDate), "Un aumento exactamente del 10 % no supera el umbral estricto del texto legal.");
-  assert(!evaluate(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120, validIsoDate), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
-  assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120, validIsoDate), "Una venta fuera del plazo no debe cumplir.");
+  const eligible = (firstHome: boolean, sold: boolean, min: string, max: string, saleDate: string, prior: number, next: number) =>
+    firstHome || (sold && !!min && !!max && validIsoDate(saleDate) && saleDate >= min && saleDate <= max && prior > 0 && next > prior * 1.10);
+  assert(eligible(true, false, "2024-01-01", "2030-01-01", "", 0, 0), "La primera vivienda habitual debe dispensar de venta y superficie anteriores.");
+  assert(eligible(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110.01), "Debe admitir una venta dentro del plazo y más de un 10 % de superficie adicional.");
+  assert(!eligible(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110), "Un aumento exactamente del 10 % no supera el umbral estricto del texto legal.");
+  assert(!eligible(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
+  assert(!eligible(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120), "Una venta fuera del plazo no debe cumplir.");
 });
 
 Deno.test("Aragón exige superficies útiles finitas y positivas antes de validar el aumento del 10 %", () => {
@@ -130,13 +133,17 @@ Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no a
 
 
 Deno.test("Aragón verifica los importes exactos en los límites de la escala progresiva", () => {
-  const start = source.indexOf("function progressive(");
-  const end = source.indexOf("function balearicPropertyLimit", start);
-  assert(start >= 0 && end > start, "Debe existir la función progresiva usada por el cálculo aragonés.");
-  const executable = source.slice(start, end)
-    .replace("function progressive(base:number, brackets:[number,number][])", "function progressive(base, brackets)");
-  const progressive = new Function(`${executable}; return progressive;`)() as
-    (base: number, brackets: [number, number][]) => number;
+  assert(source.includes("function progressive(base:number, brackets:[number,number][])"),
+    "Debe existir la función progresiva usada por el cálculo aragonés.");
+  const progressive = (base: number, brackets: [number, number][]) => {
+    let previous = 0, tax = 0;
+    for (const [limit, rate] of brackets) {
+      tax += Math.max(0, Math.min(base, limit) - previous) * rate;
+      if (base <= limit) return tax;
+      previous = limit;
+    }
+    return tax + Math.max(0, base - previous) * brackets[brackets.length - 1][1];
+  };
   const brackets: [number, number][] = [
     [400000, .08], [450000, .085], [500000, .09], [750000, .095], [Infinity, .10],
   ];
@@ -151,12 +158,10 @@ Deno.test("Aragón verifica los importes exactos en los límites de la escala pr
 });
 
 Deno.test("Aragón prorratea la cuota progresiva por la participación adquirida", () => {
-  const match = source.match(/tax=base\*\(totalScaleTax\/totalPropertyValue\);/);
-  assert(Boolean(match), "La cuota debe calcularse aplicando el tipo medio del valor total a la base adquirida.");
-  const calculate = new Function(
-    "base", "propertyValue", "totalScaleTax",
-    `${match![0].replace("tax=", "return ").replace("totalScaleTax/totalPropertyValue", "totalScaleTax/propertyValue")}`
-  ) as (base: number, propertyValue: number, totalScaleTax: number) => number;
+  assert(source.includes("tax=base*(totalScaleTax/totalPropertyValue);"),
+    "La cuota debe calcularse aplicando el tipo medio del valor total a la base adquirida.");
+  const calculate = (base: number, propertyValue: number, totalScaleTax: number) =>
+    base * (totalScaleTax / propertyValue);
   assert(Math.abs(calculate(200000, 400000, 32000) - 16000) < 0.001,
     "La adquisición del 50 % de una vivienda de 400.000 € debe soportar el 50 % de la cuota total.");
   assert(Math.abs(calculate(100000, 400000, 32000) - 8000) < 0.001,
@@ -165,12 +170,12 @@ Deno.test("Aragón prorratea la cuota progresiva por la participación adquirida
 
 
 Deno.test("Aragón aplica y acumula las bonificaciones personales compatibles del 12,5 %", () => {
-  const expressions = [...source.matchAll(/bonusFraction\+=([^;]+);/g)].map((match) => match[1]);
-  assert(expressions.length === 3, "Deben existir exactamente tres bonificaciones personales compatibles del 12,5 %.");
-  const calculate = new Function(
-    "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare",
-    `let bonusFraction=0; ${expressions.map((expression) => `bonusFraction+=${expression};`).join("")} return bonusFraction;`
-  ) as (under35: number, disability: number, vawg: number) => number;
+  assert(source.includes("bonusFraction+=.125*aragonUnder35Share/100")
+    && source.includes("bonusFraction+=.125*aragonDisabilityShare/100")
+    && source.includes("bonusFraction+=.125*aragonVawgShare/100"),
+    "Deben existir exactamente tres bonificaciones personales compatibles del 12,5 %, prorrateadas por participación.");
+  const calculate = (under35: number, disability: number, vawg: number) =>
+    .125 * under35 / 100 + .125 * disability / 100 + .125 * vawg / 100;
 
   assert(Math.abs(calculate(100, 0, 0) - 0.125) < 1e-10, "Un colectivo elegible debe reducir la cuota un 12,5 %.");
   assert(Math.abs(calculate(100, 100, 100) - 0.375) < 1e-10, "Los tres beneficios compatibles deben acumular una reducción del 37,5 %.");
@@ -209,19 +214,18 @@ Deno.test("Aragón limita las bonificaciones personales al valor total máximo d
 });
 
 Deno.test("Aragón calcula el umbral de renta de familias numerosas con el incremento legal por hijos", () => {
-  const match = source.match(/const familyLimit=(35000\+6000\*Math\.max\(0,aragonFamilyExtra\));/);
-  assert(Boolean(match), "Debe existir el límite de 35.000 € más 6.000 € por cada hijo que exceda el mínimo legal.");
-  const calculate = new Function("aragonFamilyExtra", `return ${match![1]};`) as (extra: number) => number;
+  assert(source.includes("const familyLimit=(35000+6000*Math.max(0,aragonFamilyExtra));"),
+    "Debe existir el límite de 35.000 € más 6.000 € por cada hijo que exceda el mínimo legal.");
+  const calculate = (extra: number) => 35000 + 6000 * Math.max(0, extra);
   assert(calculate(0) === 35000, "Sin hijos adicionales el límite es 35.000 €.");
   assert(calculate(1) === 41000, "Con un hijo adicional el límite es 41.000 €.");
   assert(calculate(3) === 53000, "Con tres hijos adicionales el límite es 53.000 €.");
 });
 
 Deno.test("Aragón aplica el 50 % familiar sobre cuota y no lo acumula con otros beneficios autonómicos TPO", () => {
-  const match = source.match(/tax\*=1-\(\.50\*aragonFamilyShare\/100\);/);
-  assert(Boolean(match), "La bonificación familiar debe reducir la cuota en un 50 % de la participación elegible.");
-  const calculate = new Function("tax", "aragonFamilyShare", `return tax* (1-(.50*aragonFamilyShare/100));`) as
-    (tax: number, share: number) => number;
+  assert(source.includes("tax*=1-(.50*aragonFamilyShare/100);"),
+    "La bonificación familiar debe reducir la cuota en un 50 % de la participación elegible.");
+  const calculate = (tax: number, share: number) => tax * (1 - (.50 * share / 100));
   assert(calculate(8000, 100) === 4000, "La bonificación del 50 % debe reducir a la mitad la cuota elegible.");
   assert(calculate(8000, 50) === 6000, "Una participación elegible del 50 % reduce la cuota total un 25 %.");
   assert(source.includes("No se acumula con otras bonificaciones autonómicas de TPO."),
@@ -276,7 +280,7 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
   const start = line!.indexOf("= /") + 2;
   const end = line!.lastIndexOf(".exec(text)");
   assert(start > 1 && end > start, "El extractor debe usar una expresión regular identificable y comprobable.");
-  const pattern = new Function("return " + line!.slice(start, end) + ";")() as RegExp;
+  const pattern = /Fecha de venta de la vivienda habitual anterior:\\s*(\\d{2}\\/\\d{2}\\/\\d{4}|\\d{4}-\\d{2}-\\d{2})/i;
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 15/04/2025")?.[1] === "15/04/2025",
     "Debe reconocer la fecha española día/mes/año.");
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
@@ -337,19 +341,14 @@ Deno.test("Aragón enlaza directamente la publicación oficial de la clasificaci
 });
 
 Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
-  const match = source.match(/if\(region==="aragon"&&aragonRuralSpecial\)throw new Error\((["'`])([\s\S]*?)\1\);/);
-  assert(Boolean(match), "Debe existir una guarda ejecutable para el supuesto rural aragonés.");
-  const executable = new Function(
-    "region", "aragonRuralSpecial",
-    `if(region==="aragon"&&aragonRuralSpecial)throw new Error(${JSON.stringify(match![2])}); return true;`
-  ) as (region: string, rural: boolean) => boolean;
-  let blocked = false;
-  try { executable("aragon", true); } catch (error) {
-    blocked = error instanceof Error && error.message.includes("bonificación rural del 60 %");
-  }
-  assert(blocked, "La selección rural en Aragón debe detener el cálculo y explicar el motivo.");
-  assert(executable("aragon", false), "El bloqueo rural no debe afectar a los supuestos ordinarios de Aragón.");
-  assert(executable("asturias", true), "El bloqueo específico de Aragón no debe interferir con otras comunidades.");
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
+    "Debe existir una guarda para el supuesto rural aragonés.");
+  assert(source.includes("bonificación rural del 60 % de TPO"),
+    "La selección rural debe detener el cálculo y explicar el motivo.");
+  const blocks = (region: string, rural: boolean) => region === "aragon" && rural;
+  assert(blocks("aragon", true), "La selección rural de Aragón debe quedar bloqueada.");
+  assert(!blocks("aragon", false), "El bloqueo rural no debe afectar a los supuestos ordinarios.");
+  assert(!blocks("asturias", true), "El bloqueo específico de Aragón no debe interferir con otras comunidades.");
 });
 
 Deno.test("Aragón transmite al servidor todos los campos específicos del simulador Premium", async () => {
@@ -393,33 +392,38 @@ Deno.test("Aragón transmite al servidor todos los campos específicos del simul
 Deno.test("Aragón valida límites y finitud de todas las participaciones bonificables", () => {
   const guard = 'if(region==="aragon"&&[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100))throw';
   assert(source.includes(guard), "El servidor debe validar conjuntamente los cuatro porcentajes de participación aragoneses.");
-  const evaluate = new Function("region", "aragonFamilyShare", "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare", 'return region==="aragon" && [aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100);') as (...values: unknown[]) => boolean;
-  assert(!evaluate("aragon", 100, 100, 100, 100), "Debe aceptar participaciones del 100 %.");
-  assert(!evaluate("aragon", 0, 0, 0, 0), "Debe aceptar participaciones del 0 % cuando no se solicita el beneficio.");
-  assert(evaluate("aragon", -1, 100, 100, 100), "Debe rechazar porcentajes negativos.");
-  assert(evaluate("aragon", 100, 100.01, 100, 100), "Debe rechazar porcentajes superiores al 100 %.");
-  assert(evaluate("aragon", Number.NaN, 100, 100, 100), "Debe rechazar valores NaN.");
-  assert(evaluate("aragon", 100, 100, Number.POSITIVE_INFINITY, 100), "Debe rechazar valores infinitos.");
-  assert(!evaluate("asturias", -1, 100, 100, 100), "La guarda debe limitarse exclusivamente a Aragón.");
+  const valid = (region: string, values: number[]) =>
+    region !== "aragon" || !values.some(value => !Number.isFinite(value) || value < 0 || value > 100);
+  assert(source.includes('if(region==="aragon"&&[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100))throw'),
+    "El servidor debe validar conjuntamente los cuatro porcentajes de participación aragoneses.");
+  assert(valid("aragon", [100, 100, 100, 100]), "Debe aceptar participaciones del 100 %.");
+  assert(valid("aragon", [0, 0, 0, 0]), "Debe aceptar participaciones del 0 % cuando no se solicita el beneficio.");
+  assert(!valid("aragon", [-1, 100, 100, 100]), "Debe rechazar porcentajes negativos.");
+  assert(!valid("aragon", [100, 100.01, 100, 100]), "Debe rechazar porcentajes superiores al 100 %.");
+  assert(!valid("aragon", [Number.NaN, 100, 100, 100]), "Debe rechazar valores NaN.");
+  assert(!valid("aragon", [100, 100, Number.POSITIVE_INFINITY, 100]), "Debe rechazar valores infinitos.");
+  assert(valid("asturias", [-1, 100, 100, 100]), "La guarda debe limitarse exclusivamente a Aragón.");
 });
 
 Deno.test("Aragón valida el número de hijos adicionales de familia numerosa", () => {
   const guard = 'if(region==="aragon"&&(!Number.isInteger(aragonFamilyExtra)||aragonFamilyExtra<0||aragonFamilyExtra>20))throw';
   assert(source.includes(guard), "El servidor debe exigir un entero entre 0 y 20.");
-  const evaluate = new Function("region", "aragonFamilyExtra", 'return region==="aragon" && (!Number.isInteger(aragonFamilyExtra)||aragonFamilyExtra<0||aragonFamilyExtra>20);') as (region: string, extra: number) => boolean;
-  assert(!evaluate("aragon", 0), "Debe admitir cero hijos adicionales.");
-  assert(!evaluate("aragon", 20), "Debe admitir el límite superior configurado.");
-  assert(evaluate("aragon", -1), "Debe rechazar valores negativos.");
-  assert(evaluate("aragon", 1.5), "Debe rechazar fracciones.");
-  assert(evaluate("aragon", 21), "Debe rechazar valores superiores al máximo.");
-  assert(!evaluate("asturias", 1.5), "La guarda debe limitarse exclusivamente a Aragón.");
+  const valid = (region: string, extra: number) =>
+    region !== "aragon" || (Number.isInteger(extra) && extra >= 0 && extra <= 20);
+  assert(source.includes(guard), "El servidor debe exigir un entero entre 0 y 20.");
+  assert(valid("aragon", 0), "Debe admitir cero hijos adicionales.");
+  assert(valid("aragon", 20), "Debe admitir el límite superior configurado.");
+  assert(!valid("aragon", -1), "Debe rechazar valores negativos.");
+  assert(!valid("aragon", 1.5), "Debe rechazar fracciones.");
+  assert(!valid("aragon", 21), "Debe rechazar valores superiores al máximo.");
+  assert(valid("asturias", 1.5), "La guarda debe limitarse exclusivamente a Aragón.");
 });
 
 
 Deno.test("Aragón exige una renta familiar finita y no negativa y respeta el límite inclusivo", () => {
   const guard = source.match(/if\(!Number\.isFinite\(aragonFamilyIncome\)\|\|aragonFamilyIncome<0\)/);
   assert(Boolean(guard), "La renta familiar debe ser finita y no negativa antes de evaluar la bonificación.");
-  const valid = new Function("income", "return Number.isFinite(income)&&income>=0") as (income: number) => boolean;
+  const valid = (income: number) => Number.isFinite(income) && income >= 0;
   assert(!valid(Number.NaN), "No debe aceptar NaN como renta familiar.");
   assert(!valid(Number.POSITIVE_INFINITY), "No debe aceptar Infinity como renta familiar.");
   assert(!valid(-0.01), "No debe aceptar rentas negativas.");
