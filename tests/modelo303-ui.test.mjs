@@ -109,13 +109,13 @@ test("el clic de cálculo envía el payload real al servidor con opciones y base
 });
 
 test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
-  assert.match(modulesHtml, /En 1T–3T, el ingreso a cuenta es C × E: no se restan las cuotas soportadas por operaciones corrientes/);
+  assert.match(modulesHtml, /En 1T–3T, el ingreso a cuenta es C × E × Z: no se restan las cuotas soportadas por operaciones corrientes/);
   assert.match(modulesHtml, /IVA deducible por adquisición\/importación de activos fijos \(casilla 55; cualquier período\)/);
   assert.match(modulesHtml, /Regularización de bienes de inversión \(casilla 56; solo 4T\)/);
 });
 
 test("el resultado del régimen simplificado se identifica con la casilla 58, no con la antigua 61", () => {
-  assert.match(modulesHtml, /el resultado del régimen simplificado se refleja en la casilla 58/);
+  assert.match(modulesHtml, /El resultado del régimen simplificado se refleja en la casilla 58/i);
   assert.match(modulesHtml, /La antigua casilla 61 .* solo se utilizaba en períodos anteriores a julio de 2021/);
 });
 
