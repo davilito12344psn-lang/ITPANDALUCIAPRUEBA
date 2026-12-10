@@ -83,6 +83,13 @@ Deno.test("Cada comunidad está vinculada a fuentes oficiales monitorizadas", ()
     "Falta monitorizar la orden de precios medios 2026.");
 });
 
+Deno.test("Los adquirentes no residentes se derivan a revisión", () => {
+  assert(rules.limitations.some((item: string) => item.includes("no residentes")),
+    "El ruleset debe declarar el límite de adquirentes no residentes.");
+  assert(engine.includes('acquirerType === "no-residente"'),
+    "El motor debe bloquear el cálculo automático para no residentes.");
+});
+
 Deno.test("La versión del ruleset coincide con la versión del motor", () => {
   assert(rules.rulesetId === "ES-ITP-VEHICULOS-2026-12-10", "Identificador inesperado del ruleset.");
   assert(engine.includes(rules.rulesetId), "El motor no devuelve el identificador de ruleset documentado.");
