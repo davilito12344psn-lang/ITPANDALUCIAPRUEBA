@@ -684,3 +684,8 @@ GitHub Actions run 48487838622 completó correctamente: JavaScript sintáctico c
 Se adopta un criterio conservador para operaciones previas con la misma fecha natural que el devengo actual. Como la interfaz recoge fecha, pero no hora/minuto de entrega, no puede determinar con certeza el orden de dos operaciones realizadas el mismo día. Por ello, las operaciones con las mismas referencias y fecha igual al devengo se consideran potencialmente previas y bloquean el cálculo para revisión. Se rechazan únicamente las fechas posteriores.
 
 Se añade una prueba específica de coincidencia en el mismo día. La precisión temporal sigue siendo insuficiente para resolver la liquidación: el bloqueo evita asumir un orden que el formulario no puede demostrar.
+
+
+### Verificación de coincidencias en la misma fecha (run 72)
+
+GitHub Actions run 48488004986 terminó correctamente: comprobación sintáctica de JavaScript y tipado de la Edge Function superados; **25 pruebas superadas, 0 fallidas**. Se incluye el caso de operaciones coincidentes en la misma fecha natural, bloqueadas por falta de precisión horaria.
