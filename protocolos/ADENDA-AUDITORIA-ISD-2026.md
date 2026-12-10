@@ -1492,3 +1492,22 @@ La ejecución **164** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499957896
 
 La CI valida la función aislada y no la valoración contable de participaciones ni la integración en el Modelo 651. No se ha desplegado.
+
+
+## 63. Correcciones de precisión y validación de reducciones inter vivos
+
+La revisión de las funciones de los artículos 32–36 ha introducido controles adicionales:
+
+1. **Importe donado frente a base imponible.** Los artículos 32, 33 y 34 distinguen el importe bruto destinado a la compra, inmueble o negocio del importe de base imponible al que se aplica la reducción. Las funciones reciben ambos importes por separado, comprueban su coherencia y aplican el límite sobre la base imponible, no sobre el importe bruto.
+2. **Plazo de compra del artículo 32.** Se sustituye una casilla declarativa por la fecha real de adquisición. El motor calcula dos meses desde el día siguiente al devengo, conforme al artículo 68 de la Ley 5/2021, y exige que la compra no sea anterior a la donación ni posterior al vencimiento calculado.
+3. **Excepción de jubilación/incapacidad del artículo 35.** Si el donante está jubilado o en incapacidad permanente absoluta/gran invalidez, la función ya no exige que el propio donante siga ejerciendo la actividad. Exige, en su lugar, confirmación revisada de que una persona habilitada legalmente continúa la actividad de forma habitual, personal y directa y obtiene rendimientos.
+4. **Validación defensiva.** Se rechazan categorías de parentesco o cualificación desconocidas, porcentajes de participación fuera de 0–100%, antigüedades no finitas, valores negativos y bases imponibles superiores al importe bruto donado.
+
+Fuentes:
+- BOE, artículo 68 Ley 5/2021: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+- ATRIAN, plazo de presentación de donaciones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-donaciones/presentar-pagar.html
+- BOE, artículos 32–36 Ley 5/2021: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+
+**Límite de calendario:** el cálculo de plazo utiliza el vencimiento ordinario de dos meses y no incorpora por sí mismo calendarios de festivos nacionales, autonómicos y locales ni incidencias de notificación. Si el último día cae en inhábil o concurre una circunstancia que pueda desplazar el vencimiento, debe revisarse manualmente; la función no debe utilizarse para denegar definitivamente la reducción por ese solo motivo.
+
+**Estado:** correcciones incorporadas en el motor aislado; pendiente CI posterior a los últimos cambios. La integración con el formulario y la Edge Function continúa pendiente.
