@@ -99,7 +99,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las dieciséis deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las diecisiete deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
