@@ -12,7 +12,7 @@ No se integrarán cambios en `main` ni se desplegará sin revisión del coordina
 
 ## 2. Régimen temporal
 
-La redacción introducida por la Ley 1/2026 entra en vigor el **31-03-2026**. Los devengos anteriores requieren la normativa histórica correspondiente; esta versión los deriva a revisión cuando se pretende aplicar un tipo reducido.
+La redacción introducida por la Ley 1/2026 entra en vigor el **31-03-2026**. Los devengos anteriores requieren la normativa histórica correspondiente; esta versión los deriva a revisión cuando se pretende aplicar un tipo reducido. La redacción anterior del artículo 19.2 establecía un límite de 180.000 € y exigía, además, que el importe del préstamo hipotecario no excediera del valor declarado de la vivienda; no se deben reutilizar los límites ni las condiciones de 2026 para devengos anteriores.
 
 ## 3. Tipos de TPO
 
