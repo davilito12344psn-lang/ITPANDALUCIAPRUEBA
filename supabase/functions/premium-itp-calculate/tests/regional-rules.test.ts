@@ -138,7 +138,7 @@ Deno.test("La depreciación de autocaravanas usa la escala específica del Anexo
 Deno.test("La búsqueda BOE Premium queda separada y protegida", async () => {
   const lookupUrl = new URL("../../premium-itp-vehicle-lookup/index.ts", import.meta.url);
   const lookup = await Deno.readTextFile(lookupUrl);
-  assert(lookup.includes('profile.nivel !== "premium"'), "La búsqueda no exige una suscripción Premium.");
+  assert(lookup.includes('rpc("puede_usar_modulo"') && lookup.includes("moduleAllowed !== true"), "La búsqueda debe exigir el permiso de módulo concedido por suscripción activa o compra individual verificada.");
   assert(lookup.includes("SUPABASE_SERVICE_ROLE_KEY"), "La búsqueda no utiliza acceso servidor para la tabla privada.");
   assert(lookup.includes("auth.getUser(token)"), "La búsqueda no valida el token de sesión.");
   assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70852,
