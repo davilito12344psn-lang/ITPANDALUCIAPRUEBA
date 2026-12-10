@@ -149,7 +149,7 @@ Deno.test("Cantabria: el límite de 300.000 € se calcula sobre el valor ínteg
 });
 
 Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no el 0,05 %", () => {
-  assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
+  assert(engine.includes("const reduced3Rate=(Math.min(totalValue,300000)*.03+Math.max(0,totalValue-300000)*.09)/totalValue") && engine.includes("tax=base*reduced3Rate"),
     "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
   assert(!engine.includes("Math.min(base,300000)*.0005"),
     "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
