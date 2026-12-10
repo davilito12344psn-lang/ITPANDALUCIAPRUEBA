@@ -658,3 +658,27 @@ El commit `6500fe23759cd6e834cafdad7d67c9b5cd0b915a` introdujo una clave JWT pú
 - El smoke test se ejecuta contra el endpoint STAGING que actualmente sirve v5, cuyo código recuperado compara la cabecera con una publishable key fija. El workflow cambió a una clave heredada anon. Esta diferencia de tipo/valor es una posible explicación del fallo HTTP, pero debe confirmarse con el resultado del job más reciente; no se ha alterado el endpoint para hacer pasar el test.
 
 Estado de PR #92 en la última consulta: abierta, draft, sin fusionar. No se realizó merge, rebase ni despliegue. La rama debe tratarse como trabajo concurrente del propietario y no se sobrescribirá.
+
+
+### 11.30 Reconciliación confirmada de STAGING v7 con PR #92
+
+Una consulta posterior confirmó que la Edge Function `itprf-site-assistant` de STAGING está ahora ACTIVE v7, SHA-256 `3aead15ba89be512085afcd85152b0c423c594c20b8a08d4f34523ef6e1ef296`. Se recuperó su `index.ts` y se comparó byte a byte con `supabase/functions/itprf-site-assistant/index.ts` en la rama `security/assistant-hardening-20261210`, HEAD `4d8d7e20e7daeffd0666cda4a33e5b096514665b`: **coincidencia exacta** (14.127 caracteres; blob Git `d9ed1ae93fbfca15ba98fbce20b39e7fd34f4760)). La discrepancia v2/v4/v5 queda reconciliada en el estado actual: el despliegue remoto v7 contiene el código actual de PR #92. No se ejecutó el despliegue desde esta intervención.
+
+Se verificó en la base de datos STAGING:
+- Migración `20261210090847 / itprf_assistant_shared_quotas` registrada.
+- RPC `public.consume_itprf_assistant_quota(text)` presente, `SECURITY DEFINER`, propiedad de `postgres` y `search_path` vacío.
+- La RPC mantiene límites de 8 por IP/minuto, 40 global/minuto y 500 global/día UTC.
+- Tabla `private.itprf_assistant_rate_limits` con RLS activo.
+- Privilegios efectivos: EXECUTE false para anon/authenticated y true para service_role; SELECT false para anon/authenticated y true para service_role.
+- La prueba concurrente anterior de esta misma RPC produjo 8 permitidas y 2 bloqueadas de 10; los hashes sintéticos se limpiaron y no quedaron filas residuales.
+
+**Controles que ahora constan en la versión remota:** HMAC, cuota compartida, límite de cuerpo de 16 KiB, límite de respuesta upstream de 64 KiB, timeout de 25 segundos y fallback humano/local. `verify_jwt=false` se mantiene deliberadamente para el widget público; Origin y claves públicas no autentican personas. El HMAC sigue usando `SUPABASE_SERVICE_ROLE_KEY` como secreto de derivación; se recomienda separar el secreto HMAC de la credencial de servicio y permitir rotación independiente. No se observó un límite global explícito de concurrencia del proveedor.
+
+**CI en el HEAD actual `4d8d7e20e7daeffd0666cda4a33e5b096514665b`:**
+- `Security audit`: SUCCESS.
+- Job Deno (type-check y unit tests): SUCCESS.
+- `staging-http-smoke`: seguía en curso en la última consulta.
+- CodeQL: pendiente.
+- PR #92 sigue abierta y draft, sin merge. No se declara terminada hasta completar smoke HTTP y CodeQL.
+
+No se leyó ni modificó ningún secreto, no se invocó OpenAI y no se tocó producción.
