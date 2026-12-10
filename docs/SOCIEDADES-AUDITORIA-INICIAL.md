@@ -547,3 +547,45 @@ El BOE consultado muestra como última actualización de la LIS la publicada el 
 Se confirma que el backend no calcula la INCN legal a partir de la estructura del grupo ni anualiza por sí mismo los supuestos de art. 101.2. El dato es manual. La limitación no implica que todo resultado calculado sea erróneo: si el operador introduce una INCN fiscal correctamente agregada y anualizada, el motor utiliza ese dato; el sistema, sin embargo, no acredita ni comprueba tal condición.
 
 No se han modificado cálculos, formularios ni funciones desplegadas. Revisión estática de `main` y contraste de los arts. 29.1 y 101.2–3 en BOE actualizado a 21/11/2026. Sin pruebas Deno, integración ni navegador en esta fase.
+
+
+## 33. Novena fase — clasificación de entidad y vigencia temporal del tipo
+
+### SOC-035 — La condición de entidad patrimonial se confía a una selección manual, sin contraste de activos ni actividad económica
+- Severidad: ALTA cuando la entidad puede ser patrimonial y se pretende aplicar tipo/incentivos reservados a entidades no patrimoniales.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts).
+- Evidencia: el servidor rechaza la petición si `entityRegime` no es exactamente `ordinary`, lo que constituye una barrera útil para quien declara correctamente su situación. Sin embargo, si el cliente envía `ordinary`, el backend no verifica el activo, su afectación, la composición de valores ni la existencia de actividad económica. Los selectores del cliente no son prueba de la calificación tributaria.
+- Norma: art. 5.2 LIS: es entidad patrimonial aquella en la que más de la mitad del activo está constituido por valores o no está afecto a una actividad económica, con las reglas y exclusiones legales; art. 5.1 define actividad económica y establece regla específica para arrendamiento de inmuebles. La condición patrimonial afecta, entre otros, a la aplicación de tipos reducidos del art. 29.1 y a incentivos de reducida dimensión del art. 101.1.
+- Impacto: una entidad patrimonial que seleccione por error «régimen común / ordinario» puede obtener un cálculo con tipo reducido o incentivos que no le correspondan. No es una elusión del control de acceso, sino una insuficiencia de validación material del dato fiscal.
+- Acción segura: añadir declaración expresa y documentada de no patrimonialidad, con aviso de que la aplicación no la determina. Para automatizar, solicitar composición del activo y afectación, valores, participaciones cualificadas, medios materiales/personales y actividad de arrendamiento; exigir revisión cuando el cálculo de más de la mitad del activo sea dudoso. Mantener el rechazo server-side de regímenes no implementados.
+- Pruebas: más/menos del 50 % del activo no afecto; tesorería procedente de beneficios no distribuidos dentro de límites legales; valores excluidos por art. 5.2; participaciones cualificadas; arrendamiento con/sin empleado a jornada completa; grupo mercantil; cambios de composición del activo en los períodos de referencia.
+- Fuente: arts. 5.1, 5.2, 29.1 y 101.1 LIS, BOE: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-036 — Tipo impositivo manual libre sin justificación normativa ni validación del supuesto
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts).
+- Evidencia: cuando `rateType === "manual"`, el backend acepta cualquier porcentaje entre 0 % y 35 % y lo aplica directamente a la base imponible. No exige ejercicio, artículo, condición del contribuyente, resolución o justificación del tipo; tampoco valida que el porcentaje corresponda a un tipo vigente para ese contribuyente.
+- Norma: arts. 29 y 30 LIS, sus disposiciones transitorias y las leyes especiales que resulten aplicables. El tipo depende del ejercicio, naturaleza y circunstancias de la entidad; no es una variable de libre elección.
+- Impacto: el simulador puede devolver una cuota aritméticamente correcta con un porcentaje fiscal incorrecto, sin que la respuesta del servidor indique que el tipo está pendiente de validación.
+- Acción segura: cambiar la etiqueta a «Tipo previamente determinado por asesor» y exigir un campo de fundamento normativo/ejercicio, mostrar advertencia persistente y etiquetar el resultado como no validado. Alternativamente, deshabilitar el tipo manual hasta desarrollar catálogo de tipos con vigencia y requisitos.
+- Pruebas: porcentajes 0, 1, 15, 19, 20, 23, 25, 30 y 35; ejercicio anterior y posterior a 2026; entidades parcialmente exentas, cooperativas, entidades de crédito, hidrocarburos y otras categorías con tipos específicos.
+- Fuente: arts. 29 y 30 LIS y normativa específica aplicable, BOE: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-037 — El backend no recibe ejercicio ni fechas del período y aplica tipos fijos anunciados para 2026
+- Severidad: ALTA si se utiliza para ejercicios distintos de 2026.
+- Estado: DEFECTO DE DISEÑO CONFIRMADO EN MAIN.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts).
+- Evidencia: la interfaz presenta el simulador como «períodos iniciados en 2026», pero el payload no contiene fecha de inicio, fecha de fin ni ejercicio fiscal; envía únicamente `periodMonths`. El backend acepta meses 1–12 y aplica directamente los tipos micro 19/21 %, reducida dimensión 23 %, general 25 % y nueva creación 15 %, sin determinar la fecha de inicio del período ni comprobar la vigencia del tipo.
+- Norma: art. 27 LIS sobre período impositivo y art. 29 LIS, junto con disposiciones transitorias que establecen tipos por períodos iniciados en años concretos. Los tipos transitorios no pueden extrapolarse a otros ejercicios sin comprobación.
+- Impacto: el backend no puede impedir que se envíe una duración de 12 meses correspondiente a un ejercicio distinto de 2026 y calcule con la escala fijada para 2026. La etiqueta de la interfaz no sustituye a una validación de servidor.
+- Acción segura: incorporar fecha de inicio y fin, derivar el ejercicio y la duración real en servidor, validar períodos admitidos y seleccionar los tipos desde una tabla normativa versionada por fecha. Rechazar cualquier período no soportado.
+- Pruebas: períodos iniciados 2025, 2026 y 2027; inicio y fin en años distintos; período corto; ejercicio coincidente con año natural y ejercicio partido; período de 12 meses iniciado en ejercicio distinto de 2026.
+- Fuente: arts. 27 y 29 y DT 44.ª LIS, BOE: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+## 34. Estado de la novena fase
+
+La revisión del backend de `main` confirma tres límites adicionales: (i) la calificación patrimonial depende de una selección declarativa y no se calcula; (ii) el tipo manual admite un rango matemático sin validar su fundamento jurídico; y (iii) el servidor no recibe ejercicio ni fechas aunque aplica tipos anunciados para 2026. SOC-037 es especialmente relevante porque la validación del ejercicio debe residir en el servidor, no únicamente en el texto de la interfaz.
+
+No se han modificado el motor, la interfaz ni las funciones desplegadas. Se ha añadido documentación de auditoría a la rama aislada. No se han ejecutado pruebas Deno, integración Supabase ni navegador.
