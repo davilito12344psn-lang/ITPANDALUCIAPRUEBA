@@ -66,6 +66,7 @@ Deno.test("Canarias: la confirmación TPO está conectada entre formulario, clie
   assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El cliente debe enviar la confirmación seleccionada.");
   assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), "La Edge Function debe interpretar la confirmación como un booleano estricto.");
   assert(engine.includes("if(!canariasTpoConfirmed)"), "La Edge Function debe bloquear operaciones sin confirmación TPO.");
+  assert(html.includes("compraventa ordinaria o adquisición en subasta") && html.includes("extinción de condominio") && engine.includes("otros negocios especiales requieren cálculo específico"), "Premium debe limitar el cálculo a compraventa ordinaria o subasta y excluir otros negocios jurídicos.");
 });
 
 Deno.test("Canarias: la confirmación TPO es estricta, local al territorio y no premarcada", () => {
@@ -155,7 +156,7 @@ Deno.test("Canarias: la calculadora gratuita exige confirmar que la operación t
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del hecho imponible TPO.");
   assert(!freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox" checked'), "La confirmación TPO gratuita no debe aparecer premarcada.");
-  assert(freeBlock.includes("segunda o ulterior entrega de vivienda usada sujeta a TPO"), "La interfaz debe distinguir las segundas y ulteriores entregas sujetas a TPO de IGIC/IVA y AJD.");
+  assert(freeBlock.includes("compraventa ordinaria de una segunda o ulterior entrega") && freeBlock.includes("extinción de condominio"), "Free debe limitarse a compraventas ordinarias y excluir otros negocios jurídicos.");
   assert(freeBlock.includes("un derecho de opción de compra") && freeBlock.includes("supuesto del artículo 35 bis"), "La calculadora gratuita debe excluir expresamente opciones de compra y supuestos del art. 35 bis.");
   assert(freeCalculator.includes("no una opción de compra ni un supuesto del art. 35 bis"), "El motor gratuito debe bloquear operaciones especiales que no modela.");
   assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear el cálculo cuando no se confirma TPO.");
