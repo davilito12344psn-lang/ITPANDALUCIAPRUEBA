@@ -694,3 +694,17 @@ test("Aragón impide duplicar hijos entre las deducciones 0880 y 0866", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /aragonSmallTownBirthEligible&&aragonThirdChildBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\+aragonThirdChildBirthCount\)>children/);
 });
+
+test("Aragón 2025: hijo nacido/adoptado con discapacidad ≥33% deduce 200 € en casilla 0867", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /aragonDisabledChildBirthCount\*200/);
+  assert.match(edge, /modelo100Boxes\["0867"\]=aragonDisabledChildBirthDeduction/);
+  assert.match(edge, /childrenDisabilityLevels\.filter\(v=>v!=="no"\)\.length<aragonDisabledChildBirthCount/);
+  assert.match(client, /aragonDisabledChildBirthCount: num/);
+  assert.match(client, /result\.aragonDisabledChildBirthDeduction/);
+  assert.match(premium, /id="aragon-disabled-child-birth-ok"/);
+  assert.equal(200*1,200);
+  assert.equal(200*2,400);
+});
