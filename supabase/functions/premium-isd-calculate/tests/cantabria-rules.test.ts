@@ -6,8 +6,9 @@ function near(actual: number, expected: number, message: string) {
 
 Deno.test("Cantabria ISD: tarifa general respeta tramos y límites", () => {
   near(cantabriaIsdTariff(7_993.46), 611.50, "Primer tramo");
-  near(cantabriaIsdTariff(7_993.47), 611.51, "Un céntimo sobre primer límite");
-  near(cantabriaIsdTariff(800_000), 199_920, "Último límite publicado");
+  near(cantabriaIsdTariff(7_993.47), 611.50, "Un céntimo sobre primer límite");
+  near(cantabriaIsdTariff(15_980.91), 1_290.43, "Segundo límite oficial");
+  near(cantabriaIsdTariff(800_000), 199_291.40, "Cuota oficial en el último límite y exceso");
 });
 
 Deno.test("Cantabria ISD: donaciones grupos I y II usan tarifa especial", () => {
