@@ -89,7 +89,7 @@ function calc(x:Record<string,unknown>){
  if(!regions.includes(region))throw new Error("Comunidad autónoma o ciudad no válida.");
  if(region==="canarias"){
   validateCanariasSpecialOperation({ canariasOptionPurchase, canarias35bis });
-  if(!canariasTpoConfirmed)throw new Error("Canarias: confirma que es una segunda o ulterior entrega de vivienda usada sujeta a TPO y no una operación sujeta a IGIC/IVA o AJD.");
+  if(!canariasTpoConfirmed)throw new Error("Canarias: confirma que se trata de una compraventa ordinaria o adquisición en subasta de segunda o ulterior entrega de vivienda usada sujeta a TPO; permutas, daciones en pago, aportaciones societarias, extinciones de condominio y otros negocios especiales requieren cálculo específico.");
   if(!canariasPropertyScopeConfirmed)throw new Error("Canarias: confirma que la participación adquirida corresponde al pleno dominio de una vivienda usada y que los anejos incluidos se transmiten conjuntamente en el mismo edificio. El usufructo, la nuda propiedad y los anejos situados en otro edificio o transmitidos por separado requieren cálculo separado.");
   if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
