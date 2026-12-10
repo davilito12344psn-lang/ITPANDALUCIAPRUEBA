@@ -59,5 +59,5 @@ Deno.test("añade casillas 51, 52 y 53 y resta regularización deducible de bien
     ...base, period: 4, minimum: 609.27, regularization: 25, investmentInput: 100,
     intraCommunityQuota: 30, fixedAssetOutputQuota: 40, reverseChargeQuota: 50,
   });
-  assertEquals(result.amount, 6092.74 - 60.93 + 30 + 40 + 50 - 100 - 25);
+  assertEquals(result.amount, 6026.81);
 });
