@@ -238,3 +238,18 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - Se añaden enlaces oficiales AESAN sobre formación, preguntas frecuentes de registros y consulta del RGSEAA.
 - Fuentes: https://aesan.gob.es/seguridad-alimentaria/higiene-alimentos/manipuladores-alimentos · https://www.aesan.gob.es/es/operadores-economicos/preguntas-y-respuestas-frecuentes · https://www.aesan.gob.es/registro-sanitario/empresas-alimentarias.
 - Revisión estática completada; confirmar el trámite registral concreto con la autoridad sanitaria autonómica según actividad y distribución de productos.
+
+
+### FIX-026 — Requisitos agrarios, ganaderos y profesiones reguladas (EMP-035)
+- La ruta agraria deja de usar una indicación genérica y distingue REAFA, REGA, ROPO y cuaderno de explotación.
+- Se informa de la inscripción obligatoria en REAFA para explotaciones agrarias/forestales/agroforestales, salvo producción destinada exclusivamente al consumo doméstico privado, y del plazo general de un mes para alta/modificación.
+- Se advierte que una explotación ganadera no puede comenzar sin la inscripción y el código REGA; los requisitos adicionales dependen de especie, instalaciones y ordenación sectorial.
+- ROPO se limita a los sectores/actividades sujetos (suministro, tratamientos, asesoramiento y usuarios profesionales de fitosanitarios), no a toda explotación de forma automática.
+- Se incorpora la comprobación de anotaciones de fertilización en el cuaderno desde 1/1/2026, remitiendo a los umbrales y excepciones oficiales.
+- La tarea de profesiones reguladas ahora exige identificar la profesión concreta y evita sugerir que toda actividad profesional requiere colegiación; se añade el Código de Profesiones Reguladas del BOE.
+- Fuentes oficiales: REAFA https://www.juntadeandalucia.es/servicios/sede/tramites/procedimientos/detalle/11737.html ; REGA https://www.juntadeandalucia.es/servicios/sede/tramites/procedimientos/detalle/183.htm ; ROPO https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural/areas/agricultura/sanidad-vegetal/paginas/ROPO-sectores.html ; cuaderno https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural/areas/agricultura/cuaderno-explotacion.html ; Código de Profesiones Reguladas https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=536&modo=1&tipo=L.
+
+### FIX-027 — Corrección estructural de referencias HTML (EMP-036)
+- Se corrige una apertura de lista mal formada en el bloque de fuentes (<code>&lt;ul&lt;li&gt;</code>) y se elimina un carácter &gt; aislado entre enlaces.
+- El cambio es solo HTML de presentación; no modifica scripts inline ni hashes CSP.
+- Pendiente de inspección del DOM y pruebas de teclado/lector en navegador real.
