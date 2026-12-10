@@ -4,6 +4,7 @@ export interface CanariasHousingInput {
   use: string;
   profile: string;
   eligibleBuyerShare: number;
+  canariasAllBuyers: boolean;
   canariasNoHome: boolean;
   canariasPriorHomeSold: boolean;
   canariasMinimumFamily: number;
@@ -30,7 +31,7 @@ export interface CanariasHousingResult {
 
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
-    date, base, use, profile, eligibleBuyerShare, canariasNoHome, canariasPriorHomeSold,
+    date, base, use, profile, eligibleBuyerShare, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
     canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
@@ -59,7 +60,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
   // The taxable base of the acquired share, not the full property market value,
   // is tested against the €200,000 ceiling in art. 31.1.a/f.
-  if (use === "habitual" && propertyRule && residenceCommitment && base <= 200000 && share > 0) {
+  if (use === "habitual" && canariasAllBuyers && propertyRule && residenceCommitment && base <= 200000 && share > 0) {
     tax = mixedRate(0.05, share);
     reason = "Tipo canario del 5 % sobre la participación elegible (" +
       (share * 100).toLocaleString("es-ES") +
@@ -77,6 +78,10 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
         (bonusShare * 100).toLocaleString("es-ES") + " %.";
     }
+  }
+
+  if (use === "habitual" && !canariasAllBuyers && propertyRule && residenceCommitment && base <= 200000) {
+    reason += " No se aplica el tipo reducido del 5 % porque no se ha confirmado que todos los adquirentes sean personas físicas y que la vivienda vaya a ser habitual para todos ellos (art. 31.1.a y f).";
   }
 
   // Personal/family benefits are evaluated for each taxpayer and prorated.
