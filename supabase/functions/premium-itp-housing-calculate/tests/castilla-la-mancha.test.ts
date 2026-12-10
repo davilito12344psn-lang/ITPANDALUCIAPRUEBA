@@ -151,3 +151,116 @@ Deno.test("CLM: entradas territoriales inválidas o excesivas quedan bloqueadas"
     assert(blocked, "La entrada territorial inválida o excesiva debe rechazarse.");
   }
 });
+
+
+import { calc } from "../index.ts";
+
+function clmCase(overrides: Record<string, unknown> = {}) {
+  return {
+    region: "castilla-la-mancha",
+    province: "CUENCA",
+    date: "2026-12-10",
+    use: "habitual",
+    firstHome: true,
+    base: 200000,
+    declaredValue: 200000,
+    agreedPrice: 190000,
+    referenceValue: 195000,
+    propertyValue: 200000,
+    mortgagePercent: 60,
+    qualifiedLender: true,
+    clmNoPriorHabitualHome: true,
+    clmAnnexesStatus: "none",
+    clmResidenceCommitment: true,
+    clmPropertyProvince: "CUENCA",
+    clmPropertyMunicipality: "Cuenca",
+    clmPropertyLocality: "Nohales",
+    clmPersonalBenefitType: "none",
+    eligibleBuyerShare: 100,
+    ...overrides,
+  };
+}
+
+function expectClmError(input: Record<string, unknown>, expectedText: string) {
+  let message = "";
+  try { calc(clmCase(input)); } catch (error) { message = error instanceof Error ? error.message : String(error); }
+  assert(message.includes(expectedText), `Se esperaba error que contuviera "${expectedText}", recibido: "${message}".`);
+}
+
+Deno.test("CLM E2E: tipo general 9 % cuando no se declara primera vivienda habitual", () => {
+  const result = calc(clmCase({ firstHome: false, use: "second" }));
+  assert(result.tax === 18000 && result.rate === 0.09, "La cuota general debe ser el 9 % de 200.000 €.");
+});
+
+Deno.test("CLM E2E: tipo reducido 6 % en Cuenca/Nohales con requisitos completos", () => {
+  const result = calc(clmCase());
+  assert(result.tax === 12000 && result.rate === 0.06, "Nohales sin tipo rural debe recibir el 6 % si cumple los requisitos comunes.");
+  assert(result.reason.includes("tipo reducido del 6 %"), "El motivo debe identificar el 6 %.");
+});
+
+Deno.test("CLM E2E: tipo rural 3 % en Cuenca/Tondos con requisitos completos", () => {
+  const result = calc(clmCase({ clmPropertyLocality: "Tondos" }));
+  assert(result.tax === 6000 && result.rate === 0.03, "Tondos debe recibir el 3 % rural F10.");
+  assert(result.reason.includes("3 %") && result.reason.includes("Tondos"), "El resultado debe identificar la zona y núcleo aplicados.");
+});
+
+Deno.test("CLM E2E: tipo rural 4 % y 5 % en municipios oficiales", () => {
+  const four = calc(clmCase({ clmPropertyMunicipality: "La Alberca de Záncara", clmPropertyLocality: "" }));
+  const five = calc(clmCase({ clmPropertyProvince: "TOLEDO", clmPropertyMunicipality: "Villarrubia de Santiago", clmPropertyLocality: "" }));
+  assert(four.tax === 8000 && four.rate === 0.04, "El municipio con F10 4 % debe aplicar 4 %.");
+  assert(five.tax === 10000 && five.rate === 0.05, "El municipio con F10 5 % debe aplicar 5 %.");
+});
+
+Deno.test("CLM E2E: tope de 240.000 € se comprueba sobre el inmueble íntegro", () => {
+  const boundary = calc(clmCase({ propertyValue: 240000 }));
+  assert(boundary.rate === 0.06, "El valor exactamente igual a 240.000 € debe conservar el tipo reducido si cumple el resto.");
+  const above = calc(clmCase({ propertyValue: 240000.01 }));
+  assert(above.rate === 0.09, "Superar 240.000 € debe impedir el tipo reducido.");
+});
+
+Deno.test("CLM E2E: la financiación debe ser estrictamente superior al 50 %", () => {
+  assert(calc(clmCase({ mortgagePercent: 50 })).rate === 0.09, "El 50 % exacto no supera el umbral.");
+  assert(calc(clmCase({ mortgagePercent: 50.01 })).rate === 0.06, "Un porcentaje superior al 50 % puede cumplir el umbral.");
+});
+
+Deno.test("CLM E2E: el valor declarado debe alcanzar la referencia o tasación según exista referencia", () => {
+  assert(calc(clmCase({ declaredValue: 194999, referenceValue: 195000 })).rate === 0.09, "Con referencia, un declarado inferior no debe obtener reducción.");
+  assert(calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 194999 })).rate === 0.09, "Sin referencia, un declarado inferior a tasación no debe obtener reducción.");
+  assert(calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 195000 })).rate === 0.06, "Sin referencia, declarado igual a tasación puede cumplir.");
+});
+
+Deno.test("CLM E2E: todos los compradores deben cumplir y no se prorratea", () => {
+  assert(calc(clmCase({ eligibleBuyerShare: 50 })).rate === 0.09, "Un adquirente no elegible impide el tipo reducido a toda la operación.");
+});
+
+Deno.test("CLM E2E: antecedente de vivienda habitual y falta de compromiso impiden reducción", () => {
+  assert(calc(clmCase({ clmNoPriorHabitualHome: false })).rate === 0.09, "Un antecedente de vivienda habitual impide el beneficio.");
+  assert(calc(clmCase({ clmResidenceCommitment: false })).rate === 0.09, "Sin compromiso de ocupación y permanencia no hay reducción.");
+});
+
+Deno.test("CLM E2E: beneficios personales y jóvenes se aplican cuando son compatibles", () => {
+  const family = calc(clmCase({ clmPersonalBenefitType: "family", clmAllBuyersPersonalBenefit: true, clmFamilyTitle: true, clmPropertyLocality: "Nohales" }));
+  const young = calc(clmCase({ clmOldestBuyerAge: 35, clmPropertyLocality: "Nohales" }));
+  assert(family.rate === 0.05 && family.tax === 10000, "La familia numerosa acreditada debe obtener el 5 %.");
+  assert(young.rate === 0.03 && young.tax === 6000, "Todos menores de 36 deben obtener el 3 % si se declara la edad máxima.");
+});
+
+Deno.test("CLM E2E: no se resuelven automáticamente tipos rurales y personales concurrentes", () => {
+  expectClmError({ clmPropertyLocality: "Tondos", clmOldestBuyerAge: 35 }, "compatibilidad");
+  expectClmError({ clmPropertyLocality: "Tondos", clmPersonalBenefitType: "family", clmAllBuyersPersonalBenefit: true, clmFamilyTitle: true }, "compatibilidad");
+});
+
+Deno.test("CLM E2E: el servidor bloquea territorios desconocidos y anejos pendientes", () => {
+  expectClmError({ clmPropertyMunicipality: "Municipio inventado" }, "no aparece en el catálogo");
+  expectClmError({ clmAnnexesStatus: "included" }, "requieren revisión documental");
+});
+
+Deno.test("CLM E2E: payload manipulado no puede elegir porcentaje rural ni falsificar el selector informativo", () => {
+  const result = calc(clmCase({ clmPropertyLocality: "Tondos", clmRuralStatus: "no", clmRuralRate: 9, ruralRate: 9 }));
+  assert(result.rate === 0.03, "El servidor debe usar el F10 oficial, ignorando porcentajes y estado enviados por el cliente.");
+});
+
+Deno.test("CLM E2E: una edad manipulada o inválida se rechaza", () => {
+  expectClmError({ clmOldestBuyerAge: 35.5 }, "edad entera y válida");
+  expectClmError({ clmOldestBuyerAge: 121 }, "edad entera y válida");
+});
