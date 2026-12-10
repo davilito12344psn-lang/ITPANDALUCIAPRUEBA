@@ -109,3 +109,45 @@ Deno.test("CLM: los campos autonómicos se limpian al cambiar de comunidad", () 
   assert(client.includes('if(!show){for(const id of ["house-premium-clm-no-prior-habitual-home"'), "Al abandonar CLM deben limpiarse las confirmaciones específicas.");
   assert(client.includes('["house-premium-clm-rural-status","unknown"]'), "El selector territorial debe volver a estado desconocido al abandonar CLM.");
 });
+
+
+Deno.test("CLM: el catálogo no concede zona rural por provincia o núcleo aproximados", () => {
+  const cases: Array<[string, string, string]> = [
+    ["CIUDAD REAL", "Hellín", "Agra"],
+    ["ALBACETE", "Cuenca", "Tondos"],
+    ["TOLEDO", "Hellín", "Agra"],
+  ];
+  for (const [province, municipality, locality] of cases) {
+    let blocked = false;
+    try { resolveClmRuralRate(province, municipality, locality); } catch { blocked = true; }
+    assert(blocked, `Debe bloquear la combinación territorial incoherente: ${province}/${municipality}/${locality}.`);
+  }
+});
+
+Deno.test("CLM: los nombres se normalizan sin perder la identidad territorial", () => {
+  assert(resolveClmRuralRate(" cuenca ", "REÍLLO").rate === 3, "La búsqueda debe ignorar mayúsculas y diacríticos.");
+  assert(resolveClmRuralRate("CUENCA", " La Alberca de Záncara ").rate === 4, "Los espacios exteriores no deben alterar el municipio.");
+  assert(resolveClmRuralRate("ALBACETE", "HELLÍN", " agra ").rate === 3, "La localidad debe normalizarse sin confundir el municipio.");
+});
+
+Deno.test("CLM: los registros sin tipo F10 no heredan el tipo rural de otras localidades", () => {
+  const hellinCenter = resolveClmRuralRate("ALBACETE", "Hellín", "Hellín");
+  const isso = resolveClmRuralRate("ALBACETE", "Hellín", "Isso");
+  const cuencaNohales = resolveClmRuralRate("CUENCA", "Cuenca", "Nohales");
+  assert(hellinCenter.rate === null && isso.rate === null && cuencaNohales.rate === null, "Los núcleos sin tipo deben mantener tasa rural nula.");
+  assert(hellinCenter.classification !== "EXTREMA DESPOBLACIÓN" && isso.classification !== "EXTREMA DESPOBLACIÓN" && cuencaNohales.classification !== "EXTREMA DESPOBLACIÓN", "La clasificación de otros núcleos no debe propagarse.");
+});
+
+Deno.test("CLM: entradas territoriales inválidas o excesivas quedan bloqueadas", () => {
+  for (const [province, municipality, locality] of [
+    ["MADRID", "Reíllo", ""],
+    ["", "Reíllo", ""],
+    ["CUENCA", "", ""],
+    ["CUENCA", "x".repeat(101), ""],
+    ["CUENCA", "Cuenca", "x".repeat(101)],
+  ]) {
+    let blocked = false;
+    try { resolveClmRuralRate(province, municipality, locality); } catch { blocked = true; }
+    assert(blocked, "La entrada territorial inválida o excesiva debe rechazarse.");
+  }
+});
