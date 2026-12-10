@@ -92,7 +92,7 @@ Las deducciones 12, 21, 22 y 23 dependen de la clasificación oficial de municip
 | 23 | Traslado vivienda habitual | 0207 |
 | 24 | Inversión en acciones/participaciones de nuevas entidades | 1908 (Anexo B.11, 1136) |
 | 25 | Inversión en entidades de economía social | 1909 (Anexo B.11, 1179) |
-| 26 | Ahorro-inversión primera vivienda habitual | 0208 |
+| 26 | Ahorro-inversión primera vivienda habitual | 0969 (Otras deducciones; no aparece casilla individual específica en el anexo) |
 | 27 | Perros de asistencia: controles veterinarios/vacunación | 0969 (Otras deducciones) |
 | — | Total autonómico | 0564 |
 
