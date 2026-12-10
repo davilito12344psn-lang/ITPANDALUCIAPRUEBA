@@ -824,3 +824,13 @@ test("Extremadura 2025: escala autonómica general y mínimo personal estatal co
   assert.match(edge, /"Extremadura":5550/);
   assert.match(basic, /"Extremadura":5550/);
 });
+
+test("Galicia 2025: escala autonómica y mínimo personal propio coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Galicia":[[12985.35,.09],[21068.6,.1165],[35200,.149],[60000,.184],[Infinity,.225]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Galicia":5789/);
+  assert.match(basic, /"Galicia":5789/);
+});
