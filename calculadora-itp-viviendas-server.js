@@ -29,7 +29,7 @@ const initHousingPremium = () => {
   regionInput?.addEventListener("change",refreshAndaluciaFields);
   const refreshCastillaLaManchaFields=()=>{const show=regionInput?.value==="castilla-la-mancha";const benefitType=$("house-premium-clm-personal-benefit-type")?.value;const set=(id,visible)=>{const el=$(id);if(el)el.hidden=!visible;};set("house-premium-clm-benefits",show);set("house-premium-rural-zone-wrap",show);set("house-premium-clm-under36-wrap",show);set("house-premium-clm-personal-benefit-wrap",show&&benefitType!=="none"&&Boolean(benefitType));set("house-premium-clm-family-title-wrap",show&&benefitType==="family");set("house-premium-clm-single-parent-wrap",show&&benefitType==="singleParent");set("house-premium-clm-disability-wrap",show&&benefitType==="disability65");};
   regionInput?.addEventListener("change",refreshCastillaLaManchaFields);
-  $("house-premium-clm-personal-benefit-type")?.addEventListener("change",refreshCastillaLaManchaFields);
+  $("house-premium-clm-personal-benefit-type")?.addEventListener("change",()=>{for(const id of ["house-premium-clm-all-buyers-personal-benefit","house-premium-clm-family-title","house-premium-clm-single-parent-proof","house-premium-clm-disability-proof"]){const field=$(id);if(field)field.checked=false;}refreshCastillaLaManchaFields();});
   refreshCastillaLaManchaFields();
 
   $("house-premium-profile")?.addEventListener("change",refreshAndaluciaFields);
