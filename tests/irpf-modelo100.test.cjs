@@ -375,3 +375,26 @@ test("Andalucía 2025: alquiler aplica límite de 1.500 € a contribuyentes con
   assert.equal(deduction(10000, true), 1500);
   assert.equal(deduction(12000, true), 1500);
 });
+
+test("Aragón 2025: escala y mínimo personal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const expected = '"Aragón":[[13072.5,.095],[21210,.12],[36960,.15],[52500,.185],[60000,.205],[80000,.23],[90000,.24],[130000,.25],[Infinity,.255]]';
+  assert.ok(edge.includes(expected));
+  assert.ok(basic.includes(expected));
+  assert.ok(edge.includes('"Aragón":5550'));
+  assert.ok(basic.includes('"Aragón":5550'));
+  const quota = (base, bands) => {
+    let lower = 0, total = 0;
+    for (const [upper, rate] of bands) {
+      const part = Math.max(0, Math.min(base, upper) - lower);
+      total += part * rate;
+      if (base <= upper) break;
+      lower = upper;
+    }
+    return Math.round(total * 100) / 100;
+  };
+  const scale = [[13072.5,.095],[21210,.12],[36960,.15],[52500,.185],[60000,.205],[80000,.23],[90000,.24],[130000,.25],[Infinity,.255]];
+  const regional = quota(23900, scale) - quota(5550, scale);
+  assert.equal(regional, 2094.64);
+});
