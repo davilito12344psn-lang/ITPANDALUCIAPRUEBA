@@ -500,7 +500,7 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
 - ISD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - AJD: type-check correcto y 28 pruebas superadas / 0 fallidas.
-- ITP vivienda Premium: type-check correcto y 46 pruebas superadas / 0 fallidas.
+- ITP vivienda Premium: type-check correcto y 45 pruebas superadas / 0 fallidas.
 - Security audit PR: SUCCESS (run `48480357407`). CodeQL PR pendiente (run `48480357450`).
 
 Evidencia GitHub Actions:
@@ -528,7 +528,7 @@ La rama `work/cantabria-final-current` se ha validado en el pull request **#52**
 | ISD Cantabria: type-check y regresión | **28 passed / 0 failed** |
 | AJD Cantabria: type-check y regresión | **28 passed / 0 failed** |
 | Registro oficial de municipios | **6 passed / 0 failed** |
-| ITP vivienda Premium: type-check y regresión | **46 passed / 0 failed** |
+| ITP vivienda Premium: type-check y regresión | **45 passed / 0 failed** |
 | Auditoría de seguridad y política JWT | **SUCCESS** |
 | CodeQL JavaScript/TypeScript | **SUCCESS** |
 | ITP vehículos Premium | **SUCCESS** |
@@ -540,7 +540,7 @@ La validación demuestra que los módulos aislados y las regresiones incluidas p
 
 ### Estado de integración
 - PR #52: abierto, en borrador, mergeable según GitHub; no fusionado.
-- La rama se encuentra 12 commits por delante y 1 por detrás de `main` en la comparación observada; el único cambio pendiente de incorporar en la comparación es una edición concurrente de una línea en `calculadora-itp-viviendas.html`, cuyo contenido ya se ha sincronizado con el archivo actual de `main`. Antes de integrar debe actualizarse/revisarse contra la punta vigente de `main` para resolver cualquier cambio concurrente.
+- La rama tenía 14 commits por delante y 2 por detrás de `main` en la última comparación consultada. El archivo compartido `calculadora-itp-viviendas.html` se sincronizó con el contenido vigente de `main`; como hay actividad concurrente, debe volver a comprobarse la diferencia justo antes de cualquier fusión. Antes de integrar debe actualizarse/revisarse contra la punta vigente de `main` para resolver cualquier cambio concurrente.
 - No se ha desplegado ninguna Edge Function en Supabase ni se ha publicado una versión de producción con estas reglas.
 - Se mantiene pendiente la revisión del coordinador y la aprobación expresa antes de fusionar o desplegar.
 
