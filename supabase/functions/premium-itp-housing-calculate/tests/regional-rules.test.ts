@@ -96,7 +96,8 @@ Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparen
 });
 
 Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluida titularidad mínima y financiación", () => {
-  assert(engine.includes("balearicOwnership>=50"), "La bonificación del 100 % exige adquirir al menos el 50 %.");
+  assert(engine.includes("firstHome&&fullOwnership&&balearicOwnership>=50"), "La bonificación del 100 % exige primera vivienda y al menos el 50 % de plena propiedad.");
+  assert(html.includes("adquirir al menos el 50 % en plena propiedad"), "La interfaz debe distinguir plena propiedad de derechos de uso o disfrute.");
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
@@ -148,10 +149,11 @@ Deno.test("Cantabria: discapacidad en copropiedad usa el umbral especial de usuf
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
   assert(html.includes("house-premium-eligible-share") && html.includes("Participación de los compradores que cumplen los requisitos"), "La interfaz debe permitir separar la participación de los adquirentes que cumplen los requisitos.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
+  assert(html.includes("simulación independiente por cada adquirente"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
 });
 
-Deno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
+Deno.test("Baleares: los supuestos especiales incompatibles requieren simulación separada", () => {\n  assert(engine.includes("balearicAgriculturalRural&&(balearicParcbit||balearicNoVatWaiver||balearicVpl)"), "La bonificación agraria no debe acumularse automáticamente con ParcBit, no renuncia a IVA o VPL.");\n  assert(engine.includes("los supuestos especiales seleccionados no se combinan automáticamente"), "El servidor debe advertir de incompatibilidad y pedir simulaciones independientes.");\n});\n\nDeno.test("Baleares: una compra parcial exige el valor total del inmueble", () => {\n  assert(engine.includes("fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0"), "No debe confundirse la base de una participación con el valor total del inmueble.");\n  assert(html.includes("cuando adquieras una participación"), "La interfaz debe advertir que el valor total es obligatorio para compras parciales.");\n});\n\nDeno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
   assert(engine.includes('if(!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))'),
     "El servidor debe exigir la selección de una isla válida.");
   assert(html.includes('id="house-premium-balearic-island" required'), "La isla debe ser obligatoria en Premium.");
