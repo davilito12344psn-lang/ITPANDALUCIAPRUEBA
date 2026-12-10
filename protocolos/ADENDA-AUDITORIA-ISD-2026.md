@@ -1479,3 +1479,16 @@ Fuente: BOE, Ley 5/2021, artículo 36: https://www.boe.es/eli/es/an/l/2021/10/20
 Se ha incorporado la función pura `calculateDonationOfEntityParticipation`. Esta función exige como entrada el valor neto cualificado ya calculado y revisado conforme al artículo 36; no calcula por sí misma el balance, los activos afectos, las deudas, la cadena de participadas ni los beneficios no distribuidos. Comprueba los umbrales de participación (5% individual o 20% familiar), la relación hasta sexto grado revisada, la dirección remunerada, la naturaleza operativa de la entidad, el mantenimiento trienal y los requisitos adicionales de grupo IV.
 
 **Límite:** no está integrada en el formulario ni en Modelo 651/Premium. El cálculo de la proporción de activos afectos, deudas, filiales, tesorería y beneficios acumulados requiere una captura contable estructurada y revisión específica; no se debe inferir de una casilla de confirmación. Sin despliegue ni fusión.
+
+
+## 62.1 CI satisfactoria de la base de reglas del artículo 36
+
+La ejecución **164** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48499957896`
+- Commit probado: `68869ed237415f8f66571397c494b92653194a6a`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias, incluidas las pruebas de participación individual, umbral familiar, dirección remunerada, entidad operativa, mantenimiento y requisitos de grupo IV.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499957896
+
+La CI valida la función aislada y no la valoración contable de participaciones ni la integración en el Modelo 651. No se ha desplegado.
