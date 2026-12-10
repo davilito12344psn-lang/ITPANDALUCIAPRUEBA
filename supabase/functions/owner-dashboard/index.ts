@@ -75,12 +75,18 @@ Deno.serve(async (req: Request) => {
   } catch { return reply({ error: "Solicitud no válida." }, 400); }
   const action = body.action;
   if (action === "overview") {
-    const [{ count: totalUsers, error: countError }, { data: profileRows, error: profileError }, { data: visits, error: visitError }] = await Promise.all([
+    const [{ count: totalUsers, error: countError }, { data: visits, error: visitError }] = await Promise.all([
       admin.from("perfiles").select("id", { count: "exact", head: true }),
-      admin.from("perfiles").select("id,nivel,rango,es_admin").range(0, 9999),
       admin.rpc("get_site_visitor_counts", { p_since: new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 10) }),
     ]);
-    if (countError || profileError || visitError) return reply({ error: "No se pudieron cargar las estadísticas." }, 500);
+    if (countError || visitError) return reply({ error: "No se pudieron cargar las estadísticas." }, 500);
+    const profileRows: any[] = [];
+    for (let offset = 0; offset < 10000; offset += 1000) {
+      const { data: batch, error: batchError } = await admin.from("perfiles").select("id,nivel,rango,es_admin").range(offset, offset + 999);
+      if (batchError) return reply({ error: "No se pudo calcular la distribución de usuarios." }, 500);
+      profileRows.push(...(batch ?? []));
+      if ((batch ?? []).length < 1000) break;
+    }
     const counts = { propietario: 0, administrador: 0, profesional: 0, premium: 0, usuario: 0 };
     const owners = await admin.from("owner_registry").select("user_id");
     if (owners.error) return reply({ error: "No se pudo consultar la titularidad." }, 500);
