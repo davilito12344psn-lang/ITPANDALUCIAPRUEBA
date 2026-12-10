@@ -135,7 +135,15 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     throw new Error("Operación o grupo de parentesco no válido.");
   }
   if (input.territorialJurisdictionConfirmed !== true) throw new Error("Debe confirmarse que Cantabria es la comunidad competente según las reglas de conexión del ISD.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
+  const accrualDateMatch = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input.devengoDate ?? "");
+  if (!accrualDateMatch) throw new Error("Debe indicarse una fecha de devengo válida.");
+  const [, yearText, monthText, dayText] = accrualDateMatch;
+  const accrualDate = new Date(Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText)));
+  if (accrualDate.getUTCFullYear() !== Number(yearText)
+    || accrualDate.getUTCMonth() !== Number(monthText) - 1
+    || accrualDate.getUTCDate() !== Number(dayText)) {
+    throw new Error("La fecha de devengo no existe en el calendario.");
+  }
   if (input.specialCasesChecked !== true || input.lifeInsuranceChecked !== true || input.disabilityChecked !== true) throw new Error("Antes de calcular deben revisarse expresamente reducciones especiales, acumulaciones, usufructos, no residencia, seguros de vida y discapacidad.");
   const valuationFee = input.priorValuationFeeAmount ?? 0;
   const specialAmounts = [input.habitualResidenceValue ?? 0, input.familyBusinessValue ?? 0, input.historicHeritageValue ?? 0, input.protectedPatrimonyReversionValue ?? 0, input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0];
