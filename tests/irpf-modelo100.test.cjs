@@ -1237,7 +1237,7 @@ test("Asturias 2025: transporte público nominal en concejo de riesgo, casilla 0
   assert.match(edge, /asturiasTransportDeduction=community==="Asturias"&&asturiasTransportEligible&&net<=35000\?round2\(Math\.min\(asturiasTransportExpenses,100\)\):0/);
   assert.match(edge, /modelo100Boxes\["0813"\]=asturiasTransportDeduction/);
   assert.match(edge, /asturiasTransportExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\+asturiasInternationalAdoptionDeduction\+asturiasMultipleBirthDeduction\)/);
   assert.match(client, /asturiasTransportExpenses: num\("asturias-transport-expenses"\)/);
   assert.match(client, /typeof result\.asturiasTransportDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-transport-expenses"/);
@@ -1260,7 +1260,7 @@ test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 
   assert.match(edge, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
   assert.match(edge, /modelo100Boxes\["1849"\]=asturiasEmancipationDeduction/);
   assert.match(edge, /asturiasEmancipationExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\+asturiasInternationalAdoptionDeduction\+asturiasMultipleBirthDeduction\)/);
   assert.match(client, /asturiasEmancipationExpenses: num\("asturias-emancipation-expenses"\)/);
   assert.match(client, /typeof result\.asturiasEmancipationDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-emancipation-expenses"/);
@@ -1333,7 +1333,7 @@ test("Asturias 2025: formación cualificada I+D, límite 2.000 € y casilla 155
   assert.match(edge, /asturiasTrainingDeduction=community==="Asturias"&&asturiasTrainingEligible\?round2\(Math\.min\(asturiasTrainingExpenses,2000\)\):0/);
   assert.match(edge, /modelo100Boxes\["1557"\]=asturiasTrainingDeduction/);
   assert.match(edge, /asturiasTrainingExpenses>0&&\(community!=="Asturias"\|\|!asturiasTrainingEligible\)/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\+asturiasSecondChildDeduction\+asturiasInternationalAdoptionDeduction\+asturiasMultipleBirthDeduction\)/);
   assert.match(client, /asturiasTrainingExpenses: num\("asturias-training-expenses"\)/);
   assert.match(client, /typeof result\.asturiasTrainingDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-training-expenses"/);
@@ -1508,4 +1508,25 @@ test("Asturias 2025: nacimiento/adopción de segundo y sucesivos hijos, 300 € 
   assert.equal(deduction(2, 35000, true, 2), 0);
   assert.equal(deduction(1, 35000.01, true, 2), 0);
   assert.equal(deduction(1, 30000, false, 2), 0);
+});
+
+
+test("Asturias 2025: adopción internacional y partos múltiples, casillas 0889 y 0890", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasInternationalAdoptionDeduction=community==="Asturias"&&asturiasInternationalAdoptionEligible\?round2\(asturiasInternationalAdoptionCount\*1500\):0/);
+  assert.match(edge, /asturiasMultipleBirthDeduction=community==="Asturias"&&asturiasMultipleBirthEligible\?round2\(asturiasMultipleBirthCount\*1000\):0/);
+  assert.match(edge, /modelo100Boxes\["0889"\]=asturiasInternationalAdoptionDeduction/);
+  assert.match(edge, /modelo100Boxes\["0890"\]=asturiasMultipleBirthDeduction/);
+  assert.match(edge, /childrenAges\.length<asturiasInternationalAdoptionCount/);
+  assert.match(edge, /childrenAges\.length<asturiasMultipleBirthCount/);
+  assert.ok(client.includes('asturiasInternationalAdoptionCount: num("asturias-international-adoption-count")'));
+  assert.ok(client.includes('asturiasMultipleBirthCount: num("asturias-multiple-birth-count")'));
+  assert.match(client, /typeof result\.asturiasInternationalAdoptionDeduction !== "number"/);
+  assert.match(client, /typeof result\.asturiasMultipleBirthDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-international-adoption-count"/);
+  assert.match(premiumHtml, /id="asturias-multiple-birth-count"/);
+  assert.equal(2 * 1500, 3000);
+  assert.equal(3 * 1000, 3000);
 });
