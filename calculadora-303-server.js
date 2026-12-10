@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputQuota","importsBase","imports","importsInvestmentQuota","euInputBase","euInput","euInvestmentQuota","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
+  const standardInputs = ["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -79,8 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
         recargo05Base: n("recargo05Base"), recargo14Base: n("recargo14Base"), recargo52Base: n("recargo52Base"), recargo175Base: n("recargo175Base"),
         recargoModBase: n("recargoModBase"), recargoModQuota: n("recargoModQuota"),
         input21: n("in21"), input10: n("in10"), input4: n("in4"),
-        importsBase: n("importsBase"), imports: n("imports"), importsInvestmentQuota: n("importsInvestmentQuota"),
-        investmentInputQuota: n("investmentInputQuota"), euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentQuota: n("euInvestmentQuota"),
+         investmentInputBase: n("investmentInputBase"), investmentInputQuota: n("investmentInputQuota"), importsBase: n("importsBase"), imports: n("imports"), importsInvestmentBase: n("importsInvestmentBase"), importsInvestmentQuota: n("importsInvestmentQuota"),
+        euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentBase: n("euInvestmentBase"), euInvestmentQuota: n("euInvestmentQuota"), dedCorrectionBase: n("dedCorrectionBase"),
         dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
         otherInput: n("otherInput"), regularization: n("regularization"), carry: n("carry"), importPending: n("importPending"), annualAdjustment: n("annualAdjustment")
       });
