@@ -38,7 +38,7 @@ Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decre
   assert(guard, "Debe existir una guarda para evitar aplicar automáticamente un beneficio rural no verificado.");
   assertMatch(guard, /20\.000 habitantes/);
   assertMatch(guard, /10 % desde 2000/);
-  assert(!guard.includes("Decreto 83/2025"), "La clasificación demográfica del Decreto 83/2025 no sustituye al criterio fiscal expreso del artículo 32 bis.4.");
+  assertMatch(guard, /no debe sustituirse por las categorías del Decreto 83\\/2025/, "La clasificación demográfica del Decreto 83/2025 no sustituye al criterio fiscal expreso del artículo 32 bis.4.");
 });
 
 Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
