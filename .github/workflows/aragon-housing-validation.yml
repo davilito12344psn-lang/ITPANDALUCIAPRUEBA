@@ -36,5 +36,7 @@ jobs:
         run: deno check supabase/functions/map-premium-document-fields/index.ts
       - name: Check Premium document upload JavaScript syntax
         run: node --check premium-document-upload.js
+      - name: Check Premium housing client JavaScript syntax
+        run: node --check calculadora-itp-viviendas-server.js
       - name: Run Aragón guard regression tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts
