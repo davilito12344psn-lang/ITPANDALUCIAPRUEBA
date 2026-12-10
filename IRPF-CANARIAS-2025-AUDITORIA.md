@@ -124,7 +124,7 @@ La documentación formal de donativos no tiene una casilla de importe independie
 - Mínimo personal general: 5.606 € incorporado en ambos motores.
 - Mínimos familiares/discapacidad: no implementados íntegramente; no se deben calcular escenarios que los requieran como completos.
 - Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 69/69 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión: la ejecución CI actualizada completó 70/70 pruebas correctas y 0 fallos en Node 22.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
 
