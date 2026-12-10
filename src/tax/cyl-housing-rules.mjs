@@ -55,7 +55,7 @@ function validateCommon(input) {
   if (!validDate(input.accrualDate)) return fail("DATE_UNVERIFIED", "Esta versión solo admite devengos de 2026 y una fecha válida.");
   if (!validMoney(input.base) || input.base <= 0) return fail("INVALID_BASE", "La base imponible debe ser superior a cero.");
   if (!validMoney(input.totalPropertyValue) || input.totalPropertyValue < input.base) return fail("INVALID_PROPERTY_VALUE", "El valor total del inmueble no puede ser inferior a la base de la participación adquirida.");
-  if (input.use !== "habitual") return fail("NOT_HABITUAL", "Los tipos reducidos de vivienda requieren destino a vivienda habitual.");
+  if (input.use !== "habitual") return null;
   if (input.residenceCommitment !== true) return fail("NO_RESIDENCE_COMMITMENT", "Falta el compromiso de ocupación y permanencia como vivienda habitual.");
   if (!Number.isFinite(input.incomeAfterMinimums) || input.incomeAfterMinimums < 0) return fail("INCOME_REQUIRED", "Falta la suma de bases imponibles totales menos mínimos personales y familiares exigida por el artículo 28.");
   return null;
@@ -71,6 +71,7 @@ export function calculateCylTpo2026(input) {
     tax: Math.round(generalTax * 100) / 100, benefit: "general",
     reason: "8 % hasta 250.000 € y 10 % sobre el exceso (artículos 24.1.a y 25.1)." };
 
+  if (input.use !== "habitual") return general;
   const buyers = input.buyers;
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Hay que identificar individualmente a todos los adquirentes y sus circunstancias.");
   if (buyers.some(b => !Number.isInteger(b.age) || b.age < 0 || b.age > 120 || typeof b.firstHome !== "boolean")) {
