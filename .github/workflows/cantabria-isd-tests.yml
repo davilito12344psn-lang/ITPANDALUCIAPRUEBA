@@ -29,3 +29,5 @@ jobs:
         run: deno check supabase/functions/premium-isd-calculate/cantabria-rules.ts supabase/functions/premium-isd-calculate/index.ts
       - name: Run Cantabria ISD tests
         run: deno test supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts
+      - name: Check ISD browser script syntax
+        run: node --check sucesiones-donaciones.js
