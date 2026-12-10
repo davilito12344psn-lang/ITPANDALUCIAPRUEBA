@@ -244,10 +244,10 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Clasificación previa de la operación en Canarias
-- La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
+- La interfaz aclara que esta calculadora se limita a segundas y ulteriores entregas de viviendas usadas sujetas a TPO.
 - La interfaz informa expresamente del concepto de vivienda habitual del art. 41 bis del Reglamento del IRPF: ocupación efectiva y permanente en un máximo de 12 meses desde la adquisición o terminación de las obras y mantenimiento durante al menos 3 años, salvo excepciones legales. El control general de compromiso de residencia habitual del simulador Premium debe permanecer activado para aplicar los beneficios que lo exigen.
 - La calculadora gratuita excluye además las adquisiciones mediante subasta judicial, administrativa o notarial: el tipo general del art. 31.1.f es del 7 %, mientras que el 5 % exige verificar requisitos adicionales. Premium sí recoge el indicador de subasta y aplica el tipo correspondiente; Free exige una confirmación expresa de que no se trata de una subasta para evitar devolver por defecto el 6,5 % ordinario.
-- Las primeras entregas sujetas a IGIC, las segundas entregas que tributen por IGIC (incluida la renuncia a la exención), las operaciones con AJD y los supuestos especiales deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
+- Las primeras entregas sujetas a IGIC, las segundas o ulteriores entregas que tributen por IGIC (incluida la renuncia a la exención), las operaciones con AJD y los supuestos especiales deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
 
 
 ### Individualización de requisitos personales — 10/12/2026
@@ -352,7 +352,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Confirmación expresa del hecho imponible TPO — 10/12/2026
-- Se incorpora una confirmación obligatoria, no premarcada, en la pantalla de Canarias: el usuario debe confirmar que se trata de una segunda entrega de vivienda usada sujeta a TPO y no de una operación sujeta a IGIC/IVA o AJD.
+- Se incorpora una confirmación obligatoria, no premarcada, en la pantalla de Canarias: el usuario debe confirmar que se trata de una segunda o ulterior entrega de vivienda usada sujeta a TPO y no de una operación sujeta a IGIC/IVA o AJD.
 - La Edge Function vuelve a validar el booleano de forma estricta y bloquea el cálculo si falta la confirmación; no depende solo del control visual del navegador.
 - Se añade una prueba de cálculo bloqueado y otra de integración estática del flujo formulario → cliente → Edge Function.
 - Suite actual: **32 pruebas**. La última ejecución CI verificable sigue siendo la de 28 pruebas del run #191; esta ampliación aún requiere ejecución manual de GitHub Actions.
@@ -436,7 +436,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Confirmación TPO obligatoria en la calculadora gratuita — 10/12/2026
-- La calculadora gratuita de Canarias ya no permite obtener una estimación si el usuario no confirma expresamente que se trata de una segunda entrega de vivienda usada sujeta a TPO.
+- La calculadora gratuita de Canarias ya no permite obtener una estimación si el usuario no confirma expresamente que se trata de una segunda o ulterior entrega de vivienda usada sujeta a TPO.
 - Se evita que una primera entrega sujeta a IGIC, una operación con renuncia a la exención o una escritura sujeta a AJD reciban por defecto una cuota TPO.
 - La casilla es exclusiva de Canarias, no está premarcada y se reinicia al limpiar el formulario.
 - Se incorpora una prueba estática de integración y bloqueo.
@@ -619,3 +619,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La Ley 7/2026 añade el régimen de viviendas asequibles incentivadas y declara expresamente que no son viviendas protegidas ni se someten a su régimen jurídico (art. 33.4 incorporado). Por tanto, la mera calificación como vivienda asequible incentivada no habilita el tipo 0 % del art. 34 del Decreto Legislativo 1/2009.
 - Se añade una advertencia junto al control Premium de calificación VPO para que el usuario no marque ese requisito solo por disponer de una calificación de vivienda asequible incentivada. El motor mantiene el requisito de calificación oficial de vivienda protegida y no cambia su fórmula.
 - Fuente oficial: Ley 7/2026, BOC 163/14-08-2026, arts. 31 a 33 y especialmente art. 33.4 incorporado: https://www.boe.es/ccaa/boc/2026/163/j31643-31707.pdf .
+
+### Precisión terminológica del hecho imponible — 10/12/2026
+- Se sustituye en los textos visibles y mensajes de validación la expresión abreviada «segunda entrega» por «segunda o ulterior entrega» (o «segundas y ulteriores entregas»), para dejar claro que el alcance TPO comprende las entregas posteriores a la primera, no exclusivamente la segunda transmisión cronológica.
+- Se actualizan las aserciones estáticas correspondientes. No cambia la calificación fiscal ni la fórmula de cálculo.
