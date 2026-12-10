@@ -12,5 +12,5 @@ Deno.test("Joven de 36 años no obtiene 5 %",()=>assertEquals(calculateCatalonia
 Deno.test("Renta superior no obtiene tipo joven",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",profile:"under36",age:30,cataloniaIncome:36001,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,20000));
 Deno.test("VPO acreditada 7 %",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"vpo",cataloniaVpoProof:true,cataloniaResidenceCommitment:true}).tax,7000));
 Deno.test("TGT 20 % solo participación declarada",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"other",cataloniaLargeHolder:true,cataloniaLargeHolderShare:50}).tax,30000));
-Deno.test("Edificio entero mixto requiere revisión",()=>assertThrows(()=>calculateCataloniaITP({...base,cataloniaWholeBuilding:true,cataloniaMixedUse:true})));
-Deno.test("Base superior al valor total se rechaza",()=>assertThrows(()=>calculateCataloniaITP({...base,base:800000,propertyValue:700000})));
+Deno.test("Edificio entero mixto requiere revisión",()=>{assertThrows(()=>calculateCataloniaITP({...base,cataloniaWholeBuilding:true,cataloniaMixedUse:true}));});
+Deno.test("Base superior al valor total se rechaza",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:800000,propertyValue:700000}));});
