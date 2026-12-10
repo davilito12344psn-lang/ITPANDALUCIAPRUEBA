@@ -98,7 +98,7 @@ function calc(x:Record<string,unknown>){
   if(firstHome&&canariasNoOtherProperty&&!canariasVawg&&age<=0)throw new Error("Canarias: indica la edad del adquirente para comprobar el artículo 35.");
   if(firstHome&&age>0&&age<=40&&canariasNoOtherProperty&&!canariasVawg&&(canariasIncome<0||canariasSavingsIncome<0))throw new Error("Canarias: para comprobar la bonificación del 20 % por edad debes indicar las bases imponibles general y del ahorro del IRPF de los adquirentes.");
   if(["disability65","singleParent"].includes(profile)&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF para comprobar el límite del beneficio.");
-  if((profile==="family"&&canariasFamilyTitle||profile==="disability65"&&canariasDisabilityProof)&&!(canariasNoHome||canariasPriorHomeSold))throw new Error("Canarias: confirma que no eres titular de otra vivienda o que te comprometes a transmitirla en escritura pública dentro de dos años.");
+  if((profile==="family"&&canariasFamilyTitle||profile==="disability65"&&canariasDisabilityProof||profile==="singleParent"&&canariasSingleParentTitle)&&!(canariasNoHome||canariasPriorHomeSold))throw new Error("Canarias: confirma que no eres titular de otra vivienda o que te comprometes a transmitirla en escritura pública dentro de dos años.");
   if(eligibleBuyerShare<=0&&["family","disability65","singleParent","vpo"].includes(profile))throw new Error("Canarias: indica un porcentaje de participación superior a 0 para el adquirente que cumple el beneficio.");
  }
  if(!["habitual","other"].includes(use))throw new Error("Destino del inmueble no válido.");
