@@ -69,20 +69,21 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 - La primera prueba HTTP de los monitores detectó una incompatibilidad entre la claim JWT heredada y las nuevas claves secretas de Supabase. Se corrigieron las RPC para depender de los privilegios EXECUTE exclusivos de `service_role`. La prueba HTTP posterior pasó: 30 solicitudes sin token recibieron 401 y la número 31 recibió 429, para cada monitor.
 - Las pruebas HTTP del asistente han confirmado rechazo de origen no autorizado (403) y clave de aplicación incorrecta (401).
 - Las pruebas HTTP del formulario han confirmado rechazo de origen no autorizado (403) y fallo cerrado sin crear solicitudes (503 cuando el servicio permanece deshabilitado).
-- La auditoría estática de seguridad y las pruebas HTTP de staging pasaron en CI en la revisión `068befc9dbcc9e0503c918754147e0c19d5fc112`.
+- La auditoría estática de seguridad y todas las pruebas HTTP de STAGING pasaron en CI en la revisión `0fe32b74e3b742812802b80fa0105b9b8f23ffdf`.
+- CodeQL JavaScript/TypeScript también terminó correctamente en esa revisión.
 - La vista previa del versionado automático pasó en CI: predice PATCH para los motores modificados y la web; `plan-requests-admin` se registra como línea base recuperada sin incremento ficticio. La vista previa no publica el manifiesto porque la PR aún no está fusionada.
 - La prueba de navegador con la sesión real del propietario y MFA AAL2 aún no se ha completado.
-- CodeQL debe terminar su análisis de la última revisión antes de considerar cerrada la auditoría.
+- La PR #100 sigue en borrador y GitHub informa conflictos de integración (`mergeable_state=dirty`); hay que reconciliar la rama con `main` antes de fusionar.
 
 ## Pendiente antes de promocionar
 
-1. Completar la prueba real de navegador con el propietario y MFA AAL2.
-2. Finalizar CodeQL y revisar cualquier alerta nueva.
+1. Resolver los conflictos de la PR #100 con `main` y revisar el diff completo.
+2. Completar la prueba real de navegador con el propietario y MFA AAL2.
 3. Configurar `OWNER_NOTIFICATION_EMAIL` como secreto de entorno antes de desplegar el formulario endurecido en PRODUCCIÓN.
 4. Aplicar las migraciones de limitación persistente a PRODUCCIÓN y desplegar los monitores, asistente y formulario endurecidos, conservando intacta la verificación Vault real de PRODUCCIÓN. Nunca promover el stub de denegación de STAGING.
 5. Conectar el manifiesto automático con los despliegues reales de Supabase mediante un pipeline autenticado, con secretos de alcance mínimo, pruebas y aprobación.
 6. Anclar periódicamente el último hash fuera de Supabase en almacenamiento inmutable/WORM con credenciales separadas.
-7. Revisar la diferencia completa de la PR y no fusionar ni desplegar a producción sin aprobación expresa.
+7. No fusionar ni desplegar a producción sin aprobación expresa.
 
 ## Límites de seguridad
 
