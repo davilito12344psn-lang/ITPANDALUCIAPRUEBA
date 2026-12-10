@@ -137,6 +137,16 @@ Deno.test("Canarias: la calculadora gratuita exige pleno dominio de la participa
   assert(freeCalculator.includes('"house-canarias-free-property-scope-confirmed"'), "El botón de limpiar debe reiniciar la confirmación de alcance.");
 });
 
+Deno.test("Canarias: la calculadora gratuita exige confirmar que la operación tributa por TPO", () => {
+  const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
+  const end = html.indexOf("</div>", html.indexOf('id="house-canarias-free-tpo-confirmed"', start));
+  const freeBlock = html.slice(start, end);
+  assert(freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del hecho imponible TPO.");
+  assert(freeBlock.includes("segunda entrega de vivienda usada sujeta a TPO"), "La interfaz debe distinguir las segundas entregas sujetas a TPO de IGIC/IVA y AJD.");
+  assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear el cálculo cuando no se confirma TPO.");
+  assert(freeCalculator.includes('"house-canarias-free-tpo-confirmed"'), "El botón de limpiar debe reiniciar la confirmación TPO.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
