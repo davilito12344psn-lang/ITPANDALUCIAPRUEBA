@@ -1,0 +1,64 @@
+import { assertEquals, assertMatch, assert } from "jsr:@std/assert@1";
+
+const sourceUrl = new URL("../index.ts", import.meta.url);
+const source = await Deno.readTextFile(sourceUrl);
+
+Deno.test("Asturias: escala general del artículo 26 usa el valor íntegro del inmueble", () => {
+  const match = source.match(/const rate=asturiasValue<=300000\?\.08:asturiasValue<=500000\?\.09:\.10;/);
+  assert(match, "Debe existir la escala general asturiana del 8 %, 9 % y 10 %.");
+  const calculateRate = new Function("asturiasValue", `${match[0].replace("const rate=", "return ").replace(/;$/, "")}`) as (value: number) => number;
+  assertEquals(calculateRate(300000), .08);
+  assertEquals(calculateRate(300000.01), .09);
+  assertEquals(calculateRate(500000), .09);
+  assertEquals(calculateRate(500000.01), .10);
+  assert(source.includes("const asturiasValue=propertyValue;"));
+  assert(source.includes('propertyValue<=0)throw new Error("Asturias: introduce el valor fiscal íntegro del 100 % del inmueble.'));
+  assert(source.includes("tax=base*rate;"), "La cuota debe aplicar el tipo al importe de base liquidable, usando el valor íntegro para seleccionar el tramo.");
+});
+
+Deno.test("Asturias: tipo reducido 4 % / 6 % del artículo 32 bis", () => {
+  const match = source.match(/const reduced=asturiasValue<=150000\?\.04:\.06;/);
+  assert(match, "Debe existir el umbral de 150.000 € del artículo 32 bis.");
+  const calculateRate = new Function("asturiasValue", `${match[0].replace("const reduced=", "return ").replace(/;$/, "")}`) as (value: number) => number;
+  assertEquals(calculateRate(150000), .04);
+  assertEquals(calculateRate(150000.01), .06);
+  const gate = source.match(/if\(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&eligible\)/);
+  assert(gate, "El tipo reducido exige vivienda habitual, compromiso de ocupación y elegibilidad.");
+});
+
+Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico del 3 %", () => {
+  assert(source.includes("asturiasVpoEligible=x.asturiasVpoEligible===true"));
+  assert(source.includes('if(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&asturiasVpoEligible)'));
+  assert(source.includes("tax=base*.03;"));
+  assert(source.includes('source="D. Legislativo 2/2014, art. 27"'));
+  assert(source.includes("No se aplica el tipo del 3 % del artículo 27"));
+});
+
+Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decreto 83/2025", () => {
+  const guard = source.split("\n").find(line => line.includes('asturiasRuralListed)throw'));
+  assert(guard, "Debe existir una guarda para evitar aplicar automáticamente un beneficio rural no verificado.");
+  assertMatch(guard, /20\.000 habitantes/);
+  assertMatch(guard, /10 % desde 2000/);
+  assertMatch(guard, /no debe sustituirse por las categorías del Decreto 83\/2025/, "La clasificación demográfica del Decreto 83/2025 no sustituye al criterio fiscal expreso del artículo 32 bis.4.");
+});
+
+Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis", () => {
+  assert(source.includes('asturiasAnnexes=String(x.asturiasAnnexes??\"unknown\")'));
+  assert(source.includes("un máximo de un trastero y dos plazas de garaje"));
+  assert(source.includes('asturiasAnnexes===\"excess\"'));
+  assert(source.includes('asturiasAnnexes===\"unknown\"'));
+});
+
+Deno.test("Asturias: regímenes especiales se derivan a revisión manual", () => {
+  assert(source.includes("asturiasSpecialOperation=x.asturiasSpecialOperation===true"));
+  assert(source.includes("asturiasSpecialOperation)throw"));
+  assert(source.includes("artículos 28, 29, 30, 31, 32 ter, 32 quáter, 32 quinquies, 32 sexies o 32 septies"));
+});
+
+Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
+  const largeHolder = source.split("\n").find(line => line.includes("asturiasLargeHolder)throw"));
+  const touristBuilding = source.split("\n").find(line => line.includes("asturiasTouristBuilding)throw"));
+  assert(largeHolder && largeHolder.includes("1.500 m²") && largeHolder.includes("750 m²"));
+  assert(largeHolder.includes("cualquier comunidad autónoma") && largeHolder.includes("copropiedad se computan proporcionalmente"));
+  assert(touristBuilding && touristBuilding.includes("25 %") && touristBuilding.includes("cuatro años"));
+});
