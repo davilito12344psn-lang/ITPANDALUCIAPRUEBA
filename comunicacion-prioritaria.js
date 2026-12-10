@@ -140,8 +140,8 @@
     if(isAdmin)await loadProfessionals();
     await refresh();
   }
-  let started=false;
-  async function start(){if(started)return;started=true;try{await initialize();}catch(e){console.error("Canal prioritario:",e);}finally{started=false;}}
+  let started=false,initialized=false;
+  async function start(){if(started||initialized)return;started=true;try{await initialize();initialized=true;}catch(e){console.error("Canal prioritario:",e);}finally{started=false;}}
   window.addEventListener("itprf-auth-ready",start);
   window.addEventListener("itprf-auth-initialized",start);
   window.addEventListener("itprf-case-workspace-ready",start);
