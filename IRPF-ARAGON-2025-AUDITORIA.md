@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado cinco deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876) y mayores de 70 años (0878). Las otras catorce siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado seis deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878) e inversión en entidades de economía social (0879). Las otras trece siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -227,3 +227,11 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 ### Suite automatizada
 
 La suite CI de la rama contiene 33 pruebas y la última ejecución ha finalizado con 33 correctas y 0 fallos en Node 22. Incluye la deducción de vivienda rural y su límite de base, además de las cuatro deducciones aragonesas previamente implementadas.
+
+### Sexta deducción implementada: inversión en entidades de economía social
+
+Se incorpora en Básica y Premium la deducción del 20% de las aportaciones realizadas en 2025 para adquirir la condición de socio en entidades de economía social, con máximo de 4.000 € por contribuyente. Se captura hasta dos entidades. Requiere que la participación del contribuyente junto con cónyuge y familiares hasta tercer grado no supere el 40% del capital o derechos de voto; que la entidad figure en el catálogo de economía social, tenga domicilio social y fiscal en Aragón y al menos una persona empleada con contrato laboral a jornada completa y alta en Régimen General; que mantenga esos requisitos cinco años; que la operación conste en escritura pública y que la aportación permanezca en el patrimonio del contribuyente durante cinco años. Es incompatible con MAB y con inversión en entidades nuevas para las mismas cantidades. Se devuelve en la casilla 0879 y los datos auxiliares se trasladan al Anexo B.11, casillas 1174–1179. El motor pide una confirmación expresa de los requisitos y no verifica de forma independiente el catálogo, la plantilla ni el mantenimiento futuro.
+
+Fuentes:
+- AEAT, «Por inversión en entidades de la economía social»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/inversion-entidades-economia-social.html
+- AEAT, Modelo 100 2025, casilla 0879 y Anexo B.11: https://www.boe.es/eli/es/o/2025/03/13/hac242/dof/spa/pdf
