@@ -17,7 +17,7 @@
 
 ## 2. Fuentes oficiales prioritarias
 
-1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 38 y modificaciones posteriores:  
+1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 39 y modificaciones posteriores:  
    https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
 2. **BOE — Real Decreto Legislativo 1/1993**, arts. 8, 10, 46 y 49 (sujeto pasivo, base imponible, comprobación y devengo):  
    https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359
@@ -25,7 +25,9 @@
    https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
 4. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
    https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-600
-5. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
+5. **BOC — Decreto-ley 5/2026, de 27 de julio**, art. 4, modificación del art. 37.2 del texto refundido (AJD de sociedades de garantía recíproca):  
+   https://www.gobiernodecanarias.org/boc/2026/163/2923.html
+6. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
    https://www3.gobiernodecanarias.org/tributos/atc/estatico/asistencia_contribuyente/guias/pdf/guia_completa_itp_y_ajd.pdf
 
 ## 3. Primera matriz fiscal contrastada para devengos desde 1-1-2026
@@ -237,3 +239,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si se incumple posteriormente un requisito, el aviso diferencia la regularización del art. 39.2: declaración y autoliquidación complementaria dentro de un mes desde el día siguiente al hecho determinante, con intereses.
 - El bloque Canarias del formulario incluye enlaces directos al texto consolidado del Decreto Legislativo 1/2009 y al Decreto-ley 5/2026. Se aclara que este último modifica el art. 37.2 (AJD para sociedades de garantía recíproca), no el tipo reducido de adquisición de vivienda habitual del art. 37.1.
 - GitHub Actions #98: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
+
+
+### Clasificación previa de la operación en Canarias
+- La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
+- Las primeras entregas sujetas a IGIC, las operaciones con AJD y los supuestos de renuncia a exención deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
