@@ -59,7 +59,7 @@ export interface CantabriaAjdInput {
   companyFiscalDomicileCantabria?: boolean;
   companyUseOfProperty?: "fiscal_domicile" | "workplace";
   fiveYearCompanyCommitment?: boolean;
-  companyFormActivityAndMajorityMaintained?: boolean;
+  companyFormActivityMajorityAndShareholderDomicileMaintained?: boolean;
   deedIdentifiesShareholdersAgesSharesAndPurpose?: boolean;
   /** Industrial/business park requirements under art. 13.10. */
   qualifyingIndustrialPark?: boolean;
@@ -162,7 +162,7 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
         || input.companyFiscalDomicileCantabria !== true
         || !input.companyUseOfProperty
         || input.fiveYearCompanyCommitment !== true
-        || input.companyFormActivityAndMajorityMaintained !== true
+        || input.companyFormActivityMajorityAndShareholderDomicileMaintained !== true
         || input.deedIdentifiesShareholdersAgesSharesAndPurpose !== true) {
         throw new Error("No se acreditan todos los requisitos del artículo 13.8 para sociedad participada íntegramente por jóvenes empresarios y mantenimiento durante cinco años.");
       }
@@ -177,7 +177,7 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
         || input.companyEstablishedInPark !== true
         || input.productiveUseAndFiscalDomicileOrWorkplace !== true
         || input.activityStartedWithinLegalWindow !== true
-        || input.vatExemptionWaiverInDeed === true) {
+        || input.vatExemptionWaiverInDeed !== false) {
         throw new Error("No se acreditan los requisitos del artículo 13.10 para inmueble productivo en polígono o parque empresarial; tampoco puede concurrir renuncia a la exención de IVA.");
       }
       const jobs = input.directJobsExpectedWithinTwoYears ?? 0;
