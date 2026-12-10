@@ -4,6 +4,7 @@ import {
   calculateDonationOfHabitualHome,
   calculateDonationForBusinessCreationExpansion,
   calculateDonationOfIndividualBusiness,
+  calculateDonationOfEntityParticipation,
 } from "./donation-rules.ts";
 
 const common = {
@@ -262,4 +263,43 @@ Deno.test("article 35 group IV requires current contract, five years seniority a
   expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVEmploymentOrServiceSeniorityYears:4}).eligible,false,"insufficient seniority");
   expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVManagementResponsibilityYears:2}).eligible,false,"insufficient management tenure");
   expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVManagementEvidenceReviewed:false}).eligible,false,"management proof not reviewed");
+});
+
+
+const entityParticipationDonation = {
+  date:"2026-07-01",
+  qualifyingNetParticipationValueCents:40000000n,
+  recipientGroup:"II" as const,
+  donorIndividualParticipationBasisPoints:500,
+  familyGroupParticipationBasisPoints:500,
+  familyGroupRelationshipUpToSixthDegreeReviewed:false,
+  donorOrFamilyMemberPerformsPaidManagement:true,
+  entityNotPrimarilyAssetManagement:true,
+  recipientMaintainsParticipationForThreeYears:true,
+  valuationReviewedUnderArticle36:true,
+  groupIVEmploymentOrServiceContractCurrent:false,
+  groupIVEmploymentOrServiceSeniorityYears:0,
+  groupIVManagementResponsibilityYears:0,
+  groupIVManagementEvidenceReviewed:false,
+};
+
+Deno.test("article 36 entity participation donation applies 99% to reviewed qualifying net value",()=>{
+  const result=calculateDonationOfEntityParticipation(entityParticipationDonation);
+  expect(result.eligible,true,"individual 5% ownership threshold");
+  if(result.eligibleBaseCents!==40000000n||result.reductionCents!==39600000n) throw new Error("Article 36 99% reduction was not applied to qualifying net participation value.");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorIndividualParticipationBasisPoints:499}).eligible,false,"individual share below 5% without family threshold");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorIndividualParticipationBasisPoints:0,familyGroupParticipationBasisPoints:2000,familyGroupRelationshipUpToSixthDegreeReviewed:true}).eligible,true,"family group 20% threshold and degree reviewed");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorIndividualParticipationBasisPoints:0,familyGroupParticipationBasisPoints:2000,familyGroupRelationshipUpToSixthDegreeReviewed:false}).eligible,false,"family relationship not verified");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorOrFamilyMemberPerformsPaidManagement:false}).eligible,false,"no remunerated management functions");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,entityNotPrimarilyAssetManagement:false}).eligible,false,"asset-management entity");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,recipientMaintainsParticipationForThreeYears:false}).eligible,false,"shares not maintained three years");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,valuationReviewedUnderArticle36:false}).eligible,false,"valuation not reviewed");
+});
+
+Deno.test("article 36 group IV donee requires current contract, five years seniority and three years management",()=>{
+  const groupIV={...entityParticipationDonation,recipientGroup:"IV" as const,groupIVEmploymentOrServiceContractCurrent:true,groupIVEmploymentOrServiceSeniorityYears:5,groupIVManagementResponsibilityYears:3,groupIVManagementEvidenceReviewed:true};
+  expect(calculateDonationOfEntityParticipation(groupIV).eligible,true,"qualified group IV employee or manager");
+  expect(calculateDonationOfEntityParticipation({...groupIV,groupIVEmploymentOrServiceSeniorityYears:4}).eligible,false,"insufficient employment seniority");
+  expect(calculateDonationOfEntityParticipation({...groupIV,groupIVManagementResponsibilityYears:2}).eligible,false,"insufficient management tenure");
+  expect(calculateDonationOfEntityParticipation({...groupIV,groupIVManagementEvidenceReviewed:false}).eligible,false,"management proof not reviewed");
 });
