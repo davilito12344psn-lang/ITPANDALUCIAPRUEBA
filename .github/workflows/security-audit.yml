@@ -33,3 +33,5 @@ jobs:
         run: node scripts/security-runtime-smoke.mjs
       - name: Verify ERSC staging auth and origin controls
         run: node scripts/engine-registry-staging-smoke.mjs
+      - name: Verify site assistant staging origin and key controls
+        run: node scripts/site-assistant-staging-smoke.mjs
