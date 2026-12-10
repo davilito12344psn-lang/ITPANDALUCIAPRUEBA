@@ -227,3 +227,13 @@ Se han comprobado independientemente las fórmulas propuestas con cuatro escenar
 - Impacto: una entidad microempresa con período corto podría obtener una cuota íntegra orientativa incorrecta.
 - Corrección propuesta en rama: añadir fecha inicial y final, limitar el inicio al ejercicio 2026 y prorratear el tramo de 50.000 € por días/365. La calculadora sigue excluyendo BIN, reservas, deducciones y regímenes especiales, como declara su aviso.
 - Pruebas: mismo conjunto de duraciones de 1, 90, 181 y 365 días utilizado en SOC-001.
+
+
+## 15. Integridad de caché del navegador
+
+Al cambiar los scripts cliente, se han actualizado también sus parámetros de versión en las páginas HTML para evitar que el navegador siga ejecutando JavaScript anterior desde caché:
+- `sociedades-gratis.js?v=20261210-2`
+- `calculadora-sociedades-premium.js?v=server-20261210-1`
+- `calculadora-202.js?v=20261210-1`
+
+La invalidación de caché forma parte del cambio funcional: no basta con actualizar el archivo JavaScript si la página continúa solicitando la URL versionada anterior.
