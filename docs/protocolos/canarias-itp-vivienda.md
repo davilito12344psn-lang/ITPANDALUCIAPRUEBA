@@ -245,6 +245,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Clasificación previa de la operación en Canarias
 - La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
+- La calculadora gratuita excluye además las adquisiciones mediante subasta judicial, administrativa o notarial: el tipo general del art. 31.1.f es del 7 %, mientras que el 5 % exige verificar requisitos adicionales. Premium sí recoge el indicador de subasta y aplica el tipo correspondiente; Free exige una confirmación expresa de que no se trata de una subasta para evitar devolver por defecto el 6,5 % ordinario.
 - Las primeras entregas sujetas a IGIC, las segundas entregas que tributen por IGIC (incluida la renuncia a la exención), las operaciones con AJD y los supuestos especiales deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
 
 
