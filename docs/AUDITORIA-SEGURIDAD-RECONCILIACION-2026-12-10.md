@@ -615,3 +615,25 @@ Se ejecutó una prueba SQL contra la RPC que invoca la Edge Function v5: `public
 **Resultado individual capturado:** 8 llamadas devolvieron `true` y 2 devolvieron `false`. La fila sintética reflejó contador 10. Se eliminó después la fila de prueba y una consulta final confirmó cero filas residuales para ese hash.
 
 Esta prueba verifica el comportamiento concurrente del límite por identificador de la RPC actual de STAGING v5, sin invocar la Edge Function ni OpenAI. No prueba la resistencia de la cabecera `x-real-ip`, no valida cuotas globales (que no existen en esta RPC), no mide carga elevada sostenida y no equivale a una prueba HTTP end-to-end. No se modificaron límites, código, tablas, funciones ni secretos.
+
+
+### 11.28 Incidencia nueva: plan-requests-submit en STAGING devuelve 5xx
+
+El Security Advisor de STAGING detectó la incidencia de salud `log_edge_function_error_rate_high`: `plan-requests-submit` devolvió HTTP 5xx en al menos el 10 % de las solicitudes durante dos ventanas consecutivas de cinco minutos. El detalle del aviso indicaba 50 % de 20 solicitudes fallidas.
+
+La función está ACTIVE v4, `verify_jwt=false`, SHA-256 `8da19cc98a477e90a74939e6dd745d58d5c6201b61faa8a696b477e19669c9e5`. Se recuperó su código sin modificarlo. El endpoint:
+- exige un Origin concreto, pero no valida JWT ni comprueba una publishable key en el código;
+- usa HMAC para el identificador de IP y una RPC persistente de 5 solicitudes por hora;
+- usa service role para consultar e insertar solicitudes de planes;
+- depende de variables de entorno de activación, Supabase y correo;
+- incluye un honeypot y un límite adicional por correo, pero Origin/CORS no autentican a un cliente fuera del navegador.
+
+**Evidencia de logs (ventana móvil de 24 horas):** se encontraron 40 registros de solicitudes de Edge Function para ese identificador: 20 respuestas 403, 19 respuestas 503 con `EDGE_FUNCTION_ERROR` y una respuesta 404. Los 403 son rechazos por Origin y no deben contarse como fallos internos. Los 503 aparecen como errores de Edge Function; la telemetría runtime consultada solo muestra eventos Boot/Shutdown con razón `EarlyDrop`, sin stack trace ni mensaje causal. No se inspeccionaron cuerpos, correos, teléfonos ni direcciones IP.
+
+**Causa probable detectada:** el código consulta `public.plan_requests` para comprobar solicitudes recientes y después insertar la solicitud. Una consulta de catálogo confirmó que `public.plan_requests`, `public.plan_request` y `private.plan_requests` no existen en el STAGING examinado; tampoco aparecen en la lista de migraciones actual. Si una petición válida supera las primeras guardas, la consulta a esa tabla fallará y el código devuelve HTTP 503. Esto constituye una explicación probable y verificable del fallo, pero no se declara causa única confirmada porque los logs no incluyen el error SQL ni la traza de ejecución.
+
+El limitador de esta función usa `public.consume_plan_request_ip_rate_limit`, SECURITY DEFINER, propiedad de postgres y `search_path` vacío. La tabla `engine_control.plan_request_rate_limits` tiene RLS activo, sin políticas explícitas y grants observados solo a postgres/service_role. Privilegios efectivos: EXECUTE false para anon/authenticated y true para service_role; SELECT de tabla false para anon/authenticated y true para service_role.
+
+**Riesgo adicional:** al ser un endpoint sin JWT ni comprobación de apikey, un cliente no navegador puede falsificar el encabezado Origin. El rate limit y las validaciones reducen abuso, pero no convierten Origin en autenticación. Debe revisarse con el responsable del flujo de solicitudes antes de habilitarlo en producción; añadir una prueba antiabuso/CAPTCHA o un mecanismo de sesión efímera si el formulario debe seguir siendo público.
+
+**Acciones:** no se creó la tabla ausente, no se cambió la función, no se modificaron secretos ni se ejecutaron peticiones HTTP. Queda bloqueada la corrección hasta confirmar el esquema previsto para el formulario, el destino de los datos y la configuración de correo con el responsable. Producción no fue consultada ni modificada en esta comprobación.
