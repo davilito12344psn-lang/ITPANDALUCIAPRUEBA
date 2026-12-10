@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { readLimitedJson, RequestBodyTooLargeError } from "../_shared/read-limited-json.ts";
+import { readLimitedResponseText, ResponseBodyTooLargeError } from "../_shared/read-limited-response.ts";
 
 const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
 const corsHeaders = {
@@ -85,7 +86,8 @@ Deno.serve(async (req: Request) => {
     ];
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json", "Accept": "application/json" },
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
         model: "gpt-5-search-api",
         web_search_options: {},
@@ -93,7 +95,21 @@ Deno.serve(async (req: Request) => {
         max_completion_tokens: 1100
       })
     });
-    const result = await upstream.json().catch(() => ({}));
+    let result: any;
+    try {
+      const rawResult = await readLimitedResponseText(upstream, 128 * 1024);
+      result = rawResult ? JSON.parse(rawResult) : {};
+    } catch (error) {
+      if (error instanceof ResponseBodyTooLargeError) {
+        console.error("OpenAI assistant response exceeded the configured byte limit.");
+        return json({ error: "El proveedor ha devuelto una respuesta demasiado grande. Inténtalo más tarde." }, 502);
+      }
+      if (error instanceof TypeError || error instanceof SyntaxError) {
+        console.error("OpenAI assistant returned an invalid response body.");
+        return json({ error: "El proveedor ha devuelto una respuesta no válida." }, 502);
+      }
+      throw error;
+    }
     if (!upstream.ok) {
       console.error("OpenAI assistant error:", upstream.status, JSON.stringify(result).slice(0,1000));
       return json({ error: upstream.status === 401 ? "La clave de IA del servidor no es válida." : "No se ha podido generar la respuesta. Inténtalo de nuevo más tarde." }, 502);
@@ -102,6 +118,9 @@ Deno.serve(async (req: Request) => {
     if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model response");
     return json({ answer: answer.trim() });
   } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return json({ error: "El asistente ha tardado demasiado en responder. Inténtalo de nuevo más tarde." }, 504);
+    }
     if (error instanceof RequestBodyTooLargeError) {
       return json({ error: "La consulta es demasiado larga." }, 413);
     }
