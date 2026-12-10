@@ -117,7 +117,7 @@ Deno.test("La búsqueda BOE Premium queda separada y protegida", async () => {
 });
 
 Deno.test("La migración evita duplicados aunque falten datos técnicos", async () => {
-  const migrationUrl = new URL("../../../../migrations/20261210000000_create_vehicle_price_tables_2026.sql", import.meta.url);
+  const migrationUrl = new URL("../../../migrations/20261210000000_create_vehicle_price_tables_2026.sql", import.meta.url);
   const migration = await Deno.readTextFile(migrationUrl);
   assert(migration.includes("nulls not distinct"), "La tabla debe impedir duplicados exactos con campos técnicos nulos.");
 });
