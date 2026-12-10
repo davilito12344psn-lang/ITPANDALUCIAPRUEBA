@@ -19,6 +19,10 @@ export interface StandardConsolidationInput {
   legalPersonUsufruct: boolean;
   jointSpouseUsufruct: boolean;
   lastSurvivingSpouseDied: boolean;
+  originalUsufructValueReviewed: boolean;
+  unusedReductionReviewed: boolean;
+  effectiveAverageRateReviewed: boolean;
+  initialDeclarationReviewed: boolean;
 }
 export interface StandardConsolidationResult {
   originalUsufructValue: bigint;
@@ -38,6 +42,7 @@ function validDate(value: string, label: string) {
   return date;
 }
 export function calculateStandardConsolidation(x: StandardConsolidationInput): StandardConsolidationResult {
+  if (!x.originalUsufructValueReviewed || !x.unusedReductionReviewed || !x.effectiveAverageRateReviewed || !x.initialDeclarationReviewed) throw new Error("Debes confirmar que has contrastado el valor original del usufructo, la reducción pendiente, el tipo medio efectivo y la autoliquidación inicial con su documentación.");
   if (x.initialTitle === "onerous") throw new Error("La desmembración inicial onerosa y su consolidación se encuadran en ITP/AJD, no en esta liquidación de ISD.");
   if (x.initialTitle !== "inheritance" && x.initialTitle !== "gift") throw new Error("El título inicial debe ser herencia o donación.");
   if (x.extinctionCause !== "death" && x.extinctionCause !== "term_expiry") {
