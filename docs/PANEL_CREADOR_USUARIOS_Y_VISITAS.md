@@ -23,3 +23,15 @@ El plan se calcula a partir de `perfiles.rango`, `perfiles.nivel` y `es_admin`. 
 - RPC `record_site_visitor` y `get_site_visitor_counts`: EXECUTE solo service_role.
 - `owner-dashboard`: exige JWT válido en la aplicación, MFA AAL2 y coincidencia con `owner_registry`; no permite que un administrador ordinario consulte el directorio.
 - No se devuelven UUID internos de usuarios en el panel.
+
+## Estado de entrega
+
+**IMPLEMENTACIÓN CERRADA — 10/12/2026**
+
+- Panel privado implementado en la rama `main`.
+- Funciones `site-visitor` v2 y `owner-dashboard` v5 desplegadas y activas.
+- Migración SQL y políticas de acceso aplicadas.
+- Documentación de privacidad y auditoría actualizada.
+- Verificaciones de seguridad y CodeQL del último commit de código: correctas (`success`).
+
+La publicación visible de GitHub Pages no se ha podido confirmar desde esta sesión. La revisión jurídica completa de privacidad/analítica es una validación de cumplimiento independiente, no una tarea de programación pendiente. Por tanto, se cierra la implementación técnica, sin declarar verificados esos dos extremos.
