@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'supabase/functions/_shared/admin-access*'
+      - 'supabase/functions/_shared/read-limited-json*'
       - 'calculadora-itp-viviendas.html'
       - 'calculadora-itp-viviendas-server.js'
       - '.github/workflows/aragon-housing-validation.yml'
@@ -36,5 +38,7 @@ jobs:
         run: deno check supabase/functions/map-premium-document-fields/index.ts
       - name: Check Premium document upload JavaScript syntax
         run: node --check premium-document-upload.js
+      - name: Run shared security helper regression tests
+        run: deno test supabase/functions/_shared/admin-access_test.ts supabase/functions/_shared/read-limited-json_test.ts
       - name: Run Aragón guard regression tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts
