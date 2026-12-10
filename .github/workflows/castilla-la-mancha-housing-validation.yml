@@ -42,7 +42,7 @@ jobs:
       - name: Type-check Premium housing Edge Function
         run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Run Castilla-La Mancha regression tests
-        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
+        run: deno test --allow-read --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_PUBLISHABLE_KEY supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
 
   extract-official-territorial-catalog:
     name: Extract official CLM territorial attributes
