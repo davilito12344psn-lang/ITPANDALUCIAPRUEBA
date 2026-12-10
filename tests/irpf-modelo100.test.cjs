@@ -874,3 +874,18 @@ test("Comunitat Valenciana 2025: escala autonómica y mínimo personal propio co
   assert.match(edge, /"Comunitat Valenciana":6105/);
   assert.match(basic, /"Comunitat Valenciana":6105/);
 });
+
+test("Ceuta y Melilla 2025: escala especial idéntica y mínimo personal estatal", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const ceuta = String.raw`"Ceuta":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]`;
+  const melilla = String.raw`"Melilla":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]`;
+  for (const source of [edge,basic]) {
+    assert.ok(source.includes(ceuta));
+    assert.ok(source.includes(melilla));
+    assert.match(source, /"Ceuta":5550/);
+    assert.match(source, /"Melilla":5550/);
+  }
+  assert.match(edge, /incomeCeutaMelilla&&community!=="Ceuta"&&community!=="Melilla"/);
+  assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?round2\(grossQuota\*\.60\):0/);
+});
