@@ -620,3 +620,45 @@ No se han modificado el motor, la interfaz ni las funciones desplegadas. Se ha a
 Se identifica un defecto material adicional en `main`: las bases imponibles negativas del período se truncan a cero, por lo que el simulador no conserva la base negativa que debe figurar en Modelo 200 y servir de origen a BIN futuras. SOC-038 es una limitación de conciliación/presentación, mientras SOC-039 sí afecta al valor fiscal devuelto para casos con resultado negativo.
 
 No se ha aplicado todavía una corrección de código. Se ha actualizado únicamente el documento de auditoría en la rama aislada. No se ha desplegado ni modificado producción. Sin Deno check, integración Supabase ni pruebas de navegador en esta fase.
+
+
+## 37. Undécima fase — precisión del tratamiento de BIN y reservas fiscales
+
+### Aclaración normativa vinculante para SOC-039
+La formulación de SOC-039 se precisa para evitar una interpretación errónea: no se trata de permitir que la compensación de BIN antiguas deje negativa la base imponible. El defecto confirmado es que el motor trunca la propia base fiscal negativa del ejercicio.
+
+Según el Manual AEAT 2025:
+- [00550] conserva el resultado fiscal previo con su signo, también si es negativo.
+- Si [00550] es cero o negativa, [00547] (BIN de ejercicios anteriores aplicadas) debe ser cero.
+- En ese supuesto, [00552] conserva el importe cero o negativo de [00550].
+- Si [00550] es positiva, se aplica la reserva de capitalización y después la compensación de BIN anteriores, sin que esta compensación pueda dejar [00552] negativa.
+
+El código actual hace `Math.max(0, preBase - reserve)` y `Math.max(0, afterReserve - losses)`, con lo que transforma la base fiscal negativa en cero. La corrección debe mantener [00550]/[00552] negativas en ese supuesto y bloquear BIN anteriores cuando [00550] no sea positiva. Referencia AEAT: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-antes-reserva-capitalizac-compensac-00550/calculo-bi-antes-reserva-capitalizac-neg.html y https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-despues-reserva-capitalizac-compensac-00552/calculo-bi-despues-reserva-capitalizac-neg.html.
+
+### SOC-040 — No existe módulo de reserva de nivelación ni de reversión de saldos pendientes
+- Severidad: ALTA para entidades que aplican o deben revertir el incentivo del art. 105 LIS.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts`.
+- Evidencia: el formulario y payload recogen reserva de capitalización y BIN, pero no contienen reserva de nivelación, saldos pendientes por ejercicio, adiciones obligatorias de ejercicios anteriores, dotación de reserva indisponible ni regularización por incumplimiento. La salida tampoco calcula la base imponible después de nivelación [01330].
+- Norma: art. 105 LIS. El incentivo permite a entidades que cumplan los requisitos de ERD y apliquen el tipo legal correspondiente minorar hasta el 10 % de la base imponible positiva, con máximo de 1 millón de euros prorrateado si el período es inferior al año. Las cantidades minoradas se adicionan a las bases imponibles negativas de los cinco períodos siguientes hasta el importe de estas; el resto se integra al finalizar el plazo. Exige dotación de reserva indisponible. El incumplimiento determina regularización de cuota con incremento del 5 % e intereses de demora.
+- Impacto: no se calcula correctamente la base imponible [01330] ni se conserva la obligación de reversión futura. Una entidad podría omitir una adición obligatoria o aplicar una reducción sin cumplir requisitos.
+- Acción segura: mantener el incentivo desactivado/no calculado hasta desarrollar expediente específico: elegibilidad ERD y tipo, base positiva tras [00552], límite del 10 %, tope anual prorrateado, reserva indisponible, saldos por año de origen, adiciones por BIN de cada uno de los cinco ejercicios siguientes, integración al vencimiento y regularización [01038] por incumplimiento. Diferenciar reserva de nivelación de capitalización y BIN.
+- Pruebas: entidad elegible y no elegible; base positiva y negativa; ejercicio corto; minoración máxima; BIN en cada uno de los cinco años; saldo remanente al quinto año; pérdida de ERD en años de reversión; incumplimiento de reserva y cálculo de cuota/intereses.
+- Fuente: Manual práctico Sociedades 2025, reserva de nivelación y casilla [01330]: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-10-regimenes-tributarios-especiales-ii/regimen-especial-empresas-reducida-dimension/incentivos-fiscales/reserva-nivelacion.html ; https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-10-regimenes-tributarios-especiales-ii/regimen-especial-empresas-reducida-dimension/cumplimentacion-modelo-200/determinacion-bi-despues-reserva-nivelacion-200/calculo-bi-despues-reserva-nivelacion-01330.html
+
+### SOC-041 — Reserva de capitalización: límite numérico parcial sin cálculo del incentivo elegible ni saldos
+- Severidad: ALTA si se utiliza el importe calculado como validación del incentivo.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA; el control de techo existente no acredita el derecho.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts`.
+- Evidencia: el backend recibe una cifra manual `capitalizationReserve` y solo comprueba que no supere `preBase`. La auditoría ya documentó un techo parcial 20/25 %, pero no calcula incremento elegible de fondos propios, porcentaje 20/23/26,5/30 % según plantilla, mantenimiento, dotación formal ni reducciones pendientes. Tampoco distingue ejercicios de generación y aplicación de importes pendientes.
+- Norma: art. 25 LIS y Manual AEAT 2025. Para períodos iniciados desde 2025, la reducción parte del 20 % del incremento de fondos propios, con porcentajes incrementados del 23 %, 26,5 % o 30 % si aumenta la plantilla en los tramos legales y se mantiene el incremento durante tres años. El límite es 20 % de la base positiva previa (25 % si INCN de los 12 meses anteriores es inferior a 1 millón). Las cantidades no aplicadas por insuficiencia pueden aplicarse en los dos períodos siguientes, respetando los límites.
+- Impacto: el usuario puede introducir una reducción arbitraria dentro del techo de base previa, sin que el servidor compruebe si existe incremento de fondos propios ni si el porcentaje o saldo pendiente son correctos.
+- Acción segura: etiquetar el campo como importe calculado externamente y no validado, o implementar un expediente por ejercicio con fondos propios computables al inicio y cierre, exclusiones legales, incremento de plantilla y su mantenimiento, INCN, reserva indisponible, importe generado, aplicado y pendiente, antigüedad y límite. Mantener el rechazo cuando exceda el techo.
+- Pruebas: incremento negativo/cero/positivo de fondos propios; plantilla sin incremento y tramos 2–5 %, 5–10 % y >10 %; INCN inferior/igual/superior a 1 millón; base insuficiente; saldos pendientes de dos ejercicios; incumplimiento del mantenimiento o indisponibilidad.
+- Fuente: Manual práctico Sociedades 2025, cálculo y requisitos de reserva de capitalización: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-despues-reserva-capitalizac-compensac-00552/reserva-capitalizacion/calculo-incentivo.html ; https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-despues-reserva-capitalizac-compensac-00552/reserva-capitalizacion/requisitos.html
+
+## 38. Estado de la undécima fase
+
+Se ha afinado SOC-039 conforme al Manual AEAT: conservar [00550] y [00552] negativas cuando proceda, con [00547]=0; no aplicar BIN antiguas a una base previa no positiva. Se añaden SOC-040 y SOC-041 por ausencia de reserva de nivelación y por cálculo incompleto de reserva de capitalización.
+
+La limitación del motor en esta fase queda documentada, pero no corregida en código. No se ha modificado ni desplegado producción. No se han ejecutado pruebas Deno, integración Supabase ni navegador.
