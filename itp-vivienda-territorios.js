@@ -242,7 +242,7 @@
       const result=$("house-free-result");if(result)result.hidden=true;
     };
     region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);$("house-use")?.addEventListener("change",sync);
-    for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership","house-andalucia-free-residence"]) {
+    for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership","house-andalucia-free-residence","house-canarias-free-tpo-confirmed","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]) {
       const field=$(id); field?.addEventListener("input",()=>{const result=$("house-free-result");if(result)result.hidden=true;}); field?.addEventListener("change",()=>{const result=$("house-free-result");if(result)result.hidden=true;});
     }
     sync();
