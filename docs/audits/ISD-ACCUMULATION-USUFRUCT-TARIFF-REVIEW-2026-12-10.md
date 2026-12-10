@@ -44,3 +44,8 @@ No se añadieron cambios de código en esta revisión porque no se encontró un 
 - Ley 29/1987, del Impuesto sobre Sucesiones y Donaciones: artículos 26 y 30.
 - Ley 5/2021, de Tributos Cedidos de Andalucía: artículos 37 y 38.
 - Junta de Andalucía, ayuda de autoliquidación del ISD: explicación de usufructo, nuda propiedad y tipo medio efectivo.
+
+### 5. Bloqueo preventivo de empresa/negocio y participaciones en herencias
+La revisión detectó que el inventario admitía activos de tipo empresa/negocio y acciones/participaciones, pero el cálculo hereditario no aplicaba las reducciones mortis causa específicas de los artículos 30 y 31 de la Ley 5/2021. Para evitar una liquidación automática incompleta, se añadió una validación de servidor que bloquea esos activos y una prueba de regresión para ambos tipos. La interfaz ahora avisa de que requieren revisión fiscal específica. No se calcula una cuota parcial ni se omite silenciosamente una posible reducción del 99%.
+
+El bloqueo es deliberadamente conservador: también deriva a revisión los activos empresariales que finalmente no cumplan los requisitos. La funcionalidad correcta requerirá un formulario y motor específicos que calculen valor neto cualificado, proporción de activos afectos, deudas, parentesco, funciones de dirección y mantenimiento, además de reglas para el grupo IV.
