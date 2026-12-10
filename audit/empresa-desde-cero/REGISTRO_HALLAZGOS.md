@@ -1,0 +1,56 @@
+# Registro consolidado de hallazgos — Tu empresa desde 0
+
+**Fecha de consolidación:** 10/12/2026  
+**Página auditada:** `empresa-desde-cero.html`  
+**Rama:** `main`  
+**Estado de producción:** sin cambios; sin despliegue.
+
+Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como ampliaciones técnicas de EMP-002 y EMP-001, respectivamente. No se cuentan como incidencias independientes.
+
+| ID | Prioridad | Hallazgo resumido | Estado de auditoría |
+|---|---|---|---|
+| EMP-001 | Media | Simulador permite capital SL/SLU inferior a 1 €. | Confirmado por ejecución; pendiente de corrección. |
+| EMP-002 | Media | Operaciones UE y terceros países agrupadas; no distingue bienes/servicios ni compras/ventas. | Confirmado por código; pendiente de diseño y corrección. |
+| EMP-003 | Baja | Falta indicar que el alta RETA puede tramitarse hasta 60 días antes. | Confirmado; corrección informativa pendiente. |
+| EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Confirmado por ejecución; pendiente de corrección. |
+| EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Confirmado como mejora informativa. |
+| EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Confirmado como mejora y actualización temporal 2027. |
+| EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Confirmado como mejora informativa. |
+| EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Confirmado como mejora informativa. |
+| EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Confirmado como mejora informativa. |
+| EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Confirmado como mejora informativa. |
+| EMP-013 | Baja | CIRCE/DUE sin aclarar que no sustituye licencias ni todas las autorizaciones. | Confirmado como mejora informativa. |
+| EMP-014 | Media | CTA «Solicitar valoración» lleva a formulario desactivado. | Confirmado en destino; ajustar texto en página origen. |
+| EMP-015 | Baja | CTA «Continuar con Premium» conduce a página con pago aún no disponible. | Confirmado en destino; ajustar texto en página origen. |
+| EMP-016 | Baja | No se diferencia expresamente denominación social, marca/nombre comercial y dominio. | Confirmado como mejora informativa. |
+| EMP-017 | Baja | Configurador solo contempla autónomo, SLU y SL, aunque la guía menciona otras fórmulas. | Confirmado como limitación de alcance; ofrecer salida segura. |
+| EMP-018 | Baja | Tarea de comunicación de apertura del centro aparece duplicada semánticamente si hay local y trabajadores. | Confirmado por ejecución; pendiente de corrección. |
+
+## Comprobaciones satisfactorias
+
+- 33 IDs HTML; sin duplicados.
+- 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
+- Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
+- Los dos hashes CSP de scripts inline coinciden con la política declarada.
+- 432 combinaciones de la función de generación del configurador ejecutadas sin excepciones.
+- Valores iniciales del simulador recalculados y coincidentes: autónomo 525,00 €; SL/SLU 943,19 €; mensual 90,00 €.
+- No se detectaron inserciones directas de entradas libres en el HTML generado; los textos proceden de constantes internas y opciones cerradas.
+- La hoja global contiene reglas de foco visible, responsive y movimiento reducido.
+
+## Limitaciones pendientes
+
+- No se ha ejecutado un navegador real ni pruebas end-to-end.
+- No se han probado consola, red, autenticación, Supabase, impresión, lector de pantalla, zoom o dispositivos móviles reales.
+- No se ha verificado por captura de red el comportamiento de privacidad; solo se ha inspeccionado el código.
+- Las obligaciones locales y sectoriales deben determinarse por municipio y actividad concreta.
+- No se han aplicado correcciones a producción.
+
+## Orden de corrección recomendado
+
+1. **Primero EMP-001 y EMP-006:** validación de capital y de entradas numéricas; son los defectos más concretos del simulador.
+2. **Después EMP-002 y EMP-018:** mejorar la lógica del configurador y evitar duplicidades.
+3. **Después EMP-014 y EMP-015:** corregir las expectativas de las llamadas a la acción.
+4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
+5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
+
+**Regla de cierre:** ningún hallazgo se marca como corregido hasta que exista un cambio identificable, prueba reproducible y revisión de regresión. Ningún cambio se desplegará como parte de esta auditoría sin una autorización separada.
