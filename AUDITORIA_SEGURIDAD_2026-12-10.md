@@ -115,3 +115,42 @@ Prueba adicional de jerarquía (tabla temporal y transacción revertida): se com
 - La tabla vive en el esquema privado, con RLS y sin lectura para `anon` ni `authenticated`. La función RPC solo puede ejecutarse con `service_role`.
 - La Edge Function `itprf-site-assistant` v10 aplica el límite antes de llamar a la API de IA. Si el limitador no está disponible, bloquea la llamada de IA de pago y ofrece la respuesta alternativa sin coste.
 - Prueba del limitador en transacción revertida: las dos primeras peticiones de prueba se admiten y la tercera se rechaza; no quedan filas de prueba persistidas.
+
+
+## Extranjería — endurecimiento adicional aplicado
+
+### Función desplegada
+- `extranjeria-premium` v37, activa y con `verify_jwt=true`.
+- La vista previa de borradores se autoriza exclusivamente a administradores con MFA AAL2. El control se ejecuta en servidor antes de consultar los borradores; la protección del cliente no se considera suficiente.
+- Se exige `Content-Type: application/json` en operaciones POST. Tipos no admitidos reciben HTTP 415; cuerpos excesivos siguen limitados a 24 KiB.
+- Se aplica limitación de frecuencia por usuario y categoría: lectura 30/minuto, escritura de expediente 5/minuto, acciones documentales 12/minuto y vista previa administrativa 10/minuto.
+- El limitador utiliza un cliente de servicio únicamente dentro de la Edge Function. La clave de servicio no se envía al navegador.
+- La RPC `consume_extranjeria_rate_limit(uuid,text)` solo es ejecutable por `service_role`; ni `anon` ni `authenticated` pueden ejecutarla ni leer su tabla privada.
+- Si falta la configuración del limitador o falla la RPC, la función responde de forma cerrada y no continúa la operación.
+
+### Acceso y documentos
+- `private.ext_is_premium()` reconoce `nivel=premium` o `rango=profesional`, y rechaza cuentas suspendidas.
+- `private.tiene_acceso_documentos_premium()` reconoce Premium, Profesional y administradores con MFA AAL2; también rechaza cuentas suspendidas.
+- Las políticas de Storage para leer y eliminar documentos propios impiden el acceso a cuentas suspendidas. Se mantiene la separación por carpeta de usuario.
+- La subida privada exige la función de entitlement anterior.
+- Se han confirmado las restricciones de la tabla `ext_document_status`: ruta bajo carpeta del usuario, tamaño máximo 10 MiB, MIME permitido, estado enumerado y notas limitadas a 1.000 caracteres.
+
+### Rendimiento de Extranjería
+Se han creado índices para las claves foráneas que el asesor de rendimiento señalaba en el módulo:
+- `ext_citations(reviewed_by)`
+- `ext_citations(source_id)`
+- `ext_document_status(document_id)`
+- `ext_documents(reviewed_by)`
+- `ext_legal_events(source_id)`
+- `ext_procedures(legal_reviewed_by)`
+- `ext_sessions(procedure_id)`
+
+El asesor posterior ya no señala claves foráneas sin índice en las tablas `ext_*`; los avisos restantes corresponden a otros módulos. Los índices nuevos aparecen aún sin uso en estadísticas porque el módulo tiene poco tráfico, lo cual no es un error.
+
+### Pruebas posteriores
+- Prueba del limitador en transacción revertida: 30 solicitudes de lectura admitidas y la número 31 rechazada; no se conservan datos de prueba.
+- Verificado que la RPC de limitación no es ejecutable por `anon` ni `authenticated`; solo por `service_role`.
+- Función `extranjeria-premium` v37 confirmada activa, con JWT obligatorio, control de vista previa, limitación de frecuencia y validación de Content-Type.
+- El análisis de seguridad continúa con cero hallazgos críticos.
+- Se mantienen tres avisos previos sobre funciones administrativas `SECURITY DEFINER` públicas para usuarios autenticados; sus controles internos no se han retirado. La protección de contraseñas filtradas sigue limitada por el plan gratuito.
+- La página pública de GitHub Pages no pudo verificarse desde el entorno de revisión; el despliegue web no se declara confirmado.
