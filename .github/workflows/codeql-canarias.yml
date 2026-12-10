@@ -8,6 +8,7 @@ on:
       - "supabase/functions/premium-itp-housing-calculate/**"
       - "calculadora-itp-viviendas.html"
       - "calculadora-itp-viviendas-server.js"
+      - "itp-vivienda-territorios.js"
       - ".github/workflows/codeql-canarias.yml"
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - "supabase/functions/premium-itp-housing-calculate/**"
       - "calculadora-itp-viviendas.html"
       - "calculadora-itp-viviendas-server.js"
+      - "itp-vivienda-territorios.js"
       - ".github/workflows/codeql-canarias.yml"
   workflow_dispatch:
 
