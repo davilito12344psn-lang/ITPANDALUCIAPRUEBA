@@ -114,3 +114,30 @@ Se detectó que el motor aplicaba el requisito del plazo máximo de un mes para 
 | 2026 | Bien cuya transmisión exige documento público | Cualquier importe | No | No aplica | No cumple |
 
 La tabla no cubre por sí sola el umbral acumulado trienal ni las donaciones dinerarias aplazadas; ambos continúan como bloqueos/pendientes de modelado y pruebas. No se ha desplegado la Edge Function ni publicado la rama.
+
+
+## 8. Segunda corrección: bloqueo de componentes hereditarios no modelados
+
+### ISD-010 — Ajuar, exenciones globales y legados agregados
+**Severidad: alta. Estado: mitigado mediante bloqueo preventivo en rama.**
+
+Se ha aplicado una medida conservadora en el simulador gratuito y en la Edge Function Premium:
+- Si el usuario introduce ajuar doméstico mayor que cero, se detiene el cálculo. El motor todavía no determina los bienes comunes o particulares, titularidad, presunciones, exclusiones ni prueba en contrario.
+- Si introduce una cantidad en «exenciones comunes», se detiene el cálculo. No se permite reducir globalmente el caudal con un importe no identificado; las reducciones deben analizarse con su norma y adquirente.
+- Si introduce legados, se detiene el cálculo. El modelo actual no identifica legatarios, bienes concretos, cargas ni adjudicación testamentaria y no puede restar correctamente una cifra global.
+- Las etiquetas de la interfaz advierten que estos campos no deben utilizarse como importes libres.
+
+La medida evita emitir una cifra aparentemente válida a partir de datos que el motor no sabe tratar. No constituye una implementación del cálculo de ajuar, reducciones o legados; esos casos quedan pendientes de un modelo jurídico y de datos adecuado.
+
+**Commits:**
+- `2c50dbd1dfee260650c2df8f230fbf990d4c0e40` — bloqueo en JavaScript gratuito.
+- `555a9b01586284eaff2fa722a78a86f7e764f607` — validación equivalente en servidor.
+- `0dc259209db02fb46909c709ec97c0281c3638e9` — etiquetas de interfaz.
+
+## 9. Precisión adicional sobre el umbral de 5.000 € en donaciones
+
+La Ley 8/2025 exige computar los negocios gratuitos inter vivos realizados por el mismo donante al mismo donatario en los tres años anteriores, con la exclusión legal de los elementos que requieren documento público para su eficacia. El campo genérico «donaciones anteriores» bloquea actualmente cualquier importe positivo, lo que es conservador, pero no es un cálculo legal del umbral ni permite discriminar donante, donatario, fecha y naturaleza de cada operación. La mejora correcta exige un historial estructurado por operación y una regla temporal; no se debe sustituir por una casilla afirmativa/negativa.
+
+Para donaciones de elementos que no requieren documento público y superan el umbral, también debe comprobarse expresamente la entrega simultánea al otorgamiento del documento público. La interfaz actual no captura esa circunstancia de forma inequívoca. Hasta que se incorpore, estos supuestos deben quedar bloqueados o no recibir la bonificación automáticamente.
+
+**Fuente principal:** Ley 8/2025, disposición final novena, apartado seis, que da nueva redacción al artículo 40 de la Ley 5/2021.
