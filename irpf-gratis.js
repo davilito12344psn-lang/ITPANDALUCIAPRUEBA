@@ -1,1 +1,44 @@
-(()=>{const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);const calc=$("free-irpf-calc");if(!calc)return;const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]],regional=[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]];const progressive=(base,scale)=>{let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;};const reduction=rnt=>rnt<=14852?7302:rnt<=17673.52?7302-1.75*(rnt-14852):rnt<19747.5?2364.34-1.14*(rnt-17673.52):0;calc.addEventListener("click",()=>{if(!$("free-irpf-scope-confirm").checked){alert("Confirma que tu situación coincide con el alcance del simulador.");return;}const salary=Number($("free-irpf-salary").value),ss=Number($("free-irpf-ss").value),withheld=Number($("free-irpf-withheld").value),age=Number($("free-irpf-age").value);if([salary,ss,withheld,age].some(v=>!Number.isFinite(v)||v<0)||salary<=0||ss>salary||age<18||age>64){alert("Introduce datos válidos. El simulador solo cubre edades de 18 a 64 años y cotizaciones que no superen el salario.");return;}const rnt=salary-ss,expenses=Math.min(2000,rnt),net=Math.max(0,rnt-expenses),workReduction=reduction(rnt),taxable=Math.max(0,net-workReduction),stateMinimum=Math.min(5550,taxable),regionalMinimum=Math.min(5790,taxable),stateQuota=Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state)),regionalQuota=Math.max(0,progressive(taxable,regional)-progressive(regionalMinimum,regional)),gross=stateQuota+regionalQuota,balance=gross-withheld;const box=$("free-irpf-result");box.replaceChildren();const lines=[["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica · Andalucía",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}const note=document.createElement("p");note.className="tax-small";note.textContent="Estimación limitada de IRPF 2025. No incluye mínimo por descendientes/ascendientes, discapacidad, otras rentas, base del ahorro, tributación conjunta, deducciones, pagos fraccionados ni especialidades. No es el Modelo 100 completo.";box.append(note);box.hidden=false;});$("free-irpf-reset")?.addEventListener("click",()=>{["free-irpf-salary","free-irpf-ss","free-irpf-withheld"].forEach(id=>$(id).value="0");$("free-irpf-age").value="35";$("free-irpf-scope-confirm").checked=false;$("free-irpf-result").hidden=true;});})();
+(()=> {
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
+const calc=$("free-irpf-calc"); if(!calc)return;
+const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
+const regional={
+"Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Aragón":[[13072.5,.095],[21210,.12],[36960,.15],[52500,.185],[60000,.205],[80000,.23],[90000,.24],[130000,.25],[Infinity,.255]],
+"Asturias":[[12450,.09],[17707.2,.12],[33007.2,.14],[53407.2,.192],[70000,.215],[90000,.225],[175000,.25],[Infinity,.26]],
+"Illes Balears":[[10000,.09],[18000,.1125],[30000,.1425],[48000,.175],[70000,.19],[90000,.2175],[120000,.2275],[175000,.2375],[Infinity,.2475]],
+"Canarias":[[13748,.09],[19422,.115],[35924,.14],[57566,.185],[93268,.235],[123745,.25],[Infinity,.26]],
+"Cantabria":[[13000,.085],[21000,.11],[35200,.145],[60000,.18],[90000,.225],[Infinity,.245]],
+"Castilla-La Mancha":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Castilla y León":[[12450,.09],[20200,.12],[35200,.14],[53407.2,.185],[Infinity,.215]],
+"Cataluña":[[12500,.095],[22000,.125],[33000,.16],[53000,.19],[90000,.215],[120000,.235],[175000,.245],[Infinity,.255]],
+"Extremadura":[[12450,.08],[20200,.10],[24200,.16],[35200,.175],[60000,.21],[80200,.235],[99200,.24],[120200,.245],[Infinity,.25]],
+"Galicia":[[12985.35,.09],[21068.6,.1165],[35200,.149],[60000,.184],[Infinity,.225]],
+"Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]],
+"Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]],
+"La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
+"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.265],[100000,.275],[150000,.285],[200000,.295],[Infinity,.295]]
+};
+const regionalMinimum={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105};
+const progressive=(base,scale)=>{let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;};
+const reduction=rnt=>rnt<=14852?7302:rnt<=17673.52?7302-1.75*(rnt-14852):rnt<19747.5?2364.34-1.14*(rnt-17673.52):0;
+calc.addEventListener("click",()=>{
+ const community=$("free-irpf-community").value;
+ if(!community||!regional[community]){alert("Selecciona tu comunidad autónoma.");return;}
+ if(!$("free-irpf-scope-confirm").checked){alert("Confirma que tu situación coincide con el alcance del simulador.");return;}
+ const salary=Number($("free-irpf-salary").value),ss=Number($("free-irpf-ss").value),withheld=Number($("free-irpf-withheld").value),age=Number($("free-irpf-age").value);
+ if([salary,ss,withheld,age].some(v=>!Number.isFinite(v)||v<0)||salary<=0||ss>salary||!Number.isInteger(age)||age<18||age>64){alert("Introduce datos válidos. El simulador solo cubre edades de 18 a 64 años y cotizaciones que no superen el salario.");return;}
+ const rnt=salary-ss,expenses=Math.min(2000,rnt),net=Math.max(0,rnt-expenses),workReduction=reduction(rnt),taxable=Math.max(0,net-workReduction);
+ const stateMinimum=Math.min(5550,taxable),regionMinimum=Math.min(regionalMinimum[community],taxable);
+ const stateQuota=Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state));
+ const regionalQuota=Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community]));
+ const gross=stateQuota+regionalQuota,balance=gross-withheld,box=$("free-irpf-result");
+ box.replaceChildren();
+ const lines=[["Comunidad autónoma",community],["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];
+ for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}
+ const note=document.createElement("p");note.className="tax-small";note.textContent="Estimación limitada de IRPF 2025 para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con rendimientos dinerarios del trabajo como única renta. No incluye base del ahorro, tributación conjunta, deducciones, pagos fraccionados ni especialidades. No es el Modelo 100 completo.";box.append(note);box.hidden=false;
+});
+$("free-irpf-reset")?.addEventListener("click",()=>{["free-irpf-salary","free-irpf-ss","free-irpf-withheld"].forEach(id=>$(id).value="0");$("free-irpf-age").value="35";$("free-irpf-community").value="";$("free-irpf-scope-confirm").checked=false;$("free-irpf-result").hidden=true;});
+})();
