@@ -38,7 +38,7 @@ const updateForm=()=>{
   const value=source.startsWith("q")?$(source)?.textContent:money(["modBase","modQuota","recargoModBase","recargoModQuota","dedCorrectionBase","dedCorrectionQuota","investmentRegularization","prorataRegularization"].includes(source)?(Number($(source)?.value)||0):num(source));
   put(target,value||"—");
  }
- const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
+ const round2=value=>Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;
  const dedBases=round2(num("in21")+num("in10")+num("in4"));
  const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("investmentInputQuota")+num("imports")+num("importsInvestmentQuota")+num("euInput")+num("euInvestmentQuota")+Number($("dedCorrectionQuota")?.value||0)+num("agriCompensation")+Number($("investmentRegularization")?.value||0)+Number($("prorataRegularization")?.value||0));
  const output165=round2(num("out165Base")*num("out165Rate")/100),output153=round2(num("out153Base")*num("out153Rate")/100);
