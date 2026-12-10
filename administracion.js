@@ -431,8 +431,13 @@
           else addText(meta, "small", "SHA-256: pendiente de calcular");
           if (Number.isInteger(engine.platform_version)) {
             const jwtLabel = engine.platform_verify_jwt === true ? "JWT de gateway activo" : engine.platform_verify_jwt === false ? "JWT de gateway desactivado · revisar autenticación interna" : "JWT de gateway desconocido";
-            addText(meta, "small", "Supabase Edge Function v" + engine.platform_version + " · " + (engine.platform_status || "estado desconocido") + " · " + jwtLabel);
-            addText(meta, "small", "Último despliegue: " + formatDate(engine.platform_updated_at));
+            addText(meta, "small", "PRODUCCIÓN · Supabase Edge v" + engine.platform_version + " · " + (engine.platform_status || "estado desconocido") + " · " + jwtLabel);
+            addText(meta, "small", "Último despliegue producción: " + formatDate(engine.platform_updated_at));
+          }
+          if (Number.isInteger(engine.staging_platform_version)) {
+            const stagingJwt = engine.staging_platform_verify_jwt === true ? "JWT de gateway activo" : engine.staging_platform_verify_jwt === false ? "JWT de gateway desactivado · autenticación interna obligatoria" : "JWT de gateway desconocido";
+            addText(meta, "small", "STAGING · Supabase Edge v" + engine.staging_platform_version + " · " + (engine.staging_platform_status || "estado desconocido") + " · " + stagingJwt);
+            addText(meta, "small", "Último despliegue STAGING: " + formatDate(engine.staging_platform_updated_at));
           }
           const sourceCommit = sourceVersion?.source_commit;
           const sourceHash = sourceVersion?.artifact_sha256;
