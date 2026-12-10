@@ -53,3 +53,54 @@ Todas conservan la exigencia de JWT que tenían. Las operaciones administrativas
 
 ## Resultado
 Cambios de backend y frontend guardados; permisos revisados sin abrir tablas ni relajar RLS. No se ha realizado ninguna operación de pago ni se ha modificado la configuración de facturación.
+
+
+## Ampliación de auditoría — continuidad del 10/12/2026
+
+### Corrección del rango Profesional
+- Detectado un trigger `private.sync_member_rank()` que sobrescribía `rango='profesional'` con `premium` cuando `nivel='premium'`.
+- Corregido mediante migración `preserve_professional_member_rank`: conserva Profesional si el rango solicitado es Profesional y el nivel sigue siendo Premium; propietario y administrador mantienen prioridad jerárquica.
+- Prueba aislada con tabla temporal y transacción revertida: `nivel=premium`, `rango=profesional`, `es_admin=false` se conserva correctamente.
+- Verificado que el propietario registrado en `private.propietarios` coincide con `public.owner_registry` (un registro en cada tabla, coincidencia total).
+
+### Endpoints adicionales
+- `extract-premium-document` desplegada como v8: ahora lee `rango` y autoriza Profesional además de Premium y administrador. Conserva JWT, control de propiedad de la ruta, límites de tamaño y verificación MFA para administradores.
+- `owner-manage-member` desplegada como v8: además de exigir propietario autenticado con MFA AAL2, bloquea expresamente cualquier modificación de una cuenta que figure en `owner_registry`.
+- Verificado que `authenticated` no puede actualizar directamente las columnas `rango` ni `es_admin` de `perfiles`; la política de UPDATE exige administrador verificado. La columna `nivel` tiene privilegio SQL, pero la política RLS también exige administrador AAL2, por lo que un usuario ordinario no puede autoasignarse Premium.
+
+### Revisión de RLS y almacenamiento
+- Las tablas expuestas revisadas tienen RLS activado. No se encontraron tablas públicas sin RLS con privilegios de lectura/escritura para `anon` o `authenticated`.
+- No hay vistas en el esquema `public` que estén eludiendo RLS.
+- Los buckets `immigration-case-documents` y `premium-calculator-documents` son privados, con límite de 10 MiB y lista de tipos MIME permitidos.
+- Las políticas del módulo de extranjería limitan las sesiones y documentos a su usuario propietario con Premium; las operaciones administrativas requieren MFA AAL2. Los eventos y catálogos de control quedan reservados a administración.
+
+### Monitor normativo
+- Las últimas dos ejecuciones registradas (04:56 y 08:00 UTC) finalizaron en estado `ok`, sin errores.
+- La fuente de 2.219 páginas que provocaba HTTP 546 está desactivada temporalmente; su seguimiento de novedades se mantiene mediante el sumario diario oficial del BOE. El catálogo de precios medios 2026 permanece importado/versionado.
+- No se ha modificado la programación ni se ha aumentado la frecuencia de consultas.
+
+### Avisos que permanecen
+- Supabase sigue notificando tres funciones `SECURITY DEFINER` públicas ejecutables por `authenticated`. Se mantienen porque son operaciones deliberadas y sus cuerpos exigen administración MFA o asignación Profesional autenticada; no se han abierto a `anon`.
+- La protección de contraseñas filtradas continúa deshabilitada por limitación del plan actual.
+- No se han ejecutado pruebas de cambio de rango contra cuentas reales; la prueba del trigger fue aislada y revertida.
+
+
+### Verificación final de versiones
+Comprobación posterior al despliegue: las funciones siguientes aparecen activas y con `verify_jwt=true`:
+- `premium-access` v11
+- `owner-manage-member` v8
+- `extract-premium-document` v8
+- `premium-irpf-calculate` v8
+- `premium-itp-calculate` v53
+- `premium-itp-housing-calculate` v203
+- `premium-sociedades-calculate` v13
+- `premium-modelo130-calculate` v8
+- `premium-modelo202-calculate` v9
+- `premium-modelo303-calculate` v10
+- `premium-modulos-calculate` v8
+- `premium-isd-calculate` v13
+- `extranjeria-premium` v34
+- `premium-itp-vehicle-lookup` v3
+- `map-premium-document-fields` v8
+
+La migración `preserve_professional_member_rank` figura aplicada y el análisis de incidencias críticas continúa devolviendo cero resultados.
