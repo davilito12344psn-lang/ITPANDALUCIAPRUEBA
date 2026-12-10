@@ -444,7 +444,7 @@ Deno.test("Aragón ofrece acceso directo al listado oficial de asentamientos 202
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("https://www.aragon.es/documents/d/guest/tabla_1"),
     "Debe ofrecer el recurso oficial del listado de asentamientos 2025.");
-  assert(html.includes("Listado oficial de asentamientos 2025 (XLSX)"),
+  assert(html.includes("Consulta del listado oficial de asentamientos 2025"),
     "El enlace debe identificar claramente que se trata del fichero XLSX de 2025.");
   assert(html.includes("ISDT oficial por asentamientos (valores 2021 vigentes, XLSX)"),
     "Debe mantenerse separado el ISDT 2021 vigente para evitar confundir año de clasificación y año del índice.");
