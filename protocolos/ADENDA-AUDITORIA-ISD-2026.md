@@ -521,7 +521,7 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 
 **Pruebas añadidas:** validación de reparto exacto, infrarreparto, sobrerreparto, heredero sin identificar, grupo no válido y participación cero. Se añade una prueba de liquidación separada para grupos II y IV, incluyendo reducción ordinaria, tarifa y coeficiente.
 
-**CI observado:** ejecución 40 finalizada correctamente: **17 pruebas superadas y 0 fallidas**. El paso `node --check sucesiones-donaciones.js` también terminó correctamente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484471035
+**CI observado:** ejecución 40 finalizada correctamente: **17 pruebas superadas y 0 fallidas**. El paso `node --check sucesiones-donaciones.js` también terminó correctamente. Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484471035. La ejecución 41 repitió las 17 pruebas y añadió `deno check` de la Edge Function Premium; todos los pasos finalizaron correctamente: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484605728.
 
 **Alcance pendiente:** el reparto implementado es porcentual y homogéneo sobre la masa neta inventariada. No sustituye el análisis de testamento, legítimas, usufructos, nuda propiedad, legados, colación, partición civil, seguros de vida ni adjudicaciones de bienes concretos a herederos concretos. Los casos con esas particularidades siguen excluidos del cálculo automático. Se necesita además la validación de extremo a extremo de la Edge Function y del formulario; la suite unitaria no certifica el módulo completo.
 
