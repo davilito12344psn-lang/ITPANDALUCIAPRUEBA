@@ -28,6 +28,7 @@ Deno.test("Asturias: tipo reducido 4 % / 6 % del artículo 32 bis", () => {
   assertEquals(calculateRate(150000.01), .06);
   const gate = source.match(/if\(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&eligible\)/);
   assert(gate, "El tipo reducido exige vivienda habitual, compromiso de ocupación y elegibilidad.");
+  assert(source.includes('if(use==="habitual"&&!asturiasAllBuyers&&(asturiasVpoEligible||eligible))throw'));
 });
 
 Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico del 3 %", () => {
