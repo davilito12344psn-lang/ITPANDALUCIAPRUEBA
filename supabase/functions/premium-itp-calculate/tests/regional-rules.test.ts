@@ -65,6 +65,23 @@ Deno.test("El País Vasco separa los tres territorios históricos", () => {
   assert(engine.includes('foralTerritory === "bizkaia"'), "No está implementada la regla foral de Bizkaia.");
 });
 
+Deno.test("Cada comunidad está vinculada a fuentes oficiales monitorizadas", () => {
+  for (const jurisdiction of rules.jurisdictions) {
+    if (jurisdiction.code === "pais-vasco") {
+      assert(jurisdiction.monitorSourceIds?.length === 3, "País Vasco debe monitorizar Álava, Bizkaia y Gipuzkoa.");
+    } else if (jurisdiction.code === "cataluna") {
+      assert(jurisdiction.monitorSourceIds?.includes("itp-vehiculos-cataluna-cero-emisiones"),
+        "Cataluña debe monitorizar también el Decreto-ley 5/2025.");
+    } else {
+      assert(typeof jurisdiction.monitorSourceId === "string", `Falta source monitor en ${jurisdiction.code}`);
+    }
+  }
+  assert(rules.sourceMonitoring.schedule === "Cada 4 horas (cron legal-normative-monitor-every-4h)",
+    "La frecuencia de vigilancia normativa debe coincidir con el cron activo.");
+  assert(rules.sharedMonitoredSources.some((s: any) => s.id === "itp-vehiculos-orden-precios-medios-2026"),
+    "Falta monitorizar la orden de precios medios 2026.");
+});
+
 Deno.test("La versión del ruleset coincide con la versión del motor", () => {
   assert(rules.rulesetId === "ES-ITP-VEHICULOS-2026-12-10", "Identificador inesperado del ruleset.");
   assert(engine.includes(rules.rulesetId), "El motor no devuelve el identificador de ruleset documentado.");
