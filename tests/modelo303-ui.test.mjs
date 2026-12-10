@@ -117,6 +117,7 @@ test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
 test("la referencia oficial de IAE 722 distingue cuota IVA de módulo IRPF", () => {
   assert.match(modulesHtml, /4\.149,99 € por personal empleado y 388,55 € por tonelada de carga; la cuota mínima por operaciones corrientes es el 10 %/);
   assert.match(modulesHtml, /126,21 €\/tonelada corresponden al módulo de rendimiento de IRPF, no a la cuota de IVA/);
+  assert.match(modulesHtml, /el porcentaje de ingreso a cuenta de 1T–3T es el 5 %/);
 });
 
 test("el cliente transmite al servidor ejercicio y todas las casillas adicionales del régimen simplificado", () => {
