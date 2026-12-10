@@ -37,6 +37,7 @@ Deno.serve(async(req:Request)=>{
     effectiveAverageRateBasisPoints:BigInt(percentageBasisPoints(x.effectiveAverageRatePercent,"tipo medio efectivo")),
     initialDeclarationReference:String(x.initialDeclarationReference??""),
     initialDeclarationDate:String(x.initialDeclarationDate??""),
+    constitutionDate:String(x.constitutionDate??""),
     extinctionDate:String(x.extinctionDate??""),
     firstBareOwner:x.firstBareOwner===true,
     singleUsufruct:x.singleUsufruct===true,
