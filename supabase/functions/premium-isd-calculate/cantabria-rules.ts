@@ -162,7 +162,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     if ((input.habitualResidenceValue ?? 0) > 0) {
       if (group !== "I" && group !== "II" && group !== "III") throw new Error("La reducción por vivienda habitual del causante solo corresponde a grupos I, II y III.");
       if (input.habitualResidenceMaintainedFiveYears !== true) throw new Error("Debe confirmarse el mantenimiento de la vivienda habitual durante cinco años.");
-      if (group === "III" && (!Number.isInteger(input.collateralRelativeAgeAtDevengo) || input.collateralRelativeAgeAtDevengo! < 65 || input.livedWithDeceasedTwoYears !== true)) {
+      if (group === "III" && (!Number.isInteger(input.collateralRelativeAgeAtDevengo) || input.collateralRelativeAgeAtDevengo! <= 65 || input.livedWithDeceasedTwoYears !== true)) {
         throw new Error("Para colaterales del grupo III se exige edad superior a 65 años y convivencia mínima de dos años con el causante.");
       }
       specialReduction += Math.min((input.habitualResidenceValue ?? 0) * 0.95, 125_000);
