@@ -368,3 +368,18 @@ La ficha enlaza el documento 173-2026-itpajd-tpo.pdf, pero la descarga directa n
 La Consulta 158/2026 sí contiene un criterio administrativo transcrito sobre adquisiciones conjuntas de vivienda y anexos: hasta dos garajes y un trastero, unidad de operación, mismo edificio o complejo, uso privativo accesorio y límite conjunto de 240.000 €. Sin embargo, la propia consulta 158/2026 declara que su respuesta es meramente informativa y no vinculante. Su criterio no resuelve automáticamente el supuesto distinto de compraventas independientes descrito en la Consulta 173/2026.
 
 **Regla de implementación provisional:** mantener bloqueo/revisión manual para cualquier adquisición con anexos, compraventas separadas, préstamo único que financie varios bienes o discrepancia entre valor individual y valor conjunto. No aplicar el 3 % solo a la vivienda ni separar bases hasta recuperar y analizar íntegramente la Consulta 173/2026 y verificar su encaje con los artículos 19.2 y 19.9 vigentes. No cambiar el comportamiento conservador actual del motor.
+
+
+
+### 18. Pruebas de regresión autonómicas y control de integración — versión 1.7 (10-12-2026)
+
+Se han añadido dos artefactos exclusivos de Castilla-La Mancha:
+
+- `supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts`: pruebas de regresión estáticas de la fecha de entrada en vigor, requisitos comunes del 6 %, acreditaciones del 5 %, edad máxima para el 3 %, bloqueos rurales y de anejos, ramas de valor de referencia/tasación y limpieza de campos al cambiar de comunidad.
+- `.github/workflows/castilla-la-mancha-housing-validation.yml`: comprobación de tipos del Edge Function con Deno y ejecución del conjunto de pruebas CLM en eventos de PR y cambios relevantes.
+
+**Resultado de CI comprobado:** ejecución del workflow «Castilla-La Mancha housing validation», run 3, sobre el commit `8950ad22e0d1bbb03941c17444008191a49ad4c8`, finalizada con resultado `success`. La ejecución confirma que el chequeo de tipos y las pruebas estáticas pasan en CI.
+
+**Límite de estas pruebas:** verifican la presencia y conexión de guardas de código; no simulan todavía peticiones completas al Edge Function, no validan resultados de cuota con fixtures jurídicos exhaustivos y no prueban el catálogo territorial. No deben interpretarse como certificación fiscal ni como validación de los tipos rurales.
+
+**Control de alcance e integración:** los dos artefactos se encuentran en la rama de trabajo y en el PR #44, que permanece abierto y en borrador. No se ha fusionado ni desplegado. La resolución territorial oficial, el catálogo exhaustivo, las pruebas funcionales de casos reales y la revisión del coordinador siguen siendo bloqueantes.
