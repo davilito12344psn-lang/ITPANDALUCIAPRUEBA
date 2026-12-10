@@ -9,6 +9,7 @@
     ["registrado", "Registrado sin plan"],
     ["usuario", "Particular de pago"],
     ["premium", "Premium"],
+    ["autonomo", "Autónomo (plan)"],
     ["profesional", "Profesional"],
     ["gestoria", "Gestoría"],
     ["administrador", "Administrador"],
@@ -93,7 +94,7 @@
     table.className = "service-access-comparison";
     const head = document.createElement("thead");
     const header = document.createElement("tr");
-    ["Servicio", "No registrado", "Registrado gratis", "Particular", "Premium", "Profesional", "Gestoría"].forEach(label => {
+    ["Servicio", "No registrado", "Registrado gratis", "Particular", "Premium", "Autónomo", "Profesional", "Gestoría"].forEach(label => {
       const th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
@@ -102,7 +103,7 @@
     head.append(header);
     table.append(head);
     const body = document.createElement("tbody");
-    const compareRoles = ["no_registrado", "registrado", "usuario", "premium", "profesional", "gestoria"];
+    const compareRoles = ["no_registrado", "registrado", "usuario", "premium", "autonomo", "profesional", "gestoria"];
     catalog.filter(service => service.service_key !== "owner_control_center").forEach(service => {
       const row = document.createElement("tr");
       const name = document.createElement("th");
