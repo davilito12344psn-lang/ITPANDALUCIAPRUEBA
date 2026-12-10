@@ -69,6 +69,7 @@ test("casilla 112 no se resta directamente del resultado 71 y límites 78/87", (
 test("los modos no implementados se rechazan explícitamente, no calculan como régimen general", () => {
   assert.match(server, /if \(regime !== "general"\) return reply\(\{ status: "unsupported_regime"/);
   assert.match(server, /if \(flag\(x\.rectifying\)\) return reply\(\{ status: "unsupported_rectification"/);
+  assert.match(server, /if \(year !== 2026\) throw new Error\("El cálculo general está validado para 2026/);
 });
 
 test("el clic de cálculo envía el payload real al servidor con opciones y bases", async () => {
