@@ -6,6 +6,8 @@ on:
       - "supabase/functions/extranjeria-premium/**"
       - "supabase/functions/legal-review-admin/**"
       - "supabase/functions/legal-normative-monitor/**"
+      - "supabase/functions/official-tax-pages-monitor/**"
+      - "supabase/functions/boe-modelo303-monitor/**"
       - ".github/workflows/extranjeria-edge-check.yml"
   pull_request:
     paths:
@@ -32,3 +34,7 @@ jobs:
           deno check --no-lock supabase/functions/legal-review-admin/index.ts
           deno check --no-lock supabase/functions/legal-normative-monitor/index.ts
           deno test --no-lock supabase/functions/legal-normative-monitor/source-security_test.ts
+          deno check --no-lock supabase/functions/boe-modelo303-monitor/index.ts
+          deno test --no-lock supabase/functions/boe-modelo303-monitor/source-security_test.ts
+          deno check --no-lock supabase/functions/official-tax-pages-monitor/index.ts
+          deno test --no-lock supabase/functions/official-tax-pages-monitor/source-security_test.ts
