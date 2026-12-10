@@ -101,19 +101,18 @@ Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado"
 
 Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona el 5 %", () => {
   assert(freeCalculator.includes('case "canarias": return {tax:base*.065,rate:.065'), "La tarifa gratuita debe partir del tipo general canario del 6,5 %.");
-  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && (canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
+  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && canariasFreeAllBuyersPropertyRule && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
 });
 
-Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta previa y muestra requisitos etiquetados", () => {
+Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cumplan titularidad previa", () => {
   const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
-  const end = html.indexOf("</div>", html.indexOf('id="house-canarias-free-prior-home-sold"', start));
+  const end = html.indexOf("</div>", html.indexOf('id="house-canarias-free-all-buyers-property-rule"', start));
   const freeBlock = html.slice(start, end);
-  assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de todos los adquirentes debe tener una etiqueta visible.");
-  assert(freeBlock.includes('id="house-canarias-free-no-home"') && freeBlock.includes("No soy propietario"), "La declaración de ausencia de otra vivienda debe tener una etiqueta visible.");
-  assert(freeBlock.includes('id="house-canarias-free-prior-home-sold"') && freeBlock.includes("transmitirlos todos en escritura pública dentro de los dos años"), "La interfaz gratuita debe ofrecer el compromiso legal de venta dentro de dos años.");
-  assert(freeCalculator.includes("(canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000"), "El 5 % gratuito debe aceptar cualquiera de las dos vías legales de titularidad previa.");
-  assert(freeCalculator.includes("no puedes declarar simultáneamente que no eres titular de otra vivienda"), "El motor debe bloquear declaraciones contradictorias.");
-  assert(freeCalculator.includes('"house-canarias-free-prior-home-sold"'), "El botón de limpiar debe reiniciar el nuevo campo.");
+  assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de persona física y vivienda habitual debe comprender a todos los adquirentes.");
+  assert(freeBlock.includes('id="house-canarias-free-all-buyers-property-rule"') && freeBlock.includes("Todos los adquirentes cumplen individualmente el requisito de titularidad previa"), "La titularidad previa debe comprobarse individualmente para todos los adquirentes en el cálculo gratuito.");
+  assert(freeBlock.includes("Si algún adquirente no cumple este requisito"), "La interfaz debe derivar a Premium los casos en que solo algunos adquirentes cumplen.");
+  assert(freeCalculator.includes("canariasFreeAllBuyersPropertyRule && base<=200000"), "El 5 % gratuito solo se aplica cuando todos los adquirentes cumplen el requisito de titularidad.");
+  assert(freeCalculator.includes('"house-canarias-free-all-buyers-property-rule"'), "El botón de limpiar debe reiniciar la declaración conjunta.");
 });
 
 Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos independientes fuera del alcance", () => {
