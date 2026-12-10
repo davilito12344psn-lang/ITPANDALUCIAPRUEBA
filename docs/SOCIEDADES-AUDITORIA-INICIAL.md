@@ -261,3 +261,59 @@ Se ejecutó una comprobación local con Node.js sobre las reglas de calendario y
 - Frontera del artículo 40.3 en 5.999.999,99 €, 6.000.000,00 € y 6.000.000,01 €.
 
 Resultado: todos los casos locales anteriores pasaron. Esta ejecución no sustituye `deno check`, pruebas integradas de la Edge Function ni pruebas de interfaz en navegador.
+
+
+
+## 18. Segunda fase de auditoría normativa — BIN, reserva y tributación mínima
+
+### SOC-015 — Compensación de BIN: excepciones materiales no representadas en el motor
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación funcional en la propuesta de rama.
+- Componente: `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: el motor aplica un porcentaje general del 70 %, 50 % o 25 % y un mínimo de 1.000.000 € prorrateado. Si el usuario introduce BIN por encima del límite estimado, la petición se rechaza; no hay campos que permitan determinar si concurre una excepción legal.
+- Norma: art. 26.1 LIS: la limitación porcentual no se aplica a rentas derivadas de quitas y esperas en los términos legales; el límite no se aplica en el período de extinción salvo reestructuración acogida al régimen especial. Art. 26.3: el límite porcentual no se aplica a entidades de nueva creación del art. 29.1 durante los tres primeros períodos impositivos con base imponible positiva previa a la compensación. Art. 26.4 contiene restricciones antiadquisición de sociedades con BIN.
+- Impacto: rechazo indebido de compensaciones válidas en los supuestos exceptuados; o aceptación de BIN cuya compensación está prohibida por la regla antiadquisición si se introducen importes sin revisión.
+- Acción segura: no ampliar automáticamente el límite general. Incorporar un cuestionario jurídico y una ruta de cálculo separada, con evidencia documental y derivación profesional para extinción, quitas/esperas, entidad de nueva creación, adquisición de control, actividad económica, entidad patrimonial y baja censal. Para grupos fiscales, mantener bloqueo hasta implementar las reglas de consolidación.
+- Pruebas necesarias: excepción por entidad nueva en cada uno de los tres primeros períodos con base positiva; período de extinción ordinaria y extinción por reestructuración; quitas/esperas de acreedor no vinculado y su exclusión del mínimo de 1 millón; escenarios positivos y negativos de cada requisito del art. 26.4; BIN individuales y de grupo.
+- Fuente: art. 26 LIS y criterio informativo AEAT: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328 ; https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/que-base-imponible-se-determina-sociedades/compensacion-bases-imponibles-negativas.html
+
+### SOC-016 — Reserva de capitalización: validación del importe incompleta
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación del motor de rama.
+- Componente: `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: la rama limita el importe introducido al 20 % o 25 % de la base previa, pero no calcula el incremento de fondos propios elegible ni el porcentaje de reducción que corresponde al incremento de plantilla. Tampoco gestiona reducciones pendientes de aplicar de los dos ejercicios siguientes.
+- Norma: art. 25.1 LIS: la reducción ordinaria es el 20 % del incremento de fondos propios; puede ascender al 23 %, 26,5 % o 30 % si se alcanzan los incrementos de plantilla legalmente previstos y se mantiene el incremento durante tres años. La reducción tiene un techo del 20 % de la base positiva previa a la reducción, integración del art. 11.12 y BIN, o del 25 % si el INCN de los 12 meses previos es inferior a 1 millón. El apartado 2 excluye determinadas partidas del cálculo de fondos propios. El apartado 1 permite trasladar cantidades no aplicadas por insuficiencia de base a los dos períodos siguientes.
+- Impacto: el control del techo de base no demuestra que la reducción introducida se haya generado legalmente; puede infravalorar o sobrevalorar el derecho y no contempla saldos pendientes.
+- Acción segura: mantener el campo como dato sujeto a revisión y bloquear cualquier etiqueta de “reserva validada”. Diseñar un módulo que recoja fondos propios inicial/final ajustados, aportaciones y exclusiones, plantilla media comparativa, mantenimiento, dotación contable y saldos pendientes por ejercicio. Hasta entonces, no presentar el porcentaje del 20/25 % como validación completa.
+- Pruebas: incremento elegible cero; incremento positivo; exclusiones del art. 25.2; plantilla 2–5 %, 5–10 % y superior al 10 %; incumplimiento del mantenimiento; reserva indisponible; saldo pendiente dentro y fuera de plazo; INCN justo inferior e igual a 1 millón.
+- Fuente: art. 25 LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-017 — Tributación mínima del artículo 30 bis no calculada
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación declarada y bloqueo de entrada.
+- Componente: Modelo 200 Premium.
+- Evidencia: el endpoint exige que el cliente envíe `minimumTax: "no"`; si no, rechaza el cálculo. No determina si el contribuyente está sujeto ni calcula la cuota líquida mínima.
+- Norma: art. 30 bis LIS: se aplica, con carácter general, a INCN de al menos 20 millones en los 12 meses anteriores o a entidades en consolidación fiscal, con independencia de INCN. El porcentaje general es 15 %, con reglas específicas para entidades de nueva creación (10 %), entidades del art. 29.6 (18 %), INCN inferior a 1 millón y entidades de reducida dimensión; existen exclusiones y un orden legal de aplicación de bonificaciones y deducciones.
+- Impacto: si el usuario confirma por error que no aplica, la simulación puede ofrecer una cuota inferior a la mínima legal.
+- Acción segura: sustituir la confirmación simple por una comprobación estructurada de INCN, pertenencia a grupo fiscal, tipo de gravamen, régimen, bonificaciones, deducciones por doble imposición y demás ajustes de los apartados 1 y 2. Hasta completar el módulo, bloquear cuando los datos disponibles indiquen potencial aplicación y mantener la advertencia visible.
+- Pruebas: INCN 19.999.999,99 € y 20.000.000 €; grupo fiscal por debajo del umbral; tipos 15 %, 18 % y escala de microempresa/ERD; entidades excluidas; orden de bonificaciones y deducciones por doble imposición; deducciones pendientes.
+- Fuente: art. 30 bis LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-018 — Modelo 202: mínimo de pago fraccionado con exclusiones y tipo especial incompletos
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación del endpoint 40.3.
+- Componente: `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el endpoint calcula el mínimo como el 23 % del campo `accounting` menos pagos previos. No recoge las exclusiones y ajustes expresamente previstas para el resultado positivo contable ni el supuesto del 25 % para contribuyentes sujetos al tipo especial del primer párrafo del art. 29.6 LIS. Tampoco clasifica los supuestos excluidos del mínimo de la DA 14.ª.
+- Norma: DA 14.ª.1.a LIS: mínimo del 23 % del resultado positivo de pérdidas y ganancias, minorado exclusivamente por pagos fraccionados previos, con exclusiones expresas (quitas/esperas en la parte no integrada en base imponible y aumentos de fondos propios por compensación de créditos no integrados, entre otras reglas para entidades parcialmente exentas y rentas bonificadas); el porcentaje es 25 % para contribuyentes del tipo indicado en el art. 29.6. La propia disposición excluye ciertos regímenes y entidades.
+- Impacto: mínimo calculado por exceso o por defecto; además, el resultado no puede considerarse fiable si el usuario introduce el resultado contable sin depurar.
+- Acción segura: convertir el campo único en desglose trazable del resultado contable positivo y sus exclusiones; identificar tipo art. 29.6 y supuestos excluidos; bloquear el mínimo automático si falta la información. No alterar el 23 % general ni el 25 % especial sin clasificar primero el régimen.
+- Pruebas: resultado negativo/cero/positivo; quitas y esperas; capitalización de créditos no integrada; rentas exentas/parcialmente exentas y bonificadas; tipo art. 29.6; entidades excluidas; minoración exclusiva de pagos previos del mismo período.
+- Fuente: DA 14.ª LIS y AEAT: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328 ; https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/folleto-actividades-economicas/4-impuesto-sobre-sociedades/4_8-pagos-fraccionados/4_8_1-modalidades-pagos-fraccionados.html
+
+## 19. Revisión de alcance y decisión técnica
+
+1. El porcentaje general de BIN del 70/50/25 % y el mínimo de 1 millón son coherentes como regla general; no se declara que cubran excepciones ni grupos fiscales.
+2. El techo 20/25 % de la reserva de capitalización en la rama es solo un control parcial del límite sobre la base. No prueba el importe generado conforme al incremento de fondos propios ni los porcentajes superiores por plantilla.
+3. La tributación mínima del art. 30 bis continúa fuera del cálculo. El bloqueo actual depende de una afirmación del usuario y no es una verificación jurídica independiente.
+4. El mínimo del Modelo 202 40.3 es una estimación incompleta mientras el endpoint no capture las exclusiones de la DA 14.ª, el supuesto del 25 % y las entidades excluidas.
+5. No se modifican funciones desplegadas ni se fusiona el PR. Las próximas modificaciones de código deben ser pequeñas, con pruebas unitarias y de integración en entorno no productivo. El objetivo inmediato es mejorar los bloqueos y mensajes de alcance, no simular una cobertura legal que el motor no tiene.
