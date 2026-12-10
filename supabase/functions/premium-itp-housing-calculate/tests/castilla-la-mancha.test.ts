@@ -40,6 +40,7 @@ Deno.test("CLM: la zona se resuelve en servidor con el campo oficial F10", () =>
   assert(block.includes("resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality)"), "La resolución debe usar provincia, municipio y localidad enviados como identificadores, no un porcentaje.");
   assert(!block.includes("clmRuralStatus"), "El selector territorial del navegador no debe decidir el tipo aplicable.");
   assert(block.includes("clmTerritory.rate") && block.includes("clmTerritory.catalogueVersion"), "La cuota debe utilizar el tipo F10 y registrar la versión del catálogo.");
+  assert(block.includes("eligibleBuyerShare===1") && block.includes("Consulta vinculante 217/2026"), "Todos los adquirentes deben cumplir los requisitos; no se prorratea el tipo CLM entre compradores.");
   assert(block.includes('clmAnnexesStatus!=="none"'), "Los anejos deben seguir bloqueados para revisión hasta cerrar su tratamiento jurídico.");
   assert(html.includes('id="house-premium-clm-property-province"') && html.includes('id="house-premium-clm-property-municipality"') && html.includes('id="house-premium-clm-property-locality"'), "La interfaz debe recoger provincia, municipio y núcleo cuando proceda.");
   assert(client.includes("clmPropertyProvince:") && client.includes("clmPropertyMunicipality:") && client.includes("clmPropertyLocality:"), "El cliente debe enviar los identificadores territoriales.");
