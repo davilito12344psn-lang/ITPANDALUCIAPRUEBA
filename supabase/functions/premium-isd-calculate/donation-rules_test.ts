@@ -305,6 +305,14 @@ Deno.test("article 36 entity participation donation applies 99% to reviewed qual
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,valuationReviewedUnderArticle36:false}).eligible,false,"valuation not reviewed");
 });
 
+Deno.test("donation reduction engines reject malformed enum, percentage and tenure inputs",()=>{
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase,recipientCondition:"unknown" as any}).eligible,false,"unknown personal qualification");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,donorRelationshipGroup:"unknown" as any}).eligible,false,"unknown donor group");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,groupIVEmploymentOrServiceSeniorityYears:Number.POSITIVE_INFINITY}).eligible,false,"infinite employment tenure");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorIndividualParticipationBasisPoints:10001}).eligible,false,"participation over 100 percent");
+  expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,recipientGroup:"unknown" as any}).eligible,false,"unknown recipient group");
+});
+
 Deno.test("article 36 group IV donee requires current contract, five years seniority and three years management",()=>{
   const groupIV={...entityParticipationDonation,recipientGroup:"IV" as const,groupIVEmploymentOrServiceContractCurrent:true,groupIVEmploymentOrServiceSeniorityYears:5,groupIVManagementResponsibilityYears:3,groupIVManagementEvidenceReviewed:true};
   expect(calculateDonationOfEntityParticipation(groupIV).eligible,true,"qualified group IV employee or manager");
