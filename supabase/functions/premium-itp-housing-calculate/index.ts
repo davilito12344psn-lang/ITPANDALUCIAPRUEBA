@@ -343,8 +343,9 @@ case "castilla-leon": {
   const allAcquirersEligible=eligibleBuyerShare===1;
   const priorSaleDate=String(x.cylPriorHomeSaleDate??"");
   const saleDeadline=shiftIsoYear(date,1);
-  const priorSaleOk=!cylPriorHomeOwned||(cylPriorHomeSold&&!!saleDeadline&&validIsoDate(priorSaleDate)&&priorSaleDate>=date&&priorSaleDate<=saleDeadline);
-  const commonOk=use==="habitual"&&residenceCommitment&&allAcquirersEligible;
+  const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned;
+  const priorSaleOk=!priorSaleRequired||(cylPriorHomeSold&&!!saleDeadline&&validIsoDate(priorSaleDate)&&priorSaleDate>=date&&priorSaleDate<=saleDeadline);
+  const commonOk=use==="habitual"&&residenceCommitment&&allAcquirersEligible&&priorSaleOk;
   const youngOk=commonOk&&profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&firstHome&&incomeOk;
   const familyOk=commonOk&&profile==="family"&&cylFamilyTitle&&incomeOk&&priorSaleOk;
   const disabilityOk=commonOk&&profile==="disability65"&&cylDisabilityProof&&incomeOk&&priorSaleOk;
