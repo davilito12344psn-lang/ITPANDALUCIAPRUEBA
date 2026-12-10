@@ -26,6 +26,7 @@ const defaults = {
   use: "habitual",
   profile: "none",
   eligibleBuyerShare: 1,
+  canariasAllBuyers: true,
   canariasNoHome: true,
   canariasPriorHomeSold: false,
   canariasMinimumFamily: 0,
@@ -50,6 +51,17 @@ function calculate(overrides: Partial<typeof defaults> = {}) {
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
+});
+
+
+Deno.test("Canarias: el 5 % exige que todos los adquirentes sean personas físicas y destinen la vivienda a habitual", () => {
+  const ordinary = calculate({ base: 180000, canariasAllBuyers: false });
+  near(ordinary.tax, 11700, "Sin confirmación se mantiene el tipo general del 6,5 %");
+  assert(ordinary.reason.includes("no se ha confirmado que todos los adquirentes sean personas físicas"), "Debe explicar por qué no aplica el 5 %.");
+  const auction = calculate({ base: 180000, canariasAuction: true, canariasAllBuyers: false });
+  near(auction.tax, 12600, "En subasta sin requisitos se mantiene el 7 %");
+  const eligible = calculate({ base: 180000, canariasAllBuyers: true });
+  near(eligible.tax, 9000, "Con todos los adquirentes personas físicas y vivienda habitual se aplica el 5 %");
 });
 
 Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
@@ -114,6 +126,8 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
+  assert(html.includes('id="house-premium-canarias-all-buyers"'), "La interfaz debe confirmar que todos los adquirentes son personas físicas y usarán la vivienda habitualmente.");
+  assert(client.includes('canariasAllBuyers: $("house-premium-canarias-all-buyers").checked === true'), "El cliente debe enviar la confirmación de todos los adquirentes.");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
   assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar base del ahorro para el límite de renta del art. 35.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
