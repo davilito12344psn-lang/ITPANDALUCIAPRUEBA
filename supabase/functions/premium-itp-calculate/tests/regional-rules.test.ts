@@ -34,9 +34,11 @@ Deno.test("Canarias aplica el tipo general del 5,5 % a bienes muebles", () => {
   assert(!engine.includes('"canarias":0.04'), "El motor no debe conservar el tipo incorrecto del 4 % en Canarias.");
 });
 
-Deno.test("La cuota fija de Aragón no se aplica a vehículos históricos", () => {
-  assert(engine.includes('region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport && !isHistorical'),
-    "Los vehículos históricos deben quedar fuera de las cuotas fijas por antigüedad de Aragón.");
+Deno.test("La exclusión de vehículos históricos se aplica a la cuota mínima de turismos de Cantabria", () => {
+  assert(engine.includes('region === "cantabria") {\n      if (isCar && registration !== null && isOlderThanYears(registration, purchase, 10) && !isHistorical'),
+    "Cantabria excluye los vehículos históricos de las cuotas mínimas para turismos/todoterrenos.");
+  assert(engine.includes('region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport)'),
+    "La regla aragonesa de cuotas fijas no debe introducir una exclusión no prevista en el artículo 121-6.");
 });
 
 Deno.test("Los identificadores documentados existen en el motor desplegable", () => {
