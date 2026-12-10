@@ -8,7 +8,7 @@ function input(overrides: Partial<Parameters<typeof calculateInheritance>[0]> = 
   return {
     assets:n(300000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
     exemptions:0n,legacies:0n,share:n(50,"share",100),insurance:0n,
-    householdReviewed:true,ownershipReviewed:true,group:"II" as const,
+    householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,group:"II" as const,
     ...overrides,
   };
 }
@@ -28,6 +28,7 @@ Deno.test("group reductions are assigned and capped at the individual acquisitio
 Deno.test("unsupported ownership and deductions are blocked",()=>{
   const cases=[
     [{ownershipReviewed:false},"ownership"],
+    [{usufructReviewed:false},"usufruct and bare ownership"],
     [{added:1n},"added assets"],
     [{charges:1n},"charges"],
     [{debts:1n},"debts"],
@@ -101,7 +102,7 @@ Deno.test("inheritance beneficiaries must allocate exactly 100 percent",()=>{
 Deno.test("inheritance distribution calculates each heir separately and totals the liability",()=>{
   const result=calculateInheritanceDistribution({
     assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
-    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
     beneficiaries:[
       {name:"Heredera grupo II",group:"II",share:n(50,"share",100)},
       {name:"Heredero grupo IV",group:"IV",share:n(50,"share",100)},
