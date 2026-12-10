@@ -1,3 +1,5 @@
+import { CLM_RURAL_CATALOGUE_FEATURE_COUNT, CLM_RURAL_CATALOGUE_VERSION, resolveClmRuralRate } from "../clm-rural-itp.ts";
+
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
 const root = new URL("../../../../", import.meta.url);
@@ -32,18 +34,32 @@ Deno.test("CLM: el 3 % exige que la edad máxima de los compradores sea inferior
   assert(engine.includes("tax=base*.03"), "Debe existir el tipo del 3 %.");
 });
 
-Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables del navegador", () => {
-  assert(engine.includes("if(clmCommon)throw new Error"), "Hasta disponer de resolución territorial oficial en servidor, ningún tipo reducido puede depender de una declaración del navegador.");
-  assert(!engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "No debe existir una vía para eludir la salvaguarda enviando clmRuralStatus=no desde el cliente.");
-  const territorialGuard = engine.indexOf("if(clmCommon)throw new Error");
-  const reducedRateBranch = engine.indexOf("tax=base*.03");
-  assert(territorialGuard >= 0 && reducedRateBranch > territorialGuard, "La salvaguarda territorial debe ejecutarse antes de cualquier rama de tipo reducido.");
-  assert(!engine.includes('if(clmCommon&&clmAnnexesStatus!=="none")throw new Error'), "No debe mantenerse una comprobación de anejos inalcanzable después del bloqueo general.");
-  assert(html.includes('id="house-premium-clm-rural-status"') && client.includes("clmRuralStatus:"), "El estado territorial debe estar declarado en la interfaz.");
-  assert(html.includes('id="house-premium-clm-rural-status" disabled'), "La selección manual de zona debe permanecer deshabilitada hasta la verificación oficial en servidor.");
-  assert(html.includes("Verificación automática pendiente") && html.includes("No se permite seleccionar manualmente una zona"), "La interfaz debe explicar que la clasificación no se decide mediante el navegador.");
-  assert(!html.includes("</small></div>>\n<div class=\"house-field\""), "El bloque de clasificación no debe contener un carácter HTML sobrante.");
-  assert(html.includes('id="house-premium-clm-annexes-status"') && client.includes("clmAnnexesStatus:"), "La presencia de anejos debe transmitirse al servidor.");
+Deno.test("CLM: la zona se resuelve en servidor con el campo oficial F10", () => {
+  const block = engine.slice(engine.indexOf('case "castilla-la-mancha": {'), engine.indexOf('case "castilla-leon":'));
+  assert(engine.includes('import { resolveClmRuralRate } from "./clm-rural-itp.ts"'), "El motor debe importar el resolvedor territorial local.");
+  assert(block.includes("resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality)"), "La resolución debe usar provincia, municipio y localidad enviados como identificadores, no un porcentaje.");
+  assert(!block.includes("clmRuralStatus"), "El selector territorial del navegador no debe decidir el tipo aplicable.");
+  assert(block.includes("clmTerritory.rate") && block.includes("clmTerritory.catalogueVersion"), "La cuota debe utilizar el tipo F10 y registrar la versión del catálogo.");
+  assert(block.includes('clmAnnexesStatus!=="none"'), "Los anejos deben seguir bloqueados para revisión hasta cerrar su tratamiento jurídico.");
+  assert(html.includes('id="house-premium-clm-property-province"') && html.includes('id="house-premium-clm-property-municipality"') && html.includes('id="house-premium-clm-property-locality"'), "La interfaz debe recoger provincia, municipio y núcleo cuando proceda.");
+  assert(client.includes("clmPropertyProvince:") && client.includes("clmPropertyMunicipality:") && client.includes("clmPropertyLocality:"), "El cliente debe enviar los identificadores territoriales.");
+  assert(html.includes('id="house-premium-clm-rural-status" disabled') && html.includes("campo oficial F10"), "La interfaz debe informar que el resultado procede del campo F10 y no de una selección manual.");
+  assert(!block.includes('clmRuralStatus==="no"') && !block.includes('clmRuralStatus!=="no"'), "No debe existir una vía para eludir la comprobación territorial manipulando el navegador.");
+});
+
+Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núcleos diferenciados", () => {
+  assert(CLM_RURAL_CATALOGUE_FEATURE_COUNT === 919, "El catálogo extraído debe conservar las 919 entidades de la capa.");
+  assert(/^\\d{4}-\\d{2}-\\d{2}$/.test(CLM_RURAL_CATALOGUE_VERSION), "El catálogo debe tener una versión fechada.");
+  assert(resolveClmRuralRate("CUENCA", "Reíllo").rate === 3, "Reíllo debe resolver el 3 % rural F10.");
+  assert(resolveClmRuralRate("GUADALAJARA", "Sigüenza").rate === 3, "Sigüenza debe resolver el 3 % rural F10.");
+  assert(resolveClmRuralRate("ALBACETE", "Hellín", "Agra").rate === 3, "Agra debe conservar el 3 % como núcleo de Hellín.");
+  assert(resolveClmRuralRate("ALBACETE", "Hellín", "Isso").rate === null, "Isso no debe heredar el tipo de otros núcleos de Hellín.");
+  assert(resolveClmRuralRate("CUENCA", "Cuenca", "Tondos").rate === 3, "Tondos debe conservar el 3 % como núcleo de Cuenca.");
+  assert(resolveClmRuralRate("CUENCA", "Cuenca", "Nohales").rate === null, "Nohales no debe heredar el tipo de otros núcleos de Cuenca.");
+  assert(resolveClmRuralRate("TOLEDO", "Toledo").rate === null, "Toledo capital no debe recibir tipo rural.");
+  let missingLocalityBlocked = false;
+  try { resolveClmRuralRate("ALBACETE", "Hellín"); } catch { missingLocalityBlocked = true; }
+  assert(missingLocalityBlocked, "Hellín debe exigir identificación del núcleo.");
 });
 
 Deno.test("CLM: una vivienda habitual anterior sigue excluyendo aunque se transmita antes de la nueva compra", () => {
