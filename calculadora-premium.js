@@ -234,6 +234,7 @@
             acquirerType: $('itp-adquirente').value,
             foralTerritory: $('itp-territorio-foral').value || null,
             buyerRevender: $('itp-comprador-revendedor').checked,
+            buyerForResale: $('itp-destino-reventa').checked,
             buyerCannotApplyREBU: $('itp-sin-rebu').checked,
             environmental: $('itp-etiqueta').value, engineType: $('itp-motor').value,
             engineCc: num('itp-cilindrada'), engineKw: num('itp-potencia-kw'),
