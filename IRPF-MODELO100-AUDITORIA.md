@@ -26,6 +26,7 @@ Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2;
 3. **Ascendientes:** la interfaz no preguntaba por ascendientes, aunque el motor afirmaba que no los había. Se ha añadido el campo y se envía al servidor; cualquier valor distinto de cero mantiene el cálculo bloqueado hasta implementar el mínimo correspondiente.
 4. **Cotizaciones superiores al salario:** el servidor no rechazaba expresamente ese dato imposible para este supuesto y podía devolver una liquidación engañosa. Ahora bloquea el cálculo.
 5. **Validación de edades y número de familiares:** se exige que sean números enteros.
+6. **Precisión monetaria:** se ha incorporado redondeo monetario a céntimos en la reducción por rendimientos del trabajo, bases intermedias, cuotas estatal/autonómica y saldo, tanto en Básica como en Premium.
 
 Estas correcciones están en la rama de trabajo y **no se han desplegado en producción**.
 
