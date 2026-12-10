@@ -8,6 +8,7 @@ const expected = new Map([
   ["premium-modelo130-calculate", true], ["premium-modelo303-calculate", true],
   ["premium-itp-housing-calculate", true], ["premium-modulos-calculate", true],
   ["premium-irpf-calculate", true], ["premium-isd-calculate", true],
+  ["premium-ajd-calculate", true],
   ["premium-modelo202-calculate", true], ["extranjeria-premium", true],
   ["legal-review-admin", true], ["premium-itp-vehicle-lookup", true],
   ["site-activity", true], ["admin-moderation", true],

@@ -134,12 +134,20 @@ try {
 
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts", "supabase/functions/premium-ajd-calculate/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
+const ajdCalcPath = "supabase/functions/premium-ajd-calculate/index.ts";
+try {
+  const ajd = read(ajdCalcPath);
+  for (const required of ["auth.getUser(", '.from("perfiles")', 'profile.nivel !== "premium"', "Premium subscription required", "Administrator MFA required", "getAuthenticatorAssuranceLevel", "parseCantabriaAjdPayload"]) {
+    if (!ajd.includes(required)) fail(`${ajdCalcPath}: missing server-side access guard ${required}`);
+  }
+} catch { fail(`${ajdCalcPath}: missing Premium AJD endpoint`); }
+
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-ajd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]
 verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }

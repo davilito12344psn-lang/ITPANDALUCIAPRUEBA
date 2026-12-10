@@ -37,6 +37,9 @@ verify_jwt = true
 [functions.premium-isd-calculate]
 verify_jwt = true
 
+[functions.premium-ajd-calculate]
+verify_jwt = true
+
 [functions.premium-modelo202-calculate]
 verify_jwt = true
 
