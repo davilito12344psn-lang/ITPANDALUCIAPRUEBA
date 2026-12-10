@@ -54,3 +54,9 @@ Deno.test("deferred instalments and conflicting asset categories are blocked", (
   expect(deferred, true, "deferred instalments");
   expect(conflict, true, "conflicting categories");
 });
+
+Deno.test("prior qualifying gifts count toward the separate Andalusian 5,000 EUR documentation threshold", () => {
+  expect(donationBonusEligible({...common,base:400000n,giftCash:true}), true, "current 4,000 EUR alone");
+  expect(donationBonusEligible({...common,base:400000n,thresholdPriorCents:200000n,giftCash:true}), false, "4,000 current plus 2,000 prior without deed");
+  expect(donationBonusEligible({...common,base:400000n,thresholdPriorCents:200000n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "combined threshold with timely deed and origin");
+});
