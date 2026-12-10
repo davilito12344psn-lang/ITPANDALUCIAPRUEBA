@@ -120,7 +120,11 @@ try {
   for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
-  if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
+  if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")') || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(\`\${assistantPath}: service-role credentials must be read only from server environment and never hardcoded\`);
+  for (const required of ["consume_site_assistant_rate_limit", "consumePersistentRateLimit", "cf-connecting-ip", "readJson(req)", "AbortSignal.timeout(20_000)"]) {
+    if (!assistant.includes(required)) fail(\`\${assistantPath}: missing persistent abuse protection or bounded request handling: \${required}\`);
+  }
+  if (assistant.includes("x-forwarded-for") || assistant.includes("requestBuckets")) fail(\`\${assistantPath}: untrusted forwarding headers or ephemeral rate limiting detected\`);
   const assistantConfig = read("supabase/config.toml");
   if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
   const assistantClient = read("asistente-ia.js");
