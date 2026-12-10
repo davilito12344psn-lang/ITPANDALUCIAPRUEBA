@@ -187,7 +187,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 19 pruebas superadas en la ejecución #77; se añade una regresión específica para el art. 35, pendiente de CI del workflow propio.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 20 pruebas superadas en la ejecución #93 del workflow propio, incluida la regresión del límite de renta del art. 35.
 
 **Límites actuales:** GitHub Actions #87 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
@@ -221,3 +221,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Precisión del artículo 31.1.a/f: el umbral se contrasta con la base imponible total de la operación gravada, incluidos anejos transmitidos conjuntamente, y con la suma de bases imputables si hay varios contribuyentes. Si solo se transmite una cuota indivisa, la base corresponde a esa cuota; no se sustituye por el valor del 100 % del inmueble.
 - La ejecución GitHub Actions #77 finalizó correctamente: TypeScript y 19 pruebas superadas, 0 fallidas.
 - La rama sigue sin integrar y sin desplegar. La función remota de Supabase no se ha actualizado.
+
+
+### Revisión jurídica de la renta para la bonificación del art. 35 — 10/12/2026
+- El art. 35.1.a remite expresamente al concepto de renta del art. 17: suma de la base imponible general y la base imponible del ahorro de los adquirentes.
+- El art. 38.2 dispone tomar la parte general para los límites formulados en función de bases imponibles; el requisito específico del art. 35 está redactado como renta y remite expresamente al art. 17. El simulador solicita ambas bases por separado y las suma exclusivamente para esta bonificación.
+- Los límites de los arts. 32, 33 y 33 bis continúan utilizando la base general, conforme al art. 38.2; no se reutiliza el total general + ahorro para esos tipos reducidos.
+- Se añadió regresión con renta total exactamente en 46.455 € y otro caso que supera el límite en 0,01 €.
+- GitHub Actions #93: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
