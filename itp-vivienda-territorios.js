@@ -201,7 +201,11 @@
     if(accrualDate&&!accrualDate.value){const now=new Date();accrualDate.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
     const provinceWrap=$("house-province-wrap"),areaWrap=$("house-area-wrap"),profileWrap=profile?.closest(".house-field");
     if(!region)return;
+    let wasCanarias=region.value==="canarias";
     const sync=()=>{
+      const isCanarias=region.value==="canarias";
+      if(wasCanarias&&!isCanarias){for(const id of ["house-canarias-free-tpo-confirmed","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]){const field=$(id);if(field)field.checked=false;}}
+      wasCanarias=isCanarias;
       const isBasque=region.value==="pais-vasco";
       const isForal=isBasque||region.value==="navarra";
       const baseInput=$("house-base"),baseHelp=$("house-base-help");
