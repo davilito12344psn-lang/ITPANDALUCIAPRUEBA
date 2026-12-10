@@ -32,7 +32,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 - Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013 y EMP-016. La limitación EMP-017 se comunica en la interfaz; se retira la imagen remota del hero para reducir solicitudes a terceros, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027, la regla del 70 % al iniciar actividad, exclusiones de 347/390 y límites del modelo 131/método objetivo para 2026-2027, con fuentes AEAT y BOE.
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
-- Dependencia externa alta EMP-027: política de privacidad y cookies globales incompletas; no activar formularios hasta completarlas.
+- Dependencia externa alta EMP-027: política de privacidad y cookies globales incompletas mientras el formulario de contacto ya envía consultas; requiere auditoría global urgente.
 - Despliegue: ninguno.
 
 ## Siguiente fase
