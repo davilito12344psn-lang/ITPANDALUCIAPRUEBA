@@ -1,0 +1,73 @@
+# Matriz de desbloqueo por rol y plan
+
+Fecha de comprobación: 10/12/2026.
+Fuente de verdad: `private.plan_entitlements`, `public.service_catalog`, `public.role_permissions`, `private.mi_rol_plataforma()` y `private.user_meets_service_access_class(text,text)`.
+
+## Regla de acceso
+
+El rango identifica el tipo de cuenta y sus responsabilidades. El plan comercial activo, vigente y no suspendido habilita las prestaciones de pago. Tener escrito el rango «Premium», «Profesional» o «Gestoría» en el perfil no basta para desbloquearlas.
+
+Los planes son acumulativos: cada plan superior incluye las prestaciones de los anteriores. La comprobación se hace en servidor.
+
+## Matriz resumida
+
+| Cuenta / plan activo | Contenido desbloqueado |
+|---|---|
+| Visitante no registrado | Guías generales, guías de extranjería, biblioteca normativa, avisos/novedades y calculadoras básicas. |
+| Registrado gratuito / Usuario sin plan activo | El mismo contenido público gratuito. Las opciones de cuenta no conceden por sí solas prestaciones de pago. |
+| Cliente con Particular activo | Prestaciones personales: herramientas fiscales personales, archivo personal, plantillas/modelos y funciones personales asociadas. No incluye calculadoras Premium, ITP avanzado, sucesiones ni expedientes avanzados de extranjería. |
+| Premium activo | Todo Particular + IRPF avanzado, calculadoras Premium, simuladores autonómicos, asistente fiscal, herramientas ITP, sucesiones/donaciones, expedientes de extranjería avanzados y atención prioritaria. |
+| Autónomo activo | Todo Premium + herramientas de autónomos, modelos 130 y 303, módulos, calendario fiscal, control de obligaciones, historial de ejercicios y herramientas agrarias. |
+| Profesional activo | Todo Autónomo + Impuesto sobre Sociedades, Modelo 202, análisis técnico profesional, informes profesionales y prestaciones profesionales de la matriz. No incluye el directorio general de clientes ni la gestión de equipo de una gestoría. |
+| Gestoría activa | Todo Profesional + gestión multi-cliente, gestión de clientes y equipo. Requiere además una cuenta empresarial Gestoría activa y que el usuario sea titular o miembro autorizado. |
+| Administrador | Acceso a todas las prestaciones de la plataforma, con MFA AAL2. Las operaciones reservadas al propietario siguen siendo exclusivas del propietario. |
+| Propietario | Acceso completo y control de la plataforma. Las acciones sensibles requieren MFA AAL2. |
+
+## Desglose de prestaciones comerciales
+
+### Particular
+- `personal_tools`: herramientas fiscales personales, archivo personal y plantillas/modelos.
+- No incluye `premium_calculators`, `advanced_irpf`, `self_employed_tools`, `professional_tools` ni funciones de Gestoría.
+
+### Premium
+- Hereda Particular.
+- `advanced_irpf`: IRPF avanzado.
+- `premium_calculators`: calculadoras avanzadas, simuladores autonómicos, ITP, sucesiones y herramientas avanzadas de extranjería.
+- `priority_support`: atención prioritaria.
+
+### Autónomo
+- Hereda Premium.
+- `self_employed_tools`: modelos 130/303, módulos, calendario, obligaciones, historial y herramientas agrarias.
+
+### Profesional
+- Hereda Autónomo.
+- `modelo202` y `sociedades`: Modelo 202 e Impuesto sobre Sociedades.
+- `professional_tools`: análisis técnico profesional.
+- `reports`: informes profesionales.
+- `case_assignment`: prestación registrada para trabajo asignado. La entrada de servicio `client_case_management` sigue exigiendo actualmente `client_management` y una cuenta empresarial Gestoría activa; por tanto, no debe confundirse el permiso de trabajar en asuntos asignados con el directorio o la gestión multi-cliente. Esta correspondencia requiere revisión funcional específica antes de prometer acceso general a expedientes de clientes para Profesional.
+
+### Gestoría
+- Hereda Profesional.
+- `client_management` y `multi_client_cases`: gestión multi-cliente.
+- `team_management`: gestión de equipo.
+- Para directorio, equipo y expedientes de clientes se exige cuenta empresarial activa con plan Gestoría y titularidad o membresía válida. La suscripción individual, por sí sola, no crea una empresa ni añade miembros.
+
+## Acciones administrativas y límites
+
+- Administrador y Propietario reciben acceso de herramientas con MFA AAL2.
+- Solo el Propietario puede realizar las operaciones que el backend reserva a `owner_registry`, como la asignación de rangos/planes y la gestión de titularidad.
+- Los permisos de ver, crear, actualizar, descargar y administrar se controlan por separado en `role_permissions`.
+- El alcance `own` limita a datos propios; `assigned` limita a asuntos asignados; `business` exige pertenencia a una cuenta empresarial.
+- Visitantes y registrados gratuitos mantienen el acceso a la parte pública sin iniciar sesión ni pagar.
+- Una solicitud pendiente, un rango manual o una aprobación administrativa no sustituyen una suscripción activa ni una verificación de pago.
+- No se asignaron planes de pago a cuentas existentes sin evidencia de pago.
+
+## Verificación realizada
+
+- La migración de permisos y las funciones de autorización están desplegadas en Supabase.
+- La comprobación de permisos detallada no es ejecutable por `anon`; requiere sesión autenticada. El contenido público sigue accesible.
+- La RPC de asignación de planes no es ejecutable por `anon` ni `authenticated`; solo por `service_role` desde la función de servidor protegida.
+- Edge Functions: `owner-manage-member` v14, `owner-dashboard` v12, `premium-access` v17.
+- Pruebas de roles y planes realizadas en transacciones revertidas; no modificaron cuentas reales.
+- No hay asignaciones de pago activas verificadas en la base de datos en el momento de la consulta.
+- La publicación de GitHub Pages se realizó correctamente mediante GitHub Actions; el workflow de despliegue y la auditoría de seguridad finalizaron con éxito.
