@@ -93,27 +93,21 @@ Deno.serve(async (req: Request) => {
     const eventType = typeof input.eventType === "string" ? input.eventType : "";
     if (!TRACKABLE_EVENTS.has(eventType)) return json({ error: "Tipo de evento no permitido." }, 400);
 
-    const { count, error: rateError } = await admin.from("site_activity_events")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", actor.id)
-      .gte("created_at", new Date(Date.now() - 60000).toISOString());
-    if (rateError) return json({ error: "No se pudo validar el registro de actividad." }, 503);
-    if ((count ?? 0) >= 120) return json({ error: "Límite de actividad alcanzado." }, 429);
-
     const pagePath = safePath(input.pagePath);
     const actionLabel = cleanLabel(input.actionLabel);
     const targetPath = input.targetUrl ? safePath(input.targetUrl) : null;
-    const { error } = await admin.from("site_activity_events").insert({
-      user_id: actor.id,
-      event_type: eventType,
-      page_path: pagePath,
-      action_label: actionLabel,
-      target_path: targetPath,
+    const { data: recorded, error: recordError } = await admin.rpc("record_site_activity_event", {
+      p_user_id: actor.id,
+      p_event_type: eventType,
+      p_page_path: pagePath,
+      p_action_label: actionLabel,
+      p_target_path: targetPath,
     });
-    if (error) {
-      console.error("site-activity insert failed:", error.message);
-      return json({ error: "No se pudo guardar el evento." }, 500);
+    if (recordError) {
+      console.error("site-activity atomic record failed:", recordError.message);
+      return json({ error: "No se pudo registrar la actividad de forma segura." }, 503);
     }
+    if (recorded !== true) return json({ error: "Límite de actividad alcanzado." }, 429);
     return json({ success: true });
   }
 
