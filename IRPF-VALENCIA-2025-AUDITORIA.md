@@ -24,12 +24,12 @@ La escala de ambos motores coincide con AEAT y con el art. 2 de la Ley 13/1997:
 | 32.000 € | 15,00 % |
 | 42.000 € | 17,50 % |
 | 52.000 € | 20,00 % |
-| 62.000 € | 22,00 % |
-| 72.000 € | 22,50 % |
-| 100.000 € | 23,50 % |
-| 150.000 € | 24,50 % |
-| 200.000 € | 25,00 % |
-| En adelante | 25,50 % |
+| 62.000 € | 22,50 % |
+| 72.000 € | 25,00 % |
+| 100.000 € | 26,50 % |
+| 150.000 € | 27,50 % |
+| 200.000 € | 28,50 % |
+| En adelante | 29,50 % |
 
 ### Mínimo personal y familiar
 
@@ -160,7 +160,13 @@ El motor incorpora 6.105 € como mínimo personal general, pero no todos los in
 - Mínimo personal general 6.105 €: incorporado; los incrementos autonómicos familiares/discapacidad no están completos.
 - Deducciones autonómicas: 0 de 41 implementadas en Básica y Premium.
 - Las medidas COVID son históricas y las de DANA/inversión en entidades incluyen arrastres plurianuales; el motor debe distinguir generación, aplicación y saldo pendiente.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 8. Verificación de la escala autonómica 2025
+
+La escala oficial AEAT 2025 se ha contrastado línea a línea con la tabla codificada en Básica y Premium. Los tipos marginales superiores son 22,5 % hasta 62.000 €, 25 % hasta 72.000 €, 26,5 % hasta 100.000 €, 27,5 % hasta 150.000 €, 28,5 % hasta 200.000 € y 29,5 % en adelante. La tabla antigua de ejercicios anteriores (22 %, 22,5 %, 23,5 %, etc.) no debe utilizarse en Renta 2025. Las cuotas acumuladas oficiales se reproducen: 72.000 € → 12.280 €; 100.000 € → 19.700 €; 150.000 € → 33.450 €; 200.000 € → 47.700 €; 250.000 € → 62.450 €.
+
+Fuente oficial: AEAT, escala autonómica Comunitat Valenciana 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunitat-valenciana.html
