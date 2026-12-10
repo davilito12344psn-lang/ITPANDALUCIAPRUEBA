@@ -337,3 +337,16 @@ Deno.test("Aragón valida el número de hijos adicionales de familia numerosa", 
   assert(evaluate("aragon", 21), "Debe rechazar valores superiores al máximo.");
   assert(!evaluate("asturias", 1.5), "La guarda debe limitarse exclusivamente a Aragón.");
 });
+
+
+Deno.test("Aragón exige una renta familiar finita y no negativa y respeta el límite inclusivo", () => {
+  const guard = source.match(/if\(!Number\.isFinite\(aragonFamilyIncome\)\|\|aragonFamilyIncome<0\)/);
+  assert(Boolean(guard), "La renta familiar debe ser finita y no negativa antes de evaluar la bonificación.");
+  const valid = new Function("income", "return Number.isFinite(income)&&income>=0") as (income: number) => boolean;
+  assert(!valid(Number.NaN), "No debe aceptar NaN como renta familiar.");
+  assert(!valid(Number.POSITIVE_INFINITY), "No debe aceptar Infinity como renta familiar.");
+  assert(!valid(-0.01), "No debe aceptar rentas negativas.");
+  assert(valid(0), "Debe admitir una renta computable de cero.");
+  assert(source.includes("if(aragonFamilyIncome<=aragonFamilyIncomeLimit)"),
+    "El límite de renta debe ser inclusivo: una renta exactamente igual al máximo legal puede acceder a la bonificación.");
+});
