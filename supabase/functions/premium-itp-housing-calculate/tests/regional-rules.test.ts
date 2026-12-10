@@ -130,6 +130,11 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
+Deno.test("Baleares: los supuestos especiales incompatibles requieren simulación separada", () => {
+  assert(engine.includes("balearicAgriculturalRural&&(balearicParcbit||balearicNoVatWaiver||balearicVpl)"), "La bonificación agraria no debe acumularse automáticamente con ParcBit, no renuncia a IVA o VPL.");
+  assert(engine.includes("los supuestos especiales seleccionados no se combinan automáticamente"), "El servidor debe advertir de incompatibilidad y pedir simulaciones independientes.");
+});
+
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
   assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
