@@ -328,3 +328,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Nueva regresión: la bonificación del 20 % del art. 35 solo reduce la cuota calculada al 5 % del art. 31; no se aplica encima del tipo personal del 1 % del art. 32. Con familia numerosa elegible y además vía de violencia de género marcada, prevalece el 1 % y no se acumula una segunda bonificación sobre esa cuota.
 - GitHub Actions #191 (run `48491630860`): comprobación TypeScript correcta y **28 pruebas superadas, 0 fallidas**.
 - Commit de código probado: `9a1109f7a5fee9fa0ecae22ace606b7523ed91fe`.
+
+
+### Separación expresa TPO / AJD y auditoría de seguridad — 10/12/2026
+- El módulo de Canarias de esta rama calcula exclusivamente TPO de segundas entregas de vivienda usada. No debe mostrar una cuota AJD como si estuviera incluida en el resultado TPO.
+- Cuando la operación requiera AJD, debe clasificarse y calcularse en un flujo separado: tipo general del 0,75 % para documentos notariales y tipo del 0,40 % para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos del art. 37.1; las escrituras relativas a operaciones sujetas a IGIC/IVA tienen el tipo general del 1 % del art. 36. La procedencia de AJD y su base deben verificarse según el documento y el hecho imponible concreto.
+- Se añade `.github/workflows/codeql-canarias.yml`, workflow aislado de CodeQL para JavaScript/TypeScript con consultas `security-extended`, limitado a los archivos del simulador Premium de vivienda y su módulo autonómico.
+- La existencia del workflow no equivale a una ejecución satisfactoria: debe comprobarse un run completado y revisar sus alertas antes de solicitar integración.
+- Fuente normativa oficial: Decreto Legislativo 1/2009, arts. 36, 37 y 38, texto consolidado BOE actualizado a 29/12/2025: https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1
