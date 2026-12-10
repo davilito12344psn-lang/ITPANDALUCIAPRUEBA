@@ -113,7 +113,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Precio pactado, valor de referencia catastral y demás datos relevantes para fijar la base imponible conforme al art. 10 TRLITPAJD.
 - Número de adquirentes, condición de persona física/jurídica y porcentaje de adquisición de cada uno.
 - Naturaleza del derecho adquirido: el flujo Premium de Canarias exige pleno dominio de la participación adquirida; usufructo y nuda propiedad se derivan a valoración separada.
-- Si se incluyen garajes o anejos en la base del tipo del 5 %, confirmar que se transmiten conjuntamente y están situados en el mismo edificio; los elementos independientes quedan fuera de este cálculo.
+- Si se incluyen garajes o anejos en la base del tipo del 5 %, confirmar que se transmiten conjuntamente y están situados en el mismo edificio; quedan fuera los anejos situados en otro edificio o transmitidos por separado.
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
@@ -412,7 +412,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Confirmación del alcance jurídico de la adquisición Premium — 10/12/2026
 - Se incorpora una segunda confirmación expresa, no premarcada e independiente de la sujeción a TPO: la participación adquirida debe corresponder al pleno dominio de la vivienda usada; esto permite adquisiciones de cuota indivisa en pleno dominio, pero deriva usufructos y nuda propiedad a cálculo separado.
 - Si se incluyen garajes o anejos en la base de la simulación, el usuario confirma que se transmiten conjuntamente y están situados en el mismo edificio, condición relevante para el límite de 200.000 € del artículo 31.
-- Se derivan a cálculo separado la nuda propiedad, el usufructo y los anejos independientes; el motor ya no los tratará como una compraventa ordinaria de plena propiedad. La confirmación admite adquirir una cuota indivisa siempre que el derecho adquirido sobre esa cuota sea pleno dominio.
+- Se derivan a cálculo separado la nuda propiedad, el usufructo y los anejos situados en otro edificio o transmitidos por separado; el motor ya no los tratará como una compraventa ordinaria de plena propiedad. La confirmación admite adquirir una cuota indivisa siempre que el derecho adquirido sobre esa cuota sea pleno dominio.
 - La validación se realiza en tres capas: formulario Canarias, payload del cliente y Edge Function, que exige el booleano literal `true`. El módulo fiscal independiente también falla de forma cerrada si no se confirma.
 - Se añaden dos pruebas Deno: bloqueo del supuesto fuera de alcance y comprobación de conexión estricta de la casilla.
 - Suite definida: **40 pruebas**; pendiente ejecución CI verificable sobre el último commit.
@@ -633,3 +633,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una confirmación específica en Free para que todos los adquirentes declaren que ocuparán efectivamente la vivienda dentro de 12 meses y la mantendrán como habitual durante al menos 3 años, salvo excepciones legales del art. 41 bis RIRPF.
 - El 5 % gratuito exige ahora esa confirmación además de todos los compradores personas físicas, destino habitual, regla individual de titularidad previa y base total ≤200.000 €. Si no se marca, la estimación general del 6,5 % sigue disponible y se explica por qué no se aplica el tipo reducido.
 - La casilla se reinicia con el botón Limpiar. Premium mantiene su control general de compromiso de residencia habitual.
+
+### Precisión sobre garajes y anejos — 10/12/2026
+- El artículo 31.1.a incluye garajes y anejos situados en el mismo edificio cuando se transmiten conjuntamente. No exige que tengan la misma finca registral que la vivienda; por ello, el formulario aclara que pueden tener finca registral propia si cumplen simultáneamente edificio común y transmisión conjunta.
+- Se excluyen del alcance automático los anejos situados en otro edificio o transmitidos por separado, así como usufructo y nuda propiedad. La base total y el límite de 200.000 € siguen computándose conforme al precepto.
