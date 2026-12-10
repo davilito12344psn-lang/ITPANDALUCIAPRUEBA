@@ -526,3 +526,22 @@ Las llamadas de prueba sí incrementaron los contadores globales del entorno STA
 No se ejecutaron llamadas a OpenAI ni se leyó, mostró o modificó ningún secreto. Las herramientas disponibles en esta sesión no proporcionaron una operación de solo lectura para confirmar la mera existencia de `OPENAI_API_KEY` sin acceder a su valor; queda pendiente verificarlo desde la configuración de secretos mediante un procedimiento que solo devuelva presencia/ausencia.
 
 **Estado:** prueba concurrente parcial; no certifica el límite concurrente de ocho. Producción y frontend público siguen intactos. Las PR #75 y #92 permanecen sin fusionar.
+
+
+### 11.22 Revisión de avisos de seguridad actuales en STAGING
+
+Tras las pruebas se volvió a consultar el Security Advisor de STAGING. El estado de la comprobación es completo y aparecen seis avisos informativos `rls_enabled_no_policy`:
+- Cuatro tablas preexistentes en `engine_control` ya identificadas en la inspección anterior.
+- `engine_control.site_assistant_rate_limits`, que aparece en esta consulta actual.
+- `private.itprf_assistant_rate_limits`, creada para el limitador de este asistente.
+
+Se inspeccionaron RLS y ACL de las dos tablas de limitación:
+- Ambas tienen RLS activado.
+- En ambas, los grants de tabla observados corresponden a `postgres` y `service_role`; no se observaron grants directos a `anon` ni `authenticated`.
+- No se modificaron las tablas ni sus permisos.
+
+El aviso del linter indica que RLS está activo sin políticas, no que exista exposición efectiva. La tabla `engine_control.site_assistant_rate_limits` no fue creada ni modificada por esta intervención y queda pendiente de confirmar su propietario funcional y procedencia con el responsable de ISD.
+
+La actualización documental anterior generó el commit `df1c47b6052125ee4a76555f02b0be7e19fffaf6`. Para ese commit, GitHub Actions ha iniciado `Security audit` y `CodeQL security analysis`; ambos figuraban en curso al consultar. No se atribuye todavía un resultado final de CI.
+
+**Estado:** no se aplicaron cambios de esquema, RLS o ACL. STAGING sigue separado de producción; las PR #75 y #92 siguen abiertas, en borrador y sin fusionar.
