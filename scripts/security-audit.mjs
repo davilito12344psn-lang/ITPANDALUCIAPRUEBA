@@ -153,6 +153,7 @@ const moduleKeys = {
   "premium-modulos-calculate": "modulos131",
   "premium-sociedades-calculate": "modelo200",
   "premium-itp-calculate": "itp_vehiculos",
+  "premium-itp-vehicle-lookup": "itp_vehiculos",
   "premium-itp-housing-calculate": "itp_vivienda",
   "premium-isd-calculate": "isd_650_651"
 };
