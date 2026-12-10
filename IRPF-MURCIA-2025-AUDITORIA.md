@@ -119,5 +119,7 @@ Murcia no ha aprobado importes autonómicos distintos de los estatales para 2025
 - Mínimo general 5.550 €: correcto para el supuesto básico; Murcia no fija mínimos autonómicos diferentes.
 - Deducciones autonómicas: 0 de 28 implementadas en Básica y Premium.
 - Las deducciones de Murcia incluyen reglas complejas de orden y arrastres (vehículos eléctricos, puntos de recarga y renovables); no basta con sumar porcentajes.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
