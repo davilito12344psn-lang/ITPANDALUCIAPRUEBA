@@ -224,3 +224,9 @@ Fuente de bases imponibles: Orden HAC/277/2026, Anexo I, sección H (casillas 04
 Fuentes AEAT 2025:
 - Mínimos personales y familiares: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html
 - Deducción andaluza de 150 €: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/contribuyentes-discapacidad.html
+
+### Cónyuge o pareja de hecho con discapacidad
+
+Se implementa la deducción autonómica de 100 € en la casilla 0864 solo si el cónyuge o pareja de hecho inscrita tiene discapacidad reconocida igual o superior al 65%, no presenta declaración individual y no ha aplicado la deducción por discapacidad como contribuyente. Se exige además que la suma de las bases imponibles general y del ahorro del contribuyente no supere 25.000 € en tributación individual. La casilla se limita a Andalucía 2025 y se suma al resto de deducciones autonómicas, con control de cuota disponible.
+
+Fuente AEAT 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/contribuyentes-conyuges-parejas-hecho-discapacidad.html
