@@ -75,6 +75,15 @@ Deno.test("Canarias: la confirmación TPO es estricta, local al territorio y no 
   assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), 'El servidor no debe aceptar el texto "true" ni otros valores truthy como confirmación.');
 });
 
+Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO", () => {
+  const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
+  const end = html.indexOf("</div>", start);
+  const freeBlock = html.slice(start, end);
+  assert(freeBlock.includes("segunda entrega") && freeBlock.includes("sujetas a TPO"), "El bloque gratuito debe limitar claramente su alcance a segundas entregas sujetas a TPO.");
+  assert(freeBlock.includes("IGIC") && freeBlock.includes("renuncia a la exención") && freeBlock.includes("AJD"), "La interfaz gratuita debe advertir de los supuestos excluidos.");
+  assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El flujo Premium debe mantener su confirmación TPO independiente.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
