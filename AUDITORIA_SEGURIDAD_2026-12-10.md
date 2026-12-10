@@ -154,3 +154,20 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - El análisis de seguridad continúa con cero hallazgos críticos.
 - Se mantienen tres avisos previos sobre funciones administrativas `SECURITY DEFINER` públicas para usuarios autenticados; sus controles internos no se han retirado. La protección de contraseñas filtradas sigue limitada por el plan gratuito.
 - La página pública de GitHub Pages no pudo verificarse desde el entorno de revisión; el despliegue web no se declara confirmado.
+
+
+## Cierre y verificación de repositorio — 10/12/2026
+
+- Informe de auditoría incorporado a la rama `main`; no se dejó únicamente en el entorno de trabajo.
+- En la revisión del historial, el commit más reciente observado antes de este cierre fue `1efaf37f7bb3462cfed10c74122437d5c17aa9f8` (integración de Castilla-La Mancha). Los cambios de auditoría permanecen en el historial de la rama.
+- En ese último commit se completaron correctamente los workflows de GitHub Actions:
+  - **Security audit**: resultado `success`; pasaron los chequeos estáticos, la verificación de la política JWT de Edge Functions y la prueba de rechazo de llamadas no autenticadas.
+  - **CodeQL security analysis**: resultado `success`; análisis JavaScript/TypeScript completado.
+  - También finalizaron correctamente las validaciones de vivienda de Aragón, Baleares y Castilla-La Mancha.
+- Supabase se mantiene `ACTIVE_HEALTHY`; `extranjeria-premium` permanece en versión 37, activa y con JWT obligatorio.
+- El análisis de seguridad de Supabase devuelve cero hallazgos críticos.
+- El bucket `immigration-case-documents` se confirmó privado, con máximo 10 MiB y lista explícita de tipos MIME.
+- No se encontraron filas persistentes en el limitador de Extranjería después de las pruebas revertidas.
+- La consulta de logs de Extranjería no devolvió eventos con el filtro consultado; esto no se interpreta como prueba de ausencia total de errores ni de tráfico.
+- **Límite de publicación**: GitHub Pages no pudo abrirse desde el entorno de verificación. Por tanto, este cierre confirma la subida a GitHub `main` y el éxito de los workflows citados, pero no certifica que el sitio público esté sirviendo ya la última versión.
+- No se habilitaron pagos, solicitudes públicas ni secretos de correo; no se modificaron cuentas ni expedientes de usuarios reales.
