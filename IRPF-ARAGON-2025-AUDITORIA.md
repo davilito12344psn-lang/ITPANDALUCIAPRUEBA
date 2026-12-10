@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado seis deducciones de las diecinueve inventariadas en Básica y Premium: donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878) e inversión en entidades de economía social (0879). Las otras trece siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado siete deducciones de las diecinueve inventariadas en Básica y Premium: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878) e inversión en entidades de economía social (0879). Las otras doce siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -235,3 +235,9 @@ Se incorpora en Básica y Premium la deducción del 20% de las aportaciones real
 Fuentes:
 - AEAT, «Por inversión en entidades de la economía social»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/inversion-entidades-economia-social.html
 - AEAT, Modelo 100 2025, casilla 0879 y Anexo B.11: https://www.boe.es/eli/es/o/2025/03/13/hac242/dof/spa/pdf
+
+### Séptima deducción implementada: adquisición de vivienda habitual por víctimas del terrorismo
+
+Se incorpora en Básica y Premium la deducción del 3% de las cantidades satisfechas en 2025 por la adquisición de vivienda nueva situada en Aragón, acogida a alguna modalidad de protección pública y que constituya la primera residencia habitual. El derecho corresponde a la víctima del terrorismo o, subsidiariamente y por este orden, a su cónyuge/pareja de hecho o hijos que convivieran con ella. La base máxima anual es 9.040 € (deducción máxima 271,20 €). Se exige el requisito de comprobación de la situación patrimonial conforme a la normativa estatal vigente a 31-12-2012. Si ambos cónyuges tienen derecho, cada uno consigna el 50% de las cantidades satisfechas. Se devuelve en la casilla 0871. El motor pide confirmación de los requisitos y no verifica de forma independiente la condición de víctima, la protección pública ni el historial patrimonial.
+
+Fuente: AEAT, Manual práctico de Renta 2025, «Por adquisición de vivienda habitual por víctimas del terrorismo»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-vivienda-habitual-victimas-terrorismo.html
