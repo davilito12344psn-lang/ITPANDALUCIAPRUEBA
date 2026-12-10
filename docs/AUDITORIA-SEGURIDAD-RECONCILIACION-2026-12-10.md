@@ -967,3 +967,32 @@ Se revalidaron las funciones desplegadas relacionadas con los rangos:
 - `owner-dashboard` v5 permite al propietario o a un administrador AAL2 consultar el panel y listados de cuentas. La asignación de rangos sigue siendo exclusiva del propietario. Debe confirmarse con el responsable si los administradores deben poder consultar el listado completo de correos y rangos o si esa vista debe ser solo del propietario.
 
 **Trazabilidad pendiente:** `owner-manage-member` actualiza `perfiles` con service_role, pero no inserta un evento de auditoría de cambio de rango en la función recuperada. La tabla `admin_moderation_audit` registra acciones de moderación, no se ha demostrado que registre cambios de rango. Se recomienda registrar cada cambio con actor, objetivo, rango anterior/nuevo, fecha y motivo, en tabla append-only protegida y accesible solo a propietario/servicio. No se modificaron rangos ni cuentas.
+
+
+
+### 11.47 Auditoría de seguridad del registro de motores ERSC en STAGING
+
+La Edge Function STAGING `engine-registry` v4 tiene `verify_jwt=false`, pero el código realiza controles propios antes de usar el service role:
+- exige Origin exacto de la web;
+- valida Bearer JWT contra el proyecto de Auth de producción con `auth.getUser`;
+- exige AAL2;
+- comprueba UUID del usuario;
+- aplica límite persistente de 30 operaciones por actor cada cinco minutos mediante RPC;
+- limita JSON de entrada a 8 KiB por streaming;
+- usa cliente service_role solo después de validar la identidad; las RPC vuelven a comprobar la lista de propietarios.
+
+Las cuatro RPC `engine_registry_list`, `engine_registry_history`, `engine_registry_mutate` y `engine_registry_rate_limit` son `SECURITY DEFINER`, propiedad de postgres, con `search_path` vacío y EXECUTE efectivo solo para `service_role`. Cada RPC verifica que `p_actor` exista en `engine_control.owner_allowlist`. Las siete tablas del esquema `engine_control` tienen RLS; `anon` y `authenticated` no tienen SELECT, mientras que `service_role` sí.
+
+La función SQL `engine_registry_mutate`:
+- exige propietario y payload máximo de 8 KiB;
+- valida identificadores y tipos de bump SemVer;
+- exige commit nuevo y SHA-256 de 64 hexadecimales para cada release;
+- bloquea el retroceso de versión y los cambios de artefacto sin incremento SemVer;
+- incrementa release_number solo al cambiar versión;
+- bloquea borrado de motores, que deben marcarse deprecated/disabled.
+
+Un trigger registra cambios en `engine_control.release_history`, con hash SHA-256 encadenado al evento previo. Otro trigger impide UPDATE/DELETE de historial y otro impide borrar motores. Las RPC y triggers tienen `search_path` vacío. Esto constituye una cadena de auditoría append-only a nivel de aplicación/DB, pero no es almacenamiento WORM externo: un superusuario o administrador de base de datos con privilegios suficientes podría alterar objetos, deshabilitar triggers o reconstruir la cadena. El propio alcance de PR #100 deja el anclaje WORM externo para una fase posterior; no se debe describir como inmutable frente a un administrador de plataforma.
+
+Límite de integridad: la RPC comprueba formato y novedad de `source_commit` y `artifact_sha256`, pero no verifica por sí misma contra GitHub que el commit exista ni que el hash corresponda al artefacto descargado. La verificación de procedencia debe quedar en un workflow de release de confianza y la RPC debe recibir solo resultados firmados/verificados; el propietario puede registrar manualmente metadatos con formato correcto. La trazabilidad no equivale por sí sola a una atestación de build.
+
+El registro y su función están en STAGING. No se encontró `engine-registry` en el inventario de funciones de producción. No se modificó el registro, el allowlist ni el historial, ni se desplegó la función en producción.
