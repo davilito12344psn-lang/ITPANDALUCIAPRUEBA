@@ -679,9 +679,9 @@
     "annex": "I",
     "effectiveFrom": "2026-01-01",
     "storageTable": "public.vehicle_price_tables_2026",
-    "importedDistinctRows": 70884,
+    "importedDistinctRows": 70852,
     "distinctBrands": 186,
-    "exactDuplicateRowsOmitted": 2,
+    "exactDuplicateRowsOmitted": 34,
     "matching": "Brand and model search returns candidate variants; the user must select the exact version using commercial period and technical specifications. No first-result auto-selection.",
     "valuation": "The selected amount is the BOE first-year average price. The calculation engine applies the Annex IV depreciation according to first-registration date; autocaravans/campers use their separate Annex IV scale.",
     "limitations": "The BOE average price is not an individual appraisal and does not replace a regional administrative valuation when applicable."
