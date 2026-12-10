@@ -60,6 +60,7 @@ Deno.test("CYL: el 0,01 % rural no puede depender de una casilla del navegador",
   assert(client.includes('cylRuralEligible: false'), "El cliente no debe enviar una decisión territorial del usuario.");
   assert(!block.includes('tax=base*.0001'), "No se aplica el 0,01 % hasta integrar el catálogo territorial oficial.");
   assert(html.includes('listado oficial territorial vigente'), "La interfaz debe advertir del bloqueo del supuesto rural.");
+  assert(html.includes('normativa vigente para 2026'), "La interfaz debe identificar la regla rural como vigente en 2026.");
 });
 
 Deno.test("CYL: los campos autonómicos solo se muestran para Castilla y León", () => {
