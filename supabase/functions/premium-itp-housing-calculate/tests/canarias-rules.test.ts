@@ -374,3 +374,28 @@ Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () =>
   assert(html.includes("segundas entregas de viviendas usadas sujetas a TPO") && html.includes("segundas entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
   assert(html.includes("BOE-A-1993-25359") && html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la ley estatal de ITP, la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
 });
+
+Deno.test("Canarias: los tipos personales del 1 % no heredan el límite de 200.000 € del artículo 31", () => {
+  const family = calculate({
+    base: 250000,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 46455,
+    canariasNoHome: true,
+    canariasAllBuyers: true,
+  });
+  near(family.tax, 2500, "El 1 % de familia numerosa se aplica aunque la base supere 200.000 €, si cumple sus propios requisitos");
+});
+
+Deno.test("Canarias: la bonificación del art. 35 por violencia de género no exige edad ni límite de renta", () => {
+  const result = calculate({
+    base: 180000,
+    canariasNoOtherProperty: true,
+    canariasFirstHome: true,
+    canariasVawg: true,
+    canariasBonusAge: -1,
+    canariasArt35GeneralIncome: -1,
+    canariasSavingsIncome: -1,
+  });
+  near(result.tax, 7200, "La bonificación del 20 % se aplica a la participación elegible por orden de protección o sentencia firme, sin requisito de edad/renta");
+});
