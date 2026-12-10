@@ -111,13 +111,18 @@ La simulación no puede considerarse aprobada hasta que:
 
 - Manifiesto funcional: sin versiones iniciales asignadas.
 - Modo automático: desactivado.
-- Simulación ejecutable: no realizada.
+- Harness lógico en memoria: ejecutado con 15 comprobaciones, todas superadas; no es un detector real ni prueba de integración.
+- Simulación del detector leyendo diffs reales: no realizada.
 - Código de detector: no creado.
 - Workflow: no creado ni activado.
 - Renombrado de archivos/rutas: no realizado.
 - Código funcional, base de datos, RLS, permisos, secretos y despliegues: sin cambios en esta fase.
 
-## 9. Próxima secuencia
+## 9. Resultado de prueba lógica en memoria
+
+Se ejecutó un harness determinista no persistente con los casos DR-01 a DR-14; DR-10 se comprobó en recepción inicial y repetición (15 comprobaciones). Resultado 15/15 esperado. El detalle está en [RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md](RESULTADO-SIMULACION-IN-MEMORY-DETECTOR.md). Esta ejecución valida únicamente la lógica conceptual de decisión e idempotencia; no prueba un detector que lea Git diffs, ni resolución de propiedad automática, persistencia, concurrencia o integración.
+
+## 10. Próxima secuencia
 
 1. Completar ownership de componentes mixtos y migraciones.
 2. Resolver procedencia de monitores.
