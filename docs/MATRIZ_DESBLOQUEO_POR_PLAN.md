@@ -100,6 +100,14 @@ Además de los planes recurrentes, existe un catálogo independiente de compra p
 | Modelo 100 / IRPF avanzado | 4,99 € | Premium, Autónomo, Profesional, Gestoría |
 | Modelo 130 | 3,99 € | Autónomo, Profesional, Gestoría |
 | Modelo 303 | 4,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 111 | 2,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 115 | 2,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 180 | 2,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 190 | 3,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 390 | 3,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 347 | 3,99 € | Autónomo, Profesional, Gestoría |
+| Modelo 720 | 4,99 € | Premium, Autónomo, Profesional, Gestoría |
+| Modelo 349 | 3,99 € | Autónomo, Profesional, Gestoría |
 | Modelo 202 | 4,99 € | Profesional, Gestoría |
 | Módulos / Modelo 131 | 4,99 € | Autónomo, Profesional, Gestoría |
 | Modelo 200 / Sociedades | 9,99 € | Profesional, Gestoría |
@@ -107,7 +115,7 @@ Además de los planes recurrentes, existe un catálogo independiente de compra p
 | ITP de vivienda | 6,99 € | Premium, Autónomo, Profesional, Gestoría |
 | Sucesiones y Donaciones / 650-651-660 | 6,99 € | Premium, Autónomo, Profesional, Gestoría |
 
-Las funciones de cálculo comprueban `public.puede_usar_modulo(module_key)` en servidor antes de procesar los datos. Los módulos de IRPF, 130, 303, 202, 131, 200, ITP vehículos, ITP vivienda y Sucesiones/Donaciones están asociados individualmente a sus endpoints de cálculo. La consulta auxiliar de vehículos ITP también exige el permiso del módulo de vehículos.
+Las funciones de cálculo comprueban `public.puede_usar_modulo(module_key)` en servidor antes de procesar los datos. Los diecisiete módulos de IRPF, modelos 130/131/303/200/202, retenciones y resúmenes (111/115/180/190/390), declaraciones informativas (347/349/720), ITP y Sucesiones/Donaciones están asociados a permisos de módulo en servidor. Los ocho modelos complementarios usan un endpoint común que valida la clave individual antes de calcular. La consulta auxiliar de vehículos ITP también exige el permiso del módulo de vehículos.
 
 ### Flujo de compra y verificación
 
