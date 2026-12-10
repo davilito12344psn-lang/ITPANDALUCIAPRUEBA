@@ -155,7 +155,8 @@ export function calculateDonationForHabitualHomePurchase(
     x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
   const qualifiesByPersonalCondition = x.recipientCondition !== "none";
-  const eligible = valid
+  const validDonationAmounts = x.donationCents > 0n && x.taxableBaseCents <= x.donationCents;
+  const eligible = valid && validDonationAmounts
     && x.donorIsAscendantOrEquivalent
     && qualifiesByPersonalCondition
     && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
@@ -182,6 +183,8 @@ export function calculateDonationOfHabitualHome(
     x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
   );
   const eligible = valid
+    && x.donatedPropertyValueCents > 0n
+    && x.taxableBaseCents <= x.donatedPropertyValueCents
     && x.donorIsAscendantOrEquivalent
     && x.recipientCondition !== "none"
     && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
@@ -222,6 +225,8 @@ export function calculateDonationForBusinessCreationExpansion(
     x.date, x.taxableBaseCents, x.priorQualifiedBaseCents, 0n,
   );
   const eligible = valid
+    && x.donationCents > 0n
+    && x.taxableBaseCents <= x.donationCents
     && x.donorRelationshipGroup !== "IV"
     && x.amountAppliedExclusivelyToBusinessCents === x.donationCents
     && x.businessManagementAndDirectionInAndalusia
