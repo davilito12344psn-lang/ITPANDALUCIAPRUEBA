@@ -89,7 +89,7 @@ Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO"
 });
 
 Deno.test("Canarias: la calculadora gratuita deriva las adquisiciones parciales a Premium", () => {
-  assert(client.includes('if(region==="canarias"&&$("house-free-full-ownership")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no puede prorratear el límite de 200.000 €'), "La versión gratuita debe bloquear una adquisición parcial porque no puede calcular el límite total ni prorratear perfiles.");
+  assert(freeCalculator.includes('if(region==="canarias"&&$("house-free-full-ownership")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no puede prorratear el límite de 200.000 €'), "La versión gratuita debe bloquear una adquisición parcial porque no puede calcular el límite total ni prorratear perfiles.");
   assert(html.includes('id="house-free-full-ownership" type="checkbox" checked'), "La interfaz debe mantener la declaración de adquisición del 100 % activada por defecto.");
 });
 
@@ -100,7 +100,7 @@ Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado"
 
 Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona el 5 %", () => {
   assert(freeCalculator.includes('case "canarias": return {tax:base*.065,rate:.065'), "La tarifa gratuita debe partir del tipo general canario del 6,5 %.");
-  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
+  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && (canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
 });
 
 Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta previa y muestra requisitos etiquetados", () => {
