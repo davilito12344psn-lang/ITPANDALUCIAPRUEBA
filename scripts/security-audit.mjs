@@ -158,6 +158,24 @@ for (const required of ["caller.auth.getUser(jwt)", "actor.id", 'currentLevel !=
 }
 if (activity.includes("input.userId")) fail("site-activity: caller must not choose the user_id written to the activity log");
 
+const ownerDashboard = read("supabase/functions/owner-dashboard/index.ts");
+for (const required of ["caller.auth.getUser(jwt)", "caller.auth.mfa.getAuthenticatorAssuranceLevel(jwt)", 'assurance?.currentLevel !== "aal2"', "owner_registry", "admin_user_suspensions", "hashActorId", "consume_owner_dashboard_quota", "readJsonWithinLimit", "reader.cancel()", "p_limit: 30", "origin !== SITE_ORIGIN"]) {
+  if (!ownerDashboard.includes(required)) fail("owner-dashboard: missing owner/MFA/body/rate-limit control " + required);
+}
+const siteVisitor = read("supabase/functions/site-visitor/index.ts");
+for (const required of ["PUBLIC_KEYS.includes(apiKey)", "consume_site_visitor_quota", "hmacSha256Hex", "readJson(req)", "reader.cancel()", "visitorHash = await hmacSha256Hex", "AbortSignal.timeout(5000)", "origin !== SITE_ORIGIN"]) {
+  if (!siteVisitor.includes(required)) fail("site-visitor: missing public-key/origin/HMAC/body/rate-limit control " + required);
+}
+if (siteVisitor.includes("ipWindows") || siteVisitor.includes("await req.text()") || siteVisitor.includes("x-forwarded-for")) fail("site-visitor: in-memory limits, unbounded body reads or untrusted IP headers are forbidden");
+const siteVisitorMigration = read("supabase/migrations/20261210102000_site_visitor_shared_quotas.sql");
+for (const required of ["private.site_visitor_rate_limits", "enable row level security", "v_ip<=60", "v_global_minute<=1000", "v_global_day<=20000", "grant execute on function public.consume_site_visitor_quota(text) to service_role"]) {
+  if (!siteVisitorMigration.includes(required)) fail("site-visitor quota migration: missing private quota control " + required);
+}
+const ownerDashboardMigration = read("supabase/migrations/20261210102100_owner_dashboard_persistent_rate_limit.sql");
+for (const required of ["private.owner_dashboard_rate_limits", "enable row level security", "revoke all on table private.owner_dashboard_rate_limits", "return v_count<=p_limit", "grant execute on function public.consume_owner_dashboard_quota(text,integer,integer) to service_role"]) {
+  if (!ownerDashboardMigration.includes(required)) fail("owner dashboard quota migration: missing private rate limit control " + required);
+}
+
 const monitorMigration = read("supabase/migrations/20261210092400_monitor_persistent_ip_rate_limits.sql");
 if (monitorMigration.includes("verify_boe_modelo303_monitor_token") || /select\s+false/i.test(monitorMigration)) fail("Monitor production migration must not overwrite the Vault-backed token verifier with the staging deny-all stub");
 
