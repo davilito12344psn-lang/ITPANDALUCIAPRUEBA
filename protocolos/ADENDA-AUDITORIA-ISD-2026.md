@@ -385,7 +385,7 @@ Se ha añadido el workflow aislado `.github/workflows/isd-tests.yml`, que ejecut
 - `money_test.ts`
 - `donation-rules_test.ts`
 
-**Estado de ejecución:** no se ha recibido todavía ninguna ejecución de GitHub Actions asociada al commit que añade el workflow. Las pruebas están definidas, pero no se declara que hayan pasado en CI.
+**Estado de ejecución actualizado en 10/12/2026:** GitHub Actions ha ejecutado la suite aislada; la ejecución correctiva 14 terminó correctamente con 13 pruebas superadas y 0 fallidas. La ejecución inicial 13 detectó una expectativa de test obsoleta, corregida posteriormente.
 
 
 ## 25. Motor de adquisición hereditaria individualizado
@@ -399,7 +399,7 @@ Se ha extraído la lógica de masa y adquisición individual a `inheritance-rule
 
 El workflow aislado se ha ampliado para ejecutar también `inheritance-rules_test.ts`.
 
-**Limitación:** se ha incorporado la lógica y la suite de pruebas, pero GitHub Actions no ha devuelto todavía una ejecución asociada a estos commits. No se declara superada la ejecución Deno/CI ni la integración completa de la Edge Function.
+**Limitación:** la suite Deno aislada sí ha superado 13 pruebas en GitHub Actions. Esto no equivale a una prueba de integración completa de la Edge Function ni a una validación de formularios, persistencia o despliegue.
 
 
 ## 26. Competencia territorial y normativa autonómica aplicable
@@ -423,7 +423,7 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 
 ## 27. Estado de integración y control de cambios
 
-En la última comparación con `main`, la rama de auditoría contiene 95 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+En la última comparación con `main`, la rama de auditoría contiene 98 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
 
 Los cambios ISD de esta rama afectan a 11 archivos:
 - HTML y JavaScript del simulador.
@@ -453,3 +453,19 @@ No se ha creado PR, no se ha hecho merge y no se ha desplegado ninguna función.
 **Base normativa:** artículo 28 de la Ley 5/2021, de 20 de octubre, que fija la reducción por parentesco en 1.000.000 € para los grupos I y II y 10.000 € para el grupo III. La reducción aplicada no puede exceder de la adquisición individual sobre la que opera.
 
 **Verificación:** revisión de código y consistencia de los casos de prueba añadidos. No se afirma que la suite Deno ni GitHub Actions se hayan ejecutado. La integración completa y el despliegue siguen pendientes.
+
+
+## 29. Ejecución real de pruebas Deno y cierre de regresión
+
+El workflow `.github/workflows/isd-tests.yml` se ha ejecutado en GitHub Actions sobre la rama de auditoría:
+
+- **Ejecución 13:** falló por una expectativa obsoleta en el test de adquisición hereditaria. El test esperaba que se mostrase la reducción nominal de 1.000.000 € en una adquisición individual de 150.000 €, mientras que la corrección del motor ya limitaba la reducción efectivamente aplicada a 150.000 €.
+- **Corrección:** se actualizó la expectativa del test, sin revertir la corrección jurídica/técnica del motor.
+- **Ejecución 14:** finalizada correctamente. Resultado: **13 pruebas superadas, 0 fallidas**. Incluye 4 pruebas monetarias, 6 de reglas de donaciones y 3 de adquisición hereditaria.
+- **Ejecución 15:** finalizada correctamente tras actualizar el workflow. Resultado satisfactorio.
+
+Referencias de ejecución:
+- Run 14: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479805704
+- Run 15: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479825143
+
+**Alcance de esta aprobación:** únicamente las tres suites unitarias Deno enumeradas en el workflow. No acredita la compilación ni invocación integral de la Edge Function, el comportamiento DOM del simulador, la integración con Supabase, el cálculo de supuestos sucesorios complejos ni la aptitud para presentar autoliquidaciones. No se ha desplegado ni fusionado a producción.
