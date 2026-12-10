@@ -22,13 +22,13 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 ## Estado a 10/12/2026
 
 - Protocolo: establecido.
-- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-030 (28 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
+- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-031 (29 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
 - Pruebas lógicas: 432 combinaciones del configurador ejecutadas sin excepciones.
 - Simulador: sumas base verificadas; defectos de validación confirmados.
 - CSP: hashes inline recalculados y sincronizados; script externo cubierto por `script-src 'self'`.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
-- Correcciones funcionales y de precisión preparadas en rama aislada: EMP-001/006 (simulador), EMP-002/018 (matriz internacional y duplicidad), EMP-003 (RETA), EMP-014/015 (llamadas a la acción), EMP-019 (campos no aplicables), EMP-020/023 (apertura del centro e inscripción empresarial), EMP-024 (comunicación contractual), EMP-025 (desistimiento online), EMP-026 (consentimiento de cookies), EMP-028 (navegación accesible), EMP-029 (accesibilidad de comercio electrónico), EMP-030 (contraste visual), EMP-021 (excepciones fiscales) y EMP-022 (recurso remoto). La matriz internacional se actualiza al cambiar la selección e incluye Canarias, Ceuta y Melilla.
+- Correcciones funcionales y de precisión preparadas en rama aislada: EMP-001/006 (simulador), EMP-002/018 (matriz internacional y duplicidad), EMP-003 (RETA), EMP-014/015 (llamadas a la acción), EMP-019 (campos no aplicables), EMP-020/023 (apertura del centro e inscripción empresarial), EMP-024 (comunicación contractual), EMP-025 (desistimiento online), EMP-026 (consentimiento de cookies), EMP-028 (navegación accesible), EMP-029 (accesibilidad de comercio electrónico), EMP-030 (contraste visual), EMP-031 (foco visible), EMP-021 (excepciones fiscales) y EMP-022 (recurso remoto). La matriz internacional se actualiza al cambiar la selección e incluye Canarias, Ceuta y Melilla.
 - Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013 y EMP-016. La limitación EMP-017 se comunica en la interfaz; se retira la imagen remota del hero para reducir solicitudes a terceros, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027, la regla del 70 % al iniciar actividad, exclusiones de 347/390 y límites del modelo 131/método objetivo para 2026-2027, con fuentes AEAT y BOE.
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
