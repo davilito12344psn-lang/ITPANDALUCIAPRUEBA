@@ -37,7 +37,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 - Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013 y EMP-016; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
-- Los dos hashes CSP de scripts inline coinciden con la política declarada.
+- Los dos hashes CSP de scripts inline se verificaron contra el contenido exacto: el primero se conserva y el segundo se actualizó para reflejar el script de la rama.
 - 432 combinaciones de la función de generación del configurador ejecutadas sin excepciones.
 - Selector internacional: se incorpora actualización reactiva del bloque al cambiar la categoría o desactivar las operaciones internacionales; verificación estática añadida, pendiente de navegador real.
 - Valores iniciales del simulador recalculados y coincidentes: autónomo 525,00 €; SL/SLU 943,19 €; mensual 90,00 €.
