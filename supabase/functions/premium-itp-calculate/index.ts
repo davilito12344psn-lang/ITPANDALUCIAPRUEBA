@@ -283,6 +283,7 @@ Deno.serve(async (req: Request) => {
     } else if (region === "baleares") {
       if (vehicleClass === "ciclomotor") { filingExempt = true; rate = 0; ruleId = "IB-CICLOMOTOR-NO-RETURN"; rateReason = "Tipo del 0 % para ciclomotores; la norma también exime de presentar autoliquidación."; }
       else if (environmental === "cero") { rate = 0; ruleId = "IB-ZERO-EMISSION"; rateReason = "Tipo específico del 0 % para vehículos con distintivo ambiental DGT 0 emisiones."; }
+      else if (environmental === "eco" && isCar && cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF. En Illes Balears debe comprobarse si el vehículo ECO también supera 15 CVF y queda afectado por el tipo incrementado del 8 %."},422);
       else if (environmental === "eco" && isCar && cvf > 15) return reply({status:"review_required",message:"El vehículo ECO supera 15 CVF y concurren dos tipos específicos en la norma balear (2 % ECO y 8 % por potencia). Se requiere verificar la aplicación preferente antes de calcular."},422);
       else if (environmental === "eco") { rate = 0.02; ruleId = "IB-ECO-2"; rateReason = "Tipo específico del 2 % para vehículos con distintivo ambiental DGT ECO."; }
       else if (isCar) {
