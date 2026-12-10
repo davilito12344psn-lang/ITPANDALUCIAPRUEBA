@@ -25,3 +25,5 @@ jobs:
         run: node scripts/security-edge-config-audit.mjs
       - name: Verify unauthenticated Edge Function calls are rejected
         run: node scripts/security-runtime-smoke.mjs
+      - name: Verify ERSC staging auth and origin controls
+        run: node scripts/engine-registry-staging-smoke.mjs
