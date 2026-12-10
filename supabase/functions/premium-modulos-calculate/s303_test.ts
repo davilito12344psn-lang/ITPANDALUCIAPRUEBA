@@ -3,7 +3,7 @@ import { calculateSimplifiedVat } from "./s303.ts";
 
 const base = {
   annual: 6092.74, percent: 4, seasonIndex: 1, currentInput: 0,
-  paid: 0, minimum: 0, regularization: 0, investmentInput: 0,
+  paid: 0, minimum: 0, foreignRefund: 0, regularization: 0, investmentInput: 0,
   intraCommunityQuota: 0, fixedAssetOutputQuota: 0, reverseChargeQuota: 0,
 };
 
@@ -60,4 +60,12 @@ Deno.test("añade casillas 51, 52 y 53 y resta regularización deducible de bien
     intraCommunityQuota: 30, fixedAssetOutputQuota: 40, reverseChargeQuota: 50,
   });
   assertEquals(result.amount, 6026.81);
+});
+
+Deno.test("4T: las devoluciones extranjeras incrementan la cuota mínima antes del índice Z", () => {
+  const result = calculateSimplifiedVat({
+    ...base, period: 4, currentInput: 7000, minimum: 609.27, foreignRefund: 100,
+  });
+  assertEquals(result.derivedQuota, 709.27);
+  assertEquals(result.amount, 709.27);
 });
