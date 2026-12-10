@@ -44,7 +44,7 @@ alter table public.admin_user_suspensions enable row level security;
 alter table public.admin_moderation_audit enable row level security;
 revoke all on public.admin_user_suspensions from public, anon, authenticated;
 revoke all on public.admin_moderation_audit from public, anon, authenticated;
-grant select, insert, update on public.admin_user_suspensions to service_role;
+grant select, insert, update, delete on public.admin_user_suspensions to service_role;
 grant select, insert on public.admin_moderation_audit to service_role;
 grant usage, select on sequence public.admin_moderation_audit_id_seq to service_role;
 
