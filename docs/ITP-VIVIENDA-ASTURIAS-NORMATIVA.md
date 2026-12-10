@@ -1,0 +1,64 @@
+# ITP de vivienda usada — Principado de Asturias
+
+## Alcance
+
+Esta ficha documenta los criterios normativos que debe aplicar el simulador Premium de ITP de vivienda usada en Asturias. No sustituye la comprobación de la escritura, la calificación protegida ni los certificados administrativos.
+
+## Fuentes oficiales consultadas
+
+1. **Decreto Legislativo 2/2014, de 22 de octubre**, texto refundido asturiano en materia de tributos cedidos, versión consolidada con última actualización publicada el 2 de diciembre de 2025:  
+   https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1
+2. **Ley del Principado de Asturias 3/2025, de 19 de noviembre**, que incorpora el artículo 31 bis (grandes tenedores y edificios enteros de viviendas de uso turístico):  
+   https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707
+3. **Ley 2/2024, de 30 de abril, de Impulso Demográfico**, y portal oficial de zonificación demográfica del Principado:  
+   https://www.boe.es/buscar/act.php?id=BOE-A-2024-11191  
+   https://www.asturias.es/temas/vivienda-territorio/reto-demografico/zonificacion
+
+## Reglas que deben reflejarse en el motor
+
+### Artículo 26 — tipo general de inmuebles
+
+La tarifa se selecciona atendiendo al **valor íntegro del inmueble o derecho**, aunque la transmisión no recaiga sobre la totalidad:
+
+- Hasta 300.000 €: 8 %.
+- Más de 300.000 € y hasta 500.000 €: 9 %.
+- Más de 500.000 €: 10 %.
+
+El tipo seleccionado se aplica sobre la base liquidable de la adquisición. En adquisiciones parciales, no debe seleccionarse el tramo usando únicamente el valor de la cuota adquirida.
+
+### Artículo 27 — vivienda protegida
+
+Tipo del 3 % en segundas o ulteriores transmisiones de vivienda calificada como protegida por el Principado, si conserva la calificación y está sujeta a precio máximo de venta, constituye o constituirá vivienda habitual y el adquirente no resulta propietario o titular de derechos reales sobre más de una vivienda. Deben cumplirse los plazos de ocupación efectiva (seis meses) y permanencia (tres años), con las excepciones legales.
+
+### Artículo 31 bis — grandes tenedores y edificios de uso turístico
+
+Tipo del 20 % en los supuestos definidos legalmente. Para grandes tenedores, deben comprobarse los umbrales generales (>10 viviendas residenciales o hasta 10 con superficie construida conjunta >1.500 m²) y los específicos de zona de mercado residencial tensionado (>5 viviendas o hasta 5 con superficie >750 m²). Garajes y trasteros se excluyen. La ley prevé excepciones para promotores sociales y adquisiciones destinadas a sede social o centro de trabajo.
+
+Para edificios enteros destinados a uso turístico, deben verificarse la definición legal de edificio (al menos tres viviendas), el umbral de al menos el 25 % de viviendas destinadas a ese uso en el plazo de cuatro años y las adquisiciones parciales equiparadas realizadas por el mismo adquirente en los cuatro años anteriores.
+
+**Estado del simulador:** estos supuestos quedan bloqueados para revisión manual mientras no exista un expediente de comprobación suficiente. No se debe aplicar silenciosamente el tipo general si el usuario declara un supuesto potencialmente sujeto al 20 %.
+
+### Artículo 32 bis — tipos reducidos para vivienda habitual
+
+Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor superior, en los supuestos tasados de:
+- Adquisición de vivienda habitual por jóvenes de hasta 35 años.
+- Familias numerosas.
+- Familias monoparentales.
+- Mujeres víctimas de violencia de género.
+- Segundas o ulteriores transmisiones de viviendas situadas en zonas rurales en riesgo de despoblación.
+
+La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente.
+
+**Importante sobre el criterio rural:** el artículo 32 bis.4 define a estos efectos los concejos como aquellos con población de hasta 20.000 habitantes cuya población se haya reducido al menos un 10 % desde el año 2000. No debe sustituirse este criterio tributario por las categorías demográficas del Decreto 83/2025. Hasta integrar y contrastar la serie oficial de población por concejo, el simulador debe derivar este supuesto a revisión documental y no calcularlo automáticamente.
+
+## Casos especiales fuera del cálculo automático ordinario
+
+Los artículos 28, 29, 30 y 31 contemplan supuestos específicos (transmisión global de empresas o negocios, determinadas transmisiones con exención de IVA, explotaciones agrarias prioritarias y adquisiciones por sociedades inmobiliarias para arrendamiento habitual). Deben identificarse y derivarse a revisión especializada si la operación coincide con ellos; no se deben tratar como una compraventa ordinaria de vivienda entre particulares.
+
+## Criterio de implementación
+
+- La normativa se evalúa según la fecha de devengo.
+- Los límites se comparan sin redondear previamente el valor del inmueble.
+- La base liquidable y el valor íntegro del inmueble son magnitudes distintas.
+- No se conceden tipos reducidos por una mera declaración no acreditada.
+- Ante falta de datos, contradicción o supuesto especial no automatizado, se detiene el cálculo de ese beneficio y se informa de la revisión necesaria.
