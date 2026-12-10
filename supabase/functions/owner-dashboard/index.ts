@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
     const [{ data: profiles, error: profilesError }, { data: owners, error: ownersError }, { data: subscriptions, error: subscriptionsError }, { data: ownedBusinesses, error: ownedBusinessesError }, { data: memberships, error: membershipsError }] = await Promise.all([
       ids.length ? admin.from("perfiles").select("id,email,nivel,rango,es_admin,creado_en").in("id", ids) : Promise.resolve({ data: [], error: null }),
       ids.length ? admin.from("owner_registry").select("user_id").in("user_id", ids) : Promise.resolve({ data: [], error: null }),
-      ids.length ? admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at").in("user_id", ids).eq("status", "active").lte("starts_at", new Date().toISOString()) : Promise.resolve({ data: [], error: null }),
+      ids.length ? admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at").in("user_id", ids).eq("status", "active") : Promise.resolve({ data: [], error: null }),
       ids.length ? admin.from("business_accounts").select("id,owner_user_id,plan_code,account_type,legal_name").in("owner_user_id", ids).eq("status", "active") : Promise.resolve({ data: [], error: null }),
       ids.length ? admin.from("business_members").select("user_id,business_id,status").in("user_id", ids).eq("status", "active") : Promise.resolve({ data: [], error: null }),
     ]);
@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
     if (memberBusinessesError) return reply({ error: "No se pudieron cargar las cuentas de gestoría." }, 500);
     const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
     const ownerSet = new Set((owners ?? []).map((o) => o.user_id));
-    const subscriptionMap = new Map((subscriptions ?? []).filter((s) => !s.ends_at || new Date(s.ends_at).getTime() > Date.now()).map((s) => [s.user_id, s]));
+    const subscriptionMap = new Map((subscriptions ?? []).filter((s) => (!s.starts_at || new Date(s.starts_at).getTime() <= Date.now()) && (!s.ends_at || new Date(s.ends_at).getTime() > Date.now())).map((s) => [s.user_id, s]));
     const businessMap = new Map((ownedBusinesses ?? []).map((b) => [b.owner_user_id, b]));
     const memberBusinessMap = new Map((memberships ?? []).map((m) => [m.user_id, memberBusinesses?.find((b) => b.id === m.business_id)]).filter((entry) => entry[1]));
     return reply({ success: true, users: authUsers.map((u) => {
