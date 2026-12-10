@@ -155,6 +155,12 @@ Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no e
     "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
 });
 
+Deno.test("Cantabria: VPP no exenta puede optar al tipo reducido del 4 % solo con acreditación", () => {
+  assert(engine.includes('profile==="vpo"&&cantabriaVpoProof'), "El 4 % de VPP debe exigir la confirmación documental específica.");
+  assert(html.includes("house-premium-cantabria-vpo-proof"), "La interfaz debe solicitar la calificación oficial de VPP y ausencia de exención.");
+  assert(client.includes("cantabriaVpoProof:"), "El cliente debe enviar la acreditación de VPP al servidor.");
+});
+
 Deno.test("Cantabria: discapacidad en copropiedad usa el umbral especial de usufructo y no exige discapacidad a todos", () => {
   assert(engine.includes("cantabriaDisabilityShareOk=x.cantabriaDisabilityShareOk===true"), "El servidor debe recibir la confirmación del umbral legal de participación.");
   assert(engine.includes('profile==="disability33to65"?cantabriaDisabilityShareOk:cantabriaAllBuyers'), "El 4 % por discapacidad del 33 % al 64 % debe usar la regla específica de copropiedad.");
