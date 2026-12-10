@@ -494,14 +494,15 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - ISD: type-check correcto y 13 pruebas superadas / 0 fallidas.
 - AJD: type-check correcto y 25 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
-- Security audit PR: SUCCESS. CodeQL PR se está ejecutando para la revisión final.
+- Security audit PR: SUCCESS (run `48479274268`). CodeQL PR: SUCCESS (run `48479274243`).
 
 Evidencia GitHub Actions:
 - `Cantabria - listado oficial de despoblamiento`, run `48478764955`.
 - `Cantabria ISD - pruebas de regresión`, run `48478764938`.
 - `Cantabria AJD - pruebas de regresión`, run `48478764910`.
 - `Cantabria ITP vivienda Premium - validación`, run `48478764968`.
-- `Security audit`, run `48478765016`.
+- `Security audit`, run `48479274268`.
+- `CodeQL security analysis`, run `48479274243`.
 
 Fuentes oficiales:
 - Orden PRE/1/2025, de 2 de enero, BOC núm. 2 de 03/01/2025, CVE-2025-29; transcripción de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
