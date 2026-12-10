@@ -1,5 +1,6 @@
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
+const cantabriaRates = await Deno.readTextFile(new URL("../cantabria-rates.ts", import.meta.url));
 const root = new URL("../../../../", import.meta.url);
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
 const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
@@ -156,8 +157,11 @@ Deno.test("Cantabria: el límite de 300.000 € se calcula sobre el valor ínteg
 });
 
 Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no el 0,05 %", () => {
-  assert(engine.includes("const reduced3Rate=(Math.min(totalValue,300000)*.03+Math.max(0,totalValue-300000)*.09)/totalValue") && engine.includes("tax=base*reduced3Rate"),
-    "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
+  assert(engine.includes('import { cantabriaHousingRates } from "./cantabria-rates.ts";') && engine.includes("rehabilitationRate:rehabRate"),
+    "El motor debe utilizar el módulo de tarifas cántabras aislado.");
+  assert(cantabriaRates.includes("const reduced3Tax = Math.min(totalValue, 300000) * 0.03 + Math.max(0, totalValue - 300000) * 0.09"),
+    "El artículo 9.6 establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
+  assert(engine.includes("tax=base*reduced3Rate"), "La cuota reducida por discapacidad debe aplicarse a la base del adquirente.");
   assert(!engine.includes("Math.min(base,300000)*.0005"),
     "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
 });
@@ -211,4 +215,15 @@ Deno.test("Cantabria: el tipo rural se valida en servidor con la Orden PRE/1/202
   assert(html.includes("Cantabria: comprobación automática de la Orden PRE/1/2025 según municipio y fecha de devengo."), "El campo de municipio debe explicar la validación rural cántabra.");
   assert(!client.includes("cantabriaRuralListed:"),
     "El cliente no debe enviar una autodeclaración de elegibilidad municipal.");
+});
+
+Deno.test("Cantabria: el motor selecciona las tarifas y edad aplicables por fecha de devengo", () => {
+  assert(engine.includes("cantabriaHousingRates(date,totalValue)"),
+    "El motor debe seleccionar el régimen histórico por fecha de devengo.");
+  assert(cantabriaRates.includes('CANTABRIA_REFORM_EFFECTIVE_DATE = "2026-05-01"'),
+    "La reforma debe aplicarse desde el 1 de mayo de 2026.");
+  assert(cantabriaRates.includes("totalValue < 200000 ? 0.07 : 0.09"),
+    "Antes de la reforma el umbral general debe ser 200.000 € con salto al 9 %.");
+  assert(cantabriaRates.includes("const ageLimit: 36 | 40 = reformApplied ? 40 : 36"),
+    "La edad máxima debe pasar de 36 a 40 años desde la reforma.");
 });
