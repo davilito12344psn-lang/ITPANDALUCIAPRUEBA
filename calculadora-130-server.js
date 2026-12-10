@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
         turnover: number("turnoverPrev130"), turnoverStartedPrev: checked("turnoverStartedPrev130"),
         turnoverAnnualized: number("turnoverAnnualized130"), retentionRate: number("retentionRatePrev130"),
         home: number("home130"), previous: number("previous130"),
-        professional: checked("professional130"), ceuta: checked("ceuta130"), palma: checked("palma130"),
+        professional: checked("professional130"), ceuta: checked("ceuta130"), melilla: checked("melilla130"), palma: checked("palma130"),
         priorPaymentsRefunded: checked("priorPaymentsRefunded130"),
         priorDiffNegative: checked("priorDiffNegative130"), autoSystem: checked("autoSystem130"),
         prevNetAuto: number("prevNetAuto130"), avgRateAuto: number("avgRateAuto130"), ceutaAuto: checked("ceutaAuto130")
