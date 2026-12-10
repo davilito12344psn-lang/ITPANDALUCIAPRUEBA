@@ -92,7 +92,7 @@ Deno.test("inheritance beneficiaries must allocate exactly 100 percent",()=>{
     [[{name:"A",group:"II",share:0n}],"zero share"],
   ] as const;
   for(const [items,label] of invalid){
-    let rejected=false;try{validateBeneficiaryAllocation(items as Parameters<typeof validateBeneficiaryAllocation>[0]);}catch{rejected=true;}
+    let rejected=false;try{validateBeneficiaryAllocation(items as unknown as Parameters<typeof validateBeneficiaryAllocation>[0]);}catch{rejected=true;}
     expect(rejected,true,label);
   }
 });
