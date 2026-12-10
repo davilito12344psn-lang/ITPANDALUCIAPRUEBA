@@ -1,5 +1,6 @@
 project_id = "mlfdqdroqtzptfjbgbjt"
 
+# Las funciones de usuario y de administración exigen JWT válido en el gateway.
 [functions.premium-access]
 verify_jwt = true
 
@@ -39,9 +40,6 @@ verify_jwt = true
 [functions.premium-modelo202-calculate]
 verify_jwt = true
 
-[functions.itprf-site-assistant]
-verify_jwt = false
-
 [functions.extranjeria-premium]
 verify_jwt = true
 
@@ -53,3 +51,25 @@ verify_jwt = true
 
 [functions.site-activity]
 verify_jwt = true
+
+[functions.admin-moderation]
+verify_jwt = true
+
+[functions.map-premium-document-fields]
+verify_jwt = true
+
+# Excepciones deliberadas: endpoints operativos protegidos por token secreto propio,
+# validado en servidor contra verify_boe_modelo303_monitor_token.
+[functions.legal-normative-monitor]
+verify_jwt = false
+
+[functions.boe-modelo303-monitor]
+verify_jwt = false
+
+[functions.official-tax-pages-monitor]
+verify_jwt = false
+
+# Asistente público: no requiere sesión de usuario; valida origen y publishable key,
+# limita cuerpo y peticiones en servidor. No debe recibir secretos desde el navegador.
+[functions.itprf-site-assistant]
+verify_jwt = false
