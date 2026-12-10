@@ -1043,3 +1043,9 @@ test("Aragón: guardería limita el cálculo a un descendiente y usa base liquid
   assert.match(edge, /aragonDaycareExpenses>0&&taxable>=35000/);
   assert.match(edge, /aragonDaycareEligible&&aragonDaycareExpenses>0&&children===1&&childrenAges\[0\]<=3&&taxable<35000/);
 });
+
+
+test("Aragón: residencia en municipio de riesgo extremo exige ISDT inferior a 100", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(html, /asentamiento rural de riesgo extremo[\s\S]*?Índice Sintético de Desarrollo Territorial \(ISDT\) es inferior a 100/);
+});
