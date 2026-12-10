@@ -11,6 +11,8 @@ page.on("requestfailed", request => {
 });
 
 try {
+  // Se aísla el script de autenticación Premium: el objetivo es probar el renderizado territorial, no conceder acceso ni simular una sesión real.
+  await page.route("**/app.js*", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const response = await page.goto("http://127.0.0.1:4173/calculadora-itp-viviendas.html", { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, "La página de ITP vivienda debe cargar correctamente");
   await page.waitForSelector("#house-premium-region", { state: "attached" });
