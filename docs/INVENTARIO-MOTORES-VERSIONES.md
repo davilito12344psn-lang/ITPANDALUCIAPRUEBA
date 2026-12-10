@@ -216,3 +216,35 @@ Consulta SQL de solo lectura sobre `public.verify_boe_modelo303_monitor_token(te
 - No hay acceso confirmado en las herramientas disponibles a la API de deployments de Pages para asociar un deployment ID y SHA.
 
 **Resultado:** commit publicado en Pages y fecha de despliegue siguen **sin verificar**. No inferir el SHA publicado a partir de `main`.
+
+
+## 15. Supabase Security Advisor y permisos de base de datos
+
+Consulta del Security Advisor del proyecto el 10/12/2026:
+
+### Avisos detectados
+
+1. **RLS habilitado sin políticas (INFO, 6 tablas):**
+   - `private.boe_modelo303_monitor_runs`
+   - `private.boe_modelo303_normative_events`
+   - `private.official_tax_page_snapshots`
+   - `private.propietarios`
+   - `public.site_activity_events`
+   - `public.vehicle_price_tables_2026`
+
+   La consulta de `information_schema.table_privileges` mostró, para las tablas revisadas, privilegios de tabla asignados a `service_role`; no mostró grants a `anon` ni `authenticated`. La ausencia de políticas RLS no debe corregirse añadiendo políticas permisivas sin estudiar antes el flujo previsto. Para estas tablas, el patrón observado parece ser acceso exclusivo desde servidor/Edge Function con service role. Debe confirmarse también la configuración de esquemas expuestos y las políticas de las tablas relacionadas.
+
+2. **Función SECURITY DEFINER ejecutable por authenticated (WARN):**
+   - `public.restaurar_expediente(uuid)` aparece en el aviso.
+   - La definición inspeccionada comprueba `auth.uid()` y `private.es_administrador()` antes de restaurar.
+   - `private.es_administrador()` exige `auth.jwt()->>'aal' = 'aal2'` y que el usuario sea propietario o administrador.
+   - El privilegio EXECUTE para authenticated existe. El control de autorización está en el cuerpo de la función y exige MFA AAL2. El aviso del linter es una señal para revisión, no prueba por sí sola de acceso indebido.
+   - Recomendación: conservar la comprobación de MFA/rol, añadir pruebas negativas y valorar mover la función a un esquema no expuesto o revocar EXECUTE a authenticated si el flujo de aplicación puede invocarla por otra vía. No cambiar privilegios sin comprobar dependencias.
+
+3. **Protección contra contraseñas filtradas desactivada (WARN):**
+   - Supabase Auth informa que la comprobación contra contraseñas comprometidas está desactivada.
+   - Recomendación de seguridad: valorar su activación desde la configuración Auth, tras revisar impacto operativo y política de contraseñas. No se ha modificado la configuración.
+
+### Conclusión de esta pasada
+
+No se han aplicado cambios a RLS, grants, funciones SQL ni configuración Auth. Los hallazgos quedan registrados como tareas de revisión y endurecimiento, sin presentar los avisos informativos como vulnerabilidades confirmadas.
