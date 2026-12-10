@@ -496,3 +496,34 @@ La revisión normativa confirma que el 23 % para entidades que cumplen el artíc
 Se confirma que el motor no determina por sí mismo la exención de rentas de los artículos 21 y 22 ni la imputación temporal del artículo 11. Los importes se aceptan como ajustes introducidos por el usuario y se incorporan aritméticamente. Esto debe presentarse como una limitación de alcance y no como una validación fiscal automática.
 
 No se han modificado los cálculos, formularios ni funciones desplegadas. Se ha realizado revisión estática de los archivos de `main` y contraste normativo. No se ha ejecutado compilación Deno, integración ni prueba de navegador.
+
+
+## 29. Séptima fase — incentivos a actividades y doble imposición
+
+### SOC-032 — Deducciones I+D+i y producciones audiovisuales sin expediente de cálculo
+- Severidad: ALTA si se utiliza el simulador para calcular cuota con estos incentivos; MEDIA como límite de alcance cuando el usuario aporta una cifra calculada externamente.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts).
+- Evidencia: el formulario solo contiene un campo global «Deducciones y bonificaciones aplicables». El cliente lo envía como `credits`; el backend calcula `creditsApplied = Math.min(gross, credits)` y lo resta directamente de la cuota íntegra. No hay expedientes por proyecto, gasto elegible, subvención, personal investigador, inversión, certificado/informe, producción/episodio, territorio, productor/financiador, ayudas acumuladas, mantenimiento, ejercicio de generación o saldo pendiente.
+- Norma: arts. 35 y 36 LIS, en relación con art. 39. La deducción I+D requiere gastos e inversiones directamente relacionados e individualizados por proyectos, con reglas y porcentajes específicos; innovación tecnológica tiene definición, base y porcentaje propios. Las producciones audiovisuales y espectáculos tienen bases, porcentajes, límites y requisitos documentales y territoriales propios. Art. 39 fija orden de aplicación, límites conjuntos del 25 %/50 % según supuesto, plazos de arrastre (15 años y 18 años para art. 35) y opciones específicas para I+D+i bajo condiciones.
+- Impacto: el motor no determina si una actividad es I+D o innovación, no calcula la base elegible ni distingue el régimen de productor y financiador; tampoco controla los límites conjuntos, los arrastres o la compatibilidad con otras deducciones. El tope `Math.min(gross, credits)` solo impide que este campo agregado exceda la cuota íntegra; no es una aplicación del art. 39.
+- Acción segura: etiquetar el campo como «Deducciones y bonificaciones previamente calculadas y validadas» y mantener aviso visible de que no existe cálculo ni validación de incentivos. Para desarrollo futuro, separar cada deducción por artículo, ejercicio de generación, base, porcentaje, límite, importe aplicado, saldo pendiente, grupo, documentos y requisitos de mantenimiento. Implementar primero el orden de los arts. 31–34 y después el Capítulo IV, art. 39.
+- Pruebas: I+D frente a innovación tecnológica; gastos directos e individualización por proyecto; subvenciones; personal investigador exclusivo; inversión afectada; proyecto rutinario excluido; gasto encargado; gastos audiovisuales en España/EEE; largometraje frente a serie por episodio; productor frente a financiador; límite de cuota 25 %/50 %; arrastre 15/18 años; opción de monetización I+D+i y límites anuales/grupo.
+- Fuente: arts. 35, 36 y 39 LIS, texto consolidado BOE actualizado a 21/11/2026: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-033 — Doble imposición internacional: ausencia de cálculo jurídico y orden de aplicación
+- Severidad: ALTA cuando existan rentas extranjeras, dividendos internacionales o establecimientos permanentes; MEDIA en entidades sin operaciones internacionales.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: el campo único de deducciones/bonificaciones no separa impuesto extranjero soportado, renta extranjera integrada, país, convenio aplicable, establecimiento permanente, dividendos, porcentaje/antigüedad de participación, impuesto subyacente ni saldos pendientes. El backend resta el total de créditos del gross sin ejecutar los cálculos de los arts. 31 y 32.
+- Norma: art. 31 LIS limita la deducción jurídica a la menor entre impuesto extranjero efectivamente satisfecho (con el límite del convenio, si procede) y cuota española atribuible a la renta; agrupa rentas por país, salvo establecimientos permanentes, que se computan individualmente, y permite arrastre por insuficiencia de cuota. Art. 32 regula la doble imposición económica internacional de dividendos y participaciones en beneficios, con sus requisitos y límites. Estas deducciones y las bonificaciones de los arts. 33 y 34 preceden a las deducciones del Capítulo IV, conforme al art. 39.1.
+- Impacto: el motor no puede verificar el límite por renta/país/EP ni distinguir impuesto jurídico soportado de impuesto subyacente sobre beneficios distribuidos. Tampoco garantiza el orden legal previo a deducciones incentivadoras.
+- Acción segura: separar art. 31, art. 32, arts. 33–34 y Capítulo IV; registrar país/EP, renta neta y bruta, impuesto pagado, convenio, límite español, impuesto subyacente, requisitos de participación, ejercicio de origen y saldos pendientes. No permitir que una cifra global se presente como doble imposición validada.
+- Pruebas: renta extranjera con impuesto pagado inferior/igual/superior al límite español; convenio que limita imposición; varios países; varios EP; impuesto no pagado por beneficio fiscal; dividendos con participación que cumple/no cumple; insuficiencia de cuota y arrastre; orden frente a deducciones del Capítulo IV.
+- Fuente: arts. 31, 32 y 39 LIS, texto consolidado BOE actualizado a 21/11/2026: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+## 30. Estado de la séptima fase
+
+La revisión estática confirma que la aplicación no calcula autónomamente I+D+i, incentivos audiovisuales ni doble imposición internacional. El campo global de deducciones solo resta una cantidad introducida por el usuario hasta el máximo de la cuota íntegra; no valida requisitos, bases, límites legales ni arrastres. SOC-032 y SOC-033 desarrollan operativamente limitaciones ya anticipadas en SOC-019 y SOC-020, sin duplicar la numeración ni presentarlas como errores aritméticos independientes.
+
+El BOE consultado muestra como última actualización de la LIS la publicada el 21/11/2026. Se han contrastado los artículos 31, 32, 35, 36 y 39 en esa redacción. No se han modificado motores, formularios, Edge Functions ni producción. La fase es estática/documental; no se ha ejecutado compilación Deno, integración ni navegador.
