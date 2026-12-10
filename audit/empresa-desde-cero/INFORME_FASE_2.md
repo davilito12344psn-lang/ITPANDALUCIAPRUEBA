@@ -34,7 +34,9 @@ Se ha inspeccionado la función `groups()`, el generador de HTML, los eventos de
 
 ## 2. Hallazgos adicionales
 
-### EMP-004 — La lista internacional no separa UE de terceros países ni bienes de servicios
+Los dos primeros apartados amplían técnicamente los hallazgos EMP-002 y EMP-001 del informe inicial; no deben contarse como incidencias independientes. EMP-006 sí es un hallazgo nuevo.
+
+### EMP-002 (ampliación técnica) — La lista internacional no separa UE de terceros países ni bienes de servicios
 - **Prioridad:** Media.
 - **Ubicación:** función `groups()`, parámetro `eu`, bloque `Operaciones internacionales`.
 - **Evidencia:** el selector `wiz-eu` solo ofrece «No, solo España» o «Sí, dentro o fuera de la UE». Si la respuesta es sí, se genera siempre el mismo bloque de dos tareas. No hay preguntas sobre bienes/servicios, compras/ventas, importación/exportación ni país de destino.
@@ -42,7 +44,7 @@ Se ha inspeccionado la función `groups()`, el generador de HTML, los eventos de
 - **Corrección propuesta:** dividir en al menos dos preguntas independientes: operaciones intracomunitarias y operaciones con terceros países; recoger si se trata de bienes o servicios y si son compras o ventas. Generar tareas condicionadas y advertir que las reglas dependen del tipo de operación y país.
 - **Estado:** Abierto; requiere diseño y contraste fiscal por escenarios.
 
-### EMP-005 — El simulador no valida ni explica importes inferiores al mínimo de capital de SL
+### EMP-001 (confirmación técnica) — El simulador no valida ni explica importes inferiores al mínimo de capital de SL
 - **Prioridad:** Media.
 - **Ubicación:** campo `co-capital` y función `update()`.
 - **Evidencia:** el campo permite `min="0"`; la función calcula `Math.max(0, Number(value)||0)`, por lo que 0 y cantidades entre 0 y 1 se muestran sin error. No hay validación condicional al elegir SL/SLU.
