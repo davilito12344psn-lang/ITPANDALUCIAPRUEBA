@@ -130,6 +130,13 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
+Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no el 0,05 %", () => {
+  assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
+    "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
+  assert(!engine.includes("Math.min(base,300000)*.0005"),
+    "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
+});
+
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
   assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
