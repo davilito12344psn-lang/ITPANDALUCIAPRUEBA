@@ -14,6 +14,7 @@ const checks = [
   { name: "premium-modelo202-calculate", method: "POST", body: "{}" },
   { name: "notify-owner", method: "POST", body: "{}" },
   { name: "extract-premium-document", method: "POST", body: "{}" },
+  { name: "map-premium-document-fields", method: "POST", body: "{}" },
   { name: "owner-manage-member", method: "POST", body: "{}" },
 ];
 
