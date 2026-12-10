@@ -63,7 +63,7 @@ export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputChec
   const vpoBenefitApplies = x.profile === "vpo" && x.canariasVpoCertificate && x.canariasFirstHome;
   return x.fivePercentPossible && x.canariasFirstHome && x.canariasNoOtherProperty && !x.canariasVawg &&
     !familyBenefitApplies && !disabilityBenefitApplies && !singleParentBenefitApplies && !vpoBenefitApplies &&
-    !generalIncomeAlreadyOverLimit;
+    !generalIncomeAlreadyOverLimit && !ageAlreadyOverLimit;
 }
 
 export interface CanariasHousingResult {
