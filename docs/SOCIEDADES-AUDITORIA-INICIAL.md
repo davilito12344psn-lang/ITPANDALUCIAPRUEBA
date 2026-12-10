@@ -447,3 +447,21 @@ La revisión de los archivos actuales de `main` confirma que el simulador Premiu
 SOC-011 sigue confirmado en `main` tanto en cliente como en servidor para el caso frontera de INCN exactamente igual a 6 millones. La rama de auditoría contiene una propuesta de corrección, pero no está integrada ni desplegada.
 
 No se han modificado motores, formularios, datos, configuración ni funciones desplegadas en esta fase. No se ha ejecutado cálculo en producción. La rama de auditoría sigue divergida respecto de `main` (31 commits ahead y 42 behind en la comparación consultada); no debe fusionarse ni actualizarse automáticamente. Antes de integrar cualquier propuesta se requiere reconciliar cambios concurrentes, revisar el diff completo y ejecutar compilación, pruebas unitarias, integración y regresión en entorno no productivo.
+
+
+## 25. Quinta fase — elegibilidad del tipo de nueva creación
+
+### SOC-029 — Tipo del 15 % para entidades de nueva creación sin validación de requisitos
+- Severidad: ALTA.
+- Estado: DEFECTO DE VALIDACIÓN CONFIRMADO.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts`.
+- Evidencia: el selector permite elegir `new` y el backend aplica directamente el 15 % a toda la base imponible positiva. El servidor no recibe ni comprueba fecha de constitución, inicio de actividad, ejercicio de primera base positiva, ejercicio siguiente, actividad económica previa, transmisión de actividad por vinculadas, participación superior al 50 % de una persona física que ejerciera la actividad en el año anterior, pertenencia a grupo mercantil ni condición de entidad patrimonial. El texto de interfaz dice «si cumple requisitos», pero esa advertencia no es una validación.
+- Norma: art. 29.1 LIS. El tipo del 15 % se aplica a entidades de nueva creación que realicen actividades económicas, en el primer período impositivo en que la base imponible resulte positiva y en el siguiente, con exclusiones expresas por continuidad de actividad, titularidad y grupo; no se aplica a entidades patrimoniales. También debe respetarse la regla de tipo inferior cuando proceda.
+- Impacto: una entidad no elegible, patrimonial, integrada en grupo, continuadora de actividad o fuera de los dos períodos positivos puede obtener una cuota calculada incorrectamente al 15 %.
+- Acción segura: hasta disponer de un expediente de elegibilidad verificable, retirar el tipo automático «nueva creación» o bloquear el cálculo y derivarlo a revisión. Si se desarrolla, pedir y validar fechas, historia de actividad, vinculaciones, grupo, condición patrimonial y número de período positivo; no confiar en un simple checkbox.
+- Pruebas: primera base positiva; segundo período positivo; tercero y siguientes; actividad previa por vinculada; actividad previa por persona física con participación >50 %; pertenencia a grupo art. 42 CCom; entidad patrimonial; período con base negativa; entidades que deban aplicar un tipo inferior.
+- Fuente: art. 29.1 LIS, texto consolidado BOE: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+## 26. Control adicional de tipos transitorios del ejercicio 2026
+
+La revisión normativa confirma que el 23 % para entidades que cumplen el artículo 101 y el 19/21 % de microempresas para períodos iniciados en 2026 tienen fundamento en las disposiciones transitorias aplicables. No se clasifica como defecto la cifra 23 % de la opción «reducida dimensión» para el ejercicio 2026 declarado por la página. La advertencia relevante es que estas cifras son específicas del ejercicio: no deben reutilizarse en ejercicios posteriores sin una versión normativa y un selector de ejercicio actualizado. La interfaz actual se presenta expresamente como «períodos iniciados en 2026».
