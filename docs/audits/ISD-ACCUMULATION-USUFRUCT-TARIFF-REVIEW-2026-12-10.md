@@ -62,7 +62,7 @@ El usuario debe introducir el valor neto cualificado atribuible al causante, ya 
 - La herramienta no verifica escrituras, contratos, libros contables, certificados de cotización, poderes, parentesco ni la realidad de la actividad. Las casillas de revisión son declaraciones del usuario, no comprobación documental automática.
 
 ### 8. Verificación técnica de esta entrega
-- GitHub Actions run 48516013774: sintaxis de navegador, comprobación de tipos de la Edge Function y pruebas unitarias ISD completadas correctamente.
+- GitHub Actions runs 48516013774 y 48516168141: sintaxis de navegador, comprobación de tipos de la Edge Function y pruebas unitarias ISD completadas correctamente. El segundo run incluye las pruebas añadidas de artículo 31, grupo IV y validaciones de adjudicación/referencias.
 - Supabase STAGING `premium-isd-calculate`: versión 5, activa, `verify_jwt=true`; se comprobó que el código desplegado contiene las validaciones de los artículos 30 y 31, adjudicación proporcional y vía de grupo IV.
 - No se ejecutó una invocación autenticada de Premium ni prueba E2E de navegador por falta de usuario de prueba STAGING.
 - Producción permanece intacta; no se fusionó la rama.
