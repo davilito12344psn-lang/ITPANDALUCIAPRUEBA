@@ -15,7 +15,7 @@
     let people=[];
     if(isAdmin){
       const r=await client.from("perfiles").select("id,email,rango").order("email").limit(1000);
-      if(!r.error)people=(r.data||[]).filter(p=>p.id!==user.id&&p.rango!=="propietario"&&p.rango!=="administrador");
+      if(!r.error)people=(r.data||[]).filter(p=>p.id!==user.id&&p.rango!=="propietario"&&p.rango!=="administrador"&&p.rango!=="profesional");
     }else{
       const r=await client.from("directorio_usuarios").select("user_id,alias").eq("visible",true).order("alias").limit(1000);
       if(!r.error)people=(r.data||[]).filter(p=>p.user_id!==user.id).map(p=>({id:p.user_id,email:p.alias||"Cliente"}));
