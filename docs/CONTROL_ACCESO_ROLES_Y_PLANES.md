@@ -25,7 +25,7 @@ Los planes superiores heredan las prestaciones de los anteriores. La matriz exac
 
 ## Asignación y cobro
 
-- El panel Mi cuenta → Control del propietario permite seleccionar cuenta, rango, plan y estado.
+- El panel Mi cuenta → Control del propietario permite seleccionar cuenta, rango, plan y estado. Al cambiar el rango, propone automáticamente el plan coherente: Cliente → Particular; Premium → Premium; Profesional → Profesional; Usuario/Registrado y Administrador → Gratuito. El propietario puede seleccionar Autónomo o Gestoría cuando corresponda.
 - Pendiente no concede prestaciones de pago.
 - Para activar un plan el propietario debe marcar que ha verificado el pago; la función de servidor vuelve a validar esa condición.
 - Aprobar una solicitud no activa automáticamente el plan.
