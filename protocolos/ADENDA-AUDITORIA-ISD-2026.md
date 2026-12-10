@@ -265,3 +265,6 @@ Se ha extraído la aritmética exacta del servidor a `money.ts` y se ha añadido
 La Edge Function importa ahora esos helpers desde el módulo aislado. Las pruebas están guardadas en el repositorio, pero **no se afirma que hayan sido ejecutadas**: este entorno no dispone de un runner Deno/Supabase local conectado al código de la rama. Se deben ejecutar con `deno test supabase/functions/premium-isd-calculate/money_test.ts` en el entorno de desarrollo.
 
 Se ha reforzado además la validación del servidor para que un valor positivo inferior a un céntimo en ajuar, seguros, exenciones, legados o donaciones anteriores no se convierta en cero por redondeo y eluda los bloqueos preventivos. La participación se valida contra el valor original antes de su conversión a céntimos, manteniendo paridad con el cliente.
+
+
+La batería Deno se amplió con pruebas de redondeo de medio céntimo, rechazo de importes negativos y monotonicidad de la tarifa por debajo, en el límite y por encima de cada tramo. La matriz se encuentra preparada; la ejecución real sigue pendiente de un runtime Deno local.
