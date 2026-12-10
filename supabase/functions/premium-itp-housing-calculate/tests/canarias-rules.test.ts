@@ -62,6 +62,7 @@ Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tri
 
 Deno.test("Canarias: la confirmación TPO está conectada entre formulario, cliente y Edge Function", () => {
   assert(html.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox"'), "El formulario debe exigir una confirmación expresa y no premarcada.");
+  assert(html.includes("ocupación efectiva y permanente en un máximo de 12 meses") && html.includes("residencia continuada durante al menos 3 años") && html.includes("artículo 41 bis del Reglamento del IRPF"), "La interfaz canaria debe explicar el plazo y la permanencia que definen la vivienda habitual.");
   assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El cliente debe enviar la confirmación seleccionada.");
   assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), "La Edge Function debe interpretar la confirmación como un booleano estricto.");
   assert(engine.includes("if(!canariasTpoConfirmed)"), "La Edge Function debe bloquear operaciones sin confirmación TPO.");
