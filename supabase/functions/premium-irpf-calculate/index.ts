@@ -56,6 +56,7 @@ Deno.serve(async(req:Request)=>{
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
   else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants))unsupported="La edad y el número de descendientes y ascendientes deben ser números enteros.";
+  else if(incomeCeutaMelilla&&community!=="Ceuta"&&community!=="Melilla")unsupported="La deducción por rentas de Ceuta/Melilla no se aplica a rendimientos del trabajo de contribuyentes no residentes en esas ciudades.";
   else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
   else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
