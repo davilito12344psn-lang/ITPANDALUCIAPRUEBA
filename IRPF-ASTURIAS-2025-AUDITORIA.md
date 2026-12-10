@@ -94,11 +94,50 @@ No es suficiente un campo único de «importe de deducción». Se requieren, seg
 
 La lista oficial de concejos en riesgo no debe codificarse manualmente sin versionado. Debe incorporarse un catálogo de municipios/concejos vigente para el ejercicio fiscal 2025 y conservar su fuente y fecha.
 
-## 5. Casillas y Modelo 100
+
+## 5. Trazabilidad oficial del Modelo 100 2025 (Anexo B.2)
+
+La Orden HAC/277/2026, anexo B.2, identifica las siguientes casillas de Asturias:
+
+| N.º | Deducción | Casilla Modelo 100 | Datos auxiliares |
+|---:|---|---:|---|
+| 1 | Acogimiento no remunerado de mayores de 65 años | 0883 | — |
+| 2 | Adquisición/adecuación de vivienda habitual por discapacidad | 0884 | — |
+| 3 | Vivienda habitual para determinados colectivos | 1556 | — |
+| 4 | Arrendamiento de vivienda habitual | 0887 | Anexo B.11, casilla 1130 |
+| 5 | Adopción internacional | 0889 | — |
+| 6 | Partos múltiples o dos o más adopciones en la misma fecha | 0890 | — |
+| 7 | Familias numerosas | 0891 | — |
+| 8 | Familias monoparentales | 0892 | — |
+| 9 | Acogimiento familiar de menores | 0893 | — |
+| 10 | Certificación de gestión forestal sostenible | 0894 | — |
+| 11 | Centros de cero a tres años | 0895 | — |
+| 12 | Libros de texto y material escolar | 0896 | — |
+| 13 | Nacimiento/adopción de segundo y sucesivos hijos en concejos en riesgo | 0803 | — |
+| 14 | Alta como autónomo en concejo en riesgo | 0812 | — |
+| 15 | Formación para trabajos cualificados de I+D/científicos/técnicos | 1557 | — |
+| 16 | Traslado de domicilio fiscal a Asturias por motivos laborales | 0689 | — |
+| 17 | Transporte público en concejos en riesgo | 0813 | — |
+| 18 | Adquisición de vehículo eléctrico | 0811 | Matrícula en 0810 |
+| 19 | Cuidado de descendientes/adoptados hasta 25 años | 1848 | — |
+| 20 | Emancipación de jóvenes hasta 35 años | 1849 | — |
+| 21 | Ayudas/subvenciones a enfermos de ELA | 0819 | — |
+| 22 | Gastos derivados del arrendamiento de viviendas | 1628 | — |
+| 23 | Gastos vitales de contribuyentes hasta 35 años | 1630 | — |
+| 24 | Descendientes por fallecimiento de progenitor en accidente laboral | 1643 | — |
+| 25 | Inversión en acciones/participaciones de entidades nuevas o recientes | 1683 | Anexo B.11, casilla 1136 |
+| 26 | Inversión en vivienda habitual protegida | 0886 | Arrastres 0800, 1611 y 0809 |
+| 27 | Gastos derivados de enfermedad celíaca diagnosticada | 2242 | N.º colegiado/CNP médico en 2245 |
+
+**Control de total:** el texto extraído del BOE muestra para el total 0564 una fórmula de suma que no parece incluir expresamente todas las casillas 0890–0896. No se debe reproducir esa fórmula a mano sin cotejar visualmente el anexo oficial y el comportamiento de Renta WEB. Se marca como incidencia de verificación documental, no como corrección asumida del Modelo 100.
+
+Fuente primaria: Orden HAC/277/2026, de 25 de marzo, modelo oficial IRPF 2025, anexo B.2, páginas 50–51: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
+
+## 6. Casillas y Modelo 100
 
 Los límites de renta del Manual AEAT suelen referirse a las casillas [0435] y [0460] (bases imponibles general y del ahorro). Para determinados límites se utilizan las bases liquidables [0500] y [0510]. La información de algunas deducciones (alquiler e inversión en entidades nuevas, entre otras) se incorpora al Anexo B.11. No se asignan números de casilla de resultado autonómico a cada deducción hasta extraer el esquema de cumplimentación 2025 y comprobar la correspondencia exacta con el formulario oficial. La recreación de la web no debe presentarse como Modelo 100 oficial.
 
-## 6. Estado de implementación
+## 7. Estado de implementación
 
 - Escala Asturias 2025: incorporada en Básica y Premium; contraste correcto con AEAT y art. 2 del texto refundido.
 - Mínimo personal autonómico general: 6.105 € incorporado en ambos motores, coincide con la cuantía autonómica 2025.
