@@ -252,3 +252,16 @@ Se ha añadido una confirmación expresa en la interfaz y una validación equiva
 ## 17. Compatibilidad Supabase revisada
 
 La Edge Function continúa utilizando TypeScript sobre el runtime Deno compatible de Supabase. La documentación oficial consultada describe ese runtime y recomienda pruebas locales con Supabase CLI antes de desplegar. No se identificó en el changelog consultado un cambio de compatibilidad que impida el uso de `BigInt` en la lógica de la función. No se ha desplegado ningún cambio.
+
+
+## 18. Pruebas automatizadas preparadas y validaciones de entrada
+
+Se ha extraído la aritmética exacta del servidor a `money.ts` y se ha añadido `money_test.ts` con pruebas Deno para:
+- Conversión decimal a céntimos y notación científica.
+- Límites de todos los tramos de la tarifa.
+- Participación hereditaria.
+- Coeficiente multiplicador y bonificación del 99 %.
+
+La Edge Function importa ahora esos helpers desde el módulo aislado. Las pruebas están guardadas en el repositorio, pero **no se afirma que hayan sido ejecutadas**: este entorno no dispone de un runner Deno/Supabase local conectado al código de la rama. Se deben ejecutar con `deno test supabase/functions/premium-isd-calculate/money_test.ts` en el entorno de desarrollo.
+
+Se ha reforzado además la validación del servidor para que un valor positivo inferior a un céntimo en ajuar, seguros, exenciones, legados o donaciones anteriores no se convierta en cero por redondeo y eluda los bloqueos preventivos. La participación se valida contra el valor original antes de su conversión a céntimos, manteniendo paridad con el cliente.
