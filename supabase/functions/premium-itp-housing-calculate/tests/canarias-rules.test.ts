@@ -31,6 +31,7 @@ const defaults = {
   canariasPriorHomeSold: false,
   canariasMinimumFamily: 0,
   canariasIncome: -1,
+  canariasArt35GeneralIncome: -1,
   canariasSavingsIncome: -1,
   canariasFamilyExtra: 0,
   canariasFamilyTitle: false,
@@ -74,6 +75,7 @@ Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro benefic
     canariasFamilyTitle: true,
     canariasFamilyExtra: 0,
     canariasIncome: 40000,
+    canariasArt35GeneralIncome: 40000,
     canariasMinimumFamily: 0,
     canariasDisabilityProof: true,
     canariasSingleParentTitle: true,
@@ -84,8 +86,8 @@ Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro benefic
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "singleParent" }), "El 1 % monoparental sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "vpo" }), "El 0 % VPO sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none" }), "Cuando no aplica otro beneficio, debe comprobarse la edad y, en su caso, la renta del art. 35.");
-  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasIncome: 50000, canariasMinimumFamily: 0 }), "Si la base general por sí sola supera el límite del art. 35, no debe pedir edad ni base del ahorro.");
-  assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasIncome: 50000, canariasMinimumFamily: 1 }), "Si el mínimo familiar eleva el límite por encima de la base general, sí debe comprobar la edad y la base del ahorro.");
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 0 }), "Si la base general por sí sola supera el límite del art. 35, no debe pedir edad ni base del ahorro.");
+  assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 1 }), "Si el mínimo familiar eleva el límite por encima de la base general, sí debe comprobar la edad y la base del ahorro.");
 });
 
 Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF general y del ahorro conforme al art. 17", () => {
@@ -114,7 +116,7 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
     canariasNoOtherProperty: true,
     canariasFirstHome: true,
     canariasBonusAge: 35,
-    canariasIncome: 40000,
+    canariasArt35GeneralIncome: 40000,
     canariasSavingsIncome: 0,
   });
   near(auctionBonus.tax, 7200, "La bonificación del 20 % también se aplica a la cuota del 5 % en subasta conforme al art. 31.1.f y art. 35.");
@@ -200,19 +202,19 @@ Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", 
 });
 
 Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de otro inmueble", () => {
-  const noOtherPropertyImpliesNoOtherHome = calculate({ base: 180000, canariasFirstHome: true, canariasNoOtherProperty: true, canariasNoHome: false, canariasPriorHomeSold: false, canariasBonusAge: 35, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  const noOtherPropertyImpliesNoOtherHome = calculate({ base: 180000, canariasFirstHome: true, canariasNoOtherProperty: true, canariasNoHome: false, canariasPriorHomeSold: false, canariasBonusAge: 35, canariasArt35GeneralIncome: 40000, canariasSavingsIncome: 0 });
   near(noOtherPropertyImpliesNoOtherHome.tax, 7200, "La ausencia de cualquier otro inmueble del art. 35 implica también ausencia de otra vivienda para el 5 % del art. 31");
-  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 40000, canariasSavingsIncome: 0 });
   near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
   const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: false, canariasIncome: 40000 });
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
-  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 41, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000 });
+  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 41, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 40000 });
   near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
-  const exactIncomeLimit = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455, canariasSavingsIncome: 0 });
+  const exactIncomeLimit = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 46455, canariasSavingsIncome: 0 });
   near(exactIncomeLimit.tax, 5250, "La bonificación se aplica en el límite exacto de renta de 46.455 €");
-  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01, canariasSavingsIncome: 0 });
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 46455.01, canariasSavingsIncome: 0 });
   near(overIncome.tax, 5750, "Un céntimo por encima del límite de renta no aplica la bonificación por edad");
-  const infant = calculate({ base: 100000, canariasBonusAge: 0, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  const infant = calculate({ base: 100000, canariasBonusAge: 0, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 40000, canariasSavingsIncome: 0 });
   near(infant.tax, 4000, "La expresión legal 40 años o menos también incluye una edad de cero años");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, canariasFirstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
@@ -259,10 +261,12 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes('canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)'), "Solo debe exigir rentas de discapacidad/monoparentalidad cuando el uso habitual y la residencia estén comprometidos.");
   assert(engine.includes("para comprobar la bonificación del 20 % debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
   assert(engine.includes('profile==="singleParent"&&canariasSingleParentTitle')&&engine.includes("canariasNoHome||canariasPriorHomeSold"), "El art. 33 bis exige ausencia de otra vivienda o transmisión en dos años.");
+  assert(engine.includes("canariasArt35GeneralIncome!==-1&&(canariasArt35GeneralIncome<0||canariasArt35GeneralIncome>1e9)"), "El servidor debe validar la base general separada de todos los adquirentes para el art. 35.");
   assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro para calcular la renta del art. 35 conforme al art. 17.");
   assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar la base del ahorro separada para el art. 35.");
-  assert(!html.includes('id="house-premium-canarias-art35-general-income"'), "No debe duplicarse la base general: arts. 32, 33, 33 bis y 35 usan el mismo período natural anterior al devengo.");
-  assert(html.includes("año natural anterior al devengo") && html.includes("arts. 32, 33 y 33 bis"), "El formulario debe distinguir entre base general sola y general más ahorro dentro del mismo período.");
+  assert(html.includes('id="house-premium-canarias-art35-general-income"'), "El art. 35 debe pedir la base general del conjunto de adquirentes, distinta del grupo de cálculo de otros beneficios.");
+  assert(client.includes('canariasArt35GeneralIncome: Number($("house-premium-canarias-art35-general-income").value || -1)'), "El cliente debe enviar la base general de todos los adquirentes para el art. 35.");
+  assert(html.includes("año natural anterior al devengo") && html.includes("todos los adquirentes") && html.includes("miembros de la familia"), "El formulario debe distinguir los grupos de personas cuya base general se agrega, dentro del mismo período.");
   assert(html.includes("bases generales y del ahorro de todos los adquirentes"), "El formulario debe indicar que el art. 35 suma las bases de todos los compradores.");
   assert(html.includes('id="house-premium-canarias-bonus-age"') && html.includes('id="house-premium-age-wrap"'), "Canarias debe tener edad propia del contribuyente y ocultar la edad genérica.");
   assert(html.includes("cuando ya aplica otro tipo reducido/0 %") && html.includes("base general por sí sola supera el límite de renta"), "La interfaz debe explicar cuándo no se necesita la edad para el art. 35.");
