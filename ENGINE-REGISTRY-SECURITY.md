@@ -28,7 +28,7 @@
 5. Las RPC de servidor ya no dependen de la claim heredada `request.jwt.claim.role`: la autorización se basa en los privilegios EXECUTE exclusivos de `service_role`, y las operaciones del registro exigen además el UUID del propietario en la allowlist.
 6. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
 7. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
-8. Edge Function `plan-requests-submit`: STAGING v2. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
+8. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
 9. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
 10. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
 11. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
@@ -62,22 +62,23 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 - Asistente: prueba SQL transaccional, 8 solicitudes permitidas y la 9.ª bloqueada; RLS y permisos verificados.
 - Formulario: prueba SQL transaccional, 5 solicitudes permitidas y la 6.ª bloqueada; RLS y permisos verificados.
 - Monitores: prueba SQL transaccional, 30 solicitudes permitidas y las siguientes bloqueadas, por separado para cada monitor.
-- La primera prueba HTTP de los monitores detectó una incompatibilidad entre la claim JWT heredada y las nuevas claves secretas de Supabase. Se corrigieron las RPC para depender de los privilegios EXECUTE exclusivos de `service_role`; queda pendiente que la nueva prueba HTTP de CI confirme el resultado.
+- La primera prueba HTTP de los monitores detectó una incompatibilidad entre la claim JWT heredada y las nuevas claves secretas de Supabase. Se corrigieron las RPC para depender de los privilegios EXECUTE exclusivos de `service_role`. La prueba HTTP posterior pasó: 30 solicitudes sin token recibieron 401 y la número 31 recibió 429, para cada monitor.
 - Las pruebas HTTP del asistente han confirmado rechazo de origen no autorizado (403) y clave de aplicación incorrecta (401).
 - Las pruebas HTTP del formulario han confirmado rechazo de origen no autorizado (403) y fallo cerrado sin crear solicitudes (503 cuando el servicio permanece deshabilitado).
+- La auditoría estática de seguridad y las pruebas HTTP de staging pasaron en CI en la revisión `068befc9dbcc9e0503c918754147e0c19d5fc112`.
+- La vista previa del versionado automático pasó en CI: predice PATCH para los motores modificados y la web; `plan-requests-admin` se registra como línea base recuperada sin incremento ficticio. La vista previa no publica el manifiesto porque la PR aún no está fusionada.
 - La prueba de navegador con la sesión real del propietario y MFA AAL2 aún no se ha completado.
 - CodeQL debe terminar su análisis de la última revisión antes de considerar cerrada la auditoría.
 
 ## Pendiente antes de promocionar
 
-1. Confirmar que las pruebas HTTP de CI de los tres monitores pasan tras la corrección de compatibilidad RPC.
-2. Completar la prueba real de navegador con el propietario y MFA AAL2.
-3. Finalizar CodeQL y revisar cualquier alerta nueva.
-4. Configurar `OWNER_NOTIFICATION_EMAIL` como secreto de entorno antes de desplegar el formulario endurecido en PRODUCCIÓN.
-5. Aplicar las migraciones de limitación persistente a PRODUCCIÓN y desplegar los monitores, asistente y formulario endurecidos, conservando intacta la verificación Vault real de PRODUCCIÓN. Nunca promover el stub de denegación de STAGING.
-6. Conectar el manifiesto automático con los despliegues reales de Supabase mediante un pipeline autenticado, con secretos de alcance mínimo, pruebas y aprobación.
-7. Anclar periódicamente el último hash fuera de Supabase en almacenamiento inmutable/WORM con credenciales separadas.
-8. Revisar la diferencia completa de la PR y no fusionar ni desplegar a producción sin aprobación expresa.
+1. Completar la prueba real de navegador con el propietario y MFA AAL2.
+2. Finalizar CodeQL y revisar cualquier alerta nueva.
+3. Configurar `OWNER_NOTIFICATION_EMAIL` como secreto de entorno antes de desplegar el formulario endurecido en PRODUCCIÓN.
+4. Aplicar las migraciones de limitación persistente a PRODUCCIÓN y desplegar los monitores, asistente y formulario endurecidos, conservando intacta la verificación Vault real de PRODUCCIÓN. Nunca promover el stub de denegación de STAGING.
+5. Conectar el manifiesto automático con los despliegues reales de Supabase mediante un pipeline autenticado, con secretos de alcance mínimo, pruebas y aprobación.
+6. Anclar periódicamente el último hash fuera de Supabase en almacenamiento inmutable/WORM con credenciales separadas.
+7. Revisar la diferencia completa de la PR y no fusionar ni desplegar a producción sin aprobación expresa.
 
 ## Límites de seguridad
 
