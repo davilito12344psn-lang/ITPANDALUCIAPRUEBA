@@ -318,3 +318,7 @@ Se ha compilado con TypeScript en modo estricto el código de los módulos de c�
 **Resultado del harness: todos los casos superados.** Esta comprobación no equivale a ejecutar `deno test` ni a compilar el archivo completo de la Edge Function con el runtime Supabase. La prueba Deno permanece preparada y la integración final continúa pendiente.
 
 La función Premium activa del proyecto se ha inspeccionado en modo lectura: sigue en versión 12 y conserva la implementación anterior con aritmética decimal `Number/Math.round`. Los cambios de esta rama no están desplegados ni activos en producción.
+
+
+### Confirmación expresa del historial previo
+Se añadió una confirmación obligatoria en el cliente y en servidor para que el usuario declare que no existen donaciones anteriores del mismo donante al mismo donatario que deban acumularse. Si hay operaciones previas que puedan afectar al cálculo, el motor se bloquea. Esto evita que dejar el importe numérico en cero se interprete silenciosamente como ausencia de donaciones anteriores. La confirmación no sustituye la comprobación documental ni el historial estructurado, que siguen pendientes.
