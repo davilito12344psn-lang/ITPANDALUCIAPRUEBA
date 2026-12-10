@@ -709,8 +709,8 @@ async function initAuth() {
         const premium = verifiedAccess?.premium === true;
         const planNames = {free:"Gratuito",particular:"Particular",premium:"Premium",autonomo:"Autónomo",profesional:"Profesional",gestoria:"Gestoría"};
         const planDescriptions = {free:"Solo contenido gratuito",particular:"Herramientas para asuntos propios",premium:"Herramientas avanzadas y atención prioritaria",autonomo:"Herramientas fiscales para actividad autónoma",profesional:"Herramientas profesionales, informes y Sociedades",gestoria:"Gestión de clientes, expedientes y equipo"};
-        const membershipName = planNames[verifiedAccess?.plan] || "Gratuito";
-        const membershipDescription = planDescriptions[verifiedAccess?.plan] || "Solo contenido gratuito";
+        const membershipName = verifiedAccess?.admin === true ? "Administración" : (planNames[verifiedAccess?.plan] || "Gratuito");
+        const membershipDescription = verifiedAccess?.admin === true ? "Acceso completo de administración con MFA verificado" : (planDescriptions[verifiedAccess?.plan] || "Solo contenido gratuito");
         const rankNames = {visitante:"No registrado",registrado:"Usuario",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
         const rankClass = ["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(currentProfile.rango) ? currentProfile.rango : "registrado";
         bar.innerHTML = `
