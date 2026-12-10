@@ -81,3 +81,5 @@ Deno.test("Cantabria ISD: bloquea reducciones especiales y hechos complejos", ()
     if (!blocked) throw new Error("El supuesto complejo no se ha bloqueado.");
   }
 });
+
+// Regression suite intentionally excludes special regimes until their inputs and legal conditions are modeled.
