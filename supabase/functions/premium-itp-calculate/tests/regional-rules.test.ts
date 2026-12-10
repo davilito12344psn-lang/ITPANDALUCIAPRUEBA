@@ -78,6 +78,7 @@ Deno.test("Cada comunidad está vinculada a fuentes oficiales monitorizadas", ()
   }
   assert(rules.sourceMonitoring.schedule === "Cada 4 horas (cron legal-normative-monitor-every-4h)",
     "La frecuencia de vigilancia normativa debe coincidir con el cron activo.");
+  assert(rules.sourceMonitoring.cronExpression === "0 */4 * * *", "La expresión cron debe coincidir con la programación activa.");
   assert(rules.sharedMonitoredSources.some((s: any) => s.id === "itp-vehiculos-orden-precios-medios-2026"),
     "Falta monitorizar la orden de precios medios 2026.");
 });
