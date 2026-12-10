@@ -132,3 +132,21 @@ test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base má
   assert.equal(housing(10000), 542.4);
   assert.equal(rent(10000), 1200);
 });
+
+test("Basic y Premium mantienen las mismas 17 escalas y mínimos territoriales", () => {
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const getBody = (source, expression) => {
+    const match = source.match(expression);
+    assert.ok(match, "No se encuentra la tabla territorial");
+    return vm.runInNewContext("({" + match[1] + "})");
+  };
+  const basicScales = getBody(basic, /const regional=\{([\s\S]*?)\n\};/);
+  const edgeScales = getBody(edge, /const regional:Record<string,\[number,number\]\[\]>=\{([\s\S]*?)\n\};/);
+  const basicMinimums = getBody(basic, /const regionalMinimum=\{([\s\S]*?)\n\};/);
+  const edgeMinimums = getBody(edge, /const regionalMinimum:Record<string,number>=\{([\s\S]*?)\n\};/);
+  assert.deepEqual(Object.keys(basicScales).sort(), Object.keys(edgeScales).sort());
+  assert.equal(Object.keys(basicScales).length, 17);
+  assert.deepEqual(JSON.parse(JSON.stringify(basicScales)), JSON.parse(JSON.stringify(edgeScales)));
+  assert.deepEqual(JSON.parse(JSON.stringify(basicMinimums)), JSON.parse(JSON.stringify(edgeMinimums)));
+});
