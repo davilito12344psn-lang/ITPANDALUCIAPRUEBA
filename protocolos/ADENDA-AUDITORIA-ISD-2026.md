@@ -322,3 +322,14 @@ La función Premium activa del proyecto se ha inspeccionado en modo lectura: sig
 
 ### Confirmación expresa del historial previo
 Se añadió una confirmación obligatoria en el cliente y en servidor para que el usuario declare que no existen donaciones anteriores del mismo donante al mismo donatario que deban acumularse. Si hay operaciones previas que puedan afectar al cálculo, el motor se bloquea. Esto evita que dejar el importe numérico en cero se interprete silenciosamente como ausencia de donaciones anteriores. La confirmación no sustituye la comprobación documental ni el historial estructurado, que siguen pendientes.
+
+
+## 21. Acumulación de donaciones en donaciones y herencias — artículo 30 LISD
+
+Se amplía el bloqueo preventivo del historial anterior a ambas operaciones. El artículo 30 de la Ley 29/1987 establece:
+- Para donaciones entre el mismo donante y donatario: acumulación de las adquisiciones inter vivos dentro de los tres años anteriores.
+- Para una sucesión causada por el donante a favor del mismo adquirente: las donaciones acumulables se integran a efectos de determinar el tipo medio si no han transcurrido más de cuatro años.
+
+El motor no calcula todavía el tipo medio ni deduce cuotas ya ingresadas por donaciones anteriores. Por ello, ahora exige confirmación expresa de ausencia de adquisiciones acumulables y bloquea si se informa un importe previo positivo, tanto en donaciones como en herencias. Se evita así calcular una tarifa ordinaria omitiendo acumulaciones que pueden modificar el tipo medio y la cuota.
+
+**Fuente oficial:** artículo 30 de la Ley 29/1987, texto consolidado: https://www.boe.es/eli/es/l/1987/12/18/29/con
