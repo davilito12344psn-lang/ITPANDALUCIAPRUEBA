@@ -139,6 +139,16 @@ try {
 const rpcCompatibility = read("supabase/migrations/20261210092500_service_role_rpc_compatibility.sql");
 if (rpcCompatibility.includes("if coalesce(current_setting('request.jwt.claim.role'") || !rpcCompatibility.includes("grant execute on function public.consume_monitor_rate_limit")) fail("Privileged RPCs must use service_role-only EXECUTE grants without relying on legacy JWT role claims");
 
+const moderation = read("supabase/functions/admin-moderation/index.ts");
+for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel(token)", 'currentLevel !== "aal2"', "owner_registry"]) {
+  if (!moderation.includes(required)) fail("admin-moderation: missing owner session or MFA control: " + required);
+}
+const activity = read("supabase/functions/site-activity/index.ts");
+for (const required of ["caller.auth.getUser(jwt)", "actor.id", 'currentLevel !== "aal2"', "owner_registry", ">= 120"]) {
+  if (!activity.includes(required)) fail("site-activity: missing identity binding, MFA, owner authorization or rate limit: " + required);
+}
+if (activity.includes("input.userId")) fail("site-activity: caller must not choose the user_id written to the activity log");
+
 const monitorMigration = read("supabase/migrations/20261210092400_monitor_persistent_ip_rate_limits.sql");
 if (monitorMigration.includes("verify_boe_modelo303_monitor_token") || /select\s+false/i.test(monitorMigration)) fail("Monitor production migration must not overwrite the Vault-backed token verifier with the staging deny-all stub");
 
