@@ -4,12 +4,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const n = id => Number($(id)?.value ?? 0) || 0;
   const checked = id => $(id)?.checked === true;
-  const startedPrev = $("redaStartedPrev"), annualizedWrap = $("redaAnnualizedWrap");
+  const startedPrev = $("redaStartedPrev"), startedCurrent = $("redaStartedCurrent"), annualizedWrap = $("redaAnnualizedWrap");
   const updateRedaAnnualized = () => {
-    if (annualizedWrap) annualizedWrap.hidden = !startedPrev?.checked;
+    if (startedPrev?.checked && startedCurrent?.checked) startedCurrent.checked = false;
+    if (annualizedWrap) annualizedWrap.hidden = !startedPrev?.checked || startedCurrent?.checked;
     if ($("resultReda")) $("resultReda").hidden = true;
   };
-  startedPrev?.addEventListener("change", updateRedaAnnualized);
+  startedPrev?.addEventListener("change", () => { if (startedPrev.checked && startedCurrent) startedCurrent.checked = false; updateRedaAnnualized(); });
+  startedCurrent?.addEventListener("change", () => { if (startedCurrent.checked && startedPrev) startedPrev.checked = false; updateRedaAnnualized(); });
   $("redaAnnualizedVolume")?.addEventListener("input", () => { $("resultReda").hidden = true; });
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
@@ -120,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("statusReda").textContent = "El servidor está comprobando la elegibilidad REDA.";
     try {
       const result = await post({
-        mode: "reda", volume: n("redaVolume"), startedPrev: checked("redaStartedPrev"),
+        mode: "reda", year: n("year"), volume: n("redaVolume"), startedPrev: checked("redaStartedPrev"), startedCurrent: checked("redaStartedCurrent"),
         annualizedVolume: n("redaAnnualizedVolume"), holder: $("redaHolder").value,
         previousQuota: n("redaPrevious"), currentAnnual: n("redaCurrent"), action: $("redaAction").value,
         allNatural: checked("redaAllNatural"), simplified: checked("redaSimplified"),
