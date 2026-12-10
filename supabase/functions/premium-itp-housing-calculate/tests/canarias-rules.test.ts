@@ -97,7 +97,7 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
     canariasFirstHome: true,
     canariasNoOtherProperty: true,
     canariasBonusAge: 35,
-    canariasIncome: 40000,
+    canariasArt35GeneralIncome: 40000,
     canariasSavingsIncome: 6455,
   });
   near(result.tax, 7200, "Bonificación del 20 % con renta conjunta general + ahorro exactamente en 46.455 €");
@@ -106,7 +106,7 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
     canariasFirstHome: true,
     canariasNoOtherProperty: true,
     canariasBonusAge: 35,
-    canariasIncome: 40000,
+    canariasArt35GeneralIncome: 40000,
     canariasSavingsIncome: 6455.01,
   });
   near(overLimit.tax, 9000, "No se aplica la bonificación cuando la renta del art. 17 supera el límite por un céntimo");
