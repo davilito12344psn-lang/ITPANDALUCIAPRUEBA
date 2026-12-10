@@ -678,3 +678,57 @@ La limitación del motor en esta fase queda documentada, pero no corregida en c�
 ## 39. Estado de la duodécima fase
 
 Se ha extendido la revisión al Modelo 202 frente a las instrucciones AEAT 2025 y siguientes. SOC-042 documenta que el pago mínimo del 23 % utiliza una única cifra contable sin desglose ni conciliación con las casillas 04–13 del modelo, y que el motor no puede verificar el corte temporal 3/9/11 meses ni las especialidades a partir de ese dato agregado. El endpoint permanece sin cambios.
+
+
+
+## 40. Decimotercera fase — revisión de períodos, tipos múltiples y modalidad 40.2 del Modelo 202
+
+### SOC-043 — Modalidad 40.3: el motor no admite bases separadas por tipo de gravamen
+- Severidad: ALTA cuando la entidad tenga rentas sometidas a más de un tipo.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA EN LA RAMA AUDITADA.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el formulario recoge una sola base imponible acumulada y un único tipo de gravamen; el endpoint calcula un único porcentaje y una única cuota. No existen tramos separados ni distribución de bases por tipos. Las instrucciones oficiales prevén expresamente varios tipos y bases separadas (casillas [20], [23], [61] y [64]), respetando el orden de los tipos declarados. La regla de porcentaje 5/7 o 19/20 debe aplicarse a cada tipo y tramo que corresponda, con sus redondeos legales.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, apartado 4.B.2, casillas de bases por tipo y cálculo de porcentajes.
+- Impacto: una entidad con rentas sujetas a varios tipos no puede obtener una estimación fiable usando un tipo único; puede producir una cuota distinta de la liquidación oficial.
+- Acción segura: mientras no exista desglose por tipo, bloquear el cálculo automático cuando se marque «otras entidades con posibilidad de aplicar más de un tipo» o cuando se introduzca más de un tipo. En la futura implementación, registrar cada tramo, base, tipo, porcentaje resultante y cuota por separado.
+- Pruebas: dos, tres y cuatro tipos; tramos con porcentajes resultantes iguales y diferentes; entidades con actividad general y régimen naviero; bases cero/negativas y redondeos por exceso/defecto.
+- Fuente: https://www3.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html (apartados de claves [20], [23], [61], [64]).
+
+### SOC-044 — El ejercicio seleccionado en la interfaz no se transmite ni valida en el servidor
+- Severidad: ALTA para períodos distintos de 2026.
+- Estado: DEFECTO DE VALIDACIÓN CONFIRMADO EN EL CÓDIGO AUDITADO.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: la interfaz ofrece un selector de ejercicio (2026/2027), pero el payload JavaScript no envía `m202-year`; el endpoint tampoco recibe ni valida ejercicio o fecha de inicio. El servidor calcula porcentajes y mínimo a partir de INCN, tipo y demás importes sin poder comprobar qué normativa temporal corresponde. Las instrucciones oficiales requieren consignar el ejercicio y la fecha de inicio del período impositivo.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, apartado «Devengo», ejercicio y fecha de inicio; art. 27 y 29 LIS y disposiciones transitorias aplicables.
+- Impacto: el usuario puede seleccionar 2027 y recibir el cálculo basado en reglas fijas del endpoint sin que el servidor detecte la discrepancia. La etiqueta de la interfaz no constituye validación jurídica.
+- Acción segura: incluir ejercicio y fechas de inicio/fin en el payload; derivar en servidor el período y la normativa aplicable desde una tabla versionada; rechazar ejercicios sin reglas verificadas. No confiar en el ejercicio enviado por el cliente sin validación de fechas.
+- Pruebas: ejercicio 2025, 2026 y 2027; inicio de período en año distinto del de presentación; ejercicios partidos; fechas imposibles; cambio de ejercicio manteniendo los mismos importes.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html
+
+### SOC-045 — Se excluyen los períodos impositivos no coincidentes con el año natural
+- Severidad: MEDIA por ausencia funcional; ALTA si se intenta eludir el bloqueo y utilizar una base de corte incorrecta.
+- Estado: LIMITACIÓN FUNCIONAL EXPLÍCITA CONFIRMADA.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: la interfaz informa que el simulador solo cubre períodos coincidentes con el año natural y el endpoint rechaza `noncalendar === true`. Sin embargo, la AEAT contempla expresamente para modalidad 40.3 el cálculo sobre la parte de base imponible correspondiente a los días transcurridos desde el inicio del período impositivo hasta el día anterior al inicio de cada período de ingreso (abril, octubre y diciembre).
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, apartado «Cálculo de la base del pago fraccionado», y manual práctico de Sociedades 2025.
+- Impacto: la herramienta no atiende a sociedades con ejercicio partido; no es un error de cuota para las solicitudes rechazadas, pero sí una carencia funcional relevante y no debe presentarse como calculadora universal.
+- Acción segura: mantener el rechazo y el aviso visibles hasta implementar fechas reales, cálculo por días y cortes de período. Nunca sustituirlo por una aproximación de meses.
+- Pruebas: ejercicios 1 julio–30 junio; 1 octubre–30 septiembre; pagos de abril, octubre y diciembre; año bisiesto; fechas límite y día anterior al inicio del período de ingreso.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html
+
+### SOC-046 — Modalidad 40.2: la anualización de períodos cortos se deja íntegramente a un dato manual
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA EN LA CALCULADORA GRATUITA.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`.
+- Evidencia: el usuario introduce una sola «Base del pago fraccionado», la duración del último período en meses y marca una casilla declarando que ya incorporó la parte proporcional de períodos anteriores. El cálculo aplica directamente el 18 % a ese importe. No recoge las cuotas de cada período anterior ni calcula la suma algebraica hasta cubrir al menos 365 días, ni el prorrateo del período más remoto cuando el conjunto supera 365 días.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, clave [01], que exige sumar algebraicamente las cuotas de los períodos impositivos considerados hasta abarcar un mínimo de 365 días y prorratear el período más remoto si se excede.
+- Impacto: el cálculo es correcto únicamente si el importe introducido ya ha sido calculado y revisado fuera de la herramienta. La casilla de confirmación no verifica el cálculo ni evita errores de anualización.
+- Acción segura: renombrar el campo como «Base 40.2 anualizada y previamente conciliada» y mantener el aviso; o desarrollar una tabla de períodos con fechas, cuotas y días computables para que el servidor realice la suma algebraica y el prorrateo. No inferir anualización a partir del número de meses.
+- Pruebas: período base de 365 días; períodos de 6, 9 y 11 meses; suma de dos períodos que supera 365 días; cuota negativa en período anterior; período remoto parcialmente computable; fusión y supuestos AIE/UTE.
+- Fuente: https://www3.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html, claves [01] y [03].
+
+## 41. Estado de la decimotercera fase
+
+La revisión de los componentes del Modelo 202 añade cuatro limitaciones concretas: ausencia de tramos de tipo múltiples en 40.3; selector de ejercicio no transmitido ni validado en backend; exclusión explícita de ejercicios partidos; y anualización manual no comprobada en 40.2. Se han contrastado con las instrucciones oficiales AEAT «Modelo 202. Instrucciones 2025 y siguientes».
+
+No se ha cambiado el motor, la interfaz ni la configuración de producción. Esta fase es documental y de auditoría. No se han ejecutado pruebas Deno, integración Supabase, pruebas de navegador ni validación de liquidaciones reales. Los hallazgos no equivalen a una certificación fiscal del simulador.
