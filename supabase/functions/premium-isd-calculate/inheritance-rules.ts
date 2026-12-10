@@ -44,13 +44,16 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
   if (x.insurance > 0n) {
     throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
   }
-  if (x.share < 0n || x.share > 10000n) {
-    throw new Error("La participación debe estar comprendida entre el 0 % y el 100 %.");
+  if (x.share <= 0n || x.share > 10000n) {
+    throw new Error("La participación individual debe ser superior al 0 % y no puede superar el 100 %.");
   }
   const mass = x.assets;
   const individual = divRound(mass * x.share, 10000n);
-  const reduction = x.group === "I" || x.group === "II"
+  const statutoryReduction = x.group === "I" || x.group === "II"
     ? 100000000n
     : x.group === "III" ? 1000000n : 0n;
+  // Report the reduction actually applied, never a nominal amount above
+  // the beneficiary's individual acquisition.
+  const reduction = individual < statutoryReduction ? individual : statutoryReduction;
   return { mass, individual, reduction };
 }
