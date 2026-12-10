@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Andalucía
 
-Estado: revisión normativa y funcional en curso. No se considera implementada ninguna deducción por el mero hecho de estar documentada.
+Estado: revisión normativa y funcional en curso. Las 17 deducciones están implementadas en la rama para el alcance Premium limitado, incluida la asistencia a personas con discapacidad; queda pendiente ejecutar la suite Node completa y validar todos los casos en Renta WEB.
 
 ## Fuentes oficiales
 
@@ -276,3 +276,9 @@ Fuente: AEAT, «Por cantidades invertidas en el alquiler de la vivienda habitual
 La implementación Premium se ha ajustado en dos puntos confirmados por el Manual AEAT 2025: (1) las personas con discapacidad reconocida pueden cumplir el requisito subjetivo de acceso a la deducción aunque tengan 35 años o más, sin necesidad de acreditar además la condición de víctima; (2) el límite máximo asciende a 1.500 € para estos contribuyentes, frente a 1.200 € general. Se mantienen los requisitos de vivienda habitual, titularidad del contrato, NIF del arrendador y base imponible general + ahorro ≤25.000 € en individual. El módulo continúa limitado a edades 18–64, por lo que no cubre la categoría legal de mayores de 65 años.
 
 Fuente: AEAT, Manual práctico de Renta 2025, «Por cantidades invertidas en el alquiler de la vivienda habitual»: https://sede.agenciatributaria.gob.es/Sede/eu_es/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/cantidades-invertidas-alquiler-vivienda-habitual.html
+
+## Corrección de integración: asistencia a personas con discapacidad
+
+La fórmula del backend ya contemplaba la deducción de 100 € por cada ascendiente/descendiente con derecho al mínimo por discapacidad y el 20% de la cuota fija de Seguridad Social por cuenta del empleador cuando la persona genera el mínimo por gastos de asistencia, con límite de 500 €. La revisión detectó que faltaban los controles de captura en la interfaz y el envío de arrays al backend. Se han añadido edades, grados de discapacidad y necesidad de asistencia para cada descendiente/ascendiente, confirmación de derecho íntegro sin prorrateo, cuota fija y CCC. También se ha corregido la condición para que el grado ≥65% cuente automáticamente como necesidad de asistencia a efectos del segundo componente. Se incorpora la confirmación de que, si se aplican ambas deducciones de personal de hogar, son empleados distintos.
+
+Referencia oficial: AEAT, Modelo 100 2025, apartado 10.1.8, casillas 0858, 0859 y 0860: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_1-andalucia/10_1_8-asistencia-personas-discapacidad.html
