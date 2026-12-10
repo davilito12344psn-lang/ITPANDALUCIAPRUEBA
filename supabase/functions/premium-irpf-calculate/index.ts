@@ -75,7 +75,7 @@ Deno.serve(async(req:Request)=>{
   let unsupported="";
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
-  else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants)||children<0||children>10||ascendants<0||ascendants>10||!Number.isInteger(andaluciaCeliacMembers)||andaluciaCeliacMembers<0||andaluciaCeliacMembers>22||andaluciaCeliacMembers>1+children+ascendants+(andaluciaCeliacSpouseIncluded?1:0)||!["no","33-64","65+"].includes(disability))unsupported="La edad, los familiares y el número de personas con celiaquía deben ser números enteros dentro de los límites indicados.";
+  else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants)||children<0||children>10||ascendants<0||ascendants>10||!Number.isInteger(asturiasCeliacMembers)||asturiasCeliacMembers<0||asturiasCeliacMembers>1||!Number.isInteger(andaluciaCeliacMembers)||andaluciaCeliacMembers<0||andaluciaCeliacMembers>22||andaluciaCeliacMembers>1+children+ascendants+(andaluciaCeliacSpouseIncluded?1:0)||!["no","33-64","65+"].includes(disability))unsupported="La edad, los familiares y el número de personas con celiaquía deben ser números enteros dentro de los límites indicados.";
   else if(asturiasCeliacMembers>0&&(community!=="Asturias"||asturiasCeliacMembers!==1||!asturiasCeliacEligible||!asturiasCeliacMedicalId||asturiasCeliacMedicalId.length>30||!/^[A-Za-z0-9./-]+$/.test(asturiasCeliacMedicalId)))unsupported="La deducción asturiana por celiaquía en esta versión solo admite el diagnóstico del propio contribuyente, con gastos efectivamente satisfechos e informe médico oficial y CNP/número de colegiado identificable.";
    else if(asturiasCeliacEligible&&asturiasCeliacMembers!==1)unsupported="Marca la deducción por celiaquía solo si el contribuyente tiene diagnóstico definitivo y ha satisfecho gastos asociados.";
   else if(aragonExtremeResidenceEligible&&community!=="Aragón")unsupported="La deducción por residencia en asentamiento de riesgo extremo solo corresponde a residentes en Aragón.";
@@ -204,6 +204,7 @@ Deno.serve(async(req:Request)=>{
   const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
   const grossQuota=round2(stateQuota+regionalQuota);
    const asturiasCeliacDeduction=community==="Asturias"&&asturiasCeliacMembers===1&&asturiasCeliacEligible&&net<=35000?100:0;
+    if(asturiasCeliacDeduction>regionalQuota)return reply({status:"unsupported",message:"La deducción asturiana supera la cuota íntegra autonómica disponible; no se aplica un reparto parcial."});
   const aragonEcologicalDonationDeduction=community==="Aragón"&&aragonEcologicalDonationEligible?round2(Math.min(aragonEcologicalDonations*.20,regionalQuota*.10)):0;
    const aragonMabDeduction=community==="Aragón"&&aragonMabEligible?round2(Math.min((aragonMabInvestment1+aragonMabInvestment2)*.20,10000)):0;
    const aragonOver70Deduction=community==="Aragón"&&age>=70&&net<=23000?75:0;
