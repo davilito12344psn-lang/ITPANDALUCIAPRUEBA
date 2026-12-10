@@ -6,6 +6,7 @@ on:
       - "calculadora-303.html"
       - "calculadora-303-free-preview.js"
       - "calculadora-303-server.js"
+      - "tests/modelo303-payload.test.mjs"
       - "calculadora-303-ui.js"
       - "supabase/functions/premium-modelo303-calculate/index.ts"
       - ".github/workflows/modelo303-check.yml"
