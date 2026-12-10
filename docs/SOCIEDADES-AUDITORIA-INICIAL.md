@@ -937,3 +937,22 @@ La revisión ha sido estática. No se ha modificado código funcional, no se ha 
 La inspección adicional del endpoint ha afinado SOC-058 para no atribuirle un defecto que no existe en servidor. La función Premium utiliza `n(x.turnover,"INCN")`, que rechaza valores ausentes, no numéricos, infinitos, negativos o superiores al máximo. El defecto se origina antes: el cliente convierte un campo vacío en `0` al construir el payload, por lo que el servidor no puede distinguirlo de un INCN real igual a cero. La ruta gratuita también convierte vacío a cero y no rechaza explícitamente valores negativos. Se mantiene SOC-058, limitado a esos defectos de interfaz/flujo gratuito y pérdida de presencia del dato en el payload Premium.
 
 Esta precisión reduce el alcance del hallazgo: no se considera vulnerada la validación numérica del endpoint. La corrección propuesta es conservar la ausencia como ausencia y bloquear el cálculo en ambas interfaces si no se ha informado INCN. No se ha modificado código funcional ni desplegado.
+
+
+### SOC-059 — Las bases del Modelo 202 admiten ausencia de dato como base cero
+- Severidad: MEDIA-BAJA; riesgo de resultado orientativo engañoso, no defecto cuando la base cero es real.
+- Estado: LIMITACIÓN DE VALIDACIÓN CONFIRMADA EN LA INTERFAZ.
+- Componentes: `calculadora-202.html` y `calculadora-202.js`.
+- Evidencia: los campos `m202-base402` y `m202-base403` se inicializan a `value="0"`; al construir valores, el cliente utiliza `Number(input.value)`. No existe una comprobación de que el usuario haya informado expresamente la base. En 40.2, una base vacía puede convertirse en cero y mostrar pago cero; en Premium 40.3, una base 403 vacía se envía como cero, que el endpoint acepta como número válido. Cero puede ser un importe fiscal real, por lo que la solución no debe prohibirlo, sino distinguir entre cero declarado y dato omitido.
+- Impacto: una omisión puede confundirse con una base realmente nula y producir una estimación de pago cero, sin advertir al usuario de que faltan datos.
+- Acción segura: quitar valores cero preestablecidos en campos de datos que requieren declaración expresa; comprobar que el texto del campo no está vacío antes de convertir; permitir cero explícito; en 40.3 validar la presencia de base, tipo y magnitudes obligatorias aunque su valor real sea cero. Los importes opcionales solo deben asumir cero cuando se indique expresamente que no existen.
+- Pruebas: base vacía, cero introducido explícitamente, base positiva, espacios, formato inválido, y comprobar bloqueo/continuidad correcta en ambas modalidades.
+- No se ha modificado código funcional ni desplegado.
+
+## 24. Estado de la vigesimocuarta fase — presencia de bases de cálculo
+
+Se registra SOC-059 al comprobar que los campos de base del Modelo 202 parten de cero y el cliente convierte automáticamente una entrada vacía en cero. El servidor acepta correctamente el cero numérico, pero no puede saber si fue introducido deliberadamente o generado por el cliente. Se recomienda exigir presencia expresa sin impedir bases realmente nulas. Esta incidencia es distinta de SOC-058: SOC-058 afecta al INCN que determina la modalidad; SOC-059 afecta a la base concreta sobre la que se calcula el pago.
+
+En la misma fase se ha contrastado la instrucción oficial del Modelo 202: para la modalidad 40.2, la cantidad a ingresar se expresa con dos decimales y el medio céntimo exacto se redondea hacia arriba. Esto confirma la regla documentada en SOC-056. Para el Modelo 200, la fuente consultada no ha permitido confirmar una regla general idéntica para todas las casillas; SOC-057 permanece pendiente de confirmación por casilla y ejercicio. No se trasladará automáticamente el criterio del Modelo 202 al Modelo 200.
+
+La revisión ha sido estática y documental. No se ha modificado código funcional, no se ha desplegado y no se han ejecutado pruebas de integración o navegador.
