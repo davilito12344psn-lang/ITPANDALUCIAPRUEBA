@@ -104,6 +104,7 @@ Deno.serve(async(req:Request)=>{
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
    if(x.giftHousingPurchase===true){
     if(x.giftCash!==true)throw new Error("La reducción del artículo 32 solo se aplica a donaciones de dinero.");
+    if(group!=="I"&&group!=="II")throw new Error("La reducción del artículo 32 exige parentesco de ascendiente a descendiente o equiparado (grupos I o II).");
     const condition=x.housingRecipientQualifies!==true?"none":x.housingRecipientDisability===true?"disability":"other_qualifying_condition";
     const housing=calculateDonationForHabitualHomePurchase({
      date,
