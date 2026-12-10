@@ -9,6 +9,9 @@ test("site activity uses the atomic database RPC, not a split count and insert",
   assert.match(trackBlock, /admin\.rpc\("record_site_activity_event"/);
   assert.doesNotMatch(trackBlock, /count:\s*"exact"/);
   assert.doesNotMatch(trackBlock, /\.insert\(/);
+  assert.match(endpoint, /error instanceof RequestBodyTooLargeError/);
+  assert.match(trackBlock, /recorded !== true[\s\S]*429/);
+  assert.match(trackBlock, /recordError[\s\S]*503/);
 });
 
 test("migration serializes each user and enforces the rolling quota inside the insert transaction", async () => {
