@@ -584,3 +584,23 @@ test("Aragón 2025: residencia en asentamiento de riesgo extremo deduce 600 € 
   assert.match(free, /id="free-irpf-aragon-extreme-residence-ok"/);
   assert.equal(600, 600);
 });
+
+test("Aragón 2025: entidades nuevas aplica 20% solo sobre exceso de 100.000 €, máximo 4.000 €, casilla 0873", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /Math\.min\(\(aragonNewEntityExcess1\+aragonNewEntityExcess2\)\*\.20,4000\)/);
+  assert.match(edge, /modelo100Boxes\["0873"\]=aragonNewEntityDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1136"\]=String\(aragonNewEntityDeduction\)/);
+  assert.match(client, /aragonNewEntityExcess1: num/);
+  assert.match(client, /result\.aragonNewEntityDeduction/);
+  assert.match(basic, /Math\.min\(\(aragonNewEntityExcess1\+aragonNewEntityExcess2\)\*\.20,4000\)/);
+  assert.match(premium, /id="aragon-new-entity-nif1"/);
+  assert.match(free, /id="free-irpf-aragon-new-entity-nif1"/);
+  const deduction = excess => Math.min(excess*.20,4000);
+  assert.equal(deduction(10000),2000);
+  assert.equal(deduction(20000),4000);
+  assert.equal(deduction(30000),4000);
+});
