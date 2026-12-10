@@ -141,3 +141,7 @@ Se ha incorporado a Básica y Premium la deducción de la disposición adicional
 - En el alcance actual no existen otras rentas no exentas, porque el motor bloquea cualquier renta distinta del salario; por tanto, el umbral de 6.500 € queda satisfecho en los casos aceptados.
 
 Fuente oficial: Manual práctico de Renta 2025, capítulo 18, «Deducción por obtención de rendimientos del trabajo»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo.html
+
+## Integración de permisos del rango Profesional
+
+Se ha detectado que el acceso a la zona Premium y la Edge Function de cálculo solo comprobaban el campo de membresía nivel=premium. El rango profesional es jerárquicamente superior y puede ser asignado mediante el campo perfiles.rango; si solo se cambia ese rango, la interfaz y el backend rechazaban al profesional. Se corrige el acceso para que perfiles.rango='profesional' herede las herramientas Premium, manteniendo el control MFA AAL2 obligatorio para administradores/propietarios y sin conceder privilegios administrativos al rango profesional. La corrección queda limitada a los dos puntos de acceso Premium; la gestión global de rangos no se modifica en este trabajo.
