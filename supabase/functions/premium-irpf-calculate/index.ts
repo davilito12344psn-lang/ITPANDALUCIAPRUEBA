@@ -24,7 +24,7 @@ const regional:Record<string,[number,number][]>={
 "La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
 "Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]
 };
-const regionalMinimum:Record<string,number>={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105};
+const regionalMinimum:Record<string,number>={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105,"Ceuta":5550,"Melilla":5550};
 function round2(value:number){return Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;}
 function progressive(base:number,scale:[number,number][]){let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;}
 function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return round2(7302-1.75*(rnt-14852));if(rnt<19747.5)return round2(2364.34-1.14*(rnt-17673.52));return 0;}
@@ -43,7 +43,7 @@ Deno.serve(async(req:Request)=>{
  else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
  let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
  try{
-  const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability);
+  const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability),incomeCeutaMelilla=x.incomeCeutaMelilla===true;
   const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100),ascendants=num(x.ascendants,"ascendientes",100);
   const salary=num(x.salary,"salario"),species=num(x.species,"retribuciones en especie"),ss=num(x.socialSecurity,"Seguridad Social"),withheld=num(x.withheld,"retenciones");
   const otherIds=["capital","rentals","business","gains","contributions","donations"];
@@ -52,7 +52,7 @@ Deno.serve(async(req:Request)=>{
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
   else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants))unsupported="La edad y el número de descendientes y ascendientes deben ser números enteros.";
-  else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
+  else if(incomeCeutaMelilla && community!=="Ceuta" && community!=="Melilla")unsupported="La confirmación de trabajo realizado en Ceuta/Melilla solo es válida si resides en una de esas ciudades.";\n  else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
   else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
   else if(children!==0||ascendants!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes, ascendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
@@ -71,8 +71,8 @@ Deno.serve(async(req:Request)=>{
   const stateQuota=round2(Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale)));
   const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
   const grossQuota=round2(stateQuota+regionalQuota);
-  const balance=round2(grossQuota-withheld);
-  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,withheld,balance,
-   message:"Cálculo de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. No incluye deducciones estatales/autonómicas, cuota del ahorro, pagos fraccionados, tributación conjunta ni otras especialidades. No es una declaración Modelo 100 completa."});
+  const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;\n  const balance=round2(grossQuota-ceutaMelillaDeduction-withheld);
+  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,ceutaMelillaDeduction,withheld,balance,
+   message:"Cálculo de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. En Ceuta/Melilla aplica la escala especial 2025 y, si se confirma que el trabajo se realizó efectivamente en esa ciudad, la deducción del 60% sobre la cuota correspondiente a esa renta. No se calcula la extensión por residencia de tres años ni el requisito patrimonial para rentas obtenidas fuera. No incluye otras deducciones, cuota del ahorro ni Modelo 100 completo."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
 });
