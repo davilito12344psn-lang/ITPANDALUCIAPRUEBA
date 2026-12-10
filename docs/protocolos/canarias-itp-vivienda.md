@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.17 — confirmación TPO obligatoria también en gratuita; 42 pruebas
+**Versión:** 1.18 — regresión de casillas no premarcadas en gratuita; 42 pruebas
 **Fecha de revisión:** 10-12-2026  
 **Estado:** módulo autonómico y suite de 42 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
@@ -440,3 +440,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se incorpora una prueba estática de integración y bloqueo.
 - Suite definida: **42 pruebas**; pendiente ejecución CI verificable.
 - Commits: `b9cbc46576cef7d1689c1f4a674c285a5f7b2d31`, `3c21b4ae93c173e748627779f3f55678b7f36538` y `696595ad9fa673b95f96243d73ec02f451d2c7c2`.
+
+
+### Estado inicial seguro de confirmaciones gratuitas — 10/12/2026
+- Las regresiones de la calculadora gratuita verifican expresamente que ni la confirmación de sujeción a TPO ni la confirmación de pleno dominio/anejos aparecen premarcadas.
+- La suite se mantiene en **42 pruebas**; se refuerzan las aserciones de dos pruebas existentes.
+- Commit: `da608a1e20b2ac1972eb2b4561cdd08fd62d3b34`.
