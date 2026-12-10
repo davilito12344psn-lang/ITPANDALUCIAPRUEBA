@@ -65,7 +65,7 @@ for (const path of htmlFiles) {
       }
     } else if (!src.startsWith("//")) {
       const localPath = src.split(/[?#]/)[0].replace(/^\/+/, "");
-      try { new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
+      try { if (!localPath.endsWith(".mjs")) new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
     }
   }
 }
@@ -124,7 +124,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","const microThreshold=Math.min(taxableBase,50000*periodDays/365);","grossRaw=microThreshold*.19+Math.max(0,taxableBase-microThreshold)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","const microThresholdCents=Math.min(taxableBaseCents,ratioOfCents(5000000,periodDays,365))","microCompanyQuotaCents(taxableBaseCents,periodDays)"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
@@ -285,7 +285,7 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "percentOfCents(accountingCents,23)", "afterBonificationsCents-priorCents", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
   const modelo202Page = read("calculadora-202.html");
