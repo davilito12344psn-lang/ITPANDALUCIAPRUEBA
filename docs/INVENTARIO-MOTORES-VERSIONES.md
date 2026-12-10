@@ -84,7 +84,7 @@ Son etiquetas de recursos HTML. **No existe evidencia suficiente para afirmar qu
 
 Para identificar exactamente el estado del código, utilizar el commit de Git:
 
-`e7e617093a3a43d2725d1e279ca645dd6c8cf6b2` (rama `main`, último commit observado el 10/12/2026 04:01:46 UTC).
+`379f172fc6a86047e7e93d9390e3a60f033c4f36` (rama `main`, último commit observado el 10/12/2026 04:02:56 UTC).
 
 La versión publicada en GitHub Pages debe comprobarse por separado mediante el despliegue y el commit asociado. No se debe asumir que coincide con el último commit de `main`.
 
@@ -158,9 +158,8 @@ Por tanto, hay tres funciones desplegadas sin fuente localizada en esas rutas de
 
 ## 10. Verificación de GitHub Actions y GitHub Pages
 
-- Último commit observado en `main`: `e7e617093a3a43d2725d1e279ca645dd6c8cf6b2`, mensaje `Validate full property value against acquired taxable base`.
-- En ese commit, `Security audit` finalizó con resultado `success`.
-- `CodeQL security analysis` figuraba `pending` en el momento de la consulta.
+- Último commit observado en `main`: `379f172fc6a86047e7e93d9390e3a60f033c4f36`, mensaje `Add private site activity audit dashboard`.
+- En ese commit, `Security audit` y `CodeQL security analysis` finalizaron con resultado `success`.
 - Para el commit del inventario `bb053265b2888ee8a1b8c0f3e5ead88d70fe6770`, los workflows `CodeQL security analysis` y `Security audit` asociados a `pull_request` finalizaron con `success`.
 - No se ha obtenido evidencia concluyente del deployment de GitHub Pages ni del SHA exacto publicado. El endpoint de la página pública no pudo recuperarse en esta comprobación y los workflows consultados no proporcionaron un despliegue Pages asociado. Por tanto, **versión/SHA publicado en Pages: pendiente de verificar**. No debe equipararse automáticamente con el último commit de `main`.
 
