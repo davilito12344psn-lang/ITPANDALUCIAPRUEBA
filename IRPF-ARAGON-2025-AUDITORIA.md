@@ -210,7 +210,7 @@ Fuente: AEAT, modelo 100, información adicional del arrendamiento por dación e
 
 ### Pruebas automatizadas
 
-El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **42 pruebas superadas, 0 fallos**. Incluye regresiones de las diez deducciones Premium (nueve en Básica), mínimos de ascendientes, los datos auxiliares de los anexos B.11/B.12 y la identificación fiscal extranjera del arrendador.
+El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **46 pruebas superadas, 0 fallos**. Incluye regresiones de las diez deducciones Premium (nueve en Básica), mínimos de ascendientes, los datos auxiliares de los anexos B.11/B.12 y la identificación fiscal extranjera del arrendador.
 
 ### Implementación verificada: vivienda habitual en núcleos rurales
 
@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 42 pruebas y la última ejecución ha finalizado con 42 correctas y 0 fallos en Node 22. Incluye las once deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
+La suite CI de la rama contiene 46 pruebas y la última ejecución ha finalizado con 46 correctas y 0 fallos en Node 22. Incluye las once deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
