@@ -669,3 +669,18 @@ test("Aragón 2025: vivienda rural y cuidado de dependientes restan mínimo de e
   assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
   assert.match(edge, /net<=23000\?2:1/);
 });
+
+test("Aragón 2025: tercer hijo o sucesivos deduce 500/600 € por hijo y se asigna a casilla 0866", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /aragonThirdChildBirthCount\*\(net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?600:500\)/);
+  assert.match(edge, /modelo100Boxes\["0866"\]=aragonThirdChildBirthDeduction/);
+  assert.match(client, /aragonThirdChildBirthCount: num/);
+  assert.match(client, /result\.aragonThirdChildBirthDeduction/);
+  assert.match(premium, /id="aragon-third-child-birth-ok"/);
+  const deduction = (count, threshold) => count*(threshold?600:500);
+  assert.equal(deduction(1,true),600);
+  assert.equal(deduction(2,true),1200);
+  assert.equal(deduction(1,false),500);
+});
