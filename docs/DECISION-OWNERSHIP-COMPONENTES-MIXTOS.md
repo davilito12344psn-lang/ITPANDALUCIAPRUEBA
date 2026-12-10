@@ -94,6 +94,34 @@ La propiedad se divide por responsabilidad:
 
 No se atribuye todo el archivo a PLAT-VEH-DATA ni todo a TAX-ITP-VEH. El detector deberá identificar bloques/funciones o detenerse si no puede hacerlo.
 
+
+## 3.9 Descomposición por funciones de app.js
+
+La inspección de `app.js` (797 líneas) confirma que el archivo contiene varios módulos. El detector no puede tratarlo como un único propietario:
+
+| Función / bloque | Propietario |
+|---|---|
+| `recordSiteActivity()` | PLAT-AUDIT |
+| `setAuthMessage()`, `ensureAuthUI()`, `openAuth()`, `closeAuth()`, `setAuthMode()`, `submitAuth()`, `refreshProfile()` | PLAT-AUTH |
+| `getVerifiedServerAccess()`, `updateProtectedAreas()` | PLAT-AUTH (puerta de acceso y permisos Premium) |
+| `renderClientWorkspace()` | Composición de cuenta; atribuir por el submódulo que renderiza, no por el wrapper |
+| `renderCaseTracking()` | Candidato PLAT-CASE |
+| `loadNotices()` | PLAT-NOTIFY |
+| `loadMessages()` | Candidato PLAT-COMMS |
+| `initBudgetRequestForm()` | PLAT-NOTIFY para la solicitud enviada; posible dominio comercial pendiente si evoluciona a contratación |
+| `renderOwnerMemberManagement()` | PLAT-AUTH |
+| `initAuth()`, `loadSupabase()` | PLAT-AUTH para sesión/cliente; cambios de carga global pueden ser PLAT-SHELL si no alteran reglas de acceso |
+| `initializeSite()` y listeners de navegación/UX | Candidato PLAT-SHELL, salvo que un bloque sea atribuible a un servicio concreto |
+
+Las funciones de renderizado pueden contener consultas y operaciones pertenecientes a otros dominios. La asignación anterior es una primera separación por responsabilidad; debe confirmarse al revisar diffs por función antes de activar el detector.
+
+## 3.10 Modelos complementarios y página de inicio
+
+- `modelos-complementarios.js` es un único archivo que contiene simulaciones independientes de los modelos 111, 115, 180, 190, 390, 347, 349, 720 y 036. No atribuir todo el archivo a IVA ni a IRPF. Cada formulario/función debe quedar identificado por su ID y su obligación; se mantiene un agrupador técnico pendiente hasta separar y probar cada bloque.
+- El bloque del Modelo 390 es resumen anual de IVA, pero no equivale por sí solo al motor de liquidación trimestral Modelo 303.
+- Modelos 111/115/180/190 son obligaciones de retenciones; 347 y 349 tienen obligaciones informativas distintas; 720 y 036 son procedimientos censales/informativos diferenciados.
+- `index.html` contiene un estimador gratuito de ITP de vehículos (`#home-itp-quick`, `#home-itp-calculate`) que pertenece a TAX-ITP-VEH. El slider, navegación, tarjetas y presentación general pertenecen al shell. No atribuir toda la página a ITP vehículos.
+
 ## 4. Candidatos de código canónico
 
 | Código candidato | Dominio | Estado |
