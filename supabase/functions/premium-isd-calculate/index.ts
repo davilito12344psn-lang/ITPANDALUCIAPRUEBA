@@ -30,7 +30,7 @@ Deno.serve(async(req:Request)=>{
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   if(x.territoryReviewed!==true)throw new Error("Confirma que has verificado que el punto de conexión atribuye la competencia a Andalucía. Deben revisarse residencia habitual, ubicación de inmuebles, residencia del donante o causante y posibles elementos internacionales o forales.");
-  const disability=x.disability===true;if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales y que no se aplica ninguna no contemplada por este simulador. Si puede aplicarse una reducción por vivienda habitual, empresa, participaciones, explotaciones agrarias, discapacidad u otra, solicita revisión individual.");if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
+  if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales no implementadas (vivienda habitual, empresa, participaciones, explotaciones agrarias u otras). La discapacidad se declara individualmente por heredero.");
   if(x.historyReviewed!==true)throw new Error("Confirma que has revisado y declarado el historial completo de transmisiones gratuitas anteriores.");
   const transferRecordsRaw=x.transferHistory??[];
   if(!Array.isArray(transferRecordsRaw)||transferRecordsRaw.length>100)throw new Error("El historial debe contener como máximo 100 operaciones.");
@@ -65,7 +65,10 @@ Deno.serve(async(req:Request)=>{
      if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Heredero no válido en la posición "+(index+1)+".");
      const beneficiary=item as Record<string,unknown>;
      if(typeof beneficiary.name!=="string"||typeof beneficiary.group!=="string")throw new Error("Cada heredero debe incluir nombre y grupo de parentesco.");
-     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100)};
+     const disabilityGrade=beneficiary.disabilityGrade;
+     if(disabilityGrade!==0&&disabilityGrade!==33&&disabilityGrade!==65)throw new Error("Cada heredero debe indicar un grado de discapacidad válido (0, 33 o 65).");
+     if(typeof beneficiary.disabilityEvidenceReviewed!=="boolean")throw new Error("Cada heredero debe indicar si dispone de acreditación de discapacidad revisada.");
+     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100),disabilityGrade,disabilityEvidenceReviewed:beneficiary.disabilityEvidenceReviewed};
     }),
    });
    estateBeforeLegacies=inventory.total;mass=inventory.total;
@@ -84,6 +87,8 @@ Deno.serve(async(req:Request)=>{
     return {
      name:beneficiary.name,group:beneficiary.group,share:Number(beneficiary.share)/100,
      individual:asEuros(beneficiary.individual),reduction:asEuros(beneficiary.reduction),
+     kinshipReduction:asEuros(beneficiary.kinshipReduction),disabilityReduction:asEuros(beneficiary.disabilityReduction),
+     disabilityGrade:inputBeneficiaries[index]?.disabilityGrade??0,
      taxable:asEuros(beneficiary.taxable),gross:asEuros(beneficiary.gross),
      coefficient:beneficiary.coefficient,preBonus:asEuros(effectivePreBonus),
      bonus:beneficiary.bonus/100,due:asEuros(effectiveDue),
