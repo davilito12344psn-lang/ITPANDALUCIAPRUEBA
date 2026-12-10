@@ -198,3 +198,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si no se confirma, se conserva el tipo general (6,5 %, o 7 % en subasta) y se explica el motivo; no se presume el requisito.
 - Prueba de regresión añadida para el escenario ordinario y el de subasta sin confirmación.
 - Fundamento: texto consolidado del Decreto Legislativo 1/2009, art. 31.1.a y f, redacción con efectos desde 1/1/2026.
+
+
+### Revisión de validaciones condicionales — 10/12/2026
+- La Edge Function solo exige renta familiar, renta por discapacidad/monoparentalidad y datos de edad/renta del art. 35 cuando la operación es vivienda habitual, existe participación elegible y se cumplen las condiciones previas que permiten considerar el beneficio.
+- La bonificación del 20 % del art. 35 queda condicionada primero a la posibilidad real del tipo del 5 % del art. 31; se evitan errores de bloqueo por datos que no afectan al supuesto.
+- Se incorporan pruebas de regresión estáticas para las condiciones de validación.
