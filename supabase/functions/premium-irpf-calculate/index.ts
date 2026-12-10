@@ -140,6 +140,7 @@ Deno.serve(async(req:Request)=>{
   const stateAscendantMinimum=ascendantsAges.reduce((sum,a,i)=>{const level=ascendantsDisabilityLevels[i],assist=ascendantsNeedsAssistance[i];return sum+(a>65?1150:0)+(a>75?1400:0)+(level==="33-64"?3000:level==="65+"?9000:0)+((level==="65+"||assist)?3000:0);},0);
   const regionalAscendantMinimum=community==="Andalucía"?ascendantsAges.reduce((sum,a,i)=>{const level=ascendantsDisabilityLevels[i],assist=ascendantsNeedsAssistance[i];return sum+(a>65?1200:0)+(a>75?1460:0)+(level==="33-64"?3130:level==="65+"?9390:0)+((level==="65+"||assist)?3130:0);},0):community==="Aragón"?stateAscendantMinimum:0;
   const aragonAgeMinimum=community==="Aragón"?((age>65?1150:0)+(age>75?1400:0)):0;
+   if(community==="Aragón"&&aragonDependentCareEligible&&net-5550-aragonAgeMinimum-stateDescendantMinimum>21000)return reply({status:"unsupported",message:"La deducción por cuidado de personas dependientes exige que la base imponible general + ahorro, menos el mínimo del contribuyente y el mínimo por descendientes, no supere 21.000 € en declaración individual."});
    const stateMinimum=Math.min(5550+aragonAgeMinimum+stateDisabilityMinimum+stateDisabilityAssistance+stateDescendantMinimum+stateAscendantMinimum,taxable);
   const regionMinimum=Math.min(regionalMinimum[community]+aragonAgeMinimum+regionalDisabilityMinimum+regionalDisabilityAssistance+regionalDescendantMinimum+regionalAscendantMinimum,taxable);
   const stateQuota=round2(Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale)));
@@ -149,13 +150,13 @@ Deno.serve(async(req:Request)=>{
    const aragonMabDeduction=community==="Aragón"&&aragonMabEligible?round2(Math.min((aragonMabInvestment1+aragonMabInvestment2)*.20,10000)):0;
    const aragonOver70Deduction=community==="Aragón"&&age>=70&&net<=23000?75:0;
    const aragonDationDeduction=community==="Aragón"&&aragonDationEligible&&net<=15000?round2(Math.min(aragonDationRent,4800)*.10):0;
-   const aragonRuralHomeDeduction=community==="Aragón"&&aragonRuralHomeEligible&&age<36&&net-5550<=21000?round2(Math.min(aragonRuralHomeAmount,9040)*.05):0;
+   const aragonRuralHomeDeduction=community==="Aragón"&&aragonRuralHomeEligible&&age<36&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000?round2(Math.min(aragonRuralHomeAmount,9040)*.05):0;
     const aragonSocialEconomyDeduction=community==="Aragón"&&aragonSocialEconomyEligible?round2(Math.min((aragonSocialEconomyInvestment1+aragonSocialEconomyInvestment2)*.20,4000)):0;
     const aragonTerrorismHomeDeduction=community==="Aragón"&&aragonTerrorismHomeEligible?round2(Math.min(aragonTerrorismHomeAmount,9040)*.03):0;
     const aragonExtremeResidenceDeduction=community==="Aragón"&&aragonExtremeResidenceEligible&&taxable<35000?600:0;
     const aragonNewEntityDeduction=community==="Aragón"&&aragonNewEntityEligible?round2(Math.min((aragonNewEntityExcess1+aragonNewEntityExcess2)*.20,4000)):0;
-    const aragonDependentCareDeduction=community==="Aragón"&&aragonDependentCareEligible&&ascendants===1&&net-5550<=21000?150:0;
-    const aragonSmallTownBirthDeduction=community==="Aragón"&&aragonSmallTownBirthEligible?round2((aragonSmallTownBirthFirstCount*100+aragonSmallTownBirthSecondCount*150)*(net-5550-aragonAgeMinimum-stateDescendantMinimum<=23000?2:1)):0;
+    const aragonDependentCareDeduction=community==="Aragón"&&aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000?150:0;
+    const aragonSmallTownBirthDeduction=community==="Aragón"&&aragonSmallTownBirthEligible?round2((aragonSmallTownBirthFirstCount*100+aragonSmallTownBirthSecondCount*150)*(net<=23000?2:1)):0;
    if(community==="Aragón"&&aragonEcologicalDonationDeduction+aragonMabDeduction+aragonOver70Deduction+aragonDationDeduction+aragonRuralHomeDeduction+aragonSocialEconomyDeduction+aragonTerrorismHomeDeduction+aragonExtremeResidenceDeduction+aragonNewEntityDeduction+aragonDependentCareDeduction+aragonSmallTownBirthDeduction>regionalQuota)return reply({status:"unsupported",message:"Las deducciones aragonesas introducidas superan la cuota íntegra autonómica disponible. No se asigna un reparto parcial ni un orden de prioridad."});
   const andaluciaHousingDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaHousingHabitualEligible&&andaluciaHousingHistoryAdjusted&&(age<35||andaluciaHousingProtected)?round2(Math.min(andaluciaHousingAmounts,9040)*.06):0;
   const andaluciaRentalDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaRentalHabitualEligible&&andaluciaRentalContractHolder&&andaluciaRentalLandlordNifAvailable&&(age<35||disability!=="no"||andaluciaRentalVictimEligible)?round2(Math.min(andaluciaRentalAmounts*.15,disability!=="no"?1500:1200)):0;
