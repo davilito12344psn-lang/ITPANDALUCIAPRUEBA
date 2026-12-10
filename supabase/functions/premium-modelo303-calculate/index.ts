@@ -36,7 +36,7 @@ async function readBody(req: Request) {
 }
 function amount(value: unknown, name: string, min = 0, max = 1000000000) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error("Importe no válido: " + name);
-  return Math.round(value * 100) / 100;
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 const flag = (value: unknown) => value === true;
 
