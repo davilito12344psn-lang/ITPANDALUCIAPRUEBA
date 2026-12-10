@@ -221,6 +221,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes('profile==="singleParent"&&canariasSingleParentTitle')&&engine.includes("canariasNoHome||canariasPriorHomeSold"), "El art. 33 bis exige ausencia de otra vivienda o transmisión en dos años.");
   assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro para calcular la renta del art. 35 conforme al art. 17.");
   assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar la base del ahorro separada para el art. 35.");
+  assert(html.includes("bases generales y del ahorro de todos los adquirentes"), "El formulario debe indicar que el art. 35 suma las bases de todos los compradores.");
   assert(html.includes('id="house-premium-canarias-bonus-age"') && html.includes('id="house-premium-age-wrap"'), "Canarias debe tener edad propia del contribuyente y ocultar la edad genérica.");
   assert(client.includes('canariasBonusAge: Number($("house-premium-canarias-bonus-age").value || 0)') && client.includes('ageWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la edad específica de Canarias y ocultar el campo genérico.");
   assert(client.includes('canariasSavingsIncome: Number($("house-premium-canarias-savings-income").value || -1)'), "El cliente debe enviar la base del ahorro al servidor.");
