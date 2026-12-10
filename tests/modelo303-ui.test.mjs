@@ -70,3 +70,37 @@ test("los modos no implementados se rechazan explícitamente, no calculan como r
   assert.match(server, /if \(regime !== "general"\) return reply\(\{ status: "unsupported_regime"/);
   assert.match(server, /if \(flag\(x\.rectifying\)\) return reply\(\{ status: "unsupported_rectification"/);
 });
+
+test("el clic de cálculo envía el payload real al servidor con opciones y bases", async () => {
+  const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, {
+    id, value: id === "year" ? "2026" : id === "period" ? "1T" : id === "regime" ? "general" : id === "territoryPercent" ? "75" : id === "deductiblePercent" ? "37.5" : id === "in21" ? "200" : "0",
+    checked: id === "jointTerritory", hidden: false, textContent: "", disabled: false, listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    checkValidity() { return true; }, reportValidity() {},
+    replaceChildren() {}, append() {}
+  }]));
+  let ready, sent;
+  const document = {
+    getElementById: id => elements.get(id) ?? null,
+    addEventListener: (name, fn) => { if (name === "DOMContentLoaded") ready = fn; },
+    createElement: () => ({ append() {}, textContent: "" })
+  };
+  const supabaseClient = { auth: { getSession: async () => ({ data: { session: { access_token: "test-session" } }, error: null }) } };
+  const fetch = async (_url, options) => {
+    sent = JSON.parse(options.body);
+    return { ok: true, json: async () => ({
+      status: "calculated", output21: 0, output10: 0, output4: 0, output165: 0, output153: 0,
+      recargo05: 0, recargo14: 0, recargo52: 0, recargo175: 0, recargo16: 0,
+      input21: 15.75, input10: 0, input4: 0, result: -15.75, outputTotal: 0, inputTotal: 15.75,
+      carry: 0, carryApplied: 0, carryRemaining: 0, importPending: 0, art80Adjustment: 0,
+      annualAdjustment: 0, fuelAdvance: 0, message: "OK", note: ""
+    }) };
+  };
+  vm.runInNewContext(client, { document, window: {}, Intl, Number, Math, fetch, supabaseClient, SUPABASE_URL: "https://example.invalid", SUPABASE_PUBLISHABLE_KEY: "test-key" });
+  ready();
+  await elements.get("calc303").listeners.click({ preventDefault() {}, stopImmediatePropagation() {} });
+  assert.equal(sent.jointTerritory, true);
+  assert.equal(sent.territoryPercent, 75);
+  assert.equal(sent.deductiblePercent, 37.5);
+  assert.equal(sent.input21, 200);
+});
