@@ -31,8 +31,8 @@ Deno.test("Cantabria AJD: tipo reducido 0,1 % hasta 300.000 y general sobre exce
 Deno.test("Cantabria AJD: discapacidad igual o superior al 65 % aplica 0,05 %", () => {
   const r = calculateCantabriaAjd({
     document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
-    habitualResidence: true, homeBenefit: "disability_65_or_more",
-    reducedRateRequestedInDeed: true, eligibilityCertified: true, coOwnershipShareRuleSatisfied: true,
+    habitualResidence: true, homeBenefit: "disability_65_or_more", coOwnership: false,
+    reducedRateRequestedInDeed: true, eligibilityCertified: true,
   });
   near(r.estimatedDue, 50, "Cuota discapacidad severa");
 });
@@ -95,7 +95,7 @@ Deno.test("Cantabria AJD: bloquea discapacidad en copropiedad sin acreditar la c
   try {
     calculateCantabriaAjd({
       document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
-      habitualResidence: true, homeBenefit: "disability_33_to_64",
+      habitualResidence: true, homeBenefit: "disability_33_to_64", coOwnership: true,
       reducedRateRequestedInDeed: true, eligibilityCertified: true,
     });
   } catch { blocked = true; }
@@ -112,4 +112,22 @@ Deno.test("Cantabria AJD: bloquea base distinta al valor del inmueble para aplic
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la base no reconciliada.");
+});
+
+Deno.test("Cantabria AJD: vivienda habitual ordinaria conserva el 1 % también sobre 300.000 €", () => {
+  const r = calculateCantabriaAjd({
+    document: "habitual_home", taxableBase: 350_000, propertyValue: 350_000,
+    habitualResidence: true, homeBenefit: "none",
+  });
+  near(r.estimatedDue, 3_500, "El tipo del 1 % se aplica sin dividir al 1,5 %");
+  near(r.generalQuota, 0, "No se aplica el límite de 300.000 € a este tipo");
+});
+
+Deno.test("Cantabria AJD: comprador único con discapacidad puede aplicar el tipo sin regla de copropiedad", () => {
+  const r = calculateCantabriaAjd({
+    document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
+    habitualResidence: true, homeBenefit: "disability_33_to_64", coOwnership: false,
+    reducedRateRequestedInDeed: true, eligibilityCertified: true,
+  });
+  near(r.estimatedDue, 100, "Tipo 0,1 % para discapacidad 33-64");
 });
