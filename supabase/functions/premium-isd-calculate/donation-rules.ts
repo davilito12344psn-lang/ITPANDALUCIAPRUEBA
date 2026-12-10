@@ -235,3 +235,50 @@ export function calculateDonationForBusinessCreationExpansion(
     100000000n,
   );
 }
+
+
+export interface DonationBusinessTransferInput {
+  date: string;
+  qualifyingNetValueCents: bigint;
+  recipientGroup: "I" | "II" | "III" | "IV";
+  donorExercisedActivityHabituallyPersonallyAndDirectly: boolean;
+  donorReceivedActivityIncome: boolean;
+  donorRetiredOrAbsolutelyIncapacitated: boolean;
+  qualifyingRelativeContinuesActivityIfDonorRetired: boolean;
+  recipientMaintainsAcquiredAssetsForThreeYears: boolean;
+  valuationReviewedUnderArticle11WealthTaxLaw: boolean;
+  groupIVEmploymentOrServiceContractCurrent: boolean;
+  groupIVEmploymentOrServiceSeniorityYears: number;
+  groupIVManagementResponsibilityYears: number;
+  groupIVManagementEvidenceReviewed: boolean;
+}
+
+/** Article 35, Law 5/2021: inter vivos acquisition of an individual business or professional practice. */
+export function calculateDonationOfIndividualBusiness(
+  x: DonationBusinessTransferInput,
+): AndalusianDonationReductionResult {
+  const valid = isValidIsoDate(x.date)
+    && x.date >= ANDALUSIA_DONATION_REDUCTION_START
+    && x.qualifyingNetValueCents > 0n;
+  const groupIVEligible = x.recipientGroup !== "IV" || (
+    x.groupIVEmploymentOrServiceContractCurrent
+    && x.groupIVEmploymentOrServiceSeniorityYears >= 5
+    && x.groupIVManagementResponsibilityYears >= 3
+    && x.groupIVManagementEvidenceReviewed
+  );
+  const activityEligible = x.donorExercisedActivityHabituallyPersonallyAndDirectly
+    && x.donorReceivedActivityIncome
+    && (!x.donorRetiredOrAbsolutelyIncapacitated || x.qualifyingRelativeContinuesActivityIfDonorRetired);
+  const eligible = valid && groupIVEligible && activityEligible
+    && x.recipientMaintainsAcquiredAssetsForThreeYears
+    && x.valuationReviewedUnderArticle11WealthTaxLaw;
+  if (!eligible) {
+    return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
+  }
+  return {
+    eligible: true,
+    eligibleBaseCents: x.qualifyingNetValueCents,
+    reductionCents: (x.qualifyingNetValueCents * 99n + 50n) / 100n,
+    remainingCapCents: x.qualifyingNetValueCents,
+  };
+}
