@@ -43,3 +43,5 @@ jobs:
         run: node scripts/site-activity-staging-smoke.mjs
       - name: Verify moderation requires a user JWT
         run: node scripts/admin-moderation-staging-smoke.mjs
+      - name: Verify premium ISD requires a user JWT
+        run: node scripts/premium-isd-staging-smoke.mjs
