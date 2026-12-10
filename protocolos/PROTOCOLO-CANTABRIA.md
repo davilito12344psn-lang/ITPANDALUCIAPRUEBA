@@ -577,3 +577,20 @@ Se ha conectado el motor regional aislado con la Edge Function autenticada `prem
 - La deducción de tasa de valoración previa y los supuestos especiales no se capturan en la pantalla.
 - No se ha desplegado la Edge Function ni publicado GitHub Pages; el cambio solo está en la rama/PR.
 - La PR sigue en borrador y no fusionada. Se requiere revisión del coordinador, reconciliación con `main` y autorización antes de integrar/desplegar.
+
+
+## 33. Edge Function autenticada para AJD Cantabria (10/12/2026)
+
+Se ha creado `supabase/functions/premium-ajd-calculate/index.ts`, con verificación de sesión, nivel Premium/Admin, MFA obligatorio para administradores, límites de cuerpo, CORS restringido al sitio y respuestas sin caché. El endpoint solo admite `region=cantabria` y llama al motor `calculateCantabriaAjd`; no acepta jurisdicciones distintas.
+
+La validación de la carga se ha separado en `premium-ajd-calculate/validation.ts` y dispone de pruebas propias para: cálculo general del 1,5 %, rechazo de otra comunidad, rechazo de importes negativos y rechazo de importes inmobiliarios con tipo incorrecto.
+
+- Type-check del motor AJD y la Edge Function autenticada: **SUCCESS**.
+- Regresión del motor AJD + parser del endpoint: **32 passed / 0 failed**.
+- Ejecución: `48482383115`, commit `58db2c0687827cd5c083d89b61e30eeb2f02c7fc`.
+- La primera ejecución de las pruebas nuevas falló por una ruta relativa incorrecta en el import del test; se corrigió y la ejecución posterior terminó correctamente. Se conserva constancia del fallo inicial.
+
+### Pendiente AJD
+- No hay todavía formulario/pantalla Premium que recoja todos los datos y llame a este endpoint.
+- No se ha desplegado la función en Supabase.
+- Falta revisar jurídicamente el límite de 300.000 € en algunos regímenes empresariales y el tratamiento especial municipal.
