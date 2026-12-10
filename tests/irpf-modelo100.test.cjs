@@ -150,3 +150,12 @@ test("Basic y Premium mantienen las mismas 17 escalas y mínimos territoriales",
   assert.deepEqual(JSON.parse(JSON.stringify(basicScales)), JSON.parse(JSON.stringify(edgeScales)));\n  for (const [territory, bands] of Object.entries(basicScales)) {\n    assert.equal(bands[bands.length - 1][0], Infinity, territory + " debe terminar en tramo infinito");\n    for (let index = 1; index < bands.length; index++) assert.ok(bands[index][0] > bands[index - 1][0], territory + " debe tener límites crecientes");\n  }
   assert.deepEqual(JSON.parse(JSON.stringify(basicMinimums)), JSON.parse(JSON.stringify(edgeMinimums)));
 });
+
+test("La deducción por rentas de Ceuta/Melilla puede aplicarse residiendo en otra CCAA", () => {
+  const result = runBasicCase({ community: "Andalucía", cityWork: true });
+  assert.ok(result.output.some(line => line.includes("Cuota íntegra autonómica: 2391,95")));
+  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2908,47")));
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?/);
+  assert.doesNotMatch(edge, /incomeCeutaMelilla\s*&&\s*community/);
+});
