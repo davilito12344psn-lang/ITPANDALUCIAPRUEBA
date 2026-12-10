@@ -136,9 +136,19 @@ try {
   }
 } catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
 
+const planSubmitPath = "supabase/functions/plan-requests-submit/index.ts";
+try {
+  const planSubmit = read(planSubmitPath);
+  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "cf-connecting-ip", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
+    if (!planSubmit.includes(required)) fail(`${planSubmitPath}: missing public-form safety control ${required}`);
+  }
+  if (/franciscodavid|@gmail\\.com/.test(planSubmit)) fail(`${planSubmitPath}: owner notification address must be configured as a server secret, not committed`);
+  if (planSubmit.includes("x-forwarded-for")) fail(`${planSubmitPath}: untrusted forwarding header used for rate limiting`);
+} catch { fail(`${planSubmitPath}: missing version-controlled public plan request endpoint`); }
+
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts", "supabase/functions/plan-requests-admin/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
