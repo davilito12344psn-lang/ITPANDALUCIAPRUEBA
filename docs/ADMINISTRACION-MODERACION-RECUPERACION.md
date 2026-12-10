@@ -1,7 +1,7 @@
 # Administración: sanciones de cuentas y recuperación de archivos
 
-**Rama:** `admin-moderation-recovery`
-**Estado:** código y migración preparados para revisión. No desplegados ni aplicados en Supabase.
+**Rama:** `professional-case-workflow`
+**Estado:** migración aplicada en Supabase el 10/12/2026. El código web y las Edge Functions siguen preparados en la rama, sin publicar ni desplegar. El versionado de Storage permanece desactivado.
 **Acceso:** CREADOR o ADMINISTRADOR con MFA AAL2.
 **Protección de jerarquía:** el usuario registrado como CREADOR en `owner_registry` no puede ser suspendido desde este módulo.
 
@@ -42,6 +42,8 @@ La activación del versionado incrementa el uso de almacenamiento. Aunque puede 
 
 ## 3. Migración de base de datos
 
+**Estado: aplicada y registrada en el historial de migraciones de Supabase.**
+
 Archivo:
 `supabase/migrations/20261210110000_admin_moderation_and_storage_recovery.sql`
 
@@ -62,10 +64,10 @@ Las funciones necesitan las variables de entorno estándar de Supabase `SUPABASE
 
 ## 5. Orden de despliegue y pruebas obligatorias
 
-1. Revisar la migración en entorno de desarrollo y ejecutar asesores de seguridad.
-2. Aplicar la migración antes de desplegar las Edge Functions que consultan las nuevas tablas.
+1. Migración aplicada y comprobada en el proyecto Supabase.
+2. Revisar las Edge Functions que usan `service_role` para que consulten el estado de suspensión cuando proceda.
 3. Desplegar `premium-access` y `admin-moderation`.
-4. Publicar los archivos estáticos de la rama.
+4. Sincronizar la rama con `main` y publicar los archivos estáticos solo tras revisión y autorización.
 5. Verificar con una cuenta CREADOR con MFA AAL2.
 6. Verificar con una cuenta ADMINISTRADOR con MFA AAL2.
 7. Verificar que una cuenta normal no puede llamar a la Edge Function aunque manipule la interfaz.
