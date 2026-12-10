@@ -571,3 +571,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - PR sigue **DRAFT**, abierta y sin fusionar.
 - Supabase Edge Function remota `premium-itp-housing-calculate`: versión **200**, sin importación del módulo Canarias ni campo `canariasTpoConfirmed`. No se ha desplegado.
 - Validación de código en rama: CI #257, **44/44 pruebas** y TypeScript correctos; CodeQL v4 #66 completado y SARIF subido. La revisión manual del panel de alertas y la prueba E2E Premium quedan pendientes.
+
+
+### Revisión normativa adicional: Decreto-ley 5/2026 y AJD — 10/12/2026
+- Se ha comprobado el Decreto-ley 5/2026, de 27 de julio, publicado en el BOC n.º 163 de 14/08/2026, y sus modificaciones del Decreto Legislativo 1/2009.
+- La modificación localizada en el texto refundido de tributos cedidos afecta al **artículo 37.2 (AJD)**: el tipo del 0,1 % para escrituras de constitución y cancelación de derechos reales de garantía a favor de sociedades de garantía recíproca deja de exigir que estas tengan domicilio fiscal en Canarias. La redacción anterior sí contenía esa condición.
+- Esta modificación **no altera los tipos TPO de vivienda usada ni los requisitos de los artículos 31 a 35** que calcula este módulo; por tanto, no se cambian los importes del motor ITP residencial por esta norma.
+- El artículo 37.1 mantiene el 0,40 % de AJD para los supuestos de adquisición de vivienda habitual enumerados legalmente. Si el producto amplía el alcance a un simulador AJD, deberá incorporar además esta nueva redacción del apartado 2 y su fecha de efectos.
+- Fuentes oficiales: BOC/BOE, Decreto-ley 5/2026, artículo 4: https://www.boe.es/ccaa/boc/2026/163/j31708-31727.pdf#page=14 ; ficha de referencias posteriores del Decreto Legislativo 1/2009: https://www.boe.es/buscar/doc.php?id=BOC-j-2009-90008 ; Ministerio de Hacienda, Tributación Autonómica 2026: https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-II-Tributacion-Autonomica-2026.pdf#page=53 .
+- Conclusión de alcance: no se modifica código del motor TPO canario por este cambio; queda documentada la revisión para evitar tratar el texto anterior de AJD como plenamente vigente.
