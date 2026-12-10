@@ -135,6 +135,7 @@ Deno.test("La selección BOE se verifica en servidor antes de usar el precio", (
   assert(engine.includes('source_reference !== "BOE-A-2025-26357"'), "El motor debe comprobar la referencia oficial.");
   assert(engine.includes('source_annex !== "I"'), "El motor debe comprobar que el registro pertenece al Anexo I.");
   assert(engine.includes("verifiedBoeSelection"), "El resultado debe indicar si la selección quedó verificada.");
+  assert(engine.includes("expectedFuel[String(boeRow.engine_type)]"), "El motor debe contrastar también el combustible/tecnología.");
   assert(engine.includes("if (!tableDirect) tableInitial = Number(boeRow.value_eur)"),
     "El precio inicial debe proceder del registro del servidor y no del valor enviado por el navegador.");
 });
@@ -145,6 +146,8 @@ Deno.test("La interfaz envía el identificador BOE y lo invalida al editar datos
   assert(ui.includes("selectedBoeVehicleId = Number(row.id)"), "La interfaz debe guardar el identificador de la versión elegida.");
   assert(ui.includes("vehicleTableId: selectedBoeVehicleId"), "La interfaz debe enviar el identificador al motor Premium.");
   assert(ui.includes("clearBoeSelection"), "La interfaz debe invalidar la selección cuando se modifican los datos.");
+  assert(ui.includes("itp-motor"), "La edición manual del combustible debe invalidar la selección BOE.");
+  assert(ui.includes("M: 'otro', Elc: 'electrico', H: 'otro'"), "La interfaz debe mapear los combustibles menos frecuentes.");
 });
 
 
