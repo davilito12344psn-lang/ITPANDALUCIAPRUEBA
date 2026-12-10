@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 1.9 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 2.0 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -445,3 +445,21 @@ Fuentes oficiales:
 - Consulta 158/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/C-158-2026-%20itpajd-tpo.pdf
 - Portal oficial de consultas tributarias (incluye CV-217/2026 y Consulta 173/2026): https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
 
+### 21. Cotejo automatizado con los cinco listados provinciales — versión 2.0 (10-12-2026)
+
+Se han descargado los cinco PDF oficiales del Portal Tributario de Castilla-La Mancha, extraído su texto con pdftotext y comparado cada fila con el catálogo F10 por código INE, clasificación y, en Hellín/Cuenca, núcleo/localidad.
+
+<badge color="success">MATCH · 738/738 filas</badge>
+
+| Provincia | Filas oficiales cotejadas |
+|---|---:|
+| Albacete | 79 |
+| Ciudad Real | 74 |
+| Cuenca | 243 |
+| Guadalajara | 267 |
+| Toledo | 75 |
+| **Total** | **738** |
+
+**Resultado:** 738 filas en los listados provinciales y 738 entradas elegibles en F10; cero filas ausentes, cero filas sobrantes, cero discrepancias de tipo y cero diferencias de denominación detectadas. El cotejo confirma también el desglose de Hellín y Cuenca por núcleo. El informe y los cinco PDF, junto con sus textos extraídos, se conservan en el artefacto de CI «clm-arcgis-itp-attributes» (run 48506751487, retención de 14 días).
+
+El cotejo valida la correspondencia entre la capa F10 y los listados provinciales publicados por la Junta. No sustituye la revisión jurídica del Anexo del Decreto 108/2021 ni acredita que la ubicación declarada por el usuario corresponda a la parcela catastral concreta.
