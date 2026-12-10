@@ -1041,3 +1041,11 @@ Para medir el avance sin confundir auditoría estática con certificación de se
 10. Verificación de PostgREST expuesto, Auth settings, cabeceras HTTP, secret scanning e infraestructura GitHub — **parcial/pendiente** por falta de herramientas de lectura específicas.
 
 El checkpoint indica que la **primera fase estática y de configuración ha superado el 50% del alcance de auditoría**. No significa que la web esté certificada, que la auditoría dinámica esté terminada ni que los hallazgos estén corregidos en producción. La fase siguiente debe centrarse en las pruebas dinámicas controladas y en resolver los hallazgos críticos antes de cualquier promoción.
+
+
+
+### 11.51 Estado de integración del informe
+
+El HEAD actual de PR #75 es `ffde54ed3d9e4aee48ed5812b513c39f4fe2f53d`. La consulta de workflows para ese commit no devolvió ejecuciones asociadas. En el HEAD anterior `1e5cae72e5880e9436260b74543984cc57486fec`, Security audit terminó SUCCESS y CodeQL figuraba PENDING. No se afirma que CodeQL haya terminado en el HEAD actual.
+
+La PR #75 continúa OPEN y DRAFT, pero GitHub ahora devuelve `mergeable=false`, debido a cambios concurrentes en la base `main`. No se ha intentado rebase, resolución de conflictos ni merge. Antes de integrar el informe habrá que reconciliarlo manualmente con el nuevo main preservando todas las ramas y commits concurrentes.
