@@ -32,6 +32,7 @@
 - Se añade un selector específico para clasificar operaciones UE y de terceros países, separando bienes y servicios.
 - El configurador genera una lista distinta para bienes intracomunitarios, servicios intracomunitarios, importaciones, exportaciones, servicios con terceros países y operaciones mixtas/no definidas.
 - La ruta se actualiza al cambiar el selector internacional después de generar la lista y desaparece si se cambia la respuesta a «No»; evita que quede visible una clasificación desactualizada.
+- Se añade una séptima ruta y un aviso específico para Canarias, Ceuta y Melilla: diferencia territorio de aplicación del IVA, IGIC/IPSI y particularidades aduaneras.
 - Se incorporan enlaces oficiales de AEAT para ROI/VIES, entregas intracomunitarias, localización de servicios, EORI y declaraciones aduaneras.
 - La redacción utiliza «cuando proceda» y remite a comprobación de reglas de localización, requisitos y excepciones; no presenta ROI, 349 o inversión del sujeto pasivo como universales.
 
@@ -74,7 +75,7 @@
 | Restablecer ejemplo después de un error | Se limpia el aviso y se recalcula la validación con los valores restaurados. |
 | Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
-| Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
+| Siete variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países, Canarias/Ceuta/Melilla y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
 | Estructura HTML | 56 etiquetas `<li>` de apertura y 56 de cierre; sin desbalance. 24 enlaces externos verificados en el marcado. |
@@ -90,6 +91,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, reglas de localización de servicios: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/prestaciones-servicios.html
 - AEAT, importaciones y exportaciones: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/importaciones-exportaciones.html
 - AEAT, EORI: https://sede.agenciatributaria.gob.es/Sede/EORI.html
+- AEAT, operaciones con Canarias, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
@@ -120,7 +122,7 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 2. Probar teclado, lector de pantalla, móvil, zoom e impresión.
 3. Confirmar que el navegador anuncia los mensajes de validación correctamente.
 4. Comprobar el flujo de la hoja de ruta con y sin local/contratación.
-5. Ejecutar pruebas de navegador real de las seis variantes internacionales, validar accesibilidad del selector condicional y confirmar las reglas tributarias aplicables a cada supuesto concreto.
+5. Ejecutar pruebas de navegador real de las siete variantes internacionales, validar accesibilidad del selector condicional y confirmar las reglas tributarias aplicables a cada supuesto concreto.
 6. Confirmar en navegador la validación del capital SL vacío, además de los importes inferiores al mínimo.
 6. Revisión humana del diff y aprobación antes de fusionar.
 
