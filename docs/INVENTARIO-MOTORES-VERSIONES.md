@@ -473,3 +473,10 @@ La ruta `scripts/security-audit.mjs` se ha paginado: 110 commits (100 en página
 
 
 La clasificación de hitos se ha ampliado con una segunda tanda para `TAX-IRPF-100`, `TAX-IVA-303`, `TAX-IRPF-130`, `TAX-IS-202`, `TAX-IVA-SIM`, `TAX-IS-200` y `TAX-ISD`. Los hitos siguen siendo candidatos históricos pendientes de cotejo de diffs, pruebas y revisión normativa; no son versiones funcionales asignadas.
+
+
+## 30. Clasificación de hitos transversales
+
+Se ha incorporado la clasificación preliminar de servicios comunes: PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA y shell compartido, además de decisiones pendientes para Agraria, Empresa desde cero y contacto. Documento: [CLASIFICACION-HITOS-TRANSVERSALES-VERSIONES.md](CLASIFICACION-HITOS-TRANSVERSALES-VERSIONES.md).
+
+Los hitos son candidatos históricos, no versiones funcionales asignadas. Se mantienen pendientes la recuperación completa de rutas/migraciones, la atribución por bloque de componentes mixtos, la procedencia de tres monitores desplegados y la simulación idempotente. El manifiesto sigue con functionalVersion sin asignar y modo automático desactivado.
