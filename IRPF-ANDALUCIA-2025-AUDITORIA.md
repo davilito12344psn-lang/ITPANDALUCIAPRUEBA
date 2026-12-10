@@ -175,3 +175,40 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 La consulta publicada por la Junta de Andalucía confirma que la deducción autonómica de hasta 200 € es compatible con el gasto deducible estatal del art. 19 LIRPF de hasta 300 €, con el límite conjunto del importe facturado. En el motor Premium se solicitan el total facturado y la asignación expresa a cada concepto (gasto estatal hasta 300 € y deducción autonómica hasta 200 €); se valida que la suma no supere el total de la factura, sin imponer un orden de prioridad. Esto evita duplicar el mismo importe de factura.
 
 Fuentes: AEAT, gastos deducibles del art. 19 LIRPF: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-2-determinacion-rendimiento-neto/gastos-deducibles-articulo-19-ley-irpf.html; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html
+
+## F. Mapeo oficial del Modelo 100 del ejercicio 2025
+
+Contraste efectuado con el modelo D-100 aprobado por la Orden HAC/277/2026, de 25 de marzo (BOE-A-2026-7041), Anexo B.1 y anexos informativos:
+
+| Deducción andaluza | Casilla Modelo 100 |
+|---|---:|
+| Nacimiento/adopción/acogimiento | 0850 |
+| Vivienda habitual protegida/jóvenes | 0852 |
+| Alquiler vivienda habitual | 0853 (importe calculado desde anexo B.11, casilla 1130) |
+| Inversión en acciones/participaciones | 0854 (importe desde anexo B.11, casilla 1136) |
+| Adopción internacional | 0855 |
+| Contribuyente con discapacidad | 0856 |
+| Familia monoparental | 0857 |
+| Asistencia a personas con discapacidad | 0858; si hay ayuda de terceras personas, CCC 0859 e importe 0860 |
+| Ayuda doméstica | CCC 0861 e importe 0862 |
+| Defensa jurídica de la relación laboral | 0863 |
+| Cónyuge/pareja con discapacidad | 0864 |
+| Familia numerosa | 0816 |
+| Gastos educativos | 0849 |
+| Donativos ecológicos | 0851 |
+| Ejercicio físico/deporte | 0921 (importe desde anexo B.14, casilla 2122) |
+| Gastos veterinarios | 0995 |
+| Enfermedad celíaca | identificación profesional 2244 e importe 0865 |
+| Total autonómico declarado en el modelo | 0564 |
+
+Datos auxiliares comprobados:
+- Alquiler: anexo B.11, NIF/NIE del arrendador 1122/1125, indicador de NIF extranjero 1123/1126, cantidades 1124/1127, total 1128, cantidades con derecho 1129 e importe de deducción 1130.
+- Deporte: el anexo B.14 incluye el importe total de cantidades con derecho a deducción en 2121 y el importe total de la deducción en 2122.
+- Inversión societaria: anexo B.11, identificadores e importes 1131–1135 y deducción total 1136.
+- Límites de renta: las referencias normativas del manual AEAT son las bases imponibles general y del ahorro, casillas 0435 y 0460, no el salario bruto. En este módulo salarial simple, la variable `taxable` es el rendimiento neto reducido que se integra en la base imponible general; no se debe confundir con la base liquidable general.
+
+**Incidencia que requiere contraste antes de automatizar la casilla 0564:** el formulario oficial publicado en el BOE imprime para Andalucía una suma de 0564 que enumera únicamente 0816, 0849, 0858, 0860, 0862, 0865, 0921, 0995 y 1476. Esa expresión no enumera otras casillas andaluzas que aparecen en la misma tabla, entre ellas 0850, 0852, 0853, 0854, 0855, 0856, 0857, 0851, 0863 y 0864. No se debe corregir ni reproducir esta aparente inconsistencia por intuición: queda pendiente contrastar el comportamiento de Renta WEB 2025 y, si procede, el esquema electrónico de presentación antes de construir una suma automática o afirmar que la casilla 0564 incorpora todas las líneas. El motor actual no genera un Modelo 100 ni rellena la casilla 0564.
+
+Fuente primaria del formulario: https://www.boe.es/eli/es/o/2026/03/25/hac277
+Fuente primaria de reglas: Manual práctico de Renta 2025, Parte 2, Andalucía: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia.html
+Fuente de bases imponibles: Orden HAC/277/2026, Anexo I, sección H (casillas 0435 y 0460).
