@@ -64,6 +64,6 @@ Pruebas transaccionales con rollback; no se modificaron cuentas ni asignaciones 
 - Migración registrada en Supabase y SQL versionado en supabase/migrations/20261210111109_align_role_plan_access_and_guest_permissions.sql.
 - owner-manage-member v14 ACTIVE.
 - owner-dashboard v12 ACTIVE.
-- premium-access v15 ACTIVE.
+- premium-access v17 ACTIVE.
 - No se realizó una prueba HTTP autenticada desde navegador para cada plan.
 - La publicación pública de GitHub Pages debe verificarse por separado.
