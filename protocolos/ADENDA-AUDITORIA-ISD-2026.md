@@ -1256,3 +1256,17 @@ Archivos modificados:
 - `sucesiones-donaciones.html`
 
 **Estado:** lógica actualizada y pruebas añadidas; pendiente CI posterior a los últimos cambios. No desplegado ni fusionado.
+
+
+## 57. CI satisfactoria de la regla 2026 para donaciones dinerarias aplazadas
+
+La ejecución **150** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48495269018`
+- Commit probado: `46c8fb39e663fc75b1f9eb361e0c5bc94ec092f2`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis de `sucesiones-donaciones.js`, comprobación de tipos de la Edge Function Premium y todas las suites unitarias ISD.
+- La suite de donaciones verifica la regla de escritura única, la inclusión de todas las entregas, el plazo de un mes natural, el origen de fondos cuando se supera el umbral, la coincidencia entre devengo y fecha de escritura y el rechazo de fechas imposibles.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48495269018
+
+**Estado:** CI automatizada superada para esta actualización normativa. Continúan pendientes la prueba visual/DOM y la prueba de integración Premium autenticada. No se ha desplegado ni fusionado.
