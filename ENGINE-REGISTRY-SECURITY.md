@@ -29,10 +29,11 @@
 6. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
 7. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
 8. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
-9. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
-10. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
-11. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
-12. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
+9. Copia STAGING de `admin-moderation`: v1, con gateway JWT activo, sesión, MFA AAL2, control de propietario/administrador, límite persistente de 60 acciones por actor cada cinco minutos y cuerpo limitado en streaming.
+10. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
+11. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
+12. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
+13. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
 
 ## Versionado automático
 
@@ -63,6 +64,7 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 - Asistente: prueba SQL transaccional, 8 solicitudes permitidas y la 9.ª bloqueada; RLS y permisos verificados.
 - Formulario: prueba SQL transaccional, 5 solicitudes permitidas y la 6.ª bloqueada; RLS y permisos verificados.
 - Monitores: prueba SQL transaccional, 30 solicitudes permitidas y las siguientes bloqueadas, por separado para cada monitor.
+- Moderación: prueba SQL transaccional, 60 operaciones permitidas y las siguientes bloqueadas; RLS activo y RPC solo ejecutable por `service_role`.
 - La primera prueba HTTP de los monitores detectó una incompatibilidad entre la claim JWT heredada y las nuevas claves secretas de Supabase. Se corrigieron las RPC para depender de los privilegios EXECUTE exclusivos de `service_role`. La prueba HTTP posterior pasó: 30 solicitudes sin token recibieron 401 y la número 31 recibió 429, para cada monitor.
 - Las pruebas HTTP del asistente han confirmado rechazo de origen no autorizado (403) y clave de aplicación incorrecta (401).
 - Las pruebas HTTP del formulario han confirmado rechazo de origen no autorizado (403) y fallo cerrado sin crear solicitudes (503 cuando el servicio permanece deshabilitado).
