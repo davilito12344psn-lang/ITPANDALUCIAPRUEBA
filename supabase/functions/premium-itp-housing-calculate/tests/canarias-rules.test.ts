@@ -107,7 +107,7 @@ Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado"
 
 Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona el 5 %", () => {
   assert(freeCalculator.includes('case "canarias": return {tax:base*.065,rate:.065'), "La tarifa gratuita debe partir del tipo general canario del 6,5 %.");
-  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && canariasFreeAllBuyersPropertyRule && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
+  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && canariasFreeResidenceCommitment && canariasFreeAllBuyersPropertyRule && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, compromiso de ocupación, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
 });
 
 Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cumplan titularidad previa", () => {
@@ -116,6 +116,8 @@ Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cum
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de persona física y vivienda habitual debe comprender a todos los adquirentes.");
   assert(freeBlock.includes('id="house-canarias-free-all-buyers-property-rule"') && freeBlock.includes("Todos los adquirentes cumplen individualmente el requisito de titularidad previa"), "La titularidad previa debe comprobarse individualmente para todos los adquirentes en el cálculo gratuito.");
+  assert(freeBlock.includes('id="house-canarias-free-residence-commitment"') && freeBlock.includes("ocupación efectiva en un máximo de 12 meses") && freeBlock.includes("al menos 3 años"), "Free debe pedir un compromiso expreso de ocupación y permanencia para el tipo del 5 %.");
+  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && !canariasFreeResidenceCommitment) result.note=') && freeCalculator.includes('"house-canarias-free-residence-commitment"'), "Sin compromiso temporal se conserva el 6,5 %, se explica la exclusión y se reinicia la casilla al limpiar.");
   assert(freeBlock.includes("Si algún adquirente no cumple este requisito"), "La interfaz debe derivar a Premium los casos en que solo algunos adquirentes cumplen.");
   assert(freeCalculator.includes("canariasFreeAllBuyersPropertyRule && base<=200000"), "El 5 % gratuito solo se aplica cuando todos los adquirentes cumplen el requisito de titularidad.");
   assert(!freeCalculator.includes("canariasFreeNoHome") && !freeCalculator.includes("canariasFreePriorHomeSold"), "La nota del resultado no debe conservar referencias a las antiguas casillas eliminadas.");
