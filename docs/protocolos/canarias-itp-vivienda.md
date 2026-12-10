@@ -623,3 +623,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Precisión terminológica del hecho imponible — 10/12/2026
 - Se sustituye en los textos visibles y mensajes de validación la expresión abreviada «segunda o ulterior entrega» por «segunda o ulterior entrega» (o «segundas y ulteriores entregas»), para dejar claro que el alcance TPO comprende las entregas posteriores a la primera, no exclusivamente la segunda transmisión cronológica.
 - Se actualizan las aserciones estáticas correspondientes. No cambia la calificación fiscal ni la fórmula de cálculo.
+
+### Valoración fiscal de inmuebles 2026 — Agencia Tributaria Canaria
+- Se incorpora en el bloque Premium de Canarias un enlace a la página oficial de la ATC que recoge los criterios de valoración de inmuebles urbanos y rústicos aplicables en 2026, útil para contrastar el valor de mercado cuando no exista valor de referencia catastral.
+- La fórmula del servidor no cambia: cuando existe valor de referencia, toma el mayor entre este, el valor declarado y el precio pactado; cuando no existe, toma el mayor entre valor declarado, precio pactado y valor de mercado introducido. La página de la ATC es una referencia de valoración y no sustituye la consulta individual del valor de referencia catastral.
+- Fuente oficial: https://www3.gobiernodecanarias.org/tributos/atc/w/valoraci%C3%B3n-de-inmuebles-urbanos-y-r%C3%BAsticos-a-efectos-tributaros-en-2026 .
