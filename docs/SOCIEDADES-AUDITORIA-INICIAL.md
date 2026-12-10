@@ -527,3 +527,23 @@ No se han modificado los cálculos, formularios ni funciones desplegadas. Se ha 
 La revisión estática confirma que la aplicación no calcula autónomamente I+D+i, incentivos audiovisuales ni doble imposición internacional. El campo global de deducciones solo resta una cantidad introducida por el usuario hasta el máximo de la cuota íntegra; no valida requisitos, bases, límites legales ni arrastres. SOC-032 y SOC-033 desarrollan operativamente limitaciones ya anticipadas en SOC-019 y SOC-020, sin duplicar la numeración ni presentarlas como errores aritméticos independientes.
 
 El BOE consultado muestra como última actualización de la LIS la publicada el 21/11/2026. Se han contrastado los artículos 31, 32, 35, 36 y 39 en esa redacción. No se han modificado motores, formularios, Edge Functions ni producción. La fase es estática/documental; no se ha ejecutado compilación Deno, integración ni navegador.
+
+
+## 31. Octava fase — determinación de INCN para tipos y dimensión empresarial
+
+### SOC-034 — Umbrales de microempresa y entidad de reducida dimensión dependen de una INCN introducida manualmente, sin validar agregación de grupo ni anualización
+- Severidad: ALTA si la cifra introducida no está previamente calculada; MEDIA si el operador aporta una INCN ya validada externamente.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts), `sociedades.html`.
+- Evidencia: el formulario recoge un único campo manual «INCN de los 12 meses anteriores al inicio». El backend utiliza ese valor directamente para admitir/rechazar los tipos micro (umbral inferior a 1 millón) y reducida dimensión (umbral inferior a 10 millones), y para límites de BIN. No solicita sociedades vinculadas, perímetro del grupo mercantil, eliminaciones/incorporaciones contables, relaciones familiares relevantes ni duración de actividad/ejercicio anterior para anualizar cuando proceda.
+- Norma: art. 29.1 remite expresamente a los apartados 2 y 3 del art. 101 para determinar la INCN aplicable a la escala de microempresa. Art. 101.2 contiene reglas para entidades de nueva creación y períodos/actividad inferiores al año; art. 101.3 exige considerar el conjunto de entidades del grupo del art. 42 CCom, con independencia de residencia y obligación de consolidar, y extiende el criterio a determinados supuestos de control por personas físicas y familiares. El art. 101 también excluye entidades patrimoniales del régimen de reducida dimensión.
+- Impacto: una entidad puede introducir solo su facturación individual y superar incorrectamente el control del umbral, o no anualizar correctamente la cifra de negocios. Esto puede alterar el tipo aplicable (micro/ERD), incentivos de reducida dimensión y límites dependientes de INCN. El aviso actual de la interfaz menciona reglas de grupo/vinculación, pero no recopila datos ni verifica que la cifra suministrada ya los incorpore.
+- Acción segura: cambiar la etiqueta a «INCN fiscal de referencia, calculada conforme a arts. 29.1 y 101.2–3 LIS (incluidos grupo y anualización)» y exigir confirmación documentada de que se ha calculado correctamente. Para automatizar, crear cuestionario de estructura societaria, entidades del grupo, porcentajes/control, vínculos familiares, ejercicios y períodos, facturación individual y eliminaciones. Bloquear la selección automática del tipo cuando la cifra no esté acreditada.
+- Pruebas: sociedad individual sin grupo; grupo mercantil con filiales residentes/no residentes; grupo sin obligación de consolidar; control de persona física y familiares hasta segundo grado; entidad de nueva creación; período anterior inferior al año; inicio efectivo de actividad parcial; entidad patrimonial; INCN exactamente 1.000.000 € y 10.000.000 €; INCN apenas por debajo/encima de cada umbral.
+- Fuente: arts. 29.1 y 101.2–3 LIS, BOE consolidado actualizado a 21/11/2026: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+## 32. Estado de la octava fase
+
+Se confirma que el backend no calcula la INCN legal a partir de la estructura del grupo ni anualiza por sí mismo los supuestos de art. 101.2. El dato es manual. La limitación no implica que todo resultado calculado sea erróneo: si el operador introduce una INCN fiscal correctamente agregada y anualizada, el motor utiliza ese dato; el sistema, sin embargo, no acredita ni comprueba tal condición.
+
+No se han modificado cálculos, formularios ni funciones desplegadas. Revisión estática de `main` y contraste de los arts. 29.1 y 101.2–3 en BOE actualizado a 21/11/2026. Sin pruebas Deno, integración ni navegador en esta fase.
