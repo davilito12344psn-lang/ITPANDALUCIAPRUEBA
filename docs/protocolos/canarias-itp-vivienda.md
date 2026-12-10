@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.13 — requisito alternativo de venta previa en gratuita y 38 pruebas
+**Versión:** 1.14 — alcance de plena propiedad y anejos confirmado en Premium; 40 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 38 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 40 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -403,3 +403,13 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática de interfaz, lógica alternativa, contradicción y reinicio.
 - Suite definida: **38 pruebas**. No se afirma que la suite completa esté ejecutada: el CI más reciente verificable continúa siendo el anterior.
 - Commits: `06411b72d9b81d5795e22e2160b844f361c97761`, `474bb9da7ae5494eb5e92798c90f704eddfdba31` y `bd83231cfdbd8a5150a69046ef7e45831e25ad25`.
+
+
+### Confirmación del alcance jurídico de la adquisición Premium — 10/12/2026
+- Se incorpora una segunda confirmación expresa, no premarcada e independiente de la sujeción a TPO: la operación debe comprender la plena propiedad de una vivienda usada.
+- Si se incluyen garajes o anejos en la base de la simulación, el usuario confirma que se transmiten conjuntamente y están situados en el mismo edificio, condición relevante para el límite de 200.000 € del artículo 31.
+- Se derivan a cálculo separado la nuda propiedad, el usufructo y los anejos independientes; el motor ya no los tratará como una compraventa ordinaria de plena propiedad.
+- La validación se realiza en tres capas: formulario Canarias, payload del cliente y Edge Function, que exige el booleano literal `true`. El módulo fiscal independiente también falla de forma cerrada si no se confirma.
+- Se añaden dos pruebas Deno: bloqueo del supuesto fuera de alcance y comprobación de conexión estricta de la casilla.
+- Suite definida: **40 pruebas**; pendiente ejecución CI verificable sobre el último commit.
+- Commits: `de381a65e2f92c02533d143d789a8cd473bf377a`, `d9abbbad401953f7fc5562d353992bce163fe03e`, `4fb5cc79c0d88d4a8252d8968ff4e9ac6c430cef`, `d1c4f9f34511c4425cddb94e2c4329a9300acd27`, `bdd3f55a8e12715b118035db5cf70841a81a31b2`, `d6e58668f875c1e1eab81489db2e26bb2e28139e` y `08e7c67ffc59aab067202f75e4a1b984607ab0b7`.
