@@ -1314,3 +1314,64 @@ La ejecución **156** también valida los últimos ajustes:
 - La fecha de devengo debe coincidir con la fecha de aceptación/otorgamiento de la escritura.
 
 El workflow terminó con `success` en los pasos de sintaxis, comprobación de tipos y pruebas unitarias. No se han realizado despliegues.
+
+
+## 59. Base de reglas para reducciones por donación de vivienda habitual (arts. 32 y 33)
+
+### 59.1 Normativa contrastada
+
+Para devengos desde el 1/1/2022, los artículos 32 y 33 de la Ley 5/2021 contemplan reducciones propias del 99% de la base imponible, con una base máxima general de 150.000 euros y de 250.000 euros cuando el donatario tiene la consideración legal de persona con discapacidad.
+
+Requisitos comunes:
+- Donante ascendiente o persona equiparada conforme al artículo 26.
+- Donatario menor de 35 años, persona con discapacidad, víctima de violencia doméstica, víctima del terrorismo o persona afectada.
+- Patrimonio preexistente dentro del primer tramo estatal: hasta 402.678,11 euros.
+- Límite agregado entre donaciones comprendidas en cada artículo, según la regla específica de donantes del artículo 32 o cotitulares del artículo 33.
+
+Artículo 32 (donación de dinero para adquirir vivienda):
+- El importe íntegro de la donación debe destinarse a la compra.
+- La vivienda debe estar situada en Andalucía.
+- Debe mantenerse como vivienda habitual durante tres años.
+- La compra debe realizarse dentro del período de autoliquidación correspondiente a la donación.
+- La escritura de compraventa debe identificar la donación recibida y su aplicación al precio.
+
+Artículo 33 (donación de vivienda):
+- El donatario debe recibir el pleno dominio del inmueble.
+- El inmueble debe destinarse a vivienda habitual del donatario.
+- Debe mantenerse ese destino durante tres años.
+- La escritura pública de donación debe recoger el destino y el compromiso de mantenimiento.
+
+Fuentes:
+- BOE, Ley 5/2021, artículos 32 y 33, redacción consolidada a 31/12/2025: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+- ATRIAN, beneficios fiscales en donaciones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-donaciones/beneficios.html
+- Ley 29/1987, artículo 22, primer tramo de patrimonio preexistente: https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141
+
+### 59.2 Implementación técnica realizada
+
+Se han añadido dos funciones puras al motor común de reglas de donaciones:
+- `calculateDonationForHabitualHomePurchase` para el artículo 32.
+- `calculateDonationOfHabitualHome` para el artículo 33.
+
+Ambas:
+- Trabajan en céntimos enteros (`bigint`), sin aritmética monetaria binaria.
+- Rechazan importes negativos, fechas no válidas y devengos anteriores a 2022.
+- Aplican el límite agregado restante de 150.000 euros o 250.000 euros cuando se declara la condición legal de discapacidad.
+- Calculan el 99% de la base elegible, con redondeo a céntimo.
+- Devuelven cero cuando falta cualquiera de los requisitos declarados.
+
+Las pruebas cubren requisitos individuales, límites generales y por discapacidad, agregación de donaciones anteriores, pleno dominio, aplicación íntegra del dinero a la compra, ubicación en Andalucía, plazo de compra, escritura y mantenimiento trienal.
+
+### 59.3 Límite de integración
+
+**Estas funciones son todavía una base de cálculo aislada. No están conectadas al formulario gratuito, al resultado del Modelo 651 ni al payload/Edge Function Premium.** No deben presentarse al usuario como beneficios ya aplicados en una liquidación.
+
+Para integrarlas faltan:
+- Captura estructurada de la condición habilitante sin solicitar detalles innecesarios de situaciones personales.
+- Identificación de donante ascendente/equiparado y trazabilidad de las donaciones previas computables para el límite agregado.
+- Fechas de donación, compraventa y vencimiento de presentación, con cálculo exacto del período legal.
+- Importe total donado y prueba de aplicación íntegra al precio; control de financiación mixta y devolución de cantidades.
+- Ubicación y valoración del inmueble, pleno dominio, cotitulares y adjudicación, según el artículo aplicable.
+- Declaraciones diferenciadas de requisitos y documentación de las escrituras.
+- Verificación de compatibilidad con bonificación del artículo 40 y cálculo de la base liquidable sin duplicar beneficios.
+
+**Estado:** funciones y pruebas unitarias incorporadas en rama de auditoría. Pendiente resultado final de CI 158, integración de interfaz/servidor y validación de navegador. Sin despliegue ni fusión.
