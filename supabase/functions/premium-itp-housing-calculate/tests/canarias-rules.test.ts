@@ -426,3 +426,17 @@ Deno.test("Canarias: la vivienda protegida del art. 34 no hereda el límite de 2
   // 50 % al 0 % por el art. 34 y 50 % al 6,5 % general.
   near(result.tax, 8125, "El art. 34 no contiene el límite de 200.000 € del art. 31");
 });
+
+Deno.test("Canarias: la bonificación del art. 35 no se acumula sobre el tipo personal del 1 %", () => {
+  const result = calculate({
+    base: 180000,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 46455,
+    canariasNoHome: true,
+    canariasNoOtherProperty: true,
+    canariasFirstHome: true,
+    canariasVawg: true,
+  });
+  near(result.tax, 1800, "El 20 % del art. 35 bonifica la cuota al 5 % del art. 31, no el tipo personal del 1 % del art. 32");
+});
