@@ -418,9 +418,16 @@
           const meta = document.createElement("div");
           meta.className = "engine-engine-meta";
           if (engine.source_path) addText(meta, "small", "Código: " + engine.source_path);
+          else addText(meta, "small", "Código fuente: no localizado en el repositorio principal");
           if (engine.source_commit) addText(meta, "small", "Commit: " + engine.source_commit);
-          if (engine.artifact_sha256) addText(meta, "small", "SHA-256: " + engine.artifact_sha256);
+          if (engine.artifact_sha256) addText(meta, "small", "SHA-256 del artefacto desplegado: " + engine.artifact_sha256);
           else addText(meta, "small", "SHA-256: pendiente de calcular");
+          if (Number.isInteger(engine.platform_version)) {
+            const jwtLabel = engine.platform_verify_jwt === true ? "JWT de gateway activo" : engine.platform_verify_jwt === false ? "JWT de gateway desactivado · revisar autenticación interna" : "JWT de gateway desconocido";
+            addText(meta, "small", "Supabase Edge Function v" + engine.platform_version + " · " + (engine.platform_status || "estado desconocido") + " · " + jwtLabel);
+            addText(meta, "small", "Último despliegue: " + formatDate(engine.platform_updated_at));
+          }
+          if (engine.description) addText(meta, "small", engine.description);
           addText(meta, "small", "Última prueba: " + formatDate(engine.last_tested_at));
           addText(meta, "small", "Última modificación: " + formatDate(engine.updated_at));
           const actions = document.createElement("div");
