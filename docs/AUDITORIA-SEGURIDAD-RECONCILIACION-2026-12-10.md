@@ -729,3 +729,51 @@ Los roles PostgreSQL consultados muestran:
 - `supabase_admin`: superusuario y BYPASSRLS.
 
 No se leyeron secretos ni datos personales, no se realizaron escrituras de esquema, no se ejecutaron peticiones HTTP ni se tocó producción.
+
+
+
+### 11.34 Revisión ampliada del inventario de Edge Functions de producción
+
+La consulta actual de producción devuelve **27 Edge Functions ACTIVE**: 20 con `verify_jwt=true` y 7 con `verify_jwt=false`. La cifra difiere del inventario de 23 funciones de apartados anteriores; se actualiza el recuento sin asumir que las cuatro incorporaciones o cambios de versión sean obra de esta intervención.
+
+Las siete excepciones a la verificación JWT de plataforma son:
+- `boe-modelo303-monitor` v5: exige el token privado `x-boe-monitor-token`, validado mediante RPC server-side; CORS `*` no sustituye esa autenticación.
+- `official-tax-pages-monitor` v2: mismo mecanismo de token privado.
+- `legal-normative-monitor` v12: mismo mecanismo de token privado; el código recuperado verifica el token antes de procesar la operación.
+- `itprf-site-assistant` v10: widget público, Origin exacto y publishable key; no autentica individualmente a la persona.
+- `plan-requests-submit` v3: formulario público; Origin no autentica al cliente, pero aplica limitación persistente por IP y límite adicional por correo.
+- `owner-dashboard` v2: aunque `verify_jwt=false`, valida el JWT con `auth.getUser`, exige AAL2, verifica titularidad en `owner_registry` y comprueba suspensión activa. No se detectó una ruta que conceda acceso solo por Origin.
+- `site-visitor` v2: endpoint de analítica pública; exige Origin, presencia de apikey, POST y UUID de visitante válido, limita a 120 solicitudes/minuto por IP en memoria y cuerpo a 2.000 caracteres. La apikey solo se comprueba por presencia, no se usa como autenticación; el Origin puede falsificarse fuera del navegador y el rate limit en memoria no es distribuido. El efecto observado es registrar un hash de visitante para estadísticas, no conceder acceso a expedientes. Se recomienda trasladar el límite a una cuota persistente y proteger la integridad de las métricas frente a múltiples IP/instancias.
+
+La función `owner-dashboard` comprueba además el rol propietario en `owner_registry` y suspensión, antes de devolver estadísticas o datos de usuarios. La consulta de usuarios está protegida por sesión validada, MFA AAL2 y titularidad. No se realizaron peticiones ni se consultaron registros de usuarios.
+
+### 11.35 Hallazgos actualizados sobre asistente y controles SQL de producción
+
+La Edge Function de producción `itprf-site-assistant` está ACTIVE v10, SHA-256 `4433dea8cf7f81f0fe64ab61b2538f2a6c0a50c0bae3120f77609731442f8919`, y no debe confundirse con la v8 conciliada en STAGING. La versión de producción:
+- aplica Origin exacto y compara la publishable key; no es autenticación personal;
+- combina un rate limit en memoria con una RPC persistente de 8 solicitudes por hash y ventana de 60 segundos;
+- calcula el hash de IP mediante SHA-256 directo, no HMAC;
+- elige `x-forwarded-for` antes de las cabeceras de proxy para el primer limitador en memoria; el limitador persistente prefiere `cf-connecting-ip`, luego `x-real-ip` y después `x-forwarded-for`;
+- solo limita el tamaño mediante `Content-Length` y después llama a `req.json()`; un cuerpo sin longitud declarada no queda acotado por un lector de streaming;
+- no establece timeout explícito al proveedor ni límite de bytes para la respuesta upstream, y registra parte del JSON de error del proveedor.
+
+Estos puntos son riesgos de robustez, control de coste y resistencia a abuso que requieren una corrección separada y pruebas antes de desplegar. La función usa `OPENAI_API_KEY` exclusivamente server-side. No se leyó ningún secreto ni se invocó el endpoint o el proveedor.
+
+La RPC `public.consume_site_assistant_rate_limit` es `SECURITY DEFINER`, propiedad de `postgres`, con `search_path = pg_catalog, public, private`; valida hash hexadecimal y rangos de parámetros y escribe de forma atómica en `private.site_assistant_rate_limits`. La tabla tiene RLS activo; `anon` y `authenticated` no tienen SELECT y solo `service_role` tiene el acceso observado. Aunque el `search_path` no es vacío, la comprobación de privilegios confirma que `anon`, `authenticated`, `service_role` y PUBLIC no tienen CREATE en `public` ni `private`, reduciendo el riesgo de inyección de objetos por usuarios de la API. Se recomienda, aun así, fijar `search_path` solo a `pg_catalog` y calificar todos los objetos para reducir dependencias implícitas.
+
+Las RPC `record_site_visitor` y `get_site_visitor_counts` también son `SECURITY DEFINER`, pero el EXECUTE efectivo se limita a `service_role`; sus tablas no se exponen mediante privilegios directos a clientes. No se modificó ninguna función ni ACL.
+
+### 11.36 Revisión actual de avisos de seguridad y privilegios por defecto
+
+El Security Advisor de producción, en la consulta más reciente, no devuelve hallazgos de severidad crítica. Sí mantiene:
+- Advertencia de Auth: protección frente a contraseñas filtradas desactivada. No se activó porque modificar Auth requiere una decisión operativa explícita y revisar el impacto en altas/cambios de contraseña.
+- Tres avisos de funciones `SECURITY DEFINER` ejecutables por `authenticated`: `public.priority_assign_professional`, `public.priority_set_status` y `public.restaurar_expediente`. Los guards revisados en apartados anteriores requieren rol/relación autorizada y AAL2; no se ha demostrado bypass. Se mantiene la recomendación de pruebas negativas con dos identidades sintéticas.
+- Ocho claves foráneas sin índice de cobertura y 33 índices marcados como no utilizados. Son avisos de rendimiento, no evidencia de exposición; no se alteraron índices sin plan de medición.
+
+La tabla `public.plan_requests` en producción tiene RLS y una política de denegación explícita para `anon` y `authenticated`; los privilegios efectivos de SELECT/INSERT para esos roles son false, y `service_role` sí puede insertar. La RPC de cuotas del asistente también está restringida a `service_role`.
+
+Se revalidaron los privilegios de esquema: `anon`, `authenticated`, `service_role` y PUBLIC no tienen CREATE en `public` ni `private`. Sin embargo, permanecen ACL por defecto de `supabase_admin` en `public` que conceden privilegios amplios a `anon` y `authenticated` para objetos futuros (tablas, funciones y secuencias); las ACL por defecto del rol `postgres` son más restrictivas. Esto no demuestra una exposición de los objetos actuales, pero implica que la seguridad de nuevos objetos depende del rol que los cree. Se recomienda consolidar los default privileges para todos los roles de migración/creación y validar cada nuevo objeto tras su despliegue.
+
+La configuración consultada mediante `current_setting('pgrst.db_schemas', true)` y `current_setting('pgrst.db_extra_search_path', true)` devolvió NULL; por ello sigue sin poder confirmarse desde esta consulta qué esquemas están expuestos por PostgREST. No se afirma que `private` esté o no esté expuesto.
+
+No se cambió Auth, RLS, ACL, índices, funciones, secretos, Storage ni despliegues.
