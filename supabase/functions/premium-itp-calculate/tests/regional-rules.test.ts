@@ -213,3 +213,28 @@ Deno.test("Navarra aplica la exención de vehículos usados con los límites leg
   assert(engine.includes('vehicleClass === "ciclomotor"') && engine.includes('ruleId = "NA-MOPED-EXEMPT"'),
     "El motor debe contemplar expresamente la exención de ciclomotores.");
 });
+
+
+Deno.test("Valencia no asigna cuotas fijas por cilindrada a eléctricos sin cilindrada térmica", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "comunitat-valenciana")'), engine.indexOf('if (region === "pais-vasco")'));
+  assert(branch.includes('engineType === "electrico" || engineCc <= 0'),
+    "Un vehículo eléctrico sin cilindrada no puede caer automáticamente en el tramo de hasta 1.500 cc.");
+  assert(branch.includes('status:"review_required"') && branch.includes("no debe asignarse automáticamente"),
+    "Los casos sin tramo de cilindrada jurídicamente identificable deben ir a revisión.");
+});
+
+Deno.test("Valencia deriva a revisión los vehículos históricos por la regla de antigüedades", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "comunitat-valenciana")'), engine.indexOf('if (region === "pais-vasco")'));
+  assert(branch.includes("else if (isHistorical) return reply({status:\"review_required\""),
+    "No debe aplicarse automáticamente el 6 % o una cuota fija cuando puede concurrir el 8 % de antigüedades.");
+  assert(branch.includes("artículo 19.Dos de la Ley 19/1991"),
+    "El mensaje debe identificar el criterio legal de antigüedad.");
+});
+
+Deno.test("Valencia mantiene estrictos los umbrales de 5, 12 años y 20.000 euros", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "comunitat-valenciana")'), engine.indexOf('if (region === "pais-vasco")'));
+  assert(branch.includes('!isOlderThanYears(registration, purchase, 5) && (engineCc > 2000 || base >= 20000)'),
+    "El tipo del 8 % debe alcanzar vehículos de hasta cinco años con más de 2.000 cc o base desde 20.000 €.");
+  assert(branch.includes("isOlderThanYears(registration!, purchase, 12)"),
+    "La cuota de más de doce años debe reservarse a antigüedad estrictamente superior a doce años.");
+});
