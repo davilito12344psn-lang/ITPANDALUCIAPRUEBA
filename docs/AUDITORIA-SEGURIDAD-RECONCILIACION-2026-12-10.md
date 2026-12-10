@@ -147,7 +147,7 @@ Las políticas observadas exigen autenticación y limitan lectura/borrado por ca
 El catálogo de `pg_default_acl` muestra que los objetos creados por el rol `supabase_admin` en `public` heredan privilegios por defecto para `anon`, `authenticated` y `service_role`:
 - Secuencias: `USAGE/SELECT`.
 - Funciones: `EXECUTE`.
-- Tablas: `SELECT/INSERT/UPDATE/DELETE) y otros privilegios de tabla.
+- Tablas: `SELECT/INSERT/UPDATE/DELETE` y otros privilegios de tabla.
 
 En cambio, los privilegios por defecto consultados para objetos creados por `postgres` son más restrictivos. Esto **no significa que las 45 tablas actuales estén expuestas**: el catálogo de grants actuales no mostró privilegios de tabla para `anon`. Sí representa un riesgo de exposición futura si una migración o proceso crea objetos como `supabase_admin` y no revoca los grants que no necesita.
 
@@ -191,3 +191,56 @@ La PR 16 sigue abierta y en borrador. La comparación consultada entre su head `
 No desplegar, fusionar, cambiar secretos, permisos, RLS o configuración de Auth ni ejecutar pruebas con datos reales como parte de esta fase documental. Cualquier corrección debe prepararse en una rama aislada, probarse en STAGING identificado y revisarse antes de solicitar aprobación.
 
 **Conclusión:** hay controles útiles y pruebas estáticas satisfactorias, pero la auditoría sigue abierta. No se declara la plataforma libre de vulnerabilidades ni se certifica producción.
+
+
+## 11. Revalidación posterior — 10/12/2026
+
+### 11.1 GitHub Actions de la PR de auditoría
+
+Se volvió a consultar la ejecución asociada al head `00e921b0ba7fcad50efd372156703f1abf1c40ad` de la PR 75:
+- `Security audit`: completed / success.
+- `CodeQL security analysis`: completed / success.
+
+Esto confirma que ambos workflows terminaron correctamente para ese commit. No equivale a ausencia total de vulnerabilidades ni sustituye las pruebas dinámicas pendientes.
+
+La PR 75 continúa abierta, en borrador y sin fusionar. La rama de auditoría sigue separada de `main`.
+
+### 11.2 Revisión granular de las seis tablas sin políticas
+
+Se repitió la consulta de privilegios efectivos para las seis tablas señaladas por el Security Advisor:
+- `private.boe_modelo303_monitor_runs`
+- `private.boe_modelo303_normative_events`
+- `private.official_tax_page_snapshots`
+- `private.propietarios`
+- `public.site_activity_events`
+- `public.vehicle_price_tables_2026`
+
+Resultado para las seis: RLS activado, cero políticas, y sin privilegios efectivos directos de SELECT, INSERT, UPDATE o DELETE para `anon` ni `authenticated`. Por tanto, el aviso `rls_enabled_no_policy` es informativo en este estado y no demuestra exposición por sí mismo. Se mantiene la comprobación de exposición de esquemas PostgREST y de accesos indirectos mediante funciones, vistas u otros objetos.
+
+### 11.3 Funciones SECURITY DEFINER — privilegios confirmados
+
+Se consultó de nuevo el catálogo para las tres funciones:
+- Propietario de las tres: `postgres`.
+- `SECURITY DEFINER`: sí.
+- EXECUTE para `anon`: no.
+- EXECUTE para `authenticated`: sí.
+
+Se mantienen las guardas de autorización descritas en §7.1. El aviso del asesor se explica por la combinación de SECURITY DEFINER y EXECUTE a usuarios autenticados; no se ha demostrado una omisión de autorización. Sigue siendo obligatorio probar llamadas permitidas y denegadas en STAGING con cuentas sintéticas, incluyendo intentos sobre conversaciones y expedientes ajenos.
+
+### 11.4 Historial de fuentes de monitores
+
+Se consultó el historial de commits de `main` para las rutas exactas de los tres monitores:
+- `supabase/functions/boe-modelo303-monitor/index.ts`: sin commits en esa ruta.
+- `supabase/functions/official-tax-pages-monitor/index.ts`: sin commits en esa ruta.
+- `supabase/functions/legal-normative-monitor/index.ts`: sin commits en esa ruta.
+
+Esto refuerza que no hay historial de esas rutas en `main`, pero no descarta otras ramas, rutas, repositorios privados, artefactos de CI o copias de despliegue. No se debe reconstruir ni reemplazar el código a ciegas.
+
+### 11.5 Estado actualizado de avisos y límites
+
+El Security Advisor mantiene:
+- Protección de contraseñas filtradas desactivada.
+- Tres funciones SECURITY DEFINER ejecutables por `authenticated`.
+- Seis tablas con RLS y sin políticas, sin grants directos a roles cliente según la consulta puntual.
+
+No se identificó un entorno Supabase de STAGING en la lista de ramas de desarrollo del proyecto. La configuración de esquemas expuestos por PostgREST tampoco quedó acreditada. Ambos puntos siguen bloqueando las pruebas dinámicas y la conclusión de la auditoría.
