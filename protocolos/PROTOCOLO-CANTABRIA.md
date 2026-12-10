@@ -403,39 +403,45 @@ Fuentes oficiales:
 
 ## 27. Motor AJD Cantabria — núcleo aislado y pruebas (10/12/2026)
 
-Se ha añadido en la rama `work/cantabria-ajd-engine`:
+Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 - `supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts`: núcleo regional independiente.
-- `supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts`: pruebas Deno.
+- `supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts`: suite Deno.
 - `.github/workflows/cantabria-ajd-tests.yml`: type-check y regresión aislados.
 
 ### Reglas modeladas
 - Documentos notariales ordinarios evaluables, inscribibles y no sujetos a ISD/TPO/OS: 1,5 %.
-- Escritura de adquisición de vivienda habitual: 1 % ordinario. Este tipo se conserva sobre toda la base y no se cambia al 1,5 % por superar 300.000 €.
+- Escritura de adquisición de vivienda habitual: 1 % ordinario, sin aplicar el 1,5 % al exceso de 300.000 €.
 - Vivienda habitual con circunstancias personales o municipales legalmente previstas: 0,1 %.
 - Vivienda habitual con discapacidad igual o superior al 65 %: 0,05 %.
-- Vivienda de Protección Pública no exenta: 0,1 %, modelada como supuesto separado porque el artículo 13.5 no exige que sea vivienda habitual.
+- Vivienda de Protección Pública no exenta: 0,1 %, como supuesto separado porque el artículo 13.5 no exige vivienda habitual.
 - Renuncia expresa a la exención de IVA: 2 %.
 - Préstamo con garantía hipotecaria: 2 %, con sujeto pasivo prestamista conforme al artículo 29 del RDL 1/1993, modificado por RDL 17/2018.
+- Sociedad mercantil íntegramente participada por jóvenes menores de 36 años: 0,1 %, sujeto a domicilio fiscal en Cantabria, destino del inmueble, compromisos de mantenimiento durante cinco años y constancia de socios/edades/participaciones/finalidad en escritura.
+- Inmueble productivo en polígono o parque empresarial: 0,5 % con incremento de empleo de al menos el 10 % (o aumento neto en empresa nueva); 0,1 % si se prevén más de 100 empleos directos en dos años y se presenta declaración jurada.
+- Constitución/cancelación de derechos reales de garantía cuando el sujeto pasivo sea sociedad de garantía recíproca o entidad del sector público empresarial participada por Cantabria al menos en el 95 %: 0,3 %.
 
 ### Salvaguardas implementadas
+- Exige confirmar que el documento es primera copia notarial valuable e inscribible, no sujeta a ISD, TPO ni Operaciones Societarias, antes de calcular cuota variable.
 - Exige base imponible AJD confirmada y, en beneficios inmobiliarios con límite, valor total del inmueble.
 - No calcula automáticamente el exceso de base reducida si la base AJD y el valor total del inmueble no coinciden: lo bloquea para revisión jurídica.
 - Exige acreditación de elegibilidad, solicitud expresa cuando corresponda y confirmación de las reglas de copropiedad por discapacidad.
-- Impide atribuir al prestatario la cuota del préstamo hipotecario.
-- Bloquea, sin estimación automática, los regímenes especiales de jóvenes empresarios, polígonos/parques empresariales, sociedades de garantía recíproca/entidades públicas y la deducción de tasa de valoración previa, hasta modelar todos sus requisitos.
+- En préstamos hipotecarios impide atribuir la cuota al prestatario.
+- En regímenes empresariales exige compromisos, documentación y parámetros de empleo; para el tipo del 0,1 % de polígonos exige declaración jurada de más de 100 empleos.
+- La deducción de la tasa de valoración previa del apartado 12 sigue bloqueada para revisión manual, hasta modelar identidad del sujeto pasivo, pago/no devolución de la tasa, coincidencia de valores, vigencia de valoración, competencia territorial y deuda mínima.
+
+**Criterio conservador pendiente de revisión jurídica:** el motor aplica el límite de 300.000 € de los tipos reducidos a los supuestos inmobiliarios reducidos que modela. El alcance del límite en los regímenes empresariales especiales de los apartados 8 y 10 debe ser confirmado por el coordinador antes de activar resultados definitivos.
 
 ### Validación
-Workflow `Cantabria AJD - pruebas de regresión`, commit `25977de72cf858a32e024da9a64395b201078c98`: **type-check correcto; 14 passed / 0 failed**. La suite cubre tipo general, vivienda habitual ordinaria, 0,1 %, 0,05 %, VPP, préstamo hipotecario y sujeto pasivo, renuncia a exención de IVA, límite de 300.000 €, copropiedad y bloqueos conservadores.
+Workflow `Cantabria AJD - pruebas de regresión`, commit `182565b51f7ddef43079743592bf45aec7c322cb`: **type-check correcto; 23 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
 
-**Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se integra en `main` ni se despliega en Supabase.
+**Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se ha desplegado en Supabase.
 
 ### Pendiente de desarrollo
-1. Extraer y modelar los regímenes empresariales de los apartados 8 y 10 del artículo 13, incluidos los compromisos de mantenimiento, empleo, domicilio fiscal, actividad y subsanaciones.
-2. Modelar la deducción de la tasa de valoración previa del apartado 12, con controles de identidad, vigencia, deuda mínima y documentación.
-3. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
-4. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración y revisión del coordinador.
+1. Modelar la deducción de la tasa de valoración previa del apartado 12, con todos sus requisitos y documentación.
+2. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
+3. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración.
+4. Revisar con el coordinador los requisitos y compromisos de cinco años/empleo y el alcance del límite de 300.000 € en regímenes empresariales.
 5. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
-
 
 ## 28. Delimitación oficial de municipios por despoblamiento (10/12/2026)
 
