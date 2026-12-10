@@ -130,6 +130,30 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
+Deno.test("Castilla-La Mancha: tipos generales y reducidos vigentes desde el 31-03-2026", () => {
+  assert(engine.includes('case "castilla-la-mancha": {tax=base*.09'), "El tipo general debe ser del 9 %.");
+  assert(engine.includes("tax=base*.06") && engine.includes("Art. 19.2"), "La primera vivienda habitual puede aplicar el 6 % si reúne todos los requisitos.");
+  assert(engine.includes("tax=base*.03") && engine.includes("Art. 19.9"), "La primera vivienda habitual de menor de 36 años puede aplicar el 3 % si reúne todos los requisitos.");
+  assert(engine.includes("tax=base*.05") && engine.includes("Art. 19.6"), "Discapacidad >=65 %, familia numerosa y monoparental acreditadas pueden aplicar el 5 %.");
+  assert(engine.includes("propertyValue<=240000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "Deben validarse el límite de valor, hipoteca superior al 50 % y entidad habilitada.");
+  assert(engine.includes('date>="2026-03-31"'), "Los nuevos tipos solo se aplican a devengos desde el 31-03-2026.");
+});
+
+Deno.test("Castilla-La Mancha: el valor declarado se compara con el valor de referencia o tasación", () => {
+  assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)"), "Debe comprobarse el valor declarado frente al valor de referencia o tasación, no solo la base fiscal automática.");
+});
+
+Deno.test("Castilla-La Mancha: todos los adquirentes y acreditaciones personales se validan", () => {
+  assert(engine.includes("&&clmAllBuyersEligible&&"), "El artículo 22.2 exige que todos los adquirentes cumplan los requisitos.");
+  assert(engine.includes('profile==="family"&&clmFamilyTitle') && engine.includes('profile==="singleParent"&&clmSingleParentTitle') && engine.includes('profile==="disability65"&&clmDisabilityProof'), "Los tipos personales del 5 % requieren la acreditación correspondiente.");
+  assert(html.includes('id="house-premium-clm-all-buyers"') && html.includes('id="house-premium-clm-family-title"') && client.includes("clmAllBuyersEligible:"), "La interfaz debe recoger y enviar las confirmaciones CLM.");
+});
+
+Deno.test("Castilla-La Mancha: la zona rural no se acepta por selección manual", () => {
+  assert(engine.includes('if(region==="castilla-la-mancha"&&ruralZone)throw new Error("Castilla-La Mancha: los tipos rurales'), "La clasificación rural debe comprobarse contra el listado oficial, no por una selección manual.");
+  assert(html.includes("Hasta incorporar y contrastar el listado municipal oficial vigente"), "La interfaz debe advertir de la revisión pendiente del listado rural.");
+});
+
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
   assert(engine.includes('tax=base*.09;reason="Tipo general cántabro del 9 % para inmuebles que no se destinan a vivienda habitual."'), "Las transmisiones que no sean vivienda habitual deben mantener el tipo general del 9 %.");
   assert(engine.includes('else if(use==="habitual"){tax=base*generalRate'), "La tarifa 7 %/9 % debe limitarse a vivienda habitual.");
