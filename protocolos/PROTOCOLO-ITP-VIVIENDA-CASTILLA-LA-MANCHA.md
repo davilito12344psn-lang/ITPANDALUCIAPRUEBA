@@ -464,6 +464,7 @@ Fuentes oficiales:
 - Consulta vinculante CV-199/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/CV-199-2026-itpajd-tpo.pdf
 - Consulta C-224/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/C-224-2026-itpajd-tpo.pdf
 - Consulta vinculante CV-172/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-172-2026-itpajd-tpo.pdf
+- Decreto 108/2021, de 19 de octubre, PDF oficial: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20250221/decreto_108_2021_de_19_octubre.pdf
 - Portal oficial de consultas tributarias (incluye CV-217/2026 y Consulta 173/2026): https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
 
 ### 21. Cotejo automatizado con los cinco listados provinciales — versión 2.0 (10-12-2026)
