@@ -43,7 +43,7 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 - Requisito alternativo: vivienda protegida o adquirente menor de 35 años a devengo.
 - Límite de base: 9.040 €.
 - Límite de bases imponibles general + ahorro: 25.000 € individual / 30.000 € conjunta.
-- Requiere controlar habitualidad, inversión, financiación, reinversión, inversiones anteriores y supuestos de separación/divorcio.
+- Requiere controlar habitualidad, inversión, financiación, reinversión, inversiones anteriores y supuestos de separación/divorcio. La casilla exacta de importe y sus datos adicionales del Modelo 100 quedan pendientes de mapear en el diseño oficial.
 
 ### 2. Alquiler de vivienda habitual
 - Cuantía: 15% de cantidades satisfechas.
