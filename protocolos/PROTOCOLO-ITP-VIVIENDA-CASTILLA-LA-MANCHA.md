@@ -45,7 +45,7 @@ Para los supuestos de los artículos 19.2, 19.6 y 19.9 se comprobarán, según c
 
 ### Menores de 36 años — artículo 19.9
 
-El tipo del 3 % exige que todos los adquirentes cumplan la condición de edad, además de los requisitos comunes. Si uno de los adquirentes supera los 35 años, no se aplicará el tipo joven a una cuota parcial.
+El tipo del 3 % exige que todos los adquirentes cumplan la condición de edad, además de los requisitos comunes. Si uno de los adquirentes supera los 35 años, no se aplicará el tipo joven a una cuota parcial. El formulario recoge la edad del adquirente de mayor edad; solo si es menor de 36 años se considera cumplido el requisito de edad para todos.
 
 ### Discapacidad, familia numerosa y familia monoparental — artículo 19.6
 
