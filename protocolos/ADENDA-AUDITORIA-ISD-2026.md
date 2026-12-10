@@ -333,3 +333,25 @@ Se amplía el bloqueo preventivo del historial anterior a ambas operaciones. El 
 El motor no calcula todavía el tipo medio ni deduce cuotas ya ingresadas por donaciones anteriores. Por ello, ahora exige confirmación expresa de ausencia de adquisiciones acumulables y bloquea si se informa un importe previo positivo, tanto en donaciones como en herencias. Se evita así calcular una tarifa ordinaria omitiendo acumulaciones que pueden modificar el tipo medio y la cuota.
 
 **Fuente oficial:** artículo 30 de la Ley 29/1987, texto consolidado: https://www.boe.es/eli/es/l/1987/12/18/29/con
+
+
+## 22. Masa hereditaria: titularidad y deducciones — bloqueo preventivo
+
+La revisión del motor ha identificado un riesgo de sobreestimación o infravaloración si el usuario introduce el valor bruto de todos los bienes familiares sin separar previamente la parte del causante. En particular, el régimen económico matrimonial y la titularidad de terceros pueden alterar la masa hereditaria.
+
+Se ha incorporado una confirmación obligatoria, validada tanto en cliente como en servidor, de que:
+- El importe de bienes y derechos corresponde exclusivamente a la parte que pertenecía al causante.
+- Se ha liquidado previamente el régimen económico matrimonial cuando proceda.
+- Se han excluido bienes pertenecientes al cónyuge u otros terceros.
+
+También se bloquea el cálculo si se introducen importes globales en:
+- Bienes adicionables.
+- Cargas o gravámenes.
+- Deudas del causante.
+- Gastos deducibles.
+
+Motivo: el motor todavía no identifica los supuestos, documentos, límites ni requisitos legales de cada partida. No debe restar automáticamente cualquier importe introducido en esos campos.
+
+La validación se realiza en cliente y se repite en servidor. La confirmación es una manifestación del usuario, no una verificación documental. Sigue pendiente implementar un inventario por bien, titular, porcentaje, régimen económico, naturaleza de la carga/deuda/gasto y precepto legal aplicable.
+
+**Estado:** mitigación preventiva incorporada; cálculo individual completo todavía no implementado.
