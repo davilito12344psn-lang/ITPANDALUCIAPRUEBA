@@ -25,9 +25,10 @@ const initHousingPremium = () => {
   };
   const baseInput = $("house-premium-base");
   const regionInput = $("house-premium-region");
-  const refreshAndaluciaFields=()=>{const show=regionInput?.value==="andalucia";for(const id of ["house-premium-andalucia-rural-note","house-premium-andalucia-storm-wrap","house-premium-andalucia-married-wrap","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-storm-note"]){const field=$(id);if(field)field.hidden=!show;}const familyTitle=$( "house-premium-andalucia-family-title-wrap");if(familyTitle)familyTitle.hidden=!(show&&$("house-premium-profile")?.value==="family");};
+  const refreshAndaluciaFields=()=>{const show=regionInput?.value==="andalucia";for(const id of ["house-premium-andalucia-rural-note","house-premium-andalucia-storm-wrap","house-premium-andalucia-married-wrap","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-storm-note","house-premium-andalucia-disability-proof-wrap","house-premium-andalucia-family-disability-proof-wrap","house-premium-andalucia-domestic-violence-proof-wrap","house-premium-andalucia-terrorism-proof-wrap"]){const field=$(id);if(field)field.hidden=!show;}const familyTitle=$( "house-premium-andalucia-family-title-wrap");if(familyTitle)familyTitle.hidden=!(show&&$("house-premium-profile")?.value==="family");const profile=$("house-premium-profile")?.value;const own=["disability33to65","disability65"].includes(profile);const fam=profile==="familyDisability"||own;const set=(id,visible)=>{const el=$(id);if(el)el.hidden=!visible;};set("house-premium-andalucia-disability-proof-wrap",show&&own);set("house-premium-andalucia-family-disability-proof-wrap",show&&fam&&$("house-premium-andalucia-family-disability")?.checked===true);set("house-premium-andalucia-domestic-violence-proof-wrap",show&&profile==="domesticViolence");set("house-premium-andalucia-terrorism-proof-wrap",show&&profile==="terrorism");};
   regionInput?.addEventListener("change",refreshAndaluciaFields);
   $("house-premium-profile")?.addEventListener("change",refreshAndaluciaFields);
+  $("house-premium-andalucia-family-disability")?.addEventListener("change",refreshAndaluciaFields);
   refreshAndaluciaFields();
   const declaredInput = $("house-premium-declared-value");
   const priceInput = $("house-premium-price");
