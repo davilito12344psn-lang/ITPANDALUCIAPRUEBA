@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { readLimitedJsonObject } from "../_shared/read-limited-json.ts";
+import { readLimitedJsonObject, RequestBodyTooLargeError } from "../_shared/read-limited-json.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -49,7 +49,7 @@ async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {
     return await readLimitedJsonObject(req, 16 * 1024);
   } catch (error) {
-    if (error instanceof Error && error.message === "Request too large") {
+    if (error instanceof RequestBodyTooLargeError) {
       throw new Error("Solicitud demasiado grande.");
     }
     throw new Error("Solicitud no válida.");
