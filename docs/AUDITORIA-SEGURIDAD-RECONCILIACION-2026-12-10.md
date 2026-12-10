@@ -420,3 +420,26 @@ Orden recomendado antes de modificar producción:
 8. Validar en un entorno STAGING independiente. Actualmente no se ha identificado una rama de desarrollo Supabase para este proyecto; no usar producción como entorno de prueba.
 
 No se han cambiado el código desplegado, secretos, permisos, configuración JWT ni límites de facturación.
+
+
+### 11.17 Reconciliación del cliente web del asistente y modelo de identidad
+
+Se inspeccionó el cliente `asistente-ia.js` de `main` (blob `5d5830730ef3f02767290ab4db47fc871ffcf229`) y se contrastó con la función remota v9 recuperada en §11.15.
+
+**Flujo real observado en el navegador:**
+- El cliente envía `POST /functions/v1/itprf-site-assistant` con `Content-Type: application/json` y la clave publishable en `apikey`.
+- No envía cabecera `Authorization: Bearer <access_token>`, no obtiene una sesión de Supabase para el asistente y no adjunta identificador de usuario.
+- El usuario puede usar el widget sin iniciar sesión; el código del asistente no consulta el estado de autenticación ni condiciona el envío a una cuenta.
+- El payload incluye mensaje, hasta ocho mensajes previos mantenidos en memoria del navegador y contexto de la página (ruta, título, encabezados, texto visible y catálogo de rutas). Estos datos proceden del cliente y son manipulables.
+- La respuesta se representa como texto y enlaces HTTPS. No se encontró una acción del asistente que opere sobre expedientes o cuentas; aun así, el contexto enviado no debe considerarse evidencia de identidad ni autorización.
+
+**Consecuencia:** no es una omisión accidental de una cabecera que el servidor ya espere. El producto está implementado como asistente público. Activar simplemente `verify_jwt=true` rompería el flujo actual y no sería una corrección segura sin diseñar primero el comportamiento para usuarios anónimos y autenticados. La solución preferente, si se conserva el acceso público, es un mecanismo de sesión efímera o ticket antiabuso emitido y validado en servidor, junto con cuota compartida. Si se decide exigir login, debe modificarse el cliente y probarse el impacto funcional antes de activar JWT.
+
+**Inventario de posibles mecanismos existentes:**
+- En el árbol de `main` aparecen migraciones de limitación de frecuencia para notificaciones por correo (`email_rate_events`), pero no se encontró una tabla/migración identificada como cuota, uso o rate limit del asistente.
+- Una consulta de nombres de tablas en producción encontró `email_rate_events`, `ext_sessions` y tablas de sesiones de asesoramiento jurídico, entre otras; no encontró tablas cuyo nombre identifique cuotas, uso o limitación del asistente. No se inspeccionó ni se atribuye una función a `ext_sessions`; su existencia no demuestra que sirva al asistente.
+- En la inspección de nombres de archivos del árbol Git no apareció una función de CAPTCHA ni una migración específica de cuotas del asistente. Esto no descarta servicios externos ni mecanismos con nombres genéricos.
+
+**Decisión de seguridad:** no reutilizar automáticamente el limitador de correo ni las sesiones jurídicas. Antes de programar la solución hay que diseñar un mecanismo independiente con identidad/ticket, almacenamiento compartido y caducidad; definir límites por IP confiable y sesión; y añadir un presupuesto global de proveedor. Mantener el comportamiento público actual hasta que la alternativa esté implementada y validada en STAGING.
+
+**Estado:** análisis de cliente y búsqueda de infraestructura completados. No se cambió `asistente-ia.js`, la Edge Function, las tablas, las cabeceras CORS, la configuración JWT ni ningún secreto. La fuente desplegada v9 continúa siendo la referencia operativa hasta completar la reconciliación y pruebas.
