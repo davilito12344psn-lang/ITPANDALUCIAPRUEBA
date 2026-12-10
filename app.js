@@ -713,8 +713,9 @@ async function renderOwnerMemberManagement(profile) {
   data.filter(user => user.rango !== "propietario").forEach(user => {
     const option = document.createElement("option");
     option.value = user.id;
-    option.dataset.rank = user.rango || (user.es_admin ? "administrador" : "registrado");
-    option.textContent = (user.email || "Cuenta") + " · " + (user.rango || "registrado");
+    const currentRank = user.es_admin === true ? "administrador" : (user.rango || "registrado");
+    option.dataset.rank = currentRank;
+    option.textContent = (user.email || "Cuenta") + " · " + currentRank;
     userSelect.append(option);
   });
 
