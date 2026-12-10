@@ -559,3 +559,21 @@ Se añade una salvaguarda específica para adquisiciones que incluyan usufructo,
 La medida evita tratar como pleno dominio una adquisición que requiere reglas específicas de valoración, desmembración o consolidación. La confirmación es una manifestación del usuario, no una verificación documental ni un cálculo automático. Estos casos quedan pendientes de desarrollo jurídico y matemático propio.
 
 Se añade prueba unitaria de bloqueo en el motor hereditario. **Ejecución 52:** 18 pruebas superadas, 0 fallidas; node --check del simulador y deno check de la Edge Function completados correctamente. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48485181583
+
+
+## 36. Regresión corregida: requisitos documentales y espontaneidad en donaciones
+
+**Hallazgo reabierto tras inspección del código ejecutable:** la implementación y sus pruebas habían quedado desalineadas con el criterio jurídico expuesto en los apartados 11 y 13. En particular, el cliente y el servidor mantenían ramas anteriores a 2026 que exigían escritura incluso bajo el umbral de 5.000 € y no exigían declaración espontánea. La prueba anterior afirmaba expresamente que la espontaneidad no era necesaria antes de 2026, contradiciendo la conclusión jurídica documentada.
+
+**Corrección en la rama:**
+- Se unifica la regla de umbral de 5.000 € (50.000.000 céntimos) para las categorías contempladas, sin exigir escritura cuando la excepción resulte aplicable y el negocio no requiera documento público por su naturaleza.
+- Para metálico y bienes/derechos del artículo 12 de la Ley 19/1991 por encima del umbral, se exige escritura pública dentro del mes y justificación del origen de fondos.
+- Para otros elementos que no requieren escritura para su eficacia y superan el umbral, se exige documento público y entrega simultánea.
+- Se exige declaración espontánea sin requerimiento previo para aplicar la bonificación, con independencia de la fecha del devengo.
+- Se mantiene el requisito de escritura cuando el tipo de bien o negocio la exige por su propia naturaleza.
+- Se mantiene el bloqueo de entregas dinerarias aplazadas, porque no se ha implementado el modelo de escritura única y calendario de entregas.
+
+**Pruebas añadidas:** escenarios en ambas fechas (31/12/2025 y 01/01/2026), límite exacto de 5.000 €, exceso de un céntimo, falta de origen de fondos, escritura fuera de plazo, entrega no simultánea, declaración no espontánea, escritura legalmente necesaria y operaciones aplazadas.
+
+**Límite:** no se ha implementado todavía el historial trienal de negocios gratuitos del mismo donante al mismo donatario. El bloqueo preventivo del campo de operaciones anteriores debe mantenerse hasta que se modele dicho historial. Estas correcciones no certifican el tratamiento de donaciones complejas ni sustituyen la revisión del título y de la documentación.
+
