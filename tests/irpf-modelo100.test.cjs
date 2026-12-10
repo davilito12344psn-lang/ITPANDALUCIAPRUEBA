@@ -477,7 +477,8 @@ test("Aragón 2025: mínimo por edad y deducción de mayores de 70 años", () =>
   assert.equal(minimum(65), 5550);
   assert.equal(minimum(66), 6700);
   assert.equal(minimum(76), 8100);
-  assert.equal(deduction(70, 23000), 0);
+  assert.equal(deduction(69, 23000), 0);
+  assert.equal(deduction(70, 23000), 75);
   assert.equal(deduction(71, 23000), 75);
   assert.equal(deduction(71, 23000.01), 0);
 });
