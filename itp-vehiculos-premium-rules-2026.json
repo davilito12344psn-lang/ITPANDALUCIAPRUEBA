@@ -706,5 +706,25 @@
     "matching": "Brand and model search returns candidate variants; the user must select the exact version using commercial period and technical specifications. No first-result auto-selection.",
     "valuation": "The selected amount is the BOE first-year average price. The calculation engine applies the Annex IV depreciation according to first-registration date; autocaravans/campers use their separate Annex IV scale.",
     "limitations": "The BOE average price is not an individual appraisal and does not replace a regional administrative valuation when applicable."
-  }
+  },
+  "sharedExemptions": [
+    {
+      "id": "USED-VEHICLE-RESELLER-RESALE-1Y",
+      "scope": "Vehículos usados con motor mecánico para circular por carretera adquiridos por empresarios dedicados habitualmente a su compraventa para revenderlos.",
+      "requirements": [
+        "El adquirente ejerce habitualmente la compraventa de vehículos.",
+        "La adquisición concreta se realiza para la reventa, no para uso propio ni achatarramiento.",
+        "Debe justificarse la venta del vehículo dentro del año siguiente a la fecha de adquisición."
+      ],
+      "effect": "Exención provisional del ITP; si no se acredita la reventa en plazo, debe presentarse la autoliquidación e ingresarse la cuota con intereses de demora.",
+      "priority": "No desplaza una exención definitiva específica de presentación, como la exención navarra por antigüedad/ciclomotor; las reglas especiales de achatarramiento se evalúan por separado.",
+      "legalBasis": {
+        "state": "Real Decreto Legislativo 1/1993, art. 45.I.B.17",
+        "alava": "Norma Foral 11/2003, art. 69.Uno.B.18",
+        "bizkaia": "Norma Foral 1/2011, art. 58.21",
+        "gipuzkoa": "Norma Foral 18/1987, art. 41.I.B.19",
+        "navarra": "Decreto Foral Legislativo 129/1999, art. 35.I.B.17"
+      }
+    }
+  ]
 }
