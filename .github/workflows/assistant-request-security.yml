@@ -1,0 +1,32 @@
+name: Assistant request security
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/itprf-site-assistant/**"
+      - "supabase/functions/_shared/read-limited-json.ts"
+      - "supabase/functions/_shared/read-limited-json_test.ts"
+      - ".github/workflows/assistant-request-security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/itprf-site-assistant/**"
+      - "supabase/functions/_shared/read-limited-json.ts"
+      - "supabase/functions/_shared/read-limited-json_test.ts"
+      - ".github/workflows/assistant-request-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  assistant-request-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check assistant function
+        run: deno check supabase/functions/itprf-site-assistant/index.ts
+      - name: Test streaming JSON body limits
+        run: deno test --allow-none supabase/functions/_shared/read-limited-json_test.ts
