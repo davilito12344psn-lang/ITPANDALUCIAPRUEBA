@@ -92,6 +92,8 @@ export function calc(x:Record<string,unknown>){
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Castilla-La Mancha: indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €, aunque solo adquieras una participación.");
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(clmAcquiredSharePercent)||clmAcquiredSharePercent<=0||clmAcquiredSharePercent>100))throw new Error("Castilla-La Mancha: indica el porcentaje de propiedad transmitido en esta operación, entre más de 0 y 100 %.");
  const clmFullPropertyValue=region==="castilla-la-mancha"&&clmAcquiredSharePercent>0?Math.max(propertyValue,base/(clmAcquiredSharePercent/100)):propertyValue;
+ if(region==="castilla-leon"&&cylFamilyTitle&&(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20))throw new Error("Castilla y León: indica un número entero válido de miembros que exceden el mínimo legal de familia numerosa.");
+ if(region==="castilla-leon"&&profile==="under36"&&(!Number.isInteger(age)||age<1||age>120))throw new Error("Castilla y León: indica una edad entera y válida para comprobar el requisito de menor de 36 años.");
  if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
 
  
