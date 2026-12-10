@@ -1,6 +1,7 @@
 export interface DonationBonusInput {
   date: string;
   base: bigint;
+  thresholdPriorCents?: bigint;
   giftCash: boolean;
   giftArt12: boolean;
   giftDeferredInstallments: boolean;
@@ -19,7 +20,8 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   if (x.giftDeferredInstallments) {
     throw new Error("Las donaciones dinerarias con entregas aplazadas requieren una escritura única que incluya todas las entregas y reglas de simultaneidad específicas. Este supuesto queda fuera del cálculo automático.");
   }
-  const underThreshold = x.base <= 500000n;
+  const thresholdBase = x.base + (x.thresholdPriorCents ?? 0n);
+  const underThreshold = thresholdBase <= 500000n;
   let formalized: boolean;
   if (x.giftCash || x.giftArt12) {
     formalized = underThreshold && !x.giftRequiresDeed
