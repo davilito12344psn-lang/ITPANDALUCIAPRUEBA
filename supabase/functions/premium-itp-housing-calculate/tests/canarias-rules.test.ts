@@ -67,3 +67,21 @@ Deno.test("Canarias: validaciones de los datos familiares y renta", () => {
   assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
   assert(engine.includes('["disability65","singleParent"].includes(profile)&&canariasIncome<0'), "No debe calcular discapacidad/monoparental sin renta declarada.");
 });
+
+Deno.test("Canarias: subastas aplican el tipo general del 7 % y mantienen el 5 % reducido elegible", () => {
+  near(180000 * .07, 12600, "Tipo general de subasta");
+  near(mixedRate(180000, .05, .5), 10350, "Mitad de la base al 5 % y mitad al 7 % en subasta");
+  assert(engine.includes("const generalRate=canariasAuction ? 0.07 : 0.065;"), "El motor debe distinguir el tipo general de las subastas.");
+  assert(engine.includes("art. 31.1.f"), "El resultado debe citar el supuesto de subasta.");
+  assert(html.includes('id="house-premium-canarias-auction"'), "La interfaz debe identificar las adquisiciones en subasta.");
+  assert(client.includes('canariasAuction: $("house-premium-canarias-auction").checked === true'), "El cliente debe enviar el indicador de subasta.");
+});
+
+Deno.test("Canarias: opciones de compra y operaciones especiales del art. 35 bis no se calculan como compraventa ordinaria", () => {
+  assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe derivarse a revisión específica.");
+  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben derivarse a revisión documental.");
+  assert(html.includes('id="house-premium-canarias-option-purchase"'), "Falta el control de opción de compra.");
+  assert(html.includes('id="house-premium-canarias-35bis"'), "Falta el control del art. 35 bis.");
+  assert(client.includes('canariasOptionPurchase: $("house-premium-canarias-option-purchase").checked === true'), "El cliente debe enviar el supuesto de opción.");
+  assert(client.includes('canarias35bis: $("house-premium-canarias-35bis").checked === true'), "El cliente debe enviar el supuesto del art. 35 bis.");
+});
