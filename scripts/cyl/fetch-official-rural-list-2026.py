@@ -11,12 +11,12 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import re
 import subprocess
 import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 
 PAGE_URL = "https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html"
@@ -31,30 +31,46 @@ def get(url: str) -> bytes:
     with urllib.request.urlopen(req, timeout=60) as response:
         return response.read()
 
+class AnchorParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[tuple[str, str]] = []
+        self.href: str | None = None
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            self.href = dict(attrs).get("href")
+            self.parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self.href is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self.href is not None:
+            self.links.append((self.href, " ".join(" ".join(self.parts).split())))
+            self.href = None
+            self.parts = []
+
 page_bytes = get(PAGE_URL)
 page = page_bytes.decode("utf-8", errors="replace")
-anchors = re.findall(r"<a\\b[^>]*href=[\\\"']([^\\\"']+)[\\\"'][^>]*>(.*?)</a>", page, flags=re.I | re.S)
+parser = AnchorParser()
+parser.feed(page)
 candidates = []
-for href, label_html in anchors:
-    label = html.unescape(re.sub(r"<[^>]+>", " ", label_html))
-    label = re.sub(r"\\s+", " ", label).strip()
+for href, label in parser.links:
     lowered = label.casefold()
     if "excluid" in lowered and ("10.000" in label or "3.000" in label):
         candidates.append((label, urllib.parse.urljoin(PAGE_URL, html.unescape(href))))
 
 if not candidates:
-    # Save the official page for diagnostics, but fail closed rather than use
-    # a guessed PDF URL or a third-party copy.
     (OUT / "junta-page.html").write_text(page, encoding="utf-8")
     print("No se encontró el enlace oficial al PDF de municipios/entidades excluidos.")
-    for href, label_html in anchors:
-        label = html.unescape(re.sub(r"<[^>]+>", " ", label_html))
+    for href, label in parser.links:
         if any(term in label.casefold() for term in ("excluid", "10.000", "3.000", "municipios")):
-            print(f"ANCHOR: {re.sub(r'\\s+', ' ', label).strip()} -> {href}")
+            print("ANCHOR: " + label + " -> " + href)
     sys.exit(2)
 
-# If several versions are linked, require the page's 2026 list and do not pick
-# a historical attachment based on filename guesswork.
 label, pdf_url = candidates[0]
 pdf_bytes = get(pdf_url)
 pdf_path = OUT / "junta-rural-excluded-2026.pdf"
@@ -73,7 +89,7 @@ metadata = {
     "extracted_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
     "automatically_classified": False,
 }
-(OUT / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+(OUT / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(json.dumps(metadata, ensure_ascii=False, indent=2))
-print("\\n--- PDF TEXT PREVIEW ---\\n")
-print("\\n".join(text.splitlines()[:180]))
+print("\n--- PDF TEXT PREVIEW ---\n")
+print("\n".join(text.splitlines()[:180]))
