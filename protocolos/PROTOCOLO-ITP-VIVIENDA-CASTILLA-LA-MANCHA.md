@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 0.5 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 0.6 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -60,7 +60,7 @@ La confirmación del formulario es una declaración responsable del contribuyent
 Consultas oficiales que deben formar parte de la matriz interpretativa:
 - **138/2026 y 170/2026:** qué titularidades previas llegan a constituir vivienda habitual, incluidas viviendas no habitables o en ruina.
 - **199/2026 y 224/2026:** pérdida de uso de la vivienda habitual anterior y adquisición/venta de vivienda previa antes de completar el período de residencia.
-- **217/2026 y 132/2026:** cotitularidad, requisitos de todos los adquirentes y límite de 240.000 €.
+- **217/2026 y 132/2026:** cotitularidad, concurrencia de los artículos 19.2 y 19.9, requisitos de todos los adquirentes y límite de 240.000 €. La ficha oficial de la 217/2026 plantea expresamente si pueden aplicarse ambos tipos a una compra por mitades; hasta leer la contestación íntegra no se presumirá compatibilidad ni acumulación.
 - **151/2026, 149/2026 y 172/2026:** valor de referencia, tasación hipotecaria y condiciones de valoración.
 - **158/2026 y 173/2026:** garajes, trasteros y adquisiciones documentadas en contratos separados.
 
@@ -74,7 +74,7 @@ El segundo párrafo del artículo 19.2 de la Ley 8/2013, en la redacción dada p
 - Zona de intensa despoblación: **4 %**.
 - Zona de extrema despoblación: **3 %**.
 
-La consulta vinculante **172/2026** confirma expresamente la aplicación del 4 % a una primera vivienda habitual en municipio de intensa despoblación, con financiación hipotecaria del 90 %, aun cuando los adquirentes sean mayores de 36 años y la tasación hipotecaria sea superior al precio de adquisición. Por tanto, el tipo rural no exige ser menor de 36 años ni puede quedar bloqueado por la mera condición de municipio rural. Sí exige el cumplimiento del resto de condiciones del artículo 19.2: primera vivienda habitual, valor máximo de 240.000 €, financiación hipotecaria superior al 50 % mediante entidad habilitada y comprobación de valor de referencia o tasación según exista o no valor de referencia.
+La consulta vinculante **172/2026** confirma expresamente la aplicación del 4 % a una primera vivienda habitual en municipio de intensa despoblación, con financiación hipotecaria del 90 %, aun cuando los adquirentes sean mayores de 36 años y la tasación hipotecaria sea superior al precio de adquisición. Por tanto, el tipo rural no exige ser menor de 36 años ni puede quedar bloqueado por la mera condición de municipio rural. Sí exige el cumplimiento del resto de condiciones del artículo 19.2: primera vivienda habitual, valor máximo de 240.000 €, financiación hipotecaria superior al 50 % mediante entidad habilitada y comprobación de valor de referencia o tasación según exista o no valor de referencia. La consulta 2/2026, también listada por la Junta, plantea expresamente un supuesto sin hipoteca; la redacción legal condiciona el beneficio rural a los requisitos comunes del artículo 19.2, por lo que el motor no debe concederlo si no se acredita financiación superior al 50 %.
 
 **Fuentes oficiales para la clasificación municipal:** el Portal Tributario JCCM, en su página de beneficios fiscales ITP/AJD, publica cinco documentos provinciales específicamente titulados para municipios en riesgo, intensa o extrema despoblación. Se deben usar los listados ITP/AJD, no trasladar automáticamente listados del IRPF:
 
@@ -94,7 +94,7 @@ Una vez resuelta la categoría en el servidor, se aplicará el tipo rural corres
 
 ## 8. Garajes, trasteros y otros anejos
 
-Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos reducidos y la base imponible cuando se adquieren garajes y trasteros conjuntamente o mediante contratos separados.
+Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos reducidos y la base imponible cuando se adquieren garajes y trasteros conjuntamente o mediante contratos separados. La ficha oficial de la 173/2026 describe vivienda de 232.000 € y anejos en contrato independiente por 27.000 €, con un único préstamo hipotecario por 259.000 €. La ficha de la 158/2026 plantea la compra conjunta de vivienda, garaje y trastero por 180.000 €. No se debe inferir el criterio final solo a partir de las descripciones: es obligatorio incorporar la contestación íntegra antes de automatizar el tratamiento de anejos.
 
 **Estado de implementación:** el formulario exige declarar si existen anejos. Si se incluyen anejos o contratos separados, la operación se deriva a revisión. No se aplicará automáticamente el tipo reducido a la base conjunta hasta incorporar y probar el criterio íntegro de esas consultas y separar, cuando proceda, la base y el tipo de cada elemento.
 
@@ -137,10 +137,20 @@ La rama incorpora:
 ## 12. Pendiente para cierre
 
 1. Extraer, contrastar y versionar los cinco listados provinciales ITP/AJD publicados por JCCM; integrar su catálogo completo con códigos INE y tests positivos/negativos. La tabla aún no se considera integrada en el motor.
-2. Leer y documentar íntegramente las consultas vinculantes recientes sobre cotitularidad, tasación/valor de referencia y primera vivienda habitual.
-3. Resolver los supuestos de garajes, trasteros y contratos separados a partir de las consultas 158/2026 y 173/2026.
+2. Leer y documentar íntegramente las consultas vinculantes recientes sobre cotitularidad, concurrencia de beneficios (217/2026), tasación/valor de referencia y primera vivienda habitual.
+3. Resolver los supuestos de garajes, trasteros y contratos separados a partir de las contestaciones íntegras 158/2026 y 173/2026; no basta con las fichas descriptivas.
 4. Añadir pruebas de límites exactos (240.000 €, 50 % de financiación, 36 años y fecha de entrada en vigor), compras parciales y errores de documentación.
 5. Obtener resultado satisfactorio de CodeQL.
 6. Revisión del coordinador, sincronización final con `main` y aprobación antes de cualquier integración.
 
 **No se considera terminado ni apto para producción mientras haya tareas de esta sección pendientes.**
+
+### Adenda de investigación — 10-12-2026 (versión 0.6)
+
+La ficha oficial de consultas tributarias JCCM añade tres puntos que deben reflejarse en el diseño:
+
+- **Consulta 217/2026:** examina la concurrencia de los tipos del 6 % (art. 19.2) y 3 % (art. 19.9) en una compra por mitades indivisas, con valor de referencia de 192.449,51 € y precio total superior a 240.000 €. La ficha no permite deducir por sí sola el criterio final. Se mantiene la regla conservadora: no acumular ni seleccionar automáticamente beneficios concurrentes hasta revisar la contestación íntegra.
+- **Consulta 173/2026:** supuesto de vivienda por 232.000 € y anejos adquiridos en contrato separado por 27.000 €, financiados mediante un único préstamo de 259.000 €. Requiere estudiar la contestación íntegra antes de automatizar el cálculo separado.
+- **Consulta 2/2026:** plantea la aplicación del tipo rural del artículo 19.2 sin financiación hipotecaria. La ley exige expresamente financiación superior al 50 % como condición común, así que el simulador no debe conceder el tipo rural sin ese requisito.
+
+La página oficial también identifica la Consulta 158/2026 como criterio relacionado con adquisición conjunta de vivienda, garaje y trastero. Referencia de consulta: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
