@@ -96,7 +96,7 @@
 | Capital SL de 1 € | Validación de capital superada. |
 | Cambio de SL a autónomo | El mínimo del campo capital vuelve a 0. |
 | Restablecer ejemplo después de un error | Se limpia el aviso y se recalcula la validación con los valores restaurados. |
-| Cambio a autónomo con capital previamente inválido | El campo de capital queda deshabilitado y se excluye de la validación; verificación estática completada, prueba en navegador real pendiente. |
+| Cambio a autónomo con capital previamente inválido | Prueba controlada con DOM simulado: capital deshabilitado, sin error residual; al volver a SL se reactiva, exige mínimo 1 € y acepta 1 €. Prueba en navegador real pendiente. |
 | Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
 | Siete variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países, Canarias/Ceuta/Melilla y operaciones mixtas; entre 3 y 4 tareas por grupo. Seis rutas tenían pruebas controladas previas; la séptima se ha verificado estáticamente (clave de ruta, opción del selector y cuatro tareas); su ejecución real en navegador queda pendiente. |
