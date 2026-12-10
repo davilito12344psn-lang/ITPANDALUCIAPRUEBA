@@ -149,7 +149,7 @@ Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
   const result = calculate({ base: 180000, use: "other" });
   near(result.tax, 11700, "Cuota general sobre 180.000 €");
   assert(result.reason.includes("6,5 %"), "Debe explicar el tipo general del 6,5 %.");
-  assert(result.source.includes("Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39"), "Debe citar la norma autonómica vigente.");
+  assert(result.source.includes("Real Decreto Legislativo 1/1993, arts. 7 y 10 a 12") && result.source.includes("Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39"), "Debe citar la norma autonómica vigente.");
 });
 
 Deno.test("Canarias: tipo general del 7 % para subastas", () => {
@@ -301,5 +301,5 @@ Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () =>
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
   assert(html.includes("segundas entregas de viviendas usadas sujetas a TPO") && html.includes("segundas entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
-  assert(html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
+  assert(html.includes("BOE-A-1993-25359") && html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la ley estatal de ITP, la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
 });
