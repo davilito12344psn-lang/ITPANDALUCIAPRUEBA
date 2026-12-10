@@ -58,5 +58,6 @@ Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin 
   const largeHolder = source.split("\n").find(line => line.includes("asturiasLargeHolder)throw"));
   const touristBuilding = source.split("\n").find(line => line.includes("asturiasTouristBuilding)throw"));
   assert(largeHolder && largeHolder.includes("1.500 m²") && largeHolder.includes("750 m²"));
+  assert(largeHolder.includes("cualquier comunidad autónoma") && largeHolder.includes("copropiedad se computan proporcionalmente"));
   assert(touristBuilding && touristBuilding.includes("25 %") && touristBuilding.includes("cuatro años"));
 });
