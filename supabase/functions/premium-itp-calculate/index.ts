@@ -362,6 +362,7 @@ Deno.serve(async (req: Request) => {
     } else if (region === "comunitat-valenciana") {
       if (endOfLife) { rate = 0.02; ruleId = "VC-END-OF-LIFE"; rateReason = "Tipo del 2 % para vehículo adquirido al final de su vida útil para valorización y eliminación conforme a la normativa de residuos."; }
       else if (["turismo","todoterreno","mixto","motocicleta","ciclomotor"].includes(vehicleClass)) {
+        if (registration !== null && !isOlderThanYears(registration, purchase, 5) && base < 20000 && engineCc <= 0 && engineType !== "electrico") return reply({status:"review_required",message:"La Comunitat Valenciana necesita la cilindrada para descartar el tipo incrementado del 8 % en vehículos de hasta 5 años. Introduce los cc de la ficha técnica."},422);
         if (registration !== null && !isOlderThanYears(registration, purchase, 5) && (engineCc > 2000 || base >= 20000)) { rate = 0.08; ruleId = "VC-HIGH-5Y-20K"; rateReason = "Tipo incrementado del 8 %: vehículo con antigüedad hasta 5 años y cilindrada superior a 2.000 cc o valor igual/superior a 20.000 €."; }
         else if (registration !== null && !isHistorical && base < 20000 && isOlderThanYears(registration, purchase, 5)) {
           const missing = requireCc("La Comunitat Valenciana aplica cuotas fijas a determinados vehículos de valor inferior a 20.000 € y más de 5 años. Introduce la cilindrada exacta.");
