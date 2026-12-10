@@ -173,3 +173,22 @@ test("Andalucía: límites de deducciones contrastan base imponible general, no 
   assert.match(edge, /andaluciaVeterinaryEligible&&taxable<=80000/);
   assert.doesNotMatch(edge, /andalucia(?:Housing|Rental|Veterinary)[^;\n]*net<=/);
 });
+
+
+test("Premium: devuelve casillas individuales oficiales y no inventa el total 0564", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /modelo100Boxes\["0852"\]=andaluciaHousingDeduction/);
+  assert.match(edge, /modelo100Boxes\["0853"\]=andaluciaRentalDeduction/);
+  assert.match(edge, /modelo100Boxes\["0863"\]=andaluciaLegalDefenseDeduction/);
+  assert.match(edge, /modelo100Boxes\["0851"\]=andaluciaEcologicalDonationDeduction/);
+  assert.match(edge, /modelo100Boxes\["0921"\]=andaluciaSportDeduction/);
+  assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
+  assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
+  assert.match(edge, /no se genera la casilla total 0564/);
+});
+
+test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base imponible", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)\&\&taxable>25000/);
+  assert.match(edge, /andaluciaVeterinaryExpenses>0\&\&taxable>80000/);
+});
