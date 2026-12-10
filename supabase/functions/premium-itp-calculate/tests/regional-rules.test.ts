@@ -104,9 +104,12 @@ Deno.test("La depreciación de autocaravanas usa la escala específica del Anexo
     "La clase del vehículo no se transmite al cálculo de depreciación.");
 });
 
-Deno.test("La búsqueda BOE Premium queda separada y protegida", () => {
+Deno.test("La búsqueda BOE Premium queda separada y protegida", async () => {
   const lookupUrl = new URL("../../premium-itp-vehicle-lookup/index.ts", import.meta.url);
-  // El endpoint de búsqueda exige JWT, valida perfil Premium y consulta mediante service_role.
+  const lookup = await Deno.readTextFile(lookupUrl);
+  assert(lookup.includes('profile.nivel !== "premium"'), "La búsqueda no exige una suscripción Premium.");
+  assert(lookup.includes("SUPABASE_SERVICE_ROLE_KEY"), "La búsqueda no utiliza acceso servidor para la tabla privada.");
+  assert(lookup.includes("auth.getUser(token)"), "La búsqueda no valida el token de sesión.");
   assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70884,
     "El ruleset no documenta el tamaño del catálogo importado.");
   assert(rules.vehiclePriceCatalog2026?.sourceReference === "BOE-A-2025-26357",
