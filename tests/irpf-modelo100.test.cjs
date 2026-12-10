@@ -764,3 +764,13 @@ test("Illes Balears 2025: escala autonómica y mínimo personal general coincide
   assert.match(edge, /"Illes Balears":5550/);
   assert.match(basic, /"Illes Balears":5550/);
 });
+
+test("Canarias 2025: escala autonómica y mínimo personal general coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Canarias":[[13748,.09],[19422,.115],[35924,.14],[57566,.185],[93268,.235],[123745,.25],[Infinity,.26]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Canarias":5606/);
+  assert.match(basic, /"Canarias":5606/);
+});
