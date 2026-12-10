@@ -196,3 +196,20 @@ Deno.test("El catálogo BOE documenta la deduplicación del conjunto importado",
   assert(rules.vehiclePriceCatalog2026?.annex === "I",
     "El origen debe identificar el Anexo I.");
 });
+
+
+Deno.test("Navarra aplica la exención de vehículos usados con los límites legales exactos", () => {
+  const navarra = rules.jurisdictions.find((j: any) => j.code === "navarra");
+  const moped = navarra.rules.find((r: any) => r.id === "NA-MOPED-EXEMPT");
+  const aged = navarra.rules.find((r: any) => r.id === "NA-10Y-EXEMPT");
+  assert(moped.rate === 0 && moped.filingExempt === true,
+    "Los ciclomotores están exentos y no requieren autoliquidación en Navarra.");
+  assert(aged.rate === 0 && aged.filingExempt === true,
+    "La exención por antigüedad debe eliminar también la obligación de presentar.");
+  assert(aged.when.includes(">=10 años") && aged.when.includes("no histórico") && aged.when.includes("<40000"),
+    "La regla debe reflejar diez años o más, exclusión de históricos y base inferior a 40.000 €.");
+  assert(engine.includes('isAtLeastYears(registration, purchase, 10) && !isHistorical && base < 40000'),
+    "El motor debe aplicar el aniversario exacto de diez años y el umbral estricto de base inferior a 40.000 €.");
+  assert(engine.includes('vehicleClass === "ciclomotor"') && engine.includes('ruleId = "NA-MOPED-EXEMPT"'),
+    "El motor debe contemplar expresamente la exención de ciclomotores.");
+});
