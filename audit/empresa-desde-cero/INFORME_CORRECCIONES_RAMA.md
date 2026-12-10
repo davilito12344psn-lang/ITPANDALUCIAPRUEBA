@@ -126,6 +126,15 @@
 - La página ya no necesita solicitar esa imagen a un dominio externo para representar su cabecera.
 - La revisión estática de los recursos específicos de la página no encuentra llamadas propias a `fetch`, XHR, `sendBeacon`, almacenamiento web, cookies ni ejecución dinámica de código. La página sigue cargando `app.js` y `styles.css` compartidos; no se modifican y sus dependencias se mantienen fuera del alcance de este parche.
 
+
+### FIX-023 — Precisión adicional IAE, modelo 347 y capital SL inferior a 3.000 €
+- IAE: se distingue la exención de personas físicas, la exención de inicio durante los dos primeros períodos impositivos (sin considerar inicio una actividad previamente desarrollada bajo otra titularidad) y la exención por INCN inferior a 1.000.000 € para los sujetos pasivos y entidades legalmente contemplados.
+- Se aclara que, si la exención alcanza a todas las actividades, el modelo 036 sustituye la declaración específica IAE y no se presenta el 840; si alguna actividad no está exenta, se presenta el 840 —o el modelo local aprobado en gestión delegada— además del 036. Se añade el plazo general de un mes para el alta y se advierte de supuestos de cuota cero y plazos propios para variaciones/bajas.
+- Modelo 347: se añade el plazo general de presentación durante febrero del año siguiente y se precisa que el umbral de 3.005,06 € incorpora IVA y, cuando proceda, recargos de equivalencia y compensaciones.
+- SL con capital inferior a 3.000 €: se concreta que la reserva legal debe recibir al menos el 20 % del beneficio hasta que capital más reserva alcance 3.000 €; en liquidación con patrimonio insuficiente, los socios responden solidariamente de la diferencia entre 3.000 € y el capital suscrito.
+- Fuentes: AEAT, exenciones IAE y obligación 840: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html ; AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html ; BOE, art. 4 LSC: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
+- Verificación de texto y enlaces realizada en la rama; pendiente de revisión humana y pruebas de navegador real.
+
 ## 2. Pruebas ejecutadas
 
 | Prueba | Resultado |
