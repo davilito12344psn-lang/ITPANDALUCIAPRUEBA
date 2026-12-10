@@ -131,7 +131,7 @@ function calc(x:Record<string,unknown>){
   else if(balearicParcbit){tax=base*.005;reason="Tipo especial del 0,5 % por transmisión de inmueble situado en el ámbito territorial del Parque Balear de Innovación Tecnológica (ParcBit), art. 12. Debe comprobarse la delimitación oficial."}
   else if(balearicNoVatWaiver){tax=base*.04;reason="Tipo especial del 4 % del artículo 13: operación exenta de IVA de los supuestos legales, adquirente empresario/profesional con derecho a deducción y opción expresa del transmitente por no renunciar a la exención."}
   else {
-    const balearicOk=use==="habitual"&&(balearicAge||balearicDisability)&&firstHome&&balearicOwnership>=50&&totalPropertyValue<=islandLimit&&balearicResident&&balearicNoHome&&balearicIncome>=0&&balearicIncome<=(balearicJoint?84480:52800)&&balearicMortgageOk&&balearicAllBuyers;
+    const balearicOk=use==="habitual"&&(balearicAge||balearicDisability)&&firstHome&&fullOwnership&&balearicOwnership>=50&&totalPropertyValue<=islandLimit&&balearicResident&&balearicNoHome&&balearicIncome>=0&&balearicIncome<=(balearicJoint?84480:52800)&&balearicMortgageOk&&balearicAllBuyers;
     if(balearicOk){
       tax=Math.round(excessBase*.08*100)/100;
       reason="Bonificación autonómica del 100 % sobre la cuota correspondiente a los primeros 270.151,20 € de base; el exceso tributa al 8 %. Requiere primera vivienda habitual, adquirente menor de 30 años o discapacidad ≥33 %, adquisición de al menos el 50 % de la plena propiedad, residencia previa en Illes Balears durante tres años, no ser titular de otro derecho sobre otra vivienda en porcentaje ≥50 %, límites de base imponible IRPF y préstamo con garantía hipotecaria ≥60 % del valor de tasación de la vivienda. Art. 14 quater y DA 5.ª.";
