@@ -1,5 +1,5 @@
 import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
-const record=(overrides:Partial<PriorTransfer>={}):PriorTransfer=>({date:"2024-06-01",donorReference:"D1",recipientReference:"R1",amount:250000n,kind:"donation",requiresPublicDeed:false,...overrides});
+const record=(overrides:Partial<PriorTransfer>={}):PriorTransfer=>({date:"2024-06-01",donorReference:"D1",recipientReference:"R1",amount:250000n,taxableBase:200000n,kind:"donation",requiresPublicDeed:false,...overrides});
 Deno.test("donation history matches same parties within three calendar years",()=>{
  const r=assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record()]});
  if(r.matching.length!==1||r.thresholdPriorCents!==250000n)throw new Error("Expected one matching prior gift and 2,500 EUR threshold value");
