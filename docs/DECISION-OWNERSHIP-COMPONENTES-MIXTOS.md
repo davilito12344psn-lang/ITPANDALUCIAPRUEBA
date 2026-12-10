@@ -55,6 +55,45 @@ La Edge `site-activity` y la tabla `site_activity_events` registran actividad t�
 
 `app.js` e `index.html` son superficies de integración con muchos cambios cruzados. No deben convertirse en un motor único. El detector futuro debe clasificar el componente/selector/función tocado, no asignar la ruta completa al shell. Si no puede separar el bloque, debe detenerse.
 
+
+## 3.6 Descomposición de cuenta.html
+
+La página `cuenta.html` es un contenedor con módulos de varios propietarios; no debe atribuirse íntegramente a PLAT-AUTH.
+
+| Bloque / selector | Propietario |
+|---|---|
+| `#account-area`, estado de sesión y perfil autenticado | PLAT-AUTH |
+| `#owner-member-management`, selección y asignación de rangos | PLAT-AUTH; interfaz de gestión del propietario |
+| `#admin-mfa-setup` y configuración/verificación MFA | PLAT-AUTH |
+| `#case-tracking-panel`, `#my-case-list`, `#case-professional-workspace`, formularios `#case-workflow-*` | Candidato PLAT-CASE |
+| `#priority-communications`, `#priority-create-form`, `#priority-conversation-list` | Candidato PLAT-COMMS |
+| `#profile-alias-form`, `#client-message-form`, `#client-message-list`, `#admin-message-form` | Candidato PLAT-COMMS (mensajería privada general); separar de avisos del sistema |
+| `#my-notification-list`, `#client-notice-list`, publicación de avisos y mensajes de notificación | PLAT-NOTIFY, con autorización de administración en PLAT-ADMIN |
+| `#admin-case-create-form`, `#admin-case-update-form` | Candidato PLAT-CASE; autorización de administrador/rol pertenece a PLAT-AUTH |
+| `#admin-membership-form`, herramientas de avisos y controles administrativos | PLAT-ADMIN para la acción de gestión; PLAT-AUTH para el permiso efectivo |
+
+El HTML define los contenedores, no siempre la lógica. Los cambios en `expedientes.js`, `comunicacion-prioritaria.js`, `app.js` y `admin-mfa-setup.js` deben clasificarse por módulo consumidor y no por la página contenedora.
+
+## 3.7 Página premium.html y supuesto cobro
+
+La inspección de `premium.html` muestra una página de presentación de membresía y una cesta local informativa. El propio texto indica que la pasarela está próximamente y el botón de checkout solo presenta un aviso; no realiza cobros ni activa membresías.
+
+Por tanto:
+- presentación, navegación y cesta estática: shell/UX de la página, sin motor de pagos activo;
+- comprobación de cuenta, roles y acceso Premium: PLAT-AUTH;
+- activación/cambio de membresía desde herramientas administrativas: PLAT-ADMIN con autorización PLAT-AUTH;
+- no crear todavía un motor PLAT-BILLING ni asignar versiones a una pasarela inexistente en el código examinado.
+
+## 3.8 calculadora-premium.js
+
+La inspección estática de 306 líneas confirma que este archivo contiene el flujo de ITP de vehículos: selección de marca/modelo, carga de `vehicles-catalog.json`, lookup servidor `premium-itp-vehicle-lookup` y cálculo `premium-itp-calculate`.
+
+La propiedad se divide por responsabilidad:
+- selección y consulta de catálogo/lookup: PLAT-VEH-DATA;
+- validación fiscal, base, tipo y cuota de ITP: TAX-ITP-VEH.
+
+No se atribuye todo el archivo a PLAT-VEH-DATA ni todo a TAX-ITP-VEH. El detector deberá identificar bloques/funciones o detenerse si no puede hacerlo.
+
 ## 4. Candidatos de código canónico
 
 | Código candidato | Dominio | Estado |
