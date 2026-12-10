@@ -51,42 +51,61 @@ El orden siguiente coincide con los apartados 10.2.1–10.2.19 del Manual AEAT y
 
 1. **Nacimiento o adopción del tercer hijo o sucesivos.** En régimen general: 500 € por cada hijo tercero o sucesivo nacido/adoptado en el ejercicio; 600 € si la suma de bases imponibles general y del ahorro menos mínimo del contribuyente y mínimo por descendientes no supera 21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada: 600 € o 720 € según el mismo umbral. Solo en el ejercicio del nacimiento/adopción; corresponde al contribuyente con quien conviva el hijo al devengo y se prorratea si convive con más de uno. Compatible con nacimiento de hijo con discapacidad y adopción internacional.
 
-2. **Nacimiento o adopción de hijo con discapacidad igual o superior al 33 %.** 200 € por hijo nacido/adoptado en el ejercicio; 240 € en fiscalidad diferenciada. Discapacidad reconocida a 31 de diciembre; prorrateo si convive con más de un contribuyente. Compatible con la deducción por tercer hijo y adopción internacional; incompatible con la deducción por primer/segundo hijo en municipio pequeño para el mismo hijo.
 
-1. **Nacimiento o adopción del tercer hijo o sucesivos.** En régimen general: 500 € por cada hijo tercero o sucesivo nacido/adoptado en el ejercicio; 600 € si la suma de bases imponibles general y del ahorro menos mínimo del contribuyente y mínimo por descendientes no supera 21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada: 600 € o 720 € según el mismo umbral. Solo en el ejercicio del nacimiento/adopción; corresponde al contribuyente con quien conviva el hijo al devengo y se prorratea si convive con más de uno. Compatible con nacimiento de hijo con discapacidad y adopción internacional.
+2. **Nacimiento o adopción del tercer hijo o sucesivos.** En régimen general: 500 € por cada hijo tercero o sucesivo nacido/adoptado en el ejercicio; 600 € si la suma de bases imponibles general y del ahorro menos mínimo del contribuyente y mínimo por descendientes no supera 21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada: 600 € o 720 € según el mismo umbral. Solo en el ejercicio del nacimiento/adopción; corresponde al contribuyente con quien conviva el hijo al devengo y se prorratea si convive con más de uno. Compatible con nacimiento de hijo con discapacidad y adopción internacional.
+
+
+3. **Nacimiento o adopción del tercer hijo o sucesivos.** En régimen general: 500 € por cada hijo tercero o sucesivo nacido/adoptado en el ejercicio; 600 € si la suma de bases imponibles general y del ahorro menos mínimo del contribuyente y mínimo por descendientes no supera 21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada: 600 € o 720 € según el mismo umbral. Solo en el ejercicio del nacimiento/adopción; corresponde al contribuyente con quien conviva el hijo al devengo y se prorratea si convive con más de uno. Compatible con nacimiento de hijo con discapacidad y adopción internacional.
+
 
 4. **Cuidado de personas dependientes.** 150 € en régimen general o 300 € en fiscalidad diferenciada. Se consideran dependientes los ascendientes mayores de 75 años y ascendientes/descendientes con discapacidad ≥65 %, cualquiera que sea su edad; convivencia al menos durante la mitad del ejercicio; rentas anuales del dependiente ≤8.000 €; base imponible general + ahorro menos mínimo del contribuyente y mínimo por descendientes ≤21.000 € individual / 35.000 € conjunta. Prorrateo y preferencia por el pariente de grado más cercano.
 
+
 5. **Donaciones ecológicas y de I+D científica/técnica.** 20 % de donaciones dinerarias puras y simples a la Comunidad Autónoma/entidades públicas aragonesas o entidades sin fines lucrativos elegibles inscritas en Aragón. Límite: 10 % de la cuota íntegra autonómica. Exige certificación y verificación del destino.
+
 
 6. **Adquisición de vivienda habitual por víctimas del terrorismo.** 3 % de cantidades satisfechas por adquisición de vivienda nueva en Aragón, protegida y primera residencia habitual. Beneficiario: víctima del terrorismo o, subsidiariamente y por orden, cónyuge/pareja o hijos convivientes. Base máxima 9.040 € y restantes condiciones del régimen estatal transitorio vigente a 31-12-2012.
 
+
 7. **Inversión en acciones de entidades cotizadas en el segmento de empresas en expansión del MAB.** 20 % de cantidades invertidas en suscripción de acciones por ampliación de capital; máximo 10.000 €. Participación no superior al 10 %, mantenimiento mínimo dos años y entidad con domicilio social y fiscal en Aragón y actividad real. Incompatible, para la misma inversión, con las deducciones por entidades nuevas y economía social.
+
 
 8. **Inversión en acciones/participaciones de entidades nuevas o de reciente creación.** 20 %, máximo 4.000 €. Solo sobre la parte de inversión que exceda la base máxima de la deducción estatal del art. 68.1 LIRPF; se aplican los requisitos estatales y requisitos autonómicos adicionales, incluido domicilio social y fiscal en Aragón y prohibición de funciones ejecutivas/de dirección o relación laboral. Incompatible con MAB y economía social para la misma inversión.
 
+
 9. **Adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos.** 5 % de cantidades satisfechas, con base máxima de 9.040 €. En régimen general exige residencia habitual en Aragón, edad inferior a 36 años, primera vivienda y localización en municipio de menos de 3.000 habitantes o entidad local menor/singular separada de la capitalidad; base imponible general + ahorro menos mínimos personales/descendientes ≤21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada la deducción asciende al 7,5 % y exige los requisitos adicionales de asentamiento y residencia continuada previstos en la norma.
+
 
 10. **Libros de texto y material escolar.** 100 % del gasto elegible de libros de Primaria/ESO y material escolar admitido; excluye dispositivos informáticos salvo currículo exclusivamente digital. Límites por descendiente según base imponible y familia numerosa: en individual, hasta 50/37,50/25 € por descendiente en los tramos generales y 75 € en familia numerosa; en conjunta, 100/50/37,50 € y 150 € respectivamente. Los umbrales generales son 12.500 € individual / 25.000 € conjunta; familia numerosa 30.000 € / 40.000 €. Se descuentan becas y ayudas. Solo descendientes con derecho al mínimo; exige factura y pago bancario/medio admitido. En fiscalidad diferenciada, los topes por descendiente son: conjunta, 120/60/45 € en los mismos tramos de base y 180 € para familia numerosa; individual, 60/45/30 € y 90 € para familia numerosa.
 
+
 11. **Arrendamiento de vivienda habitual vinculado a dación en pago.** 10 % de cantidades satisfechas, base máxima 4.800 €. Requiere adjudicación de la vivienda habitual al acreedor en pago de toda la deuda hipotecaria y contrato de arrendamiento con opción de compra de esa misma vivienda; base imponible general + ahorro ≤15.000 € individual / 25.000 € conjunta y depósito de fianza conforme a la normativa aragonesa.
+
 
 12. **Arrendamiento de vivienda social (deducción del arrendador).** 30 % de la parte de cuota íntegra autonómica correspondiente a los rendimientos netos reducidos de capital inmobiliario de las viviendas puestas a disposición del Gobierno de Aragón o entidad gestora del Plan de Vivienda Social. No es un porcentaje directo sobre la renta cobrada; exige calcular correctamente el rendimiento inmobiliario y su cuota atribuible.
 
+
 13. **Mayores de 70 años.** 75 € por contribuyente de 70 años o más que obtenga rendimientos integrables en base general y no procedan exclusivamente del capital; base imponible general + ahorro ≤23.000 € individual / 35.000 € conjunta.
 
-16. **Inversión en entidades de economía social.** 20 % de aportaciones para adquirir condición de socio; máximo 4.000 €. Entidad de economía social con domicilio social y fiscal en Aragón, empleo a jornada completa y demás requisitos de plantilla/mantenimiento durante cinco años; participación conjunta familiar ≤40 %; aportación mantenida al menos cinco años y formalizada en escritura pública. Incompatible con MAB y entidades nuevas para la misma inversión.
 
-14. **Nacimiento/adopción del primer o segundo hijo en municipios de menos de 10.000 habitantes.** 100 € por primer hijo y 150 € por segundo; 200/300 € si la suma de bases imponibles general y ahorro no supera 23.000 € individual / 35.000 € conjunta. El contribuyente debe residir en el municipio en el año del nacimiento y en el anterior; aplica solo en el ejercicio del nacimiento/adopción; prorrateo si convive con más de un contribuyente.
-
-15. **Gastos de guardería de menores de 3 años.** 15 % de gastos de custodia en centros autorizados; máximo 250 € por hijo inscrito antes de cumplir 3 años y 125 € en el ejercicio en que cumple 3. Descendiente con derecho al mínimo; base imponible general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €. Pago por medios admitidos y prorrateo por convivencia. Límites aumentados un 20 % en fiscalidad diferenciada.
-
-19. **Residencia en determinados municipios.** 600 € si el contribuyente mantiene residencia habitual durante el ejercicio y los cuatro siguientes en asentamiento rural de riesgo extremo (rango X) con ISDT inferior a 100; base liquidable general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €.
+14. **Inversión en acciones de entidades cotizadas en el segmento de empresas en expansión del MAB.** 20 % de cantidades invertidas en suscripción de acciones por ampliación de capital; máximo 10.000 €. Participación no superior al 10 %, mantenimiento mínimo dos años y entidad con domicilio social y fiscal en Aragón y actividad real. Incompatible, para la misma inversión, con las deducciones por entidades nuevas y economía social.
 
 
-17. **Clases de apoyo o refuerzo.** 25 % de pagos por clases extraescolares de materias de Educación Infantil, Educación Básica Obligatoria o Formación Profesional Básica, en centros o por personas físicas dadas de alta en el IAE. Límite máximo por descendiente: en conjunta, 200/100/80 € por tramos de base hasta 12.000/20.000/25.000 €; en individual, 100/80/50 € por tramos hasta 6.500/10.000/12.500 €. Para familia numerosa, máximo 300 € por descendiente, con base ≤30.000 € individual / 40.000 € conjunta. Se descuentan ayudas públicas, solo descendientes con mínimo y pagos por medios admitidos.
+15. **Nacimiento/adopción del primer o segundo hijo en municipios de menos de 10.000 habitantes.** 100 € por primer hijo y 150 € por segundo; 200/300 € si la suma de bases imponibles general y ahorro no supera 23.000 € individual / 35.000 € conjunta. El contribuyente debe residir en el municipio en el año del nacimiento y en el anterior; aplica solo en el ejercicio del nacimiento/adopción; prorrateo si convive con más de un contribuyente.
 
-18. **Formación para autonomía y vida independiente de menores con discapacidad.** 25 % de cantidades pagadas por actividades de formación de descendientes menores con discapacidad ≥65 %. Límites por descendiente según renta: individual, 100/80/50 € por tramos hasta 12.500 €; familia numerosa, 300 € hasta base imponible 30.000 €. Conjunta: 200/100/80 € hasta 25.000 €; familia numerosa, 300 € hasta 40.000 €. Se minoran ayudas públicas.
+
+16. **Gastos de guardería de menores de 3 años.** 15 % de gastos de custodia en centros autorizados; máximo 250 € por hijo inscrito antes de cumplir 3 años y 125 € en el ejercicio en que cumple 3. Descendiente con derecho al mínimo; base imponible general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €. Pago por medios admitidos y prorrateo por convivencia. Límites aumentados un 20 % en fiscalidad diferenciada.
+
+
+17. **Residencia en determinados municipios.** 600 € si el contribuyente mantiene residencia habitual durante el ejercicio y los cuatro siguientes en asentamiento rural de riesgo extremo (rango X) con ISDT inferior a 100; base liquidable general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €.
+
+
+
+18. **Clases de apoyo o refuerzo.** 25 % de pagos por clases extraescolares de materias de Educación Infantil, Educación Básica Obligatoria o Formación Profesional Básica, en centros o por personas físicas dadas de alta en el IAE. Límite máximo por descendiente: en conjunta, 200/100/80 € por tramos de base hasta 12.000/20.000/25.000 €; en individual, 100/80/50 € por tramos hasta 6.500/10.000/12.500 €. Para familia numerosa, máximo 300 € por descendiente, con base ≤30.000 € individual / 40.000 € conjunta. Se descuentan ayudas públicas, solo descendientes con mínimo y pagos por medios admitidos.
+
+
+19. **Formación para autonomía y vida independiente de menores con discapacidad.** 25 % de cantidades pagadas por actividades de formación de descendientes menores con discapacidad ≥65 %. Límites por descendiente según renta: individual, 100/80/50 € por tramos hasta 12.500 €; familia numerosa, 300 € hasta base imponible 30.000 €. Conjunta: 200/100/80 € hasta 25.000 €; familia numerosa, 300 € hasta 40.000 €. Se minoran ayudas públicas.
+
 
 ## 4. Modelo 100: cumplimentación y trazabilidad
 
