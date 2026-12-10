@@ -26,7 +26,7 @@ La redacción introducida por la Ley 1/2026 entra en vigor el **31-03-2026**. Lo
 | Primera vivienda habitual con discapacidad acreditada ≥65 %, familia numerosa o monoparental | 5 % |
 | Primera vivienda habitual de adquirentes menores de 36 años | 3 % |
 
-Los tipos personales y rurales se tratarán como beneficios alternativos según el supuesto que resulte legalmente aplicable; no se acumularán porcentajes. La selección final debe respetar el cumplimiento individual de todos los requisitos.
+Los tipos personales y rurales se tratarán como beneficios alternativos según el supuesto que resulte legalmente aplicable; no se acumularán porcentajes. Cuando concurran a la vez un supuesto personal y uno rural, el simulador no elegirá automáticamente el tipo más bajo hasta verificar la compatibilidad e interpretación aplicable.
 
 ## 4. Requisitos comunes de los tipos reducidos
 
