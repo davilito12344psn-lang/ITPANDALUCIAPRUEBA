@@ -2,6 +2,10 @@ import { assertEquals, assertMatch, assert } from "jsr:@std/assert@1";
 
 const sourceUrl = new URL("../index.ts", import.meta.url);
 const source = await Deno.readTextFile(sourceUrl);
+const root = new URL("../../../../", import.meta.url);
+const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
+const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
+const progressive = await Deno.readTextFile(new URL("itp-vivienda-progressive-ui.js", root));
 
 Deno.test("Asturias: escala general del artículo 26 usa el valor íntegro del inmueble", () => {
   const match = source.match(/const rate=asturiasValue<=300000\?\.08:asturiasValue<=500000\?\.09:\.10;/);
@@ -61,4 +65,14 @@ Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin 
   assert(largeHolder && largeHolder.includes("1.500 m²") && largeHolder.includes("750 m²"));
   assert(largeHolder.includes("cualquier comunidad autónoma") && largeHolder.includes("copropiedad se computan proporcionalmente"));
   assert(touristBuilding && touristBuilding.includes("25 %") && touristBuilding.includes("cuatro años"));
+});
+
+Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al servidor", () => {
+  assert(html.includes('id="house-premium-asturias-annexes"'));
+  assert(html.includes('id="house-premium-asturias-vpo-eligible"'));
+  assert(html.includes('id="house-premium-asturias-special-operation"'));
+  assert(client.includes('asturiasVpoEligible: $("house-premium-asturias-vpo-eligible").checked === true'));
+  assert(client.includes('asturiasAnnexes: $("house-premium-asturias-annexes").value || "unknown"'));
+  assert(client.includes('asturiasSpecialOperation: $("house-premium-asturias-special-operation").checked === true'));
+  assert(progressive.includes('asturias:["house-asturias-","house-premium-asturias-"]'));
 });
