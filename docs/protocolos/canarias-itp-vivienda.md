@@ -667,3 +667,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se refuerza la confirmación TPO de la calculadora gratuita para excluir expresamente derechos de opción de compra y supuestos del art. 35 bis, además de primeras entregas sujetas a IGIC, renuncia a exención y operaciones AJD.
 - El motor gratuito bloquea esos casos en vez de calcularlos como una compraventa ordinaria. Premium ya identificaba y bloqueaba las opciones y supuestos del art. 35 bis para revisión fiscal específica.
 - Se añade una aserción estática para la interfaz y el bloqueo.
+
+### Alcance del negocio jurídico admitido — 10/12/2026
+- Se precisa que el cálculo ordinario solo cubre compraventas de viviendas usadas sujetas a TPO; Premium admite además adquisiciones en subasta cuando se marca la casilla específica y aplica el 7 % general o el 5 % reducido si se cumplen los requisitos.
+- Quedan fuera del cálculo automático permutas, daciones en pago, aportaciones societarias, extinciones de condominio y otros negocios jurídicos con reglas propias. Free lo advierte en la confirmación TPO; Premium lo incluye en el mismo aviso y mantiene los bloqueos específicos de opción de compra y art. 35 bis.
+- Se añaden aserciones estáticas para ambos flujos.
