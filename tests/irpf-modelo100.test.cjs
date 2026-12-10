@@ -1265,6 +1265,7 @@ test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 
   assert.match(client, /typeof result\.asturiasEmancipationDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-emancipation-expenses"/);
   assert.match(freeHtml, /id="free-irpf-asturias-emancipation-expenses"/);
+  assert.match(basic, /\[salary,ss,withheld,age,asturiasVitalExpenses,asturiasTransportExpenses,asturiasEmancipationExpenses,/);
   assert.match(basic, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
   const deduction = (expenses, base, eligible) => eligible && base <= 35000 ? Math.min(expenses, 1000) : 0;
   assert.equal(deduction(1400, 35000, true), 1000);
