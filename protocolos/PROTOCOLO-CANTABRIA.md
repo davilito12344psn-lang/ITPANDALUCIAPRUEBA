@@ -370,3 +370,30 @@ Fuente primaria: BOE, Decreto Legislativo 62/2008, texto consolidado actualizado
 Se ha incorporado a la rama Premium de Cantabria la posibilidad de aplicar el 4 % del artículo 9.3.d a viviendas de Protección Pública cuya transmisión no esté exenta del ITPAJD. La interfaz exige una confirmación documental específica de calificación oficial y ausencia de exención; el servidor recibe y comprueba ese requisito antes de aplicar el tipo. Se añadió una prueba de regresión de presencia del control, envío al servidor y condición de elegibilidad.
 
 El tipo del 4 % por riesgo de despoblamiento sigue bloqueado: el municipio debe cotejarse con la delimitación oficial vigente en la fecha de devengo y la lista aún no está integrada. La calculadora no debe aceptar una declaración libre del usuario como validación definitiva.
+
+
+## 24. Aclaración definitiva de modelos ACAT y presentación de vehículos
+La página oficial de ACAT «Transmisiones patrimoniales y actos jurídicos documentados» identifica expresamente:
+- **Modelo 601 WEB** para las autoliquidaciones generales de ITPAJD y AJD, con su diligencia/carta de pago.
+- **Modelo 621** para la autoliquidación por compraventa de medios de transporte usados, aprobado por Orden HAC/14/2007, de 24 de abril. Por tanto, para vehículos usados de competencia cántabra debe mostrarse el Modelo 621, no el modelo estatal 620 ni el 601 general.
+- Plazo general de presentación ACAT: **30 días hábiles** desde el acto o contrato.
+- Presentación y pago telemáticos a través de la Oficina Virtual de Hacienda de Cantabria, y vía presencial en ACAT/oficinas liquidadoras conforme a competencia territorial.
+- La página oficial exige aportar el documento del hecho imponible, NIF/NIE y, si se aplica tipo reducido, documentación acreditativa. Para rehabilitación inmediata exige documentación específica en el mes siguiente a los 18 meses desde devengo, y conservar facturas cuatro años.
+
+Fuentes oficiales:
+- ACAT, página de Transmisiones Patrimoniales y AJD, apartados Presentación, documentación y normativa (incluye enlaces al Modelo 601 y a la Orden HAC/14/2007 del Modelo 621): https://agenciacantabratributaria.es/tributos/transmisiones-patrimoniales-y-actos-juridicos-documentados/transmisiones-patrimoniales
+- Ministerio de Hacienda, Inspección General, Informe definitivo de Cantabria 26/25 (ejercicio 2024), apartado de gestión de autoliquidaciones de vehículos usados: confirma el Modelo 621 de la Oficina Virtual y el sistema de cuota mínima: https://www.hacienda.gob.es/ig/web/ccaa/2024/cantabria.pdf
+
+## 25. Estado técnico consolidado — revisión final de esta tanda
+- **ITP vivienda Premium Cantabria:** código fuente del repositorio actualizado para valor total del inmueble, prorrateo por cuota indivisa, vivienda habitual 7 %/9 %, tipo general 9 % fuera de vivienda habitual, tipo 4 % para VPP no exenta con confirmación documental, 3 % por discapacidad ≥65 %, 4 % por discapacidad 33–64 % con regla de copropiedad, y rehabilitación inmediata 5 % con sus requisitos. El tipo por riesgo de despoblamiento sigue bloqueado hasta integrar la lista oficial municipal.
+- **ITP vivienda gratuito:** la tarifa 7 %/9 % se determina por valor total del inmueble; si no se adquiere el 100 %, la versión gratuita deriva al simulador Premium porque el campo de valor total no está expuesto en el formulario gratuito.
+- **Pruebas de vivienda:** GitHub Actions ejecutó **17 passed / 0 failed** en `supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts`, commit `f0ae72c266159aa2b4a850b737a34b01c493fec0`. La suite posterior al ajuste de mensaje de la calculadora gratuita también terminó SUCCESS.
+- **Type-check Premium vivienda:** SUCCESS en el workflow `Aragón housing validation` del commit `f0ae72c266159aa2b4a850b737a34b01c493fec0`.
+- **Auditoría de seguridad:** SUCCESS en el workflow `Security audit` del mismo commit; también pasó el rechazo de llamadas no autenticadas.
+- **ITP vehículos Premium:** en la punta de `main` consultada, el workflow `ITP Vehículos Premium` terminó SUCCESS, incluyendo type-check de Edge Functions y tests del ruleset. La configuración Cantabria conserva el 6 % y aplica el mayor entre cuota porcentual y cuota mínima, como exige la regla legal.
+- **CodeQL y Pages:** los workflows del último commit consultado estaban pendientes/en cola; no se registra aquí un resultado verde de CodeQL ni un despliegue Pages completado para esa punta.
+- **Producción Supabase:** la Edge Function `premium-itp-housing-calculate` sigue activa en la versión 197. La lectura del código desplegado muestra que no contiene aún los últimos cambios Cantabria del repositorio. No se ha desplegado una nueva versión de producción, porque el protocolo exige autorización y validación final antes de reemplazar una Edge Function activa. La versión de producción no debe darse por actualizada.
+- **ISD y AJD:** investigación normativa incorporada; el motor ISD Cantabria y la calculadora AJD Cantabria siguen pendientes de implementación y pruebas. El módulo ISD existente es andaluz y no debe usarse para Cantabria.
+- **Comprobaciones manuales pendientes para el final:** validación documental de usufructo/participaciones; contraste del listado de municipios de despoblamiento; prueba de la Oficina Virtual ACAT y del Modelo 621/601; revisión colegiada de supuestos especiales; aprobación del coordinador y autorización de despliegue Supabase.
+
+**Conclusión:** el protocolo documental está elaborado y la parte automatizable de ITP vivienda/vehículos ha avanzado con pruebas verificadas. Cantabria todavía NO está terminada ni habilitada en producción; permanecen pendientes ISD, AJD, lista municipal rural, CodeQL/Pages y despliegue autorizado de la función Supabase.
