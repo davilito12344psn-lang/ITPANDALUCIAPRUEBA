@@ -17,6 +17,45 @@ Deno.test("Aragón bloquea compradores con situaciones fiscales distintas tambi�
   assert(!blocks("aragon", "none", true, 60, true), "No debe bloquear si el perfil no es familia numerosa.");
 });
 
+Deno.test("Aragón permite el 60 % rural de TPO solo con familia numerosa, inmueble y residencia elegibles", () => {
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial){'),
+    "La solicitud rural debe pasar por una guarda de requisitos, no por un bloqueo incondicional.");
+  for (const fragment of [
+    "aragonRuralPropertyEligible",
+    "aragonRuralResidenceEligible",
+    "aragonRuralSettlement.trim()",
+    "aragonRuralMunicipality.trim()",
+    '["huesca","teruel","zaragoza"].includes(aragonRuralProvince)',
+    "base+0.01<propertyValue||aragonFamilyShare<100",
+    "tax*=1-(.60*aragonFamilyShare/100);",
+    "Bonificación aragonesa rural del 60 % de TPO",
+  ]) assert(source.includes(fragment), "Falta la protección o el cálculo rural: "+fragment);
+  const ruralTax=(tax:number,share:number)=>tax*(1-.60*share/100);
+  assert(ruralTax(10000,100)===4000,"La bonificación rural del 60 % deja el 40 % de la cuota.");
+  assert(ruralTax(10000,50)===7000,"El prorrateo de una participación elegible del 50 % equivale al 30 % de la cuota total.");
+  assert(!source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
+    "La antigua prohibición absoluta de la bonificación rural debe desaparecer.");
+});
+
+Deno.test("Aragón transmite al servidor la identificación y las confirmaciones de elegibilidad rural", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  const client = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas-server.js", import.meta.url));
+  for (const field of [
+    "house-premium-aragon-rural-settlement",
+    "house-premium-aragon-rural-municipality",
+    "house-premium-aragon-rural-province",
+    "house-premium-aragon-rural-property-eligible",
+    "house-premium-aragon-rural-residence-eligible",
+  ]) {
+    assert(html.includes('id="'+field+'"'), "Falta el campo de interfaz "+field);
+    assert(client.includes(field), "El cliente no transmite "+field);
+  }
+  assert(html.includes("Asentamientos_Rango_VIII.pdf")
+    && html.includes("Asentamientos_Rango_IX.pdf")
+    && html.includes("Asentamientos_Rango_X.pdf"),
+    "La interfaz debe enlazar los tres listados oficiales de asentamientos elegibles.");
+});
+
 Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloqueados", () => {
   assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
     "La bonificación rural del 60 % debe permanecer bloqueada hasta validar asentamientos y consulta 14/2026.");
