@@ -52,7 +52,7 @@
       const token = data?.session?.access_token;
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
       const agesRaw = $("edades-descendientes")?.value?.trim() || "";
-      const childrenAges = agesRaw ? agesRaw.split(",").map(value => Number(value.trim())) : [];
+      const childrenAges = agesRaw ? agesRaw.split(",").map(value => value.trim() === "" ? NaN : Number(value.trim())) : [];
       const payload = {
         year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
         filing: $("situacion").value, age: num("edad"), children: num("hijos"), childrenAges, childrenEligible: $("descendientes-ok")?.checked === true, ascendants: num("ascendientes"),
