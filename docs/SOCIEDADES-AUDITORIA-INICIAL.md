@@ -1008,3 +1008,28 @@ Tras actualizar la aserción obsoleta del control de microempresa, se ha consult
 La ejecución de CodeQL asociada al mismo cambio seguía en estado `queued` en la última consulta; no se declara superada ni fallida hasta que finalice. La comprobación de seguridad superada es la automatizada estática y de humo del repositorio; no sustituye pruebas de cálculo fiscal, Deno check de ambos motores, integración completa, navegador ni pruebas de seguridad contra Supabase desplegado.
 
 No se ha cambiado el motor de cálculo ni se ha desplegado. La única modificación funcional de esta fase ha sido ajustar una aserción automatizada desactualizada para reflejar el prorrateo legal ya presente en la rama. Producción y las demás áreas permanecen intactas.
+
+
+## 29. Estado de la vigesimonovena fase — corrección aritmética monetaria
+
+### Cambios funcionales propuestos en la rama de auditoría
+Se incorpora `supabase/functions/shared/sociedades-money.mjs`, módulo común basado en enteros de céntimos y `BigInt`, sin epsilon artificial. Convierte importes decimales a céntimos con redondeo explícito de mitades hacia arriba (en valor absoluto), calcula porcentajes como cocientes enteros y permite prorratear el tramo micro por días sin redondear prematuramente el umbral.
+
+- **Modelo 202 40.2 gratuito:** el 18 % se calcula desde céntimos enteros y el resultado se redondea una sola vez al céntimo más próximo.
+- **Modelo 202 40.3 Premium:** cuota por porcentaje, minoraciones, pagos previos y mínimo simplificado del 23 % se calculan y concilian en céntimos enteros.
+- **Modelo 200 Premium:** bases, límites porcentuales de reserva/BIN, cuota íntegra, deducciones, retenciones, pagos fraccionados y saldo se procesan con enteros en céntimos; el tramo micro utiliza un cálculo racional exacto sobre los días del período.
+- **Modelo 200 gratuito:** base y cuota orientativa aplican la misma aritmética decimal, incluido el tramo micro prorrateado.
+- Los módulos compartidos se cargan como módulos ES en las páginas correspondientes; se han actualizado los parámetros de versión para evitar servir JavaScript antiguo desde caché.
+
+### Pruebas de regresión integradas en CI
+Se han añadido trece casos a `scripts/security-audit.mjs`, ejecutados por el workflow Security audit. Incluyen los cinco casos de frontera del Modelo 202 (1,25 × 18 %; 1,50 × 19 %; 14,50 × 1 %; 7,25 × 2 %; 2,50 × 23 %), los cuatro casos detectados del Modelo 200 (0,58 × 25 %; 42,50 × 19 %; 1,50 × 15 %; 0,75 × 30 %), los valores inmediatamente inferiores/superiores a una frontera, y dos pruebas de tramo micro/prorrateo. Se comprueba también la conversión de céntimos a euros.
+
+**Resultado observado:** Security audit #2432 terminó con `SUCCESS`. Pasaron las pruebas monetarias añadidas, el análisis estático, la comprobación de `verify_jwt=true` y la prueba de rechazo de llamadas sin autenticar.
+
+### Límites de la conclusión
+- **SOC-056 (Modelo 202):** corrección aritmética implementada en la rama y regla de medio céntimo hacia arriba contrastada con las instrucciones oficiales 2025 y siguientes. No se ha desplegado.
+- **SOC-057 (Modelo 200):** se elimina la imprecisión binaria y se aplica una política técnica explícita de redondeo decimal. La consulta del Manual práctico de Sociedades 2025 confirma la fórmula de cuota [00562] = base [00552] × tipo [00558]/100, pero no se ha localizado una regla general expresa de desempate al céntimo para todas las casillas. Por ello, la corrección técnica está probada; la certificación normativa del criterio de redondeo del Modelo 200 sigue pendiente de contraste por casilla/ejercicio. No se declara resuelto jurídicamente.
+- El CI de seguridad no sustituye Deno check, pruebas integrales de los Edge Functions, integración Supabase, prueba real de navegador ni validación de resultados contra Sociedades WEB de AEAT.
+- CodeQL del commit anterior permanecía pendiente en la última consulta; la actualización de versiones de caché ha generado otra ejecución que deberá revisarse.
+
+No se ha desplegado ninguna función ni cambiado producción, tablas, Auth, RLS, secretos, permisos o datos. La rama sigue siendo una propuesta aislada pendiente de reconciliación selectiva con `main`.
