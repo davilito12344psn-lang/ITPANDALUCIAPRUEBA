@@ -81,3 +81,10 @@ Deno.test("prior qualifying gifts count toward the separate Andalusian 5,000 EUR
   expect(donationBonusEligible({...common,base:400000n,thresholdPriorCents:200000n,giftCash:true}), false, "4,000 current plus 2,000 prior without deed");
   expect(donationBonusEligible({...common,base:400000n,thresholdPriorCents:200000n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "combined threshold with timely deed and origin");
 });
+
+
+Deno.test("deferred cash donation rejects impossible or missing ISO dates",()=>{
+  const base={...common,date:"2026-02-28",base:600000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-31",giftDeedDate:"2026-02-28",publicDeed:true,giftDeedTimely:true,fundsOrigin:true};
+  expect(donationBonusEligible({...base,giftFirstDeliveryDate:"2026-02-31"}),false,"impossible first delivery date");
+  expect(donationBonusEligible({...base,giftDeedDate:""}),false,"missing deed date");
+});
