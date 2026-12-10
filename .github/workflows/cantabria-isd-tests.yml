@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/cantabria-isd-engine
+      - work/cantabria-final-current
     paths:
       - "supabase/functions/premium-isd-calculate/**"
       - ".github/workflows/cantabria-isd-tests.yml"
