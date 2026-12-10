@@ -292,7 +292,7 @@ test("Andalucía: inversión general y universitaria usa porcentajes y límites 
   assert.match(edge, /andaluciaSharesGeneralAmounts>0&&!andaluciaSharesGeneralEligible/);
   assert.match(edge, /andaluciaSharesUniversityAmounts>0&&\(!andaluciaSharesGeneralEligible\|\|!andaluciaSharesUniversityEligible\)/);
   assert.match(client, /andaluciaSharesNif1: \$\("andalucia-shares-nif1"\)/);
-  assert.match(html, /sociedades creadas o participadas por universidades/);
+  assert.match(html, /universidad\/centro de investigación/);
 });
 
 
