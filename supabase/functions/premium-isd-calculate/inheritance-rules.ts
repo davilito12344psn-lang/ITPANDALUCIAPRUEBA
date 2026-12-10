@@ -34,6 +34,38 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
   return { total, assets };
 }
 
+
+export interface InheritanceBeneficiaryInput {
+  name: string;
+  group: "I" | "II" | "III" | "IV";
+  share: bigint;
+}
+
+export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput[]) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+    throw new Error("El reparto debe identificar entre 1 y 50 herederos.");
+  }
+  let totalShare = 0n;
+  const beneficiaries = items.map((item, index) => {
+    const name = item.name.trim();
+    if (!name || name.length > 100) {
+      throw new Error("Identifica al heredero número " + (index + 1) + " con un nombre de hasta 100 caracteres.");
+    }
+    if (!["I", "II", "III", "IV"].includes(item.group)) {
+      throw new Error("Grupo de parentesco no válido para el heredero " + name + ".");
+    }
+    if (item.share <= 0n || item.share > 10000n) {
+      throw new Error("La participación de " + name + " debe ser superior al 0 % y no superar el 100 %.");
+    }
+    totalShare += item.share;
+    return { name, group: item.group, share: item.share };
+  });
+  if (totalShare !== 10000n) {
+    throw new Error("El reparto de participaciones debe sumar exactamente el 100 %. Actualmente suma " + (Number(totalShare) / 100).toLocaleString("es-ES") + " %.");
+  }
+  return beneficiaries;
+}
+
 export interface InheritanceInput {
   assets: bigint;
   household: bigint;
