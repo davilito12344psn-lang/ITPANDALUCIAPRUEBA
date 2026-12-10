@@ -19,21 +19,17 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   if (x.giftDeferredInstallments) {
     throw new Error("Las donaciones dinerarias con entregas aplazadas requieren una escritura única que incluya todas las entregas y reglas de simultaneidad específicas. Este supuesto queda fuera del cálculo automático.");
   }
-  const is2026 = x.date >= "2026-01-01";
+  const underThreshold = x.base <= 500000n;
   let formalized: boolean;
-  if (!is2026) {
-    formalized = x.publicDeed && (x.giftCash ? x.giftDeedTimely : x.giftDeliverySimultaneous);
-  } else if (x.giftCash || x.giftArt12) {
-    formalized = x.base <= 500000n && !x.giftRequiresDeed
+  if (x.giftCash || x.giftArt12) {
+    formalized = underThreshold && !x.giftRequiresDeed
       ? true
-      : x.publicDeed && (x.base <= 500000n || x.giftDeedTimely);
+      : x.publicDeed && (underThreshold || x.giftDeedTimely);
   } else if (x.giftRequiresDeed) {
     formalized = x.publicDeed;
   } else {
-    formalized = x.base <= 500000n || (x.publicDeed && x.giftDeliverySimultaneous);
+    formalized = underThreshold || (x.publicDeed && x.giftDeliverySimultaneous);
   }
-  const fundsOk = !(x.giftCash || x.giftArt12)
-    || (is2026 && x.base <= 500000n)
-    || x.fundsOrigin;
-  return formalized && (!is2026 || x.voluntary) && fundsOk;
+  const fundsOk = !(x.giftCash || x.giftArt12) || underThreshold || x.fundsOrigin;
+  return formalized && x.voluntary && fundsOk;
 }
