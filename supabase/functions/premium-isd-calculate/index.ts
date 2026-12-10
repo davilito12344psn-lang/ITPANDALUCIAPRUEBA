@@ -30,7 +30,7 @@ Deno.serve(async(req:Request)=>{
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   if(x.territoryReviewed!==true)throw new Error("Confirma que has verificado que el punto de conexión atribuye la competencia a Andalucía. Deben revisarse residencia habitual, ubicación de inmuebles, residencia del donante o causante y posibles elementos internacionales o forales.");
-  if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales no implementadas (vivienda habitual, empresa, participaciones, explotaciones agrarias u otras). La discapacidad se declara individualmente por heredero.");
+  if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales aún no contempladas por este simulador (empresa, participaciones, explotaciones agrarias u otras). La vivienda habitual y la discapacidad se declaran individualmente por heredero.");
   if(x.historyReviewed!==true)throw new Error("Confirma que has revisado y declarado el historial completo de transmisiones gratuitas anteriores.");
   const transferRecordsRaw=x.transferHistory??[];
   if(!Array.isArray(transferRecordsRaw)||transferRecordsRaw.length>100)throw new Error("El historial debe contener como máximo 100 operaciones.");
@@ -51,12 +51,12 @@ Deno.serve(async(req:Request)=>{
     if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Bien hereditario no válido en la posición "+(index+1)+".");
     const asset=item as Record<string,unknown>;
     if(typeof asset.description!=="string"||typeof asset.kind!=="string")throw new Error("Cada bien debe incluir descripción y tipo.");
-    return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100)};
+    return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100),isDeceasedPrincipalResidence:asset.isDeceasedPrincipalResidence===true};
    }));
    estateInventory=inventory.assets;
    if(!Array.isArray(x.beneficiaries))throw new Error("El reparto individualizado de herederos es obligatorio. Identifica a cada heredero, su grupo y su porcentaje.");
    const distribution=calculateInheritanceDistribution({
-    assets:inventory.total,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
+    assets:inventory.total,housingResidenceOwnedValue:inventory.assets.find(asset=>asset.isDeceasedPrincipalResidence)?.ownedValue??0n,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
     charges:n(x.charges,"cargas"),debts:n(x.debts,"deudas"),expenses:n(x.expenses,"gastos deducibles"),
     exemptions:n(x.exemptions,"exenciones comunes"),legacies:n(x.legacies,"legados"),
     insurance:n(x.insurance,"seguros de vida"),householdReviewed:x.householdReviewed===true,
@@ -68,7 +68,8 @@ Deno.serve(async(req:Request)=>{
      const disabilityGrade=beneficiary.disabilityGrade;
      if(disabilityGrade!==0&&disabilityGrade!==33&&disabilityGrade!==65)throw new Error("Cada heredero debe indicar un grado de discapacidad válido (0, 33 o 65).");
      if(typeof beneficiary.disabilityEvidenceReviewed!=="boolean")throw new Error("Cada heredero debe indicar si dispone de acreditación de discapacidad revisada.");
-     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100),disabilityGrade,disabilityEvidenceReviewed:beneficiary.disabilityEvidenceReviewed};
+     if(typeof beneficiary.housingResidenceEligible!=="boolean"||typeof beneficiary.housingMaintenanceConfirmed!=="boolean")throw new Error("Cada heredero debe confirmar los requisitos individuales de vivienda habitual.");
+     return {name:beneficiary.name,group:beneficiary.group as "I"|"II"|"III"|"IV",share:n(beneficiary.share,"participación del heredero",100),disabilityGrade,disabilityEvidenceReviewed:beneficiary.disabilityEvidenceReviewed,housingResidenceEligible:beneficiary.housingResidenceEligible,housingMaintenanceConfirmed:beneficiary.housingMaintenanceConfirmed};
     }),
    });
    estateBeforeLegacies=inventory.total;mass=inventory.total;
@@ -87,7 +88,7 @@ Deno.serve(async(req:Request)=>{
     return {
      name:beneficiary.name,group:beneficiary.group,share:Number(beneficiary.share)/100,
      individual:asEuros(beneficiary.individual),reduction:asEuros(beneficiary.reduction),
-     kinshipReduction:asEuros(beneficiary.kinshipReduction),disabilityReduction:asEuros(beneficiary.disabilityReduction),
+     kinshipReduction:asEuros(beneficiary.kinshipReduction),disabilityReduction:asEuros(beneficiary.disabilityReduction),housingResidenceReduction:asEuros(beneficiary.housingResidenceReduction),
      disabilityGrade:inputBeneficiaries[index]?.disabilityGrade??0,
      taxable:asEuros(beneficiary.taxable),gross:asEuros(beneficiary.gross),
      coefficient:beneficiary.coefficient,preBonus:asEuros(effectivePreBonus),
