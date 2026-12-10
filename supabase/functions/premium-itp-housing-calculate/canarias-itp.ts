@@ -83,7 +83,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     throw new Error("Canarias: la participación elegible debe estar entre 0 y 100 %.");
   }
 
-  const source = "Real Decreto Legislativo 1/1993, arts. 7 y 10 a 12; Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39, redacción 2026; Ley 9/2025";
+  const source = "Real Decreto Legislativo 1/1993, arts. 7, 8, 10, 46 y 49; Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39, redacción 2026; Ley 9/2025";
   const generalRate = canariasAuction ? 0.07 : 0.065;
   const propertyRule = canariasNoHome || canariasPriorHomeSold || canariasNoOtherProperty;
   const share = eligibleBuyerShare;
