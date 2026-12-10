@@ -119,7 +119,7 @@ try {
   const assistant = read(assistantPath);
   const has = (compact, spaced) => assistant.includes(compact) || assistant.includes(spaced);
   const assistantChecks = [
-    [assistant.includes('VALID_API_KEYS.includes(req.headers.get("apikey") ?? "")'), "publishable-key request validation"],
+    [assistant.includes('req.headers.get("Origin")||"")!==ALLOWED_ORIGIN'), "strict request origin validation"],
     [assistant.includes('Deno.env.get("OPENAI_API_KEY")'), "server-side OpenAI key lookup"],
     [has('model:"gpt-5-search-api"', 'model: "gpt-5-search-api"'), "current-source search model"],
     [assistant.includes("web_search_options"), "web search options"],
