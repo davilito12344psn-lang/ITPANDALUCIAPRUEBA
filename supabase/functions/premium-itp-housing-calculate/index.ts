@@ -113,7 +113,7 @@ function calc(x:Record<string,unknown>){
 }
  case "baleares": {
   if(!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))throw new Error("Illes Balears: selecciona Mallorca, Menorca, Ibiza o Formentera para aplicar los límites territoriales correctos.");
-  const totalPropertyValue=propertyValue>0?propertyValue:(fullOwnership?base:0);
+  const totalPropertyValue=propertyValue>0?propertyValue:(fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0);
   if(totalPropertyValue<=0)throw new Error("Illes Balears: indica el valor fiscal total del 100 % del inmueble para comprobar la tarifa y los límites de los beneficios.");
   const islandLimit=balearicPropertyLimit(date,balearicIsland);
   const reducedBase=Math.min(base,270151.2);
