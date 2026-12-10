@@ -130,6 +130,10 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
+Deno.test("Cantabria: la calculadora gratuita determina el tramo por valor íntegro del inmueble", () => {
+  assert(freeEngine.includes("const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[300000,.07],[Infinity,.09]]);tax=base*(totalTax/total)"), "La calculadora gratuita debe usar el valor total del inmueble y prorratear la cuota a la participación.");
+});
+
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
   assert(engine.includes('tax=base*.09;reason="Tipo general cántabro del 9 % para inmuebles que no se destinan a vivienda habitual."'), "Las transmisiones que no sean vivienda habitual deben mantener el tipo general del 9 %.");
   assert(engine.includes('else if(use==="habitual"){tax=base*generalRate'), "La tarifa 7 %/9 % debe limitarse a vivienda habitual.");
