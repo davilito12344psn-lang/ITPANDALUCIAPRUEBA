@@ -28,7 +28,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 - CSP: hashes inline verificados.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
-- Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-002, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003). La validación rechaza además el capital SL vacío y la matriz internacional se actualiza si cambia la selección.
+- Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-002, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003). La validación rechaza además el capital SL vacío y la matriz internacional se actualiza si cambia la selección e incluye ruta específica para Canarias, Ceuta y Melilla.
 - Aclaraciones editoriales en rama aislada: EMP-007 a EMP-013 y EMP-016. La limitación EMP-017 se comunica en la interfaz, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027 y los límites del modelo 131/método objetivo para 2026-2027, con fuente AEAT y BOE.
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
