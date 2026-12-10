@@ -273,7 +273,7 @@ async function updateProtectedAreas() {
     }
   }
   if ((currentProfile?.id || null) !== (profile?.id || null)) return;
-  const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
+  const allowed = !!verifiedAccess && verifiedAccess.features?.includes("premium_calculators") === true;
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
     if (allowed) {
@@ -663,7 +663,7 @@ async function renderOwnerMemberManagement(profile) {
   select.replaceChildren();
   if(error||!data?.length){status.textContent="No se han podido cargar los miembros.";return;}
   data.forEach(user=>{const option=document.createElement("option");option.value=user.id;option.textContent=(user.email||"Cuenta")+" · "+(user.rango||"registrado");select.append(option)});
-  save.onclick=async()=>{if(!select.value)return;save.disabled=true;status.textContent="Guardando…";const {data:sessionData}=await supabaseClient.auth.getSession();const token=sessionData?.session?.access_token;let assignError=null;try{const response=await fetch(`${SUPABASE_URL}/functions/v1/owner-manage-member`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({userId:select.value,rank:document.getElementById("owner-rank-select").value})});const result=await response.json().catch(()=>({}));if(!response.ok)assignError=new Error(result.error||"No se pudo asignar el rango.");}catch(error){assignError=error;}save.disabled=false;if(assignError){status.textContent=assignError.message||"No se pudo asignar el rango.";return;}status.textContent="Rango actualizado.";await renderOwnerMemberManagement(profile);};
+  save.onclick=async()=>{if(!select.value)return;save.disabled=true;status.textContent="Guardando…";const {data:sessionData}=await supabaseClient.auth.getSession();const token=sessionData?.session?.access_token;let assignError=null;try{const response=await fetch(`${SUPABASE_URL}/functions/v1/owner-manage-member`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({userId:select.value,rank:document.getElementById("owner-rank-select").value,plan:document.getElementById("owner-plan-select")?.value||"keep",planStatus:document.getElementById("owner-plan-status")?.value||"pending",paymentVerified:document.getElementById("owner-payment-verified")?.checked===true})});const result=await response.json().catch(()=>({}));if(!response.ok)assignError=new Error(result.error||"No se pudo asignar el rango.");}catch(error){assignError=error;}save.disabled=false;if(assignError){status.textContent=assignError.message||"No se pudo asignar el rango.";return;}status.textContent="Rango actualizado.";await renderOwnerMemberManagement(profile);};
   await renderPlanRequests(profile);
 }
 
@@ -680,8 +680,9 @@ async function initAuth() {
     const bar = document.getElementById("account-area");
     if (bar) {
       if (currentProfile) {
-        const premium = verifiedAccess?.premium === true || verifiedAccess?.admin === true;
-        const membershipName = currentProfile.rango === "propietario" ? "Propietario" : currentProfile.rango === "administrador" ? "Administrador" : currentProfile.rango === "profesional" ? "Profesional" : premium ? "Premium" : "Estándar";
+        const premium = verifiedAccess?.premium === true;
+        const planNames = {free:"Gratuito",particular:"Particular",premium:"Premium",autonomo:"Autónomo",profesional:"Profesional",gestoria:"Gestoría"};
+        const membershipName = planNames[verifiedAccess?.plan] || "Gratuito";
         const rankNames = {visitante:"No registrado",registrado:"Usuario",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
         const rankClass = ["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(currentProfile.rango) ? currentProfile.rango : "registrado";
         bar.innerHTML = `
@@ -691,7 +692,7 @@ async function initAuth() {
           </div>
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
-            <article class="account-stat"><span>Tu membresía</span><strong>${membershipName}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
+            <article class="account-stat"><span>Tu membresía</span><strong>${membershipName}</strong><small>${premium ? "Herramientas Premium activas" : "Acceso limitado al contenido gratuito"}</small></article>
             <article class="account-stat"><span>Tipo de perfil</span><strong class="rank-badge rank-${rankClass}">${rankNames[currentProfile.rango] || "Usuario"}</strong><small>Rango asignado por la administración</small></article>
           </div>
           <div class="account-actions">
