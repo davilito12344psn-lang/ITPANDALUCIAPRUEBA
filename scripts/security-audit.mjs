@@ -136,6 +136,9 @@ try {
   }
 } catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
 
+const rpcCompatibility = read("supabase/migrations/20261210092500_service_role_rpc_compatibility.sql");
+if (rpcCompatibility.includes("request.jwt.claim.role") || !rpcCompatibility.includes("grant execute on function public.consume_monitor_rate_limit")) fail("Privileged RPCs must use service_role-only EXECUTE grants without relying on legacy JWT role claims");
+
 const monitorMigration = read("supabase/migrations/20261210092400_monitor_persistent_ip_rate_limits.sql");
 if (monitorMigration.includes("verify_boe_modelo303_monitor_token") || /select\s+false/i.test(monitorMigration)) fail("Monitor production migration must not overwrite the Vault-backed token verifier with the staging deny-all stub");
 
