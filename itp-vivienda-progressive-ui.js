@@ -145,7 +145,7 @@
     const isAragon=region==="aragon";
     const profile=$("house-premium-profile")?.value||"none";
     const family=profile==="family";
-    const disability=profile==="disability65";
+    const disability=profile==="disability65"||$("house-premium-aragon-disability-eligible")?.checked===true;
     const age=Number($("house-premium-age")?.value||0);
     const vawg=$("house-premium-aragon-vawg")?.checked===true;
     const set=(id,show)=>{const field=$(id)?.closest(".house-field");if(field)field.hidden=!(isAragon&&show);};
@@ -156,6 +156,7 @@
       "house-premium-aragon-prior-home-sold","house-premium-aragon-new-useful-area",
       "house-premium-aragon-prior-surface","house-premium-aragon-adjacent-union"
     ].forEach(id=>set(id,family));
+    set("house-premium-aragon-disability-eligible",profile!=="disability65");
     set("house-premium-aragon-disability-share",disability);
     set("house-premium-aragon-disability-proof",disability);
     set("house-premium-aragon-under35-share",age>0&&age<35);
@@ -219,6 +220,7 @@
     $("house-premium-profile")?.addEventListener("change",()=>{const region=$("house-premium-region")?.value||"andalucia";updateAndaluciaControls(region);updateAragonControls(region);});
     $("house-premium-age")?.addEventListener("input",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-aragon-vawg")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-aragon-disability-eligible")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-family-disability")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-eligible-share")?.addEventListener("input",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
