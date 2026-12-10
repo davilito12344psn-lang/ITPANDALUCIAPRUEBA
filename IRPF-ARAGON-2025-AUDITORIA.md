@@ -64,10 +64,10 @@ El orden siguiente coincide con los apartados 10.2.1–10.2.19 del Manual AEAT y
 5. **Donaciones ecológicas y de I+D científica/técnica.** 20 % de donaciones dinerarias puras y simples a la Comunidad Autónoma/entidades públicas aragonesas o entidades sin fines lucrativos elegibles inscritas en Aragón. Límite: 10 % de la cuota íntegra autonómica. Exige certificación y verificación del destino.
 
 
-6. **Adquisición de vivienda habitual por víctimas del terrorismo.** 3 % de cantidades satisfechas por adquisición de vivienda nueva en Aragón, protegida y primera residencia habitual. Beneficiario: víctima del terrorismo o, subsidiariamente y por orden, cónyuge/pareja o hijos convivientes. Base máxima 9.040 € y restantes condiciones del régimen estatal transitorio vigente a 31-12-2012.
+6. **Adquisición de vivienda habitual por víctimas del terrorismo.** 3 % de cantidades satisfechas por adquisición de vivienda nueva situada en Aragón, acogida a protección pública y destinada a primera residencia habitual. Beneficiario: víctima del terrorismo o, subsidiariamente y por orden, cónyuge/pareja de hecho o hijos convivientes. Base máxima anual 9.040 €, incluidos gastos de adquisición y determinados gastos de financiación, y requisito de comprobación patrimonial conforme al régimen estatal transitorio vigente a 31-12-2012.
 
 
-7. **Inversión en acciones de entidades cotizadas en el segmento de empresas en expansión del MAB.** 20 % de cantidades invertidas en suscripción de acciones por ampliación de capital; máximo 10.000 €. Participación no superior al 10 %, mantenimiento mínimo dos años y entidad con domicilio social y fiscal en Aragón y actividad real. Incompatible, para la misma inversión, con las deducciones por entidades nuevas y economía social.
+7. **Inversión en acciones de entidades cotizadas en el segmento de empresas en expansión del MAB.** 20 % de cantidades invertidas en suscripción de acciones por ampliación de capital; máximo de deducción 10.000 €. Participación no superior al 10 %, mantenimiento mínimo dos años y requisitos de domicilio social/fiscal y actividad de la entidad previstos en el art. 110-8. Incompatible, para la misma inversión, con las deducciones por entidades nuevas y economía social.
 
 
 8. **Inversión en acciones/participaciones de entidades nuevas o de reciente creación.** 20 %, máximo 4.000 €. Solo sobre la parte de inversión que exceda la base máxima de la deducción estatal del art. 68.1 LIRPF; se aplican los requisitos estatales y requisitos autonómicos adicionales, incluido domicilio social y fiscal en Aragón y prohibición de funciones ejecutivas/de dirección o relación laboral. Incompatible con MAB y economía social para la misma inversión.
@@ -79,10 +79,10 @@ El orden siguiente coincide con los apartados 10.2.1–10.2.19 del Manual AEAT y
 10. **Libros de texto y material escolar.** 100 % del gasto elegible de libros de Primaria/ESO y material escolar admitido; excluye dispositivos informáticos salvo currículo exclusivamente digital. Límites por descendiente según base imponible y familia numerosa: en individual, hasta 50/37,50/25 € por descendiente según base imponible general + ahorro ≤6.500/10.000/26.000 €; familia numerosa, 75 € por descendiente con base ≤26.000 €. Esta implementación se limita a tributación individual y un descendiente con gasto. Se descuentan becas y ayudas. Solo descendientes con derecho al mínimo; exige factura y pago bancario/medio admitido. En fiscalidad diferenciada, los topes por descendiente son: conjunta, 120/60/45 € en los mismos tramos de base y 180 € para familia numerosa; individual, 60/45/30 € y 90 € para familia numerosa.
 
 
-11. **Arrendamiento de vivienda habitual vinculado a dación en pago.** 10 % de cantidades satisfechas, base máxima 4.800 €. Requiere adjudicación de la vivienda habitual al acreedor en pago de toda la deuda hipotecaria y contrato de arrendamiento con opción de compra de esa misma vivienda; base imponible general + ahorro ≤15.000 € individual / 25.000 € conjunta y depósito de fianza conforme a la normativa aragonesa.
+11. **Arrendamiento de vivienda habitual vinculado a dación en pago.** 10 % de cantidades satisfechas, con base máxima de deducción 4.800 € anuales. Requiere adjudicación de la vivienda habitual al acreedor en pago de toda la deuda pendiente del préstamo/crédito hipotecario y contrato de arrendamiento con opción de compra de esa misma vivienda; base imponible general + ahorro ≤15.000 € individual / 25.000 € conjunta y depósito de fianza conforme a la normativa aragonesa.
 
 
-12. **Arrendamiento de vivienda social (deducción del arrendador).** 30 % de la parte de cuota íntegra autonómica correspondiente a los rendimientos netos reducidos de capital inmobiliario de las viviendas puestas a disposición del Gobierno de Aragón o entidad gestora del Plan de Vivienda Social. No es un porcentaje directo sobre la renta cobrada; exige calcular correctamente el rendimiento inmobiliario y su cuota atribuible.
+12. **Arrendamiento de vivienda social (deducción del arrendador).** 30 % de la parte de cuota íntegra autonómica que corresponda a la base liquidable general derivada de los rendimientos netos del capital inmobiliario de las viviendas puestas a disposición del Gobierno de Aragón o de la entidad gestora del Plan de Vivienda Social, aplicando las reducciones de los arts. 23.2 y 23.3 LIRPF que procedan. No es un porcentaje directo sobre la renta cobrada: exige cálculo atribuible de rendimiento neto reducido y cuota.
 
 
 13. **Mayores de 70 años.** 75 € por contribuyente de 70 años o más que obtenga rendimientos integrables en base general y no procedan exclusivamente del capital; base imponible general + ahorro ≤23.000 € individual / 35.000 € conjunta.
@@ -320,3 +320,23 @@ Fuente: AEAT, Manual práctico de Renta 2025, «Por adquisición de libros de te
 - Gobierno de Aragón, listados de municipios, entidades singulares y asentamientos: https://www.aragon.es/administracion-tributaria-de-aragon/impuestos/irpf-en-aragon
 
 La consulta directa de las páginas AEAT confirma cuantías y requisitos de varias deducciones de alta complejidad, en particular: 150/300 € para cuidado de dependientes; 5 %/7,5 % para vivienda en núcleo rural según régimen; 100 % del gasto de libros/material con límites individuales por descendiente; 20 % en inversiones en entidades nuevas limitado a 4.000 € y solo sobre la inversión que excede la base máxima estatal; y guardería al 15 % con límites de 250/125 € o 300/150 € según régimen. El resto de cuantías del inventario debe mantenerse como pendiente de validación individual cuando se diseñe el formulario y sus pruebas, y no activarse aún en código.
+
+### Precisiones de reglas contrastadas en las páginas AEAT de 2025
+
+- La deducción por donaciones ecológicas y de I+D es el 20 % de donaciones dinerarias puras y simples, limitada al 10 % de la cuota íntegra autonómica.
+- La vivienda de víctima del terrorismo tiene base máxima anual de 9.040 €; no se debe confundir este máximo de base con el porcentaje del 3 %.
+- La deducción por vivienda social del arrendador es el 30 % de la cuota autonómica atribuible al rendimiento inmobiliario neto reducido, no el 30 % del alquiler ni del rendimiento bruto.
+- La dación en pago exige que la vivienda se adjudique al acreedor por la totalidad de la deuda hipotecaria y un arrendamiento con opción de compra de la misma vivienda.
+- La inversión en entidades nuevas se calcula solo sobre la parte que exceda la base máxima de la deducción estatal; tiene límite de deducción de 4.000 € y requiere NIF de la entidad para el Anexo B.11.
+- La deducción por clases de apoyo es del 25 % y exige descendientes con derecho al mínimo, minorar ayudas y pagos por medios bancarios admitidos.
+- La guardería es el 15 % de gastos de custodia, con topes de 250/125 € en régimen general y 300/150 € en fiscalidad diferenciada, no un porcentaje fijo de incremento aplicable a todas las deducciones.
+
+Fuentes adicionales:
+- AEAT, vivienda de víctimas del terrorismo y captura del Modelo 100: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-vivienda-habitual-victimas-terrorismo.html
+- AEAT, donaciones ecológicas: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_5-donaciones-finalidad-ecologica.html
+- AEAT, vivienda social: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-social.html
+- AEAT, dación en pago: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-habitual-vinculado-operaciones-pago.html
+- AEAT, clases de apoyo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-clases-apoyo-refuerzo.html
+- AEAT, formación para autonomía y vida independiente: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025-Deducciones-autonomicas/ManualRenta2025Parte2_es_es.pdf#page=86
+- AEAT, inversión en entidades de economía social: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/inversion-entidades-economia-social.html
+- AEAT, guardería: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-guarderia-hijos-menores-3-anos.html
