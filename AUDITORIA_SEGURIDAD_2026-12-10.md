@@ -184,3 +184,18 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - Security issues críticos: cero en el chequeo posterior a los cambios.
 - Las métricas empiezan desde la activación del contador y no reconstruyen visitas anteriores. Se contabilizan sesiones estimadas de navegador, no personas únicas verificadas.
 - Archivos fuente de Edge Functions y migración documentados en el repositorio. La disponibilidad pública de GitHub Pages sigue pendiente de verificación independiente.
+
+## Control de acceso por roles y planes — 10/12/2026
+
+- Migración aplicada y versionada: 20261210111109_align_role_plan_access_and_guest_permissions.
+- La resolución de rol utiliza el plan activo; un rango Premium/Profesional sin suscripción activa no concede herramientas de pago.
+- No registrados y registrados mantienen acceso a guías y calculadoras básicas; las prestaciones de pago quedan denegadas sin plan activo.
+- Propietario con MFA AAL2 y Administrador conservan acceso completo a herramientas y administración.
+- Se permite ejecutar la comprobación de servicios a anon, pero el catálogo solo autoriza servicios públicos para el rol no_registrado.
+- Asignación de rangos y planes: únicamente mediante Edge Function protegida y RPC disponible solo para service_role.
+- Pruebas transaccionales con rollback: Particular, Premium, Autónomo, Profesional, Gestoría, anónimo, registrado gratuito, Propietario y Administrador. Sin cambios persistentes de cuentas ni asignaciones.
+- Resultado de privilegios: anon y authenticated no pueden asignar planes; service_role sí.
+- Asignaciones de pago activas en el momento de la auditoría: 0. No se inventaron pagos ni se habilitaron suscripciones a usuarios existentes.
+- Edge Functions activas: owner-manage-member v14, owner-dashboard v11, premium-access v14.
+- Issues críticos de Supabase: 0.
+- Pendiente de verificación independiente: prueba HTTP real de sesión para cada nivel y publicación pública de GitHub Pages.
