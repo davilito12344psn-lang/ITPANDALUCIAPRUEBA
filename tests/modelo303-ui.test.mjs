@@ -9,7 +9,7 @@ const server = readFileSync(new URL("../supabase/functions/premium-modelo303-cal
 test("la vista declara y calcula las cuotas interiores con el porcentaje de deducción", () => {
   assert.match(ui, /const deductionFactor\s*=\s*Math\.min\(100,num\("deductiblePercent"\)\)\/100/);
   for (const id of ["in21", "in10", "in4"]) {
-    assert.match(ui, new RegExp("const i" + id.slice(2) + "\\s*=\\s*round2\\(num\\(\\"" + id + "\\"\\)"));
+    assert.ok(ui.includes(`const i${id.slice(2)}=round2(num("${id}")`));
   }
   assert.match(ui, /put\("box303-29",money\(round2\(i21\+i10\+i4\)\)\)/);
   assert.match(ui, /put\("qin21",money\(i21\)\);put\("qin10",money\(i10\)\);put\("qin4",money\(i4\)\)/);
