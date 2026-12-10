@@ -9,7 +9,7 @@
 
 Se ejecutó una simulación determinista en memoria con las reglas definidas en `PROTOCOLO-SIMULACION-DETECTOR-VERSIONES.md`.
 
-<badge>15/15 comprobaciones superadas</badge>
+**Resultado: 15/15 comprobaciones superadas.**
 
 | Caso | Entrada | Resultado esperado y observado |
 |---|---|---|
