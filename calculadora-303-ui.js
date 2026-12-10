@@ -52,7 +52,7 @@ const updateForm=()=>{
  const carryRemaining=round2(Math.max(0,carry-carryApplied));
  const total69=round2(attributed+importPending-carryApplied+annualAdjustment),total=round2(total69-fuelAdvance);
  put("box303-28",money(dedBases));
- put("box303-29",money(dedQuotas));
+ put("box303-29",money(round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04))));
  put("box303-27",money(dev));
  put("box303-45",money(dedQuotas));
  put("box303-46",money(general));
