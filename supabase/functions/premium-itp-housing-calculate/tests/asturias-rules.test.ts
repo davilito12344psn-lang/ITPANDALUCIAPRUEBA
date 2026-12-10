@@ -35,6 +35,7 @@ Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico 
   assert(source.includes("asturiasVpoEligible=x.asturiasVpoEligible===true"));
   assert(source.includes("asturiasSecondOrSubsequent=x.asturiasSecondOrSubsequent===true"));
   assert(source.includes('const eligible=(young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasSecondOrSubsequent&&asturiasRuralListed&&asturiasRuralZoneConfirmed)'));
+  assert(!source.includes('const eligible=asturiasSecondOrSubsequent&&'), "Los beneficios personales del artículo 32 bis no deben exigir segunda o ulterior transmisión; ese requisito corresponde al supuesto rural.");
   assert(source.includes('(asturiasVpoEligible||profile==="rural")&&!asturiasSecondOrSubsequent'));
 
   assert(html.includes('id="house-premium-asturias-second-transfer"'));
