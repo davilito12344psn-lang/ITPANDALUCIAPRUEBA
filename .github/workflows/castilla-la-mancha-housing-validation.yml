@@ -16,6 +16,7 @@ on:
       - 'calculadora-itp-viviendas.html'
       - 'calculadora-itp-viviendas-server.js'
       - '.github/workflows/castilla-la-mancha-housing-validation.yml'
+      - 'scripts/clm/**'
 
 permissions:
   contents: read
