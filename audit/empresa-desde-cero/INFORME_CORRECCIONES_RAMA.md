@@ -77,13 +77,13 @@
 | Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 47 etiquetas `<li>` de apertura y 47 de cierre; sin desbalance. 15 enlaces externos verificados en el marcado. |
+| Estructura HTML | 47 etiquetas `<li>` de apertura y 47 de cierre; sin desbalance. 20 enlaces externos verificados en el marcado. |
 | CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
 Las pruebas del script se han realizado con un DOM simulado/controlado y ejecución de la lógica JavaScript. No equivalen a una prueba en navegador real.
 
-## 3. Fuentes oficiales usadas para la matriz internacional
+## 3. Fuentes oficiales usadas para la matriz internacional y las aclaraciones fiscales/societarias
 
 - AEAT, ROI/VIES y NIF-IVA: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/identificacion-realizar-operaciones-otros-empresarios-ue.html
 - AEAT, adquisiciones y entregas intracomunitarias: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/adquisiciones-entregas-intracomunitarias.html
