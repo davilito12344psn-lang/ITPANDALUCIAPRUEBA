@@ -9,7 +9,6 @@ export interface CanariasHousingInput {
   canariasPriorHomeSold: boolean;
   canariasMinimumFamily: number;
   canariasIncome: number;
-  canariasArt35GeneralIncome: number;
   canariasSavingsIncome: number;
   canariasFamilyExtra: number;
   canariasFamilyTitle: boolean;
@@ -38,7 +37,6 @@ export interface CanariasArt35AgeInputCheck {
   canariasFamilyTitle: boolean;
   canariasFamilyExtra: number;
   canariasIncome: number;
-  canariasArt35GeneralIncome: number;
   canariasMinimumFamily: number;
   canariasDisabilityProof: boolean;
   canariasSingleParentTitle: boolean;
@@ -49,7 +47,7 @@ export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputChec
   const familyLimit = 46455 + 18200 * x.canariasFamilyExtra;
   const dependentLimit = 46455 + 6825 * x.canariasMinimumFamily;
   const art35IncomeLimit = dependentLimit;
-  const generalIncomeAlreadyOverLimit = x.canariasArt35GeneralIncome >= 0 && x.canariasArt35GeneralIncome > art35IncomeLimit;
+  const generalIncomeAlreadyOverLimit = x.canariasIncome >= 0 && x.canariasIncome > art35IncomeLimit;
   const familyBenefitApplies = x.profile === "family" && x.canariasFamilyTitle &&
     x.canariasIncome >= 0 && x.canariasIncome <= familyLimit;
   const disabilityBenefitApplies = x.profile === "disability65" && x.canariasDisabilityProof &&
@@ -71,7 +69,7 @@ export interface CanariasHousingResult {
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
     date, base, use, profile, eligibleBuyerShare, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
-    canariasMinimumFamily, canariasIncome, canariasArt35GeneralIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
+    canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, canariasFirstHome, residenceCommitment,
   } = x;
@@ -119,8 +117,8 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
-    const bonusIncome = canariasArt35GeneralIncome + canariasSavingsIncome;
-    const bonusAgeOk = canariasBonusAge >= 0 && canariasBonusAge <= 40 && canariasArt35GeneralIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncome <= bonusIncomeLimit;
+    const bonusIncome = canariasIncome + canariasSavingsIncome;
+    const bonusAgeOk = canariasBonusAge >= 0 && canariasBonusAge <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncome <= bonusIncomeLimit;
     if (canariasFirstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
