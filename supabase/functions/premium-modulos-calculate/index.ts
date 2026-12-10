@@ -81,7 +81,7 @@ Deno.serve(async(req:Request)=>{
    const fixedAssetOutputQuota=n(x.fixedAssetOutputQuota,"cuotas por entrega de activos fijos");
    const reverseChargeQuota=n(x.reverseChargeQuota,"cuotas por inversión del sujeto pasivo");
    const regularization=n(x.adjust,"regularización de bienes de inversión",-1000000000);
-   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,seasonDaysPrior,seasonDaysCurrent,currentInput:input,paid,minimum,foreignRefund,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
+   const calculated=calculateSimplifiedVat({period,annual,percent,seasonIndex,seasonDaysPrior,seasonDaysCurrent,seasonDaysAnnual,currentInput:input,paid,minimum,foreignRefund,regularization,investmentInput,intraCommunityQuota,fixedAssetOutputQuota,reverseChargeQuota});
    const additionalOutputQuotas=Math.round((intraCommunityQuota+fixedAssetOutputQuota+reverseChargeQuota)*100)/100;
    return reply({
     status:"calculated",mode,year,period,...calculated,additionalOutputQuotas,
