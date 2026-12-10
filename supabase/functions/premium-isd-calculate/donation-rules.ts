@@ -289,6 +289,7 @@ export function calculateDonationForBusinessCreationExpansion(
 export interface DonationBusinessTransferInput {
   date: string;
   qualifyingNetValueCents: bigint;
+  taxableBaseCents: bigint;
   recipientGroup: "I" | "II" | "III" | "IV";
   donorExercisedActivityHabituallyPersonallyAndDirectly: boolean;
   donorReceivedActivityIncome: boolean;
@@ -309,6 +310,8 @@ export function calculateDonationOfIndividualBusiness(
   const valid = isValidIsoDate(x.date)
     && x.date >= ANDALUSIA_DONATION_REDUCTION_START
     && x.qualifyingNetValueCents > 0n
+    && x.taxableBaseCents > 0n
+    && x.qualifyingNetValueCents <= x.taxableBaseCents
     && isRelationshipGroup(x.recipientGroup)
     && validGroupIVTenure(x.groupIVEmploymentOrServiceSeniorityYears, x.groupIVManagementResponsibilityYears);
   const groupIVEligible = x.recipientGroup !== "IV" || (
@@ -338,6 +341,7 @@ export function calculateDonationOfIndividualBusiness(
 export interface DonationEntityParticipationInput {
   date: string;
   qualifyingNetParticipationValueCents: bigint;
+  taxableBaseCents: bigint;
   recipientGroup: "I" | "II" | "III" | "IV";
   donorIndividualParticipationBasisPoints: number;
   familyGroupParticipationBasisPoints: number;
@@ -359,6 +363,8 @@ export function calculateDonationOfEntityParticipation(
   const valid = isValidIsoDate(x.date)
     && x.date >= ANDALUSIA_DONATION_REDUCTION_START
     && x.qualifyingNetParticipationValueCents > 0n
+    && x.taxableBaseCents > 0n
+    && x.qualifyingNetParticipationValueCents <= x.taxableBaseCents
     && Number.isInteger(x.donorIndividualParticipationBasisPoints)
     && x.donorIndividualParticipationBasisPoints >= 0
     && Number.isInteger(x.familyGroupParticipationBasisPoints)
