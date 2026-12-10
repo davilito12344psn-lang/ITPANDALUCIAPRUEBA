@@ -99,7 +99,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las ocho deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las nueve deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -190,6 +190,7 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
+  assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
   assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
   assert.match(edge, /modelo100Boxes\["0414"\]=workIncomeDeduction/);
@@ -264,4 +265,16 @@ test("Premium: muestra los mínimos aplicados y limita la asistencia según el g
   assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
   assert.match(client, /Mínimo personal\/familiar estatal aplicado/);
   assert.match(client, /Mínimo personal\/familiar autonómico aplicado/);
+});
+
+
+test("Andalucía: cónyuge/pareja con discapacidad ≥65% usa casilla 0864 y umbral individual", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /andaluciaDisabledSpouseDeduction=community==="Andalucía"&&andaluciaDisabledSpouse&&taxable<=25000\?100:0/);
+  assert.match(edge, /andaluciaDisabledSpouse&&taxable>25000/);
+  assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
+  assert.match(client, /andaluciaDisabledSpouse: \$\("andalucia-disability-spouse"\)\?\.checked === true/);
+  assert.match(html, /discapacidad reconocida igual o superior al 65%/);
 });
