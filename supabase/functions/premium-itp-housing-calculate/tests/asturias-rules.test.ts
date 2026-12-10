@@ -34,8 +34,8 @@ Deno.test("Asturias: tipo reducido 4 % / 6 % del artículo 32 bis", () => {
 Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico del 3 %", () => {
   assert(source.includes("asturiasVpoEligible=x.asturiasVpoEligible===true"));
   assert(source.includes("asturiasSecondOrSubsequent=x.asturiasSecondOrSubsequent===true"));
-  assert(source.includes('const eligible=asturiasSecondOrSubsequent&&((young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasRuralListed&&asturiasRuralZoneConfirmed))'));
-  assert(source.includes('(asturiasVpoEligible||["under35","under36","family","singleParent","violence","rural"].includes(profile))&&!asturiasSecondOrSubsequent'));
+  assert(source.includes('const eligible=(young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasSecondOrSubsequent&&asturiasRuralListed&&asturiasRuralZoneConfirmed)'));
+  assert(source.includes('(asturiasVpoEligible||profile==="rural")&&!asturiasSecondOrSubsequent'));
 
   assert(html.includes('id="house-premium-asturias-second-transfer"'));
   assert(client.includes('asturiasSecondOrSubsequent: $("house-premium-asturias-second-transfer").checked === true'));
