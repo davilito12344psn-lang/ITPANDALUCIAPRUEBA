@@ -50,3 +50,6 @@ verify_jwt = true
 
 [functions.premium-itp-vehicle-lookup]
 verify_jwt = true
+
+[functions.site-activity]
+verify_jwt = true

@@ -9,6 +9,31 @@ let authMode = "login";
 let authInitialized = false;
 let verifiedAccess = null;
 
+async function recordSiteActivity(eventType, payload = {}) {
+  try {
+    if (!supabaseClient) return;
+    const { data, error } = await supabaseClient.auth.getSession();
+    const token = data?.session?.access_token;
+    if (error || !token) return;
+    await fetch(`${SUPABASE_URL}/functions/v1/site-activity`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "track",
+        eventType,
+        pagePath: location.pathname,
+        actionLabel: payload.actionLabel || null,
+        targetUrl: payload.targetUrl || null
+      }),
+      cache: "no-store",
+      credentials: "omit",
+      keepalive: true
+    });
+  } catch (_) {
+    // La auditoría nunca debe interrumpir la navegación o una operación del usuario.
+  }
+}
+
 function setAuthMessage(message, type = "") {
   const el = document.getElementById("auth-form-message");
   if (!el) return;
@@ -155,6 +180,7 @@ async function submitAuth(event) {
     } else {
       await refreshProfile();
       await updateProtectedAreas();
+      void recordSiteActivity(authMode === "signup" ? "signup_success" : "login_success");
       setAuthMessage("Has iniciado sesión correctamente.", "success");
       setTimeout(() => { closeAuth(); location.reload(); }, 700);
     }
@@ -577,6 +603,7 @@ async function initAuth() {
   try {
     await refreshProfile();
     await updateProtectedAreas();
+    if (currentProfile) void recordSiteActivity("page_view");
     window.ITPRF_AUTH_INITIALIZED = true;
     window.dispatchEvent(new Event("itprf-auth-initialized"));
     initBudgetRequestForm(currentProfile);
@@ -604,6 +631,7 @@ async function initAuth() {
           <p class="account-note">${premium ? "Tu cuenta tiene Premium activo." : "Tu cuenta todavía no tiene Premium activo. Todos los simuladores fiscales están reservados a miembros Premium."}</p>`;
         bar.querySelector(".account-email").textContent = currentProfile.email || "";
         bar.querySelector("#logout-button").addEventListener("click", async () => {
+          await recordSiteActivity("logout");
           await supabaseClient.auth.signOut();
           location.reload();
         });
@@ -683,6 +711,25 @@ function initializeSite() {
   if (navbar) navbar.appendChild(themeButton);
 
   ensureAuthUI();
+  document.addEventListener("click", event => {
+    const target = event.target.closest("a,button,[role='button']");
+    if (!target || target.closest("#auth-panel") || target.dataset.auditIgnore === "true" ||
+        target.matches(".theme-toggle,.nav-menu-btn") || target.closest("form")) return;
+    const actionLabel = (target.getAttribute("aria-label") || target.getAttribute("title") || target.textContent || "")
+      .replace(/\s+/g, " ").trim().slice(0, 120);
+    if (!actionLabel) return;
+    void recordSiteActivity("interaction", {
+      actionLabel,
+      targetUrl: target instanceof HTMLAnchorElement ? target.href : null
+    });
+  }, true);
+  document.addEventListener("submit", event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.closest("#auth-panel")) return;
+    void recordSiteActivity("form_submit", {
+      actionLabel: form.id || form.getAttribute("name") || "formulario"
+    });
+  }, true);
   document.addEventListener("click", event => { if (event.target.closest("[data-print-page]")) window.print(); });
   // El botón abre el formulario inmediatamente, sin esperar a que cargue Supabase.
   document.addEventListener("click", event => {
