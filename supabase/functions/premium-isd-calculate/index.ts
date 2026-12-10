@@ -5,8 +5,10 @@ const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_
 const MAX_BODY=4096;
 function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","Pragma":"no-cache","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
 async function readBody(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw new Error("Request too large")}chunks.push(value)}const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid request");return data as Record<string,unknown>}
-function n(v:unknown,name:string,max=1000000000){if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>max)throw new Error("Importe no válido: "+name);return Math.round(v*100)/100}
-function tariff(base:number){const rows:[[number,number,number],...Array<[number,number,number]>]=[[8000,560,.07],[15000,1120,.08],[30000,2620,.10],[50000,5020,.12],[70000,7820,.14],[100000,12620,.16],[150000,21620,.18],[200000,31620,.20],[400000,75620,.22],[800000,171620,.24],[Infinity,0,.26]];let lower=0,quota=0;for(const [upper,nextQuota,rate] of rows){if(base<=upper)return Math.round((quota+Math.max(0,base-lower)*rate)*100)/100;lower=upper;quota=nextQuota;}return Math.round((quota+Math.max(0,base-lower)*.26)*100)/100;}
+function n(v:unknown,name:string,max=1000000000):bigint{if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>max)throw new Error("Importe no válido: "+name);const raw=String(v).toLowerCase(),m=/^(\\d+)(?:\\.(\\d*))?(?:e([+-]?\\d+))?$/.exec(raw);if(!m)throw new Error("Importe no válido: "+name);const digits=(m[1]+(m[2]??"")).replace(/^0+(?=\\d)/,""),scale=2+Number(m[3]??0)-(m[2]??"").length,pos=digits.length+scale;if(scale>=0)return BigInt(digits+"0".repeat(scale));const cut=pos,whole=cut>0?digits.slice(0,cut):"0",roundDigit=cut>=0?(digits[cut]??"0"):(("0".repeat(-cut)+digits)[0]??"0");return BigInt(whole||"0")+(roundDigit>="5"?1n:0n)}
+function divRound(a:bigint,b:bigint){return (a+b/2n)/b}
+function asEuros(c:bigint){return Number(c)/100}
+function tariff(base:bigint){const rows:Array<[bigint|null,bigint,bigint]>=[[800000n,56000n,7n],[1500000n,112000n,8n],[3000000n,262000n,10n],[5000000n,502000n,12n],[7000000n,782000n,14n],[10000000n,1262000n,16n],[15000000n,2162000n,18n],[20000000n,3162000n,20n],[40000000n,7562000n,22n],[80000000n,17162000n,24n],[null,0n,26n]];let lower=0n,quota=0n;for(const [upper,nextQuota,rate] of rows){if(upper===null||base<=upper)return quota+divRound((base>lower?base-lower:0n)*rate,100n);lower=upper;quota=nextQuota;}return quota}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
@@ -36,25 +38,26 @@ Deno.serve(async(req:Request)=>{
    if(legacies>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
     if(insurance>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
    if(share>100)throw new Error("La participación no puede superar el 100%.");
-   estateBeforeLegacies=Math.max(0,assets+household+added-charges-debts-expenses-exemptions);
-   mass=Math.max(0,estateBeforeLegacies-legacies);
-   individual=Math.round((mass*share/100+insurance)*100)/100;base=individual;
+   const estateRaw=assets+household+added-charges-debts-expenses-exemptions;
+   estateBeforeLegacies=estateRaw>0n?estateRaw:0n;
+   mass=estateBeforeLegacies>legacies?estateBeforeLegacies-legacies:0n;
+   individual=divRound(mass*share,100n);base=individual;
    reduction=group==="I"||group==="II"?1000000:group==="III"?10000:0;
    model="Modelos 660 y 650";reason="Masa hereditaria neta, participación individual y seguros de vida; reducción ordinaria por parentesco.";
   }else{
    const gift=n(x.giftValue,"valor de la donación"),giftCharges=n(x.giftCharges,"cargas y deudas asumidas");
-   base=Math.max(0,gift-giftCharges);if(base<=0)throw new Error("La base imponible de la donación debe ser positiva.");
+   const giftNet=gift-giftCharges;base=giftNet>0n?giftNet:0n;if(base<=0n)throw new Error("La base imponible de la donación debe ser positiva.");
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
   }
-  const taxable=Math.max(0,base-reduction),gross=tariff(taxable),coefficient=group==="I"||group==="II"?1:group==="III"?1.5:1.9,preBonus=Math.round(gross*coefficient*100)/100;
+  const taxable=base>reduction?base-reduction:0n,gross=tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=Number(coefficientTenths)/10,preBonus=divRound(gross*coefficientTenths,10n);
   const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
   const is2026=date>="2026-01-01";
-  const cashSmallException=operation==="donation"&&giftCash&&base<=5000;
-  const noDeedSmallGift=operation==="donation"&&!giftCash&&!giftRequiresDeed&&base<=5000;
+  const cashSmallException=operation==="donation"&&giftCash&&base<=500000n;
+  const noDeedSmallGift=operation==="donation"&&!giftCash&&!giftRequiresDeed&&base<=500000n;
   const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(giftCash?giftDeedTimely:(giftRequiresDeed||giftDeliverySimultaneous)));
-  const fundsOk=!giftCash||base<=5000||fundsOrigin;
+  const fundsOk=!giftCash||base<=500000n||fundsOrigin;
   const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(voluntary)&&fundsOk?0.99:0)):0;
-  const due=Math.round(preBonus*(1-bonus)*100)/100;
-  return reply({status:"calculated",op:operation,group,model,mass,estateBeforeLegacies,individual,base,reduction,taxable,gross,coefficient,preBonus,bonus,due,reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
+  const due=bonus===0.99?divRound(preBonus,100n):preBonus;
+  return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
