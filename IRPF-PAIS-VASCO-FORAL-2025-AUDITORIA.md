@@ -116,6 +116,8 @@ Las tres Haciendas incluyen deducciones que se solapan temáticamente pero no en
 - El usuario debe elegir territorio histórico y ejercicio; la residencia fiscal y puntos de conexión deben verificarse antes de calcular.
 - Las pruebas deben contrastarse con simuladores/ejemplos oficiales de cada Diputación y no con el resultado del Modelo 100 estatal.
 
+Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22. Estas pruebas no validan ni sustituyen los simuladores forales.
+
 ## 7. Estado de implementación
 
 - Álava, Bizkaia y Gipuzkoa: 0 motores forales implementados en la rama común.
