@@ -92,10 +92,8 @@ Deno.serve(async(req)=>{
     const allItems:any[]=[];
     for(const date of dates){
      const u="https://www.boe.es/datosabiertos/api/boe/sumario/"+date;
-     const response=await fetch(u,{headers:{"Accept":"application/xml","User-Agent":"ITPRF-Andalucia-LegalMonitor/1.3"},signal:AbortSignal.timeout(15000)});
+     const {response,text:xml}=await fetchOfficialText(u,["www.boe.es"],{maxBytes:2*1024*1024,timeoutMs:15000,allowedStatuses:[404],headers:{"Accept":"application/xml","User-Agent":"ITPRF-Andalucia-LegalMonitor/1.3"}});
      if(response.status===404)continue;
-     if(!response.ok)throw new Error("BOE sumario "+date+" HTTP "+response.status);
-     const xml=await response.text();
      if(xml.length<100)throw new Error("BOE sumario "+date+" vacío o incompleto");
      const itemMatches=[...xml.matchAll(/<item\b([^>]*)>([\s\S]*?)<\/item>/gi)];
      for(const m of itemMatches){
