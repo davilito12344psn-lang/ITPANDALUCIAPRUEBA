@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateCanariasHousingITP } from "./canarias-itp.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -176,46 +177,16 @@ function calc(x:Record<string,unknown>){
   break;
  }
  case "canarias": {
-  source="Decreto Legislativo 1/2009, arts. 31 a 38, texto vigente desde 1-1-2026; Ley 9/2025";
-  const generalRate=canariasAuction ? 0.07 : 0.065;
-  tax=base*generalRate;
-  reason=canariasAuction?"Tipo general canario del 7 % para transmisión de inmueble en subasta judicial, administrativa o notarial (art. 31.1.f).":"Tipo general canario del 6,5 % (art. 31.1.a).";
-  const canariasPropertyRule=canariasNoHome||canariasPriorHomeSold;
-  const share=eligibleBuyerShare;
-  const mixedRate=(reducedRate:number,eligibleShare:number)=>base*(reducedRate*eligibleShare+generalRate*(1-eligibleShare));
-  const familyIncomeLimit=46455+18200*canariasFamilyExtra;
-  const dependentIncomeLimit=46455+6825*canariasMinimumFamily;
-  const familyIncomeOk=canariasIncome>=0&&canariasIncome<=familyIncomeLimit;
-  const dependentIncomeOk=canariasIncome>=0&&canariasIncome<=dependentIncomeLimit;
-  const rate5Share=share;
-  if(use==="habitual"&&canariasPropertyRule&&residenceCommitment&&base<=200000&&rate5Share>0){
-    tax=mixedRate(.05,rate5Share);
-    reason="Tipo canario del 5 % sobre la participación elegible ("+(rate5Share*100).toLocaleString("es-ES")+" %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1."+(canariasAuction?"f":"a")+"). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
-    const bonusShare=Math.min(rate5Share,share);
-    const bonusIncomeLimit=46455+6825*canariasMinimumFamily;
-    const bonusAgeOk=age>0&&age<=40&&canariasIncome>=0&&canariasIncome<=bonusIncomeLimit;
-    if(firstHome&&canariasNoOtherProperty&&bonusShare>0&&(bonusAgeOk||canariasVawg)){
-      tax-=base*bonusShare*.05*.20;
-      reason+=" Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: "+(bonusShare*100).toLocaleString("es-ES")+" %.";
-    }
-  }
-  if(use==="habitual"&&residenceCommitment&&share>0&&profile==="vpo"&&firstHome&&canariasVpoCertificate){
-    tax=mixedRate(0,share);
-    reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
-  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="family"&&canariasFamilyTitle&&familyIncomeOk){
-    tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
-  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="disability65"&&canariasDisabilityProof&&dependentIncomeOk){
-    tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
-  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="singleParent"&&canariasSingleParentTitle&&dependentIncomeOk){
-    tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
-  }
-  if(use==="habitual"&&profile==="family"&&canariasFamilyTitle&&!familyIncomeOk)reason+=" No se aplica el 1 % de familia numerosa: falta acreditar la renta dentro del límite legal.";
-  if(use==="habitual"&&profile==="disability65"&&canariasDisabilityProof&&!dependentIncomeOk)reason+=" No se aplica el 1 % por discapacidad: falta acreditar la renta dentro del límite legal.";
-  if(use==="habitual"&&profile==="singleParent"&&canariasSingleParentTitle&&!dependentIncomeOk)reason+=" No se aplica el 1 % de familia monoparental: falta acreditar la renta dentro del límite legal.";
-  if(use==="habitual"&&canariasPriorHomeSold&&!canariasNoHome)reason+=" Se ha declarado el compromiso de transmitir la vivienda anterior en escritura pública dentro de dos años desde el devengo. Si no se cumple, deberá regularizarse el beneficio fiscal con los intereses que procedan.";
+  const canariasResult=calculateCanariasHousingITP({
+    base,use,profile,eligibleBuyerShare,
+    canariasNoHome,canariasPriorHomeSold,canariasMinimumFamily,canariasIncome,
+    canariasFamilyExtra,canariasFamilyTitle,canariasVpoCertificate,canariasVawg,
+    canariasNoOtherProperty,canariasAuction,canariasDisabilityProof,
+    canariasSingleParentTitle,age,firstHome,residenceCommitment
+  });
+  tax=canariasResult.tax;
+  reason=canariasResult.reason;
+  source=canariasResult.source;
   break;
  }
  case "cantabria": {source="D. Legislativo 62/2008, art. 9, apartados 2 a 7, y Ley de Cantabria 5/2026, de 28 de abril";tax=base*.09;reason="Tipo general cántabro del 9 %";if(cantabriaRehabPrice>0&&cantabriaRehabCost>=cantabriaRehabPrice*.25&&cantabriaRehabDeclared&&cantabriaRehabQualifying&&cantabriaRehabProfessional&&cantabriaRehabPaid&&cantabriaRehabDeadline&&cantabriaRehabResidential&&cantabriaRehabDocs){tax=Math.min(base,300000)*.05+Math.max(0,base-300000)*.09;reason="Tipo reducido cántabro del 5 % por adquisición para rehabilitación inmediata: coste de obra computable ≥25 % del precio de compra, declaración en escritura, obras legalmente calificadas, ejecución profesional, pagos trazables, finalización en menos de 18 meses, mantenimiento del uso residencial y documentación justificativa; 9 % sobre el exceso de 300.000 €.";}else if(use==="habitual"){tax=Math.min(base,300000)*.07+Math.max(0,base-300000)*.09;reason="Vivienda habitual: 7 % hasta 300.000 € y 9 % sobre el exceso, según la reforma de 2026.";const eligible=(profile==="under40"&&age>0&&age<40)||(profile==="family"&&cantabriaFamilyTitle)||(profile==="singleParent"&&cantabriaSingleParentTitle)||(profile==="disability33to65"&&cantabriaDisability33Proof)||(profile==="rural"&&cantabriaRuralListed);if(eligible&&(profile==="under40"?eligibleBuyerShare>0:cantabriaAllBuyers)){const reducedTax=Math.min(base,300000)*.04+Math.max(0,base-300000)*.09;tax=profile==="under40"?reducedTax*eligibleBuyerShare+(Math.min(base,300000)*.07+Math.max(0,base-300000)*.09)*(1-eligibleBuyerShare):reducedTax;reason="Tipo reducido cántabro del 4 % hasta 300.000 € para menor de 40 años, familia numerosa/monoparental, discapacidad del 33 % al 64 % o vivienda en municipio oficialmente incluido en la delimitación de riesgo de despoblamiento; 9 % sobre el exceso. Para menores de 40 años, el tipo reducido se pondera por la participación de los compradores que cumplen el requisito, conforme al art. 9.3.c de la Ley 5/2026.";}else if(profile==="disability65"&&cantabriaDisability65Proof&&cantabriaAllBuyers){tax=Math.min(base,300000)*.0005+Math.max(0,base-300000)*.09;reason="Tipo reducido cántabro del 0,05 % hasta 300.000 € por discapacidad igual o superior al 65 %; 9 % sobre el exceso, sujeto a acreditación y reglas de participación.";}}break;}
