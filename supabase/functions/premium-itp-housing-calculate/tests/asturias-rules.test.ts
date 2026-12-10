@@ -49,7 +49,6 @@ Deno.test("Asturias: zona rural se valida contra los 53 concejos en riesgo o cri
   assert(source.includes('asturiasMunicipality=String(x.asturiasMunicipality??"")'));
   assert(source.includes("ASTURIAS_RURAL_2026.has(normalizeMunicipality(asturiasMunicipality))"));
   assert(source.includes('profile==="rural"&&!asturiasMunicipality'));
-  assert(source.includes("ASTURIAS_RURAL_2026.has(normalizeMunicipality(asturiasMunicipality))"));
   assert(!source.includes("población de hasta 20.000 habitantes"));
 });
 
@@ -64,7 +63,8 @@ Deno.test("Asturias: regímenes especiales se derivan a revisión manual", () =>
   assert(source.includes("asturiasSpecialOperation=x.asturiasSpecialOperation===true"));
   assert(source.includes("asturiasSpecialOperation)throw"));
   assert(source.includes("artículos 28, 29, 30, 32 ter, 32 quáter, 32 quinquies, 32 sexies o 32 septies"));
-  assert(!source.includes("artículo 31 derogado") || source.includes("artículo 31"));
+  const special = source.split("\\n").find(line => line.includes("asturiasSpecialOperation)throw"));
+  assert(special && !special.includes("30, 31,"), "El artículo 31 está derogado para devengos de 2026.");
 });
 
 Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
@@ -77,6 +77,9 @@ Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin 
 
 Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al servidor", () => {
   assert(html.includes('id="house-premium-asturias-municipality"'));
+  const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\\s\\S]*?)<\\/select>/);
+  assert(municipalitySelect);
+  assertEquals([...municipalitySelect[1].matchAll(/<option value="[^"]+">/g)].length, 54, "53 concejos más la opción inicial.");
   assert(html.includes('id="house-premium-asturias-annexes"'));
   assert(html.includes('id="house-premium-asturias-vpo-eligible"'));
   assert(html.includes('id="house-premium-asturias-special-operation"'));
