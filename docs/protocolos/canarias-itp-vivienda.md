@@ -628,3 +628,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se incorpora en el bloque Premium de Canarias un enlace a la página oficial de la ATC que recoge los criterios de valoración de inmuebles urbanos y rústicos aplicables en 2026, útil para contrastar el valor de mercado cuando no exista valor de referencia catastral.
 - La fórmula del servidor no cambia: cuando existe valor de referencia, toma el mayor entre este, el valor declarado y el precio pactado; cuando no existe, toma el mayor entre valor declarado, precio pactado y valor de mercado introducido. La página de la ATC es una referencia de valoración y no sustituye la consulta individual del valor de referencia catastral.
 - Fuente oficial: https://www3.gobiernodecanarias.org/tributos/atc/w/valoraci%C3%B3n-de-inmuebles-urbanos-y-r%C3%BAsticos-a-efectos-tributaros-en-2026 .
+
+### Compromiso temporal expreso en la calculadora gratuita — 10/12/2026
+- Se añade una confirmación específica en Free para que todos los adquirentes declaren que ocuparán efectivamente la vivienda dentro de 12 meses y la mantendrán como habitual durante al menos 3 años, salvo excepciones legales del art. 41 bis RIRPF.
+- El 5 % gratuito exige ahora esa confirmación además de todos los compradores personas físicas, destino habitual, regla individual de titularidad previa y base total ≤200.000 €. Si no se marca, la estimación general del 6,5 % sigue disponible y se explica por qué no se aplica el tipo reducido.
+- La casilla se reinicia con el botón Limpiar. Premium mantiene su control general de compromiso de residencia habitual.
