@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado diez deducciones de las diecinueve inventariadas en Premium y nueve en Básica: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), inversión en entidades nuevas o recientes (0873), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) residencia en asentamiento de riesgo extremo (1850) y cuidado de personas dependientes (0869, solo Premium). Las otras nueve siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado diez deducciones de las diecinueve inventariadas en Premium y nueve en Básica: cuidado de personas dependientes (0869, solo Premium), donaciones ecológicas e I+D (0870), adquisición de vivienda protegida por víctimas del terrorismo (0871), inversión MAB (0872), inversión en entidades nuevas o recientes (0873), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) y residencia en asentamiento de riesgo extremo (1850). Las otras nueve siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -152,7 +152,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - Escala de Aragón: incorporada en Básica y Premium y contrastada con la escala oficial AEAT 2025.
 - Mínimo general: 5.550 € en ambos motores para el supuesto básico; coincide con el mínimo estatal aplicable en Aragón.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
-- Deducciones autonómicas: 9 de 19 implementadas: vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas/I+D (0870), inversión MAB (0872), inversión en entidades nuevas (0873), vivienda en núcleo rural (0874), alquiler por dación en pago (0876), mayores de 70 años (0878), economía social (0879) y residencia en asentamiento rural de riesgo extremo (1850). Las otras 10 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
+- Deducciones autonómicas: 10 de 19 implementadas en Premium (0869, 0870, 0871, 0872, 0873, 0874, 0876, 0878, 0879 y 1850); 9 de 19 en Básica, que no incluye cuidado de dependientes (0869). Las otras 9 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
 - La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica nueve deducciones aragonesas: vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas/I+D (0870), inversión MAB (0872), inversión en entidades nuevas (0873), vivienda en núcleo rural (0874), alquiler por dación en pago (0876), mayores de 70 años (0878), inversión en economía social (0879) y residencia en asentamiento rural de riesgo extremo (1850); no calcula las otras diez.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 36 pruebas y la última ejecución ha finalizado con 36 correctas y 0 fallos en Node 22. Incluye las ocho deducciones aragonesas implementadas, los topes de vivienda rural, economía social y vivienda protegida, la permanencia en asentamientos Rango X, los datos del Anexo B.11/B.12 y las identificaciones fiscales de arrendadores no residentes.
+La suite CI de la rama contiene 40 pruebas y la última ejecución ha finalizado con 40 correctas y 0 fallos en Node 22. Incluye las ocho deducciones aragonesas implementadas, los topes de vivienda rural, economía social y vivienda protegida, la permanencia en asentamientos Rango X, los datos del Anexo B.11/B.12 y las identificaciones fiscales de arrendadores no residentes.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
@@ -264,7 +264,7 @@ Fuentes:
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 37 pruebas y la última ejecución ha finalizado con 37 correctas y 0 fallos en Node 22.
+La suite CI de la rama contiene 40 pruebas y la última ejecución ha finalizado con 40 correctas y 0 fallos en Node 22.
 
 ### Décima deducción implementada en Premium: cuidado de personas dependientes
 
