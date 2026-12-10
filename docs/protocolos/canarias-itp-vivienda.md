@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.20 — CI verificado: 42 pruebas superadas y TypeScript correcto
+**Versión:** 1.21 — límite temporal gratuito alineado con Premium; 43 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #238 ha comprobado TypeScript y ejecutado las 42 pruebas con 42 superadas y 0 fallidas en el commit `a2f28d5f64ced0e64394407088f63dacdaf231b5`. CodeQL #48 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #238 comprobó TypeScript y ejecutó 42 pruebas con 42 superadas y 0 fallidas en el commit `a2f28d5f64ced0e64394407088f63dacdaf231b5`. Después se añadió una prueba y un bloqueo temporal Canary-only en la calculadora gratuita; la suite actual contiene 43 pruebas y requiere una nueva ejecución CI. CodeQL #48 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -463,3 +463,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La primera ejecución #237 detectó dos aserciones estáticas desactualizadas; se corrigieron las referencias al motor gratuito y la condición alternativa de titularidad. La ejecución #238 confirma que la suite completa queda verde.
 - CodeQL run **#48** está en curso y todavía no tiene conclusión; no se declara aprobado.
 - Estado de integración: PR #28 sigue en borrador, sin merge. La rama sigue divergida de `main` (**312 commits por delante y 141 por detrás**). No se ha desplegado ni modificado la función remota.
+
+
+### Coherencia de la ventana normativa en Free y Premium — 10/12/2026
+- La calculadora Premium canaria ya bloqueaba devengos posteriores al 10/12/2026, fecha hasta la que se ha revisado la versión normativa.
+- Se detectó que el motor gratuito solo limitaba el año a 2026 y podía aceptar fechas posteriores al cierre de revisión. Se añade un bloqueo específico de Canarias para fechas posteriores al 10/12/2026.
+- Se añade una prueba estática de regresión para impedir que Free vuelva a admitir fechas que Premium rechaza por falta de verificación.
+- Suite definida: **43 pruebas**. El último CI #238 validó las 42 pruebas anteriores; la nueva prueba queda pendiente de ejecución CI.
+- Commits: `b1efefbcf2c74a628212de7bb5c1fda55d5b4e12` y `153f60d8c9923e42c872f6a0b889235f5b13e382`.
