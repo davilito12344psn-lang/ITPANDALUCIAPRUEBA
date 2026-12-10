@@ -1,4 +1,5 @@
 import { divRound, tariff } from "./money.ts";
+import { validateEstateBusinessRelief, type EstateBusinessReliefInput } from "./business-inheritance.ts";
 
 
 export interface EstateAssetInput {
@@ -7,10 +8,12 @@ export interface EstateAssetInput {
   grossValue: bigint;
   ownership: bigint;
   isDeceasedPrincipalResidence?: boolean;
+  businessRelief?: EstateBusinessReliefInput;
 }
 
 export interface EstateAssetResult extends EstateAssetInput {
   ownedValue: bigint;
+  businessRelief?: ReturnType<typeof validateEstateBusinessRelief>;
 }
 
 export function calculateEstateInventory(items: EstateAssetInput[]) {
@@ -26,9 +29,6 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
     if (!["real_estate", "bank_account", "vehicle", "shares", "business", "other"].includes(item.kind)) {
       throw new Error("Tipo de bien no válido en la posición " + (index + 1) + ".");
     }
-    if (item.kind === "business" || item.kind === "shares") {
-      throw new Error("El inventario incluye una empresa, negocio o participaciones en entidades. Los artículos 30 y 31 de la Ley 5/2021 pueden permitir una reducción mortis causa del 99 %, pero este simulador aún no calcula esos supuestos. No se emitirá una cuota automática para evitar una liquidación incompleta; requiere revisión fiscal individual.");
-    }
     if (item.isDeceasedPrincipalResidence === true) {
       principalResidenceCount++;
       if (item.kind !== "real_estate") throw new Error("La vivienda habitual del causante debe identificarse como inmueble.");
@@ -37,8 +37,14 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
       throw new Error("El valor debe ser no negativo y la titularidad del causante debe ser superior al 0 % y no superar el 100 %.");
     }
     const ownedValue = divRound(item.grossValue * item.ownership, 10000n);
+    const businessRelief = item.kind === "business" || item.kind === "shares"
+      ? validateEstateBusinessRelief(item.kind, ownedValue, item.businessRelief)
+      : undefined;
+    if (item.businessRelief && item.kind !== "business" && item.kind !== "shares") {
+      throw new Error("Los datos de reducción por empresa familiar solo pueden asociarse a una empresa, negocio o participación.");
+    }
     total += ownedValue;
-    return { ...item, isDeceasedPrincipalResidence: item.isDeceasedPrincipalResidence === true, ownedValue };
+    return { ...item, isDeceasedPrincipalResidence: item.isDeceasedPrincipalResidence === true, ownedValue, businessRelief };
   });
   if (principalResidenceCount > 1) throw new Error("Solo puede identificarse un inmueble como vivienda habitual del causante.");
   return { total, assets };
@@ -47,12 +53,14 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
 
 export interface InheritanceBeneficiaryInput {
   name: string;
+  referenceId?: string;
   group: "I" | "II" | "III" | "IV";
   share: bigint;
   disabilityGrade?: 0 | 33 | 65;
   disabilityEvidenceReviewed?: boolean;
   housingResidenceEligible?: boolean;
   housingMaintenanceConfirmed?: boolean;
+  businessReliefValue?: bigint;
 }
 
 export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput[]) {
@@ -116,6 +124,7 @@ export interface InheritanceResult {
   kinshipReduction: bigint;
   disabilityReduction: bigint;
   housingResidenceReduction: bigint;
+  businessReliefReduction: bigint;
 }
 
 export function calculateInheritance(x: InheritanceInput): InheritanceResult {
@@ -168,8 +177,14 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
   const housingResidenceReduction = housingPotential < housingCap
     ? (housingPotential < remainingAfterPersonal ? housingPotential : remainingAfterPersonal)
     : (housingCap < remainingAfterPersonal ? housingCap : remainingAfterPersonal);
-  const reduction = kinshipReduction + disabilityReduction + housingResidenceReduction;
-  return { mass, individual, reduction, kinshipReduction, disabilityReduction, housingResidenceReduction };
+  const businessReliefValue = x.businessReliefValue ?? 0n;
+  if (businessReliefValue < 0n || businessReliefValue > individual) throw new Error("El valor cualificado de empresa familiar asignado no puede superar la adquisición individual.");
+  const businessPotential = divRound(businessReliefValue * 99n, 100n);
+  const remainingAfterHousing = remainingAfterPersonal > housingResidenceReduction
+    ? remainingAfterPersonal - housingResidenceReduction : 0n;
+  const businessReliefReduction = businessPotential < remainingAfterHousing ? businessPotential : remainingAfterHousing;
+  const reduction = kinshipReduction + disabilityReduction + housingResidenceReduction + businessReliefReduction;
+  return { mass, individual, reduction, kinshipReduction, disabilityReduction, housingResidenceReduction, businessReliefReduction };
 }
 
 
@@ -222,12 +237,24 @@ export function allocateAssetValueByBeneficiary(
 }
 
 export function calculateInheritanceDistribution(
-  input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[]; housingResidenceOwnedValue?: bigint },
+  input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[]; housingResidenceOwnedValue?: bigint; businessReliefAssets?: EstateAssetResult[] },
 ) {
   const allocations = validateBeneficiaryAllocation(input.beneficiaries);
   const housingOwnedValue = input.housingResidenceOwnedValue ?? 0n;
   if (housingOwnedValue < 0n || housingOwnedValue > input.assets) throw new Error("El valor de la vivienda habitual atribuible al causante no puede superar el caudal inventariado.");
   const housingAllocations = allocateAssetValueByBeneficiary(housingOwnedValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
+  const businessValues = allocations.map(() => 0n);
+  for (const asset of input.businessReliefAssets ?? []) {
+    if (!asset.businessRelief?.qualifies) continue;
+    const split = allocateAssetValueByBeneficiary(asset.businessRelief.qualifyingNetValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
+    split.forEach((part, index) => {
+      const beneficiary = allocations[index];
+      const reference = beneficiary.referenceId ?? String(index);
+      const groupEligible = beneficiary.group === "I" || beneficiary.group === "II" || beneficiary.group === "III";
+      const groupIVEligible = beneficiary.group === "IV" && asset.businessRelief!.groupIVQualifiedBeneficiaryReferences.includes(reference);
+      if (groupEligible || groupIVEligible) businessValues[index] += part.value;
+    });
+  }
   let individual = 0n, reduction = 0n, taxable = 0n, gross = 0n, preBonus = 0n, due = 0n;
   // Allocate integer cents with the largest-remainder method so every cent
   // of the estate is assigned exactly once, even with many fractional shares.
