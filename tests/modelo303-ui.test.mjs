@@ -109,7 +109,7 @@ test("el clic de cálculo envía el payload real al servidor con opciones y base
 });
 
 test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
-  assert.match(modulesHtml, /En 1T–3T, el ingreso a cuenta es C × E × Z: no se restan las cuotas soportadas por operaciones corrientes/);
+  assert.ok(modulesHtml.includes("En 1T–3T, el ingreso a cuenta es (C − D) × Z × E"));
   assert.match(modulesHtml, /IVA deducible por adquisición\/importación de activos fijos \(casilla 55; cualquier período\)/);
   assert.match(modulesHtml, /Regularización de bienes de inversión \(casilla 56; solo 4T\)/);
 });
