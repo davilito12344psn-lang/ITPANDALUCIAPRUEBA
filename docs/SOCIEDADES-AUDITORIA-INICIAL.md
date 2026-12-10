@@ -888,3 +888,10 @@ Fuente oficial contrastada: https://www3.agenciatributaria.gob.es/Sede/ayuda/man
 - Acción segura: sustituir el cálculo monetario basado en decimales binarios por aritmética decimal o entera en céntimos con redondeo half-up explícito. No basta con añadir un epsilon arbitrario sin pruebas de límites. Aplicar una función común y auditada a cuota bruta, minoraciones, pago porcentual y mínimo, comprobando que no altera importes no frontera.
 - Pruebas mínimas: 1,50 € al 19 % → 0,29 €; 14,50 € al 1 % → 0,15 €; 7,25 € al 2 % → 0,15 €; 2,50 € al 23 % → 0,58 €; valores inmediatamente inferiores/superiores al empate; cantidades elevadas; entradas negativas y máximos; comparación exacta con una referencia decimal/entera.
 - No se ha modificado el endpoint ni desplegado. El hallazgo queda documentado para corrección aislada y pruebas antes de cualquier integración.
+
+
+## 20. Estado de la vigésima fase
+
+La comprobación de redondeos del Modelo 202 ha detectado y reproducido un defecto de precisión binaria en el cálculo de la cuota porcentual 40.3. La prueba utiliza exactamente la expresión del endpoint y la contrasta con redondeo decimal/entero al céntimo: en empates matemáticos de medio céntimo, la representación binaria puede quedar ligeramente por debajo y producir un céntimo menos. Se documenta como SOC-056. La regla de la AEAT exige dos decimales y redondeo a la cifra superior cuando el resultado queda exactamente en medio céntimo.
+
+La corrección se mantiene pendiente: requiere aritmética decimal o entera en céntimos, pruebas de frontera y regresión sobre los importes de cuota, minoraciones y mínimo. No se ha tocado el endpoint funcional ni el cliente. No se ha desplegado ni se han alterado recursos productivos. La prueba reproducida es local y no equivale a una validación de integración.
