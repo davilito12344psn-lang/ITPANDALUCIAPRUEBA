@@ -178,7 +178,9 @@ const homeGift = {
   recipientCondition:"under35" as const,
   preexistingWealthCents:10000000n,
   recipientReceivesFullOwnership:true,
+  propertyInAndalusia:true,
   propertyBecomesRecipientHabitualResidence:true,
+  publicDeed:true,
   publicDeedStatesHabitualUseAndThreeYearCommitment:true,
   recipientMaintainsHabitualResidenceForThreeYears:true,
 };
@@ -188,6 +190,8 @@ Deno.test("article 33 donation of habitual home requires full ownership and deed
   expect(result.eligible,true,"qualifying habitual-home gift");
   if(result.eligibleBaseCents!==15000000n||result.reductionCents!==14850000n) throw new Error("Article 33 general cap and 99% reduction were not applied.");
   expect(calculateDonationOfHabitualHome({...homeGift,recipientReceivesFullOwnership:false}).eligible,false,"not full ownership");
+  expect(calculateDonationOfHabitualHome({...homeGift,propertyInAndalusia:false}).eligible,false,"property outside Andalusia");
+  expect(calculateDonationOfHabitualHome({...homeGift,publicDeed:false}).eligible,false,"public deed missing");
   expect(calculateDonationOfHabitualHome({...homeGift,propertyBecomesRecipientHabitualResidence:false}).eligible,false,"not recipient habitual residence");
   expect(calculateDonationOfHabitualHome({...homeGift,publicDeedStatesHabitualUseAndThreeYearCommitment:false}).eligible,false,"deed lacks required statements");
   expect(calculateDonationOfHabitualHome({...homeGift,recipientMaintainsHabitualResidenceForThreeYears:false}).eligible,false,"no three-year maintenance");
