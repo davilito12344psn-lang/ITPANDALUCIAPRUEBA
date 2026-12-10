@@ -48,10 +48,10 @@
 <label>Régimen<select id="regime"><option value="general">Régimen general</option><option value="simplified">Régimen simplificado (módulos)</option><option value="reda">Régimen anual REDA (2027+)</option><option value="other">Otro régimen especial / situación compleja</option></select></label>
 </div></section>
 <section class="tax-panel"><h2>2. IVA devengado · operaciones interiores</h2><p class="tax-muted">Introduce bases imponibles sin IVA. El simulador aplica los tipos ordinarios indicados; si una operación utiliza otro tipo o tratamiento, incorpora su cuota en «Otras cuotas devengadas».</p><div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo / casillas</th><th>Base imponible (€)</th><th>Tipo % (si es manual)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
-<tr><td>0 % · casillas 150–152</td><td><input id="out0" type="number" min="0" step=".01" value="0"></td><td>0,00 €</td></tr><tr><td>Casillas 165–167 · tipo manual</td><td><input id="out165Base" type="number" min="0" step=".01" value="0"></td><td><input id="out165Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qout165">0,00 €</td></tr>
-<tr><td>Casillas 153–155 · tipo manual</td><td><input id="out153Base" type="number" min="0" step=".01" value="0"></td><td><input id="out153Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qout153">0,00 €</td></tr><tr><td>21 %</td><td><input id="out21" type="number" min="0" step=".01" value="0"></td><td id="qout21">0,00 €</td></tr>
-<tr><td>10 %</td><td><input id="out10" type="number" min="0" step=".01" value="0"></td><td id="qout10">0,00 €</td></tr>
-<tr><td>4 %</td><td><input id="out4" type="number" min="0" step=".01" value="0"></td><td id="qout4">0,00 €</td></tr></tbody></table></div>
+<tr><td>0 % · casillas 150–152</td><td><input id="out0" type="number" min="0" step=".01" value="0"></td><td>0,00</td><td>0,00 €</td></tr><tr><td>Casillas 165–167 · tipo manual</td><td><input id="out165Base" type="number" min="0" step=".01" value="0"></td><td><input id="out165Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qout165">0,00 €</td></tr>
+<tr><td>Casillas 153–155 · tipo manual</td><td><input id="out153Base" type="number" min="0" step=".01" value="0"></td><td><input id="out153Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qout153">0,00 €</td></tr><tr><td>21 %</td><td><input id="out21" type="number" min="0" step=".01" value="0"></td><td>21,00</td><td id="qout21">0,00 €</td></tr>
+<tr><td>10 %</td><td><input id="out10" type="number" min="0" step=".01" value="0"></td><td>10,00</td><td id="qout10">0,00 €</td></tr>
+<tr><td>4 %</td><td><input id="out4" type="number" min="0" step=".01" value="0"></td><td>4,00</td><td id="qout4">0,00 €</td></tr></tbody></table></div>
 <div class="tax-grid">
 <label>Casilla 10 · Base de adquisiciones intracomunitarias de bienes y servicios (€)<input id="euBase" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 11 · Cuota devengada de adquisiciones intracomunitarias (€)<input id="euOutput" type="number" min="0" step=".01" value="0"></label>
@@ -62,11 +62,11 @@
 <label>Otras cuotas devengadas, solo si no están incluidas en los campos anteriores (+/-) (€)<input id="otherOutput" type="number" step=".01" value="0"></label>
 </div>
 <h3>Recargo de equivalencia · bases por tipo</h3>
-<div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo de recargo</th><th>Base imponible (€)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
-<tr><td>0,50 % · casillas 168–170</td><td><input id="recargo05Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo05">0,00 €</td></tr>
-<tr><td>1,40 % · casillas 19–21</td><td><input id="recargo14Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo14">0,00 €</td></tr>
-<tr><td>5,20 % · casillas 22–24</td><td><input id="recargo52Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo52">0,00 €</td></tr>
-<tr><td>1,75 % · casillas 156–158</td><td><input id="recargo175Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo175">0,00 €</td></tr><tr><td>Casillas 16–18 · tipo manual</td><td><input id="recargo16Base" type="number" min="0" step=".01" value="0"></td><td><input id="recargo16Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qrecargo16">0,00 €</td></tr>
+<div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo de recargo</th><th>Base imponible (€)</th><th>Tipo % (si es manual)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
+<tr><td>0,50 % · casillas 168–170</td><td><input id="recargo05Base" type="number" min="0" step=".01" value="0"></td><td>0,50</td><td id="qrecargo05">0,00 €</td></tr>
+<tr><td>1,40 % · casillas 19–21</td><td><input id="recargo14Base" type="number" min="0" step=".01" value="0"></td><td>1,40</td><td id="qrecargo14">0,00 €</td></tr>
+<tr><td>5,20 % · casillas 22–24</td><td><input id="recargo52Base" type="number" min="0" step=".01" value="0"></td><td>5,20</td><td id="qrecargo52">0,00 €</td></tr>
+<tr><td>1,75 % · casillas 156–158</td><td><input id="recargo175Base" type="number" min="0" step=".01" value="0"></td><td>1,75</td><td id="qrecargo175">0,00 €</td></tr><tr><td>Casillas 16–18 · tipo manual</td><td><input id="recargo16Base" type="number" min="0" step=".01" value="0"></td><td><input id="recargo16Rate" type="number" min="0" max="100" step=".01" value="0"></td><td id="qrecargo16">0,00 €</td></tr>
 </tbody></table></div>
 <div class="tax-grid"><label>Casilla 25 · Modificación de base del recargo de equivalencia (+/-) (€)<input id="recargoModBase" type="number" step=".01" value="0"></label><label>Casilla 26 · Modificación de cuota del recargo de equivalencia (+/-) (€)<input id="recargoModQuota" type="number" step=".01" value="0"></label></div></section>
 <section class="tax-panel"><h2>3. IVA deducible</h2><p class="tax-muted">Incluye únicamente cuotas que cumplan los requisitos legales de deducibilidad, afectación, justificación y registro. No introduzcas el importe total de facturas si incluye conceptos no deducibles.</p><div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo</th><th>Base de compras deducibles (€)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
