@@ -25,9 +25,20 @@ const initHousingPremium = () => {
   };
   const baseInput = $("house-premium-base");
   const regionInput = $("house-premium-region");
+  let wasCanarias = regionInput?.value === "canarias";
   const refreshCanariasFields = () => {
+    const isCanarias = regionInput?.value === "canarias";
+    if (wasCanarias && !isCanarias) {
+      for (const id of ["house-premium-canarias-tpo-confirmed","house-premium-canarias-property-scope-confirmed","house-premium-canarias-all-buyers","house-premium-canarias-no-home","house-premium-canarias-prior-home-sold","house-premium-canarias-minimum-family","house-premium-canarias-income","house-premium-canarias-art35-general-income","house-premium-canarias-savings-income","house-premium-canarias-bonus-age","house-premium-canarias-first-home","house-premium-canarias-family-extra","house-premium-canarias-family-title","house-premium-canarias-vpo-certificate","house-premium-canarias-vawg","house-premium-canarias-no-other-property","house-premium-canarias-auction","house-premium-canarias-option-purchase","house-premium-canarias-35bis","house-premium-canarias-disability-proof","house-premium-canarias-single-parent-title"]) {
+        const field = $(id);
+        if (!field) continue;
+        if (field.type === "checkbox") field.checked = false;
+        else field.value = "";
+      }
+    }
+    wasCanarias = isCanarias;
     const fields = $("house-premium-canarias-fields");
-    if (fields) fields.hidden = regionInput?.value !== "canarias";
+    if (fields) fields.hidden = !isCanarias;
     const ageWrap = $("house-premium-age-wrap");
     if (ageWrap) ageWrap.hidden = regionInput?.value === "canarias";
     const firstHomeWrap = $("house-premium-first-home-wrap");
