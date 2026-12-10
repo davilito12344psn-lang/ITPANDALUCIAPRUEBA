@@ -34,7 +34,7 @@ async function loadMyPurchases(){
  const target=$("module-my-purchases");if(!target)return;
  const {data:sessionData}=await client.auth.getSession();
  if(!sessionData?.session){target.textContent="Inicia sesión para consultar las solicitudes vinculadas a tu cuenta.";return;}
- const {data,error}=await client.rpc("mis_solicitudes_compra_modulo");
+ const {data,error}=await client.rpc("mis_compras_modulos");
  if(error){target.textContent="No se pudieron consultar tus compras.";return;}
  target.replaceChildren();
  if(!data?.length){target.textContent="Todavía no tienes solicitudes de compra individual.";return;}
