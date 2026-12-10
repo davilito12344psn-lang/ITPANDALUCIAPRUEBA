@@ -228,13 +228,13 @@ Deno.serve(async (req: Request) => {
     const legal: Record<string, {basis:string; url:string; name:string}> = {
       "andalucia":{basis:"Ley 5/2021, arts. 46 y 47",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",name:"Andalucía"},
       "aragon":{basis:"Decreto Legislativo 1/2005, art. 121-6",url:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",name:"Aragón"},
-      "asturias":{basis:"Decreto Legislativo 2/2014, normativa autonómica de TPO",url:"https://www.hacienda.gob.es/DocLeyes/onlinelt/c07.03.cd.transmisiones.autonomias_te_23162.htm",name:"Principado de Asturias"},
-      "baleares":{basis:"Decreto Legislativo 1/2014, art. 14",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",name:"Illes Balears"},
+      "asturias":{basis:"Decreto Legislativo 2/2014, art. 32 (texto consolidado)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1",name:"Principado de Asturias"},
+      "baleares":{basis:"Decreto Legislativo 1/2014, art. 14 (texto consolidado)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925&p=20260613&tn=1",name:"Illes Balears"},
       "canarias":{basis:"Decreto Legislativo 1/2009, art. 38-ter y tipo general de bienes muebles",url:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",name:"Canarias"},
       "cantabria":{basis:"Decreto Legislativo 62/2008, art. 11, redacción Ley 3/2024",url:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",name:"Cantabria"},
       "castilla-la-mancha":{basis:"Ley 8/2013, art. 20",url:"https://www.boe.es/eli/es-cm/l/2013/11/21/8/con/20210512",name:"Castilla-La Mancha"},
       "castilla-y-leon":{basis:"Decreto Legislativo 1/2013, arts. 24 y 25",url:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",name:"Castilla y León"},
-      "cataluna":{basis:"Decreto Legislativo 1/2024, arts. 641-1 y 683-6",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951&p=20260713&tn=0",name:"Cataluña"},
+      "cataluna":{basis:"Decreto Legislativo 1/2024, arts. 641-1 y 683-6 (texto consolidado)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",name:"Cataluña"},
       "extremadura":{basis:"Decreto Legislativo 1/2018, art. 45",url:"https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",name:"Extremadura"},
       "galicia":{basis:"Decreto Legislativo 1/2011, art. 14, apartado Seis",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",name:"Galicia"},
       "la-rioja":{basis:"Ley 10/2017, art. 44.2",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",name:"La Rioja"},
@@ -281,7 +281,10 @@ Deno.serve(async (req: Request) => {
       if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF, necesaria para descartar el tipo incrementado asturiano del 8 %."},422);
       if (cvf > 15) { rate = 0.08; ruleId = "AS-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."; }
     } else if (region === "baleares") {
-      if (vehicleClass === "ciclomotor") { rate = 0; ruleId = "IB-CICLOMOTOR-0"; rateReason = "Tipo del 0 % para ciclomotores en Illes Balears."; }
+      if (vehicleClass === "ciclomotor") { filingExempt = true; rate = 0; ruleId = "IB-CICLOMOTOR-NO-RETURN"; rateReason = "Tipo del 0 % para ciclomotores; la norma también exime de presentar autoliquidación."; }
+      else if (environmental === "cero") { rate = 0; ruleId = "IB-ZERO-EMISSION"; rateReason = "Tipo específico del 0 % para vehículos con distintivo ambiental DGT 0 emisiones."; }
+      else if (environmental === "eco" && isCar && cvf > 15) return reply({status:"review_required",message:"El vehículo ECO supera 15 CVF y concurren dos tipos específicos en la norma balear (2 % ECO y 8 % por potencia). Se requiere verificar la aplicación preferente antes de calcular."},422);
+      else if (environmental === "eco") { rate = 0.02; ruleId = "IB-ECO-2"; rateReason = "Tipo específico del 2 % para vehículos con distintivo ambiental DGT ECO."; }
       else if (isCar) {
         if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF, necesaria para descartar el tipo incrementado balear del 8 %."},422);
         if (cvf > 15) { rate = 0.08; ruleId = "IB-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."; }
@@ -329,7 +332,8 @@ Deno.serve(async (req: Request) => {
         const preDepValue = tableInitial > 0 ? tableInitial : 0;
         if (preDepValue <= 0) return reply({status:"review_required",message:"Cataluña exime de presentar autoliquidación a vehículos de 10 o más años salvo históricos o valor sin depreciación igual o superior a 40.000 €. Introduce el precio medio oficial del primer año para comprobar ese umbral."},422);
         if (preDepValue < 40000) { filingExempt = true; rate = 0; ruleId = "CT-10Y-NO-RETURN"; rateReason = "Vehículo de 10 o más años y valor oficial sin depreciación inferior a 40.000 €: no existe obligación de presentar autoliquidación."; }
-      }
+        else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; al no aplicarse la exención de presentación, debe autoliquidarse."; }
+      } else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; debe presentarse la autoliquidación."; }
     } else if (region === "extremadura" && vehicleClass === "comercial" && economicActivity) {
       if (grossWeightKg <= 0) return reply({status:"review_required",message:"Para aplicar el 4 % de Extremadura es imprescindible acreditar que el vehículo comercial/industrial ligero no supera 3.500 kg de MMA."},422);
       if (grossWeightKg <= 3500) { rate = 0.04; ruleId = "EX-LIGHT-COMMERCIAL-ECONOMIC"; rateReason = "Tipo reducido del 4 % para vehículo comercial/industrial ligero usado de hasta 3.500 kg, adquirido por contribuyente con actividad económica y afecto a ella."; }
