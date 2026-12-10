@@ -197,7 +197,7 @@ Deno.serve(async (req: Request) => {
     const endOfLife = input.endOfLife === true;
     const environmental = input.environmental;
     if (!["gasolina","diesel","hibrido","phev","electrico","glp","otro"].includes(engineType)) throw new Error("Invalid engineType");
-    if (buyerForResale && (!buyerRevender || endOfLife || vehicleClass === "otro")) return reply({status:"review_required",message:"La exención provisional exige que el adquirente sea un empresario dedicado habitualmente a la compraventa, que adquiera el vehículo para revenderlo y que no se destine al achatarramiento. Revisa las respuestas."},422);
+    if (buyerForResale && (!buyerRevender || endOfLife || vehicleClass === "otro" || engineType === "otro")) return reply({status:"review_required",message:"La exención provisional exige un vehículo usado con motor mecánico para circular por carretera, adquirido por un empresario dedicado habitualmente a su compraventa para revenderlo y no destinado al achatarramiento. Si el tipo de motor está clasificado como otro, se requiere revisión manual antes de aplicar la exención."},422);
     
     if (!["particular", "taxi", "alquiler", "autoescuela", "industrial", "desconocido"].includes(String(input.previousUse))) throw new Error("Invalid previousUse");
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
@@ -446,7 +446,7 @@ Deno.serve(async (req: Request) => {
       sourceUrl = "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359";
       rateReason = "Tipo estatal del 4 % con bonificación legal del 50 % por residencia habitual del adquirente en Ceuta o Melilla (tipo efectivo 2 %).";
     }
-    if (!filingExempt && buyerRevender && buyerForResale && !endOfLife && vehicleClass !== "otro") {
+    if (!filingExempt && buyerRevender && buyerForResale && !endOfLife && vehicleClass !== "otro" && engineType !== "otro") {
       const resaleLegal = region === "pais-vasco" && foralTerritory === "alava"
         ? {basis:"Norma Foral 11/2003 de Álava, art. 69.Uno.B.18.",url:"https://www.araba.eus/botha/Boletines/2003/043/2003_043_02488.pdf"}
         : region === "pais-vasco" && foralTerritory === "bizkaia"
