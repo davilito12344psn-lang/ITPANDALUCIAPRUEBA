@@ -292,3 +292,18 @@ test("Andalucía: inversión general y universitaria usa porcentajes y límites 
   assert.match(client, /andaluciaSharesGeneralAmounts: num\("andalucia-shares-general"\)/);
   assert.match(html, /sociedades creadas o participadas por universidades/);
 });
+
+
+test("Andalucía: mínimos por descendientes suman cuantías estatales y autonómicas por orden y edad", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /stateDescendantMinimum=childrenAges\.reduce/);
+  assert.match(edge, /\[2400,2700,4000,4500\]/);
+  assert.match(edge, /\[2510,2820,4170,4700\]/);
+  assert.match(edge, /a<3\?2800:0/);
+  assert.match(edge, /a<3\?2920:0/);
+  assert.match(edge, /childrenAges.length!==children/);
+  assert.match(client, /childrenAges, childrenEligible:/);
+  assert.match(html, /Edades a 31 de diciembre, ordenadas del mayor al menor/);
+});
