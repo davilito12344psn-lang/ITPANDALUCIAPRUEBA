@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.23 — confirmaciones estrictas también en el módulo fiscal; 43 pruebas
+**Versión:** 1.24 — CI #242 verde tras validación estricta del módulo; 43 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #240 comprobó TypeScript y ejecutó las 43 pruebas con 43 superadas y 0 fallidas en el commit `153f60d8c9923e42c872f6a0b889235f5b13e382`. CodeQL #50 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #242 comprobó TypeScript y ejecutó las 43 pruebas con 43 superadas y 0 fallidas en el commit `4e0534dafea685d7386e23bf22f6766ba82f5c4e`. CodeQL #52 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -486,3 +486,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añaden aserciones unitarias para ambos casos al conjunto existente, que se mantiene en **43 pruebas**.
 - Commits: `4c4be430ca8c5e078faade319873c6d0daf4bdb0` y `4e0534dafea685d7386e23bf22f6766ba82f5c4e`.
 - La ejecución CI #240 validó la versión inmediatamente anterior con 43 pruebas; la nueva defensa en el módulo requiere confirmación en una nueva ejecución CI.
+
+
+### CI tras endurecimiento del módulo fiscal — 43 pruebas verdes — 10/12/2026
+- GitHub Actions run **#242**: TypeScript correcto y **43 pruebas superadas, 0 fallidas**.
+- Commit validado: `4e0534dafea685d7386e23bf22f6766ba82f5c4e`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508122372
+- Se confirma que el módulo fiscal rechaza valores truthy como la cadena `"true"` para las dos confirmaciones obligatorias, además de la validación estricta que ya realiza la Edge Function.
+- CodeQL run **#52** está en curso sobre el mismo commit; no se declara aprobado hasta obtener conclusión y revisar alertas.
