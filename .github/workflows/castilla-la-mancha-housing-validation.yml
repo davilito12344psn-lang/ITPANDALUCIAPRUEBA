@@ -92,7 +92,7 @@ jobs:
                           self.hrefs.append(href)
           parser = Links()
           parser.feed(html)
-          wanted = ["CV-217-2026-%20itpajd-tpo.pdf", "C-173-2026-itpajd-tpo.pdf"]
+          wanted = ["CV-217-2026-%20itpajd-tpo.pdf", "C-173-2026-itpajd-tpo.pdf", "CV-199-2026-itpajd-tpo.pdf", "CV-186-2026-itpajd-tpo.pdf", "CV-182-2026-itpajd-tpo.pdf", "CV-172-2026-itpajd-tpo.pdf", "C-224-2026-itpajd-tpo.pdf", "C-158-2026-%20itpajd-tpo.pdf"]
           Path("artifacts/consultas").mkdir(parents=True, exist_ok=True)
           Path("artifacts/consultas/consultas.html").write_text(html, encoding="utf-8")
           for filename in wanted:
