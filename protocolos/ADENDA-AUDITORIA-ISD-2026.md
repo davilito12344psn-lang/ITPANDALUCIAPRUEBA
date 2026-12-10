@@ -386,3 +386,17 @@ Se ha añadido el workflow aislado `.github/workflows/isd-tests.yml`, que ejecut
 - `donation-rules_test.ts`
 
 **Estado de ejecución:** no se ha recibido todavía ninguna ejecución de GitHub Actions asociada al commit que añade el workflow. Las pruebas están definidas, pero no se declara que hayan pasado en CI.
+
+
+## 25. Motor de adquisición hereditaria individualizado
+
+Se ha extraído la lógica de masa y adquisición individual a `inheritance-rules.ts`, con pruebas específicas en `inheritance-rules_test.ts`. El servidor utiliza ahora ese módulo para:
+- Tomar como masa únicamente el valor declarado como perteneciente al causante.
+- Aplicar el porcentaje de adquisición individual con aritmética entera en céntimos.
+- Asignar la reducción ordinaria según grupo I/II, III o IV.
+- Bloquear titularidad no revisada, ajuar no resuelto, bienes adicionables, cargas, deudas, gastos, exenciones globales, legados y seguros de vida no individualizados.
+- Rechazar participaciones superiores al 100 %.
+
+El workflow aislado se ha ampliado para ejecutar también `inheritance-rules_test.ts`.
+
+**Limitación:** se ha incorporado la lógica y la suite de pruebas, pero GitHub Actions no ha devuelto todavía una ejecución asociada a estos commits. No se declara superada la ejecución Deno/CI ni la integración completa de la Edge Function.
