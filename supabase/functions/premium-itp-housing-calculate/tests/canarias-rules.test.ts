@@ -84,6 +84,11 @@ Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO"
   assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El flujo Premium debe mantener su confirmación TPO independiente.");
 });
 
+Deno.test("Canarias: la calculadora gratuita deriva las adquisiciones parciales a Premium", () => {
+  assert(client.includes('if(region==="canarias"&&$("house-free-full-ownership")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no puede prorratear el límite de 200.000 €'), "La versión gratuita debe bloquear una adquisición parcial porque no puede calcular el límite total ni prorratear perfiles.");
+  assert(html.includes('id="house-free-full-ownership" type="checkbox" checked'), "La interfaz debe mantener la declaración de adquisición del 100 % activada por defecto.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
