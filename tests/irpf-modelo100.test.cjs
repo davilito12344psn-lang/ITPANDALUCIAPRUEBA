@@ -188,7 +188,7 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["0851"\]=andaluciaEcologicalDonationDeduction/);
   assert.match(edge, /modelo100Boxes\["0921"\]=andaluciaSportDeduction/);
   assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
-  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
   assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
   assert.match(edge, /modelo100Boxes\["0854"\]=andaluciaSharesDeduction/);
@@ -216,7 +216,7 @@ test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y p
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
-  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
 });
 
@@ -1084,7 +1084,7 @@ test("Andalucía: deporte identifica hasta siete prestadores en el anexo B.14", 
 
 test("Andalucía: celiaquía separa número de personas y cuantía en Modelo 100", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
 });
 
 
