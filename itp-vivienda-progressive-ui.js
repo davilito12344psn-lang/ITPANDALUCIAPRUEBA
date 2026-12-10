@@ -118,6 +118,8 @@
     const storm=$("house-premium-andalucia-storm-replacement")?.checked===true;
     const eligible=["under35","domesticViolence","terrorism","disability33to65","disability65","familyDisability","family","rural"].includes(profile);
     const set=(id,show)=>{const el=$(id);if(el)el.hidden=!show;};
+    set("house-premium-andalucia-benefits",isAndalucia);
+    set("house-premium-andalucia-specials",isAndalucia);
     set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
     set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
     set("house-premium-andalucia-family-disability-wrap",isAndalucia&&(profile==="familyDisability"||["disability33to65","disability65"].includes(profile)));
