@@ -2,6 +2,8 @@ const rulesUrl = new URL("../../../../itp-vehiculos-premium-rules-2026.json", im
 const engineUrl = new URL("../index.ts", import.meta.url);
 const rules = JSON.parse(await Deno.readTextFile(rulesUrl));
 const engine = await Deno.readTextFile(engineUrl);
+const housingEngineUrl = new URL("../../premium-itp-housing-calculate/index.ts", import.meta.url);
+const housingEngine = await Deno.readTextFile(housingEngineUrl);
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -35,9 +37,9 @@ Deno.test("Canarias aplica el tipo general del 5,5 % a bienes muebles", () => {
 });
 
 Deno.test("Cantabria aplica el 3 % y no el 0,05 % por discapacidad igual o superior al 65 %", () => {
-  assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
+  assert(housingEngine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
     "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y tipo general sobre el exceso.");
-  assert(!engine.includes("Math.min(base,300000)*.0005"),
+  assert(!housingEngine.includes("Math.min(base,300000)*.0005"),
     "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
 });
 
