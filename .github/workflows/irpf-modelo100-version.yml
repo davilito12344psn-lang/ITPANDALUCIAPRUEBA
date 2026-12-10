@@ -1,0 +1,50 @@
+name: IRPF Modelo 100 automatic versioning
+
+on:
+  push:
+    branches:
+      - feature/irpf-modelo100-ccaa-audit
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    if: ${{ !contains(github.event.head_commit.message, '[skip version]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Increment semantic patch version and synchronize engines
+        run: node .github/scripts/bump-irpf-version.mjs
+
+      - name: Verify IRPF regression suite
+        run: node --test tests/irpf-modelo100.test.cjs
+
+      - name: Type-check Premium Edge Function
+        run: deno check supabase/functions/premium-irpf-calculate/index.ts
+
+      - name: Commit synchronized version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add IRPF-MODELO100-VERSION.txt IRPF-MODELO100-AUDITORIA.md irpf-premium.html irpf.html irpf-modelo100-server.js irpf-gratis.js supabase/functions/premium-irpf-calculate/index.ts
+          if git diff --cached --quiet; then
+            echo "No version changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(irpf): bump engine version [skip version]"
+          git push origin "${GITHUB_REF_NAME}"
