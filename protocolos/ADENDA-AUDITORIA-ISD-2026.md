@@ -536,6 +536,17 @@ Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mi
 
 **Prueba de regresión:** masa de 0,02 € distribuida entre tres herederos con participaciones 33,33 %, 33,33 % y 33,34 %. Se comprueba que la suma de las tres adquisiciones es exactamente 0,02 €, sin céntimos perdidos ni duplicados.
 
-**Verificación:** ejecución 44 de GitHub Actions: 18 pruebas superadas, 0 fallidas; comprobación sintáctica del simulador y deno check de la Edge Function completados correctamente. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484800747
+**Verificación:** ejecución 44 de GitHub Actions: 18 pruebas superadas, 0 fallidas; comprobación sintáctica del simulador y deno check de la Edge Function completados correctamente. La ejecución 46 repitió los mismos controles después de ampliar el límite de petición para inventarios estructurados y volvió a terminar con 18 pruebas superadas y 0 fallidas: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484941165
 
 **Límite:** el criterio de mayores restos distribuye únicamente el redondeo monetario; no resuelve controversias civiles sobre adjudicación, legítimas, usufructos, bienes específicos ni derechos sucesorios. El reparto porcentual debe corresponder a una partición jurídicamente válida.
+
+
+## 34. Límites operativos del inventario y reinicio del formulario
+
+- Se amplía el límite del cuerpo HTTP de la Edge Function de 4 KiB a 64 KiB, manteniendo un límite estricto y acotado. La ampliación permite transportar inventarios de hasta 100 bienes y repartos de hasta 50 herederos con descripciones y porcentajes, sin eliminar la protección contra peticiones excesivas.
+- Se corrige el reinicio del simulador para que, al volver a herencia, reactive los paneles de inventario y reparto y oculte el selector de parentesco reservado a donaciones.
+- Se verifica sintaxis del JavaScript del navegador, tipado de la Edge Function y suites unitarias.
+
+**CI:** ejecución 46 satisfactoria: node --check, deno check y 18 pruebas superadas, 0 fallidas. https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48484941165
+
+**Pendiente:** pruebas DOM reales y de extremo a extremo con autenticación y datos de prueba en Supabase. No se ha desplegado ni fusionado a producción.
