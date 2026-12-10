@@ -225,7 +225,7 @@ const businessDonation = {
   amountAppliedExclusivelyToBusinessCents:120000000n,
   businessManagementAndDirectionInAndalusia:true,
   managementAndDirectionMaintainedForThreeYears:true,
-  businessEstablishedOrExpandedWithinSixMonths:true,
+  businessEstablishedOrExpandedDate:"2026-12-01",
   publicDeedExpresslyStatesExclusiveBusinessPurpose:true,
   businessNotPrimarilyAssetManagement:true,
 };
@@ -238,9 +238,15 @@ Deno.test("article 34 business creation or expansion donation requires all statu
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,amountAppliedExclusivelyToBusinessCents:119999999n}).eligible,false,"donation not fully applied");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessManagementAndDirectionInAndalusia:false}).eligible,false,"management outside Andalusia");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,managementAndDirectionMaintainedForThreeYears:false}).eligible,false,"management not maintained");
-  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedWithinSixMonths:false}).eligible,false,"business established after six months");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedDate:"2027-01-02"}).eligible,false,"business established after six months");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,publicDeedExpresslyStatesExclusiveBusinessPurpose:false}).eligible,false,"deed omits exclusive purpose");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessNotPrimarilyAssetManagement:false}).eligible,false,"asset-management entity");
+});
+
+Deno.test("article 34 establishment or expansion deadline is six calendar months from donation",()=>{
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedDate:"2027-01-01"}).eligible,true,"last day of six-month period");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedDate:"2027-01-02"}).eligible,false,"day after six-month period");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedDate:"2026-06-30"}).eligible,false,"business predates donation");
 });
 
 Deno.test("article 34 business donation cap aggregates gifts from eligible donors",()=>{
