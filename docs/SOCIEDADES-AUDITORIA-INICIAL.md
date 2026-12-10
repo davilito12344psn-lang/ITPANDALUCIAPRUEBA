@@ -178,3 +178,10 @@ Prioridad 5: ejecutar pruebas de integración y regresión en entorno no product
 | Año completo | 01/01/2026–31/12/2026 | 365 | 50.000,00 € | 1.000.000,00 € |
 
 Estos importes son valores de prueba de las fórmulas, no liquidaciones fiscales. Deben comprobarse además fechas imposibles, fecha final anterior a inicial y período superior a 12 meses.
+
+
+## 11. Verificación de la propuesta de prorrateo
+
+Se han comprobado independientemente las fórmulas propuestas con cuatro escenarios (1, 90, 181 y 365 días). Los importes calculados coinciden con la operación de prorrateo documentada en el apartado 10. También se han probado las reglas de rechazo para fecha inexistente, fecha final anterior al inicio y período superior a 12 meses.
+
+**Límite de esta verificación:** son pruebas de fórmula/casos de aceptación; todavía no equivalen a compilación TypeScript, pruebas de integración de Supabase ni validación del formulario en navegador. No se ha desplegado el parche. La paridad confirmada anteriormente se refiere a la versión desplegada original, no a esta propuesta de auditoría.
