@@ -57,7 +57,7 @@
     "house-premium-navarra-rural-note":["navarra"]
   };
   const profileOptions = {
-    andalucia:["none","under35","violence","rural","disability33to65","disability65","family"],
+    andalucia:["none","under35","domesticViolence","terrorism","rural","disability33to65","disability65","family"],
     aragon:["none","family","disability65"],
     asturias:["none","under35","under36","family","singleParent","violence","rural"],
     baleares:["none","family","singleParent","disability33to65","disability65"],
@@ -116,11 +116,15 @@
     const isAndalucia=region==="andalucia";
     const profile=$("house-premium-profile")?.value||"none";
     const storm=$("house-premium-andalucia-storm-replacement")?.checked===true;
-    const eligible=["under35","violence","disability33to65","disability65","family","rural"].includes(profile);
+    const eligible=["under35","domesticViolence","terrorism","disability33to65","disability65","family","rural"].includes(profile);
     const set=(id,show)=>{const el=$(id);if(el)el.hidden=!show;};
     set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
     set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
     set("house-premium-andalucia-family-disability-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile));
+    set("house-premium-andalucia-disability-proof-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile));
+    set("house-premium-andalucia-family-disability-proof-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile)&&$("house-premium-andalucia-family-disability")?.checked===true);
+    set("house-premium-andalucia-domestic-violence-proof-wrap",isAndalucia&&profile==="domesticViolence");
+    set("house-premium-andalucia-terrorism-proof-wrap",isAndalucia&&profile==="terrorism");
     set("house-premium-andalucia-married-wrap",isAndalucia&&eligible&&Number($( "house-premium-eligible-share")?.value||100)<100);
     set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
