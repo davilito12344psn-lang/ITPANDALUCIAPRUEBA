@@ -35,7 +35,10 @@ Deno.test("CLM: el 3 % exige que la edad máxima de los compradores sea inferior
 Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables del navegador", () => {
   assert(engine.includes("if(clmCommon)throw new Error"), "Hasta disponer de resolución territorial oficial en servidor, ningún tipo reducido puede depender de una declaración del navegador.");
   assert(!engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "No debe existir una vía para eludir la salvaguarda enviando clmRuralStatus=no desde el cliente.");
-  assert(engine.includes('if(clmCommon&&clmAnnexesStatus!=="none")throw new Error'), "Los anejos deben pasar a revisión hasta completar la regla.");
+  const territorialGuard = engine.indexOf("if(clmCommon)throw new Error");
+  const reducedRateBranch = engine.indexOf("tax=base*.03");
+  assert(territorialGuard >= 0 && reducedRateBranch > territorialGuard, "La salvaguarda territorial debe ejecutarse antes de cualquier rama de tipo reducido.");
+  assert(!engine.includes('if(clmCommon&&clmAnnexesStatus!=="none")throw new Error'), "No debe mantenerse una comprobación de anejos inalcanzable después del bloqueo general.");
   assert(html.includes('id="house-premium-clm-rural-status"') && client.includes("clmRuralStatus:"), "El estado territorial debe estar declarado en la interfaz.");
   assert(html.includes('id="house-premium-clm-rural-status" disabled'), "La selección manual de zona debe permanecer deshabilitada hasta la verificación oficial en servidor.");
   assert(html.includes("Verificación automática pendiente") && html.includes("No se permite seleccionar manualmente una zona"), "La interfaz debe explicar que la clasificación no se decide mediante el navegador.");
