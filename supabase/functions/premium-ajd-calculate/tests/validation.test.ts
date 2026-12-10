@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { calculateCantabriaAjd } from "../premium-itp-calculate/cantabria-ajd-rules.ts";
+import { calculateCantabriaAjd } from "../../premium-itp-calculate/cantabria-ajd-rules.ts";
 import { parseCantabriaAjdPayload } from "../validation.ts";
 
 Deno.test("Cantabria AJD endpoint payload: calcula tipo general desde base validada", () => {
