@@ -31,7 +31,7 @@ Hitos candidatos:
 4. DOC-H04. Reconocimiento y propuesta de campos fiscales: 5c405777cfcc, eeba02ca4296.
 5. DOC-H05. Integración documental con ITP vivienda Andalucía: 20d4c82e1eb4, 943dd6bee204.
 6. DOC-H06. Mapeador Premium y ampliación territorial/regresión Aragón: 048cf6dab652, 8cc506afb4b3.
-7. DOC-H07. Gestión de expedientes, paginación, papelera y supervisión: 9dec5078cf4e, ec5bfc8f274b, c22272b921aa.
+7. DOC-H07. Gestión de expedientes separada de custodia documental: se excluye como hito PLAT-DOC y queda pendiente de crear/aprobar PLAT-CASE. Evidencia: 9dec5078cf4e, ec5bfc8f274b, c22272b921aa.
 
 Regla de propiedad: custodia, extracción, mapeo genérico, carga y expediente pertenecen a PLAT-DOC; las reglas que interpretan un dato para liquidar un impuesto pertenecen al motor consumidor.
 
@@ -70,7 +70,7 @@ Hitos candidatos:
 2. ADMIN-H02. Supervisión global y papelera: c22272b921aa (propiedad mixta con PLAT-DOC; dividir por bloque).
 3. ADMIN-H03. Panel privado de actividad: 379f172fc6a8 pertenece a PLAT-AUDIT, no a moderación solo por su uso administrativo.
 
-Pendiente recuperar historial completo de administracion.js y admin-moderation Edge. La moderación es PLAT-ADMIN; MFA es PLAT-AUTH; expedientes PLAT-DOC; telemetría PLAT-AUDIT.
+Pendiente recuperar historial completo de administracion.js y admin-moderation Edge. La moderación es PLAT-ADMIN; MFA es PLAT-AUTH; gestión de expedientes/casos se propone como PLAT-CASE; custodia de archivos PLAT-DOC; telemetría PLAT-AUDIT.
 
 ## 7. PLAT-VEH-DATA — Catálogo y lookup de vehículos
 
