@@ -29,7 +29,7 @@ function meanRate(totalValue: number): number {
   return (hundredths + (third > 5 ? 1 : 0)) / 10000;
 }
 function islandLimit(date: string, island: string): number {
-  if (date < "2026-03-01") return 270151.2;
+  if (date < "2026-03-01") return enhanced ? 350000 : 270151.2;
   if (date < "2026-06-14") {
     if (island === "mallorca") return 307089;
     if (island === "menorca") return 270151.2;
@@ -82,6 +82,8 @@ Deno.test("Baleares: límites generales históricos por isla y fecha", () => {
 });
 
 Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparental general", () => {
+  near(familyLimit("2026-02-28", "mallorca", true), 350000, "Familia numerosa antes del 1-3-2026");
+  near(familyLimit("2026-02-28", "mallorca", false), 270151.2, "Monoparental general antes del 1-3-2026");
   near(familyLimit("2026-06-13", "mallorca", true), 350000, "Familia numerosa Mallorca hasta 13-6");
   near(familyLimit("2026-06-13", "menorca", true), 350000, "Familia numerosa Menorca hasta 13-6");
   near(familyLimit("2026-06-13", "ibiza", true), 378212, "Familia numerosa Ibiza hasta 13-6");
