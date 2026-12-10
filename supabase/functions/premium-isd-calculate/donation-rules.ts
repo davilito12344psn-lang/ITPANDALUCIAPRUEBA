@@ -63,3 +63,136 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
   const fundsOk = !(x.giftCash || x.giftArt12) || underThreshold || x.fundsOrigin;
   return formalized && x.voluntary && fundsOk;
 }
+
+
+export type AndalusianDonationHousingCondition =
+  | "under35"
+  | "disability"
+  | "domestic_violence"
+  | "terrorism_victim_or_affected"
+  | "none";
+
+export interface DonationHousingPurchaseInput {
+  date: string;
+  donationCents: bigint;
+  priorQualifiedBaseCents: bigint;
+  donorIsAscendantOrEquivalent: boolean;
+  recipientCondition: AndalusianDonationHousingCondition;
+  preexistingWealthCents: bigint;
+  amountAppliedToPurchaseCents: bigint;
+  propertyInAndalusia: boolean;
+  purchaseWithinDonationFilingPeriod: boolean;
+  purchaseDeedIdentifiesDonationAndApplication: boolean;
+  recipientMaintainsHabitualResidenceForThreeYears: boolean;
+}
+
+export interface DonationHousingGiftInput {
+  date: string;
+  donatedPropertyValueCents: bigint;
+  priorQualifiedBaseCents: bigint;
+  donorIsAscendantOrEquivalent: boolean;
+  recipientCondition: AndalusianDonationHousingCondition;
+  preexistingWealthCents: bigint;
+  recipientReceivesFullOwnership: boolean;
+  propertyBecomesRecipientHabitualResidence: boolean;
+  publicDeedStatesHabitualUseAndThreeYearCommitment: boolean;
+  recipientMaintainsHabitualResidenceForThreeYears: boolean;
+}
+
+export interface AndalusianDonationReductionResult {
+  eligible: boolean;
+  eligibleBaseCents: bigint;
+  reductionCents: bigint;
+  remainingCapCents: bigint;
+}
+
+const ANDALUSIA_DONATION_REDUCTION_START = "2022-01-01";
+const FIRST_PREEXISTING_WEALTH_BRACKET_CENTS = 40267811n;
+const GENERAL_HOUSING_DONATION_CAP_CENTS = 15000000n;
+const DISABILITY_HOUSING_DONATION_CAP_CENTS = 25000000n;
+
+function validDonationReductionInputs(
+  date: string,
+  currentCents: bigint,
+  priorCents: bigint,
+  preexistingWealthCents: bigint,
+): boolean {
+  return isValidIsoDate(date)
+    && date >= ANDALUSIA_DONATION_REDUCTION_START
+    && currentCents > 0n
+    && priorCents >= 0n
+    && preexistingWealthCents >= 0n;
+}
+
+function donationHousingCap(condition: AndalusianDonationHousingCondition): bigint {
+  return condition === "disability"
+    ? DISABILITY_HOUSING_DONATION_CAP_CENTS
+    : GENERAL_HOUSING_DONATION_CAP_CENTS;
+}
+
+function calculateDonationHousingReduction(
+  currentCents: bigint,
+  priorCents: bigint,
+  capCents: bigint,
+): AndalusianDonationReductionResult {
+  const remainingCapCents = priorCents >= capCents ? 0n : capCents - priorCents;
+  const eligibleBaseCents = currentCents < remainingCapCents ? currentCents : remainingCapCents;
+  return {
+    eligible: eligibleBaseCents > 0n,
+    eligibleBaseCents,
+    reductionCents: (eligibleBaseCents * 99n + 50n) / 100n,
+    remainingCapCents,
+  };
+}
+
+/** Article 32, Law 5/2021: money donated by an ascendant for an Andalusian habitual-home purchase. */
+export function calculateDonationForHabitualHomePurchase(
+  x: DonationHousingPurchaseInput,
+): AndalusianDonationReductionResult {
+  const valid = validDonationReductionInputs(
+    x.date, x.donationCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
+  );
+  const qualifiesByPersonalCondition = x.recipientCondition !== "none";
+  const eligible = valid
+    && x.donorIsAscendantOrEquivalent
+    && qualifiesByPersonalCondition
+    && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
+    && x.amountAppliedToPurchaseCents === x.donationCents
+    && x.propertyInAndalusia
+    && x.purchaseWithinDonationFilingPeriod
+    && x.purchaseDeedIdentifiesDonationAndApplication
+    && x.recipientMaintainsHabitualResidenceForThreeYears;
+  if (!eligible) {
+    return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
+  }
+  return calculateDonationHousingReduction(
+    x.donationCents,
+    x.priorQualifiedBaseCents,
+    donationHousingCap(x.recipientCondition),
+  );
+}
+
+/** Article 33, Law 5/2021: full ownership of an Andalusian habitual dwelling donated by an ascendant. */
+export function calculateDonationOfHabitualHome(
+  x: DonationHousingGiftInput,
+): AndalusianDonationReductionResult {
+  const valid = validDonationReductionInputs(
+    x.date, x.donatedPropertyValueCents, x.priorQualifiedBaseCents, x.preexistingWealthCents,
+  );
+  const eligible = valid
+    && x.donorIsAscendantOrEquivalent
+    && x.recipientCondition !== "none"
+    && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
+    && x.recipientReceivesFullOwnership
+    && x.propertyBecomesRecipientHabitualResidence
+    && x.publicDeedStatesHabitualUseAndThreeYearCommitment
+    && x.recipientMaintainsHabitualResidenceForThreeYears;
+  if (!eligible) {
+    return { eligible: false, eligibleBaseCents: 0n, reductionCents: 0n, remainingCapCents: 0n };
+  }
+  return calculateDonationHousingReduction(
+    x.donatedPropertyValueCents,
+    x.priorQualifiedBaseCents,
+    donationHousingCap(x.recipientCondition),
+  );
+}
