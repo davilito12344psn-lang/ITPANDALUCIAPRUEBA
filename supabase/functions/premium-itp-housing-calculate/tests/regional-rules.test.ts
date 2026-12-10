@@ -131,23 +131,29 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
-Deno.test("Baleares: los supuestos especiales incompatibles requieren simulación separada", () => {
-  assert(engine.includes("balearicAgriculturalRural&&(balearicParcbit||balearicNoVatWaiver||balearicVpl)"), "La bonificación agraria no debe acumularse automáticamente con ParcBit, no renuncia a IVA o VPL.");
-  assert(engine.includes("los supuestos especiales seleccionados no se combinan automáticamente"), "El servidor debe advertir de incompatibilidad y pedir simulaciones independientes.");
+Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no el 0,05 %", () => {
+  assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
+    "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
+  assert(!engine.includes("Math.min(base,300000)*.0005"),
+    "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
+});
+
+Deno.test("Cantabria: discapacidad en copropiedad usa el umbral especial de usufructo y no exige discapacidad a todos", () => {
+  assert(engine.includes("cantabriaDisabilityShareOk=x.cantabriaDisabilityShareOk===true"), "El servidor debe recibir la confirmación del umbral legal de participación.");
+  assert(engine.includes('profile==="disability33to65"?cantabriaDisabilityShareOk:cantabriaAllBuyers'), "El 4 % por discapacidad del 33 % al 64 % debe usar la regla específica de copropiedad.");
+  assert(engine.includes('profile==="disability65"&&cantabriaDisability65Proof&&cantabriaDisabilityShareOk'), "El 3 % por discapacidad ≥65 % debe usar la regla específica de copropiedad.");
+  assert(html.includes("house-premium-cantabria-disability-share-ok"), "La interfaz debe explicar el umbral del usufructo vitalicio.");
+  assert(client.includes("cantabriaDisabilityShareOk:"), "El cliente debe enviar la confirmación al servidor.");
 });
 
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
-  assert(html.includes("simulación independiente por cada adquirente"), "La interfaz debe advertir de la simulación separada por comprador.");
+  assert(html.includes("house-premium-eligible-share") && html.includes("Participación de los compradores que cumplen los requisitos"), "La interfaz debe permitir separar la participación de los adquirentes que cumplen los requisitos.");
   assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
+  assert(html.includes("simulación independiente por cada adquirente"), "La interfaz debe advertir de la simulación separada por comprador.");
   assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
 });
 
-Deno.test("Baleares: una compra parcial exige el valor total del inmueble", () => {
-  assert(engine.includes("fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0"), "No debe confundirse la base de una participación con el valor total del inmueble.");
-  assert(html.includes("cuando adquieras una participación"), "La interfaz debe advertir que el valor total es obligatorio para compras parciales.");
-});
-
-Deno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
+Deno.test("Baleares: los supuestos especiales incompatibles requieren simulación separada", () => {\n  assert(engine.includes("balearicAgriculturalRural&&(balearicParcbit||balearicNoVatWaiver||balearicVpl)"), "La bonificación agraria no debe acumularse automáticamente con ParcBit, no renuncia a IVA o VPL.");\n  assert(engine.includes("los supuestos especiales seleccionados no se combinan automáticamente"), "El servidor debe advertir de incompatibilidad y pedir simulaciones independientes.");\n});\n\nDeno.test("Baleares: una compra parcial exige el valor total del inmueble", () => {\n  assert(engine.includes("fullOwnership&&(balearicOwnership===0||balearicOwnership>=99.99)?base:0"), "No debe confundirse la base de una participación con el valor total del inmueble.");\n  assert(html.includes("cuando adquieras una participación"), "La interfaz debe advertir que el valor total es obligatorio para compras parciales.");\n});\n\nDeno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
   assert(engine.includes('if(!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))'),
     "El servidor debe exigir la selección de una isla válida.");
   assert(html.includes('id="house-premium-balearic-island" required'), "La isla debe ser obligatoria en Premium.");
