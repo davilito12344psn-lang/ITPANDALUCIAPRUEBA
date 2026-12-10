@@ -1322,3 +1322,25 @@ test("Asturias 2025: alquiler habitual, porcentajes, límites y Anexo B.11", () 
   assert.equal(deduction(6000, 35000, true), 1500);
   assert.equal(deduction(6000, 35000.01, true), 0);
 });
+
+
+test("Asturias 2025: formación cualificada I+D, límite 2.000 € y casilla 1557", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasTrainingDeduction=community==="Asturias"&&asturiasTrainingEligible\?round2\(Math\.min\(asturiasTrainingExpenses,2000\)\):0/);
+  assert.match(edge, /modelo100Boxes\["1557"\]=asturiasTrainingDeduction/);
+  assert.match(edge, /asturiasTrainingExpenses>0&&\(community!=="Asturias"\|\|!asturiasTrainingEligible\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\)/);
+  assert.match(client, /asturiasTrainingExpenses: num\("asturias-training-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasTrainingDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-training-expenses"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-training-expenses"/);
+  assert.match(basic, /asturiasTrainingDeduction=community==="Asturias"&&asturiasTrainingEligible\?round2\(Math\.min\(asturiasTrainingExpenses,2000\)\):0/);
+  const deduction = (expenses, eligible) => eligible ? Math.min(expenses, 2000) : 0;
+  assert.equal(deduction(2400, true), 2000);
+  assert.equal(deduction(1250, true), 1250);
+  assert.equal(deduction(2400, false), 0);
+});
