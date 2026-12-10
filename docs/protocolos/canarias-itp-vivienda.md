@@ -279,7 +279,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Art. 34: 0 % para vivienda protegida que constituya la primera vivienda habitual del contribuyente; no se añade un límite de 200.000 € ni un requisito de ausencia de otros inmuebles que el precepto no establece.
 - Art. 35: bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible, con primera vivienda habitual, ausencia de titularidad sobre otro bien inmueble y edad/renta o condición legal de mujer víctima de violencia de género. La vía de edad exige edad ≤ 40 y renta total conforme al art. 17.
 - La revisión confirma que AJD, IGIC/IVA, opción de compra y operaciones del art. 35 bis no deben recibir una cuota TPO ordinaria por defecto; se clasifican o derivan a cálculo/revisión separada.
-- GitHub Actions #149: comprobación TypeScript correcta y **21 pruebas superadas, 0 fallidas**.
+- GitHub Actions #160: comprobación TypeScript correcta y **21 pruebas superadas, 0 fallidas**.
 - Estado: PR #28 sigue en borrador, sin merge y sin despliegue. Esta auditoría no autoriza cambios en otras CCAA ni en la calculadora de vehículos.
 
 
