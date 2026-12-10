@@ -20,3 +20,8 @@ jobs:
         run: deno test --allow-net supabase/functions/premium-itp-housing-calculate/tests/cataluna-itp.test.ts
       - name: Type-check Catalonia engine
         run: deno check supabase/functions/premium-itp-housing-calculate/cataluna-itp.ts
+      - name: Check browser scripts syntax
+        run: |
+          node --check calculadora-itp-viviendas-server.js
+          node --check itp-vivienda-territorios.js
+          node --check itp-vivienda-ui.js
