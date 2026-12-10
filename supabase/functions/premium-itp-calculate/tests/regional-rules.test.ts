@@ -262,8 +262,8 @@ Deno.test("Baleares bloquea el conflicto entre ECO y más de 15 CVF", () => {
 
 
 Deno.test("Ceuta y Melilla aplican la bonificación del 50 % a vehículos adquiridos por residentes", () => {
-  const ceuta = rules.jurisdictions.find((j: any) => j.code === "ceuta");
-  const melilla = rules.jurisdictions.find((j: any) => j.code === "melilla");
+  const ceuta = rules.specialTerritories.find((j: any) => j.code === "ceuta");
+  const melilla = rules.specialTerritories.find((j: any) => j.code === "melilla");
   for (const city of [ceuta, melilla]) {
     const bonus = city.rules.find((r: any) => r.id === "CE-ME-50-RESIDENCY-BONUS");
     assert(bonus.bonification === 0.5 && bonus.rate === 0.02,
