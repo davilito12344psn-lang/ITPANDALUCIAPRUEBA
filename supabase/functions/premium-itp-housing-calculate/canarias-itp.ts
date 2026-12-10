@@ -71,7 +71,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
     const bonusIncomeTotal = canariasIncome + canariasSavingsIncome;
-    const bonusAgeOk = age >= 0 && age <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncomeTotal <= bonusIncomeLimit;
+    const bonusAgeOk = age > 0 && age <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncomeTotal <= bonusIncomeLimit;
     if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
