@@ -142,6 +142,7 @@ Deno.test("Castilla-La Mancha: tipos generales y reducidos vigentes desde el 31-
   assert(engine.includes("tax=base*.05") && engine.includes("Art. 19.6"), "Discapacidad >=65 %, familia numerosa y monoparental acreditadas pueden aplicar el 5 %.");
   assert(engine.includes("propertyValue<=240000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "Deben validarse el límite de valor, hipoteca superior al 50 % y entidad habilitada.");
   assert(engine.includes('date>="2026-03-31"'), "Los nuevos tipos solo se aplican a devengos desde el 31-03-2026.");
+  assert(engine.includes('date&&date<"2026-03-31"'), "Los devengos anteriores a la reforma deben bloquearse para evitar aplicar tipos de 2026 retroactivamente.");
 });
 
 Deno.test("Castilla-La Mancha: valor declarado o precio se compara con referencia o tasación", () => {
