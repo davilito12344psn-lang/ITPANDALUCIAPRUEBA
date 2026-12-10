@@ -53,7 +53,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
   const source = "Decreto Legislativo 1/2009, arts. 31 a 35, 38 y 39, redacción 2026; Ley 9/2025";
   const generalRate = canariasAuction ? 0.07 : 0.065;
-  const propertyRule = canariasNoHome || canariasPriorHomeSold;
+  const propertyRule = canariasNoHome || canariasPriorHomeSold || canariasNoOtherProperty;
   const share = eligibleBuyerShare;
   // La participación restante no hereda automáticamente el beneficio personal
   // del adquirente elegible. Se liquida al tipo general salvo que se simule
