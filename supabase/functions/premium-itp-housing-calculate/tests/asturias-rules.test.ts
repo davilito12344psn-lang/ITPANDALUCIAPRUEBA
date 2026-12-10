@@ -166,7 +166,7 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
 Deno.test("Asturias: la normalización del concejo evita fallos por tildes y mayúsculas", () => {
   const normalizerSource = source.slice(
     source.indexOf("function normalizeMunicipality(value:string)"),
-    source.indexOf("\\nconst ANDALUSIA_RURAL_2026")
+    source.indexOf("\nconst ANDALUSIA_RURAL_2026")
   ).trim();
   assert(normalizerSource.includes("function normalizeMunicipality"), "Debe localizarse el normalizador municipal compartido.");
   const normalize = new Function(
@@ -174,7 +174,7 @@ Deno.test("Asturias: la normalización del concejo evita fallos por tildes y may
     "; return normalizeMunicipality;"
   )() as (value: string) => string;
 
-  const ruralMatch = source.match(/const ASTURIAS_RURAL_2026=new Set\\(\\[([\\s\\S]*?)\\]\\.map\\(normalizeMunicipality\\)\\);/);
+  const ruralMatch = source.match(/const ASTURIAS_RURAL_2026=new Set\(\[([\s\S]*?)\]\.map\(normalizeMunicipality\)\);/);
   assert(ruralMatch, "Debe localizarse el conjunto municipal rural asturiano.");
   const ruralSet = new Function(
     "normalizeMunicipality",
