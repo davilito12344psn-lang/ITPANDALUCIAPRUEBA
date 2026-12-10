@@ -74,6 +74,7 @@ Deno.test("2026 deferred cash instalments qualify only with one complete timely 
 
 Deno.test("2026 deferred cash deed rule respects the 5,000 EUR threshold",()=>{
   expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true}),true,"under-threshold deferred cash without mandatory deed");
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftRequiresDeed:true}),false,"separately required deed not supplied");
   expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,giftFirstDeliveryDate:"2026-01-01",giftDeedDate:"2026-01-01",publicDeed:true,giftDeedTimely:true}),true,"under-threshold deferred cash with deed");
   expect(donationBonusEligible({...common,date:"2026-01-01",base:600000n,giftCash:true,giftDeferredInstallments:true}),false,"above-threshold deferred cash without deed");
 });
