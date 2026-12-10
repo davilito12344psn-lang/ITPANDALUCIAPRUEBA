@@ -84,7 +84,49 @@
     say(catalog.length + " servicios y " + permissions.length + " asignaciones cargados. Los cambios requieren autorización administrativa con MFA.");
   }
 
+
+  function renderComparison() {
+    const wrap = document.getElementById("service-access-comparison-wrap");
+    if (!wrap) return;
+    wrap.replaceChildren();
+    const table = document.createElement("table");
+    table.className = "service-access-comparison";
+    const head = document.createElement("thead");
+    const header = document.createElement("tr");
+    ["Servicio", "No registrado", "Registrado gratis", "Particular", "Premium", "Profesional", "Gestoría"].forEach(label => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      header.append(th);
+    });
+    head.append(header);
+    table.append(head);
+    const body = document.createElement("tbody");
+    const compareRoles = ["no_registrado", "registrado", "usuario", "premium", "profesional", "gestoria"];
+    catalog.filter(service => service.service_key !== "owner_control_center").forEach(service => {
+      const row = document.createElement("tr");
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = service.service_name;
+      name.title = service.description || "";
+      row.append(name);
+      compareRoles.forEach(role => {
+        const cell = document.createElement("td");
+        const permission = permissions.find(item => item.service_key === service.service_key && item.role_key === role);
+        const allowed = service.is_active && permission && permission.can_view;
+        cell.textContent = allowed ? "✓" : "—";
+        cell.className = allowed ? "access-yes" : "access-no";
+        cell.setAttribute("aria-label", allowed ? "Acceso permitido" : "Sin acceso");
+        row.append(cell);
+      });
+      body.append(row);
+    });
+    table.append(body);
+    wrap.append(table);
+  }
+
   function render() {
+    renderComparison();
     const role = roleSelect.value;
     list.replaceChildren();
     const rows = catalog.map(service => {
