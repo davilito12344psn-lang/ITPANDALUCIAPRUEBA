@@ -988,3 +988,12 @@ test("Cliente Premium: valida y muestra las tres deducciones aragonesas nuevas y
   const sum=[10,20,30].reduce((a,b)=>a+b,0);
   assert.equal(sum,60);
 });
+
+test("Cliente Premium: presenta casillas Modelo 100 calculadas sin insertar HTML", () => {
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(client, /Casillas del Modelo 100 calculadas/);
+  assert.match(client, /Object\.entries\(result\.modelo100Boxes\)/);
+  assert.match(client, /filter\(\(\[, value\]\) => typeof value === "number" && value > 0\)/);
+  assert.match(client, /textContent = "Casilla \[" \+ box \+ "\]: " \+ money\(value\)/);
+  assert.doesNotMatch(client, /innerHTML\s*=/);
+});
