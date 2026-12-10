@@ -81,6 +81,11 @@
 - Modelo 390: se precisa que la exoneración trimestral puede mantenerse con otras actividades sin obligación de autoliquidación periódica y que no opera si no existe obligación de presentar el último 303.
 - Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
 
+### FIX-017 — Derecho de desistimiento en ventas a distancia
+- Se añade una tarea específica para comercio electrónico que exige informar antes de contratar sobre el derecho de desistimiento, generalmente de 14 días naturales, sus excepciones y el procedimiento para ejercerlo.
+- Se añade una advertencia en la sección de protección de consumidores y enlaces al texto consolidado del RDL 1/2007 y al Centro Europeo del Consumidor.
+- La regla se formula con carácter general y remite a las excepciones legales; no se presenta como aplicable a todos los bienes y servicios.
+
 ### FIX-016 — Plazo de comunicación de contratos
 - Se concreta que el contenido de los contratos y sus prórrogas debe comunicarse al servicio público de empleo dentro de los diez días hábiles siguientes a su concertación.
 - Se recuerda la entrega de la copia básica a la representación legal cuando proceda.
@@ -124,6 +129,8 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- BOE, Real Decreto Legislativo 1/2007, artículos 102 a 105, derecho de desistimiento y excepciones: https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555
+- Centro Europeo del Consumidor en España, devoluciones y desistimiento en compras online: https://portal-cec.consumo.gob.es/es/informacion-general/compras-online/devoluciones
 - BOE, Real Decreto 1424/2002, artículo 1: comunicación de contratos en diez días hábiles: https://www.boe.es/buscar/act.php?id=BOE-A-2003-3398
 - SEPE, características y obligaciones del contrato de trabajo: https://www.sepe.es/HomeSepe/es/empresas/Contratos-de-trabajo/caracteristicas-contrato.html
 - Seguridad Social, inscripción empresarial antes del inicio de actividad cuando se contrata por primera vez y altas previas de trabajadores: https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1230?changeLanguage=es
