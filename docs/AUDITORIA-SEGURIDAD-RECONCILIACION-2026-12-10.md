@@ -478,3 +478,6 @@ La consulta de ejecuciones de Actions no devuelve todavía una ejecución asocia
 5. Ajustar límites según tráfico legítimo y gasto observado.
 
 No se han modificado producción, secretos, configuración JWT, tablas ni funciones desplegadas.
+
+
+**Comprobación complementaria:** se ejecutó en Node 22 una prueba equivalente de las funciones auxiliares para cuerpo limitado y HMAC; pasó la aceptación de cuerpo pequeño, el rechazo de stream sobredimensionado sin depender de `Content-Length` y la generación estable de HMAC. Esto no sustituye la ejecución real de `deno test`, el chequeo de tipos de Deno ni la validación SQL en PostgreSQL.
