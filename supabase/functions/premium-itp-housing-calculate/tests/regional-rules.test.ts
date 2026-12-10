@@ -110,7 +110,7 @@ Deno.test("Baleares: bonificación agraria del 99 % con requisitos acumulativos"
   assert(engine.includes("tax*=.01"), "La bonificación agraria debe reducir la cuota al 1 % de su importe.");
   assert(engine.includes("balearicAgriculturalHomeArea<=130"), "La vivienda accesoria no puede superar 130 m².");
   assert(engine.includes("balearicAgriculturalFarmer&&balearicAgriculturalAssigned&&balearicAgriculturalIncome&&balearicAgriculturalMaintenance"), "Deben verificarse la condición de agricultor/entidad elegible, afectación, rentas y mantenimiento quinquenal.");
-  assert(engine.includes("art. 14 sexies"), "La bonificación debe citar el artículo 14 sexies.");
+  assert(engine.includes("Art. 14 sexies"), "La bonificación debe citar el artículo 14 sexies.");
   assert(html.includes('id="house-premium-balearic-agricultural-rural"') && html.includes('id="house-premium-balearic-agricultural-home-area"'), "La interfaz debe pedir el carácter rústico/indispensable y la superficie de la vivienda accesoria.");
   assert(client.includes("balearicAgriculturalRural:") && client.includes("balearicAgriculturalHomeArea:"), "La interfaz debe enviar los datos del beneficio agrario al servidor.");
 });
