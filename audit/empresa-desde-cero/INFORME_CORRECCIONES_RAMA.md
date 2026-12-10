@@ -56,7 +56,18 @@
 
 Las pruebas del script se han realizado con un DOM simulado/controlado y ejecución de la lógica JavaScript. No equivalen a una prueba en navegador real.
 
-## 3. Aislamiento y seguridad
+## 3. Fuentes oficiales usadas para la matriz internacional
+
+- AEAT, ROI/VIES y NIF-IVA: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/identificacion-realizar-operaciones-otros-empresarios-ue.html
+- AEAT, adquisiciones y entregas intracomunitarias: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/adquisiciones-entregas-intracomunitarias.html
+- AEAT, reglas de localización de servicios: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/prestaciones-servicios.html
+- AEAT, importaciones y exportaciones: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/importaciones-exportaciones.html
+- AEAT, EORI: https://sede.agenciatributaria.gob.es/Sede/EORI.html
+- AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+
+La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro, la localización del servicio y la presentación del modelo 349 dependen de la operación concreta; las tareas se redactan como comprobaciones y no como obligaciones automáticas.
+
+## 4. Aislamiento y seguridad
 
 - La página principal se modifica solo para corregir textos, validaciones, precisión monetaria, enlace RETA y cargar el nuevo script específico.
 - No se ha editado `app.js`, `styles.css`, `premium-document-upload.js`, `premium.html`, `presupuesto.html` ni otras secciones.
@@ -64,7 +75,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - No se han tocado autenticación, Supabase, pagos, formularios compartidos ni permisos.
 - No se ha fusionado la rama con `main` ni se ha desplegado.
 
-## 4. Pendiente antes de integrar
+## 5. Pendiente antes de integrar
 
 1. Abrir la página en navegador real y revisar consola y red.
 2. Probar teclado, lector de pantalla, móvil, zoom e impresión.
