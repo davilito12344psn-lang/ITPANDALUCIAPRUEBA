@@ -51,17 +51,25 @@
       const { data, error } = await client.auth.getSession();
       const token = data?.session?.access_token;
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
-      const agesRaw = $("edades-descendientes")?.value?.trim() || "";
-      const childrenAges = agesRaw ? agesRaw.split(",").map(value => value.trim() === "" ? NaN : Number(value.trim())) : [];
+      const parseList = id => { const raw = $(id)?.value?.trim() || ""; return raw ? raw.split(",").map(value => value.trim()) : []; };
+      const parseAges = id => parseList(id).map(value => value === "" ? NaN : Number(value));
+      const parseLevels = id => parseList(id).map(value => value.toLowerCase());
+      const parseNeeds = id => { const values = parseList(id).map(value => value.toLowerCase()); if (values.some(value => !["no","si","sí"].includes(value))) throw new Error("Indica la necesidad de asistencia de cada familiar usando solo «no» o «sí», en el mismo orden."); return values.map(value => value !== "no"); };
+      const childrenAges = parseAges("edades-descendientes");
+      const childrenDisabilityLevels = parseLevels("discapacidad-descendientes");
+      const childrenNeedsAssistance = parseNeeds("asistencia-descendientes");
+      const ascendantsAges = parseAges("edades-ascendientes");
+      const ascendantsDisabilityLevels = parseLevels("discapacidad-ascendientes");
+      const ascendantsNeedsAssistance = parseNeeds("asistencia-ascendientes");
       const payload = {
         year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
-        filing: $("situacion").value, age: num("edad"), children: num("hijos"), childrenAges, childrenEligible: $("descendientes-ok")?.checked === true, ascendants: num("ascendientes"),
+        filing: $("situacion").value, age: num("edad"), children: num("hijos"), childrenAges, childrenDisabilityLevels, childrenNeedsAssistance, childrenEligible: $("descendientes-ok")?.checked === true, ascendants: num("ascendientes"), ascendantsAges, ascendantsDisabilityLevels, ascendantsNeedsAssistance, ascendantsEligible: $("ascendientes-ok")?.checked === true,
         disability: $("discapacidad").value, disabilityAssistance: $("discapacidad-asistencia")?.checked === true, andaluciaDisabledSpouse: $("andalucia-disability-spouse")?.checked === true, andaluciaSharesGeneralAmounts: num("andalucia-shares-general"), andaluciaSharesUniversityAmounts: num("andalucia-shares-university"), andaluciaSharesGeneralEligible: $("andalucia-shares-general-ok")?.checked === true, andaluciaSharesUniversityEligible: $("andalucia-shares-university-ok")?.checked === true,
         andaluciaBirthChildren: num("andalucia-nacimientos"), andaluciaBirthMultipleChildren: num("andalucia-nacimientos-multiples"), andaluciaBirthSharePct: num("andalucia-nacimiento-share"), andaluciaBirthSmallTown: $("andalucia-nacimiento-pueblo-ok")?.checked === true, andaluciaBirthEligible: $("andalucia-nacimiento-ok")?.checked === true,
         andaluciaInternationalAdoptionChildren: num("andalucia-adopcion-internacional"), andaluciaInternationalAdoptionSharePct: num("andalucia-adopcion-share"), andaluciaInternationalAdoptionEligible: $("andalucia-adopcion-ok")?.checked === true,
         andaluciaMonoparentalEligible: $("andalucia-monoparental-ok")?.checked === true, andaluciaFamilyNumerosaCategory: $("andalucia-familia-numerosa")?.value || "no", andaluciaFamilyNumerosaSharePct: num("andalucia-familia-numerosa-share"), andaluciaFamilyNumerosaEligible: $("andalucia-familia-numerosa-ok")?.checked === true,
         andaluciaEducationExpenses: num("andalucia-educacion"), andaluciaEducationChildrenCount: num("andalucia-educacion-hijos"), andaluciaEducationEligible: $("andalucia-educacion-ok")?.checked === true,
-        andaluciaDomesticContributions: num("andalucia-domestic-contribuciones"), andaluciaDomesticCCC: $("andalucia-domestic-ccc")?.value?.trim() || "", andaluciaDomesticEligible: $("andalucia-domestic-ok")?.checked === true, andaluciaDomesticSpouseRegistered: $("andalucia-domestic-spouse-registered")?.checked === true, andaluciaDomesticSpouseWork: $("andalucia-domestic-spouse-work")?.checked === true, andaluciaDomesticSpouseAge75: $("andalucia-domestic-spouse-75")?.checked === true,
+        andaluciaDomesticContributions: num("andalucia-domestic-contribuciones"), andaluciaDomesticCCC: $("andalucia-domestic-ccc")?.value?.trim() || "", andaluciaDomesticEligible: $("andalucia-domestic-ok")?.checked === true, andaluciaDomesticSpouseRegistered: $("andalucia-domestic-spouse-registered")?.checked === true, andaluciaDomesticSpouseWork: $("andalucia-domestic-spouse-work")?.checked === true, andaluciaDomesticSpouseAge75: $("andalucia-domestic-spouse-75")?.checked === true, andaluciaDisabilityAssistanceContributions: num("andalucia-asistencia-contribuciones"), andaluciaDisabilityAssistanceCCC: $("andalucia-asistencia-ccc")?.value?.trim() || "", andaluciaDisabilityAssistanceEligible: $("andalucia-asistencia-ok")?.checked === true, andaluciaDifferentDomesticEmployees: $("andalucia-distintos-empleados")?.checked === true,
         salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
@@ -83,7 +91,7 @@
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status === "unsupported") { showUnsupported(result.message); return; }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
-      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.andaluciaDisabledSpouseDeduction !== "number" || typeof result.andaluciaSharesDeduction !== "number" || typeof result.andaluciaBirthDeduction !== "number" || typeof result.andaluciaInternationalAdoptionDeduction !== "number" || typeof result.andaluciaMonoparentalDeduction !== "number" || typeof result.andaluciaFamilyNumerosaDeduction !== "number" || typeof result.andaluciaEducationDeduction !== "number" || typeof result.andaluciaDomesticDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || typeof result.stateMinimum !== "number" || typeof result.regionMinimum !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
+      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.andaluciaDisabilityDeduction !== "number" || typeof result.andaluciaDisabledSpouseDeduction !== "number" || typeof result.andaluciaSharesDeduction !== "number" || typeof result.andaluciaBirthDeduction !== "number" || typeof result.andaluciaInternationalAdoptionDeduction !== "number" || typeof result.andaluciaMonoparentalDeduction !== "number" || typeof result.andaluciaFamilyNumerosaDeduction !== "number" || typeof result.andaluciaEducationDeduction !== "number" || typeof result.andaluciaDomesticDeduction !== "number" || typeof result.andaluciaDisabilityAssistanceGeneralDeduction !== "number" || typeof result.andaluciaDisabilityAssistanceCareDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || typeof result.stateMinimum !== "number" || typeof result.regionMinimum !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
 
       panel.replaceChildren();
       const heading = document.createElement("strong");
@@ -112,12 +120,9 @@
         ["Deducción Andalucía · discapacidad del contribuyente", -result.andaluciaDisabilityDeduction],
         ["Deducción Andalucía · cónyuge/pareja con discapacidad", -result.andaluciaDisabledSpouseDeduction],
         ["Deducción Andalucía · inversión en acciones/participaciones", -result.andaluciaSharesDeduction],
-        ["Deducción Andalucía · nacimiento/adopción", -result.andaluciaBirthDeduction],
-        ["Deducción Andalucía · adopción internacional", -result.andaluciaInternationalAdoptionDeduction],
-        ["Deducción Andalucía · familia monoparental", -result.andaluciaMonoparentalDeduction],
-        ["Deducción Andalucía · familia numerosa", -result.andaluciaFamilyNumerosaDeduction],
-        ["Deducción Andalucía · gastos educativos", -result.andaluciaEducationDeduction],
         ["Deducción Andalucía · ayuda doméstica", -result.andaluciaDomesticDeduction],
+        ["Deducción Andalucía · discapacidad de ascendientes/descendientes", -result.andaluciaDisabilityAssistanceGeneralDeduction],
+        ["Deducción Andalucía · asistencia de terceras personas", -result.andaluciaDisabilityAssistanceCareDeduction],
         ["Deducción Andalucía · nacimiento/adopción", -result.andaluciaBirthDeduction],
         ["Deducción Andalucía · adopción internacional", -result.andaluciaInternationalAdoptionDeduction],
         ["Deducción Andalucía · familia monoparental", -result.andaluciaMonoparentalDeduction],
