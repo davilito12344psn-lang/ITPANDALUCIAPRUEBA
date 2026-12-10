@@ -259,3 +259,29 @@ Deno.test("Baleares bloquea el conflicto entre ECO y más de 15 CVF", () => {
   assert(branch.includes('status:"review_required"') && branch.includes("concurren dos tipos específicos"),
     "No debe escoger automáticamente entre el 2 % ECO y el 8 % por potencia sin criterio preferente verificado.");
 });
+
+
+Deno.test("Ceuta y Melilla aplican la bonificación del 50 % a vehículos adquiridos por residentes", () => {
+  const ceuta = rules.jurisdictions.find((j: any) => j.code === "ceuta");
+  const melilla = rules.jurisdictions.find((j: any) => j.code === "melilla");
+  for (const city of [ceuta, melilla]) {
+    const bonus = city.rules.find((r: any) => r.id === "CE-ME-50-RESIDENCY-BONUS");
+    assert(bonus.bonification === 0.5 && bonus.rate === 0.02,
+      "La bonificación del 50 % sobre el tipo general del 4 % debe reflejar un tipo efectivo del 2 %.");
+  }
+  assert(engine.includes('rate = 0.02;') && engine.includes('ruleId = "CE-ME-50-RESIDENCY-BONUS"'),
+    "El motor debe aplicar el tipo efectivo del 2 % en Ceuta y Melilla.");
+  assert(engine.includes("art. 57 bis.3.c"),
+    "El motor debe citar la bonificación legal para adquirentes residentes.");
+});
+
+Deno.test("Murcia no excluye vehículos históricos de las cuotas por más de doce años", () => {
+  const murcia = rules.jurisdictions.find((j: any) => j.code === "murcia");
+  assert(murcia.rules.every((r: any) => !r.when.includes("no histórico")),
+    "El artículo 6.10 de Murcia no contiene una exclusión expresa de vehículos históricos.");
+  const branch = engine.slice(engine.indexOf('} else if (region === "murcia"'), engine.indexOf('} else if (region === "navarra")'));
+  assert(branch.includes("isOlderThanYears(registration, purchase, 12)"),
+    "Murcia debe exigir antigüedad estrictamente superior a doce años.");
+  assert(!branch.includes("!isHistorical"),
+    "No debe añadirse una exclusión histórica que no figura en el precepto.");
+});
