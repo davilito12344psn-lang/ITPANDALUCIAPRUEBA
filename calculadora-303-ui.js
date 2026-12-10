@@ -30,12 +30,12 @@ $("free-run")?.addEventListener("click",()=>{
 });
 $("print303-preview")?.addEventListener("click",()=>window.print());
 const map=[
- ["box303-01","out4"],["box303-03","qout4"],["box303-04","out10"],["box303-06","qout10"],["box303-07","out21"],["box303-09","qout21"],["box303-150","out0"],["box303-10","euBase"],["box303-11","euOutput"],["box303-12","reverseBase"],["box303-13","reverseOutput"],["box303-14","modBase"],["box303-15","modQuota"],["box303-170","qrecargo05"],["box303-21","qrecargo14"],["box303-24","qrecargo52"],["box303-158","qrecargo175"]
+ ["box303-01","out4"],["box303-03","qout4"],["box303-04","out10"],["box303-06","qout10"],["box303-07","out21"],["box303-09","qout21"],["box303-150","out0"],["box303-10","euBase"],["box303-11","euOutput"],["box303-12","reverseBase"],["box303-13","reverseOutput"],["box303-14","modBase"],["box303-15","modQuota"],["box303-170","qrecargo05"],["box303-21","qrecargo14"],["box303-24","qrecargo52"],["box303-158","qrecargo175"],["box303-25","recargoModBase"],["box303-26","recargoModQuota"]
 ];
 const updateForm=()=>{
  const put=(id,value)=>{if($(id))$(id).textContent=value;};
  for(const [target,source] of map){
-  const value=source.startsWith("q")?$(source)?.textContent:money(num(source));
+  const value=source.startsWith("q")?$(source)?.textContent:money(["modBase","recargoModBase"].includes(source)?(Number($(source)?.value)||0):num(source));
   put(target,value||"—");
  }
  const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
@@ -50,6 +50,8 @@ const updateForm=()=>{
  const total=round2(general+importPending-carryApplied+annualAdjustment);
  put("box303-28",money(dedBases));
  put("box303-29",money(dedQuotas));
+ put("box303-27",money(dev));
+ put("box303-45",money(dedQuotas));
  put("box303-46",money(general));
  put("box303-64",money(general));
  put("box303-66",money(general));
