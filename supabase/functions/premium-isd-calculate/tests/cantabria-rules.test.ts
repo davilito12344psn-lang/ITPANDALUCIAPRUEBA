@@ -208,8 +208,8 @@ Deno.test("Cantabria ISD: vivienda habitual mortis causa aplica 95 % con máximo
     territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
     specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
     operation: "inheritance", group: "II", taxableAcquisition: 200_000,
-    preExistingWealth: 0, habitualResidenceValue: 150_000,
-    habitualResidenceMaintainedFiveYears: true,
+    preExistingWealth: 0, habitualResidenceValue: 150_000, habitualResidenceEligibilityConfirmed: true,
+    habitualResidenceMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true,
   });
   near(r.specialReduction, 125_000, "Límite máximo vivienda habitual");
   near(r.reduction, 175_000, "Reducción familiar más vivienda");
@@ -221,8 +221,8 @@ Deno.test("Cantabria ISD: colateral grupo III debe ser mayor de 65 años y convi
     territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
     specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
     operation: "inheritance", group: "III", taxableAcquisition: 200_000,
-    preExistingWealth: 0, habitualResidenceValue: 100_000,
-    habitualResidenceMaintainedFiveYears: true, collateralRelativeAgeAtDevengo: 66,
+    preExistingWealth: 0, habitualResidenceValue: 100_000, habitualResidenceEligibilityConfirmed: true,
+    habitualResidenceMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true, collateralRelativeAgeAtDevengo: 66,
     livedWithDeceasedTwoYears: true,
   });
   near(r.specialReduction, 95_000, "Reducción del 95 % de vivienda");
@@ -236,8 +236,8 @@ Deno.test("Cantabria ISD: colateral de 65 años exactos no cumple el requisito d
       territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
       specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
       operation: "inheritance", group: "III", taxableAcquisition: 200_000,
-      preExistingWealth: 0, habitualResidenceValue: 100_000,
-      habitualResidenceMaintainedFiveYears: true, collateralRelativeAgeAtDevengo: 65,
+      preExistingWealth: 0, habitualResidenceValue: 100_000, habitualResidenceEligibilityConfirmed: true,
+      habitualResidenceMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true, collateralRelativeAgeAtDevengo: 65,
       livedWithDeceasedTwoYears: true,
     });
   } catch { blocked = true; }
@@ -250,7 +250,8 @@ Deno.test("Cantabria ISD: patrimonio histórico mortis causa aplica 95 % a grupo
     specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
     operation: "inheritance", group: "II", taxableAcquisition: 100_000,
     preExistingWealth: 0, historicHeritageValue: 50_000,
-    historicHeritageMaintainedFiveYears: true,
+    historicHeritageEligibilityConfirmed: true, historicHeritageMaintainedFiveYears: true,
+    specialAssetsNoSubstantialDisposal: true,
   });
   near(r.specialReduction, 47_500, "Reducción patrimonio histórico");
   near(r.taxableBase, 2_500, "Base tras reducción de parentesco e histórica");
@@ -291,4 +292,61 @@ Deno.test("Cantabria ISD: aportación a patrimonio protegido exige formalidades 
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de formalidades.");
+});
+
+Deno.test("Cantabria ISD: empresa familiar mortis causa aplica 99 % con mantenimiento", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "II", taxableAcquisition: 200_000,
+    preExistingWealth: 0, familyBusinessValue: 100_000,
+    familyBusinessWealthTaxExemptionConfirmed: true,
+    familyBusinessBeneficiaryEligibilityConfirmed: true,
+    specialAssetsMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true,
+  });
+  near(r.specialReduction, 99_000, "Reducción empresa familiar 99 %");
+  near(r.taxableBase, 51_000, "Base tras reducción familiar y empresarial");
+});
+
+Deno.test("Cantabria ISD: empresa familiar inter vivos requiere donante de 65 años o incapacidad absoluta", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "donation", group: "IV", taxableAcquisition: 100_000,
+    preExistingWealth: 0, familyBusinessValue: 100_000, donorAgeAtDevengo: 65,
+    donationRecipientEligibilityConfirmed: true, familyBusinessWealthTaxExemptionConfirmed: true,
+    specialAssetsMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true,
+  });
+  near(r.specialReduction, 99_000, "Reducción empresa familiar inter vivos");
+  near(r.taxableBase, 1_000, "Base liquidable");
+});
+
+Deno.test("Cantabria ISD: donación de patrimonio histórico aplica 95 % a cónyuge o descendiente", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "donation", group: "II", taxableAcquisition: 100_000,
+    preExistingWealth: 0, historicHeritageValue: 100_000,
+    historicHeritageEligibilityConfirmed: true, donorAgeAtDevengo: 65,
+    donationRecipientEligibilityConfirmed: true, familyBusinessWealthTaxExemptionConfirmed: true,
+    specialAssetsMaintainedFiveYears: true, specialAssetsNoSubstantialDisposal: true,
+  });
+  near(r.specialReduction, 95_000, "Reducción histórica inter vivos");
+  near(r.taxableBase, 5_000, "Base liquidable");
+});
+
+Deno.test("Cantabria ISD: bloquea empresa familiar si no se acredita mantenimiento quinquenal", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 200_000,
+      preExistingWealth: 0, familyBusinessValue: 100_000,
+      familyBusinessWealthTaxExemptionConfirmed: true,
+      familyBusinessBeneficiaryEligibilityConfirmed: true,
+      specialAssetsMaintainedFiveYears: false, specialAssetsNoSubstantialDisposal: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de mantenimiento.");
 });
