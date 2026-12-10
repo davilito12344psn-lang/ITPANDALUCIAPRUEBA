@@ -8,6 +8,7 @@ on:
       - 'calculadora-itp-viviendas.html'
       - 'calculadora-itp-viviendas-server.js'
       - '.github/workflows/castilla-la-mancha-housing-validation.yml'
+      - 'scripts/clm/**'
   pull_request:
     branches: [main]
     paths:
@@ -34,3 +35,23 @@ jobs:
         run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Run Castilla-La Mancha regression tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
+
+  extract-official-territorial-catalog:
+    name: Extract official CLM territorial attributes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Retrieve all ArcGIS records with pagination
+        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts scripts/clm/fetch-arcgis-itp-catalog.ts
+      - name: Upload source snapshot for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: clm-arcgis-itp-attributes
+          path: artifacts/clm-arcgis-itp-attributes.json
+          if-no-files-found: error
+          retention-days: 14
