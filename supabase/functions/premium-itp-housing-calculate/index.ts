@@ -204,13 +204,13 @@ function calc(x:Record<string,unknown>){
     reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
   }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="family"&&canariasFamilyTitle&&familyIncomeOk){
     tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al 6,5 %.";
+    reason="Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
   }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="disability65"&&canariasDisabilityProof&&dependentIncomeOk){
     tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al 6,5 %.";
+    reason="Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
   }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="singleParent"&&canariasSingleParentTitle&&dependentIncomeOk){
     tax=mixedRate(.01,share);
-    reason="Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al 6,5 %.";
+    reason="Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
   }
   if(use==="habitual"&&profile==="family"&&canariasFamilyTitle&&!familyIncomeOk)reason+=" No se aplica el 1 % de familia numerosa: falta acreditar la renta dentro del límite legal.";
   if(use==="habitual"&&profile==="disability65"&&canariasDisabilityProof&&!dependentIncomeOk)reason+=" No se aplica el 1 % por discapacidad: falta acreditar la renta dentro del límite legal.";
