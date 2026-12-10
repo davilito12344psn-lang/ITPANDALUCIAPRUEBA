@@ -416,6 +416,7 @@ Se ha incorporado a la rama `work/cantabria-ajd-engine-current`:
 - Discapacidad: 50.000 € para grado 33–64 % y 200.000 € para grado igual o superior al 65 %.
 - Coeficientes multiplicadores por grupo de parentesco y patrimonio preexistente, con corrección del salto entre tramos.
 - Bonificación autonómica del 100 % mortis causa para grupos I/II; 50 % para grupo III de segundo grado por consanguinidad; 100 % inter vivos para grupos I/II.
+- Deducción de la tasa de valoración previa del artículo 8.4, con los mismos controles de pago, no devolución, identidad del sujeto pasivo, valor declarado, competencia/rendimiento de Cantabria, vigencia de valoración y deuda mínima.
 
 ### Salvaguardas
 - Exige confirmar que Cantabria es la comunidad competente conforme a las reglas de conexión del ISD y que existe fecha de devengo.
@@ -423,9 +424,10 @@ Se ha incorporado a la rama `work/cantabria-ajd-engine-current`:
 - Bloquea supuestos especiales no modelados, en vez de calcular una cuota potencialmente errónea.
 - La adquisición sujeta a gravamen se trata separadamente del seguro de vida, que se añade una sola vez y puede generar su reducción específica.
 - La fecha de devengo debe llegar en formato ISO `AAAA-MM-DD`.
+- La deducción de tasa previa solo se aplica si se acreditan todos los requisitos del artículo 8.4 y la deuda neta antes de deducir es igual o superior a la tasa pagada.
 
 ### Validación y límites
-Workflow `Cantabria ISD - pruebas de regresión`, PR run `48478764938`, commit `b90b9a028f4865d4cc08ae915f6d98b82850d366`: **type-check correcto; 13 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
+Workflow `Cantabria ISD - pruebas de regresión`, PR run `48479765181`, commit `a0c053389106fdb78c79f00ef89c525fbf357407`: **type-check correcto; 15 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
 
 **No incluye todavía** empresa familiar, vivienda habitual, patrimonio histórico/protegido, aportaciones a patrimonios protegidos, acumulaciones, usufructos ni situaciones internacionales. Estos supuestos se bloquean.
 
@@ -491,7 +493,7 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - ITP vivienda Premium: `premium-itp-housing-calculate/index.ts` ya no confía en `cantabriaRuralListed` enviado por el cliente; consulta el listado oficial en servidor mediante nombre del municipio y fecha de devengo.
 - AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
-- ISD: type-check correcto y 13 pruebas superadas / 0 fallidas.
+- ISD: type-check correcto y 15 pruebas superadas / 0 fallidas.
 - AJD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
 - Security audit PR: SUCCESS (run `48479274268`). CodeQL PR: SUCCESS (run `48479274243`).
