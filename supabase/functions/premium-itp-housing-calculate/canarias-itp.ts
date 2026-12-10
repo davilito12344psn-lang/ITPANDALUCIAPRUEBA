@@ -9,7 +9,6 @@ export interface CanariasHousingInput {
   canariasPriorHomeSold: boolean;
   canariasMinimumFamily: number;
   canariasIncome: number;
-  canariasSavingsIncome: number;
   canariasFamilyExtra: number;
   canariasFamilyTitle: boolean;
   canariasVpoCertificate: boolean;
@@ -32,7 +31,7 @@ export interface CanariasHousingResult {
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
     date, base, use, profile, eligibleBuyerShare, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
-    canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
+    canariasMinimumFamily, canariasIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
   } = x;
@@ -80,7 +79,6 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
-    const bonusIncomeTotal = canariasIncome + canariasSavingsIncome;
     const bonusAgeOk = age > 0 && age <= 40 && canariasIncome >= 0 && canariasIncome <= bonusIncomeLimit;
     if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
