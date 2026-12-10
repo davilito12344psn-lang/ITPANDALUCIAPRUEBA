@@ -2,8 +2,26 @@
 "use strict";
 const prices={particular:{label:"Particular",monthly:3.50,yearly:42.00},premium:{label:"Premium",monthly:6.29,yearly:69.19},autonomo:{label:"Autónomo",monthly:12.99,yearly:129.90},profesional:{label:"Profesional",monthly:22.00,yearly:242.00},gestoria:{label:"Gestoría",monthly:35.00,yearly:385.00}};
 const euro=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
+let cartPlan=null;
+function setupCart(){
+ const content=document.getElementById("cart-content"),controls=document.getElementById("cart-controls"),period=document.getElementById("cart-period"),total=document.getElementById("cart-total"),summary=document.getElementById("checkout-summary");
+ if(!content||!controls)return;
+ const render=()=>{
+  if(!cartPlan){content.innerHTML='<div class="cart-empty">Tu carrito está vacío. Añade un plan para continuar.</div>';controls.hidden=true;summary.innerHTML='<p>Selecciona un plan en el carrito para ver aquí el resumen.</p>';return;}
+  const p=prices[cartPlan],annual=period.value==="yearly",amount=annual?p.yearly:p.monthly,frequency=annual?"año":"mes";
+  content.innerHTML='<div class="cart-line"><div><strong>'+p.label+'</strong><small>Suscripción '+(annual?"anual":"mensual")+'</small></div><strong>'+euro(amount)+' / '+frequency+'</strong></div>';
+  total.textContent=euro(amount)+(annual?" / año":" / mes");
+  controls.hidden=false;
+  summary.innerHTML='<p><b>Plan:</b> '+p.label+'</p><p><b>Periodicidad:</b> '+(annual?"Anual":"Mensual")+'</p><p><b>Total orientativo:</b> '+euro(amount)+'</p><p><small>Compra de demostración. No se realizará ningún cargo.</small></p>';
+ };
+ document.querySelectorAll(".plan-select").forEach(button=>button.addEventListener("click",()=>{cartPlan=button.dataset.plan;period.value="monthly";render();document.getElementById("carrito").scrollIntoView({behavior:"smooth",block:"center"});}));
+ period.addEventListener("change",render);
+ document.getElementById("cart-clear").addEventListener("click",()=>{cartPlan=null;render();});
+ document.getElementById("cart-checkout").addEventListener("click",()=>{document.getElementById("pasarela").scrollIntoView({behavior:"smooth",block:"start"});});
+ render();
+}
 function init(){
- const form=document.getElementById("plan-request-form");if(!form)return;
+ setupCart();\n const form=document.getElementById("plan-request-form");if(!form)return;
  const plan=document.getElementById("plan-request-plan"),period=document.getElementById("plan-request-period"),price=document.getElementById("plan-request-price"),status=document.getElementById("plan-request-status"),submit=document.getElementById("plan-request-submit");
  const refresh=()=>{const p=prices[plan.value];const annual=period.value==="yearly";price.textContent=p.label+" · "+euro(annual?p.yearly:p.monthly)+(annual?" al año":" al mes");};
  plan.addEventListener("change",refresh);period.addEventListener("change",refresh);refresh();
