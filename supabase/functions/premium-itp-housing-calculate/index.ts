@@ -121,9 +121,7 @@ function calc(x:Record<string,unknown>){
   const balearicTax=(rate:number)=>Math.round(reducedBase*rate*100)/100+Math.round(excessBase*.08*100)/100;
   const balearicAge=age>0&&age<30;
   const balearicDisability=profile==="disability33to65"||profile==="disability65";
-  const declaredFullPropertyPrice=balearicOwnership>0&&agreedPrice>0?agreedPrice*100/balearicOwnership:0;
-  const mortgageReferenceBase=referenceValue>0?Math.max(totalPropertyValue,declaredFullPropertyPrice):appraisalValue;
-  const balearicMortgageOk=mortgageReferenceBase>0&&balearicMortgage+0.01>=mortgageReferenceBase*.60;
+  const balearicMortgageOk=appraisalValue>0&&balearicMortgage+0.01>=appraisalValue*.60;
   const meanRate=balearicMeanRate(totalPropertyValue);
   tax=base*meanRate;
   reason="Tipo medio general balear calculado sobre el valor total del inmueble y aplicado a la base imponible del adquirente; tarifa 8 %, 9 %, 10 %, 12 % y 13 % por tramos.";
@@ -135,7 +133,7 @@ function calc(x:Record<string,unknown>){
     const balearicOk=use==="habitual"&&(balearicAge||balearicDisability)&&firstHome&&balearicOwnership>=50&&totalPropertyValue<=islandLimit&&balearicResident&&balearicNoHome&&balearicIncome>=0&&balearicIncome<=(balearicJoint?84480:52800)&&balearicMortgageOk&&balearicAllBuyers;
     if(balearicOk){
       tax=Math.round(excessBase*.08*100)/100;
-      reason="Bonificación autonómica del 100 % sobre la cuota correspondiente a los primeros 270.151,20 € de base; el exceso tributa al 8 %. Requiere primera vivienda habitual, adquirente menor de 30 años o discapacidad ≥33 %, adquisición de al menos el 50 % de la plena propiedad, residencia previa en Illes Balears durante tres años, no ser titular de otro derecho sobre otra vivienda en porcentaje ≥50 %, límites de base imponible IRPF y préstamo hipotecario ≥60 % del valor de referencia/precio declarado (o tasación si no hay valor de referencia). Art. 14 quater y DA 5.ª.";
+      reason="Bonificación autonómica del 100 % sobre la cuota correspondiente a los primeros 270.151,20 € de base; el exceso tributa al 8 %. Requiere primera vivienda habitual, adquirente menor de 30 años o discapacidad ≥33 %, adquisición de al menos el 50 % de la plena propiedad, residencia previa en Illes Balears durante tres años, no ser titular de otro derecho sobre otra vivienda en porcentaje ≥50 %, límites de base imponible IRPF y préstamo con garantía hipotecaria ≥60 % del valor de tasación de la vivienda. Art. 14 quater y DA 5.ª.";
     }else{
       const ownershipAndNoHome=use==="habitual"&&balearicOwnership>=50&&balearicNoHome&&balearicAllBuyers;
       const commonHome=ownershipAndNoHome&&totalPropertyValue<=islandLimit;
