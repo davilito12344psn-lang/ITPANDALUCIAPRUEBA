@@ -208,3 +208,5 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - Se excluye la cuenta propietaria del selector de cuentas modificables.
 - premium-access actualizado a v17: consulta las prestaciones desde el esquema private y solo entrega el catálogo completo a Propietario/Administrador con MFA AAL2; sin MFA no expone prestaciones administrativas.
 - Código fuente de premium-access v17, owner-dashboard v12 y owner-manage-member v14 sincronizado en supabase/functions del repositorio.
+- Nueva migración 20261210112029_restrict_service_access_rpc_to_authenticated_only: se revocó la ejecución anónima de public.puede_usar_servicio. Las páginas públicas y calculadoras gratuitas siguen siendo accesibles sin registro; el RPC detallado solo está disponible para sesiones autenticadas y service_role.
+- El aviso de Supabase sobre SECURITY DEFINER ejecutable por anon queda corregido para puede_usar_servicio. Permanecen avisos de funciones autenticadas que solo devuelven el plan/prestaciones del propio usuario o un booleano de autorización.
