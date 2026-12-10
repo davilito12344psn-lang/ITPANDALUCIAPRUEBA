@@ -1077,3 +1077,17 @@ La normativa aplicable debe fijarse mediante el punto de conexión del devengo a
 - Ley 3/2026 de la Comunidad de Madrid, BOE-A-2026-16019: https://www.boe.es/boe/dias/2026/07/23/pdfs/BOE-A-2026-16019.pdf
 
 **Estado:** requisitos jurídicos y datos necesarios documentados. Empresa familiar, participaciones y explotaciones agrarias permanecen bloqueadas hasta implementar captura y valoración individual y validar el punto de conexión autonómico.
+
+
+## 51. Verificación CI posterior a la implementación de discapacidad y ajustes de interfaz
+
+La ejecución **117** del workflow `ISD isolated tests` ha finalizado correctamente:
+- Run ID: `48493160479`
+- Commit probado: `f4fe31b4036fabb5a75e1f71fc9d870dd4c24562`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis de `sucesiones-donaciones.js`, comprobación de tipos de la Edge Function Premium y todas las suites unitarias incluidas en el workflow, entre ellas `inheritance-rules_test.ts` con los nuevos casos de discapacidad.
+- URL: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48493160479
+
+Este run incluye los cambios de lógica del motor gratuito y Premium, pruebas de discapacidad y cambios de HTML/CSS de la interfaz. El posterior trabajo de documentación de los apartados 48–50 no modifica código ejecutable.
+
+**Estado actualizado:** implementación de discapacidad y ajustes de interfaz superan el CI automatizado. Continúan pendientes las pruebas de navegador/DOM y las pruebas de integración autenticadas contra Edge Function en entorno de pruebas. No se ha desplegado ni fusionado.
