@@ -13,8 +13,8 @@ page.on("requestfailed", request => {
 try {
   const response = await page.goto("http://127.0.0.1:4173/calculadora-itp-viviendas.html", { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, "La página de ITP vivienda debe cargar correctamente");
-  await page.waitForSelector("#house-premium-region");
-  await page.waitForSelector("#house-premium-benefits-step");
+  await page.waitForSelector("#house-premium-region", { state: "attached" });
+  await page.waitForSelector("#house-premium-benefits-step", { state: "attached" });
 
   const toggle = page.locator("#house-premium-toggle");
   await toggle.click();
