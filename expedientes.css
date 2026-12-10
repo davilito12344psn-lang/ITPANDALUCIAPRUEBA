@@ -1,0 +1,31 @@
+.case-workspace{margin:24px 0;padding:18px 22px;background:#f8fafb;border:1px solid #cbd6dc;border-radius:18px;box-shadow:0 10px 28px rgba(20,40,52,.06)}
+.case-workspace>summary{cursor:pointer;color:#203746;font-weight:800;font-size:1.12rem;list-style:none}
+.case-workspace>summary::-webkit-details-marker{display:none}
+.case-workspace>summary:after{content:"＋";float:right;color:#9b7a42}
+.case-workspace[open]>summary:after{content:"−"}
+.case-workspace-body{padding-top:18px}
+.case-workspace-intro,.case-muted,.case-workflow-meta{color:#657580;font-size:.92rem}
+.case-create-panel{padding:18px;background:#fff;border:1px solid #dce4e8;border-radius:14px;margin:18px 0}
+.case-create-panel h3,.case-workflow-heading h3{margin-top:0}
+.case-workflow-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.case-workflow-list{display:grid;gap:16px}
+.case-workflow-card{background:#fff;border:1px solid #d7e0e5;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(20,40,52,.04)}
+.case-workflow-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.case-workflow-card h4{margin:0;color:#203746}
+.case-status{display:inline-flex;padding:4px 10px;border-radius:20px;background:#e8eef1;color:#294657;font-size:.82rem;font-weight:700}
+.case-workflow-summary{white-space:pre-wrap}
+.case-update-form,.case-message-compose{display:grid;gap:10px;margin-top:14px}
+.case-form-field{display:grid;gap:6px;font-weight:650;color:#354c5a}
+.case-form-field input,.case-form-field select,.case-form-field textarea,.case-message-compose textarea{width:100%;padding:11px 12px;border:1px solid #cbd6dc;border-radius:10px;font:inherit;background:#fff;color:#203746}
+.case-form-field textarea,.case-message-compose textarea{min-height:84px;resize:vertical}
+.case-conversation{margin-top:18px;padding-top:14px;border-top:1px solid #e1e8eb}
+.case-conversation h5{margin:0 0 10px;color:#294657;font-size:1rem}
+.case-message-list{display:grid;gap:8px}
+.case-message{max-width:90%;padding:10px 13px;border-radius:12px;background:#edf2f4}
+.case-message.is-mine{margin-left:auto;background:#e4efe8}
+.case-message-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.case-message small{display:block;margin-top:5px;color:#657580}
+.case-form-status{margin:0;font-size:.9rem}
+.case-form-status[data-type=error],.case-error{color:#a33}
+.case-form-status[data-type=success]{color:#26734a}
+@media(max-width:640px){.case-workspace{padding:14px}.case-message{max-width:100%}.case-workflow-card{padding:14px}}
