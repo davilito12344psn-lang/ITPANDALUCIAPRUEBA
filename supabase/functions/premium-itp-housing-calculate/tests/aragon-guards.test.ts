@@ -505,3 +505,25 @@ Deno.test("Aragón ofrece acceso directo al listado oficial de asentamientos 202
   assert(html.includes("ISDT oficial por asentamientos (valores 2021 vigentes, XLSX)"),
     "Debe mantenerse separado el ISDT 2021 vigente para evitar confundir año de clasificación y año del índice.");
 });
+
+
+Deno.test("Aragón incorpora modalidad AJD independiente con tipo general y bonificaciones legales", () => {
+  assert(source.includes('if(taxMode==="ajd"){'), "Debe existir una rama de cálculo AJD separada de TPO.");
+  assert(source.includes('x.vatFirstDelivery!==true'), "Debe exigir confirmación de primera entrega sujeta a IVA.");
+  assert(source.includes("const gross=base*.015;"), "El tipo general AJD aragonés debe ser del 1,5 %.");
+  assert(source.includes("const bonus=rural?.70:.60;"), "La bonificación familiar AJD debe ser 60 % ordinaria y 70 % rural.");
+  assert(source.includes("bonusFraction+=.30*aragonUnder35Share/100"), "Debe contemplar bonificación personal AJD del 30 % por edad.");
+  assert(source.includes("bonusFraction+=.30*aragonDisabilityShare/100"), "Debe contemplar bonificación personal AJD del 30 % por discapacidad.");
+  assert(source.includes("bonusFraction+=.30*aragonVawgShare/100"), "Debe contemplar bonificación personal AJD del 30 % por violencia de género.");
+  assert(source.includes("propertyValue<=100000"), "El límite de 100.000 € debe comprobarse sobre el inmueble total.");
+  assert(source.includes('return {status:"calculated",taxMode:"ajd"'), "La respuesta debe identificar expresamente la modalidad AJD.");
+});
+
+Deno.test("La interfaz y el cliente transmiten el modo AJD y la confirmación de primera entrega", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  const client = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas-server.js", import.meta.url));
+  assert(html.includes('id="house-premium-tax-mode"') && html.includes('value="ajd"'), "La interfaz debe permitir seleccionar AJD.");
+  assert(html.includes('id="house-premium-vat-first-delivery"'), "La interfaz debe exigir confirmación de primera entrega sujeta a IVA.");
+  assert(client.includes('taxMode: $("house-premium-tax-mode")?.value || "tpo"'), "El cliente debe enviar la modalidad elegida.");
+  assert(client.includes('vatFirstDelivery: $("house-premium-vat-first-delivery")?.checked === true'), "El cliente debe transmitir la confirmación IVA.");
+});
