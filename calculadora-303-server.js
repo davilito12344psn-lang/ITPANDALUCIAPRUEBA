@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  for (const id of ["sinActividad","fuelAdvanceEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
+  for (const id of ["sinActividad","fuelAdvanceEligible","importPendingEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
 
   const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
   async function post(payload) {
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
          investmentInputBase: n("investmentInputBase"), investmentInputQuota: n("investmentInputQuota"), importsBase: n("importsBase"), imports: n("imports"), importsInvestmentBase: n("importsInvestmentBase"), importsInvestmentQuota: n("importsInvestmentQuota"),
         euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentBase: n("euInvestmentBase"), euInvestmentQuota: n("euInvestmentQuota"), dedCorrectionBase: n("dedCorrectionBase"),
         dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
-        carry: n("carry"), importPending: n("importPending"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance"), fuelAdvanceEligible: checked("fuelAdvanceEligible")
+        carry: n("carry"), importPending: n("importPending"), importPendingEligible: checked("importPendingEligible"), art80Adjustment: n("art80Adjustment"), annualAdjustment: n("annualAdjustment"), fuelAdvance: n("fuelAdvance"), fuelAdvanceEligible: checked("fuelAdvanceEligible")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
