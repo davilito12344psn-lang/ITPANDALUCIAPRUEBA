@@ -689,3 +689,56 @@ Se añade una prueba específica de coincidencia en el mismo día. La precisión
 ### Verificación de coincidencias en la misma fecha (run 72)
 
 GitHub Actions run 48488004986 terminó correctamente: comprobación sintáctica de JavaScript y tipado de la Edge Function superados; **25 pruebas superadas, 0 fallidas**. Se incluye el caso de operaciones coincidentes en la misma fecha natural, bloqueadas por falta de precisión horaria.
+
+
+## 43. Modelo técnico de acumulación del artículo 30 LISD: especificación y motor aislado
+
+### 43.1 Regla legal aplicable
+
+El artículo 30 vigente de la Ley 29/1987 establece:
+- Acumulación de donaciones y transmisiones inter vivos equiparables del mismo transmitente al mismo adquirente dentro de tres años.
+- Aplicación a la base liquidable de la adquisición actual del tipo medio correspondiente a la base liquidable teórica del conjunto.
+- Extensión a las adquisiciones inter vivos acumulables a la sucesión del transmitente/causante cuando entre ambas no medien más de cuatro años.
+- La base liquidable teórica comprende las bases liquidables anteriores y la base liquidable de la adquisición actual.
+
+El cálculo no debe sustituirse por sumar cuotas antiguas ni por deducir automáticamente el impuesto pagado en las liquidaciones previas. La resolución del TEAC consultada explica que el mecanismo de tipo medio de la redacción vigente sustituyó el sistema anterior de deducción de cuotas; los artículos 60 y 61 del Reglamento conservan texto que refleja el sistema previo y no debe copiarse de forma automática contra el artículo 30 actual.
+
+### 43.2 Fórmula aislada implementada
+
+Se ha creado `accumulation.ts` con importes enteros en céntimos:
+1. Sumar las bases liquidables acreditadas de las operaciones anteriores acumulables.
+2. Añadir la base liquidable de la adquisición actual.
+3. Aplicar la tarifa andaluza a esa base liquidable teórica.
+4. Aplicar el coeficiente andaluz de parentesco correspondiente (1,0 / 1,5 / 1,9) a la cuota teórica.
+5. Dividir la cuota tributaria teórica entre la base liquidable teórica y expresar el tipo medio porcentual con dos decimales.
+6. Aplicar ese tipo medio únicamente a la base liquidable de la adquisición actual.
+
+La bonificación autonómica que corresponda a la adquisición actual se aplica después, sobre la cuota actual resultante, no reduciendo la base liquidable teórica.
+
+### 43.3 Datos que deben acreditarse
+
+El historial previo actual solo recoge un valor/base fiscal orientativo. Ese importe no equivale necesariamente a la base liquidable de la autoliquidación anterior. Antes de activar la acumulación en la calculadora deben añadirse, por cada operación:
+- base liquidable efectivamente determinada en la liquidación anterior;
+- identificación interna del transmitente y adquirente;
+- fecha de devengo y naturaleza jurídica;
+- para el umbral documental del artículo 40 andaluz, importe/base que corresponda computar según ese precepto, con su clasificación documental independiente.
+
+Si no se conoce o no se puede acreditar la base liquidable anterior, el caso debe seguir bloqueado y derivarse a revisión. No debe inferirse a partir del valor del bien, base imponible o cuota ingresada.
+
+### 43.4 Separación de regímenes
+
+La acumulación del artículo 30 LISD y el cómputo del umbral de 5.000 euros del artículo 40 de la Ley 5/2021 son cálculos distintos:
+- el artículo 30 opera con bases liquidables anteriores y actuales para obtener un tipo medio;
+- el artículo 40 utiliza su propio criterio de cómputo de negocios gratuitos previos y exclusiones documentales para la bonificación.
+
+Una operación puede ser acumulable a efectos del artículo 30 y tener un tratamiento diferente en el subtotal documental del artículo 40. No se deben reutilizar indistintamente los importes de ambos cálculos.
+
+### 43.5 Estado y límites de la entrega
+
+**Estado: motor aritmético aislado creado y cubierto por pruebas; integración con el historial, el cálculo gratuito y la Edge Function todavía pendiente.**
+
+Archivos nuevos:
+- `supabase/functions/premium-isd-calculate/accumulation.ts`
+- `supabase/functions/premium-isd-calculate/accumulation_test.ts`
+
+El workflow de pruebas ISD se ha ampliado para ejecutar la nueva suite. La creación del motor aislado no elimina los bloqueos existentes ni habilita todavía la liquidación automática de operaciones acumuladas. No se ha desplegado ni se ha modificado producción.
