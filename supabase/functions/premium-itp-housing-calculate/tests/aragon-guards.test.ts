@@ -214,7 +214,7 @@ Deno.test("Aragón limita las bonificaciones personales al valor total máximo d
 });
 
 Deno.test("Aragón calcula el umbral de renta de familias numerosas con el incremento legal por hijos", () => {
-  assert(source.includes("const familyLimit=(35000+6000*Math.max(0,aragonFamilyExtra));"),
+  assert(source.includes("const familyLimit=35000+6000*Math.max(0,aragonFamilyExtra);"),
     "Debe existir el límite de 35.000 € más 6.000 € por cada hijo que exceda el mínimo legal.");
   const calculate = (extra: number) => 35000 + 6000 * Math.max(0, extra);
   assert(calculate(0) === 35000, "Sin hijos adicionales el límite es 35.000 €.");
