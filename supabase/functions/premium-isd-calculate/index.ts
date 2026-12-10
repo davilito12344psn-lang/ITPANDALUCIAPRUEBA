@@ -140,7 +140,7 @@ Deno.serve(async(req:Request)=>{
      recipientReceivesFullOwnership:x.housingPropertyFullOwnership===true,
      propertyInAndalusia:x.housingPropertyInAndalusia===true,
      propertyBecomesRecipientHabitualResidence:x.housingPropertyHabitualUse===true,
-     publicDeed:publicDeed&&x.housingPropertyPublicDeed===true,
+     publicDeed:x.publicDeed===true&&x.housingPropertyPublicDeed===true,
      publicDeedStatesHabitualUseAndThreeYearCommitment:x.housingPropertyDeedCommitment===true,
      recipientMaintainsHabitualResidenceForThreeYears:x.housingPropertyMaintenance===true,
     });
