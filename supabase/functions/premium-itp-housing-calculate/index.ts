@@ -143,19 +143,19 @@ function calc(x:Record<string,unknown>){
       const singleParentLimit=balearicFamilyPropertyLimit(date,balearicIsland,balearicFamilySpecial);
       if(use==="habitual"&&profile==="family"&&balearicFamilyProof&&ownershipAndNoHome&&totalPropertyValue<=familyEnhancedLimit){
         tax=balearicTax(.02);
-        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para familia numerosa con título oficial y convivencia con los hijos; vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda y límite territorial específico según fecha (incluido el incremento legal del 15 % cuando corresponda). Art. 10.d).3.º y DA 5.ª.";
+        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para familia numerosa con título oficial y convivencia con los hijos; vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda, mantenimiento como habitual durante el plazo legal (regla general de tres años) y límite territorial específico según fecha (incluido el incremento legal del 15 % cuando corresponda). Art. 10.d).3.º y DA 5.ª.";
       }else if(use==="habitual"&&profile==="singleParent"&&balearicFamilyProof&&ownershipAndNoHome&&totalPropertyValue<=singleParentLimit){
         tax=balearicTax(.02);
-        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para familia monoparental acreditada; se aplica el límite territorial específico de su categoría y fecha (la categoría general no disfruta del incremento del 15 %). Art. 10.d).3.º y DA 5.ª.";
+        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para familia monoparental acreditada; se exige mantenimiento como vivienda habitual durante el plazo legal (regla general de tres años) y se aplica el límite territorial específico de su categoría y fecha (la categoría general no disfruta del incremento del 15 %). Art. 10.d).3.º y DA 5.ª.";
       }else if(use==="habitual"&&balearicHabitualThreeYears&&firstHome&&totalPropertyValue<=islandLimit&&balearicOwnership>=50&&balearicNoHome&&balearicAllBuyers&&(age>0&&age<36)){
         tax=balearicTax(.02);
-        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para primera vivienda habitual de adquirente menor de 36 años, con adquisición ≥50 %, ausencia de otra vivienda y límite territorial según isla y fecha. Art. 10.d).1.º y DA 5.ª.";
+        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para primera vivienda habitual de adquirente menor de 36 años, con adquisición ≥50 %, ausencia de otra vivienda, mantenimiento como habitual durante el plazo legal (regla general de tres años) y límite territorial según isla y fecha. Art. 10.d).1.º y DA 5.ª.";
       }else if(use==="habitual"&&balearicHabitualThreeYears&&totalPropertyValue<=islandLimit&&balearicOwnership>=50&&balearicNoHome&&balearicAllBuyers&&balearicDependentDisability){
         tax=balearicTax(.02);
-        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso por derecho al mínimo por discapacidad de ascendiente o descendiente en IRPF, con vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda y límite territorial según isla y fecha. Art. 10.d).2.º y DA 5.ª.";
+        reason="Tipo reducido balear del 2 % sobre los primeros 270.151,20 € y 8 % sobre el exceso por derecho al mínimo por discapacidad de ascendiente o descendiente en IRPF, con vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda, mantenimiento como habitual durante el plazo legal (regla general de tres años) y límite territorial según isla y fecha. Art. 10.d).2.º y DA 5.ª.";
       }else if(commonHome){
         tax=balearicTax(.04);
-        reason="Tipo reducido balear del 4 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda y límite territorial según isla y fecha. Art. 10.c) y DA 5.ª.";
+        reason="Tipo reducido balear del 4 % sobre los primeros 270.151,20 € y 8 % sobre el exceso para vivienda habitual, adquisición ≥50 %, ausencia de otra vivienda, mantenimiento como habitual durante el plazo legal (regla general de tres años) y límite territorial según isla y fecha. Art. 10.c) y DA 5.ª.";
       }else if(use==="habitual"){
         reason+=". No se aplica un tipo reducido ni la bonificación del 100 %: verifica el valor total del inmueble, la isla y fecha, titularidad adquirida, ausencia de otra vivienda y requisitos personales/familiares.";
       }
