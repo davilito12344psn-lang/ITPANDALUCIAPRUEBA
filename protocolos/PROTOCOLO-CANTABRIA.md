@@ -489,14 +489,18 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 ### Integración y validación técnica
 - ITP vivienda Premium: `premium-itp-housing-calculate/index.ts` ya no confía en `cantabriaRuralListed` enviado por el cliente; consulta el listado oficial en servidor mediante nombre del municipio y fecha de devengo.
 - AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
-- Listado: 5 pruebas superadas / 0 fallidas.
-- AJD: 16 pruebas superadas / 0 fallidas.
+- Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
+- ISD: type-check correcto y 13 pruebas superadas / 0 fallidas.
+- AJD: type-check correcto y 23 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
+- Security audit PR: SUCCESS. CodeQL PR se está ejecutando para la revisión final.
 
 Evidencia GitHub Actions:
-- `Cantabria - listado oficial de despoblamiento`, run `48477337272`.
-- `Cantabria AJD - pruebas de regresión`, run `48477363502`.
-- `Cantabria ITP vivienda Premium - validación`, run `48477433646`.
+- `Cantabria - listado oficial de despoblamiento`, run `48478764955`.
+- `Cantabria ISD - pruebas de regresión`, run `48478764938`.
+- `Cantabria AJD - pruebas de regresión`, run `48478764910`.
+- `Cantabria ITP vivienda Premium - validación`, run `48478764968`.
+- `Security audit`, run `48478765016`.
 
 Fuentes oficiales:
 - Orden PRE/1/2025 y anexo: BOC 03/01/2025, CVE-2025-29; copia de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
