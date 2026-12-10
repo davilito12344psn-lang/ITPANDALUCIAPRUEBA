@@ -927,3 +927,11 @@ test("Aragón 2025: guardería rechaza descendiente sin mínimo, renta alta y ed
   assert.match(edge, /net>=35000/);
   assert.match(edge, /!childrenEligible/);
 });
+
+test("Aragón 2025: validación de renta de guardería se ejecuta después de declarar net", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const netDeclaration = edge.indexOf("const net=round2(Math.max(0,rnt-otherExpenses))");
+  const daycareIncomeValidation = edge.indexOf("aragonDaycareExpenses>0&&net>=35000");
+  assert.ok(netDeclaration >= 0);
+  assert.ok(daycareIncomeValidation > netDeclaration);
+});
