@@ -118,6 +118,7 @@ Deno.serve(async (req: Request) => {
 
     const professional = flag(x.professional);
     const ceuta = flag(x.ceuta);
+    const melilla = flag(x.melilla);
     const palma = flag(x.palma);
     const priorPaymentsRefunded = flag(x.priorPaymentsRefunded);
     const priorDiffNegative = flag(x.priorDiffNegative);
@@ -167,7 +168,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const palmaEligible = year === 2026 && quarter >= 3 && palma;
-    if (ceuta || palmaEligible) installment *= 0.4;
+    if (ceuta || melilla || palmaEligible) installment *= 0.4;
     const lowIncomeReduction = prevNetProvided
       ? prevNet <= 9000 ? 100 : prevNet <= 10000 ? 75 : prevNet <= 11000 ? 50 : prevNet <= 12000 ? 25 : 0
       : 0;
