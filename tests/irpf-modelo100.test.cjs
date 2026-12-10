@@ -290,5 +290,5 @@ test("Andalucía: inversión general y universitaria usa porcentajes y límites 
   assert.match(edge, /andaluciaSharesGeneralAmounts>0&&!andaluciaSharesGeneralEligible/);
   assert.match(edge, /andaluciaSharesUniversityAmounts>0&&\(!andaluciaSharesGeneralEligible\|\|!andaluciaSharesUniversityEligible\)/);
   assert.match(client, /andaluciaSharesGeneralAmounts: num\("andalucia-shares-general"\)/);
-  assert.match(html, /sociedad haya sido creada o participada por una universidad/);
+  assert.match(html, /sociedades creadas o participadas por universidades/);
 });
