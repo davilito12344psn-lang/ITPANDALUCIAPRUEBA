@@ -4,7 +4,7 @@
 - Repositorio: `davilito12344psn-lang/ITPANDALUCIAPRUEBA`
 - Rama de referencia revisada: `main`
 - Commit raíz observado: `58f08ccc1f8e00e6469b343c9b61be73a159ac21`
-- Rama documental de auditoría: `audit/sociedades-protocolo-20261210`
+- Rama documental de auditoría: `audit/sociedades-prorrateo-periodos-20261210`
 - Estado: revisión estática inicial; no equivale a certificación ni a prueba de producción.
 
 ## 1. Inventario localizado
