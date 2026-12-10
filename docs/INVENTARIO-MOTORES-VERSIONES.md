@@ -2,9 +2,10 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Fecha de inventario:** 10/12/2026  
-**Rama inspeccionada:** `main`  
-**Commit base inspeccionado:** `9ee92cc3e90d82a237a809ed41194d6f4a9e8098`  
-**Estado:** inventario inicial; no equivale a certificación funcional ni a auditoría normativa.
+**Rama de documentación:** `docs/inventario-versiones-motores-2026-12`  
+**Commit base inicial:** `9ee92cc3e90d82a237a809ed41194d6f4a9e8098`  
+**Último `main` comprobado:** `8bac705487c306963e87a1d4da9cd2301a9d0daa` (10/12/2026 04:00:50 UTC).  
+**Estado:** inventario técnico contrastado con el estado remoto de Supabase; no equivale a certificación funcional ni a auditoría normativa.
 
 ## 1. Criterio de versionado
 
@@ -111,3 +112,71 @@ Adoptar SemVer por motor, sin asignar números retroactivos hasta que cada respo
 ---
 
 **Regla de control:** ningún agente debe cambiar la versión de otro motor ni declarar una versión validada sin evidencia, pruebas y revisión del responsable correspondiente.
+
+
+## 9. Verificación remota de Supabase (10/12/2026)
+
+Consulta directa del proyecto remoto `mlfdqdroqtzptfjbgbjt`: **23 Edge Functions con estado ACTIVE**. Las versiones siguientes son los contadores de despliegue que devuelve Supabase; no son versiones SemVer del motor ni certifican su corrección fiscal.
+
+| Función desplegada | Versión remota | verify_jwt |
+|---|---:|---|
+| `admin-moderation` | 1 | Sí |
+| `boe-modelo303-monitor` | 5 | No |
+| `extranjeria-premium` | 33 | Sí |
+| `extract-premium-document` | 7 | Sí |
+| `itprf-site-assistant` | 9 | No |
+| `legal-normative-monitor` | 11 | No |
+| `legal-review-admin` | 12 | Sí |
+| `map-premium-document-fields` | 5 | Sí |
+| `notify-owner` | 11 | Sí |
+| `official-tax-pages-monitor` | 2 | No |
+| `owner-manage-member` | 6 | Sí |
+| `premium-access` | 10 | Sí |
+| `premium-irpf-calculate` | 7 | Sí |
+| `premium-isd-calculate` | 12 | Sí |
+| `premium-itp-calculate` | 37 | Sí |
+| `premium-itp-housing-calculate` | 185 | Sí |
+| `premium-itp-vehicle-lookup` | 1 | Sí |
+| `premium-modelo130-calculate` | 7 | Sí |
+| `premium-modelo202-calculate` | 8 | Sí |
+| `premium-modelo303-calculate` | 9 | Sí |
+| `premium-modulos-calculate` | 7 | Sí |
+| `premium-sociedades-calculate` | 12 | Sí |
+| `site-activity` | 2 | Sí |
+
+### Diferencia entre repositorio y producción
+
+El inventario inicial encontró 18 directorios de funciones en el repositorio. La consulta remota devuelve 23 funciones activas. Cinco nombres desplegados que no figuraban en aquella lista inicial son:
+
+- `boe-modelo303-monitor` (v5)
+- `official-tax-pages-monitor` (v2)
+- `premium-itp-vehicle-lookup` (v1)
+- `legal-normative-monitor` (v11)
+- `site-activity` (v2)
+
+Esta diferencia requiere conciliación con el árbol actual de `supabase/functions/`; no se presupone que los despliegues remotos estén sincronizados con `main`. El estado ACTIVE y el contador de versión se obtuvieron de la API de gestión de Supabase. `verify_jwt=No` no significa automáticamente que la función sea insegura: debe revisarse su autenticación interna y su exposición antes de emitir una conclusión.
+
+## 10. Verificación de GitHub Actions y GitHub Pages
+
+- Último commit observado en `main`: `8bac705487c306963e87a1d4da9cd2301a9d0daa`, mensaje `Add Premium BOE 2026 vehicle price lookup`.
+- En ese commit, los workflows `ITP Vehículos Premium` y `Security audit` finalizaron con resultado `success`.
+- `CodeQL security analysis` seguía `in_progress` en el momento de la consulta.
+- Para el commit del inventario `bb053265b2888ee8a1b8c0f3e5ead88d70fe6770`, los workflows `CodeQL security analysis` y `Security audit` asociados a `pull_request` finalizaron con `success`.
+- No se ha obtenido evidencia concluyente del deployment de GitHub Pages ni del SHA exacto publicado. El endpoint de la página pública no pudo recuperarse en esta comprobación y los workflows consultados no proporcionaron un despliegue Pages asociado. Por tanto, **versión/SHA publicado en Pages: pendiente de verificar**. No debe equipararse automáticamente con el último commit de `main`.
+
+## 11. Criterio de interpretación de versiones remotas
+
+1. El contador de Supabase identifica una revisión de despliegue de una Edge Function concreta.
+2. El hash SHA-256 devuelto por Supabase identifica el contenido desplegado; debe conservarse como huella técnica junto con la fecha de consulta.
+3. El contador remoto no es SemVer ni demuestra que el motor supere pruebas fiscales.
+4. La versión funcional SemVer seguirá como **No declarada** hasta que exista responsable, alcance, pruebas reproducibles y aprobación.
+5. No se ha desplegado, modificado ni eliminado ninguna función durante esta auditoría.
+
+## 12. Próximas verificaciones pendientes
+
+1. Conciliar las 23 funciones remotas con los directorios y commits actuales de `supabase/functions/`.
+2. Identificar el SHA efectivamente publicado por GitHub Pages mediante su historial de deployments o workflow específico.
+3. Obtener y registrar SHA-256, versión remota y fecha de cada función en una instantánea fechada.
+4. Revisar la autenticación interna de las cinco funciones con `verify_jwt=false` antes de valorar su exposición.
+5. Definir pruebas por motor y asignar SemVer solo con aprobación de su responsable.
+6. No fusionar este PR ni desplegar cambios sin revisión y autorización correspondiente.
