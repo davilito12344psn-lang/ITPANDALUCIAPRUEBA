@@ -203,6 +203,7 @@ Deno.test("Cantabria AJD: parque empresarial aplica 0,1 % con más de 100 empleo
   const r = calculateCantabriaAjd({
     qualifiesForVariableNotarialAjd: true,
     document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
+    reducedRateRequestedInDeed: true,
     qualifyingIndustrialPark: true, companyEstablishedInPark: true,
     productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
     vatExemptionWaiverInDeed: false, directJobsExpectedWithinTwoYears: 101, employmentIncreasePercent: 10, swornStatementForMoreThan100Jobs: true,
