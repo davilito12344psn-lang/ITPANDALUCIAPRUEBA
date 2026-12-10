@@ -44,7 +44,7 @@ Deno.serve(async(req:Request)=>{
     insurance:n(x.insurance,"seguros de vida"),
     householdReviewed:x.householdReviewed===true,
     ownershipReviewed:x.estateOwnershipReviewed===true,
-    group,
+    group:group as "I"|"II"|"III"|"IV",
    });
    estateBeforeLegacies=result.mass;
    mass=result.mass;
