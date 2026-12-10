@@ -485,3 +485,16 @@ Los hitos son candidatos históricos, no versiones funcionales asignadas. Se man
 ## 31. Protocolo de simulación del detector
 
 Se ha definido el protocolo documental de simulación e idempotencia en [PROTOCOLO-SIMULACION-DETECTOR-VERSIONES.md](PROTOCOLO-SIMULACION-DETECTOR-VERSIONES.md), con 14 casos esperados y reglas para bloquear componentes ambiguos, pruebas fallidas, cambios de caché y procedencia incompleta. Es una especificación, no una simulación ejecutada. El detector y la automatización siguen sin implementarse y desactivados.
+
+
+## 32. Propiedad de componentes mixtos: casos, comunicaciones y shell
+
+La revisión de fuentes y migraciones de `main` ha separado gestión de expedientes de custodia documental, y conversaciones prioritarias de entrega de correo. Se documenta en [DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md](DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md).
+
+Códigos candidatos sujetos a aprobación: `PLAT-CASE` (casos y expedientes), `PLAT-COMMS` (conversaciones prioritarias), `PLAT-SHELL` (utilidades globales), `LEGAL-AGR` (orientación agraria) y `BIZ-START` (puesta en marcha empresarial). No se incorporan aún como motores activos ni reciben sufijo de versión.
+
+## 33. Procedencia de los monitores desplegados
+
+La comprobación del árbol recursivo de `main` (220 rutas, sin truncamiento) no localiza fuente para `boe-modelo303-monitor`, `official-tax-pages-monitor` ni `legal-normative-monitor`. La búsqueda exacta de código tampoco devolvió coincidencias. Esto acredita que no se han localizado en el repositorio examinado, no que se haya comprobado su estado actual en Supabase.
+
+El detalle, las evidencias necesarias y la regla de exclusión del detector quedan en [PROCEDENCIA-MONITORES-DESPLEGADOS.md](PROCEDENCIA-MONITORES-DESPLEGADOS.md). Se mantiene `SOURCE_PROVENANCE_PENDING`: no modificar, borrar, reconstruir ni redeplegar esos monitores sin recuperar fuente y evidencia de origen.
