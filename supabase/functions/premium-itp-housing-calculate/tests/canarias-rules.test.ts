@@ -75,7 +75,7 @@ Deno.test("Canarias: la confirmación TPO es estricta, local al territorio y no 
   assert(blockStart >= 0 && blockEnd > blockStart, "El bloque específico de Canarias debe existir y estar bien delimitado.");
   assert(canariasBlock.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox"'), "La confirmación TPO debe estar dentro del bloque exclusivo de Canarias.");
   assert(!canariasBlock.includes('id="house-premium-canarias-tpo-confirmed" type="checkbox" checked'), "La confirmación TPO nunca debe aparecer premarcada.");
-  assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "Los controles de Canarias deben permanecer ocultos en el resto de territorios.");
+  assert(client.includes("fields.hidden = !isCanarias"), "Los controles de Canarias deben permanecer ocultos en el resto de territorios.");
   const regionGuard = engine.slice(engine.indexOf('if(region==="canarias"){'), engine.indexOf('case "canarias":'));
   assert(regionGuard.includes("if(!canariasTpoConfirmed)"), "La validación de confirmación TPO debe estar dentro de la condición exclusiva de Canarias.");
   assert(engine.includes("canariasTpoConfirmed=x.canariasTpoConfirmed===true"), 'El servidor no debe aceptar el texto "true" ni otros valores truthy como confirmación.');
@@ -116,7 +116,7 @@ Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cum
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de persona física y vivienda habitual debe comprender a todos los adquirentes.");
   assert(freeBlock.includes('id="house-canarias-free-all-buyers-property-rule"') && freeBlock.includes("Todos los adquirentes cumplen individualmente el requisito de titularidad previa"), "La titularidad previa debe comprobarse individualmente para todos los adquirentes en el cálculo gratuito.");
-  assert(freeBlock.includes('id="house-canarias-free-residence-commitment"') && freeBlock.includes("ocupación efectiva en un máximo de 12 meses") && freeBlock.includes("al menos 3 años"), "Free debe pedir un compromiso expreso de ocupación y permanencia para el tipo del 5 %.");
+  assert(freeBlock.includes('id="house-canarias-free-residence-commitment"') && freeBlock.includes("ocuparán efectivamente la vivienda en un máximo de 12 meses") && freeBlock.includes("al menos 3 años"), "Free debe pedir un compromiso expreso de ocupación y permanencia para el tipo del 5 %.");
   assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && !canariasFreeResidenceCommitment) result.note=') && freeCalculator.includes('"house-canarias-free-residence-commitment"'), "Sin compromiso temporal se conserva el 6,5 %, se explica la exclusión y se reinicia la casilla al limpiar.");
   assert(freeBlock.includes("Si algún adquirente no cumple este requisito"), "La interfaz debe derivar a Premium los casos en que solo algunos adquirentes cumplen.");
   assert(freeCalculator.includes("canariasFreeAllBuyersPropertyRule && base<=200000"), "El 5 % gratuito solo se aplica cuando todos los adquirentes cumplen el requisito de titularidad.");
@@ -438,9 +438,9 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
 });
 
 Deno.test("Canarias: la interfaz advierte cuando hay perfiles de beneficio distintos entre adquirentes", () => {
-  assert(html.includes("esta simulación admite un único perfil y una única composición familiar por cálculo") && html.includes("mínimos familiares distintos"), "Debe advertir que cada simulación admite un solo perfil y composición familiar.");
+  assert(html.includes("esta simulación admite un único perfil y una única composición familiar por cálculo") && html.includes("no combina sus beneficios"), "Debe advertir que cada simulación admite un solo perfil y composición familiar.");
   assert(html.includes("difieren en tipo de beneficio, edad, titularidad previa, acreditaciones") && html.includes("la participación no elegible se liquida al tipo general") && html.includes("No sumes resultados de simulaciones distintas"), "La interfaz debe explicar que solo calcula un perfil y que no se pueden sumar resultados independientes.");
-  assert(html.includes("realiza cálculos separados por cada participación"), "Debe indicar que los perfiles diferentes se calculan por separado.");
+  assert(html.includes("No sumes resultados de simulaciones distintas"), "Debe impedir sumar resultados que incluyen de nuevo las participaciones restantes.");
 });
 
 
@@ -527,7 +527,7 @@ Deno.test("Canarias: el resultado explica por qué no se aplica el 5 %", () => {
 
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
-  assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
+  assert(client.includes("fields.hidden = !isCanarias"), "El selector debe mostrar los controles únicamente al elegir Canarias.");
   assert(client.includes("if (wasCanarias && !isCanarias)") && client.includes("field.checked = false") && client.includes("field.value = \"\""), "Premium debe borrar confirmaciones y valores canarios al cambiar a otra comunidad.");
   assert(freeCalculator.includes("if(wasCanarias&&!isCanarias)") && freeCalculator.includes('"house-canarias-free-residence-commitment"'), "Free debe borrar las confirmaciones canarias al cambiar de comunidad.");
   assert(freeCalculator.includes('"house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"') && freeCalculator.includes('field?.addEventListener("change",()=>{const result=$("house-free-result");if(result)result.hidden=true;});'), "Free debe ocultar resultados antiguos al cambiar cualquier confirmación canaria.");
