@@ -15,6 +15,8 @@ try {
   assert.equal(response?.status(), 200, "La página de ITP vivienda debe cargar correctamente");
   await page.waitForSelector("#house-premium-region", { state: "attached" });
   await page.waitForSelector("#house-premium-benefits-step", { state: "attached" });
+  // El panel se entrega oculto hasta que el servidor autentica Premium. En esta prueba aislada se revela solo para comprobar la interfaz, sin ejecutar el cálculo.
+  await page.locator("#house-premium-panel").evaluate(el => { el.hidden = false; });
 
   const toggle = page.locator("#house-premium-toggle");
   await toggle.click();
