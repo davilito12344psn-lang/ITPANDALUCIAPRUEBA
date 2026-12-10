@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { hasPremiumFunctionAccess } from "../_shared/admin-access.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -164,7 +165,7 @@ Deno.serve(async (req: Request) => {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);
     adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
   }
-  if (!(profile.es_admin === true ? adminMfaVerified : profile.nivel === "premium")) {
+  if (!hasPremiumFunctionAccess(profile, adminMfaVerified)) {
     return respond({ error: profile.es_admin === true ? "Admin MFA required" : "Premium access required" }, 403);
   }
 
