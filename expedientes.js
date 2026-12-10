@@ -58,13 +58,17 @@
     if(staff){
       card.append(node("p","case-workflow-meta","Cliente: "+item.cliente_id+(item.profesional_id?" · Profesional asignado":" · Sin profesional asignado")));
       const form=document.createElement("form");form.className="case-update-form";
-      const select=stateSelect(item.estado),note=document.createElement("textarea");note.name="nota";note.maxLength=2000;note.required=true;note.placeholder="Avance, documentación solicitada o actuación realizada. Será visible para el cliente.";
-      form.append(field("Cambiar estado",select),field("Nota para el cliente",note));
+      const select=stateSelect(item.estado),note=document.createElement("textarea");
+      const titleInput=document.createElement("input");titleInput.value=item.titulo||"";titleInput.maxLength=180;titleInput.required=true;
+      const areaSelect=document.createElement("select");
+      ["ITP","IRPF","Agraria","Extranjeria","Sociedades","Sucesiones","general"].forEach(area=>areaSelect.add(new Option(area,area,false,area===item.area)));
+      note.name="nota";note.maxLength=2000;note.required=true;note.placeholder="Avance, documentación solicitada o actuación realizada. Será visible para el cliente.";
+      form.append(field("Título",titleInput),field("Área",areaSelect),field("Cambiar estado",select),field("Nota para el cliente",note));
       const submit=node("button","btn btn-primary","Guardar estado y enviar actualización");submit.type="submit";form.append(submit);
       const feedback=node("p","case-form-status");form.append(feedback);
       form.addEventListener("submit",async ev=>{
         ev.preventDefault();const text=note.value.trim();if(!text)return;submit.disabled=true;
-        const u=await client.from("expedientes").update({estado:select.value,resumen:text,fecha_actualizacion:new Date().toISOString()}).eq("id",item.id);
+        const u=await client.from("expedientes").update({titulo:titleInput.value.trim(),area:areaSelect.value,estado:select.value,resumen:text,fecha_actualizacion:new Date().toISOString()}).eq("id",item.id);
         if(u.error){feedback.textContent="No se pudo actualizar el expediente.";feedback.dataset.type="error";submit.disabled=false;return;}
         const movement=await client.from("expediente_movimientos").insert({expediente_id:item.id,estado:select.value,nota:text,visible_cliente:true,creado_por:user.id});
         const notice=await client.from("notificaciones_cliente").insert({usuario_id:item.cliente_id,titulo:"Actualización de expediente "+item.codigo,cuerpo:text,expediente_id:item.id,creado_por:user.id});
