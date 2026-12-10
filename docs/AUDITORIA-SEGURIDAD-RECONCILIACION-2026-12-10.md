@@ -142,7 +142,18 @@ Los buckets `immigration-case-documents` y `premium-calculator-documents` están
 
 Las políticas observadas exigen autenticación y limitan lectura/borrado por carpeta del UID. La carga de documentos Premium y la lectura del bucket Premium incluyen además una comprobación de entitlement. El bucket de expedientes de extranjería exige Premium para cargar, pero permite leer/borrar los documentos propios del usuario autenticado. La revisión de políticas no verifica el contenido real de archivos ni sustituye pruebas de acceso cruzado.
 
-### 7.4 Auth
+### 7.4 Privilegios por defecto
+
+El catálogo de `pg_default_acl` muestra que los objetos creados por el rol `supabase_admin` en `public` heredan privilegios por defecto para `anon`, `authenticated` y `service_role`:
+- Secuencias: `USAGE/SELECT`.
+- Funciones: `EXECUTE`.
+- Tablas: `SELECT/INSERT/UPDATE/DELETE) y otros privilegios de tabla.
+
+En cambio, los privilegios por defecto consultados para objetos creados por `postgres` son más restrictivos. Esto **no significa que las 45 tablas actuales estén expuestas**: el catálogo de grants actuales no mostró privilegios de tabla para `anon`. Sí representa un riesgo de exposición futura si una migración o proceso crea objetos como `supabase_admin` y no revoca los grants que no necesita.
+
+Acción recomendada: revisar qué procesos crean objetos con `supabase_admin`, acordar una política de mínimo privilegio y ajustar los default privileges mediante migración revisada, comprobando antes las dependencias de la aplicación. No se modificaron los ACL.
+
+### 7.5 Auth
 
 El asesor de Supabase mantiene la advertencia de protección de contraseñas filtradas desactivada. No se cambió.
 
@@ -173,7 +184,7 @@ La PR 16 sigue abierta y en borrador. La comparación consultada entre su head `
 | SEC-08 | Confirmar proyecto y URL de STAGING separados de producción | BLOQUEADO |
 | SEC-09 | Ejecutar pruebas de autorización y aislamiento con cuentas sintéticas | BLOQUEADO |
 | SEC-10 | Revisar protección de contraseñas filtradas de Auth | PENDIENTE |
-| SEC-11 | Reconciliar PR 16 con `main` sin pérdida documental | PENDIENTE |\n| SEC-12 | Confirmar esquemas PostgREST expuestos y cerrar grants de `private` | PENDIENTE |\n| SEC-13 | Probar aislamiento de Storage y propiedad de expedientes en STAGING | BLOQUEADO |
+| SEC-11 | Reconciliar PR 16 con `main` sin pérdida documental | PENDIENTE |\n| SEC-12 | Confirmar esquemas PostgREST expuestos y cerrar grants de `private` | PENDIENTE |\n| SEC-13 | Probar aislamiento de Storage y propiedad de expedientes en STAGING | BLOQUEADO |\n| SEC-14 | Revisar y endurecer privilegios por defecto de `supabase_admin` | PENDIENTE |
 
 ### Regla de seguridad
 
