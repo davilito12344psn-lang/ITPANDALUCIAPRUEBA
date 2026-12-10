@@ -112,6 +112,7 @@ Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cum
   assert(freeBlock.includes('id="house-canarias-free-all-buyers-property-rule"') && freeBlock.includes("Todos los adquirentes cumplen individualmente el requisito de titularidad previa"), "La titularidad previa debe comprobarse individualmente para todos los adquirentes en el cálculo gratuito.");
   assert(freeBlock.includes("Si algún adquirente no cumple este requisito"), "La interfaz debe derivar a Premium los casos en que solo algunos adquirentes cumplen.");
   assert(freeCalculator.includes("canariasFreeAllBuyersPropertyRule && base<=200000"), "El 5 % gratuito solo se aplica cuando todos los adquirentes cumplen el requisito de titularidad.");
+  assert(!freeCalculator.includes("canariasFreeNoHome") && !freeCalculator.includes("canariasFreePriorHomeSold"), "La nota del resultado no debe conservar referencias a las antiguas casillas eliminadas.");
   assert(freeCalculator.includes('"house-canarias-free-all-buyers-property-rule"'), "El botón de limpiar debe reiniciar la declaración conjunta.");
 });
 
