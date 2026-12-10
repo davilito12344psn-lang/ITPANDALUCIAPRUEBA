@@ -243,6 +243,7 @@ $("isd-consolidation-calculate")?.addEventListener("click",async()=>{
    effectiveAverageRatePercent:numeric("isd-consolidation-tme"),
    initialDeclarationReference:$("isd-consolidation-reference").value.trim(),
    initialDeclarationDate:$("isd-consolidation-initial-date").value,
+   constitutionDate:$("isd-consolidation-constitution-date").value,
    extinctionDate:$("isd-consolidation-extinction-date").value,
    firstBareOwner:$("isd-consolidation-first-owner").checked,
    singleUsufruct:$("isd-consolidation-single-usufruct").checked,
