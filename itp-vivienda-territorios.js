@@ -227,7 +227,7 @@
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
       const result=$("house-free-result");if(result)result.hidden=true;
     };
-    region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);
+    region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);$("house-use")?.addEventListener("change",sync);
     for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership","house-andalucia-free-residence"]) {
       const field=$(id); field?.addEventListener("input",()=>{const result=$("house-free-result");if(result)result.hidden=true;}); field?.addEventListener("change",()=>{const result=$("house-free-result");if(result)result.hidden=true;});
     }
