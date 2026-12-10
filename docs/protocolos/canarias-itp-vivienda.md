@@ -1,0 +1,152 @@
+# Protocolo técnico y matriz normativa — ITP vivienda Canarias
+
+**Proyecto:** ITPRF Andalucía  
+**Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
+**Versión:** 1.0 — investigación inicial  
+**Fecha de revisión:** 10-12-2026  
+**Estado:** protocolo y primera matriz normativa documentados; NO autoriza activar cálculos en producción.
+
+## 1. Reglas de coordinación y dependencias
+
+- Canarias se desarrolla como módulo autonómico aislado y seleccionable dentro del motor Premium existente.
+- No se modifica la lógica fiscal ni los datos de Andalucía, Aragón, Asturias o Baleares.
+- No se crean roles nuevos. La coordinación corresponde al coordinador general.
+- Las dudas transversales y conflictos de calendario se elevan al coordinador; no se atribuyen aprobaciones ni comunicaciones que no hayan ocurrido.
+- Antes de tocar el motor compartido o producción deben quedar acreditadas las dependencias de auditoría que haya fijado la coordinación general. El estado recuperado del proyecto señalaba que Andalucía vivienda y Aragón aún tenían verificaciones pendientes; no se da por cerrada ninguna por este documento.
+- Todo cambio posterior se hará en rama separada, con pruebas y revisión antes de integración.
+
+## 2. Fuentes oficiales prioritarias
+
+1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 38 y modificaciones posteriores:  
+   https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
+2. **BOE — Ley 9/2025, de 23 de diciembre, de Presupuestos Generales de Canarias para 2026**, modificaciones de los arts. 31, 32, 33, 33 bis, 35 y 38 del texto refundido; efectos tributarios desde 1-1-2026 según las disposiciones modificativas:  
+   https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
+3. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
+   https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-600
+4. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
+   https://www3.gobiernodecanarias.org/tributos/atc/estatico/asistencia_contribuyente/guias/pdf/guia_completa_itp_y_ajd.pdf
+
+## 3. Primera matriz fiscal contrastada para devengos desde 1-1-2026
+
+### 3.1 Tipo general y tipo general reducido por vivienda habitual — art. 31
+
+- **6,5 %**: tipo general para transmisión de inmuebles.
+- **5 %**: si el inmueble va a constituir vivienda habitual y se cumplen conjuntamente:
+  - todos los adquirentes contribuyentes son personas físicas y la vivienda será habitual para todos;
+  - base imponible de la vivienda, incluidos garajes y anexos transmitidos conjuntamente en el mismo edificio, ≤ 200.000 €; si hay varios contribuyentes, suma de bases imputables ≤ 200.000 €;
+  - el adquirente no es propietario, nudo propietario ni usufructuario de otra vivienda al devengo, salvo que transmita esos bienes/derechos en escritura pública en el plazo de dos años.
+- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos.
+
+### 3.2 Familia numerosa — art. 32
+
+- **1 %** para vivienda habitual.
+- Debe acreditarse la condición legal de familia numerosa.
+- Suma de bases imponibles IRPF de los miembros ≤ 46.455 €, incrementada en 18.200 € por cada hijo que exceda del mínimo legal para ser familia numerosa.
+- No ser titular de otra vivienda al devengo, salvo transmisión en escritura pública dentro de dos años.
+
+### 3.3 Discapacidad — art. 33
+
+- **1 %** si la vivienda será habitual del adquirente con discapacidad legal, o si concurre en persona por la que se aplica mínimo familiar.
+- Grado mínimo: **65 %**.
+- Suma de bases imponibles IRPF de adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente.
+- Regla de titularidad de otra vivienda: misma condición de no titularidad al devengo o transmisión en escritura pública dentro de dos años.
+- El mínimo familiar y vivienda habitual se interpretan conforme al IRPF.
+
+### 3.4 Familia monoparental — art. 33 bis
+
+- **1 %** para vivienda habitual.
+- Requiere que el contribuyente y sus descendientes encajen en la definición legal del art. 11-ter del texto refundido.
+- Suma de bases imponibles IRPF ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente.
+- Regla de titularidad de otra vivienda: misma condición de no titularidad al devengo o transmisión en escritura pública dentro de dos años.
+
+### 3.5 Vivienda protegida — art. 34
+
+- **0 %** si es vivienda protegida, pública o privada, y constituye la primera vivienda habitual del contribuyente.
+- La elegibilidad exige validar calificación administrativa y condición de primera vivienda habitual.
+
+### 3.6 Bonificación de cuota del 20 % — art. 35
+
+Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a) o f), cuando sea primera vivienda habitual y el contribuyente no haya sido titular propietario, nudo propietario o usufructuario de otro inmueble, y concurra uno de estos supuestos:
+
+- Edad de **40 años o menos** al devengo y suma de rentas IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
+- Mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme.
+
+La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota a la que legalmente se refiere. Debe comprobarse si concurre además otro tipo reducido y evitar acumulaciones no previstas.
+
+### 3.7 AJD — arts. 36, 37 y 38
+
+- Tipo general de documentos notariales: 0,75 %; 1 % cuando se trate de documentos relativos a operaciones sujetas a IGIC o IVA.
+- Tipo reducido del **0,40 %** para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por el art. 37.
+- La solicitud de tipos reducidos y bonificaciones exige certificación acreditativa de los requisitos (art. 38).
+- Para límites de renta se utiliza la parte general de las bases del período impositivo del año natural anterior al devengo.
+- Vivienda habitual: concepto del art. 41 bis del Reglamento del IRPF.
+
+## 4. Advertencias de diseño fiscal
+
+- No usar la antigua cifra de 150.000 € como límite general del 5 %: la Ley 9/2025 lo eleva a 200.000 € para el régimen aplicable desde 2026.
+- No copiar reglas de Andalucía ni de otras CCAA.
+- La guía ATC histórica puede contener umbrales anteriores; prevalece la norma vigente publicada oficialmente.
+- La bonificación del 20 % no es un tipo del 4 % automático. Es una bonificación de cuota con condiciones propias.
+- No convertir las islas en regímenes tributarios distintos sin una norma que lo justifique. La selección de isla/municipio puede servir para localizar datos del inmueble, pero los tipos autonómicos deben aplicarse por el punto de conexión legal, no por una diferencia insular inventada.
+- Separar operaciones sujetas a TPO de primeras entregas sujetas a IGIC y AJD, y revisar supuestos de renuncia a exención, promotor, empresario y operación mixta. No estimar ITP si la operación está sujeta a IGIC/IVA sin resolver previamente su calificación.
+
+## 5. Datos que deberá solicitar el simulador Premium
+
+- Fecha de devengo y fecha de escritura/contrato.
+- Municipio e isla del inmueble y localización catastral.
+- Naturaleza urbana/rústica, uso y condición de vivienda.
+- Operación entre particulares o intervención de empresario/promotor.
+- Precio pactado, valor de referencia catastral y demás datos relevantes para fijar la base imponible conforme al art. 10 TRLITPAJD.
+- Número de adquirentes, condición de persona física/jurídica y porcentaje de adquisición de cada uno.
+- Si será vivienda habitual para cada adquirente y datos de ocupación.
+- Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
+- Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
+- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes.
+- Calificación de vivienda protegida y acreditación de primera vivienda habitual.
+- Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
+
+## 6. Motor de cálculo — orden obligatorio
+
+1. Determinar territorio de tributación por punto de conexión legal.
+2. Clasificar la operación: TPO, IGIC/IVA y AJD; bloquear el cálculo si falta información esencial.
+3. Determinar devengo y versión normativa temporal.
+4. Determinar base imponible conforme a la normativa estatal vigente, incluidos valor de referencia y reglas especiales cuando proceda.
+5. Distribuir base y cuota por adquirente/porcentaje cuando existan varios.
+6. Comprobar cada beneficio por separado y guardar resultado de cada requisito.
+7. Resolver compatibilidades y evitar doble aplicación.
+8. Calcular cuota, bonificaciones y AJD cuando corresponda.
+9. Mostrar desglose, norma, artículo, fecha de vigencia, datos usados, documentos pendientes y advertencias.
+10. No presentar el resultado como liquidación oficial ni presentar el modelo en nombre del usuario sin flujo autorizado.
+
+## 7. Casos mínimos de prueba
+
+- Tipo general 6,5 %.
+- Vivienda habitual ≤ 200.000 € y todos los requisitos del 5 %.
+- Base exactamente 200.000 € y 200.000,01 €.
+- Varios adquirentes y límite agregado.
+- Titularidad previa y transmisión en escritura pública dentro de dos años.
+- Familia numerosa en el límite de renta y un euro por encima.
+- Discapacidad del 64,99 % y del 65 %.
+- Familia monoparental válida y no válida según art. 11-ter.
+- Vivienda protegida de primera vivienda habitual y supuestos que no cumplen.
+- Bonificación 20 %: edad 40 y 41 años; renta en límite y por encima; mujer víctima con documentación exigida.
+- Adquirentes con porcentajes distintos y aplicación proporcional.
+- AJD general, operación IGIC/IVA y AJD reducido del 0,40 %.
+- Fecha de devengo 31-12-2025 frente a 1-1-2026.
+- Operación sujeta a IGIC/IVA, promotor y renuncia a exención.
+- Valor de referencia superior/inferior al precio, inexistente o impugnado.
+- Datos incompletos, valores nulos, importes negativos, redondeos y decimales.
+
+## 8. Criterios de aceptación antes de producción
+
+- Revisión jurídica completa de los arts. 10 y concordantes del TRLITPAJD y arts. 30–38 del texto canario, incluida normativa estatal de vivienda habitual.
+- Contraste de todas las modificaciones posteriores a la consolidación consultada.
+- Matriz de reglas con pruebas automatizadas y casos frontera.
+- Separación de cálculo por adquirente y compatibilidades verificadas.
+- Pruebas Free/Premium, autenticación JWT y autorización server-side.
+- RLS y seguridad Supabase revisadas; CodeQL y workflows verdes.
+- Revisión de regresión de comunidades ya existentes.
+- Pull request revisable; no integrar directamente a main.
+- Lista final de tareas manuales inevitables para el cierre.
+
+**Estado de este documento:** investigación inicial documentada en rama aislada. No se ha modificado el motor fiscal, la base de datos ni la web publicada. La matriz no se considera cerrada hasta completar el contraste normativo y las pruebas indicadas.
