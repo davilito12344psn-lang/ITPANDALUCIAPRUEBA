@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Send security audit failure to site owner
+      - name: Send security check failure to site owner
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
@@ -30,5 +30,5 @@ jobs:
             echo "::warning::Email alert not sent: configure RESEND_API_KEY and RESEND_FROM_EMAIL in GitHub Actions secrets."
             exit 0
           fi
-          payload="$(jq -n --arg from "${RESEND_FROM_EMAIL}" --arg to "davilito12344psn@gmail.com" --arg subject "ALERTA DE SEGURIDAD · Falló un control automático de ITPRF Andalucía" --arg workflow "${WORKFLOW_NAME}" --arg run "${RUN_URL}" --arg sha "${COMMIT_SHA}" --arg branch "${BRANCH}" '{from:$from,to:[$to],subject:$subject,text:("La auditoría automática de seguridad ha fallado.\nRama: "+$branch+"\nCommit: "+$sha+"\nRevisa la ejecución y sus registros: "+$run+"\n\nNo implica por sí sola que exista una intrusión confirmada.")}')"
+          payload="$(jq -n --arg from "${RESEND_FROM_EMAIL}" --arg to "davilito12344psn@gmail.com" --arg subject "ALERTA DE SEGURIDAD · Falló un control automático de ITPRF Andalucía" --arg workflow "${WORKFLOW_NAME}" --arg run "${RUN_URL}" --arg sha "${COMMIT_SHA}" --arg branch "${BRANCH}" '{from:$from,to:[$to],subject:$subject,text:("Ha fallado el control automático: "+$workflow+"\nRama: "+$branch+"\nCommit: "+$sha+"\nRevisa la ejecución y sus registros: "+$run+"\n\nNo implica por sí sola que exista una intrusión confirmada.")}')"
           curl --fail --silent --show-error https://api.resend.com/emails -H "Authorization: Bearer ${RESEND_API_KEY}" -H "Content-Type: application/json" -d "${payload}"

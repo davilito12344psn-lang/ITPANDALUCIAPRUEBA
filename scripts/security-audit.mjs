@@ -149,7 +149,9 @@ verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${
 for (const name of ["site-visitor", "plan-requests-submit"]) {
   if (!config.includes(`[functions.${name}]\nverify_jwt = false`)) fail(`supabase/config.toml: reviewed public endpoint JWT mode missing for ${name}`);
 }
-\nconst moduleKeys = {
+
+
+const moduleKeys = {
   "premium-irpf-calculate": "modelo100",
   "premium-modelo130-calculate": "modelo130",
   "premium-modelo303-calculate": "modelo303",
@@ -223,7 +225,9 @@ const ownerDashboard = read("supabase/functions/owner-dashboard/index.ts");
 if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboard.includes('admin.rpc("list_security_incidents"')) {
   fail("owner-dashboard: MFA-protected incident register action missing");
 }
-\nconst mfaUi = read("admin-mfa-setup.js");
+
+
+const mfaUi = read("admin-mfa-setup.js");
 if (!mfaUi.includes("auth.mfa.enroll") || !mfaUi.includes("auth.mfa.challenge") || !mfaUi.includes("auth.mfa.verify")) fail("admin-mfa-setup.js: administrator MFA enrollment and verification incomplete");
 const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
