@@ -135,7 +135,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     throw new Error("Operación o grupo de parentesco no válido.");
   }
   if (input.territorialJurisdictionConfirmed !== true) throw new Error("Debe confirmarse que Cantabria es la comunidad competente según las reglas de conexión del ISD.");
-  const accrualDateMatch = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(input.devengoDate ?? "");
+  const accrualDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.devengoDate ?? "");
   if (!accrualDateMatch) throw new Error("Debe indicarse una fecha de devengo válida.");
   const [, yearText, monthText, dayText] = accrualDateMatch;
   const accrualDate = new Date(Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText)));
