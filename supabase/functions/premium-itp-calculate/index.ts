@@ -438,7 +438,11 @@ Deno.serve(async (req: Request) => {
       }
     }
     if (region === "ceuta" || region === "melilla") {
-      rateReason = "Tipo estatal supletorio del 4 % para transmisión de bienes muebles; verifica además el punto de conexión territorial.";
+      rate = 0.02;
+      ruleId = "CE-ME-50-RESIDENCY-BONUS";
+      legalBasis = "Real Decreto Legislativo 1/1993, art. 57 bis.3.c: bonificación del 50 % de la cuota TPO por transmisión de bienes muebles cuando el adquirente persona física tiene residencia habitual, o la persona jurídica domicilio fiscal, en Ceuta o Melilla.";
+      sourceUrl = "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359";
+      rateReason = "Tipo estatal del 4 % con bonificación legal del 50 % por residencia habitual del adquirente en Ceuta o Melilla (tipo efectivo 2 %).";
     }
     if (filingExempt) {
       return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base});
