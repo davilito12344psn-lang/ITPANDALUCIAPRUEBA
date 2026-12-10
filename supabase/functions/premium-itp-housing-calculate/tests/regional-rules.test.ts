@@ -117,7 +117,7 @@ Deno.test("Baleares: tipos especiales y bonificación VPL", () => {
 Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de un mes", () => {
   assert(engine.includes("un mes desde el devengo"), "El resultado debe advertir del plazo general de presentación del Modelo 600.");
   assert(engine.includes("Orden 45/2026"), "El motor debe documentar la nueva orden de gestión del Modelo 600.");
-  assert(html.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
+  assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
 Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
