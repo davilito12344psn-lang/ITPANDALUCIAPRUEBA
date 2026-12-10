@@ -140,7 +140,7 @@ const rpcCompatibility = read("supabase/migrations/20261210092500_service_role_r
 if (rpcCompatibility.includes("if coalesce(current_setting('request.jwt.claim.role'") || !rpcCompatibility.includes("grant execute on function public.consume_monitor_rate_limit")) fail("Privileged RPCs must use service_role-only EXECUTE grants without relying on legacy JWT role claims");
 
 const moderation = read("supabase/functions/admin-moderation/index.ts");
-for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel(token)", 'currentLevel !== "aal2"', "owner_registry"]) {
+for (const required of ["caller.auth.getUser(jwt)", "caller.auth.mfa.getAuthenticatorAssuranceLevel(jwt)", 'currentLevel !== "aal2"', "owner_registry"]) {
   if (!moderation.includes(required)) fail("admin-moderation: missing owner session or MFA control: " + required);
 }
 const activity = read("supabase/functions/site-activity/index.ts");
