@@ -12,9 +12,17 @@
     const isCompany = form.value === 'sl';
     const errors = [];
     const capital = byId('co-capital');
-    if (capital) capital.min = isCompany ? '1' : '0';
+    if (capital) {
+      capital.min = isCompany ? '1' : '0';
+      capital.disabled = !isCompany;
+    }
 
     fields.forEach(field => {
+      if (field.disabled) {
+        field.setCustomValidity('');
+        field.removeAttribute('aria-invalid');
+        return;
+      }
       const value = field.value.trim();
       let message = '';
       if (field.validity && field.validity.badInput) {
