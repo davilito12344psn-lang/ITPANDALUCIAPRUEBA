@@ -527,7 +527,7 @@ async function loadMessages(profile) {
   if (!data?.length) { box.textContent = "Todavía no hay mensajes."; return; }
   const { data: directory } = await supabaseClient.from("directorio_usuarios").select("user_id,alias").eq("visible", true);
   const aliases = new Map((directory || []).map(person => [person.user_id, person.alias]));
-  const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"};
+  const rankLabels={visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario",profesional:"Profesional"};
   for (const item of data) {
     const article=document.createElement("article"); article.className="message-item";
     const title=document.createElement("h3"); title.textContent=item.asunto;
@@ -636,7 +636,7 @@ async function initAuth() {
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
             <article class="account-stat"><span>Tu membresía</span><strong>${premium ? "Premium" : "Estándar"}</strong><small>${premium ? "Acceso a todas las herramientas Premium" : "Acceso a contenidos generales"}</small></article>
-            <article class="account-stat"><span>Tipo de perfil</span><strong>${({visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario"})[currentProfile.rango] || "Registrado"}</strong><small>Rango asignado por la administración</small></article>
+            <article class="account-stat"><span>Tipo de perfil</span><strong>${({visitante:"Visitante",registrado:"Registrado",cliente:"Cliente",premium:"Premium",administrador:"Administrador",propietario:"Propietario",profesional:"Profesional"})[currentProfile.rango] || "Registrado"}</strong><small>Rango asignado por la administración</small></article>
           </div>
           <div class="account-actions">
             <a class="btn btn-primary" href="premium.html">${premium ? "Abrir área Premium" : "Consultar Premium"}</a>
