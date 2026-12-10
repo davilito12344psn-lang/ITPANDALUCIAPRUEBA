@@ -11,11 +11,12 @@ Deno.test("2026 general rate is 10% in each quarter, capped at 3,000 euros", () 
   }
 });
 
-Deno.test("2026 Ceuta rate is 15% in each quarter, capped at 3,000 euros", () => {
-  for (const quarter of [1, 2, 3, 4]) {
-    assertEquals(calculateDifficultExpenses(10000, 2026, quarter, true), 1500, "Ceuta quarter " + quarter);
-    assertEquals(calculateDifficultExpenses(40000, 2026, quarter, true), 3000, "Ceuta cap quarter " + quarter);
+Deno.test("qualifying Ceuta/Melilla activity uses 15% Q1-Q3 and 10% Q4 2026", () => {
+  for (const quarter of [1, 2, 3]) {
+    assertEquals(calculateDifficultExpenses(10000, 2026, quarter, true), 1500, "qualifying territory quarter " + quarter);
   }
+  assertEquals(calculateDifficultExpenses(10000, 2026, 4, true), 1000, "qualifying territory Q4");
+  assertEquals(calculateDifficultExpenses(40000, 2026, 4, true), 3000, "qualifying territory Q4 cap");
 });
 
 Deno.test("non-2026 years retain the existing 5% baseline and 2,000 euro cap", () => {
