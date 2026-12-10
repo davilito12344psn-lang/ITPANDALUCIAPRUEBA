@@ -260,8 +260,8 @@ test("Premium: muestra los mínimos aplicados y limita la asistencia según el g
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /stateMinimum=Math\.min\(5550\+stateDisabilityMinimum\+stateDisabilityAssistance,taxable\)/);
-  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+regionalDisabilityMinimum\+regionalDisabilityAssistance,taxable\)/);
+  assert.match(edge, /stateMinimum=Math\.min\(5550\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum,taxable\)/);
+  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum,taxable\)/);
   assert.match(edge, /disability!==\"no\"\&\&community!==\"Andalucía\"/);
   assert.match(client, /disabilityWrap\.hidden=disabilitySelect\.value!==\"33-64\"/);
   assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
