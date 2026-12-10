@@ -120,3 +120,29 @@ Estos controles son hallazgos de lectura estática; no certifican el comportamie
 ## 6. Cambios realizados
 
 En esta fase solo se han añadido documentos de protocolo y auditoría en una rama separada. No se ha modificado lógica de cálculo, interfaz, base de datos, Supabase, permisos, RLS, Auth, secretos ni despliegues.
+
+
+## 7. Verificación de despliegue (solo lectura)
+
+Proyecto Supabase `ITP ANDALUCIA` (`mlfdqdroqtzptfjbgbjt`): estado `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002.
+
+| Edge Function | Estado | Versión desplegada | verify_jwt | Código desplegado = `main` |
+|---|---:|---:|---:|---|
+| `premium-sociedades-calculate` | ACTIVE | 12 | true | Sí |
+| `premium-modelo202-calculate` | ACTIVE | 8 | true | Sí |
+
+SHA-256 reportado por Supabase:
+- Modelo 200: `afca313b0c7852043802290135957b44ef9ee90c956c611c552df555617b340d`.
+- Modelo 202: `ae40d0ccf60906241d771a5b3039b06e71244966fb07540434b726feba60ac14`.
+
+La comparación se realizó recuperando el contenido de cada función desplegada y el archivo correspondiente de la rama `main`; el contenido de `index.ts` coincide exactamente en ambos casos. Esto confirma paridad de código en el momento de la consulta, no que la lógica sea fiscalmente correcta ni que haya superado pruebas funcionales.
+
+La configuración versionada `supabase/config.toml` también declara `verify_jwt = true` para ambos endpoints. La función vuelve a verificar el usuario con `auth.getUser`, consulta el perfil en servidor, exige Premium y exige MFA AAL2 a administradores. No se realizaron llamadas de cálculo con credenciales de usuarios ni se modificó el proyecto.
+
+## 8. Próxima fase de trabajo
+
+Prioridad 1: corregir SOC-001 en una propuesta aislada y con pruebas reproducibles, sin desplegar.  
+Prioridad 2: precisar la duración del período y revisar prorrateos por días en microempresa y BIN.  
+Prioridad 3: ampliar los casos de excepción y derivación para BIN, reserva de capitalización y tributación mínima.  
+Prioridad 4: revisar los casos de prueba de Modelo 202 y la determinación del tipo efectivo.  
+Prioridad 5: ejecutar pruebas de integración y regresión en entorno no productivo cuando esté disponible.
