@@ -1273,3 +1273,27 @@ test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 
   assert.equal(deduction(650, 35000.01, true), 0);
   assert.equal(deduction(650, 20000, false), 0);
 });
+
+
+test("Asturias 2025: vehículo eléctrico nuevo/km 0, límite acumulado y matrícula", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasEvDeduction=community==="Asturias"&&asturiasEvEligible\?round2\(Math\.min\(asturiasEvExpenses,Math\.max\(0,50000-asturiasEvPriorBase\)\)\*\.15\):0/);
+  assert.match(edge, /modelo100Boxes\["0811"\]=asturiasEvDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["0810"\]=asturiasEvPlate/);
+  assert.match(edge, /asturiasEvPriorBase=num\(x\.asturiasEvPriorBase\?\?0,"base previa vehículo eléctrico Asturias",50000\)/);
+  assert.match(client, /asturiasEvExpenses: num\("asturias-ev-expenses"\)/);
+  assert.match(client, /asturiasEvPriorBase: num\("asturias-ev-prior-base"\)/);
+  assert.match(client, /typeof result\.asturiasEvDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-ev-plate"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-ev-plate"/);
+  assert.match(basic, /asturiasEvDeduction=community==="Asturias"&&asturiasEvEligible\?round2\(Math\.min\(asturiasEvExpenses,Math\.max\(0,50000-asturiasEvPriorBase\)\)\*\.15\):0/);
+  const deduction = (paid, priorBase, eligible) => eligible ? Math.min(paid, Math.max(0, 50000-priorBase)) * .15 : 0;
+  assert.equal(deduction(20000, 0, true), 3000);
+  assert.equal(deduction(40000, 30000, true), 3000);
+  assert.equal(deduction(10000, 50000, true), 0);
+  assert.equal(deduction(10000, 0, false), 0);
+});
