@@ -93,3 +93,21 @@ Deno.test("Cantabria ISD: la tarifa especial de donaciones mantiene las cuotas a
   const cases: Array<[number, number]> = [[50_000, 500], [100_000, 5_500], [400_000, 65_500], [500_000, 95_500]];
   for (const [base, quota] of cases) near(cantabriaIsdTariff(base, [[50_000, 500, .01], [100_000, 5_500, .10], [400_000, 65_500, .20], [Number.POSITIVE_INFINITY, 95_500, .30]]), quota, "Donación " + base);
 });
+
+Deno.test("Cantabria ISD: reducción por discapacidad del 33 % al 64 %", () => {
+  const r = calculateCantabriaIsd({
+    operation: "inheritance", group: "IV", taxableAcquisition: 100_000,
+    preExistingWealth: 0, disabilityPercent: 33,
+  });
+  near(r.reduction, 50_000, "Reducción por discapacidad moderada");
+  near(r.taxableBase, 50_000, "Base tras reducción");
+});
+
+Deno.test("Cantabria ISD: reducción por discapacidad igual o superior al 65 %", () => {
+  const r = calculateCantabriaIsd({
+    operation: "inheritance", group: "IV", taxableAcquisition: 250_000,
+    preExistingWealth: 0, disabilityPercent: 65,
+  });
+  near(r.reduction, 200_000, "Reducción por discapacidad severa");
+  near(r.taxableBase, 50_000, "Base tras reducción");
+});
