@@ -45,7 +45,7 @@ La activación del versionado incrementa el uso de almacenamiento. Aunque puede 
 **Estado: aplicada y registrada en el historial de migraciones de Supabase.**
 
 Archivo:
-`supabase/migrations/20261210110000_admin_moderation_and_storage_recovery.sql`
+`supabase/migrations/20261210032036_admin_moderation_and_storage_recovery.sql`
 
 Crea:
 - `public.admin_user_suspensions`: estado e historial de suspensiones;
