@@ -641,3 +641,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Perfiles de adquirentes con circunstancias distintas — 10/12/2026
 - Se amplía la advertencia Premium: una simulación representa un único perfil y una composición familiar. Si los compradores difieren en tipo de beneficio, edad, titularidad previa, acreditaciones, mínimos familiares o hijos adicionales de familia numerosa, deben hacerse cálculos separados por participación y sumar cuotas. Esto evita extender una bonificación personal a otro adquirente con circunstancias distintas.
 - La confirmación Premium de todos los adquirentes para el 5 % también deja explícitos los plazos del art. 41 bis RIRPF: ocupación dentro de 12 meses y permanencia de al menos tres años, salvo excepciones.
+
+### Reinicio de confirmaciones al cambiar de CCAA — 10/12/2026
+- Se detectó que las casillas de TPO, alcance de la operación, subasta, habitualidad y titularidad previa podían conservar su estado si el usuario cambiaba a otra comunidad y después regresaba a Canarias.
+- Ahora Free y Premium borran los controles y datos específicos de Canarias al salir de esa comunidad. Al volver, el usuario debe confirmar de nuevo el territorio y las condiciones de la operación. No se borran los campos comunes ni los de otras comunidades.
+- Se añade una prueba estática para ambos flujos.
