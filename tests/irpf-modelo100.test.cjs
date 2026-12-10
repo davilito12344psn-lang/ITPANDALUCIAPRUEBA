@@ -814,3 +814,13 @@ test("Cataluña 2025: escala autonómica modificada por Decreto-ley 5/2025 y mí
   assert.match(edge, /"Cataluña":5550/);
   assert.match(basic, /"Cataluña":5550/);
 });
+
+test("Extremadura 2025: escala autonómica general y mínimo personal estatal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Extremadura":[[12450,.08],[20200,.10],[24200,.16],[35200,.175],[60000,.21],[80200,.235],[99200,.24],[120200,.245],[Infinity,.25]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Extremadura":5550/);
+  assert.match(basic, /"Extremadura":5550/);
+});
