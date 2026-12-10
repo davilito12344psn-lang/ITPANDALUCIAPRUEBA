@@ -122,65 +122,110 @@
     {
       "code": "LEGAL-NORM",
       "name": "Normativa y vigencia",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 3,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "normativa-calculadoras.js"
+      ],
+      "observedPeriodUTC": "2026-12-08T23:31:35Z/2026-12-08T23:35:31Z"
     },
     {
       "code": "LEGAL-REVIEW",
       "name": "Revisión jurídica",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 41,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "legal-review.js",
+        "legal-review.html",
+        "supabase/functions/legal-review-admin/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-09T01:35:26Z/2026-12-09T04:41:36Z"
     },
     {
       "code": "PLAT-AUTH",
       "name": "Identidad, acceso y permisos",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 99,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "cuenta.html",
+        "premium.html",
+        "supabase/functions/premium-access/index.ts",
+        "supabase/functions/owner-manage-member/index.ts",
+        "admin-mfa-setup.js"
+      ],
+      "observedPeriodUTC": "2026-12-08T06:20:24Z/2026-12-10T04:22:42Z"
     },
     {
       "code": "PLAT-DOC",
       "name": "Servicio documental",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 27,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "documentos.html",
+        "expedientes.js",
+        "premium-document-upload.js",
+        "supabase/functions/extract-premium-document/index.ts",
+        "supabase/functions/map-premium-document-fields/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T05:42:34Z/2026-12-10T05:12:06Z"
     },
     {
       "code": "PLAT-AI",
       "name": "Asistente general de plataforma",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 14,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "asistente-ia.js",
+        "supabase/functions/itprf-site-assistant/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T12:58:26Z/2026-12-09T01:02:59Z"
     },
     {
       "code": "PLAT-AUDIT",
       "name": "Auditoría y actividad",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 116,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "supabase/functions/site-activity/index.ts",
+        "scripts/security-audit.mjs",
+        "scripts/security-edge-config-audit.mjs",
+        "scripts/security-runtime-smoke.mjs"
+      ],
+      "observedPeriodUTC": "2026-12-08T10:24:28Z/2026-12-10T05:18:37Z",
+      "countIsLowerBound": true
     },
     {
       "code": "PLAT-NOTIFY",
       "name": "Notificaciones",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 7,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "comunicacion-prioritaria.js",
+        "supabase/functions/notify-owner/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T10:35:38Z/2026-12-10T04:22:42Z"
     },
     {
       "code": "PLAT-ADMIN",
       "name": "Administración y moderación",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 2,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "administracion.js",
+        "supabase/functions/admin-moderation/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-10T03:34:03Z/2026-12-10T04:02:56Z"
     },
     {
       "code": "PLAT-VEH-DATA",
       "name": "Consulta de datos de vehículos",
-      "observedDistinctCommits": null,
-      "baseline": "HISTORY_NOT_RECONSTRUCTED",
-      "files": []
+      "observedDistinctCommits": 3,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "supabase/functions/premium-itp-vehicle-lookup/index.ts",
+        "vehicles-catalog.json"
+      ],
+      "observedPeriodUTC": "2026-12-08T08:18:52Z/2026-12-10T04:08:49Z"
     },
     {
       "code": "MON-BOE-303",
@@ -208,6 +253,10 @@
     "Observed commit counts are not functional versions.",
     "Counts are deduplicated within each engine across listed paths only.",
     "Some commits may affect multiple engines; do not sum counts as repository-wide unique commits.",
-    "Three deployed monitors still have unresolved source provenance; do not overwrite or redeploy them."
+    "Three deployed monitors still have unresolved source provenance; do not overwrite or redeploy them.",
+    "PLAT-AUDIT count is a lower bound: the scripts/security-audit.mjs path returned 100 commits, the API page limit; further pagination/history reconstruction is required.",
+    "normativa-calculadoras.js is a client-side shared status display; its 3 commits do not establish provenance or version history for the three deployed monitoring Edge Functions.",
+    "PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-AUDIT, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA, LEGAL-REVIEW and LEGAL-NORM now have preliminary path-based history counts; these are not functional versions.",
+    "Some paths have overlapping responsibilities; ownership must be split at component/function level before enabling automatic increments."
   ]
 }
