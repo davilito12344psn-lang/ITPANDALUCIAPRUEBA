@@ -1297,3 +1297,28 @@ test("Asturias 2025: vehículo eléctrico nuevo/km 0, límite acumulado y matrí
   assert.equal(deduction(10000, 50000, true), 0);
   assert.equal(deduction(10000, 0, false), 0);
 });
+
+
+test("Asturias 2025: alquiler habitual, porcentajes, límites y Anexo B.11", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasRentalDeduction=community==="Asturias"&&asturiasRentalEligible&&net<=35000\?round2\(Math\.min\(\(asturiasRentalAmount1\+asturiasRentalAmount2\)\*\(asturiasRentalEnhancedRate \? \.30 : \.10\),asturiasRentalEnhancedRate\?1500:500\)\):0/);
+  assert.match(edge, /modelo100Boxes\["0887"\]=asturiasRentalDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1128"\]=String\(rentTotal\)/);
+  assert.match(edge, /modelo100AdditionalData\["1129"\]=String\(rentTotal\)/);
+  assert.match(edge, /modelo100AdditionalData\["1130"\]=String\(asturiasRentalDeduction\)/);
+  assert.match(client, /asturiasRentalAmount1: num\("asturias-rent-amount1"\)/);
+  assert.match(client, /typeof result\.asturiasRentalDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-rent-landlord1"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-rent-landlord1"/);
+  assert.match(basic, /asturiasRentalDeduction=community==="Asturias"&&asturiasRentalEligible&&net<=35000/);
+  const deduction = (rent, income, enhanced) => income <= 35000 ? Math.min(rent * (enhanced ? .30 : .10), enhanced ? 1500 : 500) : 0;
+  assert.equal(deduction(2000, 35000, false), 200);
+  assert.equal(deduction(8000, 35000, false), 500);
+  assert.equal(deduction(4000, 35000, true), 1200);
+  assert.equal(deduction(6000, 35000, true), 1500);
+  assert.equal(deduction(6000, 35000.01, true), 0);
+});
