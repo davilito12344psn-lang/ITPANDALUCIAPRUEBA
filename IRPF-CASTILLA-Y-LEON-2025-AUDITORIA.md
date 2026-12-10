@@ -99,7 +99,17 @@ Los importes generados en 2022 pendientes se declaran en casilla 0983 y lo aplic
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con AEAT.
 - Mínimo general 5.550 €: correcto para el supuesto básico; Castilla y León aplica los mismos mínimos personales y familiares que el Estado.
 - Deducciones autonómicas: 0 de 17 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión: la ejecución CI actualizada completó 69/69 pruebas correctas y 0 fallos en Node 22.
 - El orden de aplicación y el arrastre de saldos de 2022 requieren tratamiento específico; no basta con sumar las deducciones.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 8. Contraste oficial de parámetros y cobertura
+
+El índice AEAT 2025 confirma 17 deducciones autonómicas. La escala de ambos motores coincide con los cinco tramos del ejercicio: 9 % hasta 12.450 €, 12 % hasta 20.200 €, 14 % hasta 35.200 €, 18,5 % hasta 53.407,20 € y 21,5 % en adelante. Castilla y León no modifica los mínimos personales y familiares estatales para 2025; el mínimo general de 5.550 € es correcto para el supuesto de 18–64 años sin circunstancias familiares/discapacidad.
+
+Se mantienen como riesgos de programación el orden legal de aplicación de las deducciones y los saldos pendientes generados en 2022, cuyo último ejercicio ordinario de aplicación es 2025. El OCR del Modelo 100 presenta una colisión aparente de casilla 0996 y una fórmula incompleta de total 0564; antes de crear el mapeo debe cotejarse la página impresa del Anexo B.5 y validarse en Renta WEB.
+
+Fuentes:
+- Índice AEAT de 17 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-castilla-leon.html
+- Modelo 100 2025, Anexo B.5, casillas 0970–0996 y arrastres: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
