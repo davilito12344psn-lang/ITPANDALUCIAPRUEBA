@@ -45,7 +45,7 @@
 <li><span class="check-read">Consulta</span><div><strong>Usuarios y perfiles</strong><small>Indicador agregado, sin mostrar correos ni identificadores personales.</small></div></li>
 <li><span class="check-read">Consulta</span><div><strong>Expedientes</strong><small>Recuento agregado sujeto a la autorización de base de datos.</small></div></li>
 <li><span class="check-read">Consulta</span><div><strong>Comunicación</strong><small>Recuento de mensajes y avisos, sin abrir conversaciones privadas.</small></div></li>
-<li><span class="check-pending">Pendiente</span><div><strong>Auditoría y actividad</strong><small>Se habilitará cuando exista un registro de auditoría seguro y validado.</small></div></li>
+<li><span class="check-read">Activo</span><div><strong>Actividad de la web</strong><small>Accesos, páginas visitadas e interacciones autenticadas, visibles solo con autorización administrativa y MFA.</small></div></li>
 <li><span class="check-pending">Pendiente</span><div><strong>Roles y permisos</strong><small>Sin controles de asignación o modificación en esta fase.</small></div></li>
 </ul>
 </article>
@@ -84,10 +84,25 @@
 <div class="admin-section-title"><div><p class="eyebrow">TRAZABILIDAD</p><h2>Registro de sanciones y restauraciones</h2></div><button id="mod-load-audit" class="btn btn-secondary" type="button">Actualizar registro</button></div>
 <div id="mod-audit-list" class="admin-data-list"><p class="admin-empty">Cargando registro...</p></div>
 </section>
+<section class="admin-section admin-surface admin-activity" id="admin-site-activity">
+<div class="admin-section-title"><div><p class="eyebrow">SUPERVISIÓN DE LA WEB</p><h2>Quién entró y qué hizo</h2><p>Registro desde la activación del sistema. Solo se registran usuarios autenticados; no se guardan contraseñas, contenido de formularios ni datos privados de expedientes.</p></div><button id="activity-refresh" class="btn btn-secondary" type="button">Actualizar actividad</button></div>
+<div class="admin-activity-metrics">
+<article><span>Eventos · últimas 24 h</span><strong id="activity-events-24">—</strong></article>
+<article><span>Inicios de sesión · 24 h</span><strong id="activity-logins-24">—</strong></article>
+<article><span>Páginas vistas · 24 h</span><strong id="activity-views-24">—</strong></article>
+<article><span>Usuarios activos · 24 h</span><strong id="activity-users-24">—</strong></article>
+</div>
+<div class="admin-toolbar admin-activity-toolbar">
+<label for="activity-days">Periodo</label><select id="activity-days"><option value="1">Últimas 24 horas</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
+<label for="activity-type">Tipo de actividad</label><select id="activity-type"><option value="">Todos los eventos</option><option value="login_success">Inicios de sesión</option><option value="page_view">Páginas visitadas</option><option value="interaction">Interacciones</option><option value="form_submit">Envíos de formularios</option><option value="logout">Cierres de sesión</option><option value="signup_success">Altas de cuenta</option></select>
+</div>
+<div id="site-activity-list" class="admin-data-list"><p class="admin-empty">Cargando actividad...</p></div>
+<p class="admin-footnote">La actividad anterior a la puesta en marcha no puede reconstruirse. Las interacciones muestran la acción iniciada en la interfaz, no necesariamente que una operación posterior haya finalizado correctamente.</p>
+</section>
 </div>
 </main>
 <footer>© ITPRF Andalucía · Administración</footer>
-<script src="app.js?v=assistant-20261208-3"></script>
-<script src="administracion.js?v=1" defer></script>
+<script src="app.js?v=activity-1"></script>
+<script src="administracion.js?v=2" defer></script>
 <script src="ui-motion.js?v=2" defer></script>
 </body></html>
