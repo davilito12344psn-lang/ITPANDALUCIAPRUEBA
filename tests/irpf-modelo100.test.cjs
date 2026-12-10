@@ -784,3 +784,13 @@ test("Cantabria 2025: escala autonómica y mínimo personal estatal coinciden co
   assert.match(edge, /"Cantabria":5550/);
   assert.match(basic, /"Cantabria":5550/);
 });
+
+test("Castilla-La Mancha 2025: escala autonómica y mínimo personal estatal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Castilla-La Mancha":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Castilla-La Mancha":5550/);
+  assert.match(basic, /"Castilla-La Mancha":5550/);
+});
