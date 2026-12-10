@@ -456,3 +456,26 @@ test("Aragón 2025: inversión MAB aplica 20%, máximo 10.000 €, y completa ca
   assert.equal(deduction(50000), 10000);
   assert.equal(deduction(60000), 10000);
 });
+
+test("Aragón 2025: mínimo por edad y deducción de mayores de 70 años", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /age>65\?1150:0/);
+  assert.match(edge, /age>75\?1400:0/);
+  assert.match(edge, /age>70&&net<=23000\?75:0/);
+  assert.match(edge, /modelo100Boxes\["0878"\]=aragonOver70Deduction/);
+  assert.match(basic, /age>70&&net<=23000\?75:0/);
+  assert.match(basic, /age>65\?1150:0/);
+  assert.match(client, /aragonOver70Deduction/);
+  assert.match(html, /max="120"/);
+  const minimum = age => 5550 + (age > 65 ? 1150 : 0) + (age > 75 ? 1400 : 0);
+  const deduction = (age, base) => age > 70 && base <= 23000 ? 75 : 0;
+  assert.equal(minimum(65), 5550);
+  assert.equal(minimum(66), 6700);
+  assert.equal(minimum(76), 8100);
+  assert.equal(deduction(70, 23000), 0);
+  assert.equal(deduction(71, 23000), 75);
+  assert.equal(deduction(71, 23000.01), 0);
+});
