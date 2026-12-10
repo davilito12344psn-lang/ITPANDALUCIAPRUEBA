@@ -225,3 +225,17 @@ Deno.test("Aragón no activa automáticamente requisitos personales ni compromis
   assert(upload.includes("No se marcan automáticamente la vivienda habitual, los compromisos personales"),
     "La interfaz debe advertir que los requisitos personales y compromisos se confirman manualmente.");
 });
+
+
+Deno.test("Aragón reconoce fechas documentales de venta anterior en formato español e ISO", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const line = mapper.split("\\n").find((item) => item.includes("const priorSaleMatch ="));
+  assert(Boolean(line), "Debe existir el extractor de fecha de venta de la vivienda anterior.");
+  const literal = line!.match(/= (\\/.*\\/i)\\.exec\\(text\\)/);
+  assert(Boolean(literal), "El extractor debe usar una expresión regular identificable y comprobable.");
+  const pattern = new Function(`return ${literal![1]};`)() as RegExp;
+  assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 15/04/2025")?.[1] === "15/04/2025",
+    "Debe reconocer la fecha española día/mes/año.");
+  assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
+    "Debe reconocer la fecha ISO sin invertir día y año.");
+});
