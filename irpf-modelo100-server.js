@@ -152,6 +152,23 @@
       balance.className = "irpf-result";
       balance.textContent = (result.balance >= 0 ? "Diferencia estimada a ingresar: " : "Diferencia estimada a devolver: ") + money(Math.abs(result.balance));
       panel.append(balance);
+      const boxesHeading = document.createElement("strong");
+      boxesHeading.textContent = "Casillas del Modelo 100 calculadas (solo importes soportados)";
+      panel.append(boxesHeading);
+      const populatedBoxes = Object.entries(result.modelo100Boxes)
+        .filter(([, value]) => typeof value === "number" && value > 0)
+        .sort(([a], [b]) => Number(a) - Number(b));
+      if (populatedBoxes.length === 0) {
+        const emptyBoxes = document.createElement("p");
+        emptyBoxes.textContent = "No hay deducciones positivas para consignar en casillas autonómicas/estatales de este resultado.";
+        panel.append(emptyBoxes);
+      } else {
+        for (const [box, value] of populatedBoxes) {
+          const p = document.createElement("p");
+          p.textContent = "Casilla [" + box + "]: " + money(value);
+          panel.append(p);
+        }
+      }
       const scope = document.createElement("p");
       scope.textContent = result.message;
       panel.append(scope);
