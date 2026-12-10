@@ -332,6 +332,8 @@ Deno.test("Cantabria aplica las cuotas del primer año de motocicletas en los l�
   for (const [kw,fee] of electric) {
     assert(branch.includes(`[${kw},${fee}]`), `Falta el tramo eléctrico ${kw} kW / ${fee} €.`);
   }
+  assert(branch.includes('else if (engineType === "gasolina")') && branch.includes("solo contempla motores de gasolina y eléctricos"), 
+    "No debe aplicarse la tabla de gasolina a GLP, diésel, híbridos u otras tecnologías no previstas expresamente.");
   assert(branch.includes('!isAtLeastYears(registration, purchase, 1)'),
     "La cuota especial solo se aplica antes de cumplir el primer aniversario de matriculación.");
 });
