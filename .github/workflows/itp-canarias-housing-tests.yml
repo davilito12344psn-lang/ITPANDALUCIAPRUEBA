@@ -1,0 +1,32 @@
+name: ITP vivienda Canarias - pruebas autonómicas
+
+on:
+  push:
+    branches:
+      - feature/canarias-itp-vivienda-protocol
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - ".github/workflows/itp-canarias-housing-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - ".github/workflows/itp-canarias-housing-tests.yml"
+
+jobs:
+  canarias-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run Canarias ITP housing tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/canarias-rules.test.ts
