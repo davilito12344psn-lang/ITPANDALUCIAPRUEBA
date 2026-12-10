@@ -137,7 +137,7 @@
       const shareRaw=Number($("house-andalucia-eligible-share-free")?.value??100);
       if(!Number.isFinite(shareRaw)||shareRaw<0||shareRaw>100)throw new Error("Andalucía: la participación de adquirentes que cumplen los requisitos debe estar entre 0 y 100 %.");
       const married=$("house-andalucia-married-free")?.checked===true;
-      if(married&&!["under35","disability33to65","disability65"].includes(profile)&&$("house-andalucia-family-disability")?.checked!==true)throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita solo se aplica a los requisitos de edad o discapacidad, no a familia numerosa, despoblación, violencia doméstica o terrorismo.");
+      if(married&&!["under35","disability33to65","disability65"].includes(profile))throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita solo se aplica a los requisitos de edad o discapacidad del adquirente o cónyuge/pareja inscrita, no a otros familiares, familia numerosa, despoblación, violencia doméstica o terrorismo.");
       if(married&&shareRaw<=0)throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita exige que al menos uno de los adquirentes cumpla realmente el requisito del tipo reducido.");
       let reducedRate=0,reducedLabel="",reducedSource="Ley 5/2021, art. 43";
       const andaluciaAge=parseEuro($("house-andalucia-free-age")?.value);
