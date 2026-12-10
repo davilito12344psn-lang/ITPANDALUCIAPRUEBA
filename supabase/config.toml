@@ -74,7 +74,11 @@ verify_jwt = false
 [functions.itprf-site-assistant]
 verify_jwt = false
 
-# ERSC: the function validates the production Auth JWT and AAL2 itself,
-# then authorizes the owner against a private staging allowlist.
-[functions.engine-registry]
+# Public plan-request form: no user JWT; exact-origin validation, honeypot,
+# bounded body, hashed-IP persistent rate limit and per-email quota are enforced in code.
+[functions.plan-requests-submit]
 verify_jwt = false
+
+# Owner-only plan-request administration: gateway JWT plus in-function AAL2 and owner_registry checks.
+[functions.plan-requests-admin]
+verify_jwt = true
