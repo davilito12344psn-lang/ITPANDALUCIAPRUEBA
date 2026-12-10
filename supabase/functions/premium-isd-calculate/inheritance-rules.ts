@@ -11,7 +11,7 @@ export interface EstateAssetInput {
   businessRelief?: EstateBusinessReliefInput;
 }
 
-export interface EstateAssetResult extends EstateAssetInput {
+export interface EstateAssetResult extends Omit<EstateAssetInput, "businessRelief"> {
   ownedValue: bigint;
   businessRelief?: ReturnType<typeof validateEstateBusinessRelief>;
 }
@@ -60,7 +60,6 @@ export interface InheritanceBeneficiaryInput {
   disabilityEvidenceReviewed?: boolean;
   housingResidenceEligible?: boolean;
   housingMaintenanceConfirmed?: boolean;
-  businessReliefValue?: bigint;
 }
 
 export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput[]) {
@@ -115,6 +114,7 @@ export interface InheritanceInput {
   housingResidenceValue?: bigint;
   housingResidenceEligible?: boolean;
   housingMaintenanceConfirmed?: boolean;
+  businessReliefValue?: bigint;
 }
 
 export interface InheritanceResult {
