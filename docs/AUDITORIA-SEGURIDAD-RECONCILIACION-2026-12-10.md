@@ -836,3 +836,38 @@ La fuente Git revisada incluye:
 La función `notify-owner` v11 valida sesión y correo confirmado, comprueba el rango mediante RPC, limita el cuerpo a 8 KiB por streaming y registra un evento de rate limit en base de datos antes de enviar correo. El fetch a Resend no muestra timeout explícito. No se hicieron envíos de correo ni se leyeron valores de secretos.
 
 No se desplegaron funciones, no se modificaron buckets ni se leyeron documentos de usuarios.
+
+
+
+### 11.40 Revisión ampliada de RLS, permisos de tabla y Storage
+
+La reconsulta del catálogo de producción confirma **49 tablas de aplicación** en los esquemas inspeccionados: 43 en `public` y 6 en `private`; las 49 tienen RLS activado. En privilegios SQL efectivos:
+- `anon`: cero tablas con SELECT/INSERT/UPDATE/DELETE directos.
+- `authenticated`: privilegios directos sobre 20 tablas para SELECT, 13 para INSERT, 9 para UPDATE y 9 para DELETE. Son privilegios de tabla sujetos a RLS; no equivalen a acceso global a las filas.
+- `private`: ninguna de las seis tablas tiene privilegios directos para `anon` o `authenticated`.
+
+Se revisaron las políticas de las tablas de expedientes, mensajes, movimientos, notificaciones, canal prioritario, extranjería Premium, solicitudes de plan, perfiles y administración:
+- Las políticas de expedientes limitan la lectura a cliente, profesional asignado/creador o administrador; el cliente no puede modificar expedientes directamente. El personal puede crear/gestionar solo según las condiciones de titularidad/asignación y el administrador puede gestionar.
+- `private.es_administrador()` exige expresamente AAL2 en el JWT además de propietario o perfil administrador. Por ello, las políticas RLS que llaman a esta función heredan la exigencia MFA para las acciones administrativas sobre expedientes, mensajes, notificaciones, movimientos y canal prioritario.
+- `private.ext_is_admin_aal2()` también exige AAL2 para las políticas de administración del área de extranjería.
+- Las políticas de mensajes limitan lectura a emisor/destinatario/administrador; las de notificaciones a usuario destinatario o administrador, y la creación se condiciona a staff autorizado y expediente relacionado.
+- Las políticas de sesiones/documentos de extranjería exigen Premium/Profesional para los datos propios y AAL2 para administración; los estados de documentos se vinculan a una sesión del mismo usuario.
+- `legal_advice_*`, `admin_moderation_audit` y `admin_user_suspensions` tienen RLS y no se observan políticas permisivas de acceso directo a usuarios autenticados; sus operaciones se realizan mediante funciones privilegiadas controladas.
+- `plan_requests` deniega expresamente todas las operaciones de `anon` y `authenticated`.
+
+No se encontraron políticas permisivas generales para PUBLIC ni condiciones `true` que concedan acceso de cliente sin límite. La única política con `qual=true` observada es SELECT para `service_role` en `owner_registry`, no para usuarios del navegador.
+
+**Storage de producción:**
+- Los dos buckets (`immigration-case-documents` y `premium-calculator-documents`) siguen siendo privados, con límite de 10 MiB y MIME restringidos a PDF, texto/CSV y formatos Office Open XML Word/Excel.
+- Las políticas de objetos requieren prefijo de carpeta igual al UID para lectura/escritura/borrado del propietario.
+- Una política RESTRICTIVE `account_suspension_gate` se aplica a todas las operaciones de `authenticated` en Storage y bloquea cuentas suspendidas.
+- La subida y lectura del bucket Premium requiere `private.tiene_acceso_documentos_premium()`; la función exige cuenta no suspendida y Premium/Profesional o administrador con AAL2.
+- Los documentos de expedientes migratorios se leen/borran solo por propietario; la subida requiere además entitlement documental.
+- No hay bucket público en el inventario actual. No se hicieron cargas, descargas ni pruebas cruzadas con archivos reales.
+
+Funciones públicas de estado normativo:
+- `public.modelo303_normative_status()` es una función SQL invocable por anon/authenticated que devuelve datos agregados del último escaneo, número de documentos y eventos pendientes.
+- La función interna `private.modelo303_normative_status_data()` usa `SECURITY DEFINER` y `search_path` vacío; no devuelve expedientes, usuarios ni contenido privado.
+- `private.marcar_expediente_eliminado()` aparece con EXECUTE efectivo para anon/authenticated, pero se confirmó que es una función de trigger asociada a `expedientes_soft_delete`; no es una RPC normal invocable directamente por PostgREST.
+
+Se mantienen como límites pendientes la comprobación dinámica de aislamiento con dos identidades sintéticas y la configuración exacta de schemas expuestos por PostgREST, que no pudo recuperarse mediante los parámetros de sesión consultados. No se usaron identidades reales ni se hicieron cambios de RLS/Storage.
