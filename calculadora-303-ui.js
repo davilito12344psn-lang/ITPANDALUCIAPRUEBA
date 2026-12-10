@@ -39,9 +39,10 @@ const updateForm=()=>{
   put(target,value||"—");
  }
  const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
- const dedBases=round2(num("in21")+num("in10")+num("in4"));
- const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("imports")+num("euInput")+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0));
- const dev=round2(round2(num("out21")*.21)+round2(num("out10")*.10)+round2(num("out4")*.04)+Number($("otherOutput")?.value||0)+num("euOutput"));
+ const dedBases=round2(num("in21")+num("in10")+num("in4")+num("investmentInputBase")+num("importsBase")+num("importsInvestmentBase")+num("euInputBase")+num("euInvestmentBase")+num("dedCorrectionBase"));
+ const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("investmentInputQuota")+num("imports")+num("importsInvestmentQuota")+num("euInput")+num("euInvestmentQuota")+Number($("dedCorrectionQuota")?.value||0)+num("agriCompensation")+Number($("investmentRegularization")?.value||0)+Number($("prorataRegularization")?.value||0)+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0));
+ const recargo05=round2(num("recargo05Base")*.005),recargo14=round2(num("recargo14Base")*.014),recargo52=round2(num("recargo52Base")*.052),recargo175=round2(num("recargo175Base")*.0175);
+ const dev=round2(round2(num("out21")*.21)+round2(num("out10")*.10)+round2(num("out4")*.04)+num("euOutput")+num("reverseOutput")+Number($("modQuota")?.value||0)+Number($("otherOutput")?.value||0)+recargo05+recargo14+recargo52+recargo175+Number($("recargoModQuota")?.value||0));
  const general=round2(dev-dedQuotas);
  const carry=num("carry"),importPending=num("importPending"),annualAdjustment=Number($("annualAdjustment")?.value||0);
  const carryApplied=round2(Math.min(carry,Math.max(0,general+importPending)));
@@ -63,6 +64,6 @@ const updateForm=()=>{
 };
 const result=$("result303");
 if(result&&window.MutationObserver){new MutationObserver(updateForm).observe(result,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});}
-["out21","out10","out4","in21","in10","in4","imports","euInput","otherInput","regularization","otherOutput","euOutput","carry","importPending","annualAdjustment","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
+["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
 updateForm();
 });
