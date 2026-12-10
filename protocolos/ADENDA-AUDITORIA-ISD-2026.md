@@ -1270,3 +1270,8 @@ La ejecución **150** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48495269018
 
 **Estado:** CI automatizada superada para esta actualización normativa. Continúan pendientes la prueba visual/DOM y la prueba de integración Premium autenticada. No se ha desplegado ni fusionado.
+
+
+### 56.5 Precisión adicional sobre el umbral de 5.000 euros
+
+La exigencia formal del artículo 40.2 se aplica cuando la base imponible, computada con los negocios anteriores que legalmente correspondan, supera 5.000 euros. Por ello, el motor no exige escritura pública para una donación dineraria aplazada que permanezca por debajo del umbral. Si existe escritura voluntaria, el simulador exige que incluya el calendario completo y valida sus fechas para no atribuirle efectos que no consten en el documento. Por encima del umbral, la escritura única, su contenido, el plazo y el origen de fondos son condiciones necesarias para la bonificación.
