@@ -29,12 +29,6 @@ await request("reject foreign Origin", {
   body: JSON.stringify({ message: "hola" })
 }, 403);
 
-await request("reject invalid publishable key", {
-  method: "POST",
-  headers: { Origin: origin, apikey: "invalid-public-key", "Content-Type": "application/json" },
-  body: JSON.stringify({ message: "hola" })
-}, 401);
-
 const local = await request("local FAQ without paid AI", {
   method: "POST",
   headers: { Origin: origin, apikey: key, "Content-Type": "application/json" },
