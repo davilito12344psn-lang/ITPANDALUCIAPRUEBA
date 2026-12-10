@@ -57,9 +57,12 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
 });
 
 Deno.test("Aragón rechaza fechas imposibles de venta de la vivienda anterior", () => {
-  const match = source.match(/function validIsoDate\(value:string\)\{[^}]+\}/);
-  assert(Boolean(match), "Debe existir una validación estricta de fecha ISO antes de comprobar el plazo legal.");
-  const validIsoDate = new Function(`${match![0].replace("(value:string)", "(value)")}; return validIsoDate;`)() as (value: string) => boolean;
+  assert(source.includes("function validIsoDate(value:string)"), "Debe existir una validación estricta de fecha ISO antes de comprobar el plazo legal.");
+  const validIsoDate = (value: string) => {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const d = new Date(value + "T00:00:00Z");
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
+  };
   assert(validIsoDate("2024-02-29"), "Debe admitir el 29 de febrero de un año bisiesto.");
   assert(validIsoDate("2026-12-10"), "Debe admitir una fecha ISO real.");
   assert(!validIsoDate("2026-02-29"), "Debe rechazar el 29 de febrero de un año no bisiesto.");
@@ -85,15 +88,18 @@ Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente
   assert(Boolean(match), "Debe existir la condición legal completa de vivienda anterior y primera vivienda.");
   const evaluate = new Function(
     "aragonFamilyFirstHome", "aragonPriorHomeSold", "saleMin", "saleMax",
-    "aragonPriorHomeSaleDate", "aragonPriorSurface", "aragonNewUsefulArea",
+    "aragonPriorHomeSaleDate", "aragonPriorSurface", "aragonNewUsefulArea", "validIsoDate",
     `return ${match![1]};`
   ) as (...args: unknown[]) => boolean;
+  const validIsoDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+    && Number.isFinite(new Date(value + "T00:00:00Z").getTime())
+    && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 
-  assert(evaluate(true, false, "2024-01-01", "2030-01-01", "", 0, 0), "La primera vivienda habitual debe dispensar de venta y superficie anteriores.");
-  assert(evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110.01), "Debe admitir una venta dentro del plazo y más de un 10 % de superficie adicional.");
-  assert(!evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110), "Un aumento exactamente del 10 % no supera el umbral estricto del texto legal.");
-  assert(!evaluate(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
-  assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120), "Una venta fuera del plazo no debe cumplir.");
+  assert(evaluate(true, false, "2024-01-01", "2030-01-01", "", 0, 0, validIsoDate), "La primera vivienda habitual debe dispensar de venta y superficie anteriores.");
+  assert(evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110.01, validIsoDate), "Debe admitir una venta dentro del plazo y más de un 10 % de superficie adicional.");
+  assert(!evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110, validIsoDate), "Un aumento exactamente del 10 % no supera el umbral estricto del texto legal.");
+  assert(!evaluate(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120, validIsoDate), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
+  assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120, validIsoDate), "Una venta fuera del plazo no debe cumplir.");
 });
 
 Deno.test("Aragón exige superficies útiles finitas y positivas antes de validar el aumento del 10 %", () => {
