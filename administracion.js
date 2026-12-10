@@ -439,6 +439,8 @@
             addText(meta, "small", "STAGING · Supabase Edge v" + engine.staging_platform_version + " · " + (engine.staging_platform_status || "estado desconocido") + " · " + stagingJwt);
             addText(meta, "small", "Último despliegue STAGING: " + formatDate(engine.staging_platform_updated_at));
           }
+          if (engine.staging_source_commit) addText(meta, "small", "Commit STAGING: " + engine.staging_source_commit);
+          if (engine.staging_artifact_sha256) addText(meta, "small", "SHA-256 artefacto STAGING: " + engine.staging_artifact_sha256);
           const sourceCommit = sourceVersion?.source_commit;
           const sourceHash = sourceVersion?.artifact_sha256;
           if (sourceCommit) addText(meta, "small", "Commit de código: " + sourceCommit);
