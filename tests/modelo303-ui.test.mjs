@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../calculadora-303.html", import.meta.url), "utf8");
+const modulesHtml = readFileSync(new URL("../calculadora-modulos.html", import.meta.url), "utf8");
+const modulesClient = readFileSync(new URL("../calculadora-modulos-server.js", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../calculadora-303-ui.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../calculadora-303-server.js", import.meta.url), "utf8");
 const server = readFileSync(new URL("../supabase/functions/premium-modelo303-calculate/index.ts", import.meta.url), "utf8");
@@ -104,4 +106,23 @@ test("el clic de cálculo envía el payload real al servidor con opciones y base
   assert.equal(sent.territoryPercent, 75);
   assert.equal(sent.deductiblePercent, 37.5);
   assert.equal(sent.input21, 200);
+});
+
+test("la calculadora de IVA simplificado separa 1T–3T del cierre 4T", () => {
+  assert.match(modulesHtml, /En 1T–3T, el ingreso a cuenta es C × E: no se restan las cuotas soportadas por operaciones corrientes/);
+  assert.match(modulesHtml, /IVA deducible por adquisición\/importación de activos fijos \(casilla 55; cualquier período\)/);
+  assert.match(modulesHtml, /Regularización de bienes de inversión \(casilla 56; solo 4T\)/);
+});
+
+test("la referencia oficial de IAE 722 distingue cuota IVA de módulo IRPF", () => {
+  assert.match(modulesHtml, /4\.149,99 € por personal empleado y 388,55 € por tonelada de carga; la cuota mínima por operaciones corrientes es el 10 %/);
+  assert.match(modulesHtml, /126,21 €\/tonelada corresponden al módulo de rendimiento de IRPF, no a la cuota de IVA/);
+});
+
+test("el cliente transmite al servidor ejercicio y todas las casillas adicionales del régimen simplificado", () => {
+  assert.match(modulesClient, /year: n\("s303year"\)/);
+  assert.match(modulesClient, /investmentInput: n\("s303investment"\)/);
+  assert.match(modulesClient, /intraCommunityQuota: n\("s303intra"\)/);
+  assert.match(modulesClient, /fixedAssetOutputQuota: n\("s303fixedAssetOutput"\)/);
+  assert.match(modulesClient, /reverseChargeQuota: n\("s303reverse"\)/);
 });
