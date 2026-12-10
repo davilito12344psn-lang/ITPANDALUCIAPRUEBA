@@ -17,8 +17,9 @@ Deno.serve(async(req:Request)=>{
  const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
  if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
  if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"Administrator MFA required",mfa_required:true},403);}
- else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
- let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
+  const {data:serviceAllowed,error:serviceAccessError}=await supabase.rpc("puede_usar_servicio",{p_service_key:"corporate_tax_tools",p_action:"create"});
+  if(serviceAccessError)return reply({error:"Service authorization unavailable",code:"ACCESS_CHECK_FAILED"},503);
+  if(serviceAllowed!==true&&profile.es_admin!==true)return reply({error:"Your plan does not include this service",code:"SERVICE_ACCESS_REQUIRED"},403);let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
  try{
   const companyName=typeof x.companyName==="string"?x.companyName.trim().slice(0,160):"";const entityNif=typeof x.entityNif==="string"?x.entityNif.trim().slice(0,16):"";const accountingResult=n(x.accountingResult,"resultado contable",-1000000000,1000000000);
   const otherIncreases=n(x.increases,"otros aumentos");const otherDecreases=n(x.decreases,"otras disminuciones");const nonDeductible=n(x.nonDeductible,"gastos no deducibles");const amortizationIncrease=n(x.amortizationIncrease,"diferencias de amortización positivas");const provisionsIncrease=n(x.provisionsIncrease,"provisiones no deducibles");const exemptIncome=n(x.exemptIncome,"rentas exentas");const amortizationDecrease=n(x.amortizationDecrease,"diferencias de amortización negativas");const increases=otherIncreases+nonDeductible+amortizationIncrease+provisionsIncrease;const decreases=otherDecreases+exemptIncome+amortizationDecrease;
