@@ -1,0 +1,38 @@
+name: Modelo 130 tax rules validation
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/premium-modelo130-calculate/**"
+      - "calculadora-130.html"
+      - "calculadora-130-server.js"
+      - "tests/modelo130-territory-payload.test.mjs"
+      - ".github/workflows/modelo130-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/premium-modelo130-calculate/**"
+      - "calculadora-130.html"
+      - "calculadora-130-server.js"
+      - "tests/modelo130-territory-payload.test.mjs"
+      - ".github/workflows/modelo130-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  modelo130:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Modelo 130 Edge Function
+        run: deno check supabase/functions/premium-modelo130-calculate/index.ts
+      - name: Run 2026 tax-rule regression tests
+        run: deno test supabase/functions/premium-modelo130-calculate/tests/tax-rules.test.ts
+      - name: Verify territorial UI and request wiring
+        run: node --test tests/modelo130-territory-payload.test.mjs
