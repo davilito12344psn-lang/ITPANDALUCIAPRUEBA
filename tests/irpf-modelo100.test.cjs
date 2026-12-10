@@ -684,3 +684,8 @@ test("Aragón 2025: tercer hijo o sucesivos deduce 500/600 € por hijo y se asi
   assert.equal(deduction(2,true),1200);
   assert.equal(deduction(1,false),500);
 });
+
+test("Aragón permite introducir descendientes tanto para la deducción 0880 como para la 0866 sin exigir ambas", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /community==="Aragón"&&\(\(aragonSmallTownBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\)>0\)\|\|\(aragonThirdChildBirthEligible&&aragonThirdChildBirthCount>0\)\)/);
+});
