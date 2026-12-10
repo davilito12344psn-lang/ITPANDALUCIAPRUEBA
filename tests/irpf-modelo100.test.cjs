@@ -513,3 +513,19 @@ test("Aragón 2025: dación en pago admite identificación fiscal extranjera y c
   assert.match(basic, /aragonDationForeignId=\$\("free-irpf-aragon-dation-foreign-id"\)\?\.checked===true/);
   assert.match(free, /id="free-irpf-aragon-dation-foreign-id"/);
 });
+
+test("Aragón 2025: vivienda en núcleo rural aplica 5% sobre base máxima 9.040 € y casilla 0874", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(aragonRuralHomeAmount,9040\)\*\.05/);
+  assert.match(edge, /modelo100Boxes\["0874"\]=aragonRuralHomeDeduction/);
+  assert.match(client, /aragonRuralHomeAmount: num/);
+  assert.match(basic, /Math\.min\(aragonRuralHomeAmount,9040\)\*\.05/);
+  assert.match(html, /id="aragon-rural-home-amount"/);
+  const deduction = amount => Math.min(amount,9040)*.05;
+  assert.equal(deduction(5000),250);
+  assert.equal(deduction(9040),452);
+  assert.equal(deduction(12000),452);
+});
