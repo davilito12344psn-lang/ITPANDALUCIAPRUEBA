@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.3 — matriz contrastada, módulo autonómico aislado y validaciones ampliadas  
+**Versión:** 1.4 — individualización de requisitos personales y validación condicional del art. 35  
 **Fecha de revisión:** 10-12-2026  
 **Estado:** protocolo y primera matriz normativa documentados; NO autoriza activar cálculos en producción.
 
@@ -189,9 +189,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 20 pruebas superadas en la ejecución #132 del workflow propio, incluida la regresión del límite de renta del art. 35, edad y primera vivienda por contribuyente, titularidad y bloqueos efectivos de opción de compra y art. 35 bis.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #143 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta y la validación condicional de edad/renta.
 
-**Límites actuales:** GitHub Actions #132 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, los avisos de titularidad y la transmisión de esos datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #143 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -251,3 +251,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Para el art. 35, la edad (40 años o menos) corresponde al contribuyente que solicita la bonificación, no a su cónyuge o pareja. La renta computable sigue sumando las bases general y del ahorro de todos los adquirentes.
 - La declaración de no titularidad de ningún otro inmueble, exigida para el art. 35, también acredita la ausencia de otra vivienda requerida para el 5 % del art. 31 y los tipos del 1 % de los arts. 32, 33 y 33 bis.
 - Se rechazan declaraciones incompatibles entre afirmar que no se ha sido titular de otra vivienda/inmueble y marcar que se transmitirá una vivienda anterior dentro de dos años.
+
+
+### Validación condicional del art. 35 — 10/12/2026
+- La edad y la base del ahorro solo se solicitan cuando la bonificación del art. 35 puede ser el beneficio aplicable.
+- No se piden datos de edad/ahorro si ya procede el 1 % por familia numerosa, discapacidad o familia monoparental, ni el 0 % de vivienda protegida.
+- Si la base general por sí sola ya supera el límite de renta del art. 35, no se piden edad ni base del ahorro porque el requisito económico no puede cumplirse.
+- Si la base general está dentro del límite, se solicita también la base del ahorro y se compara la suma de ambas.
+- La bonificación del 20 % se prueba también sobre la cuota al 5 % de una transmisión en subasta (art. 31.1.f en relación con el art. 35).
+- GitHub Actions #143: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
