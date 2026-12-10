@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("status303").textContent = "El servidor está verificando tu acceso Premium.";
     try {
       const result = await post({
-        mode: "general", regime: $("regime").value, rectifying: checked("rectifying"), year: n("year"), period: $("period").value, territoryPercent: n("territoryPercent"),
+        mode: "general", regime: $("regime").value, rectifying: checked("rectifying"), sinActivity: checked("sinActividad"), year: n("year"), period: $("period").value, territoryPercent: n("territoryPercent"),
         output0Base: n("out0"), output165Base: n("out165Base"), output165Rate: n("out165Rate"), output153Base: n("out153Base"), output153Rate: n("out153Rate"), output21: n("out21"), output10: n("out10"), output4: n("out4"),
         euBase: n("euBase"), euOutput: n("euOutput"), reverseBase: n("reverseBase"), reverseOutput: n("reverseOutput"),
         modBase: n("modBase"), modQuota: n("modQuota"),
