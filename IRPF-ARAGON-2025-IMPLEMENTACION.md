@@ -1,6 +1,6 @@
 # Especificación de implementación — IRPF Aragón 2025
 
-Estado: diseño previo a programación. **No se han activado cálculos aragoneses en Premium ni en Básica.** Esta especificación traduce las reglas del Manual AEAT 2025 a datos, validaciones, dependencias y pruebas que debe exigir una implementación segura.
+Estado: especificación de ampliación y cierre. Premium calcula actualmente 18 de las 19 deducciones aragonesas; Básica calcula 9. La única deducción aragonesa aún no implementada es el arrendamiento de vivienda social del arrendador, que depende de rendimientos de capital inmobiliario y cuota atribuible, datos fuera del alcance salarial actual. Esta especificación conserva el diseño de datos y pruebas para la ampliación completa.
 
 ## 1. Reglas generales del motor
 
@@ -83,4 +83,4 @@ Estado: diseño previo a programación. **No se han activado cálculos aragonese
 
 ## 7. Decisión técnica
 
-No programar las 19 deducciones en una única función monolítica. Crear funciones puras independientes por deducción, un validador común de residencia/territorio/año, una capa de reglas de fiscalidad diferenciada, y un agregador que aplique el límite de cuota autonómica. Activar cada deducción solo después de disponer de todos los datos necesarios y de pruebas AEAT/Renta WEB. La Calculadora Básica, por su alcance salarial simplificado, debe rechazar o advertir los supuestos aragoneses que no pueda resolver; no debe aparentar una declaración integral.
+No programar las 19 deducciones en una única función monolítica. Mantener funciones puras independientes por deducción, un validador común de residencia/territorio/año, una capa de reglas de fiscalidad diferenciada, y un agregador que aplique el límite de cuota autonómica. Para cerrar Aragón queda el arrendamiento de vivienda social del arrendador, que requiere integrar rendimientos de capital inmobiliario y calcular la cuota atribuible; no debe añadirse como porcentaje directo de rentas brutas. La Calculadora Básica, por su alcance salarial simplificado, debe rechazar o advertir los supuestos aragoneses que no pueda resolver; no debe aparentar una declaración integral.
