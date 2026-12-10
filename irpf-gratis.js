@@ -3,7 +3,6 @@
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 const calc=$("free-irpf-calc"); if(!calc)return;
-const cityFlag=$("free-irpf-city-work");
 const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
 const regional={
 "Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
