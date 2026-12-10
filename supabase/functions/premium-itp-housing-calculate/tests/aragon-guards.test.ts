@@ -180,6 +180,23 @@ Deno.test("Aragón aplica y acumula las bonificaciones personales compatibles de
   assert(source.includes("tax*=1-bonusFraction;"), "La reducción debe aplicarse sobre la cuota, no sobre la base imponible.");
 });
 
+Deno.test("Aragón aplica las bonificaciones personales proporcionalmente en adquisiciones pro indiviso", async () => {
+  const personalBranch = source.slice(source.indexOf("case \"aragon\":"));
+  assert(personalBranch.includes("bonusFraction+=.125*aragonUnder35Share/100"),
+    "La bonificación por edad debe aplicarse solo a la participación elegible.");
+  assert(personalBranch.includes("bonusFraction+=.125*aragonDisabilityShare/100"),
+    "La bonificación por discapacidad debe aplicarse solo a la participación elegible.");
+  assert(personalBranch.includes("bonusFraction+=.125*aragonVawgShare/100"),
+    "La bonificación por violencia de género debe aplicarse solo a la participación elegible.");
+  assert(personalBranch.includes("tax*=1-bonusFraction;"),
+    "Las bonificaciones personales deben reducir la cuota en proporción a las participaciones elegibles.");
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("artículo 121-4.4 permite aplicar la bonificación proporcionalmente en adquisiciones pro indiviso"),
+    "La interfaz debe explicar el fundamento legal de la aplicación proporcional en pro indiviso.");
+  assert(source.includes("aragonUnder35Share,aragonDisabilityShare,aragonVawgShare"),
+    "El servidor debe recibir separadamente los porcentajes elegibles de cada colectivo.");
+});
+
 Deno.test("Aragón limita las bonificaciones personales al valor total máximo de 100.000 euros", () => {
   assert(source.includes("totalPropertyValue<=100000"),
     "El límite de 100.000 € debe comprobarse sobre el valor total del inmueble.");
