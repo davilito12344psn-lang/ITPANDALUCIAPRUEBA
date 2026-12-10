@@ -196,7 +196,7 @@ Implementación adicional en la rama:
 - Tipo medio para compras parciales redondeado conforme al ejemplo operativo de ATC.
 - Tipos personales requieren ejercicio IRPF y confirmación de que corresponde a la última declaración aplicable antes del devengo.
 - TGT valida umbrales declarados, cambio de regla de zonas tensionadas del 14-07-2026 y exclusiones; los casos mixtos se desglosan.
-- TEH calcula el 20 % residencial y la tarifa general sobre otros usos, con bloqueo de edificios con varias personas adquirentes o viviendas habituales sin desglose individual.
+- TEH calcula el 20 % residencial y la tarifa general sobre otros usos cuando hay un único adquirente y dos o más viviendas; si hay varios adquirentes, aplica TUB general salvo que proceda TGT para la participación de grandes tenedores. Se bloquean los casos con vivienda habitual dentro del edificio hasta separar la vivienda afectada.
 - 42 pruebas unitarias Deno y comprobaciones de conexión entre controles HTML y payload cliente-servidor; validación de sintaxis JavaScript y de tipos de la Edge Function integrada en workflow.
 
 **Pendiente crítico:** catálogo rural completo y versionado (PRE/415/2026 + PRE/3375/2026) y automatización completa de TMR/TEA/TRR/TRA. Hasta entonces, el servidor rechaza esos supuestos. También falta la prueba visual de navegador, revisión global de regresión y autorización del coordinador para fusionar/publicar.
