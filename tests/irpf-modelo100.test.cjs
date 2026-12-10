@@ -1237,7 +1237,7 @@ test("Asturias 2025: transporte público nominal en concejo de riesgo, casilla 0
   assert.match(edge, /asturiasTransportDeduction=community==="Asturias"&&asturiasTransportEligible&&net<=35000\?round2\(Math\.min\(asturiasTransportExpenses,100\)\):0/);
   assert.match(edge, /modelo100Boxes\["0813"\]=asturiasTransportDeduction/);
   assert.match(edge, /asturiasTransportExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\)/);
   assert.match(client, /asturiasTransportExpenses: num\("asturias-transport-expenses"\)/);
   assert.match(client, /typeof result\.asturiasTransportDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-transport-expenses"/);
@@ -1260,7 +1260,7 @@ test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 
   assert.match(edge, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
   assert.match(edge, /modelo100Boxes\["1849"\]=asturiasEmancipationDeduction/);
   assert.match(edge, /asturiasEmancipationExpenses>0&&net>35000/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\)/);
   assert.match(client, /asturiasEmancipationExpenses: num\("asturias-emancipation-expenses"\)/);
   assert.match(client, /typeof result\.asturiasEmancipationDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-emancipation-expenses"/);
@@ -1333,7 +1333,7 @@ test("Asturias 2025: formación cualificada I+D, límite 2.000 € y casilla 155
   assert.match(edge, /asturiasTrainingDeduction=community==="Asturias"&&asturiasTrainingEligible\?round2\(Math\.min\(asturiasTrainingExpenses,2000\)\):0/);
   assert.match(edge, /modelo100Boxes\["1557"\]=asturiasTrainingDeduction/);
   assert.match(edge, /asturiasTrainingExpenses>0&&\(community!=="Asturias"\|\|!asturiasTrainingEligible\)/);
-  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\)/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\+asturiasEvDeduction\+asturiasRentalDeduction\+asturiasTrainingDeduction\+asturiasMoveDeduction\+asturiasHousingDeduction\+asturiasProtectedHousingDeduction\+asturiasForestDeduction\+asturiasDescendantCareDeduction\)/);
   assert.match(client, /asturiasTrainingExpenses: num\("asturias-training-expenses"\)/);
   assert.match(client, /typeof result\.asturiasTrainingDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-training-expenses"/);
@@ -1469,4 +1469,23 @@ test("Asturias 2025: mínimos autonómicos personales, descendientes, ascendient
   assert.equal(1265+1540, 2805);
   assert.equal(9000+3000, 12000);
   assert.equal(9900+3300, 13200);
+});
+
+
+test("Asturias 2025: cuidado de descendientes hasta 25 años, 600 € y casilla 1848", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasDescendantCareCount=childrenAges\.filter\(a=>a<=25\)\.length/);
+  assert.match(edge, /asturiasDescendantCareDeduction=community==="Asturias"&&asturiasDescendantCareEligible&&net<=35000\?round2\(asturiasDescendantCareCount\*600\):0/);
+  assert.match(edge, /modelo100Boxes\["1848"\]=asturiasDescendantCareDeduction/);
+  assert.match(edge, /asturiasDescendantCareEligible&&\(!childrenEligible\|\|childrenAges\.filter\(a=>a<=25\)\.length===0\)/);
+  assert.match(client, /asturiasDescendantCareEligible: \$("asturias-descendant-care-ok")\?\.checked===true/);
+  assert.match(client, /typeof result\.asturiasDescendantCareDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-descendant-care-ok"/);
+  const deduction = (ages, eligible, base) => eligible && base <= 35000 ? ages.filter(a => a <= 25).length * 600 : 0;
+  assert.equal(deduction([2,10,25,26], true, 35000), 1800);
+  assert.equal(deduction([26], true, 30000), 0);
+  assert.equal(deduction([2,10], false, 30000), 0);
+  assert.equal(deduction([2,10], true, 35000.01), 0);
 });
