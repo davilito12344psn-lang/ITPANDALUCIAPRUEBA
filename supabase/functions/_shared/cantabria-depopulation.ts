@@ -44,6 +44,10 @@ const SEVERE_RISK = new Set([
 
 const SPECIAL = new Set(["Tresviso", "Valle de Villaverde"].map(normalize));
 
+export const CANTABRIA_RISK_MUNICIPALITY_COUNT = RISK.size;
+export const CANTABRIA_SEVERE_RISK_MUNICIPALITY_COUNT = SEVERE_RISK.size;
+export const CANTABRIA_SPECIAL_TREATMENT_MUNICIPALITY_COUNT = SPECIAL.size;
+
 export function cantabriaMunicipalityClass(name: string, taxableDate: string): CantabriaMunicipalityClass {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(taxableDate) || taxableDate < "2025-01-01") {
     return "date_not_covered";
