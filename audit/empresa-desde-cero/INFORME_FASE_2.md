@@ -100,3 +100,12 @@ Cálculos:
 4. Revisar accesibilidad de errores y avisos.
 5. Resolver la verificación CSP y ejecutar pruebas de navegador antes de cualquier cambio de producción.
 6. Actualizar el registro de hallazgos y preparar un parche aislado, reversible y limitado a esta página.
+
+
+## 7. Fuentes oficiales específicas contrastadas en esta fase
+
+- AEAT, adquisiciones y entregas intracomunitarias: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/adquisiciones-entregas-intracomunitarias.html
+- AEAT, identificación para operar con empresarios de la UE (ROI, VIES y NIF-IVA): https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/identificacion-realizar-operaciones-otros-empresarios-ue.html
+- AEAT, importaciones y exportaciones de bienes con terceros países: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/importaciones-exportaciones.html
+- Seguridad Social/Importass, alta en trabajo autónomo y antelación máxima de 60 días: https://portal.seg-social.gob.es/wps/wcm/connect/importass/importass_contenidos/categorias/altas%2C%2Bbajas%2By%2Bmodificaciones/altas%2By%2Bafiliacion%2Bde%2Btrabajadores/alta_trabajo_autonomo
+- BOE, texto consolidado de la Ley de Sociedades de Capital, artículo 4: https://www.boe.es/buscar/act.php?id=BOE-A-2010-10544
