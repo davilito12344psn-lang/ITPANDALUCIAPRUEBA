@@ -154,6 +154,7 @@ const moduleKeys = {
   "premium-sociedades-calculate": "modelo200",
   "premium-itp-calculate": "itp_vehiculos",
   "premium-itp-vehicle-lookup": "itp_vehiculos",
+  "premium-itp-vehicle-lookup": "itp_vehiculos",
   "premium-itp-housing-calculate": "itp_vivienda",
   "premium-isd-calculate": "isd_650_651"
 };
@@ -167,6 +168,10 @@ for (const [slug, key] of Object.entries(moduleKeys)) {
 const moduleStore = read("module-store.js");
 for (const required of ["listar_modulos_compra", "crear_solicitud_compra_modulo", "mis_compras_modulos", "/functions/v1/module-purchase-admin", "MODULE_ALREADY_UNLOCKED"]) {
   if (!moduleStore.includes(required)) fail(`module-store.js: missing one-time purchase workflow ${required}`);
+}
+const hardenedModuleMigration = read("supabase/migrations/20261210174500_harden_module_purchase_review.sql");
+for (const required of ["PAYMENT_METHOD_NOT_ALLOWED", "PAYMENT_VERIFICATION_NOTE_REQUIRED", "private.user_has_plan_entitlement", "status='cancelled'"]) {
+  if (!hardenedModuleMigration.includes(required)) fail(`One-time module hardening migration: missing ${required}`);
 }
 const moduleAdmin = read("supabase/functions/module-purchase-admin/index.ts");
 for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel", 'aal?.currentLevel', "owner_registry", "revisar_compra_modulo"]) {
