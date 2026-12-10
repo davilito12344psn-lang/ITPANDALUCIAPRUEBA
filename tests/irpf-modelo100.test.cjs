@@ -93,3 +93,13 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /const ceutaMelillaDeduction=/);
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
+
+test("Andalucía 2025: motor Premium aplica las cuatro deducciones y sus topes", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /Math\.min\(andaluciaLegalDefense,200\)/);
+  assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
+  assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
+  assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
+  assert.match(edge, /taxable<=80000/);
+  assert.match(edge, /andaluciaDeductionsRequested>regionalQuota/);
+});
