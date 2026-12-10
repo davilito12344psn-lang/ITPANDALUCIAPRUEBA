@@ -52,7 +52,7 @@ const updateForm=()=>{
  const carryRemaining=round2(Math.max(0,carry-carryApplied));
  const total69=round2(attributed+importPending-carryApplied+annualAdjustment),total=total69;
  put("box303-28",money(dedBases));
- put("box303-29",money(round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04))));
+ put("box303-29",money(round2(i21+i10+i4)));
  put("box303-27",money(dev));
  put("box303-45",money(dedQuotas));
  put("box303-46",money(general));
@@ -74,6 +74,6 @@ const updateForm=()=>{
 };
 const result=$("result303");
 if(result&&window.MutationObserver){new MutationObserver(updateForm).observe(result,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});}
-["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment","fuelAdvance","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
+["out0","out165Base","out165Rate","out153Base","out153Rate","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargo16Base","recargo16Rate","recargoModBase","recargoModQuota","in21","in10","in4","deductiblePercent","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","carry","importPending","art80Adjustment","territoryPercent","annualAdjustment","fuelAdvance","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
 updateForm();
 });
