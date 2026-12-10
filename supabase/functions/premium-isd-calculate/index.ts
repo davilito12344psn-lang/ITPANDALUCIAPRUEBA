@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
 import { donationBonusEligible } from "./donation-rules.ts";
-import { calculateInheritance } from "./inheritance-rules.ts";
+import { calculateEstateInventory, calculateInheritance } from "./inheritance-rules.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -32,8 +32,15 @@ Deno.serve(async(req:Request)=>{
   n(x.previousDonations,"donaciones anteriores");if(x.noPriorGiftsConfirmed!==true)throw new Error("Confirma que no existen donaciones anteriores acumulables del mismo donante al mismo adquirente: tres años para donaciones y cuatro años para herencias. Si existen, el cálculo automático queda bloqueado.");if(Number(x.previousDonations)>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
+   if(!Array.isArray(x.estateAssets))throw new Error("El inventario hereditario individualizado es obligatorio. Añade cada bien y el porcentaje que pertenecía al causante.");
+   const inventory=calculateEstateInventory(x.estateAssets.map((item,index)=>{
+    if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Bien hereditario no válido en la posición "+(index+1)+".");
+    const asset=item as Record<string,unknown>;
+    if(typeof asset.description!=="string"||typeof asset.kind!=="string")throw new Error("Cada bien debe incluir descripción y tipo.");
+    return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100)};
+   }));
    const result=calculateInheritance({
-    assets:n(x.assets,"bienes y derechos"),
+    assets:inventory.total,
     household:n(x.household,"ajuar"),
     added:n(x.added,"bienes adicionables"),
     charges:n(x.charges,"cargas"),
