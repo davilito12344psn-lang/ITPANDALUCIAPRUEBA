@@ -84,7 +84,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     throw new Error("Canarias: introduce una fecha de devengo real y válida en formato AAAA-MM-DD.");
   }
   if (date < "2026-01-01" || date > "2026-12-10") throw new Error("Canarias: la normativa parametrizada está verificada para devengos entre 01/01/2026 y 10/12/2026. Las fechas anteriores o posteriores requieren revisar la versión normativa antes de calcular.");
-  if (canariasTpoConfirmed !== true) throw new Error("Canarias: confirma que es una segunda entrega de vivienda usada sujeta a TPO y no una operación sujeta a IGIC/IVA o AJD.");
+  if (canariasTpoConfirmed !== true) throw new Error("Canarias: confirma que es una segunda o ulterior entrega de vivienda usada sujeta a TPO y no una operación sujeta a IGIC/IVA o AJD.");
   if (canariasPropertyScopeConfirmed !== true) throw new Error("Canarias: confirma que la participación adquirida corresponde al pleno dominio de una vivienda usada; los anejos incluidos deben transmitirse conjuntamente y estar situados en el mismo edificio. El usufructo, la nuda propiedad y los anejos independientes requieren cálculo separado.");
   if (!Number.isFinite(base) || base <= 0) throw new Error("Canarias: base imponible inválida.");
   if (!Number.isFinite(eligibleBuyerShare) || eligibleBuyerShare < 0 || eligibleBuyerShare > 1) {
