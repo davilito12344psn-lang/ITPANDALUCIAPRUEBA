@@ -243,9 +243,19 @@ export interface DonationBusinessCreationInput {
   amountAppliedExclusivelyToBusinessCents: bigint;
   businessManagementAndDirectionInAndalusia: boolean;
   managementAndDirectionMaintainedForThreeYears: boolean;
-  businessEstablishedOrExpandedWithinSixMonths: boolean;
+  businessEstablishedOrExpandedDate: string;
   publicDeedExpresslyStatesExclusiveBusinessPurpose: boolean;
   businessNotPrimarilyAssetManagement: boolean;
+}
+
+function businessCreatedWithinSixMonths(donationDate: string, businessDate: string): boolean {
+  if (!isValidIsoDate(donationDate) || !isValidIsoDate(businessDate) || businessDate < donationDate) return false;
+  const [year, month, day] = donationDate.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1, 1));
+  target.setUTCMonth(target.getUTCMonth() + 6);
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return businessDate <= target.toISOString().slice(0, 10);
 }
 
 /** Article 34, Law 5/2021: money donated by a relative for business creation or expansion. */
@@ -262,7 +272,7 @@ export function calculateDonationForBusinessCreationExpansion(
     && x.amountAppliedExclusivelyToBusinessCents === x.donationCents
     && x.businessManagementAndDirectionInAndalusia
     && x.managementAndDirectionMaintainedForThreeYears
-    && x.businessEstablishedOrExpandedWithinSixMonths
+    && businessCreatedWithinSixMonths(x.date, x.businessEstablishedOrExpandedDate)
     && x.publicDeedExpresslyStatesExclusiveBusinessPurpose
     && x.businessNotPrimarilyAssetManagement;
   if (!eligible) {
