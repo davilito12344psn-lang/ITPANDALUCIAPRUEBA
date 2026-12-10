@@ -56,6 +56,22 @@ function safeStoragePath(value: unknown): value is string {
     value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..");
 }
 
+async function hashActorId(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function consumeAdminRateLimit(actorHash: string): Promise<boolean> {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_admin_moderation_rate_limit", {
+    method: "POST",
+    headers: { "apikey": SERVICE_KEY, "Authorization": "Bearer " + SERVICE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_actor_hash: actorHash, p_limit: 60, p_window_seconds: 300 }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Admin rate-limit service unavailable.");
+  return await response.json() === true;
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (origin && origin !== SITE_ORIGIN) return json({ error: "Origen no permitido." }, 403);
@@ -97,6 +113,13 @@ Deno.serve(async (req: Request) => {
     s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now())
   );
   if (ownIsSuspended) return json({ error: "La cuenta administrativa está suspendida." }, 403);
+
+  try {
+    const allowed = await consumeAdminRateLimit(await hashActorId(actor.id));
+    if (!allowed) return json({ error: "Se ha alcanzado el límite de operaciones administrativas. Espera unos minutos." }, 429);
+  } catch {
+    return json({ error: "No se pudo verificar el límite de seguridad. Inténtalo más tarde." }, 503);
+  }
 
   let input: Record<string, unknown>;
   try { input = await readBody(req); } catch (error) {
