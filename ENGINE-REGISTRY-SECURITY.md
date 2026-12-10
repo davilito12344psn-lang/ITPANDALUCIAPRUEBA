@@ -28,7 +28,7 @@
 5. RPC administrativas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida solo a `service_role`.
 6. Las RPC de servidor ya no dependen de la claim heredada `request.jwt.claim.role`: la autorización se basa en los privilegios EXECUTE exclusivos de `service_role`, y las operaciones del registro exigen además el UUID del propietario en la allowlist.
 7. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
-8. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
+8. Edge Function `itprf-site-assistant`: STAGING v8. Límite compartido persistente de 8 solicitudes por IP/minuto, 40 globales/minuto y 500 globales/día; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON en streaming limitada a 16 KB; respuesta del proveedor limitada a 64 KB y timeout; origen exacto obligatorio; respuestas locales para preguntas frecuentes y derivación a revisión humana si no hay clave de IA. Se ignora `X-Forwarded-For`.
 9. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
 10. Copia STAGING de `admin-moderation`: v1, con gateway JWT activo, sesión, MFA AAL2, control de propietario/administrador, límite persistente de 60 acciones por actor cada cinco minutos y cuerpo limitado en streaming.
 11. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
@@ -62,7 +62,7 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 - Versionado: 18 comprobaciones unitarias de SemVer, clasificación y recuperación de línea base superadas.
 - Sintaxis JavaScript de `administracion.js` y del generador de versiones validada en CI.
 - Auditoría estática de seguridad superada en ejecuciones anteriores; se está repitiendo tras los últimos cambios.
-- Asistente: prueba SQL transaccional, 8 solicitudes permitidas y la 9.ª bloqueada; RLS y permisos verificados.
+- Asistente: cuotas compartidas verificadas en la función SQL; límites de 8 por IP/minuto, 40 globales/minuto y 500/día; RLS y permisos verificados. El helper HMAC y la lectura limitada en streaming están versionados junto al motor.
 - Formulario: prueba SQL transaccional, 5 solicitudes permitidas y la 6.ª bloqueada; RLS y permisos verificados.
 - Monitores: prueba SQL transaccional, 30 solicitudes permitidas y las siguientes bloqueadas, por separado para cada monitor.
 - Moderación: prueba SQL transaccional, 60 operaciones permitidas y las siguientes bloqueadas; RLS activo y RPC solo ejecutable por `service_role`.
