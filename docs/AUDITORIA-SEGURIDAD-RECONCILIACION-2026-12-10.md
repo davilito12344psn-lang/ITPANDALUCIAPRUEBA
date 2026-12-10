@@ -924,3 +924,32 @@ La función de producción `plan-requests-submit` v3 se recuperó y comparó con
 **Evaluación:** riesgo de abuso/spam y consumo de cuota de correo, además de crecimiento de tabla y coste de consultas. La limitación por correo es fácilmente eludible con direcciones distintas y puede superar tres solicitudes mediante concurrencia por la carrera SELECT/INSERT. El control Origin no autentica al remitente. El límite de cuerpo y la validación reducen payloads malformados, pero no resuelven el abuso distribuido.
 
 Se recomienda añadir una cuota atómica compartida (IP HMAC + correo HMAC + límites globales), índice apropiado y timeout del proveedor; considerar CAPTCHA/Turnstile como defensa adicional, no como sustituto del rate limit. El destinatario debe pasar a un secreto/configuración de entorno. La migración y el código deben revisarse primero en STAGING y no aplicarse a producción sin autorización expresa. No se ejecutó el formulario, no se enviaron correos y no se leyó ningún secreto.
+
+
+
+### 11.44 Revisión de mitigación del formulario de plan en STAGING y diferencia con producción
+
+La fuente remota STAGING `plan-requests-submit` v4 coincide byte a byte con la rama `feature/engine-registry-security-20261210` de la PR #100. Frente a la versión de producción v3, incorpora:
+- variable de entorno `PLAN_REQUESTS_ENABLED` como interruptor de cierre; si no vale exactamente `true`, responde 404;
+- destinatario de correo mediante `OWNER_NOTIFICATION_EMAIL`, no codificado en el archivo;
+- Origin exacto obligatorio, rechazo de método, cuerpo limitado a 10.000 bytes por streaming;
+- identidad de IP obtenida de `cf-connecting-ip` o `x-real-ip`, HMAC-SHA256 usando clave server-side y RPC persistente de 5 intentos por IP/hora;
+- timeout explícito para la RPC y para el envío de Resend (10 s);
+- honeypot y validación de campos, con correo escapado.
+
+La variable `PLAN_REQUESTS_ENABLED` se lee en runtime, pero no se ha consultado ni revelado su valor; por tanto, no se afirma que el endpoint esté actualmente desactivado. La PR #100 declara que el endpoint debe permanecer deshabilitado en STAGING hasta configurar los secretos. No se envió ninguna petición.
+
+Persisten límites en el diseño de esa rama: el límite de tres solicitudes por correo continúa siendo SELECT count + INSERT y no es atómico; no hay cuota global por minuto/día, y la cuota por IP puede distribuirse entre IP distintas. El límite de 5/hora reduce abuso simple, pero no sustituye un límite global ni un control de concurrencia por correo. La migración/RPC de IP está en la rama, no se ha aplicado a producción. La PR #100 sigue sin ser mergeable por conflictos con main y no se debe integrar hasta reconciliar el diff completo.
+
+Producción permanece en v3, sin `PLAN_REQUESTS_ENABLED`, sin cuota IP HMAC y con destinatario codificado en la función. La mitigación de STAGING no protege al endpoint de producción.
+
+### 11.45 Estado actualizado de las PR de seguridad concurrentes
+
+Se reconsultaron las PR y los workflows para evitar duplicar o sobrescribir trabajo concurrente:
+- **PR #120** reemplaza a la antigua PR #92 para el asistente. Está abierta como draft; Assistant security checks, Security audit y CodeQL terminaron SUCCESS. La v8 de STAGING coincide con los archivos de asistente de su rama; producción continúa en v10 y no se ha actualizado.
+- **PR #117** reemplaza a las PR #108 y #115. Está abierta como draft; CodeQL, Security audit, validaciones de vivienda autonómica y Site activity request security tests terminaron SUCCESS. Contiene el helper que obliga a AAL2 a administradores incluso con perfil Premium, el lector JSON streaming y el RPC atómico de actividad. Las funciones de producción siguen pendientes de promoción; no se desplegaron.
+- **PR #106** continúa abierta como draft. Sus workflows de Deno, Security audit y CodeQL figuran SUCCESS, pero la descripción de la PR registra ocho alertas CodeQL nuevas de severidad alta en el código de monitores. Un workflow SUCCESS no equivale a cero alertas; requiere revisión individual de las ocho antes de integrar.
+- **PR #100** continúa abierta como draft y no mergeable por conflictos. Contiene el registro de motores y el conjunto de endurecimiento STAGING; no es una autorización para promover cambios a producción.
+- **PR #75** sigue abierta como draft y contiene solo este informe. Para el HEAD `968e1c8c99c0a00eef60d62de444bb7a06810a92`, Security audit está SUCCESS y CodeQL sigue IN_PROGRESS en la última consulta.
+
+Las PR antiguas #92, #108 y #115 están cerradas sin merge y declaradas sustituidas por #120 y #117. No se han fusionado, rebasado, cerrado ni modificado esas ramas desde esta intervención.
