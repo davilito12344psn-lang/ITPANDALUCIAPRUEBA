@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   btnS303.addEventListener("click", async event => {
     event.preventDefault(); event.stopImmediatePropagation();
-    const numeric = ["s303year","s303period","s303annual","s303percent","s303input","s303paid","s303minimum","s303adjust"];
+    const numeric = ["s303year","s303period","s303annual","s303percent","s303season","s303input","s303paid","s303minimum","s303foreignRefund","s303investment","s303intra","s303fixedAssetOutput","s303reverse","s303adjust"];
     const invalid = numeric.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     setBusy(btnS303, true, "Verificando y calculando…");
