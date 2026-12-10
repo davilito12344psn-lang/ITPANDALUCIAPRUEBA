@@ -30,8 +30,8 @@ export interface AccumulatedTaxResult {
  * of article 30 LISD does not provide that credit mechanism.
  */
 export function calculateAccumulatedTax(input: AccumulatedTaxInput): AccumulatedTaxResult {
-  if (input.currentTaxableBase <= 0n) {
-    throw new Error("La base liquidable de la adquisición actual debe ser positiva.");
+  if (input.currentTaxableBase < 0n) {
+    throw new Error("La base liquidable de la adquisición actual no puede ser negativa.");
   }
   if (!Array.isArray(input.priorTaxableBases) || input.priorTaxableBases.length === 0) {
     throw new Error("La acumulación requiere al menos una base liquidable anterior acreditada.");
