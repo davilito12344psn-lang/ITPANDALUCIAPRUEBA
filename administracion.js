@@ -295,6 +295,105 @@
     return result;
   }
 
+  async function creatorApi(action, extra = {}) {
+    const token = await getSessionToken();
+    const response = await fetch(URL + "/functions/v1/owner-dashboard", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+      cache: "no-store",
+      credentials: "omit"
+    });
+    let result;
+    try { result = await response.json(); } catch (_) { throw new Error("Respuesta no válida del panel del creador."); }
+    if (!response.ok || result.success !== true) throw new Error(result.error || "No se pudo consultar el panel del creador.");
+    return result;
+  }
+
+  let creatorUsers = [];
+  let creatorUsersPage = 1;
+  let creatorUsersNextPage = null;
+  function renderCreatorUsers() {
+    const tbody = document.getElementById("creator-users-rows");
+    const filter = (document.getElementById("creator-user-filter").value || "").trim().toLowerCase();
+    const rows = creatorUsers.filter(u => [u.email,u.rank,u.plan].join(" ").toLowerCase().includes(filter));
+    tbody.replaceChildren();
+    if (!rows.length) {
+      const tr = document.createElement("tr"), td = document.createElement("td");
+      td.colSpan = 5; td.textContent = "No hay usuarios que coincidan con la búsqueda."; tr.append(td); tbody.append(tr); return;
+    }
+    for (const user of rows) {
+      const tr = document.createElement("tr");
+      for (const value of [user.email, formatDate(user.created_at), user.rank, user.plan, user.last_sign_in_at ? formatDate(user.last_sign_in_at) : "Nunca"]) {
+        const td = document.createElement("td"); td.textContent = value || "No disponible"; tr.append(td);
+      }
+      tbody.append(tr);
+    }
+  }
+
+  async function loadCreatorUsers(page = 1) {
+    const tbody = document.getElementById("creator-users-rows");
+    tbody.innerHTML = '<tr><td colspan="5">Consultando usuarios…</td></tr>';
+    try {
+      const result = await creatorApi("users", { page, perPage: 100 });
+      creatorUsersPage = page;
+      creatorUsers = result.users || [];
+      creatorUsersNextPage = result.next_page || null;
+      document.getElementById("creator-users-total").textContent = "Página " + page + " · " + creatorUsers.length + " usuarios";
+      renderCreatorUsers();
+      const pagination = document.getElementById("creator-users-pagination");
+      pagination.replaceChildren();
+      if (page > 1) {
+        const prev = document.createElement("button"); prev.type = "button"; prev.className = "admin-mini-btn"; prev.textContent = "Anterior";
+        prev.addEventListener("click", () => loadCreatorUsers(page - 1)); pagination.append(prev);
+      }
+      if (creatorUsersNextPage) {
+        const next = document.createElement("button"); next.type = "button"; next.className = "admin-mini-btn"; next.textContent = "Siguientes 100";
+        next.addEventListener("click", () => loadCreatorUsers(creatorUsersNextPage)); pagination.append(next);
+      }
+    } catch (error) {
+      tbody.innerHTML = ""; const tr = document.createElement("tr"), td = document.createElement("td");
+      td.colSpan = 5; td.textContent = error.message; tr.append(td); tbody.append(tr);
+    }
+  }
+
+  async function loadCreatorOverview() {
+    const section = document.getElementById("creator-overview");
+    if (!section || section.hidden) return;
+    try {
+      const result = await creatorApi("overview");
+      document.getElementById("creator-total-users").textContent = Number(result.total_users || 0).toLocaleString("es-ES");
+      document.getElementById("creator-visitors-today").textContent = Number(result.visitors_today || 0).toLocaleString("es-ES");
+      document.getElementById("creator-professional-count").textContent = Number(result.rank_counts?.profesional || 0).toLocaleString("es-ES");
+      document.getElementById("creator-premium-count").textContent = Number(result.rank_counts?.premium || 0).toLocaleString("es-ES");
+      const breakdown = document.getElementById("creator-rank-breakdown");
+      breakdown.replaceChildren();
+      const labels = [["propietario","Propietario"],["administrador","Administrador"],["profesional","Profesional"],["premium","Premium"],["usuario","Usuario"]];
+      for (const [key,label] of labels) {
+        const row = document.createElement("div"); row.className = "creator-rank-row";
+        const name = document.createElement("span"); name.textContent = label;
+        const count = document.createElement("strong"); count.textContent = Number(result.rank_counts?.[key] || 0).toLocaleString("es-ES");
+        row.append(name,count); breakdown.append(row);
+      }
+      const chart = document.getElementById("creator-visitors-chart");
+      chart.replaceChildren();
+      const series = result.visitor_series || [];
+      const max = Math.max(1, ...series.map(x => Number(x.visitors) || 0));
+      for (const item of series) {
+        const col = document.createElement("div"); col.className = "creator-chart-column";
+        const bar = document.createElement("div"); bar.className = "creator-chart-bar";
+        const value = Number(item.visitors) || 0;
+        bar.style.height = Math.max(3, value / max * 100) + "%";
+        bar.title = item.date + ": " + value + " sesiones";
+        const label = document.createElement("small"); label.textContent = item.date.slice(8,10) + "/" + item.date.slice(5,7);
+        col.append(bar,label); chart.append(col);
+      }
+      if (!series.length) emptyMessage(chart, "Todavía no hay sesiones de visita registradas.");
+    } catch (error) {
+      emptyMessage(document.getElementById("creator-visitors-chart"), error.message);
+    }
+  }
+
   async function loadActivity() {
     const container = document.getElementById("site-activity-list");
     if (!container) return;
@@ -383,6 +482,9 @@
       setMetric("messages", messages); setMetric("notices", notices);
       document.getElementById("admin-last-updated").textContent = "Actualizado: " + new Date().toLocaleString("es-ES");
       await loadModeration();
+      const creatorSection = document.getElementById("creator-overview");
+      if (creatorSection) creatorSection.hidden = auth.creator !== true;
+      if (auth.creator) await Promise.all([loadCreatorOverview(), loadCreatorUsers(1)]);
     } catch (error) {
       identity.textContent = "Verificación no disponible";
       showGate("No se puede abrir el panel", error?.message || "Se ha producido un error de verificación.", true);
@@ -392,6 +494,9 @@
     }
   }
 
+  document.getElementById("creator-overview-refresh").addEventListener("click", () => { void loadCreatorOverview(); void loadCreatorUsers(creatorUsersPage); });
+  document.getElementById("creator-users-load").addEventListener("click", () => loadCreatorUsers(1));
+  document.getElementById("creator-user-filter").addEventListener("input", renderCreatorUsers);
   document.getElementById("mod-load-users").addEventListener("click", () => loadUsers(false));
   document.getElementById("mod-user-filter").addEventListener("input", renderUsers);
   document.getElementById("recovery-search").addEventListener("click", searchVersions);
