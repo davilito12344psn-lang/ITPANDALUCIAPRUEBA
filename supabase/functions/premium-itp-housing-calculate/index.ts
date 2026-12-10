@@ -112,6 +112,7 @@ function calc(x:Record<string,unknown>){
   source="D. Legislativo 2/2014, arts. 26, 27, 31 bis y 32 bis; Ley asturiana 5/2025";
   const young=(profile==="under35"||profile==="under36")&&age>0&&age<36;
   const eligible=(young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasRuralListed);
+  if(use==="habitual"&&!asturiasAllBuyers&&(asturiasVpoEligible||eligible))throw new Error("Asturias: el beneficio del artículo 27 o 32 bis depende de las circunstancias de cada adquirente. Si hay varios compradores y no todos cumplen los requisitos, el simulador no prorratea automáticamente la cuota: debe revisarse la participación y la situación individual de cada sujeto pasivo.");
   if(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&asturiasVpoEligible){
     tax=base*.03;
     reason="Tipo reducido asturiano del 3 % para segunda o ulterior transmisión de vivienda protegida que conserva su calificación y está sujeta a precio máximo de venta en la fecha del devengo, destinada a vivienda habitual, cuando el adquirente no pasa a ser titular de más de una vivienda; ocupación efectiva en seis meses y permanencia mínima de tres años.";
