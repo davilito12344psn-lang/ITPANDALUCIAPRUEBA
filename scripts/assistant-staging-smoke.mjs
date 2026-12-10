@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 const endpoint = `${process.env.STAGING_SUPABASE_URL}/functions/v1/itprf-site-assistant`;
 const origin = "https://davilito12344psn-lang.github.io";
 const source = readFileSync("supabase/functions/itprf-site-assistant/index.ts", "utf8");
-const key = source.match(/const PUBLISHABLE_KEY = "([^"]+)"/)?.[1];
-if (!process.env.STAGING_SUPABASE_URL || !key) throw new Error("Missing staging URL or publishable key declaration.");
+const key = process.env.STAGING_PUBLISHABLE_KEY;
+if (!process.env.STAGING_SUPABASE_URL || !key) throw new Error("Missing staging URL or publishable key environment.");
 
 async function request(name, init, expected) {
   const response = await fetch(endpoint, init);
