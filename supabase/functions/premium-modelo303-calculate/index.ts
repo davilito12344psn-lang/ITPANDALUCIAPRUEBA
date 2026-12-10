@@ -112,10 +112,14 @@ Deno.serve(async (req: Request) => {
       });
     }
     if (mode === "reda") {
+      const year = amount(x.year, "ejercicio REDA", 2027, 2027);
+      if (year !== 2027) throw new Error("El REDA solo produce efectos desde el ejercicio 2027.");
       const volumeActual = amount(x.volume, "volumen de operaciones");
       const startedPrev = flag(x.startedPrev);
+      const startedCurrent = flag(x.startedCurrent);
+      if (startedPrev && startedCurrent) throw new Error("Elige solo una situación de inicio de actividad.");
       const annualizedVolume = amount(x.annualizedVolume, "volumen anualizado");
-      const volume = startedPrev ? annualizedVolume : volumeActual;
+      const volume = startedCurrent ? 0 : startedPrev ? annualizedVolume : volumeActual;
       const holder = String(x.holder);
       if (!["person", "entity"].includes(holder)) throw new Error("Tipo de titular no válido.");
       const allNatural = flag(x.allNatural);
@@ -123,19 +127,19 @@ Deno.serve(async (req: Request) => {
       const monthly = flag(x.monthly), redemeOnly = flag(x.redemeOnly), currentAccount = flag(x.currentAccount);
       const action = String(x.action);
       if (!["april", "july", "october", "annual"].includes(action)) throw new Error("Operación REDA no válida.");
-      const eligible = volume <= 85000 && (holder !== "entity" || allNatural)
+      const eligible = (startedCurrent || volume <= 85000) && (holder !== "entity" || allNatural)
         && !simplified && !group && !cash && !(monthly && !redemeOnly) && !currentAccount;
       if (!eligible) return reply({ status: "ineligible", totalLabel: "No elegible",
         message: "Con los datos indicados no se cumplen los requisitos del régimen anual REDA. Comprueba el volumen de operaciones, la forma jurídica y las incompatibilidades del artículo 163 tricies de la Ley del IVA." });
       const previousRaw = amount(x.previousQuota, "cuota anual de referencia", -1000000000);
       const current = amount(x.currentAnnual, "resultado anual estimado", -1000000000);
-      const payment = Math.max(0, previousRaw) / 4;
+      const payment = startedCurrent ? 0 : Math.max(0, previousRaw) / 4;
       const result = action === "annual" ? current - payment * 3 : payment;
-      return reply({ status: "calculated", mode, action, volumeUsed: volume, startedPrev, payment: Math.round(payment * 100) / 100,
+      return reply({ status: "calculated", mode, action, year, volumeUsed: volume, startedPrev, startedCurrent, payment: Math.round(payment * 100) / 100,
         result: Math.round(result * 100) / 100,
         message: action === "annual"
           ? "Cierre anual estimado: resultado anual actual menos los tres pagos a cuenta del ejercicio. Verifica las operaciones excluidas y los importes anuales."
-          : "Pago a cuenta estimado: una cuarta parte de la cuota anual positiva de referencia del ejercicio anterior. Si la referencia no fue positiva o se inicia actividad, el pago será cero.",
+          : "Pago a cuenta estimado: una cuarta parte de la cuota anual positiva de referencia del ejercicio anterior. Si la referencia no fue positiva o se inicia actividad en el ejercicio, el pago será cero.",
         note: "Simulación orientativa del régimen REDA para 2027. La opción censal, el plazo transitorio y la vigencia del RDL 43/2026 deben comprobarse antes de acogerse. Esta función no opta ni presenta declaraciones." });
     }
     throw new Error("Modo de cálculo no válido.");
