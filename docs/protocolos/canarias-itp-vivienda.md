@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.25 — alcance limitado de Free explicitado; 44 pruebas
+**Versión:** 1.26 — CI #244 verde: 44 pruebas superadas y TypeScript correcto
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #242 comprobó TypeScript y ejecutó 43 pruebas con 43 superadas y 0 fallidas en el commit `4e0534dafea685d7386e23bf22f6766ba82f5c4e`. Después se añadió una prueba y una nota que aclara los beneficios que no calcula Free; la suite actual contiene 44 pruebas y requiere nueva ejecución CI. CodeQL y la validación real del endpoint Premium siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #244 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `7b6333d8b2e70669768837772ce1eed336f71387`. CodeQL #54 está en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -502,3 +502,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática para evitar que se elimine esta advertencia.
 - Suite definida: **44 pruebas**. El último CI #242 validó 43; la prueba adicional y el aviso requieren nueva ejecución.
 - Commits: `137437a17a92c70fc970f64617e6d55f49954a43` y `7b6333d8b2e70669768837772ce1eed336f71387`.
+
+
+### CI #244: suite de 44 pruebas superada — 10/12/2026
+- GitHub Actions run **#244**: TypeScript correcto y **44 pruebas superadas, 0 fallidas**.
+- Commit validado: `7b6333d8b2e70669768837772ce1eed336f71387`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508386129
+- La prueba nueva verifica que el resultado gratuito explica expresamente qué tipos y bonificaciones quedan reservados al simulador Premium.
+- CodeQL run **#54** está en curso sobre el mismo commit; se mantiene pendiente su conclusión y revisión.
