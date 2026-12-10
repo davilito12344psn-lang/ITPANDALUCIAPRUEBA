@@ -732,3 +732,31 @@ Se ha extendido la revisión al Modelo 202 frente a las instrucciones AEAT 2025 
 La revisión de los componentes del Modelo 202 añade cuatro limitaciones concretas: ausencia de tramos de tipo múltiples en 40.3; selector de ejercicio no transmitido ni validado en backend; exclusión explícita de ejercicios partidos; y anualización manual no comprobada en 40.2. Se han contrastado con las instrucciones oficiales AEAT «Modelo 202. Instrucciones 2025 y siguientes».
 
 No se ha cambiado el motor, la interfaz ni la configuración de producción. Esta fase es documental y de auditoría. No se han ejecutado pruebas Deno, integración Supabase, pruebas de navegador ni validación de liquidaciones reales. Los hallazgos no equivalen a una certificación fiscal del simulador.
+
+
+
+### SOC-047 — El campo de resultado contable del Modelo 202 rechaza importes negativos
+- Severidad: MEDIA-ALTA.
+- Estado: DEFECTO DE VALIDACIÓN CONFIRMADO EN EL ENDPOINT.
+- Componentes: `supabase/functions/premium-modelo202-calculate/index.ts`, `calculadora-202.html`.
+- Evidencia: la función común `n()` rechaza cualquier valor inferior a cero y se utiliza también para validar `accounting`. Por ello, el endpoint devuelve error cuando el resultado contable acumulado es negativo. La interfaz también fija `min="0"` y etiqueta el dato como positivo. Sin embargo, la base de referencia del pago mínimo parte del resultado positivo de pérdidas y ganancias; cuando no existe resultado positivo, el mínimo no puede generar una cantidad positiva. Una base fiscal acumulada positiva puede coexistir con un resultado contable negativo por ajustes fiscales.
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, clave [33] y disposición adicional decimocuarta LIS: el mínimo se refiere al resultado positivo de la cuenta de pérdidas y ganancias del período computado, con las exclusiones previstas.
+- Impacto: el simulador no permite calcular la modalidad 40.3 en escenarios contables negativos aunque el pago por porcentaje pueda resultar procedente a partir de la base imponible fiscal. El usuario puede verse obligado a falsear el dato para continuar.
+- Acción segura: separar la validación de importes no negativos de la validación del resultado contable firmado; aceptar valores negativos en `accounting` y calcular la base del mínimo como cero cuando no haya resultado positivo, sin alterar el cálculo ordinario por porcentaje. La interfaz debe permitir signo negativo y explicar el tratamiento.
+- Pruebas: resultado contable -100.000 €, 0 €, +100.000 €; base fiscal positiva con resultado contable negativo; base fiscal negativa con resultado contable positivo; y pagos previos superiores al mínimo.
+- Fuente: https://www3.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html, claves [13], [32] y [33].
+
+### SOC-048 — No se contempla el importe ingresado en una declaración anterior del mismo período cuando se presenta una complementaria
+- Severidad: MEDIA-ALTA para declaraciones complementarias.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el endpoint recibe `prior`, que la interfaz identifica como pagos fraccionados de períodos anteriores del mismo período impositivo, pero no existe un campo independiente para el resultado de una declaración anterior del mismo concepto y período ni un flujo de declaración complementaria. Las instrucciones distinguen expresamente la clave [30] (pagos fraccionados de períodos anteriores) de la clave [31] (resultado ingresado en la declaración anterior cuando la actual es complementaria).
+- Norma y referencia: instrucciones AEAT Modelo 202 2025 y siguientes, claves [30], [31] y [32].
+- Impacto: si se usa la herramienta para una complementaria, el importe ya ingresado en la declaración que se rectifica no queda identificado ni descontado como concepto separado. La estimación no debe utilizarse para ese supuesto.
+- Acción segura: declarar expresamente que no se calculan complementarias y bloquear ese supuesto; o añadir tipo de presentación, referencia/código de la declaración anterior e importe ingresado, validando que corresponde al mismo concepto y período y descontándolo en la etapa legal correcta.
+- Pruebas: primera declaración; complementaria con ingreso previo; complementaria con resultado previo cero; declaración previa sin ingreso; discrepancia de período y duplicidad de pagos.
+- Fuente: https://www3.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones/Instrucciones-para-2025.html, claves [30] a [32].
+
+## 42. Estado de la decimocuarta fase
+
+Se añaden SOC-047 y SOC-048: el servidor rechaza resultados contables negativos aunque el cálculo del mínimo debe partir únicamente de un resultado positivo, y el motor no separa los pagos fraccionados previos de la cantidad ya ingresada en una declaración anterior del mismo período cuando se presenta una complementaria. Ambos supuestos quedan fuera de un uso fiable del simulador hasta su corrección o bloqueo explícito.
