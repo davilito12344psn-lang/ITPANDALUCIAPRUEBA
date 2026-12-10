@@ -15,7 +15,7 @@ function mixedRate(base: number, reducedRate: number, eligibleShare: number): nu
 
 Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
   near(180000 * .065, 11700, "Cuota general sobre 180.000 €");
-  assert(engine.includes('tax=base*.065;'), "El motor canario debe partir del tipo general del 6,5 %.");
+  assert(engine.includes("const generalRate=canariasAuction ? 0.07 : 0.065;") && engine.includes("tax=base*generalRate;"), "El motor debe partir del 6,5 % general y distinguir las subastas al 7 %.");
   assert(engine.includes('source="Decreto Legislativo 1/2009, arts. 31 a 38'), "El resultado debe citar la norma canaria vigente.");
 });
 
