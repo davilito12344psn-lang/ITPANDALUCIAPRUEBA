@@ -268,3 +268,10 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - Para contratación electrónica se añaden los elementos previos del art. 27 LSSI: pasos de contratación, archivo y acceso al documento contractual, medios de identificación/corrección de errores, idiomas y condiciones generales que puedan almacenarse y reproducirse.
 - Fuente oficial: BOE, Ley 34/2002, arts. 10 y 27: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758.
 - Se modifica el segundo script inline; el hash CSP se recalcula y se sincroniza. Pruebas de navegador real y comprobación de la implementación concreta del proceso de compra pendientes.
+
+
+### FIX-030 — Información de precios y facturación para comercio (EMP-039)
+- La ruta de ventas añade una comprobación específica de precios y facturación: precio final claro y visible (incluido escaparate cuando proceda), precio por unidad de medida cuando resulte obligatorio y con sus excepciones, tarifas de servicios y prohibición de cobrar por encima del precio anunciado.
+- Se aclara que la factura simplificada solo puede utilizarse cuando concurran sus supuestos y límites reglamentarios; se destaca la obligación de factura completa cuando el destinatario actúe como empresario/profesional o la solicite para ejercer un derecho tributario, junto con la conservación de justificantes.
+- Se incorporan referencias oficiales: Ley andaluza 7/1994 de Actividad Comercial, Real Decreto 3423/2000 y Reglamento de facturación (Real Decreto 1619/2012).
+- El cambio afecta al segundo script inline; el hash CSP se ha recalculado y sincronizado. El primer script inline conserva su hash. La verificación en navegador real sigue pendiente.
