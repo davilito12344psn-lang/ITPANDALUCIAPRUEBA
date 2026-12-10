@@ -20,14 +20,14 @@
 </header>
 <main class="admin-shell">
 <div class="admin-heading">
-<div><p class="eyebrow">ITP ANDALUCÍA · ÁREA RESTRINGIDA</p><h1>Administración</h1><p class="lead">Centro de supervisión de la plataforma. Esta versión permite consultar indicadores autorizados; no modifica cuentas, roles, membresías ni expedientes.</p></div>
+<div><p class="eyebrow">ITP ANDALUCÍA · ÁREA RESTRINGIDA</p><h1>Administración</h1><p class="lead">Centro de control de usuarios, protección de documentos y supervisión de la plataforma. Las sanciones y restauraciones quedan registradas y requieren MFA.</p></div>
 <div class="admin-heading-actions"><span id="admin-identity" class="admin-identity">Verificando acceso…</span><button id="admin-refresh" class="btn btn-secondary" type="button" disabled>Actualizar datos</button></div>
 </div>
 <section id="admin-gate" class="admin-surface" aria-live="polite">
 <div class="admin-state"><span class="admin-spinner" aria-hidden="true"></span><h2>Comprobando identidad y permisos</h2><p>El acceso se valida directamente con el servidor y requiere una sesión administrativa autorizada.</p></div>
 </section>
 <div id="admin-dashboard" hidden>
-<section class="admin-status-strip"><span class="status-dot"></span><div><strong>Modo de consulta</strong><small>Solo lectura · sin operaciones de gestión habilitadas</small></div><span class="admin-updated" id="admin-last-updated">Pendiente de carga</span></section>
+<section class="admin-status-strip"><span class="status-dot"></span><div><strong>Modo de consulta</strong><small>Consulta y moderación · acciones protegidas por servidor y MFA</small></div><span class="admin-updated" id="admin-last-updated">Pendiente de carga</span></section>
 <section class="admin-section">
 <div class="admin-section-title"><div><p class="eyebrow">VISIÓN GENERAL</p><h2>Estado de la plataforma</h2></div><p>Los indicadores se obtienen mediante consultas de lectura sujetas a las políticas vigentes de Supabase.</p></div>
 <div class="admin-metrics">
@@ -60,6 +60,28 @@
 <section class="admin-section admin-surface admin-boundaries">
 <p class="eyebrow">LÍMITES DE ESTA FASE</p><h2>Protección de la titularidad y de las cuentas</h2>
 <p>Este panel no contiene acciones para cambiar propietarios, asignar o retirar rangos, modificar membresías, revocar sesiones, editar políticas de seguridad ni abrir expedientes de terceros. La titularidad y los permisos efectivos permanecen exactamente bajo el control actual del titular humano.</p>
+</section>
+<section class="admin-section admin-surface admin-moderation" id="admin-user-moderation">
+<div class="admin-section-title"><div><p class="eyebrow">SEGURIDAD DE CUENTAS</p><h2>Suspender, expulsar y restaurar usuarios</h2></div><p>El CREADOR y el ADMINISTRADOR pueden suspender cuentas. La cuenta CREADOR queda protegida frente a sanciones desde este panel.</p></div>
+<div class="admin-toolbar"><input id="mod-user-filter" type="search" placeholder="Filtrar por correo o identificador" autocomplete="off"><button id="mod-load-users" class="btn btn-secondary" type="button">Cargar usuarios</button></div>
+<label class="admin-field-label" for="mod-reason">Motivo obligatorio de la sanción</label>
+<textarea id="mod-reason" rows="2" maxlength="1000" placeholder="Explique el motivo de la suspensión o expulsión..."></textarea>
+<div id="mod-users-list" class="admin-data-list"><p class="admin-empty">Cargue la lista de usuarios para gestionar sanciones.</p></div>
+</section>
+<section class="admin-section admin-surface admin-moderation" id="admin-file-recovery">
+<div class="admin-section-title"><div><p class="eyebrow">PROTECCIÓN DE DOCUMENTOS</p><h2>Historial y recuperación de archivos</h2></div><p>Permite localizar versiones archivadas y recuperar documentos de los almacenes privados autorizados.</p></div>
+<div id="storage-bucket-status" class="admin-bucket-grid"><p class="admin-empty">Comprobando almacenes...</p></div>
+<div class="admin-toolbar admin-file-toolbar">
+<label for="recovery-bucket">Almacén</label><select id="recovery-bucket"><option value="immigration-case-documents">Documentos de expedientes</option><option value="premium-calculator-documents">Documentos Premium</option></select>
+<label for="recovery-prefix">Ruta o carpeta (UUID del usuario o ruta del archivo)</label><input id="recovery-prefix" type="text" maxlength="512" placeholder="UUID del usuario o ruta exacta">
+<button id="recovery-search" class="btn btn-secondary" type="button">Buscar versiones</button>
+</div>
+<div id="recovery-results" class="admin-data-list"><p class="admin-empty">Elija un almacén y busque versiones disponibles.</p></div>
+<p class="admin-footnote">El historial de versiones es una función Public Alpha de Supabase Storage. Solo conserva eliminaciones y sobrescrituras realizadas después de activar el historial; no recupera archivos borrados antes de esa fecha.</p>
+</section>
+<section class="admin-section admin-surface admin-moderation" id="admin-moderation-audit">
+<div class="admin-section-title"><div><p class="eyebrow">TRAZABILIDAD</p><h2>Registro de sanciones y restauraciones</h2></div><button id="mod-load-audit" class="btn btn-secondary" type="button">Actualizar registro</button></div>
+<div id="mod-audit-list" class="admin-data-list"><p class="admin-empty">Cargando registro...</p></div>
 </section>
 </div>
 </main>
