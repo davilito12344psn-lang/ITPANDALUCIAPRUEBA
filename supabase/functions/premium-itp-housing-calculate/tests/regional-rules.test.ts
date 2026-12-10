@@ -163,6 +163,11 @@ Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se e
   assert(html.includes('id="house-premium-clm-no-prior-habitual-home"') && html.includes('id="house-premium-clm-residence-commitment"'), "El formulario debe mostrar los requisitos de primera vivienda y residencia.");
 });
 
+Deno.test("Castilla-La Mancha: la estructura HTML de los nuevos controles está equilibrada", () => {
+  assert((html.match(/<div\\b/g)||[]).length===(html.match(/<\\/div>/g)||[]).length, "Las etiquetas div del formulario deben estar equilibradas.");
+  assert((html.match(/<small\\b/g)||[]).length===(html.match(/<\\/small>/g)||[]).length, "Las etiquetas small del formulario deben estar equilibradas.");
+});
+
 Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
   assert(engine.includes('if(region==="castilla-la-mancha"&&ruralZone)throw new Error("Castilla-La Mancha: el tipo rural'), "No debe aplicarse un tipo rural sin verificar el municipio en la clasificación oficial.");
   assert(engine.includes('if(region==="castilla-la-mancha"&&profile==="rural")throw new Error("Castilla-La Mancha: has seleccionado el supuesto rural'), "La selección genérica de supuesto rural no debe caer por defecto en el 6 % mientras no se verifique el municipio.");
