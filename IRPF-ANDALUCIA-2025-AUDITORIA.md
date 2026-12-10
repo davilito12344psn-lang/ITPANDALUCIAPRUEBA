@@ -118,9 +118,10 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 - Escritura pública con identidad e importe de inversión; entidad con domicilio social y fiscal en Andalucía y actividad económica. Requisitos de empleo y mantenimiento varían según constitución o ampliación de capital.
 
 ### 13. Defensa jurídica laboral
-- Deducción por el importe satisfecho por defensa jurídica en procedimientos judiciales de despido, extinción contractual o reclamación de cantidades.
-- Límite: 200 € por declaración, individual o conjunta.
-- Conservar justificantes.
+- Deducción autonómica en cuota íntegra autonómica por el importe satisfecho en procedimientos judiciales de despido, extinción contractual o reclamación de cantidades; máximo 200 €.
+- Además, el art. 19 LIRPF permite deducir del rendimiento neto del trabajo los gastos de defensa jurídica directamente derivados de litigios con quien paga los rendimientos, con máximo estatal de 300 €.
+- La Junta de Andalucía confirma que ambos conceptos son compatibles, pero con límite conjunto del importe de los gastos jurídicos facturados. El motor calcula primero el gasto estatal hasta 300 € y aplica la deducción autonómica solo sobre el exceso, hasta 200 €, evitando superar el importe facturado.
+- Conservar justificantes y facturas.
 
 ### 14. Donativos con finalidad ecológica
 - Cuantía: 10% de donaciones a entidades públicas andaluzas con fines de defensa/conservación medioambiental o entidades sin ánimo de lucro/mecenazgo con fin exclusivo de defensa ambiental e inscritas en los registros correspondientes.
@@ -159,11 +160,12 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 
 - Escala autonómica andaluza: verificada contra AEAT 2025 y coincide con los parámetros existentes.
 - Mínimo general de 5.790 € para contribuyente de 18–64 años: verificado contra AEAT 2025 y coincide con el mapa actual.
-- Inventario y reglas de las 17 deducciones: documentados a nivel normativo inicial. Cuatro fórmulas sencillas ya se encuentran implementadas en la rama, con requisitos confirmados por el usuario y límites; trece siguen pendientes.
-- Fórmulas implementadas en la rama para cuatro deducciones compatibles con el supuesto individual de nómina simple: defensa jurídica laboral (100%, máximo 200 €); donativos ecológicos (10%, máximo 150 €); cuotas deportivas elegibles (15%, máximo 100 €); gastos veterinarios elegibles (30%, máximo 100 €, condicionado a base imponible general y del ahorro conjunta no superior a 80.000 € en individual). Cada importe requiere una confirmación expresa de los requisitos; el total se limita a la cuota íntegra autonómica disponible.
+- Inventario y reglas de las 17 deducciones: documentados a nivel normativo inicial. Cuatro deducciones autonómicas tienen captura y fórmula en la rama; la defensa jurídica también se conecta con el gasto estatal del art. 19 LIRPF. Trece deducciones autonómicas siguen pendientes.
+- Fórmulas implementadas en la rama para cuatro deducciones compatibles con el supuesto individual de nómina simple: defensa jurídica laboral (gasto estatal art. 19 LIRPF hasta 300 € y deducción autonómica sobre el exceso hasta 200 €, sin superar conjuntamente la factura); donativos ecológicos (10%, máximo 150 €); cuotas deportivas elegibles (15%, máximo 100 €); gastos veterinarios elegibles (30%, máximo 100 €, condicionado a base imponible general y del ahorro conjunta no superior a 80.000 € en individual). Cada importe requiere una confirmación expresa de los requisitos; el total se limita a la cuota íntegra autonómica disponible.
 - Captura de datos añadida al formulario Premium y envío al motor. La Básica no aplica deducciones autonómicas.
 - Las otras 13 deducciones no están implementadas: requieren datos familiares, discapacidad, vivienda, alquiler, nacimiento/adopción, adopción internacional, familia monoparental/numerosa, educación, ayuda doméstica, asistencia, inversión societaria o diagnóstico médico.
 - Pendiente: pruebas integradas de la Edge Function desplegada en entorno de pruebas, mapeo de casillas exactas del Modelo 100 y verificación de límites/compatibilidades adicionales. Los cambios siguen aislados en la rama y no se han desplegado en producción.
 - Calculadora Básica: debe seguir anunciándose como estimación de nómina simple, sin deducciones autonómicas.
 - Calculadora Premium: no debe anunciar estas deducciones como calculadas hasta implementar y probar las reglas.
 
+\n\n## E. Compatibilidad defensa jurídica estatal y autonómica\n\nLa consulta publicada por la Junta de Andalucía confirma que la deducción autonómica de hasta 200 € es compatible con el gasto deducible estatal del art. 19 LIRPF de hasta 300 €, con el límite conjunto del importe facturado. En el motor Premium se ha separado el importe de factura y se calcula primero el gasto estatal hasta 300 €; la deducción autonómica solo se aplica sobre el exceso que quede, con máximo de 200 €. Esto evita duplicar el mismo importe de factura.\n\nFuentes: AEAT, gastos deducibles del art. 19 LIRPF; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html\n
