@@ -89,6 +89,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(client, /incomeCeutaMelilla:\s*\$\("rentas-ceuta-melilla"\)\?\.checked\s*===\s*true/);
   assert.match(client, /result\.ceutaMelillaDeduction/);
   assert.match(client, /typeof result\.andaluciaCeliacDeduction !== "number"/);
+  assert.match(client, /typeof result\.workIncomeDeduction !== "number"/);
   assert.match(client, /!result\.modelo100Boxes/);
   assert.match(edge, /"Ceuta":\[\[12450,\.095\]/);
   assert.match(edge, /"Melilla":\[\[12450,\.095\]/);
@@ -188,6 +189,7 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
   assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
+  assert.match(edge, /modelo100Boxes\["0414"\]=workIncomeDeduction/);
   assert.match(edge, /no se genera la casilla total 0564/);
 });
 
@@ -208,4 +210,19 @@ test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y p
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
+});
+
+
+test("Deducción estatal de trabajo 2025: aplica DA 61, umbrales y casilla 0414", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  assert.match(edge, /salary<=16576\?340:salary<18276\?round2\(340-\.2\*\(salary-16576\)\):0/);
+  assert.match(edge, /Math\.min\(workIncomeDeductionRaw,quotaBeforeWorkIncomeDeduction\)/);
+  assert.match(edge, /modelo100Boxes\["0414"\]=workIncomeDeduction/);
+  assert.match(basic, /salary<=16576\?340:salary<18276\?round2\(340-\.2\*\(salary-16576\)\):0/);
+  const amount = salary => salary <= 16576 ? 340 : salary < 18276 ? Math.round((340 - .2 * (salary - 16576)) * 100) / 100 : 0;
+  assert.equal(amount(16576), 340);
+  assert.equal(amount(17500), 155.2);
+  assert.equal(amount(18275), .2);
+  assert.equal(amount(18276), 0);
 });
