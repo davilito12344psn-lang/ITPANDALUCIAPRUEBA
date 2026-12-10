@@ -163,6 +163,12 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
 });
 
 
+Deno.test("Asturias: la ficha recoge ambas categorías demográficas del artículo 32 bis", async () => {
+  const docs = await Deno.readTextFile(new URL("../../../../docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md", import.meta.url));
+  assert(docs.includes("en riesgo de despoblamiento o en crisis demográfica"), "La descripción de elegibilidad rural debe incluir riesgo y crisis demográfica.");
+  assert(docs.includes("23 concejos en riesgo y 30 en crisis (53 en total)"), "La ficha debe distinguir ambas categorías de la relación oficial.");
+});
+
 Deno.test("Asturias: la documentación refleja la revisión normativa de la zonificación", async () => {
   const docs = await Deno.readTextFile(new URL("../../../../docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md", import.meta.url));
   assert(docs.includes("Decreto 83/2025, BOPA de 27/06/2025"), "La ficha debe enlazar el decreto oficial de zonificación.");
