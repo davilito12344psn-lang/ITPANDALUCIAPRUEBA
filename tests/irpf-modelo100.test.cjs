@@ -754,3 +754,13 @@ test("Asturias 2025: escala autonómica y mínimo personal propio coinciden con 
   assert.match(edge, /"Asturias":6105/);
   assert.match(basic, /"Asturias":6105/);
 });
+
+test("Illes Balears 2025: escala autonómica y mínimo personal general coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Illes Balears":[[10000,.09],[18000,.1125],[30000,.1425],[48000,.175],[70000,.19],[90000,.2175],[120000,.2275],[175000,.2375],[Infinity,.2475]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Illes Balears":5550/);
+  assert.match(basic, /"Illes Balears":5550/);
+});
