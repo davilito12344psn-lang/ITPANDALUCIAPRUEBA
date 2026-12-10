@@ -166,6 +166,7 @@ Deno.serve(async (req: Request) => {
     const foralTerritory = String(input.foralTerritory ?? "");
     const acquirerType = String(input.acquirerType ?? "persona-fisica");
     const buyerRevender = input.buyerRevender === true;
+    const buyerForResale = input.buyerForResale === true;
     const buyerCannotApplyREBU = input.buyerCannotApplyREBU === true;
     const vehicleClass = String(input.vehicleClass ?? "");
     const allowedRegions = ["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-y-leon","cataluna","extremadura","galicia","la-rioja","madrid","murcia","navarra","pais-vasco","comunitat-valenciana","ceuta","melilla"];
@@ -196,6 +197,7 @@ Deno.serve(async (req: Request) => {
     const endOfLife = input.endOfLife === true;
     const environmental = input.environmental;
     if (!["gasolina","diesel","hibrido","phev","electrico","glp","otro"].includes(engineType)) throw new Error("Invalid engineType");
+    if (buyerForResale && (!buyerRevender || endOfLife || vehicleClass === "otro")) return reply({status:"review_required",message:"La exención provisional exige que el adquirente sea un empresario dedicado habitualmente a la compraventa, que adquiera el vehículo para revenderlo y que no se destine al achatarramiento. Revisa las respuestas."},422);
     
     if (!["particular", "taxi", "alquiler", "autoescuela", "industrial", "desconocido"].includes(String(input.previousUse))) throw new Error("Invalid previousUse");
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
@@ -444,8 +446,25 @@ Deno.serve(async (req: Request) => {
       sourceUrl = "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359";
       rateReason = "Tipo estatal del 4 % con bonificación legal del 50 % por residencia habitual del adquirente en Ceuta o Melilla (tipo efectivo 2 %).";
     }
+    if (!filingExempt && buyerRevender && buyerForResale && !endOfLife && vehicleClass !== "otro") {
+      const resaleLegal = region === "pais-vasco" && foralTerritory === "alava"
+        ? {basis:"Norma Foral 11/2003 de Álava, art. 69.Uno.B.18.",url:"https://www.araba.eus/botha/Boletines/2003/043/2003_043_02488.pdf"}
+        : region === "pais-vasco" && foralTerritory === "bizkaia"
+          ? {basis:"Norma Foral 1/2011 de Bizkaia, art. 58.B.21.",url:"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf?idioma=CA"}
+          : region === "pais-vasco" && foralTerritory === "gipuzkoa"
+            ? {basis:"Norma Foral 18/1987 de Gipuzkoa, art. 41.I.B.19.",url:"https://www.gipuzkoa.eus/documents/2456431/2854433/NF+18-1987+(2025).pdf/fd85880e-c8c0-641d-eead-3869889f88ad?t=1747374492563"}
+            : region === "navarra"
+              ? {basis:"Decreto Foral Legislativo 129/1999 de Navarra, art. 35.I.B.17.",url:"https://www.boe.es/buscar/act.php?id=BON-n-1999-90001"}
+              : {basis:"Real Decreto Legislativo 1/1993, art. 45.I.B.17.",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359"};
+      rate = 0;
+      filingExempt = true;
+      ruleId = "USED-VEHICLE-RESELLER-RESALE-1Y";
+      legalBasis = resaleLegal.basis + " Exención provisional para vehículos usados con motor mecánico adquiridos por empresarios dedicados habitualmente a su compraventa para revenderlos; debe justificarse la reventa dentro del año siguiente a la adquisición.";
+      sourceUrl = resaleLegal.url;
+      rateReason = "Exención provisional de ITP para adquisición por revendedor habitual con destino efectivo a reventa. Debe acreditarse la venta del vehículo dentro del año siguiente; si no se cumple, habrá que presentar la autoliquidación e ingresar la cuota e intereses de demora.";
+    }
     if (filingExempt) {
-      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base});
+      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base,...(ruleId === "USED-VEHICLE-RESELLER-RESALE-1Y" ? {provisionalExemption:true,resaleDeadlineDays:365} : {})});
     }
     const warnings: string[] = [];
     if (tableDirect > 0) warnings.push("El valor final de tablas oficiales se ha introducido manualmente. El servidor no consulta automáticamente el catálogo de valoración de cada administración ni verifica que el importe corresponda a la versión exacta del vehículo.");
