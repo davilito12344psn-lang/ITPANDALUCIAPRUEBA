@@ -364,3 +364,9 @@ Fuente primaria: BOE, Decreto Legislativo 62/2008, texto consolidado actualizado
 - Despliegue de GitHub Pages: pendiente de completar el workflow; la validación del motor servidor no equivale a comprobar visualmente el sitio publicado.
 
 **Estado de ITP vivienda Cantabria:** motor actualizado y pruebas automatizadas específicas superadas; no se declara finalizado porque el control del umbral de usufructo es una confirmación introducida por el usuario y todavía requiere verificación documental/datos estructurados; además, faltan pruebas manuales de sede ACAT, contraste de todos los tipos y requisitos, y revisión integral del expediente.
+
+
+## 23. Viviendas de Protección Pública — tipo reducido del 4 %
+Se ha incorporado a la rama Premium de Cantabria la posibilidad de aplicar el 4 % del artículo 9.3.d a viviendas de Protección Pública cuya transmisión no esté exenta del ITPAJD. La interfaz exige una confirmación documental específica de calificación oficial y ausencia de exención; el servidor recibe y comprueba ese requisito antes de aplicar el tipo. Se añadió una prueba de regresión de presencia del control, envío al servidor y condición de elegibilidad.
+
+El tipo del 4 % por riesgo de despoblamiento sigue bloqueado: el municipio debe cotejarse con la delimitación oficial vigente en la fecha de devengo y la lista aún no está integrada. La calculadora no debe aceptar una declaración libre del usuario como validación definitiva.
