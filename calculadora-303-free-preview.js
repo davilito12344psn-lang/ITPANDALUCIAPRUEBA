@@ -1,18 +1,59 @@
 
-(function(){const ids=["out21","out10","out4","otherOutput","euOutput","in21","in10","in4","imports","euInput","otherInput","regularization","carry","importPending","annualAdjustment"];const n=id=>Number(document.getElementById(id).value)||0;const money=x=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(x);function calc(){const invalid=[...document.querySelectorAll("input[type=number]:not(#otherOutput):not(#otherInput):not(#regularization)")].find(x=>!x.checkValidity());if(invalid){invalid.reportValidity();return;}if(document.getElementById("regime").value!=="general"){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent=document.getElementById("regime").value==="simplified"?"Para régimen simplificado utiliza el simulador de módulos, no esta liquidación general.":document.getElementById("regime").value==="reda"?"Para el régimen anual REDA utiliza la sección C y comprueba los requisitos de elegibilidad.":"Este simulador no cubre el régimen seleccionado. Revisa las instrucciones específicas de la AEAT.";return;}const o21=n("out21")*.21,o10=n("out10")*.10,o4=n("out4")*.04,i21=n("in21")*.21,i10=n("in10")*.10,i4=n("in4")*.04;document.getElementById("qout21").textContent=money(o21);document.getElementById("qout10").textContent=money(o10);document.getElementById("qout4").textContent=money(o4);document.getElementById("qin21").textContent=money(i21);document.getElementById("qin10").textContent=money(i10);document.getElementById("qin4").textContent=money(i4);const dev=Math.round((o21+o10+o4+n("otherOutput")+n("euOutput"))*100)/100;const ded=Math.round((i21+i10+i4+n("imports")+n("euInput")+n("otherInput")+n("regularization"))*100)/100;const carry=Math.min(n("carry"),Math.max(0,dev-ded+n("importPending")));const result=Math.round((dev-ded+n("importPending")-carry+n("annualAdjustment"))*100)/100;document.getElementById("total303").textContent=money(result);document.getElementById("break303").innerHTML="<div><span>IVA devengado</span><strong>"+money(dev)+"</strong></div><div><span>IVA deducible</span><strong>"+money(ded)+"</strong></div><div><span>Cuotas a compensar de períodos anteriores</span><strong>"+money(n("carry"))+"</strong></div>";document.getElementById("status303").textContent=result>0?"Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período.":result<0?"Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver.":"Resultado aritmético cero.";document.getElementById("result303").hidden=false;}document.getElementById("calc303").addEventListener("click",calc);document.getElementById("reset303").addEventListener("click",()=>{document.querySelectorAll("input[type=number]").forEach(x=>x.value="0");document.querySelectorAll("input[type=checkbox]").forEach(x=>x.checked=false);document.querySelectorAll("select").forEach(x=>x.selectedIndex=0);document.getElementById("year").value="2026";document.getElementById("redaAllNatural").checked=true;document.getElementById("result303").hidden=true;document.getElementById("resultReda").hidden=true;document.querySelectorAll(".tax-table td[id]").forEach(x=>x.textContent="0,00 €");});ids.forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(!document.getElementById("result303").hidden)calc()}));document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});})();
+(function(){
+const ids=["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
+const n=id=>Number(document.getElementById(id)?.value)||0;
+const signed=id=>Number(document.getElementById(id)?.value)||0;
+const money=x=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(x);
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+function calc(){
+ const invalid=[...document.querySelectorAll("#out0,#out21,#out10,#out4,#euBase,#euOutput,#reverseBase,#reverseOutput,#modBase,#modQuota,#recargo05Base,#recargo14Base,#recargo52Base,#recargo175Base,#recargoModBase,#recargoModQuota,#in21,#in10,#in4,#investmentInputBase,#investmentInputQuota,#importsBase,#imports,#importsInvestmentBase,#importsInvestmentQuota,#euInputBase,#euInput,#euInvestmentBase,#euInvestmentQuota,#dedCorrectionBase,#dedCorrectionQuota,#agriCompensation,#investmentRegularization,#prorataRegularization,#carry,#importPending,#annualAdjustment"].map(id=>document.getElementById(id)).find(x=>x&&!x.checkValidity());
+ if(invalid){invalid.reportValidity();return;}
+ if(document.getElementById("regime").value!=="general"){
+  document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";
+  document.getElementById("status303").textContent=document.getElementById("regime").value==="simplified"?"Para régimen simplificado utiliza el simulador de módulos, no esta liquidación general.":document.getElementById("regime").value==="reda"?"Para el régimen anual REDA utiliza la sección C y comprueba los requisitos de elegibilidad.":"Este simulador no cubre el régimen seleccionado. Revisa las instrucciones específicas de la AEAT.";return;
+ }
+ const o21=r2(n("out21")*.21),o10=r2(n("out10")*.10),o4=r2(n("out4")*.04);
+ const i21=r2(n("in21")*.21),i10=r2(n("in10")*.10),i4=r2(n("in4")*.04);
+ const recargo05=r2(n("recargo05Base")*.005),recargo14=r2(n("recargo14Base")*.014),recargo52=r2(n("recargo52Base")*.052),recargo175=r2(n("recargo175Base")*.0175);
+ document.getElementById("qout21").textContent=money(o21);document.getElementById("qout10").textContent=money(o10);document.getElementById("qout4").textContent=money(o4);
+ document.getElementById("qrecargo05").textContent=money(recargo05);document.getElementById("qrecargo14").textContent=money(recargo14);document.getElementById("qrecargo52").textContent=money(recargo52);document.getElementById("qrecargo175").textContent=money(recargo175);
+ document.getElementById("qin21").textContent=money(i21);document.getElementById("qin10").textContent=money(i10);document.getElementById("qin4").textContent=money(i4);
+ const dev=r2(o21+o10+o4+n("euOutput")+n("reverseOutput")+signed("modQuota")+signed("otherOutput")+recargo05+recargo14+recargo52+recargo175+signed("recargoModQuota"));
+ const ded=r2(i21+i10+i4+n("investmentInputQuota")+n("imports")+n("importsInvestmentQuota")+n("euInput")+n("euInvestmentQuota")+signed("dedCorrectionQuota")+n("agriCompensation")+signed("investmentRegularization")+signed("prorataRegularization")+signed("otherInput")+signed("regularization"));
+ const general=r2(dev-ded),carryApplied=r2(Math.min(n("carry"),Math.max(0,general+n("importPending")))),carryRemaining=r2(Math.max(0,n("carry")-carryApplied));
+ const result=r2(general+n("importPending")-carryApplied+signed("annualAdjustment"));
+ document.getElementById("total303").textContent=money(result);
+ document.getElementById("break303").innerHTML="<div><span>IVA devengado</span><strong>"+money(dev)+"</strong></div><div><span>IVA deducible</span><strong>"+money(ded)+"</strong></div><div><span>Cuotas de períodos anteriores aplicadas (casilla 78)</span><strong>"+money(carryApplied)+"</strong></div><div><span>Saldo pendiente (casilla 87)</span><strong>"+money(carryRemaining)+"</strong></div>";
+ document.getElementById("status303").textContent=result>0?"Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período.":result<0?"Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver.":"Resultado aritmético cero.";
+ document.getElementById("result303").hidden=false;
+}
+document.getElementById("calc303").addEventListener("click",calc);
+document.getElementById("reset303").addEventListener("click",()=>{
+ document.querySelectorAll("#calc303-form input[type=number]").forEach(x=>x.value="0");
+ document.querySelectorAll("#calc303-form input[type=checkbox]").forEach(x=>x.checked=false);
+ document.querySelectorAll("#calc303-form select").forEach(x=>x.selectedIndex=0);
+ document.getElementById("year").value="2026";document.getElementById("redaAllNatural").checked=true;
+ document.getElementById("result303").hidden=true;document.getElementById("resultReda").hidden=true;
+ document.querySelectorAll(".tax-table td[id]").forEach(x=>x.textContent="0,00 €");
+});
+ids.forEach(id=>document.getElementById(id)?.addEventListener("input",()=>{if(!document.getElementById("result303").hidden)calc();}));
+document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction,#redaStartedPrev,#redaStartedCurrent,#redaAnnualizedVolume,#year").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});
+})();
 
 document.getElementById("calcReda").addEventListener("click",()=>{
  const invalid=[...document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent")].find(x=>!x.checkValidity());if(invalid){invalid.reportValidity();return;}
  const val=id=>Number(document.getElementById(id).value)||0;
  const checked=id=>document.getElementById(id).checked;
- const volume=val("redaVolume"), entity=document.getElementById("redaHolder").value==="entity";
+ const year=val("year"),startedPrev=checked("redaStartedPrev"),startedCurrent=checked("redaStartedCurrent");
+ if(year!==2027||startedPrev&&startedCurrent){document.getElementById("totalReda").textContent="No calculado";document.getElementById("statusReda").textContent="REDA solo es aplicable desde 2027 y debes indicar una única situación de inicio de actividad.";return;}
+ const volume=startedCurrent?0:startedPrev?val("redaAnnualizedVolume"):val("redaVolume"), entity=document.getElementById("redaHolder").value==="entity";
  const excluded=checked("redaSimplified")||checked("redaGroup")||checked("redaCash")||(checked("redaMonthly")&&!checked("redaRedemeOnly"))||checked("redaCurrentAccount");
- const eligible=volume<=85000&&(!entity||checked("redaAllNatural"))&&!excluded;
+ const eligible=(startedCurrent||volume<=85000)&&(!entity||checked("redaAllNatural"))&&!excluded;
  const box=document.getElementById("resultReda");box.hidden=false;
  const status=document.getElementById("statusReda");
  if(!eligible){document.getElementById("totalReda").textContent="No elegible";status.textContent="Con los datos indicados no se cumplen los requisitos del régimen anual REDA. Comprueba el volumen de operaciones, la forma jurídica y las incompatibilidades del artículo 163 tricies de la Ley del IVA.";return;}
  const previous=Math.max(0,val("redaPrevious"));
- const payment=previous/4;
+ const payment=startedCurrent?0:previous/4;
  const action=document.getElementById("redaAction").value;
  const result=action==="annual"?val("redaCurrent")-payment*3:payment;
  document.getElementById("totalReda").textContent=new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(result);
