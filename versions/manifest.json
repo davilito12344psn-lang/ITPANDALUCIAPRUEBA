@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "project": "ITPRF Andalucía",
+  "versioning": "SemVer MAJOR.MINOR.PATCH; automatic per source commit",
+  "app": {
+    "version": "0.0.0",
+    "release_number": 0,
+    "status": "inventory_pending",
+    "source_commit": null,
+    "artifact_sha256": null,
+    "updated_at": null
+  },
+  "engines": {
+    "admin-moderation": {
+      "display_name": "Moderación administrativa",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/admin-moderation/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "boe-modelo303-monitor": {
+      "display_name": "Monitor BOE · Modelo 303",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/boe-modelo303-monitor/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "engine-registry": {
+      "display_name": "API de control del registro de motores (STAGING)",
+      "version": "0.0.1",
+      "release_number": 2,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/engine-registry/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "extract-premium-document": {
+      "display_name": "Extracción de documentos",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/extract-premium-document/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "extranjeria-premium": {
+      "display_name": "Motor de Extranjería Premium",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/extranjeria-premium/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "itprf-site-assistant": {
+      "display_name": "Asistente de la plataforma",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/itprf-site-assistant/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "legal-normative-monitor": {
+      "display_name": "Monitor normativo jurídico",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/legal-normative-monitor/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "legal-review-admin": {
+      "display_name": "Revisión jurídica administrativa",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/legal-review-admin/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "map-premium-document-fields": {
+      "display_name": "Mapeo de campos documentales",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/map-premium-document-fields/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "notify-owner": {
+      "display_name": "Notificaciones al propietario",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/notify-owner/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "official-tax-pages-monitor": {
+      "display_name": "Monitor de fuentes tributarias",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/official-tax-pages-monitor/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "owner-manage-member": {
+      "display_name": "Gestión de miembros y rangos",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/owner-manage-member/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "plan-requests-admin": {
+      "display_name": "Administración de solicitudes de plan",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": null,
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "plan-requests-submit": {
+      "display_name": "Recepción de solicitudes de plan",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/plan-requests-submit/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-access": {
+      "display_name": "Control de acceso Premium",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-access/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-irpf-calculate": {
+      "display_name": "Motor IRPF",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-irpf-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-isd-calculate": {
+      "display_name": "Motor de Sucesiones e ISD",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-isd-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-itp-calculate": {
+      "display_name": "Motor ITP general",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-itp-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-itp-housing-calculate": {
+      "display_name": "Motor ITP · Vivienda",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-itp-housing-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-itp-vehicle-lookup": {
+      "display_name": "Consulta ITP · Vehículos",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-itp-vehicle-lookup/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-modelo130-calculate": {
+      "display_name": "Motor Modelo 130",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-modelo130-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-modelo202-calculate": {
+      "display_name": "Motor Modelo 202",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-modelo202-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-modelo303-calculate": {
+      "display_name": "Motor IVA · Modelo 303",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-modelo303-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-modulos-calculate": {
+      "display_name": "Motor de Régimen de Módulos",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-modulos-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "premium-sociedades-calculate": {
+      "display_name": "Motor Impuesto sobre Sociedades",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/premium-sociedades-calculate/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "site-activity": {
+      "display_name": "Auditoría de actividad web",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/site-activity/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "site-visitor": {
+      "display_name": "Registro de visitantes",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/site-visitor/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    },
+    "owner-dashboard": {
+      "display_name": "Panel del creador",
+      "version": "0.0.0",
+      "release_number": 1,
+      "status": "inventory_pending",
+      "source_path": "supabase/functions/owner-dashboard/index.ts",
+      "source_commit": null,
+      "artifact_sha256": null,
+      "updated_at": null
+    }
+  },
+  "platform": {
+    "version": "0.0.0",
+    "release_number": 0,
+    "status": "inventory_pending",
+    "source_commit": null,
+    "artifact_sha256": null,
+    "updated_at": null
+  },
+  "database": {
+    "version": "0.0.0",
+    "release_number": 0,
+    "status": "inventory_pending",
+    "source_commit": null,
+    "artifact_sha256": null,
+    "updated_at": null
+  }
+}
