@@ -11,7 +11,8 @@ Deno.test("Asturias: escala general del artículo 26 usa el valor íntegro del i
   assertEquals(calculateRate(300000.01), .09);
   assertEquals(calculateRate(500000), .09);
   assertEquals(calculateRate(500000.01), .10);
-  assert(source.includes("const asturiasValue=propertyValue>0?propertyValue:base;"));
+  assert(source.includes("const asturiasValue=propertyValue;"));
+  assert(source.includes("propertyValue<=0)throw new Error(\\"Asturias: introduce el valor fiscal íntegro del 100 % del inmueble."));
   assert(source.includes("tax=base*rate;"), "La cuota debe aplicar el tipo al importe de base liquidable, usando el valor íntegro para seleccionar el tramo.");
 });
 
