@@ -77,6 +77,13 @@ function noPaidAIAnswer() {
 }
 
 
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
+  });
+}
+
 async function consumeSharedQuota(ipHash:string):Promise<boolean>{
  const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
  if(!url||!key) throw new Error("Quota service not configured");
