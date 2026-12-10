@@ -9,6 +9,25 @@ const cors = {
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+async function hashClientIp(value: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function consumeMonitorLimit(req: Request, monitorKey: string): Promise<boolean> {
+  const clientIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").trim();
+  if (!clientIp || clientIp.length > 80) throw new Error("Client IP unavailable");
+  const ipHash = await hashClientIp(clientIp);
+  const response = await fetch(supabaseUrl + "/rest/v1/rpc/consume_monitor_rate_limit", {
+    method: "POST",
+    headers: { "apikey": serviceKey, "Authorization": "Bearer " + serviceKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_monitor_key: monitorKey, p_ip_hash: ipHash, p_limit: 30, p_window_seconds: 300 }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Monitor rate limit unavailable");
+  return await response.json() === true;
+}
+
 
 async function rpc(name: string, args: Record<string, unknown>) {
   const response = await fetch(supabaseUrl + "/rest/v1/rpc/" + name, {
@@ -56,6 +75,10 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: cors });
 
   try {
+    let rateAllowed: boolean;
+    try { rateAllowed = await consumeMonitorLimit(req, "official-tax-pages-monitor"); }
+    catch { return new Response(JSON.stringify({error:"Rate limit unavailable"}), {status:503, headers: cors}); }
+    if (!rateAllowed) return new Response(JSON.stringify({error:"Rate limit exceeded"}), {status:429, headers: cors});
     const suppliedToken = req.headers.get("x-boe-monitor-token") ?? "";
     if (!suppliedToken) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
     const valid = await rpc("verify_boe_modelo303_monitor_token", { p_token: suppliedToken });
