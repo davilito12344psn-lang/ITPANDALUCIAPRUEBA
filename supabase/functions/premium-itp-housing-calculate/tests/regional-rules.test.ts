@@ -172,7 +172,7 @@ Deno.test("Castilla-La Mancha: la estructura HTML de los nuevos controles está 
 });
 
 Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
-  assert(engine.includes('if(clmCommon&&(ruralZone||clmRuralStatus!=="no"))throw new Error'), "Los casos rurales o no verificados solo deben bloquear el tipo reducido cuando reúnen el resto de requisitos.");
+  assert(engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "Los casos rurales o no verificados solo deben bloquear el tipo reducido cuando reúnen el resto de requisitos.");
   assert(client.includes("clmRuralStatus:") && html.includes('id="house-premium-clm-rural-status"'), "El formulario debe enviar la declaración de clasificación rural CLM.");
   assert(engine.includes('date<"2026-03-31"&&use==="habitual"&&firstHome'), "Los devengos anteriores a la reforma deben derivarse a revisión histórica.");
   assert(engine.includes("propertyValue<=180000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "El bloqueo histórico debe reconocer el antiguo límite de 180.000 € y las condiciones hipotecarias previas.");
