@@ -15,3 +15,6 @@ test("AJD general 1,5 %",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026
 test("AJD reducido 0,5 % para joven elegible",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,buyers:[{age:35,firstHome:true}]}).tax,500));
 test("AJD no sujeto no calcula",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:false,use:"habitual"}).status,"review"));
 test("devengo 2027 no usa tarifas 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2027-01-01"}).status,"review"));
+
+test("rechaza fecha imposible de 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-02-31"}).status,"review"));
+test("rechaza formato de fecha no ISO",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"11/12/2026"}).status,"review"));
