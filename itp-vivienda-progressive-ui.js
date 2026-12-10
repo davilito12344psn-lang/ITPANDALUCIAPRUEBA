@@ -59,7 +59,7 @@
   const profileOptions = {
     andalucia:["none","under35","domesticViolence","terrorism","rural","disability33to65","disability65","familyDisability","family"],
     aragon:["none","family","disability65"],
-    asturias:["none","under35","under36","family","singleParent","violence","rural"],
+    asturias:["none","under36","family","singleParent","violence","rural"],
     baleares:["none","family","singleParent","disability33to65","disability65"],
     canarias:["none","family","singleParent","disability65","vpo"],
     cantabria:["none","under40","family","singleParent","disability33to65","disability65","rural"],
