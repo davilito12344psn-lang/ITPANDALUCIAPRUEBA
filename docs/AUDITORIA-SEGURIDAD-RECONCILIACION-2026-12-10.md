@@ -503,6 +503,8 @@ Se preparó la implementación en la rama `security/assistant-hardening-20261210
 - `CodeQL security analysis`: SUCCESS; el análisis JavaScript/TypeScript terminó correctamente.
 - Se corrigió el script de auditoría estática para reconocer el formato real del código minificado y distinguir el nombre de una variable de entorno server-side de un valor secreto literal. Se añadieron comprobaciones explícitas para cuota compartida, límite de cuerpo, timeout y cabecera de IP confiable; no se eliminaron controles de seguridad.
 
-**Pendiente antes de considerar apto el cambio para producción:** esperar resultado CodeQL; revisar las alertas finales; probar concurrencia/limitación global y diaria con una estrategia aislada; confirmar configuración de secretos de OpenAI en STAGING sin leer sus valores; y realizar revisión funcional del frontend antes de conectarlo. No se ha modificado el frontend ni se ha conectado producción al endpoint de STAGING.
+**Pruebas SQL adicionales:** en transacciones revertidas se verificó el límite por IP (8 permitidas y la novena bloqueada) y el límite global por minuto (40 permitidas y la 41.ª bloqueada). Las transacciones se revirtieron, por lo que estos ensayos no dejaron incrementos de cuota. No se realizó una prueba de carga concurrente ni se simuló el límite diario de 500 solicitudes; este último permanece revisado estáticamente.
+
+**Pendiente antes de considerar apto el cambio para producción:** probar concurrencia real/limitación global con una estrategia aislada; confirmar configuración de secretos de OpenAI en STAGING sin leer sus valores; y realizar revisión funcional del frontend antes de conectarlo. No se ha modificado el frontend ni se ha conectado producción al endpoint de STAGING.
 
 **Estado de cambios:** PR #92 sigue abierta en borrador, sin fusionar ni rebasar. PR #75 sigue abierta en borrador. No se ha desplegado nada en producción y las dos funciones existentes de ISD continúan intactas.
