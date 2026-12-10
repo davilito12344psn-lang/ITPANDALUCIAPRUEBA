@@ -26,7 +26,7 @@
       "version": "0.0.0",
       "release_number": 1,
       "status": "inventory_pending",
-      "source_path": null,
+      "source_path": "supabase/functions/boe-modelo303-monitor/index.ts",
       "source_commit": null,
       "artifact_sha256": null,
       "updated_at": null
@@ -76,7 +76,7 @@
       "version": "0.0.0",
       "release_number": 1,
       "status": "inventory_pending",
-      "source_path": null,
+      "source_path": "supabase/functions/legal-normative-monitor/index.ts",
       "source_commit": null,
       "artifact_sha256": null,
       "updated_at": null
@@ -116,7 +116,7 @@
       "version": "0.0.0",
       "release_number": 1,
       "status": "inventory_pending",
-      "source_path": null,
+      "source_path": "supabase/functions/official-tax-pages-monitor/index.ts",
       "source_commit": null,
       "artifact_sha256": null,
       "updated_at": null
@@ -146,7 +146,7 @@
       "version": "0.0.0",
       "release_number": 1,
       "status": "inventory_pending",
-      "source_path": null,
+      "source_path": "supabase/functions/plan-requests-submit/index.ts",
       "source_commit": null,
       "artifact_sha256": null,
       "updated_at": null
