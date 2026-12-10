@@ -430,23 +430,20 @@ Resultado: todos los casos locales anteriores pasaron. Esta ejecución no sustit
 - Pruebas: 10 % de base positiva; máximo de 1 millón; período corto; generación de BIN en años 1–5; ausencia de BIN y adición al final del plazo; insuficiencia de resultados para dotar reserva; incompatibilidades y regularización por incumplimiento.
 - Fuente: arts. 101 y 105 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
 
-## 23. Control de coherencia del Modelo 202 en la rama principal
 
-### SOC-028 — Modalidad 40.3: no se exige acreditar la opción voluntaria con INCN exactamente igual a 6 millones
-- Severidad: MEDIA.
-- Estado: CONFIRMADA en el código de `main` revisado en esta fase.
-- Componente: `supabase/functions/premium-modelo202-calculate/index.ts`.
-- Evidencia: el endpoint exige `opted403 === true` únicamente cuando `turnover < 6.000.000`. Con INCN exactamente igual a 6.000.000 €, permite la modalidad 40.3 sin comprobar la opción. La condición legal de obligatoriedad es que se haya superado el umbral; la igualdad no la convierte en obligatoria, por lo que, si se elige 40.3 voluntariamente, debe acreditarse la opción.
-- Norma: art. 40.3 LIS, que establece la obligación cuando el INCN haya superado 6 millones en los 12 meses anteriores al inicio del período.
-- Impacto: el motor puede aceptar la modalidad sin validar la elección voluntaria en el caso frontera de igualdad exacta.
-- Acción: aplicar la exigencia de opción acreditada cuando INCN sea menor o igual a 6 millones; mantener la obligatoriedad solo cuando sea estrictamente superior. Verificar que la interfaz y backend aplican el mismo criterio.
-- Pruebas: 5.999.999,99 € sin/con opción; 6.000.000,00 € sin/con opción; 6.000.000,01 € con modalidad 40.3 obligatoria.
-- Fuente: art. 40.3 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+## 23. Comprobación adicional de SOC-011 en la rama principal
+
+La revisión de `calculadora-202.js` y `calculadora-202.html` confirma que SOC-011 sigue afectando a dos capas:
+- Cliente gratuito: usa `t >= 6000000` y bloquea 40.2 con INCN exactamente igual a 6.000.000 €, aunque la ley exige haber superado el umbral.
+- Backend Premium: exige `opted403 === true` solo cuando `turnover < 6000000`; por tanto, con igualdad exacta permite 40.3 sin comprobar la opción voluntaria.
+- La etiqueta del checkbox del formulario también limita la acreditación de la opción a INCN «inferior» a 6 millones y debe actualizarse a «igual o inferior».
+
+Esto se mantiene dentro del hallazgo SOC-011 y no se duplica como una incidencia nueva. La corrección propuesta en la rama de auditoría debe armonizar cliente, texto y backend: obligatoriedad 40.3 solo si INCN > 6.000.000 €; opción acreditada para 40.3 si INCN <= 6.000.000 €.
 
 ## 24. Estado de esta fase
 
 La revisión de los archivos actuales de `main` confirma que el simulador Premium trabaja con importes globales introducidos por el usuario y no calcula de forma nativa amortizaciones, gastos no deducibles, provisiones/deterioros, gastos financieros, operaciones vinculadas ni reserva de nivelación. Los hallazgos SOC-022 a SOC-027 describen límites de cobertura y ausencias funcionales; no se atribuye al motor un cálculo que no existe.
 
-SOC-028 es un defecto concreto de validación en el caso frontera de INCN exactamente igual a 6 millones para la modalidad 40.3. La propuesta anterior de corrección de SOC-011 en la rama de auditoría ya contempla este borde; sin embargo, la versión actual de `main` revisada en esta fase conserva la condición incompleta.
+SOC-011 sigue confirmado en `main` tanto en cliente como en servidor para el caso frontera de INCN exactamente igual a 6 millones. La rama de auditoría contiene una propuesta de corrección, pero no está integrada ni desplegada.
 
 No se han modificado motores, formularios, datos, configuración ni funciones desplegadas en esta fase. No se ha ejecutado cálculo en producción. La rama de auditoría sigue divergida respecto de `main` (31 commits ahead y 42 behind en la comparación consultada); no debe fusionarse ni actualizarse automáticamente. Antes de integrar cualquier propuesta se requiere reconciliar cambios concurrentes, revisar el diff completo y ejecutar compilación, pruebas unitarias, integración y regresión en entorno no productivo.
