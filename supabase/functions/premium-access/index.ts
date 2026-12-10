@@ -77,10 +77,34 @@ Deno.serve(async (req: Request) => {
   const suspended = (suspensions ?? []).some((s) =>
     s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now())
   );
+  const checkService = async (serviceKey: string, action = "view") => {
+    const { data, error } = await supabase.rpc("puede_usar_servicio", {
+      p_service_key: serviceKey,
+      p_action: action,
+    });
+    return !error && data === true && !suspended;
+  };
+  const [premium, autonomo, professional, gestoria, particular, immigration, inheritance, itp, agrarian, priority] = await Promise.all([
+    checkService("advanced_irpf"),
+    checkService("autonomo_tax_models"),
+    checkService("corporate_tax_tools"),
+    checkService("client_case_management"),
+    checkService("personal_tax_tools"),
+    checkService("immigration_casework"),
+    checkService("inheritance_tools"),
+    checkService("itp_tools"),
+    checkService("agrarian_tools"),
+    checkService("priority_support"),
+  ]);
   return response({
     authenticated: true,
     user_id: userResult.user.id,
-    premium: profile.nivel === "premium" && !suspended,
+    premium,
+    autonomo,
+    professional,
+    gestoria,
+    particular,
+    services: { immigration, inheritance, itp, agrarian, priority },
     admin: isAdminAccount && adminMfaVerified && !suspended,
     creator: isCreator,
     suspended,
