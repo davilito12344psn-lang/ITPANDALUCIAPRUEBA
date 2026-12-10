@@ -105,6 +105,10 @@ La condición de valor del artículo 19.2 no se confundirá con el cálculo de l
 La rama incorpora:
 - validación server-side del régimen general y de los tipos reducidos 6 %, 5 % y 3 %;
 - controles de primera vivienda habitual, ocupación y permanencia;
+- edad del adquirente de mayor edad para el tipo del 3 %;
+- selector personal autonómico separado del selector genérico de otras CCAA, con acreditación de discapacidad/familia numerosa/familia monoparental;
+- confirmación de municipio no incluido en zonas rurales antes de aplicar un tipo reducido no rural;
+- declaración de ausencia de anejos/contratos separados para aplicar un tipo reducido;
 - controles de financiación, entidad y valoración;
 - controles de cotitularidad y acreditación personal;
 - bloqueo de devengos anteriores al 31-03-2026 para revisión histórica;
