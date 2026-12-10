@@ -131,6 +131,7 @@
     const canariasFreeAllBuyersPropertyRule=$("house-canarias-free-all-buyers-property-rule")?.checked===true;
     const canariasFreeResidenceCommitment=$("house-canarias-free-residence-commitment")?.checked===true;
     if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error("Canarias: confirma que se trata de una compraventa ordinaria de segunda o ulterior entrega de vivienda usada sujeta a TPO, no de una opción, permuta, dación, aportación societaria, extinción de condominio ni otro negocio especial. Si tributa por IGIC/IVA o AJD, esta calculadora no es aplicable.");
+    if(region==="canarias"&&$("house-canarias-free-not-la-palma-affected")?.checked!==true)throw new Error("Canarias: confirma que no concurre el tipo cero especial de La Palma para personas titulares de vivienda destruida por la lava; si puede aplicarse, utiliza Premium y revisa el art. 6.1.b del Decreto-ley 12/2021.");
     if(region==="canarias"&&$("house-canarias-free-not-auction")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no cubre adquisiciones en subasta, cuyo tipo general puede ser del 7 %. Confirma que no es una subasta o utiliza el simulador Premium.");
     if(region==="canarias"&&$("house-canarias-free-property-scope-confirmed")?.checked!==true)throw new Error("Canarias: confirma que la participación adquirida es de pleno dominio de una vivienda usada y que los anejos incluidos se transmiten conjuntamente en el mismo edificio. Usufructo, nuda propiedad y anejos situados en otro edificio o transmitidos por separado requieren cálculo separado.");
     if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && canariasFreeResidenceCommitment && canariasFreeAllBuyersPropertyRule && base<=200000) {
@@ -204,7 +205,7 @@
     let wasCanarias=region.value==="canarias";
     const sync=()=>{
       const isCanarias=region.value==="canarias";
-      if(wasCanarias&&!isCanarias){for(const id of ["house-canarias-free-tpo-confirmed","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]){const field=$(id);if(field)field.checked=false;}}
+      if(wasCanarias&&!isCanarias){for(const id of ["house-canarias-free-tpo-confirmed","house-canarias-free-not-la-palma-affected","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]){const field=$(id);if(field)field.checked=false;}}
       wasCanarias=isCanarias;
       const isBasque=region.value==="pais-vasco";
       const isForal=isBasque||region.value==="navarra";
@@ -242,7 +243,7 @@
       const result=$("house-free-result");if(result)result.hidden=true;
     };
     region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);$("house-use")?.addEventListener("change",sync);
-    for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership","house-andalucia-free-residence","house-canarias-free-tpo-confirmed","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]) {
+    for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership","house-andalucia-free-residence","house-canarias-free-tpo-confirmed","house-canarias-free-not-la-palma-affected","house-canarias-free-not-auction","house-canarias-free-all-buyers","house-canarias-free-residence-commitment","house-canarias-free-all-buyers-property-rule","house-canarias-free-property-scope-confirmed"]) {
       const field=$(id); field?.addEventListener("input",()=>{const result=$("house-free-result");if(result)result.hidden=true;}); field?.addEventListener("change",()=>{const result=$("house-free-result");if(result)result.hidden=true;});
     }
     sync();
