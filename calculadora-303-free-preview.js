@@ -43,7 +43,7 @@ document.getElementById("reset303").addEventListener("click",()=>{
  document.querySelectorAll(".tax-shell input[type=number]").forEach(x=>x.value="0");
  document.querySelectorAll(".tax-shell input[type=checkbox]").forEach(x=>x.checked=false);
  document.querySelectorAll(".tax-shell select").forEach(x=>x.selectedIndex=0);
- document.getElementById("year").value="2026";document.getElementById("redaAllNatural").checked=true;
+ document.getElementById("year").value="2026";document.getElementById("redaAllNatural").checked=false;
  document.getElementById("result303").hidden=true;document.getElementById("resultReda").hidden=true;
  document.querySelectorAll(".tax-table td[id]").forEach(x=>x.textContent="0,00 €");
 });
