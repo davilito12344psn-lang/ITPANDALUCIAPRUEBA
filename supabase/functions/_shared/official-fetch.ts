@@ -20,6 +20,9 @@ export async function fetchOfficialText(
     signal: AbortSignal.timeout(options.timeoutMs),
   });
   if (!response.ok && !options.allowedStatuses?.includes(response.status)) throw new OfficialFetchError("HTTP " + response.status);
+  // Some official endpoints legitimately return 404 with no body (e.g. BOE days without publication).
+  // Return the allowed status immediately so callers can handle it without a false empty-body error.
+  if (options.allowedStatuses?.includes(response.status) && !response.body) return { response, text: "" };
   const declared = Number(response.headers.get("content-length") || 0);
   if (declared > options.maxBytes) {
     await response.body?.cancel();
