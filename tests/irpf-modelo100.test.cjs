@@ -1055,8 +1055,10 @@ test("Andalucía: anexo B.11 identifica arrendador e importes de alquiler", () =
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   assert.match(client, /andaluciaRentalLandlordNif: \$\("andalucia-alquiler-arrendador-nif"\)/);
+  assert.match(client, /andaluciaRentalTotalAmounts: num\("andalucia-alquiler-total"\)/);
   assert.match(edge, /modelo100AdditionalData\["1122"\]=andaluciaRentalLandlordNif/);
-  assert.match(edge, /modelo100AdditionalData\["1124"\]=String\(andaluciaRentalAmounts\)/);
+  assert.match(edge, /modelo100AdditionalData\["1124"\]=String\(andaluciaRentalTotalAmounts\)/);
+  assert.match(edge, /modelo100AdditionalData\["1129"\]=String\(andaluciaRentalAmounts\)/);
   assert.match(edge, /modelo100AdditionalData\["1130"\]=String\(andaluciaRentalDeduction\)/);
 });
 
@@ -1083,4 +1085,12 @@ test("Andalucía: deporte identifica hasta siete prestadores en el anexo B.14", 
 test("Andalucía: celiaquía separa número de personas y cuantía en Modelo 100", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacMembers;modelo100Boxes\["0865"\]=andaluciaCeliacDeduction/);
+});
+
+
+test("Andalucía: anexo de alquiler separa total pagado de cantidad con derecho a deducción", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaRentalTotalAmounts<andaluciaRentalAmounts/);
+  assert.match(edge, /modelo100AdditionalData\["1124"\]=String\(andaluciaRentalTotalAmounts\)/);
+  assert.match(edge, /modelo100AdditionalData\["1129"\]=String\(andaluciaRentalAmounts\)/);
 });
