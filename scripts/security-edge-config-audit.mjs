@@ -11,7 +11,7 @@ const expected = new Map([
   ["premium-modelo202-calculate", true], ["extranjeria-premium", true],
   ["legal-review-admin", true], ["premium-itp-vehicle-lookup", true],
   ["site-activity", true], ["admin-moderation", true],
-  ["map-premium-document-fields", true],
+  ["map-premium-document-fields", true], ["plan-requests-admin", true], ["plan-requests-submit", false],
   ["legal-normative-monitor", false], ["boe-modelo303-monitor", false],
   ["official-tax-pages-monitor", false], ["itprf-site-assistant", false],
 ]);
@@ -27,8 +27,8 @@ for (const [name, required] of expected) {
 }
 for (const name of found.keys()) if (!expected.has(name)) errors.push(`Unexpected/unreviewed Edge Function config: ${name}`);
 const exceptions = [...found].filter(([, enabled]) => !enabled).map(([name]) => name).sort();
-const allowed = ["boe-modelo303-monitor", "itprf-site-assistant", "legal-normative-monitor", "official-tax-pages-monitor"].sort();
-if (JSON.stringify(exceptions) !== JSON.stringify(allowed)) errors.push("Only four reviewed custom-auth/public endpoints may disable gateway JWT verification");
+const allowed = ["boe-modelo303-monitor", "itprf-site-assistant", "legal-normative-monitor", "official-tax-pages-monitor", "plan-requests-submit"].sort();
+if (JSON.stringify(exceptions) !== JSON.stringify(allowed)) errors.push("Only five reviewed custom-auth/public endpoints may disable gateway JWT verification");
 if (errors.length) {
   console.error("Edge Function security configuration FAILED:");
   for (const error of errors) console.error(` - ${error}`);

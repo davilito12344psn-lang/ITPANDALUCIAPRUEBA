@@ -1,0 +1,37 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+const ORIGIN="https://davilito12344psn-lang.github.io";
+const URL=Deno.env.get("SUPABASE_URL")??"";
+const ANON=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+const SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
+async function readJson(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>4096){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}const parsed=JSON.parse(new TextDecoder().decode(bytes));if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("Invalid request");return parsed as Record<string,unknown>;}
+Deno.serve(async(req:Request)=>{
+ const origin=req.headers.get("origin");if(origin&&origin!==ORIGIN)return reply({error:"Origen no permitido."},403);
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin"}});
+ if(req.method!=="POST")return reply({error:"Método no permitido."},405);
+ if(!URL||!ANON||!SERVICE)return reply({error:"Configuración del servidor incompleta."},503);
+ const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Inicia sesión como propietario."},401);
+ const caller=createClient(URL,ANON,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
+ const token=auth.slice(7);const {data:userData,error:userError}=await caller.auth.getUser(token);const user=userData?.user;
+ if(userError||!user)return reply({error:"Sesión no válida."},401);
+ const {data:aal,error:aalError}=await caller.auth.mfa.getAuthenticatorAssuranceLevel(token);
+ if(aalError||aal?.currentLevel!=="aal2")return reply({error:"El propietario debe completar la autenticación MFA."},403);
+ let input:Record<string,unknown>;try{input=await readJson(req);}catch(_){return reply({error:"Solicitud no válida."},400);}
+ const service=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const {data:owner,error:ownerError}=await service.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(ownerError||!owner)return reply({error:"Solo el propietario puede gestionar estas solicitudes."},403);
+ if(input.action==="list"){
+   const {data,error}=await service.from("plan_requests").select("id,full_name,username,email,phone,plan,billing_period,amount_eur,message,status,created_at,reviewed_at,review_note").order("created_at",{ascending:false}).limit(100);
+   if(error)return reply({error:"No se pudieron cargar las solicitudes."},500);
+   return reply({success:true,requests:data??[]});
+ }
+ if(input.action==="update"){
+   const id=typeof input.id==="string"?input.id:"";const status=typeof input.status==="string"?input.status:"";
+   const note=typeof input.note==="string"?input.note.trim().slice(0,1000):"";
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)||!["aprobada","rechazada","pendiente"].includes(status))return reply({error:"Cambio de estado no válido."},400);
+   const {data,error}=await service.from("plan_requests").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString(),review_note:note||null,updated_at:new Date().toISOString()}).eq("id",id).select("id,status").maybeSingle();
+   if(error||!data)return reply({error:"No se pudo actualizar la solicitud."},500);
+   return reply({success:true,request:data});
+ }
+ return reply({error:"Acción no reconocida."},400);
+});

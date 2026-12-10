@@ -349,6 +349,167 @@
     await Promise.all([loadUsers(), loadStorageStatus(), loadAudit(), loadActivity()]);
   }
 
+
+  const ENGINE_REGISTRY_URL = "https://yfshrpzfvmrrpwscjhjz.supabase.co/functions/v1/engine-registry";
+  const ENGINE_REGISTRY_KEY = "sb_publishable_w2DZzopIH5mQn9PJEccx7g_J-YgnUSM";
+
+  async function engineRegistryRequest(method = "GET", view = "registry", payload = null) {
+    const token = await getSessionToken();
+    const isRead = method === "GET";
+    const response = await fetch(ENGINE_REGISTRY_URL + (isRead ? "?view=" + encodeURIComponent(view) : ""), {
+      method,
+      headers: {
+        apikey: ENGINE_REGISTRY_KEY,
+        Authorization: "Bearer " + token,
+        ...(isRead ? {} : { "Content-Type": "application/json" })
+      },
+      ...(isRead ? {} : { body: JSON.stringify(payload) }),
+      cache: "no-store",
+      credentials: "omit"
+    });
+    let result;
+    try { result = await response.json(); } catch (_) { throw new Error("Respuesta no válida del registro de motores."); }
+    if (!response.ok) throw new Error(result.error || "No se pudo consultar el registro de motores.");
+    return result;
+  }
+
+  function engineStatusLabel(status) {
+    return ({
+      inventory_pending: "Pendiente de inventario",
+      development: "Desarrollo",
+      testing: "En pruebas",
+      stable: "Estable",
+      maintenance: "Mantenimiento",
+      deprecated: "Obsoleto",
+      disabled: "Deshabilitado",
+      incident: "Incidencia"
+    })[status] || status;
+  }
+
+  async function loadEngineRegistry() {
+    const list = document.getElementById("engine-registry-list");
+    const historyList = document.getElementById("engine-registry-history");
+    const status = document.getElementById("engine-registry-status");
+    if (!list || !historyList || !status) return;
+    status.textContent = "Consultando el registro aislado con identidad del propietario y MFA AAL2…";
+    emptyMessage(list, "Cargando motores…");
+    emptyMessage(historyList, "Cargando historial…");
+    try {
+      const [registry, history, versionManifest] = await Promise.all([
+        engineRegistryRequest("GET", "registry"),
+        engineRegistryRequest("GET", "history"),
+        fetch("versions/manifest.json", { cache: "no-store", credentials: "omit" })
+          .then((response) => response.ok ? response.json() : null)
+          .catch(() => null)
+      ]);
+      const engines = Array.isArray(registry.engines) ? registry.engines : [];
+      list.replaceChildren();
+      if (!engines.length) {
+        emptyMessage(list, "Todavía no hay motores inventariados. Registra el primero cuando hayas identificado su responsabilidad y ruta de código.");
+      } else {
+        for (const engine of engines) {
+          const card = document.createElement("article");
+          card.className = "engine-engine-card";
+          const head = document.createElement("div");
+          head.className = "engine-engine-head";
+          const main = document.createElement("div");
+          main.className = "admin-data-main";
+          addText(main, "strong", engine.display_name + " · " + engine.engine_key);
+          const sourceVersion = versionManifest?.engines?.[engine.engine_key];
+          if (sourceVersion) {
+            addText(main, "small", "Versión de código automática " + sourceVersion.version + " · Release #" + sourceVersion.release_number);
+          }
+          addText(main, "small", "Registro de auditoría STAGING " + engine.version + " · Release #" + engine.release_number);
+          const badge = addText(head, "span", engineStatusLabel(engine.status), "engine-status");
+          head.append(main, badge);
+          const meta = document.createElement("div");
+          meta.className = "engine-engine-meta";
+          if (engine.source_path) addText(meta, "small", "Código: " + engine.source_path);
+          else addText(meta, "small", "Código fuente: no localizado en el repositorio principal");
+          if (engine.source_commit) addText(meta, "small", "Commit: " + engine.source_commit);
+          if (engine.artifact_sha256) addText(meta, "small", "SHA-256 del artefacto desplegado: " + engine.artifact_sha256);
+          else addText(meta, "small", "SHA-256: pendiente de calcular");
+          if (Number.isInteger(engine.platform_version)) {
+            const jwtLabel = engine.platform_verify_jwt === true ? "JWT de gateway activo" : engine.platform_verify_jwt === false ? "JWT de gateway desactivado · revisar autenticación interna" : "JWT de gateway desconocido";
+            addText(meta, "small", "PRODUCCIÓN · Supabase Edge v" + engine.platform_version + " · " + (engine.platform_status || "estado desconocido") + " · " + jwtLabel);
+            addText(meta, "small", "Último despliegue producción: " + formatDate(engine.platform_updated_at));
+          }
+          if (Number.isInteger(engine.staging_platform_version)) {
+            const stagingJwt = engine.staging_platform_verify_jwt === true ? "JWT de gateway activo" : engine.staging_platform_verify_jwt === false ? "JWT de gateway desactivado · autenticación interna obligatoria" : "JWT de gateway desconocido";
+            addText(meta, "small", "STAGING · Supabase Edge v" + engine.staging_platform_version + " · " + (engine.staging_platform_status || "estado desconocido") + " · " + stagingJwt);
+            addText(meta, "small", "Último despliegue STAGING: " + formatDate(engine.staging_platform_updated_at));
+          }
+          if (engine.staging_source_commit) addText(meta, "small", "Commit STAGING: " + engine.staging_source_commit);
+          if (engine.staging_artifact_sha256) addText(meta, "small", "SHA-256 artefacto STAGING: " + engine.staging_artifact_sha256);
+          const sourceCommit = sourceVersion?.source_commit;
+          const sourceHash = sourceVersion?.artifact_sha256;
+          if (sourceCommit) addText(meta, "small", "Commit de código: " + sourceCommit);
+          if (sourceHash) addText(meta, "small", "SHA-256 de código: " + sourceHash);
+          if (sourceVersion?.updated_at) addText(meta, "small", "Última actualización automática: " + formatDate(sourceVersion.updated_at));
+          if (engine.description) addText(meta, "small", engine.description);
+          addText(meta, "small", "Versionado automático por GitHub Actions al integrar cambios en main.");
+          addText(meta, "small", "Última prueba: " + formatDate(engine.last_tested_at));
+          addText(meta, "small", "Última modificación del inventario: " + formatDate(engine.updated_at));
+          card.append(head, meta);
+          list.append(card);
+        }
+      }
+      const historyRows = Array.isArray(history.history) ? history.history : [];
+      historyList.replaceChildren();
+      if (!historyRows.length) emptyMessage(historyList, "Todavía no existen eventos de historial.");
+      else {
+        for (const event of historyRows) {
+          const row = document.createElement("article");
+          row.className = "admin-data-row engine-history-row";
+          addText(row, "time", formatDate(event.occurred_at));
+          const main = document.createElement("div");
+          main.className = "admin-data-main";
+          addText(main, "strong", event.engine_key + " · " + event.event_type);
+          addText(main, "small", (event.previous_version || "—") + " → " + event.new_version + " · release #" + event.release_number);
+          addText(main, "small", event.summary);
+          addText(main, "small", "SHA-256 evento: " + event.event_hash);
+          if (event.previous_hash) addText(main, "small", "Hash anterior: " + event.previous_hash);
+          row.append(main);
+          historyList.append(row);
+        }
+      }
+      const releaseLabels = [];
+      if (versionManifest?.app?.version) releaseLabels.push("web v" + versionManifest.app.version);
+      if (versionManifest?.platform?.version) releaseLabels.push("plataforma v" + versionManifest.platform.version);
+      if (versionManifest?.database?.version) releaseLabels.push("base de datos v" + versionManifest.database.version);
+      status.textContent = "Registro consultado correctamente · " + engines.length + " motores · " + historyRows.length + " eventos · " +
+        (releaseLabels.length ? releaseLabels.join(" · ") + " · " : "") + "versiones automáticas · auditoría STAGING.";
+    } catch (error) {
+      status.textContent = "Acceso denegado o servicio no disponible: " + error.message;
+      emptyMessage(list, "El registro permanece protegido. No se han mostrado datos.");
+      emptyMessage(historyList, "Historial no disponible.");
+    }
+  }
+
+  async function createEngine(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    const status = document.getElementById("engine-registry-status");
+    try {
+      const payload = {
+        engine_key: document.getElementById("engine-new-key").value.trim().toLowerCase(),
+        display_name: document.getElementById("engine-new-name").value.trim(),
+        description: document.getElementById("engine-new-description").value.trim(),
+        source_path: document.getElementById("engine-new-path").value.trim()
+      };
+      await engineRegistryRequest("POST", "", { action: "create", payload });
+      form.reset();
+      status.textContent = "Motor registrado en 0.0.0 y marcado como pendiente de auditoría.";
+      await loadEngineRegistry();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
   async function loadDashboard() {
     if (busy) return;
     busy = true;
@@ -372,6 +533,9 @@
       document.getElementById("security-server").textContent = "Correcta · AAL2";
       gate.hidden = true;
       dashboard.hidden = false;
+      const engineSection = document.getElementById("engine-registry-section");
+      if (engineSection) engineSection.hidden = !auth.creator;
+      if (auth.creator) await loadEngineRegistry();
 
       const [users, cases, messages, notices] = await Promise.all([
         countRows(client, "perfiles"),
@@ -392,6 +556,8 @@
     }
   }
 
+  document.getElementById("engine-registry-refresh").addEventListener("click", loadEngineRegistry);
+  document.getElementById("engine-create-form").addEventListener("submit", createEngine);
   document.getElementById("mod-load-users").addEventListener("click", () => loadUsers(false));
   document.getElementById("mod-user-filter").addEventListener("input", renderUsers);
   document.getElementById("recovery-search").addEventListener("click", searchVersions);

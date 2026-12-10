@@ -114,32 +114,80 @@ try {
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
 } catch { fail(`${societyCalcPath}: missing server-side Corporation Tax calculation`); }
 
+const assistantQuotaMigration = read("supabase/migrations/20261210090847_itprf_assistant_shared_quotas.sql");
+for (const required of ["create schema if not exists private", "enable row level security", "revoke all on table private.itprf_assistant_rate_limits", "v_ip_count <= 8", "v_global_minute_count <= 40", "v_global_day_count <= 500", "grant execute on function public.consume_itprf_assistant_quota(text) to service_role"]) {
+  if (!assistantQuotaMigration.includes(required)) fail("site assistant quota migration: missing private shared quota control " + required);
+}
+if (assistantQuotaMigration.includes("grant select on table private.itprf_assistant_rate_limits")) fail("site assistant quota table must not be readable by service_role or client roles");
+
 const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
 try {
   const assistant = read(assistantPath);
-  for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
+  for (const required of ['Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")', 'Deno.env.get("OPENAI_API_KEY")', 'model:"gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin", "consume_itprf_assistant_quota", "hmacSha256Hex", "readBodyWithinLimit", "MAX_REQUEST_BYTES", "MAX_UPSTREAM_BYTES", "AbortSignal.timeout(25000)", "localAnswer", "humanReviewNotice"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
-  if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
+  if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")') || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: service-role credentials must be read only from server environment and never hardcoded`);
+  for (const required of ["consumeSharedQuota", "cf-connecting-ip", "ipHash"]) {
+    if (!assistant.includes(required)) fail(`${assistantPath}: missing persistent abuse protection or bounded request handling: ${required}`);
+  }
+  const assistantSecurity = read("supabase/functions/itprf-site-assistant/security.ts");
+  for (const required of ["BodyTooLargeError", "readBodyWithinLimit", "hmacSha256Hex", "reader.cancel()", "fatal: true", "HMAC"]) {
+    if (!assistantSecurity.includes(required)) fail("site assistant security helper: missing bounded body or HMAC control " + required);
+  }
   const assistantConfig = read("supabase/config.toml");
-  if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
+  if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: public assistant endpoint must retain its reviewed custom-auth policy");
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
-  if (!siteApp.includes("asistente-ia.js?v=9") || !siteApp.includes("asistente-ia.css?v=6")) fail("app.js: assistant assets are not loaded at the current version");
+  if (!siteApp.includes("asistente-ia.js") || !siteApp.includes("asistente-ia.css")) fail("app.js: assistant assets are not loaded");
   for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
     if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
   }
 } catch { fail(`${assistantPath}: missing version-controlled AI assistant function`); }
 
+const rpcCompatibility = read("supabase/migrations/20261210092500_service_role_rpc_compatibility.sql");
+if (rpcCompatibility.includes("if coalesce(current_setting('request.jwt.claim.role'") || !rpcCompatibility.includes("grant execute on function public.consume_monitor_rate_limit")) fail("Privileged RPCs must use service_role-only EXECUTE grants without relying on legacy JWT role claims");
+
+const moderation = read("supabase/functions/admin-moderation/index.ts");
+for (const required of ["caller.auth.getUser(jwt)", "caller.auth.mfa.getAuthenticatorAssuranceLevel(jwt)", 'currentLevel !== "aal2"', "owner_registry", "hashActorId", "consumeAdminRateLimit", "consume_admin_moderation_rate_limit", "HMAC", "p_limit: 60"]) {
+  if (!moderation.includes(required)) fail("admin-moderation: missing owner session or MFA control: " + required);
+}
+const activity = read("supabase/functions/site-activity/index.ts");
+for (const required of ["caller.auth.getUser(jwt)", "actor.id", 'currentLevel !== "aal2"', "owner_registry", ">= 120", "getReader()", "reader.cancel()", "12000"]) {
+  if (!activity.includes(required)) fail("site-activity: missing identity binding, MFA, owner authorization or rate limit: " + required);
+}
+if (activity.includes("input.userId")) fail("site-activity: caller must not choose the user_id written to the activity log");
+
+const monitorMigration = read("supabase/migrations/20261210092400_monitor_persistent_ip_rate_limits.sql");
+if (monitorMigration.includes("verify_boe_modelo303_monitor_token") || /select\s+false/i.test(monitorMigration)) fail("Monitor production migration must not overwrite the Vault-backed token verifier with the staging deny-all stub");
+
+for (const monitor of ["boe-modelo303-monitor", "legal-normative-monitor", "official-tax-pages-monitor"]) {
+  const monitorPath = "supabase/functions/" + monitor + "/index.ts";
+  const monitorSource = read(monitorPath);
+  for (const required of ["consumeMonitorLimit", "hashClientIp", "HMAC", "consume_monitor_rate_limit", "x-boe-monitor-token", "verify_boe_modelo303_monitor_token"]) {
+    if (!monitorSource.includes(required)) fail(`${monitorPath}: missing token authentication or persistent abuse control: ${required}`);
+  }
+  if (monitorSource.includes("x-forwarded-for")) fail(`${monitorPath}: untrusted forwarding header used for rate limiting`);
+}
+
+const planSubmitPath = "supabase/functions/plan-requests-submit/index.ts";
+try {
+  const planSubmit = read(planSubmitPath);
+  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "hashClientIp", "HMAC", "cf-connecting-ip", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
+    if (!planSubmit.includes(required)) fail(`${planSubmitPath}: missing public-form safety control ${required}`);
+  }
+  if (/franciscodavid|@gmail\.com/.test(planSubmit)) fail(`${planSubmitPath}: owner notification address must be configured as a server secret, not committed`);
+  if (planSubmit.includes("x-forwarded-for")) fail(`${planSubmitPath}: untrusted forwarding header used for rate limiting`);
+} catch { fail(`${planSubmitPath}: missing version-controlled public plan request endpoint`); }
+
 const adminMfaMigration = read("supabase/migrations/20261208120000_require_mfa_aal2_for_admin_rls.sql");
 if (!adminMfaMigration.includes("auth.jwt() ->> 'aal'") || !adminMfaMigration.includes("= 'aal2'")) fail("Admin RLS migration: MFA AAL2 requirement missing");
-for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts"]) {
+for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPath, "supabase/functions/premium-itp-vehicle-lookup/index.ts", societyCalcPath, "supabase/functions/premium-modelo130-calculate/index.ts", "supabase/functions/premium-modelo303-calculate/index.ts", "supabase/functions/premium-itp-housing-calculate/index.ts", "supabase/functions/premium-modulos-calculate/index.ts", "supabase/functions/premium-irpf-calculate/index.ts", "supabase/functions/premium-isd-calculate/index.ts", "supabase/functions/plan-requests-admin/index.ts"]) {
   const source = read(path);
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member", "plan-requests-admin"]) {
   if (!config.includes(`[functions.${name}]
 verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }

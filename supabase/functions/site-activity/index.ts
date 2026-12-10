@@ -45,9 +45,24 @@ function safePath(value: unknown): string {
 }
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {
-  const raw = await req.text();
-  if (raw.length > 12000) throw new Error("Solicitud demasiado grande.");
-  const value = JSON.parse(raw);
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Solicitud vacía.");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > 12000) {
+      await reader.cancel();
+      throw new Error("Solicitud demasiado grande.");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const value = JSON.parse(new TextDecoder().decode(bytes));
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Solicitud no válida.");
   return value as Record<string, unknown>;
 }

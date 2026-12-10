@@ -73,3 +73,12 @@ verify_jwt = false
 # limita cuerpo y peticiones en servidor. No debe recibir secretos desde el navegador.
 [functions.itprf-site-assistant]
 verify_jwt = false
+
+# Public plan-request form: no user JWT; exact-origin validation, honeypot,
+# bounded body, hashed-IP persistent rate limit and per-email quota are enforced in code.
+[functions.plan-requests-submit]
+verify_jwt = false
+
+# Owner-only plan-request administration: gateway JWT plus in-function AAL2 and owner_registry checks.
+[functions.plan-requests-admin]
+verify_jwt = true
