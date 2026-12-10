@@ -97,7 +97,7 @@ Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparen
 
 Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluida titularidad mínima y financiación", () => {
   assert(engine.includes("firstHome&&fullOwnership&&balearicOwnership>=50"), "La bonificación del 100 % exige primera vivienda y al menos el 50 % de plena propiedad.");
-  assert(html.includes("plena propiedad y al menos el 50 %"), "La interfaz debe distinguir plena propiedad de derechos de uso o disfrute.");
+  assert(html.includes("adquirir al menos el 50 % en plena propiedad"), "La interfaz debe distinguir plena propiedad de derechos de uso o disfrute.");
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
