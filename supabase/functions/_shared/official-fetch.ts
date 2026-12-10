@@ -5,7 +5,7 @@ export class OfficialFetchError extends Error {
 export async function fetchOfficialText(
   input: string,
   allowedHosts: readonly string[],
-  options: { maxBytes: number; timeoutMs: number; headers?: HeadersInit },
+  options: { maxBytes: number; timeoutMs: number; headers?: HeadersInit; allowedStatuses?: readonly number[] },
 ): Promise<{ response: Response; text: string }> {
   let url: URL;
   try { url = new URL(input); } catch { throw new OfficialFetchError("Invalid source URL"); }
@@ -19,7 +19,7 @@ export async function fetchOfficialText(
     headers: options.headers,
     signal: AbortSignal.timeout(options.timeoutMs),
   });
-  if (!response.ok) throw new OfficialFetchError("HTTP " + response.status);
+  if (!response.ok && !options.allowedStatuses?.includes(response.status)) throw new OfficialFetchError("HTTP " + response.status);
   const declared = Number(response.headers.get("content-length") || 0);
   if (declared > options.maxBytes) {
     await response.body?.cancel();
