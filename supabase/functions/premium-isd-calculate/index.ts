@@ -44,7 +44,7 @@ Deno.serve(async(req:Request)=>{
   const beneficiaryReferences=operation==="inheritance"&&Array.isArray(x.beneficiaries)?x.beneficiaries.map((item)=>{if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Identificación de heredero no válida.");return String((item as Record<string,unknown>).referenceId??"");}):[];
   const history=assessTransferHistory({operation:operation as "donation"|"inheritance",date,currentDonorReference:donorReference,currentRecipientReference:String(x.currentRecipientReference??""),beneficiaryReferences,records:transferRecords});
   const matchingHistory=history.matching;
-  let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="",effectiveRate:number|null=null;let estateInventory:ReturnType<typeof calculateEstateInventory>["assets"]=[];let beneficiaryResults:Array<Record<string,unknown>>=[];let inheritanceTaxable=0n,inheritanceGross=0n,inheritancePreBonus=0n,inheritanceDue=0n;
+  let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="",effectiveRate:number|null=null,accumulatedBase:number|null=null,theoreticalQuota:number|null=null;let estateInventory:ReturnType<typeof calculateEstateInventory>["assets"]=[];let beneficiaryResults:Array<Record<string,unknown>>=[];let inheritanceTaxable=0n,inheritanceGross=0n,inheritancePreBonus=0n,inheritanceDue=0n;
   if(operation==="inheritance"){
    if(!Array.isArray(x.estateAssets))throw new Error("El inventario hereditario individualizado es obligatorio. Añade cada bien y el porcentaje que pertenecía al causante.");
    const inventory=calculateEstateInventory(x.estateAssets.map((item,index)=>{
@@ -87,7 +87,7 @@ Deno.serve(async(req:Request)=>{
      taxable:asEuros(beneficiary.taxable),gross:asEuros(beneficiary.gross),
      coefficient:beneficiary.coefficient,preBonus:asEuros(effectivePreBonus),
      bonus:beneficiary.bonus/100,due:asEuros(effectiveDue),
-     accumulated:!!accumulated,effectiveRate:accumulated?Number(accumulated.effectiveRateBasisPoints)/100:null,
+     accumulated:!!accumulated,effectiveRate:accumulated?Number(accumulated.effectiveRateBasisPoints)/100:null,accumulatedBase:accumulated?asEuros(accumulated.theoreticalTaxableBase):null,theoreticalQuota:accumulated?asEuros(accumulated.theoreticalTaxQuota):null,
     };
    });
    model="Modelos 660 y 650";reason="Masa hereditaria inventariada y reparto individual por heredero, con reducción, coeficiente y bonificación calculados separadamente.";
@@ -104,10 +104,12 @@ Deno.serve(async(req:Request)=>{
     const accumulated=calculateAccumulatedTax({currentTaxableBase:taxable,priorTaxableBases:priorBases,group:group as "I"|"II"|"III"|"IV"});
     preBonus=accumulated.currentTaxQuota;
     effectiveRate=Number(accumulated.effectiveRateBasisPoints)/100;
+    accumulatedBase=asEuros(accumulated.theoreticalTaxableBase);
+    theoreticalQuota=asEuros(accumulated.theoreticalTaxQuota);
   }
   const donationEligible=operation==="donation"&&donationBonusEligible({date,base,giftCash,giftArt12,giftDeferredInstallments,giftRequiresDeed,publicDeed,giftDeliverySimultaneous,giftDeedTimely,fundsOrigin,voluntary,thresholdPriorCents:history.thresholdPriorCents});
   const bonus=operation==="inheritance"?null:(group==="I"||group==="II"?(donationEligible?0.99:0):0);
   const due=operation==="inheritance"?inheritanceDue:(bonus===0.99?divRound(preBonus,100n):preBonus);
-  return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),estateInventory:estateInventory.map(asset=>({description:asset.description,kind:asset.kind,grossValue:asEuros(asset.grossValue),ownership:Number(asset.ownership)/100,ownedValue:asEuros(asset.ownedValue)})),beneficiaries:beneficiaryResults,individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),effectiveRate,reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. La acumulación del artículo 30 LISD usa las bases liquidables anteriores declaradas y el tipo medio teórico; no se deducen automáticamente cuotas previas. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
+  return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),estateInventory:estateInventory.map(asset=>({description:asset.description,kind:asset.kind,grossValue:asEuros(asset.grossValue),ownership:Number(asset.ownership)/100,ownedValue:asEuros(asset.ownedValue)})),beneficiaries:beneficiaryResults,individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),effectiveRate,accumulatedBase,theoreticalQuota,reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. La acumulación del artículo 30 LISD usa las bases liquidables anteriores declaradas y el tipo medio teórico; no se deducen automáticamente cuotas previas. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
