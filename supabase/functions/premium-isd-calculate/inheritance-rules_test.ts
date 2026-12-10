@@ -228,7 +228,7 @@ Deno.test("inheritance inventory blocks business and entity participations until
 Deno.test("article 30 inheritance business reduction applies 99 percent to reviewed qualifying net value",()=>{
   const inventory=calculateEstateInventory([{
     description:"Negocio individual",kind:"business",grossValue:n(3000000,"business value"),ownership:10000n,
-    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(2000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,deceasedActiveDirect:true,deceasedReceivesIncome:true},
+    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(2000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,deceasedActiveDirect:true,deceasedReceivesIncome:true},
   }]);
   const result=calculateInheritanceDistribution({
     assets:inventory.total,businessReliefAssets:inventory.assets,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
@@ -245,7 +245,7 @@ Deno.test("article 30 inheritance business reduction applies 99 percent to revie
 Deno.test("article 30 group IV route requires explicit per-asset evidence reference",()=>{
   const inventory=calculateEstateInventory([{
     description:"Negocio profesional",kind:"business",grossValue:n(3000000,"business value"),ownership:10000n,
-    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(2000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,deceasedActiveDirect:true,deceasedReceivesIncome:true,groupIVQualifiedBeneficiaryReferences:["H4"],groupIVEvidenceReviewed:true},
+    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(2000000,"qualifying value"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,deceasedActiveDirect:true,deceasedReceivesIncome:true,groupIVQualifiedBeneficiaryReferences:["H4"],groupIVEvidenceReviewed:true},
   }]);
   const result=calculateInheritanceDistribution({
     assets:inventory.total,businessReliefAssets:inventory.assets,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
@@ -259,13 +259,13 @@ Deno.test("article 30 retired donor route requires active qualifying relative wi
   let rejected=false;
   try{calculateEstateInventory([{
     description:"Negocio",kind:"business",grossValue:n(100000,"value"),ownership:10000n,
-    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,deceasedRetiredOrDisabled:true,qualifyingRelativeContinuesActivity:true,qualifyingRelativeReceivesIncome:false},
+    businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,deceasedRetiredOrDisabled:true,qualifyingRelativeContinuesActivity:true,qualifyingRelativeReceivesIncome:false},
   }]);}catch{rejected=true;}
   expect(rejected,true,"retirement route without relative income rejected");
 });
 
 Deno.test("article 31 requires 5 percent individual or 20 percent family ownership plus paid management",()=>{
-  const base={reviewed:true,qualifies:true,qualifyingNetValue:n(100000,"net"),valuationReviewed:true,maintenanceConfirmed:true,paidManagement:true,entityNotPrimarilyAssetManagement:true};
+  const base={reviewed:true,qualifies:true,qualifyingNetValue:n(100000,"net"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,paidManagement:true,entityNotPrimarilyAssetManagement:true};
   let rejected=false;
   try{calculateEstateInventory([{description:"Participaciones",kind:"shares",grossValue:n(100000,"value"),ownership:10000n,businessRelief:{...base,individualParticipationBasisPoints:n(4,"individual percent",100),familyParticipationBasisPoints:n(19,"family percent",100),familyRelationshipReviewed:true}}]);}catch{rejected=true;}
   expect(rejected,true,"below 5/20 percent threshold rejected");
@@ -275,7 +275,7 @@ Deno.test("article 31 requires 5 percent individual or 20 percent family ownersh
 
 Deno.test("article 31 family threshold requires relationship review and management",()=>{
   let rejected=false;
-  try{calculateEstateInventory([{description:"Participaciones",kind:"shares",grossValue:n(100000,"value"),ownership:10000n,businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,individualParticipationBasisPoints:0n,familyParticipationBasisPoints:n(20,"family percent",100),familyRelationshipReviewed:false,paidManagement:true,entityNotPrimarilyAssetManagement:true}}]);}catch{rejected=true;}
+  try{calculateEstateInventory([{description:"Participaciones",kind:"shares",grossValue:n(100000,"value"),ownership:10000n,businessRelief:{reviewed:true,qualifies:true,qualifyingNetValue:n(80000,"net"),valuationReviewed:true,maintenanceConfirmed:true,allocationReviewed:true,individualParticipationBasisPoints:0n,familyParticipationBasisPoints:n(20,"family percent",100),familyRelationshipReviewed:false,paidManagement:true,entityNotPrimarilyAssetManagement:true}}]);}catch{rejected=true;}
   expect(rejected,true,"family relationship not reviewed");
 });
 
