@@ -363,7 +363,7 @@ case "castilla-leon": {
     reason="Tipo reducido de Castilla y León del 4 % por familia numerosa con título oficial vigente; renta computable de adquirentes y ocupantes ≤"+incomeLimit.toLocaleString("es-ES")+" €; si la persona que reúne el supuesto era titular de alguna vivienda, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.a y 28).";
   }else if(disabilityOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % por discapacidad legal ≥65 % del adquirente o miembro de su unidad familiar, acreditada oficialmente; renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €; si el adquirente o unidad familiar era titular de otra vivienda, debe venderse dentro del año siguiente a la adquisición (arts. 25.3.b y 28).";
+    reason="Tipo reducido de Castilla y León del 4 % por discapacidad legal ≥65 % del adquirente o miembro de su unidad familiar, acreditada oficialmente; renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €; si la persona que reúne el supuesto era titular de alguna vivienda, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.b y 28).";
   }else if(vpoOk){
     tax=base*.04;
     reason="Tipo reducido de Castilla y León del 4 % para vivienda protegida no exenta de TPO, vivienda habitual, primera vivienda de cada adquirente y renta computable dentro de "+incomeLimit.toLocaleString("es-ES")+" € (arts. 25.3.d y 28).";
@@ -373,7 +373,7 @@ case "castilla-leon": {
     if(!allAcquirersEligible)reasons.push("no consta que todos los adquirentes cumplan el supuesto o no se ha verificado el reparto de participaciones");
     if(profile==="family"&&!cylFamilyTitle)reasons.push("falta el título oficial de familia numerosa vigente");
     if(profile==="disability65"&&!cylDisabilityProof)reasons.push("falta la acreditación oficial de discapacidad ≥65 % del adquirente o de un miembro de su unidad familiar");
-    if((profile==="family"||profile==="disability65")&&!priorSaleOk)reasons.push("la vivienda anterior no consta vendida dentro del año siguiente a la nueva adquisición");
+    if(priorSaleRequired&&!priorSaleOk)reasons.push("la vivienda de titularidad anterior no consta vendida dentro del año siguiente a la nueva adquisición");
     if(firstHomeRequired&&!firstHome)reasons.push("la adquisición no consta como primera vivienda de cada adquirente conforme a la definición legal");
     if(profile==="under36"&&(!allBuyersUnder36||age<=0||age>=36))reasons.push("no todos los adquirentes son menores de 36 años");
     if(profile==="vpo"&&!vpoCertificate)reasons.push("falta la calificación o certificación oficial vigente de vivienda protegida");
