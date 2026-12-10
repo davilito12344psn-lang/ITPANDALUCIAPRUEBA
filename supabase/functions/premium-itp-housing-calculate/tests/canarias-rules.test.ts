@@ -90,8 +90,10 @@ Deno.test("Canarias: familia numerosa al 1 % y umbral con hijos adicionales", ()
 Deno.test("Canarias: discapacidad ≥65 % y familia monoparental al 1 %", () => {
   const disability = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "disability65", canariasDisabilityProof: true, canariasMinimumFamily: 2, canariasIncome: 60105 });
   near(disability.tax, 9375, "Discapacidad con límite de renta incrementado");
-  const singleParent = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "singleParent", canariasSingleParentTitle: true, canariasMinimumFamily: 2, canariasIncome: 60105, canariasNoHome: false, canariasPriorHomeSold: false });
+  const singleParent = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "singleParent", canariasSingleParentTitle: true, canariasMinimumFamily: 2, canariasIncome: 60105, canariasNoHome: true, canariasPriorHomeSold: false });
   near(singleParent.tax, 9375, "Familia monoparental con límite de renta incrementado");
+  const noPriorHome = calculate({ base: 250000, profile: "singleParent", canariasSingleParentTitle: true, canariasIncome: 46455, canariasNoHome: false, canariasPriorHomeSold: false });
+  near(noPriorHome.tax, 16250, "Sin ausencia o transmisión de vivienda anterior no se aplica el 1 % monoparental");
 });
 
 Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", () => {
