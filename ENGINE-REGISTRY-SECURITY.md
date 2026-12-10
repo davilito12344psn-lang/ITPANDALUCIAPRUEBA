@@ -59,7 +59,7 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 
 ## Pruebas y verificaciones
 
-- Versionado: 14 comprobaciones unitarias de SemVer, clasificación y recuperación de línea base superadas.
+- Versionado: 18 comprobaciones unitarias de SemVer, clasificación y recuperación de línea base superadas.
 - Sintaxis JavaScript de `administracion.js` y del generador de versiones validada en CI.
 - Auditoría estática de seguridad superada en ejecuciones anteriores; se está repitiendo tras los últimos cambios.
 - Asistente: prueba SQL transaccional, 8 solicitudes permitidas y la 9.ª bloqueada; RLS y permisos verificados.
