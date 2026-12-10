@@ -32,12 +32,13 @@ function calc(x:Record<string,unknown>){
   if(x.vatFirstDelivery!==true)throw new Error("AJD: confirma que se trata de una primera entrega de vivienda sujeta a IVA. Si es vivienda usada sujeta a TPO, selecciona ITP/TPO.");
   if(use!=="habitual")throw new Error("Aragón AJD: las bonificaciones personales y familiares integradas aquí requieren que el inmueble vaya a constituir vivienda habitual. Para otros usos, solicita revisión.");
   if(!validIsoDate(date))throw new Error("Aragón AJD: introduce una fecha de devengo válida.");
-  if(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9)throw new Error("Aragón AJD: indica el valor fiscal total del 100 % del inmueble.");
+  if(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9||propertyValue+0.01<base)throw new Error("Aragón AJD: indica el valor fiscal total del 100 % del inmueble, que no puede ser inferior a la base imponible de la participación adquirida.");
   if([aragonUnder35Share,aragonDisabilityShare,aragonVawgShare,aragonFamilyShare].some(v=>!Number.isFinite(v)||v<0||v>100))throw new Error("Aragón AJD: los porcentajes de participación deben estar entre 0 y 100.");
   if(aragonDisabilityEligible&&!aragonDisabilityProof)throw new Error("Aragón AJD: acredita la discapacidad igual o superior al 65 % mediante resolución o certificado oficial.");
   if(aragonVawg&&aragonVawgShare<=0)throw new Error("Aragón AJD: indica el porcentaje de participación de la adquirente que cumple el requisito de violencia de género.");
   if(!residenceCommitment)throw new Error("Aragón AJD: confirma la ocupación efectiva de la vivienda dentro del plazo legal y su mantenimiento como vivienda habitual, salvo excepciones.");
-  const familyIncomeLimit=35000+6000*Math.max(0,aragonFamilyExtra);
+  if(!Number.isInteger(aragonFamilyExtra)||aragonFamilyExtra<0||aragonFamilyExtra>20)throw new Error("Aragón AJD: indica el número entero de hijos que exceden el mínimo legal para familia numerosa.");
+  const familyIncomeLimit=35000+6000*aragonFamilyExtra;
   let familyEligible=aragonFamilyTitle&&aragonFamilyShare>0&&Number.isFinite(aragonFamilyIncome)&&aragonFamilyIncome>=0&&aragonFamilyIncome<=familyIncomeLimit&&!aragonFamilyComplexBuyers&&!aragonAdjacentUnion;
   if(familyEligible&&!aragonFamilyFirstHome){
    const saleDate=aragonPriorHomeSaleDate;
@@ -56,7 +57,7 @@ function calc(x:Record<string,unknown>){
   let tax=gross,reason="Tipo general aragonés de AJD del 1,5 % sobre la base imponible de la primera copia de escritura sujeta a IVA (art. 122-1).";
   if(familyEligible){
    const rural=aragonRuralSpecial;
-   const bonus=rural?.70:.60;
+   const bonus=rural ? 0.70 : 0.60;
    tax=gross*(1-bonus*aragonFamilyShare/100);
    reason="Bonificación aragonesa de AJD del "+(bonus*100)+" % para adquisición de vivienda habitual por familia numerosa, aplicada a la participación elegible ("+aragonFamilyShare+" %). Requisitos del artículo 122-3"+(rural+"")+".";
    if(rural)reason="Bonificación aragonesa rural de AJD del 70 % (art. 160-3.3), al concurrir los requisitos del artículo 122-3 y el régimen de fiscalidad diferenciada del artículo 160-1. Se aplica sobre la cuota íntegra a la participación elegible.";
