@@ -145,7 +145,8 @@ Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el b
 Deno.test("Canarias: no exige datos de renta si no se cumple la condición de vivienda anterior", () => {
   assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);'), "La validación de rentas debe quedar condicionada a la ausencia o transmisión de la vivienda anterior.");
 });
-\nDeno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
+
+Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
   assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales deben bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
