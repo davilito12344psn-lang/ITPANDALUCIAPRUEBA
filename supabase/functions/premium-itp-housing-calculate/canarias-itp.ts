@@ -46,15 +46,11 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   const generalRate = canariasAuction ? 0.07 : 0.065;
   const propertyRule = canariasNoHome || canariasPriorHomeSold;
   const share = eligibleBuyerShare;
-  // La parte no beneficiaria conserva el 5 % ordinario de vivienda habitual
-  // cuando la adquisición cumple los requisitos generales; no debe volver al 6,5/7 %.
-  const standardHomeRate =
-    use === "habitual" && canariasAllBuyers && propertyRule &&
-      residenceCommitment && base <= 200000
-      ? 0.05
-      : generalRate;
-  const mixedRate = (reducedRate: number, eligibleShare: number, remainderRate = generalRate) =>
-    base * (reducedRate * eligibleShare + remainderRate * (1 - eligibleShare));
+  // La participación restante no hereda automáticamente el beneficio personal
+  // del adquirente elegible. Se liquida al tipo general salvo que se simule
+  // separadamente al otro adquirente con sus propios requisitos acreditados.
+  const mixedRate = (reducedRate: number, eligibleShare: number) =>
+    base * (reducedRate * eligibleShare + generalRate * (1 - eligibleShare));
   const familyIncomeLimit = 46455 + 18200 * canariasFamilyExtra;
   const dependentIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
   const familyIncomeOk = canariasIncome >= 0 && canariasIncome <= familyIncomeLimit;
@@ -74,7 +70,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
       " %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1." +
       (canariasAuction ? "f" : "a") +
       "). La parte no elegible tributa al tipo general del " +
-      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
 
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
@@ -93,21 +89,21 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
 
   // Personal/family benefits are evaluated for each taxpayer and prorated.
   if (use === "habitual" && residenceCommitment && share > 0 && profile === "vpo" && firstHome && canariasVpoCertificate) {
-    tax = mixedRate(0, share, standardHomeRate);
+    tax = mixedRate(0, share);
     reason = "Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del " +
-      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
   } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "family" && canariasFamilyTitle && familyIncomeOk) {
-    tax = mixedRate(0.01, share, standardHomeRate);
+    tax = mixedRate(0.01, share);
     reason = "Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al tipo general del " +
-      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
   } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "disability65" && canariasDisabilityProof && dependentIncomeOk) {
-    tax = mixedRate(0.01, share, standardHomeRate);
+    tax = mixedRate(0.01, share);
     reason = "Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al tipo general del " +
-      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
   } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "singleParent" && canariasSingleParentTitle && dependentIncomeOk) {
-    tax = mixedRate(0.01, share, standardHomeRate);
+    tax = mixedRate(0.01, share);
     reason = "Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al tipo general del " +
-      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
   }
 
   if (use === "habitual" && profile === "family" && canariasFamilyTitle && !familyIncomeOk) {
