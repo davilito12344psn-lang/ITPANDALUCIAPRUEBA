@@ -212,3 +212,15 @@ Datos auxiliares comprobados:
 Fuente primaria del formulario: https://www.boe.es/eli/es/o/2026/03/25/hac277
 Fuente primaria de reglas: Manual práctico de Renta 2025, Parte 2, Andalucía: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia.html
 Fuente de bases imponibles: Orden HAC/277/2026, Anexo I, sección H (casillas 0435 y 0460).
+
+### Verificación específica de discapacidad propia
+
+- Deducción autonómica: 150 € desde el 33% reconocido, con base imponible general + ahorro máxima de 25.000 € en individual; casilla 0856.
+- Mínimo estatal por discapacidad del contribuyente: 3.000 € entre 33% y menos del 65%; 9.000 € desde el 65%; incremento de 3.000 € por gastos de asistencia si hay ayuda de terceras personas, movilidad reducida o grado igual/superior al 65%.
+- Mínimo autonómico andaluz: 3.130 € entre 33% y menos del 65%; 9.390 € desde el 65%; incremento de 3.130 € por asistencia/movilidad o grado igual/superior al 65%.
+- En el motor Premium, el grado 65% o superior activa automáticamente el incremento por asistencia; para 33–64% se exige confirmación separada de ayuda/movilidad. Se bloquea el supuesto fuera de Andalucía y no se aplican mínimos familiares de descendientes/ascendientes.
+- No se automatizan equivalencias especiales por incapacidades judiciales declaradas antes de 1-1-2022 ni otros supuestos de acreditación no cubiertos por el selector.
+
+Fuentes AEAT 2025:
+- Mínimos personales y familiares: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html
+- Deducción andaluza de 150 €: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/contribuyentes-discapacidad.html
