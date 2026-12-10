@@ -2,7 +2,8 @@
 
 **Fecha de consolidación:** 10/12/2026  
 **Página auditada:** `empresa-desde-cero.html`  
-**Rama:** `main`  
+**Rama de referencia:** `main`  
+**Rama de correcciones:** `audit/empresa-desde-cero-fixes-v2`  
 **Estado de producción:** sin cambios; sin despliegue.
 
 Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como ampliaciones técnicas de EMP-002 y EMP-001, respectivamente. No se cuentan como incidencias independientes.
