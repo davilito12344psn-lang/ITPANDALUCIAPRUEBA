@@ -206,3 +206,5 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - Panel del propietario actualizado: al cambiar el rango propone Cliente→Particular, Premium→Premium, Profesional→Profesional y Usuario/Registrado/Administrador→Gratuito; Autónomo y Gestoría siguen disponibles como selección manual.
 - Al seleccionar una cuenta existente, el formulario carga su rango actual y conserva el plan con la opción No modificar; no cambia de rango por defecto.
 - Se excluye la cuenta propietaria del selector de cuentas modificables.
+- premium-access actualizado a v17: consulta las prestaciones desde el esquema private y solo entrega el catálogo completo a Propietario/Administrador con MFA AAL2; sin MFA no expone prestaciones administrativas.
+- Código fuente de premium-access v17, owner-dashboard v12 y owner-manage-member v14 sincronizado en supabase/functions del repositorio.
