@@ -21,7 +21,8 @@ function setupCart(){
  render();
 }
 function init(){
- setupCart();\n const form=document.getElementById("plan-request-form");if(!form)return;
+ setupCart();
+ const form=document.getElementById("plan-request-form");if(!form)return;
  const plan=document.getElementById("plan-request-plan"),period=document.getElementById("plan-request-period"),price=document.getElementById("plan-request-price"),status=document.getElementById("plan-request-status"),submit=document.getElementById("plan-request-submit");
  const refresh=()=>{const p=prices[plan.value];const annual=period.value==="yearly";price.textContent=p.label+" · "+euro(annual?p.yearly:p.monthly)+(annual?" al año":" al mes");};
  plan.addEventListener("change",refresh);period.addEventListener("change",refresh);refresh();
