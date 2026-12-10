@@ -166,3 +166,23 @@ La ficha oficial de consultas tributarias JCCM añade tres puntos que deben refl
 - **Consulta 2/2026:** plantea la aplicación del tipo rural del artículo 19.2 sin financiación hipotecaria. La ley exige expresamente financiación superior al 50 % como condición común, así que el simulador no debe conceder el tipo rural sin ese requisito.
 
 La página oficial también identifica la Consulta 158/2026 como criterio relacionado con adquisición conjunta de vivienda, garaje y trastero. Referencia de consulta: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
+
+
+### Adenda de verificación vinculante — 10-12-2026 (versión 0.8)
+
+La lectura íntegra de la **Consulta CV-172/2026** (fecha de salida 09-09-2026) permite elevar su valor interpretativo respecto de la ficha-resumen consultada anteriormente: la propia contestación indica expresamente que se emite **con carácter vinculante** dentro de las competencias autonómicas de la Dirección General de Tributos (apartados de competencia y contestación, págs. 1-3).
+
+Criterios expresos que deben incorporarse a la matriz CLM:
+
+1. El tipo rural del artículo 19.2 es una modalidad del tipo reducido de primera vivienda habitual, no un beneficio autónomo: conserva el límite de 240.000 € y las condiciones comunes de financiación hipotecaria superior al 50 % con entidad habilitada y de valoración.
+2. La categoría territorial se resuelve conforme al Decreto 108/2021: riesgo 5 %, intensa 4 %, extrema 3 %.
+3. No existe requisito de edad inferior a 36 años para el tipo rural. La consulta plantea adquirentes mayores de 36 y confirma el 4 % si se cumplen los restantes requisitos.
+4. Si existe valor de referencia, se aplica exclusivamente la condición de que el valor declarado alcance el valor de referencia. La tasación hipotecaria superior al precio no impide el tipo reducido en ese supuesto.
+5. Si no existe valor de referencia, se aplica la condición alternativa: el valor de la vivienda debe ser igual o superior al valor asignado en la tasación hipotecaria.
+6. El umbral vigente es 240.000 €, no el antiguo límite de 180.000 €.
+
+**Impacto técnico:** el motor no debe bloquear el tipo rural por edad ni por una tasación superior al precio cuando exista valor de referencia y el valor declarado lo alcance. Tampoco puede aceptar un porcentaje rural enviado por el navegador. La clasificación debe proceder del catálogo oficial de zonas y resolverse en servidor. La consulta CV-172/2026 no sustituye la necesidad de verificar la ubicación exacta en el anexo del Decreto 108/2021 y de mantener la granularidad de núcleos cuando el anexo los distingue.
+
+**Fuente primaria:** Consulta CV-172/2026, PDF oficial JCCM, salida 09-09-2026: https://portaltributario.jccm.es/sites/default/files/2026-10/CV-172-2026-itpajd-tpo.pdf
+
+**Estado:** esta adenda corrige y fortalece la matriz jurídica; no declara integrado el catálogo territorial ni implementados los tipos rurales en el cálculo. La rama sigue sin estar lista para producción y no debe fusionarse ni desplegarse hasta completar catálogo, UI, resolución server-side y pruebas.
