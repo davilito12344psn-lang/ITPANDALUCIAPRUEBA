@@ -120,7 +120,8 @@ try {
   for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
-  if (assistant.includes("SUPABASE_SERVICE_ROLE_KEY") || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: private credentials must not be committed`);
+  if (/SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*["'][^"']{12,}["']/.test(assistant) || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(assistantPath + ": private credentials must not be committed");
+  if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")')) fail(assistantPath + ": service role key must be read from server-side environment");
   const assistantConfig = read("supabase/config.toml");
   if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
   const assistantClient = read("asistente-ia.js");
