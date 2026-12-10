@@ -2,7 +2,7 @@ import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { calculateSimplifiedVat } from "./s303.ts";
 
 const base = {
-  annual: 6092.74, percent: 5, seasonIndex: 1, seasonDaysPrior: 0, seasonDaysCurrent: 0, seasonDaysAnnual: 0, currentInput: 0,
+  annual: 6092.74, percent: 5, seasonIndex: 1, seasonDaysPrior: 0, seasonDaysAnnual: 0, currentInput: 0,
   paid: 0, minimum: 0, foreignRefund: 0, regularization: 0, investmentInput: 0,
   intraCommunityQuota: 0, fixedAssetOutputQuota: 0, reverseChargeQuota: 0,
 };
@@ -14,9 +14,9 @@ Deno.test("1T-3T: ingreso a cuenta por módulos, sin restar cuotas corrientes", 
 });
 
 Deno.test("1T-3T: aplica índice de temporada al ingreso a cuenta", () => {
-  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.35, seasonDaysPrior: 120, seasonDaysCurrent: 30 });
-  assertEquals(result.quarterlyAdvance, 102.81);
-  assertEquals(result.amount, 102.81);
+  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.35, seasonDaysPrior: 120 });
+  assertEquals(result.quarterlyAdvance, 411.26);
+  assertEquals(result.amount, 411.26);
 });
 
 Deno.test("1T-3T: las cuotas de activos fijos se deducen aparte", () => {
@@ -70,17 +70,13 @@ Deno.test("4T: las devoluciones extranjeras incrementan la cuota mínima antes d
   assertEquals(result.amount, 709.27);
 });
 
-Deno.test("1T-3T: temporada calcula cuota diaria por días del trimestre y aplica porcentaje e índice", () => {
-  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.35, seasonDaysPrior: 120, seasonDaysCurrent: 30 });
-  assertEquals(result.quarterlyAdvance, 102.81);
-});
-
-Deno.test("1T-3T: temporada exige días actuales y del ejercicio anterior", () => {
-  assertThrows(() => calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.25, seasonDaysPrior: 0, seasonDaysCurrent: 30 }));
+Deno.test("1T-3T: temporada aplica C × E × Z, sin prorrateo por días del trimestre", () => {
+  const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.35, seasonDaysPrior: 120 });
+  assertEquals(result.quarterlyAdvance, 411.26);
 });
 
 Deno.test("1T-3T: rechaza índice de temporada que no corresponde a los días del ejercicio anterior", () => {
-  assertThrows(() => calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.5, seasonDaysPrior: 120, seasonDaysCurrent: 30 }));
+  assertThrows(() => calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.5, seasonDaysPrior: 120 }));
 });
 
 Deno.test("1T-3T: actividad ordinaria exige índice Z igual a 1", () => {
