@@ -999,3 +999,12 @@ Se ha actualizado únicamente esa aserción del script para verificar tanto el c
 La ejecución previa fallida se produjo antes de las comprobaciones posteriores de política JWT explícita y rechazo de llamadas no autenticadas, por quedar omitidas tras el fallo del paso principal. La actualización del script queda pendiente de una nueva ejecución de CI para confirmar que el control completo supera el nuevo contrato. CodeQL permanecía pendiente en la consulta anterior.
 
 No se ha cambiado el motor fiscal ni se ha desplegado. La modificación se limita a la prueba automatizada en la rama de auditoría. La rama sigue divergente de `main`; no se ha fusionado ni rebaseado.
+
+
+## 28. Estado de la vigesimoctava fase — CI de seguridad superado
+
+Tras actualizar la aserción obsoleta del control de microempresa, se ha consultado una nueva ejecución de GitHub Actions sobre el commit `c4071f27943f879dd087de2e6728a7a228ee9b93`. El workflow `Security audit` ha finalizado con conclusión `success`. Se han completado correctamente tanto el paso principal `Run security audit` como las dos comprobaciones que en la ejecución previa habían quedado omitidas: política JWT explícita de Edge Functions y rechazo de llamadas no autenticadas.
+
+La ejecución de CodeQL asociada al mismo cambio seguía en estado `queued` en la última consulta; no se declara superada ni fallida hasta que finalice. La comprobación de seguridad superada es la automatizada estática y de humo del repositorio; no sustituye pruebas de cálculo fiscal, Deno check de ambos motores, integración completa, navegador ni pruebas de seguridad contra Supabase desplegado.
+
+No se ha cambiado el motor de cálculo ni se ha desplegado. La única modificación funcional de esta fase ha sido ajustar una aserción automatizada desactualizada para reflejar el prorrateo legal ya presente en la rama. Producción y las demás áreas permanecen intactas.
