@@ -293,10 +293,10 @@ Deno.serve(async (req: Request) => {
         const missing = requireCc("Cantabria aplica cuotas mínimas a vehículos comerciales/industriales por antigüedad y cilindrada. Introduce la cilindrada exacta.");
         if (missing) return missing;
         if (isOlderThanYears(registration!, purchase, 12)) minimum = engineCc <= 1499 ? 50 : engineCc <= 1999 ? 60 : 100;
-        else if (isOlderThanYears(registration!, purchase, 8)) minimum = engineCc <= 1499 ? 95 : engineCc <= 1999 ? 115 : 265;
+        else if (isAtLeastYears(registration!, purchase, 8)) minimum = engineCc <= 1499 ? 95 : engineCc <= 1999 ? 115 : 265;
         else minimum = engineCc <= 1499 ? 190 : engineCc <= 1999 ? 265 : 340;
         ruleId = "CB-COMMERCIAL-MINIMUM"; rateReason = "Cuota mínima autonómica para vehículo comercial/industrial (excepto camión); se aplica el mayor entre el mínimo legal y el 6 % de la base.";
-      } else if (isMotorcycle && registration !== null && !isOlderThanYears(registration, purchase, 1)) {
+      } else if (isMotorcycle && registration !== null && !isAtLeastYears(registration, purchase, 1)) {
         if (engineType === "electrico") {
           if (engineKw <= 0) return reply({status:"review_required",message:"Cantabria exige potencia en kW para ciclomotores/motocicletas eléctricos matriculados durante su primer año."},422);
           const bands = [[2,66],[4,90],[6,120],[9,150],[12,180],[15,210],[20,240],[25,270],[30,342],[40,510],[55,720],[75,870],[90,1107],[Infinity,1200]];
