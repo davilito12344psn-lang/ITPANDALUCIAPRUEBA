@@ -271,5 +271,21 @@
       "artifact_sha256": null,
       "updated_at": null
     }
+  },
+  "platform": {
+    "version": "0.0.0",
+    "release_number": 0,
+    "status": "inventory_pending",
+    "source_commit": null,
+    "artifact_sha256": null,
+    "updated_at": null
+  },
+  "database": {
+    "version": "0.0.0",
+    "release_number": 0,
+    "status": "inventory_pending",
+    "source_commit": null,
+    "artifact_sha256": null,
+    "updated_at": null
   }
 }
