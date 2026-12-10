@@ -102,7 +102,7 @@
 
 <section class="admin-section admin-surface admin-moderation" id="engine-registry-section" hidden>
   <div class="admin-section-title">
-    <div><p class="eyebrow">ERSC · CONTROL CENTRAL</p><h2>Registro de motores y versiones</h2><p>Inventario técnico, releases, huellas SHA-256 e historial encadenado. Solo el propietario con MFA AAL2 puede operar este módulo.</p></div>
+    <div><p class="eyebrow">ERSC · CONTROL CENTRAL</p><h2>Registro de motores y versiones</h2><p>Inventario técnico, versiones SemVer automáticas, releases, huellas SHA-256 e historial encadenado. Cada cambio de código integrado en main incrementa la versión correspondiente. Solo el propietario con MFA AAL2 puede operar este módulo.</p></div>
     <button id="engine-registry-refresh" class="btn btn-secondary" type="button">Actualizar registro</button>
   </div>
   <p id="engine-registry-status" class="admin-footnote" role="status" aria-live="polite">Conectando con el entorno aislado de pruebas…</p>
@@ -117,7 +117,7 @@
     <label class="admin-field-label" for="engine-new-path">Ruta del código (opcional)</label>
     <input id="engine-new-path" type="text" maxlength="500" placeholder="calculadora-irpf.js">
     <button class="btn btn-primary" type="submit">Registrar como pendiente de auditoría</button>
-    <p class="admin-footnote">Cada motor nuevo comienza en 0.0.0 y estado «Pendiente de inventario». No se asigna una versión histórica sin verificar el código.</p>
+    <p class="admin-footnote">Cada motor nuevo comienza en 0.0.0 y estado «Pendiente de inventario». Su primera modificación de código integrada en main genera automáticamente 0.0.1. No se asignan versiones históricas sin verificar el código.</p>
   </form>
   <div id="engine-registry-list" class="admin-data-list"><p class="admin-empty">Cargando motores…</p></div>
   <div class="admin-section-title engine-history-heading"><div><p class="eyebrow">TRAZABILIDAD</p><h3>Historial de releases</h3></div></div>
