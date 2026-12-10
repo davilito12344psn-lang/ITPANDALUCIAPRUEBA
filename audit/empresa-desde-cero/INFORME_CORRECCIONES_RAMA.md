@@ -28,6 +28,12 @@
 - El botón Premium indica que la contratación es próximamente y el texto deja claro que el pago aún no está disponible.
 - No se ha activado ni modificado el formulario compartido ni la pasarela Premium.
 
+### FIX-006 — Operaciones internacionales diferenciadas
+- Se añade un selector específico para clasificar operaciones UE y de terceros países, separando bienes y servicios.
+- El configurador genera una lista distinta para bienes intracomunitarios, servicios intracomunitarios, importaciones, exportaciones, servicios con terceros países y operaciones mixtas/no definidas.
+- Se incorporan enlaces oficiales de AEAT para ROI/VIES, entregas intracomunitarias, localización de servicios, EORI y declaraciones aduaneras.
+- La redacción utiliza «cuando proceda» y remite a comprobación de reglas de localización, requisitos y excepciones; no presenta ROI, 349 o inversión del sujeto pasivo como universales.
+
 ### FIX-005 — Alta RETA
 - Se añade que el alta puede tramitarse con una antelación máxima de 60 días.
 - Se sustituye el enlace genérico de Importass por el enlace directo al trámite de alta en trabajo autónomo.
@@ -43,6 +49,7 @@
 | Restablecer ejemplo después de un error | Se limpia el aviso y se recalcula la validación con los valores restaurados. |
 | Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
+| Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | IDs HTML | 33 IDs; cero duplicados. |
 | CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
@@ -63,7 +70,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 2. Probar teclado, lector de pantalla, móvil, zoom e impresión.
 3. Confirmar que el navegador anuncia los mensajes de validación correctamente.
 4. Comprobar el flujo de la hoja de ruta con y sin local/contratación.
-5. Revisar la matriz internacional UE/terceros países y bienes/servicios (EMP-002), que queda expresamente fuera de este parche por requerir rediseño de opciones y revisión de reglas.
+5. Ejecutar pruebas de navegador real de las seis variantes internacionales, validar accesibilidad del selector condicional y confirmar las reglas tributarias aplicables a cada supuesto concreto.
 6. Revisión humana del diff y aprobación antes de fusionar.
 
 **Conclusión:** parche funcional aislado preparado y probado a nivel lógico. No debe considerarse desplegado ni plenamente validado en navegador hasta completar las pruebas pendientes.
