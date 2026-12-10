@@ -113,7 +113,18 @@ Las deducciones por adecuación de inmueble vacío y arrendamiento de viviendas 
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con AEAT.
 - Mínimo personal general 5.789 €: incorporado en ambos motores; los incrementos de edad, descendientes, ascendientes y discapacidad siguen pendientes.
 - Deducciones autonómicas: 0 de 25 implementadas en Básica y Premium.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste oficial de escala y novedades del ejercicio
+
+El índice AEAT confirma 25 deducciones autonómicas. La escala de 2025 codificada en ambos motores coincide con la publicada por la AEAT: 9 % hasta 12.985,35 €, 11,65 % hasta 21.068,60 €, 14,9 % hasta 35.200 €, 18,4 % hasta 60.000 € y 22,5 % en adelante. El mínimo personal general de 5.789 € y los mínimos autonómicos por descendientes/ascendientes/discapacidad deben calcularse según las cuantías propias gallegas; el motor solo tiene el mínimo general base.
+
+Hay deducciones nuevas o de especial aplicación en 2025 que no deben omitirse: subvenciones por incendios forestales PEIFOGA Situación 2 (Decreto 76/2025), ayuda a deportistas de alto nivel, inversiones en proyectos de especial interés público/social/económico, adecuación de viviendas vacías al alquiler, arrendamiento de viviendas vacías, ayuda ELA y ayuda a afectados por talidomida. Las ayudas públicas se calculan aplicando tipos medios de gravamen al importe integrado en la base imponible general; no son porcentajes fijos.
+
+Fuentes directas:
+- Índice AEAT de 25 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-galicia.html
+- Escala Galicia 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-galicia.html
+- Modelo 100 2025, Anexo B.6, casillas 1021–2241 y anexos B.11/B.13/B.15: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
