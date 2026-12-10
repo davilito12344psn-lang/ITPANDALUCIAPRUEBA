@@ -59,7 +59,7 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
 Deno.test("Aragón rechaza fechas imposibles de venta de la vivienda anterior", () => {
   assert(source.includes("function validIsoDate(value:string)"), "Debe existir una validación estricta de fecha ISO antes de comprobar el plazo legal.");
   const validIsoDate = (value: string) => {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const d = new Date(value + "T00:00:00Z");
     return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
   };
@@ -91,7 +91,7 @@ Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente
     "aragonPriorHomeSaleDate", "aragonPriorSurface", "aragonNewUsefulArea", "validIsoDate",
     `return ${match![1]};`
   ) as (...args: unknown[]) => boolean;
-  const validIsoDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+  const validIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(new Date(value + "T00:00:00Z").getTime())
     && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 
