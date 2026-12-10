@@ -47,7 +47,13 @@ Implementar como reglas separadas y con requisitos verificables:
 - TRR / TRA: 4 % / 3 % para vivienda destinada a rehabilitación en municipio rural / rural de atención especial, con condiciones de antigüedad, renta, obras, plazos y justificación.
 - No mezclar los requisitos de las tarifas de vivienda habitual con los de rehabilitación rural. Mostrar el código de tarifa aplicado y su fundamento.
 
-### 3.5 Vivienda habitual y mantenimiento del beneficio
+#### 3.5 Vigencia de beneficios rurales
+- Para devengos desde el 24.02.2026, usar la lista publicada por Resolución PRE/415/2026; para los municipios incorporados al régimen especial desde el 29.09.2026, incorporar la Resolución PRE/3375/2026.
+- Artesa de Segre y Tremp son supuestos de aplicación parcial: solo núcleos agregados, nunca la capital municipal.
+- Las tarifas TMR/TEA/TRR/TRA se publican con vigencia del 20.08.2025 al 16.07.2029 según la ATC consultada; la fecha de devengo determina la lista aplicable.
+- Para rehabilitación rural, verificar vivienda construida antes del 01.01.1970 y límite de renta de 36.000 € en la última declaración, además de destino habitual y restantes condiciones oficiales.
+
+## 3.6 Vivienda habitual y mantenimiento del beneficio
 - Comprobar ocupación efectiva y permanente dentro del plazo legal, permanencia mínima y excepciones justificadas.
 - Registrar compromisos y fecha límite de cumplimiento. Advertir sobre autoliquidación complementaria e intereses si se pierde el beneficio.
 - No marcar un beneficio como definitivo cuando su aplicación sea provisional o dependa de condiciones futuras.
@@ -105,4 +111,4 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA.
 - [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
 
-**Progreso técnico acreditado en esta entrega: 25 % del módulo catalán completo.** La corrección de tarifa general está aplicada en el repositorio; el resto de reglas no se considerará terminado hasta implementar y probar cada bloque anterior. El objetivo de trabajo sigue siendo 95 %, sin declarar alcanzado ese porcentaje antes de las pruebas.
+**Progreso técnico acreditado en esta entrega: 30 % del módulo catalán completo.** La corrección de tarifa general está aplicada en el repositorio; la tarifa general queda corregida para adquisiciones parciales; se han documentado además los cortes temporales de los municipios rurales. El resto de reglas no se considerará terminado hasta implementar y probar cada bloque anterior. El objetivo de trabajo sigue siendo 95 %, sin declarar alcanzado ese porcentaje antes de las pruebas.
