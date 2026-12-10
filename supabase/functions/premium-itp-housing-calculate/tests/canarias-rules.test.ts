@@ -86,6 +86,7 @@ Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro benefic
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "singleParent" }), "El 1 % monoparental sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "vpo" }), "El 0 % VPO sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none" }), "Cuando no aplica otro beneficio, debe comprobarse la edad y, en su caso, la renta del art. 35.");
+  assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "family", canariasIncome: 80000, canariasArt35GeneralIncome: 40000 }), "Si la renta del grupo familiar no permite el 1 %, el art. 35 debe comprobarse con la base general del conjunto de adquirentes.");
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 0 }), "Si la base general por sí sola supera el límite del art. 35, no debe pedir edad ni base del ahorro.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 1 }), "Si el mínimo familiar eleva el límite por encima de la base general, sí debe comprobar la edad y la base del ahorro.");
 });
@@ -109,6 +110,8 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
     canariasSavingsIncome: 6455.01,
   });
   near(overLimit.tax, 9000, "No se aplica la bonificación cuando la renta del art. 17 supera el límite por un céntimo");
+  const distinctGroups = calculate({ base: 180000, profile: "family", canariasFamilyTitle: true, canariasIncome: 80000, canariasArt35GeneralIncome: 40000, canariasSavingsIncome: 6455, canariasFirstHome: true, canariasNoOtherProperty: true, canariasBonusAge: 35, canariasAllBuyers: true });
+  near(distinctGroups.tax, 7200, "El art. 35 usa la base general y del ahorro de todos los adquirentes, aunque la base del grupo familiar sea distinta y no permita el 1 %.");
   const auctionBonus = calculate({
     base: 180000,
     canariasAuction: true,
