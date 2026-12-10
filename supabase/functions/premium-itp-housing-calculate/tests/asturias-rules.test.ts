@@ -112,3 +112,36 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
   assert(client.includes('asturiasSpecialOperation: $("house-premium-asturias-special-operation").checked === true'));
   assert(progressive.includes('asturias:["house-asturias-","house-premium-asturias-"]'));
 });
+
+
+Deno.test("Asturias: elegibilidad personal del artículo 32 bis se evalúa sin exigir segunda transmisión", () => {
+  const youngMatch = source.match(/const young=(.*);/);
+  const eligibleMatch = source.match(/const eligible=(.*);/);
+  assert(youngMatch, "Debe existir la comprobación de edad de jóvenes hasta 35 años.");
+  assert(eligibleMatch, "Debe existir la expresión central de elegibilidad del artículo 32 bis.");
+  const evaluate = new Function(
+    "profile", "age", "asturiasFamilyTitle", "asturiasSingleParentTitle",
+    "asturiasVawgProof", "asturiasSecondOrSubsequent", "asturiasRuralListed",
+    "asturiasRuralZoneConfirmed",
+    `${youngMatch[0]} return ${eligibleMatch[1]};`
+  ) as (...args: [string, number, boolean, boolean, boolean, boolean, boolean, boolean]) => boolean;
+
+  // Los perfiles personales no dependen de que sea primera o segunda transmisión.
+  assertEquals(evaluate("under35", 35, false, false, false, false, false, false), true);
+  assertEquals(evaluate("under36", 36, false, false, false, false, false, false), false);
+  assertEquals(evaluate("family", 40, true, false, false, false, false, false), true);
+  assertEquals(evaluate("singleParent", 40, false, true, false, false, false, false), true);
+  assertEquals(evaluate("violence", 40, false, false, true, false, false, false), true);
+
+  // El supuesto territorial rural sí exige segunda o ulterior transmisión y zona rural acreditada.
+  assertEquals(evaluate("rural", 40, false, false, false, false, true, true), false);
+  assertEquals(evaluate("rural", 40, false, false, false, true, true, false), false);
+  assertEquals(evaluate("rural", 40, false, false, false, true, true, true), true);
+});
+
+Deno.test("Asturias: el servidor exige la confirmación de todos los adquirentes antes de aplicar el beneficio", () => {
+  const guard = source.match(/if\(use==="habitual"&&!asturiasAllBuyers&&\(asturiasVpoEligible\|\|eligible\)\)throw/);
+  assert(guard, "No debe aplicarse automáticamente el tipo reducido si no se confirma la elegibilidad de todos los adquirentes.");
+  assert(html.includes('id="house-premium-asturias-all-buyers"'));
+  assert(client.includes('asturiasAllBuyers: $("house-premium-asturias-all-buyers").checked === true'));
+});
