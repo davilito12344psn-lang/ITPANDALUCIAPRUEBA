@@ -16,7 +16,7 @@ export interface UsufructValuationResult {
   valuationBase: bigint;
   usufructPercent: number;
   usufructValue: bigint;
-  bareOwnershipValue: bigint;
+  bareOwnershipValue: bigint | null;
   isTaxCalculation: false;
   notes: string[];
 }
@@ -98,7 +98,7 @@ export function calculateUsufructValuation(input: UsufructValuationInput): Usufr
     valuationBase,
     usufructPercent: percent,
     usufructValue,
-    bareOwnershipValue: input.assetValue - usufructValue,
+    bareOwnershipValue: input.kind.startsWith("use_habitation") ? null : input.assetValue - usufructValue,
     isTaxCalculation: false,
     notes,
   };
