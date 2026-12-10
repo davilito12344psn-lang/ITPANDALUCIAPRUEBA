@@ -43,3 +43,6 @@ Deno.test("Baleares: la categoría especial se aplica solo a familias monoparent
   assert(html.includes("familia monoparental de categoría especial"), "La casilla debe identificar únicamente la categoría monoparental especial.");
   assert(html.includes("Las familias numerosas utilizan el límite específico del concepto TP7"), "La interfaz debe distinguir TP7 de TP8.");
 });
+Deno.test("Baleares: la superficie de la vivienda agraria accesoria se limita en la interfaz", () => {
+  assert(html.includes('id="house-premium-balearic-agricultural-home-area" type="number" min="0" max="130"'), "La interfaz debe limitar la vivienda accesoria a 130 m², además de validarlo en el servidor.");
+});
