@@ -161,13 +161,13 @@ Prioridad 5: ejecutar pruebas de integración y regresión en entorno no product
 - Corrección propuesta: introducir fecha inicial y final, validar período no superior a 12 meses y calcular el factor con duración exacta. La implementación de auditoría usa días/365 con límite de un año, pendiente de pruebas y revisión de casos de calendario.
 - Fuente: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
 
-### SOC-010 — Enlace de instrucciones del Modelo 202 desfasado respecto al ejercicio seleccionable
+### SOC-010 — Enlace a instrucciones del Modelo 202 (falsa alarma descartada)
 - Severidad: BAJA.
-- Estado: CONFIRMADA.
-- Evidencia: `calculadora-202.html` permite seleccionar 2026 y 2027, pero el enlace de instrucciones lleva a una página de instrucciones del Modelo 202 para 2025.
-- Impacto: el usuario puede consultar instrucciones de un ejercicio distinto al seleccionado.
-- Acción: sustituirlo por el índice oficial del Modelo 202 o resolver dinámicamente la documentación del ejercicio elegido; no mantener un enlace anual fijo que contradiga el selector.
-
+- Estado: DESCARTADA tras contraste con AEAT.
+- Evidencia: aunque la ruta contiene `Instrucciones-para-2025.html`, la propia AEAT titula la documentación «Modelo 202. Instrucciones 2025 y siguientes» y declara que se aplica a períodos 2025 y posteriores. Por tanto, cubre los ejercicios 2026 y 2027 que ofrece el selector.
+- Impacto: no se acredita desactualización del enlace.
+- Acción: conservar el enlace actual; no se modifica.
+- Fuente oficial: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-sociedades/modelo-202-is-i_____resencia-territorio-fraccionado_/instrucciones.html
 ## 10. Casos de prueba de regresión propuestos para el parche por días
 
 | Caso | Fechas (inclusive) | Días | Tramo 19 % (2026) | Mínimo BIN |
