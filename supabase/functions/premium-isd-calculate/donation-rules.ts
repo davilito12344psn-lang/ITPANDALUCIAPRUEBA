@@ -267,7 +267,7 @@ export interface DonationBusinessTransferInput {
   donorExercisedActivityHabituallyPersonallyAndDirectly: boolean;
   donorReceivedActivityIncome: boolean;
   donorRetiredOrAbsolutelyIncapacitated: boolean;
-  qualifyingRelativeContinuesActivityIfDonorRetired: boolean;
+  eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired: boolean;
   recipientMaintainsAcquiredAssetsForThreeYears: boolean;
   valuationReviewedUnderArticle11WealthTaxLaw: boolean;
   groupIVEmploymentOrServiceContractCurrent: boolean;
@@ -291,9 +291,9 @@ export function calculateDonationOfIndividualBusiness(
     && x.groupIVManagementResponsibilityYears >= 3
     && x.groupIVManagementEvidenceReviewed
   );
-  const activityEligible = x.donorExercisedActivityHabituallyPersonallyAndDirectly
-    && x.donorReceivedActivityIncome
-    && (!x.donorRetiredOrAbsolutelyIncapacitated || x.qualifyingRelativeContinuesActivityIfDonorRetired);
+  const activityEligible = x.donorRetiredOrAbsolutelyIncapacitated
+    ? x.eligibleRelativeContinuesActivityHabituallyPersonallyAndDirectlyWithIncomeIfDonorRetired
+    : x.donorExercisedActivityHabituallyPersonallyAndDirectly && x.donorReceivedActivityIncome;
   const eligible = valid && groupIVEligible && activityEligible
     && x.recipientMaintainsAcquiredAssetsForThreeYears
     && x.valuationReviewedUnderArticle11WealthTaxLaw;
