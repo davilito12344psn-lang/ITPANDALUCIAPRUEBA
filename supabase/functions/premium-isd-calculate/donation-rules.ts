@@ -70,6 +70,7 @@ export type AndalusianDonationHousingCondition =
   | "disability"
   | "domestic_violence"
   | "terrorism_victim_or_affected"
+  | "other_qualifying_condition"
   | "none";
 
 export interface DonationHousingPurchaseInput {
@@ -127,7 +128,7 @@ function validDonationReductionInputs(
 }
 
 function isDonationHousingCondition(value: string): value is AndalusianDonationHousingCondition {
-  return ["under35", "disability", "domestic_violence", "terrorism_victim_or_affected", "none"].includes(value);
+  return ["under35", "disability", "domestic_violence", "terrorism_victim_or_affected", "other_qualifying_condition", "none"].includes(value);
 }
 
 function isRelationshipGroup(value: string): value is "I" | "II" | "III" | "IV" {
