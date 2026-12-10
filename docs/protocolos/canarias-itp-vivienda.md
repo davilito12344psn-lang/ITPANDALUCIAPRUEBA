@@ -189,7 +189,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
 - Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 20 pruebas superadas en la ejecución #93 del workflow propio, incluida la regresión del límite de renta del art. 35.
 
-**Límites actuales:** GitHub Actions #87 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #98 completó correctamente la comprobación TypeScript y las 20 pruebas, con 0 fallos. La ejecución #97 también validó los cambios de motor y pruebas para la renta del art. 35 y los avisos de certificación/plazo. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -229,3 +229,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Los límites de los arts. 32, 33 y 33 bis continúan utilizando la base general, conforme al art. 38.2; no se reutiliza el total general + ahorro para esos tipos reducidos.
 - Se añadió regresión con renta total exactamente en 46.455 € y otro caso que supera el límite en 0,01 €.
 - GitHub Actions #93: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
+
+
+### Avisos de documentación y presentación en el resultado — 10/12/2026
+- Cuando se aplica un tipo reducido o bonificación, el resultado recuerda la certificación acreditativa exigida por el art. 38.1.
+- Todos los resultados Canarias muestran el plazo general de un mes para presentar la autoliquidación del Modelo 600 desde que se cause el acto o contrato (art. 39.1).
+- Si se incumple posteriormente un requisito, el aviso diferencia la regularización del art. 39.2: declaración y autoliquidación complementaria dentro de un mes desde el día siguiente al hecho determinante, con intereses.
+- El bloque Canarias del formulario incluye enlaces directos al texto consolidado del Decreto Legislativo 1/2009 y al Decreto-ley 5/2026. Se aclara que este último modifica el art. 37.2 (AJD para sociedades de garantía recíproca), no el tipo reducido de adquisición de vivienda habitual del art. 37.1.
+- GitHub Actions #98: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
