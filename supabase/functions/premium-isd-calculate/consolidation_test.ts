@@ -6,7 +6,7 @@ function base(overrides: Partial<StandardConsolidationInput> = {}): StandardCons
   return {
     initialTitle:"inheritance",extinctionCause:"death",originalUsufructValue:3900000n,
     unusedReduction:1000000n,effectiveAverageRateBasisPoints:1250n,
-    initialDeclarationReference:"650-2024-001",initialDeclarationDate:"2024-04-01",
+    initialDeclarationReference:"650-2024-001",initialDeclarationDate:"2024-04-01",constitutionDate:"2024-01-15",
     extinctionDate:"2026-11-15",firstBareOwner:true,singleUsufruct:true,
     bareOwnershipTransferred:false,acceptedUsufructRenounced:false,
     legalPersonUsufruct:false,jointSpouseUsufruct:false,lastSurvivingSpouseDied:false,
@@ -57,5 +57,5 @@ Deno.test("consolidation rejects missing or inconsistent source data",()=>{
   rejects(()=>calculateStandardConsolidation(base({effectiveAverageRateBasisPoints:10001n})),"TME over 100 percent");
   rejects(()=>calculateStandardConsolidation(base({initialDeclarationReference:"  "})),"missing declaration reference");
   rejects(()=>calculateStandardConsolidation(base({initialDeclarationDate:"2024-02-30"})),"invalid initial date");
-  rejects(()=>calculateStandardConsolidation(base({extinctionDate:"2023-01-01"})),"extinction before initial return");
+  rejects(()=>calculateStandardConsolidation(base({extinctionDate:"2023-01-01"})),"extinction before usufruct constitution");
 });
