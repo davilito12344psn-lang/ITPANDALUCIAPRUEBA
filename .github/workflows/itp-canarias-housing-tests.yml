@@ -31,5 +31,6 @@ jobs:
           deno-version: v2.x
       - name: Type-check Premium Edge Function
         run: deno check --no-config supabase/functions/premium-itp-housing-calculate/index.ts
+      # Includes boundary, auction, family-rate, VPO, Art. 35, and mixed-share regressions.
       - name: Run Canarias ITP housing tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/canarias-rules.test.ts
