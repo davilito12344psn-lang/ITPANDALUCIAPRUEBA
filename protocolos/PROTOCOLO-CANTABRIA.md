@@ -553,3 +553,27 @@ Se endureció la validación del motor ISD para rechazar fechas ISO formalmente 
 - Regresión Deno ISD: **29 passed / 0 failed** en ejecución push `48481098539`, commit `4351ab4e9dc4c7160aa53b530ed0cda3452e0cec`.
 - La primera versión de esta validación falló porque la expresión regular se guardó con escape doble; se corrigió antes de continuar. No ocultar ese fallo: el resultado válido es el de la ejecución posterior indicada.
 - El cambio se trasladó a `work/cantabria-final-current`; la PR de esa rama debe volver a ejecutar toda la matriz antes de considerarse validada.
+
+
+## 32. Integración inicial de ISD Cantabria en Premium (10/12/2026)
+
+Se ha conectado el motor regional aislado con la Edge Function autenticada `premium-isd-calculate` y con el panel Premium de `sucesiones-donaciones.html` / `sucesiones-donaciones.js`:
+
+- Selector de jurisdicción entre Andalucía (flujo existente) y Cantabria (nuevo flujo regional).
+- Captura diferenciada para Cantabria: adquisición individual neta previa a reducciones, patrimonio preexistente, edad del grupo I, seguro de vida, grado de discapacidad y parentesco de segundo grado por consanguinidad en grupo III.
+- Confirmaciones obligatorias de competencia territorial y revisión de reducciones especiales, seguros y discapacidad. Si no se confirman, el servidor bloquea el cálculo.
+- El servidor enruta `region=cantabria` a `calculateCantabriaIsd`; no aplica por error la tarifa ni las bonificaciones de Andalucía.
+- Resultado Premium diferenciado: adquisición, reducciones, base liquidable, tarifa aplicable, cuota íntegra, coeficiente por patrimonio, bonificación, deducción por valoración previa y cuota estimada.
+- El flujo andaluz existente se conserva como rama separada. No se habilitan otras comunidades en este selector.
+
+### Validación del cambio
+- Type-check de motor Cantabria y Edge Function autenticada: **SUCCESS**.
+- Suite de motor ISD Cantabria: **29 passed / 0 failed**.
+- Sintaxis JavaScript de la pantalla ISD: `node --check` **SUCCESS**.
+- Ejecución: `48481977398`, commit `3e854df157d91c6d57a0094382da406bba799aa7`.
+
+### Límites funcionales que siguen visibles
+- La pantalla Cantabria habilita por ahora el supuesto ordinario; obliga a confirmar que no concurren reducciones especiales (empresa familiar, vivienda habitual, patrimonio histórico/protegido), acumulaciones, usufructos, no residencia ni casos complejos. Aunque el motor contiene parte de esas reducciones, aún falta construir la captura detallada y sus pruebas de extremo a extremo en pantalla.
+- La deducción de tasa de valoración previa y los supuestos especiales no se capturan en la pantalla.
+- No se ha desplegado la Edge Function ni publicado GitHub Pages; el cambio solo está en la rama/PR.
+- La PR sigue en borrador y no fusionada. Se requiere revisión del coordinador, reconciliación con `main` y autorización antes de integrar/desplegar.
