@@ -212,6 +212,18 @@ Deno.test("habitual residence reduction requires both personal eligibility and t
   expect(eligible.beneficiaries[0].housingResidenceReduction,9900000n,"99 percent reduction");
 });
 
+Deno.test("inheritance inventory blocks business and entity participations until articles 30 and 31 reductions are implemented",()=> {
+  for (const kind of ["business", "shares"] as const) {
+    let rejected = false;
+    try {
+      calculateEstateInventory([{description:"Activo empresarial",kind,grossValue:n(100000,"value"),ownership:10000n}]);
+    } catch (error) {
+      rejected = error instanceof Error && error.message.includes("artículos 30 y 31");
+    }
+    expect(rejected,true,kind + " requires specific inheritance relief review");
+  }
+});
+
 Deno.test("estate inventory permits only one identified deceased habitual residence",()=>{
   let rejected=false;
   try{calculateEstateInventory([
