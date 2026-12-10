@@ -73,14 +73,14 @@
 <tr><td>10 %</td><td><input id="in10" type="number" min="0" step=".01" value="0"></td><td id="qin10">0,00 €</td></tr>
 <tr><td>4 %</td><td><input id="in4" type="number" min="0" step=".01" value="0"></td><td id="qin4">0,00 €</td></tr></tbody></table></div>
 <div class="tax-grid">
-<label>Casillas 30/31 · Base y cuota deducible de bienes de inversión interiores (cuota €)<input id="investmentInputQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 30 · Base de bienes de inversión interiores (€)<input id="investmentInputBase" type="number" min="0" step=".01" value="0"></label><label>Casilla 31 · Cuota deducible de bienes de inversión interiores (€)<input id="investmentInputQuota" type="number" min="0" step=".01" value="0"></label>
 <label>Casillas 32/33 · Base de importaciones corrientes (€)<input id="importsBase" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 33 · Cuota deducible de importaciones corrientes (€)<input id="imports" type="number" min="0" step=".01" value="0"></label>
-<label>Casilla 35 · Cuota deducible de importaciones de bienes de inversión (€)<input id="importsInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 34 · Base de importaciones de bienes de inversión (€)<input id="importsInvestmentBase" type="number" min="0" step=".01" value="0"></label><label>Casilla 35 · Cuota deducible de importaciones de bienes de inversión (€)<input id="importsInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 36 · Base de adquisiciones intracomunitarias corrientes (€)<input id="euInputBase" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 37 · Cuota deducible intracomunitaria corriente (€)<input id="euInput" type="number" min="0" step=".01" value="0"></label>
-<label>Casilla 39 · Cuota deducible intracomunitaria de bienes de inversión (€)<input id="euInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
-<label>Casilla 41 · Rectificación de deducciones (+/-) (€)<input id="dedCorrectionQuota" type="number" step=".01" value="0"></label>
+<label>Casilla 38 · Base intracomunitaria de bienes de inversión (€)<input id="euInvestmentBase" type="number" min="0" step=".01" value="0"></label><label>Casilla 39 · Cuota deducible intracomunitaria de bienes de inversión (€)<input id="euInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 40 · Base de rectificación de deducciones (+/-) (€)<input id="dedCorrectionBase" type="number" step=".01" value="0"></label><label>Casilla 41 · Cuota de rectificación de deducciones (+/-) (€)<input id="dedCorrectionQuota" type="number" step=".01" value="0"></label>
 <label>Casilla 42 · Compensaciones del régimen agrario (€)<input id="agriCompensation" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 43 · Regularización de bienes de inversión (+/-) (€)<input id="investmentRegularization" type="number" step=".01" value="0"></label>
 <label>Casilla 44 · Regularización por prorrata definitiva (+/-) (€)<input id="prorataRegularization" type="number" step=".01" value="0"></label>
@@ -137,11 +137,22 @@
 <div class="official303-cell"><span>01 · Base al 4 %</span><strong id="box303-01">—</strong></div><div class="official303-cell"><span>02 · Tipo</span><strong>4 %</strong></div><div class="official303-cell"><span>03 · Cuota</span><strong id="box303-03">—</strong></div>
 <div class="official303-cell"><span>04 · Base al 10 %</span><strong id="box303-04">—</strong></div><div class="official303-cell"><span>05 · Tipo</span><strong>10 %</strong></div><div class="official303-cell"><span>06 · Cuota</span><strong id="box303-06">—</strong></div>
 <div class="official303-cell"><span>07 · Base al 21 %</span><strong id="box303-07">—</strong></div><div class="official303-cell"><span>08 · Tipo</span><strong>21 %</strong></div><div class="official303-cell"><span>09 · Cuota</span><strong id="box303-09">—</strong></div>
+<div class="official303-cell"><span>150 · Base al 0 %</span><strong id="box303-150">—</strong></div>
+<div class="official303-cell"><span>10 · Base intracomunitaria</span><strong id="box303-10">—</strong></div>
+<div class="official303-cell"><span>11 · Cuota intracomunitaria</span><strong id="box303-11">—</strong></div>
+<div class="official303-cell"><span>12 · Base inversión sujeto pasivo</span><strong id="box303-12">—</strong></div>
+<div class="official303-cell"><span>13 · Cuota inversión sujeto pasivo</span><strong id="box303-13">—</strong></div>
+<div class="official303-cell"><span>14 · Modificación de bases</span><strong id="box303-14">—</strong></div>
+<div class="official303-cell"><span>15 · Modificación de cuotas</span><strong id="box303-15">—</strong></div>
+<div class="official303-cell"><span>168–170 · Recargo 0,50 %</span><strong id="box303-170">—</strong></div>
+<div class="official303-cell"><span>19–21 · Recargo 1,40 %</span><strong id="box303-21">—</strong></div>
+<div class="official303-cell"><span>22–24 · Recargo 5,20 %</span><strong id="box303-24">—</strong></div>
+<div class="official303-cell"><span>156–158 · Recargo 1,75 %</span><strong id="box303-158">—</strong></div>
 </div>
 <div class="official303-section-title">II. IVA deducible · operaciones corrientes ordinarias</div>
 <div class="official303-grid official303-grid-two">
-<div class="official303-cell"><span>28 · Base deducible (estimación simplificada)</span><strong id="box303-28">—</strong></div>
-<div class="official303-cell"><span>29 · Cuota deducible (estimación simplificada)</span><strong id="box303-29">—</strong></div>
+<div class="official303-cell"><span>28–40 · Bases deducibles agregadas (vista auxiliar)</span><strong id="box303-28">—</strong></div>
+<div class="official303-cell"><span>29–44 · Cuotas deducibles agregadas (vista auxiliar)</span><strong id="box303-29">—</strong></div>
 </div>
 <div class="official303-section-title">III. Resultado de la autoliquidación · régimen general</div>
 <div class="official303-grid official303-grid-two">
