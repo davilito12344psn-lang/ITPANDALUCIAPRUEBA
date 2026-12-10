@@ -38,7 +38,7 @@
   - todos los adquirentes contribuyentes son personas físicas y la vivienda será habitual para todos;
   - base imponible de la vivienda, incluidos garajes y anexos transmitidos conjuntamente en el mismo edificio, ≤ 200.000 €; si hay varios contribuyentes, suma de bases imputables ≤ 200.000 €;
   - el adquirente no es propietario, nudo propietario ni usufructuario de otra vivienda al devengo, salvo que transmita esos bienes/derechos en escritura pública en el plazo de dos años.
-- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos; el resto conserva el tipo general aplicable (6,5 % o 7 % en subasta). El límite de 200.000 € se comprueba sobre la base imponible de la transmisión de la vivienda completa, incluidos los garajes y anejos transmitidos conjuntamente; si hay varios contribuyentes, la suma de las bases imponibles imputables a todos ellos no puede superar 200.000 €.
+- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos; el resto conserva el tipo general aplicable (6,5 % o 7 % en subasta). El límite de 200.000 € se comprueba sobre la base imponible total de la operación gravada, incluidos los garajes y anejos transmitidos conjuntamente; si hay varios contribuyentes, se verifica que la suma de las bases imponibles imputables a todos ellos no supere 200.000 €. Si se transmite solo una cuota indivisa, se toma la base imponible correspondiente a esa cuota transmitida: no debe sustituirse automáticamente por el valor del 100 % del inmueble.
 
 ### 3.2 Familia numerosa — art. 32
 
@@ -211,3 +211,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se ha añadido una advertencia visible en el formulario Canarias: una simulación representa un único perfil de beneficio.
 - Cuando varios adquirentes tengan beneficios personales distintos, deben calcularse por separado sobre la base correspondiente a cada participación y sumarse las cuotas. La advertencia evita presentar como cálculo individualizado una operación agregada que el formulario actual no puede modelar con perfiles simultáneos.
 - No se ha modificado la lógica de otras comunidades ni el esquema de datos compartido.
+
+
+### Revisión de validación de servidor y precisión del límite — 10/12/2026
+- La Edge Function valida para Canarias que la edad se exprese en años completos y dentro del rango 0–120.
+- Se rechazan importes de renta negativos distintos del marcador interno de campo vacío (-1), así como declaraciones incompatibles de no titularidad y transmisión de vivienda anterior.
+- Se amplían las pruebas a 19 casos: límites temporales, base en el umbral y un céntimo por encima, participación 0 %/100 %, subasta con y sin tipo reducido y validaciones de datos.
+- Precisión del artículo 31.1.a/f: el umbral se contrasta con la base imponible total de la operación gravada, incluidos anejos transmitidos conjuntamente, y con la suma de bases imputables si hay varios contribuyentes. Si solo se transmite una cuota indivisa, la base corresponde a esa cuota; no se sustituye por el valor del 100 % del inmueble.
+- La ejecución GitHub Actions #77 finalizó correctamente: TypeScript y 19 pruebas superadas, 0 fallidas.
+- La rama sigue sin integrar y sin desplegar. La función remota de Supabase no se ha actualizado.
