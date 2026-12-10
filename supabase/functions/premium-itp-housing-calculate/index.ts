@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { hasPremiumFunctionAccess } from "../_shared/admin-access.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -283,7 +284,7 @@ Deno.serve(async(req:Request)=>{
   const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
   adminAllowed=!assuranceError&&assurance?.currentLevel==="aal2";
  }
- if(!(profile.es_admin===true?adminAllowed:premiumActive))return reply({error:profile.es_admin===true?"Administrator access requires verified MFA":"Premium subscription required"},403);
+ if(!hasPremiumFunctionAccess(profile,adminAllowed))return reply({error:profile.es_admin===true?"Administrator access requires verified MFA":"Premium subscription required"},403);
  let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
  try{return reply(calc(x));}catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
 });
