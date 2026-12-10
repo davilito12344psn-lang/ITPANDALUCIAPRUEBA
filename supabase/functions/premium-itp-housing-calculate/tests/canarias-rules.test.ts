@@ -40,7 +40,7 @@ const defaults = {
   canariasAuction: false,
   canariasDisabilityProof: false,
   canariasSingleParentTitle: false,
-  canariasBonusAge: 0,
+  canariasBonusAge: -1,
   canariasFirstHome: false,
   residenceCommitment: true,
 };
@@ -212,6 +212,8 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(exactIncomeLimit.tax, 5250, "La bonificación se aplica en el límite exacto de renta de 46.455 €");
   const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01, canariasSavingsIncome: 0 });
   near(overIncome.tax, 5750, "Un céntimo por encima del límite de renta no aplica la bonificación por edad");
+  const infant = calculate({ base: 100000, canariasBonusAge: 0, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  near(infant.tax, 4000, "La expresión legal 40 años o menos también incluye una edad de cero años");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, canariasFirstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-all-buyers"'), "La interfaz debe confirmar que todos los adquirentes son personas físicas y usarán la vivienda habitualmente.");
@@ -228,7 +230,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
 Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el beneficio puede aplicarse", () => {
   assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);'), "Solo debe exigir renta personal cuando también se cumple la condición de vivienda previa.");
   assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
-  assert(engine.includes("shouldRequireCanariasArt35AgeInputs") && engine.includes("if(canariasArt35AgeInputsRequired&&canariasBonusAge>0"), "Solo debe pedir edad y bases de renta cuando el art. 35 sea el beneficio aplicable.");
+  assert(engine.includes("shouldRequireCanariasArt35AgeInputs") && engine.includes("if(canariasArt35AgeInputsRequired&&canariasBonusAge>=0"), "Solo debe pedir edad y bases de renta cuando el art. 35 sea el beneficio aplicable.");
 });
 
 
@@ -264,7 +266,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(html.includes("cuando ya aplica otro tipo reducido/0 %") && html.includes("base general por sí sola supera el límite de renta"), "La interfaz debe explicar cuándo no se necesita la edad para el art. 35.");
   assert(html.includes('id="house-premium-canarias-first-home"') && html.includes('id="house-premium-first-home-wrap"'), "Canarias debe tener primera vivienda propia por contribuyente y ocultar la casilla genérica.");
   assert(client.includes('canariasFirstHome: $("house-premium-canarias-first-home").checked === true') && client.includes('firstHomeWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la primera vivienda específica de Canarias y ocultar la casilla genérica.");
-  assert(client.includes('canariasBonusAge: Number($("house-premium-canarias-bonus-age").value || 0)') && client.includes('ageWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la edad específica de Canarias y ocultar el campo genérico.");
+  assert(client.includes('canariasBonusAge: $("house-premium-canarias-bonus-age").value === "" ? -1 : Number($("house-premium-canarias-bonus-age").value)') && client.includes('ageWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la edad específica de Canarias y ocultar el campo genérico.");
   assert(client.includes('canariasSavingsIncome: Number($("house-premium-canarias-savings-income").value || -1)'), "El cliente debe enviar la base del ahorro al servidor.");
   assert(engine.includes("date,base,use,profile,eligibleBuyerShare"), "El motor debe transmitir la fecha de devengo al módulo autonómico.");
   throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
