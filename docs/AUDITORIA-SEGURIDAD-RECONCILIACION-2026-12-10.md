@@ -996,3 +996,15 @@ Un trigger registra cambios en `engine_control.release_history`, con hash SHA-25
 Límite de integridad: la RPC comprueba formato y novedad de `source_commit` y `artifact_sha256`, pero no verifica por sí misma contra GitHub que el commit exista ni que el hash corresponda al artefacto descargado. La verificación de procedencia debe quedar en un workflow de release de confianza y la RPC debe recibir solo resultados firmados/verificados; el propietario puede registrar manualmente metadatos con formato correcto. La trazabilidad no equivale por sí sola a una atestación de build.
 
 El registro y su función están en STAGING. No se encontró `engine-registry` en el inventario de funciones de producción. No se modificó el registro, el allowlist ni el historial, ni se desplegó la función en producción.
+
+
+
+### 11.48 Revisión fina del orden de cuota en el asistente STAGING v8 / PR #120
+
+La revisión de la fuente exacta de PR #120 identifica dos consideraciones adicionales que no invalidan la protección principal, pero conviene resolver o aceptar explícitamente antes de promoverla:
+- La función consume la cuota compartida antes de leer y validar el JSON. Por tanto, cuerpos malformados, mensajes vacíos y consultas que terminan en respuesta local/human-review consumen también el bucket global de minuto y día. Un actor distribuido podría agotar las 40 solicitudes/minuto o las 500/día sin provocar llamadas OpenAI y bloquear temporalmente a usuarios legítimos.
+- Si falta `cf-connecting-ip` o su formato no pasa la validación, la identidad de cuota se convierte en el valor común `unavailable`. Es un comportamiento fail-closed (no permite eludir el límite), pero agrupa a todos los usuarios sin cabecera fiable en un único bucket de 8/minuto, pudiendo provocar throttling general si el proxy no entrega esa cabecera.
+
+La protección no queda anulada: el límite global sigue actuando aunque falte la IP y el HMAC no almacena IP en claro. Para mejorar disponibilidad, se recomienda separar una cuota ligera de intentos por IP antes de parsear, validar el cuerpo antes de consumir el presupuesto global, y reservar la cuota global para solicitudes válidas que puedan generar una respuesta/coste. También debe verificarse en una prueba de staging que Supabase siempre suministra `cf-connecting-ip` al runtime real, o documentar el fallback compartido como decisión intencional.
+
+No se invocó el endpoint ni OpenAI, no se cambió la función y no se alteraron los límites.
