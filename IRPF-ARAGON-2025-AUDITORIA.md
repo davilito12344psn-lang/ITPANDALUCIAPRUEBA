@@ -104,7 +104,7 @@ El orden siguiente coincide con los apartados 10.2.1–10.2.19 del Manual AEAT y
 18. **Clases de apoyo o refuerzo.** 25 % de pagos por clases extraescolares de materias de Educación Infantil, Educación Básica Obligatoria o Formación Profesional Básica, en centros o por personas físicas dadas de alta en el IAE. Límite máximo por descendiente: en conjunta, 200/100/80 € por tramos de base hasta 12.000/20.000/25.000 €; en individual, 100/80/50 € por tramos hasta 6.500/10.000/12.500 €. Para familia numerosa, máximo 300 € por descendiente, con base ≤30.000 € individual / 40.000 € conjunta. Se descuentan ayudas públicas, solo descendientes con mínimo y pagos por medios admitidos.
 
 
-19. **Formación para autonomía y vida independiente de menores con discapacidad.** 25 % de cantidades pagadas por actividades de formación de descendientes menores con discapacidad ≥65 %. Límites por descendiente según renta: individual, 100/80/50 € por tramos hasta 12.500 €; familia numerosa, 300 € hasta base imponible 30.000 €. Conjunta: 200/100/80 € hasta 25.000 €; familia numerosa, 300 € hasta 40.000 €. Se minoran ayudas públicas.
+19. **Formación para autonomía y vida independiente de menores con discapacidad.** 25 % de cantidades pagadas por actividades de formación de descendientes menores con discapacidad ≥65 %. Límites por descendiente según renta: individual, 100/80/50 € por tramos de base imponible general + ahorro ≤6.500/10.000/12.500 €; familia numerosa, 300 € hasta base imponible 30.000 €. Conjunta: 200/100/80 € hasta 25.000 €; familia numerosa, 300 € hasta 40.000 €. Se minoran ayudas públicas.
 
 
 ## 4. Modelo 100: cumplimentación y trazabilidad
@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 84 pruebas; la última ejecución CI finalizó con 84 correctas y 0 fallos en Node 22.... Incluye las dieciocho deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
+La suite CI de la rama contiene 85 pruebas; la última ejecución CI finalizó con 85 correctas y 0 fallos en Node 22.... Incluye las dieciocho deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
@@ -268,7 +268,7 @@ La suite CI de la rama contiene 42 pruebas y la última ejecución ha finalizado
 
 ### Décima deducción implementada en Premium: cuidado de personas dependientes
 
-Premium admite una o varias personas dependientes cualificadas para la deducción única de 150 € (casilla 0869): ascendientes mayores de 75 años y ascendientes/descendientes con discapacidad ≥65%, convivientes al menos medio año, rentas anuales no exentas ≤8.000 €, parentesco de grado más cercano y un único contribuyente con derecho. El límite es base imponible general + ahorro menos mínimo del contribuyente y mínimo por descendientes ≤21.000 € individual. El motor calcula e informa el número de dependientes y el número de contribuyentes con derecho en `modelo100AuxiliaryData`; el mínimo familiar de los ascendientes/descendientes también se incorpora a la cuota. La Calculadora Básica no aplica esta deducción porque no admite datos familiares.
+Premium admite una o varias personas dependientes cualificadas para la deducción única de 150 € (casilla 0869): ascendientes mayores de 75 años y ascendientes/descendientes con discapacidad ≥65%, convivientes al menos medio año, rentas anuales no exentas ≤8.000 €, parentesco de grado más cercano y un único contribuyente con derecho. El límite es base imponible general + ahorro menos mínimo del contribuyente y mínimo por descendientes ≤21.000 € individual. El motor calcula e informa el número de ascendientes/descendientes que cumplen la definición y el número de contribuyentes con derecho en `modelo100AuxiliaryData`; deben incluirse en los datos de mínimos familiares para que la cuota refleje sus mínimos. La Calculadora Básica no aplica esta deducción porque no admite datos familiares.
 
 La cumplimentación de Renta WEB exige consignar el número de personas dependientes en «Del titular» y el número de contribuyentes con derecho. El motor calcula el número de ascendientes/descendientes que cumplen la definición y, dado que la pantalla bloquea el prorrateo, informa un único contribuyente con derecho. Estos datos se muestran ahora en `modelo100AuxiliaryData`, sin inventar casillas numéricas independientes.
 
