@@ -94,6 +94,101 @@
       const status = $('itp-catalog-status');
       if (status) status.textContent = 'No se pudo cargar el catálogo. Puedes escribir manualmente la marca y el modelo; revisa tu conexión si quieres usar el listado completo.';
     });
+    const boeSearchButton = $('itp-boe-search');
+    boeSearchButton?.addEventListener('click', async () => {
+      const status = $('itp-boe-status');
+      const resultsBox = $('itp-boe-results');
+      const brand = !brandOther.hidden
+        ? brandOther.value.trim()
+        : (brandSelect.selectedOptions?.[0]?.textContent || '').trim();
+      const model = !modelOther.hidden
+        ? modelOther.value.trim()
+        : (modelSelect.selectedOptions?.[0]?.textContent || '').trim();
+      if (!brand || !model) {
+        status.textContent = 'Selecciona o escribe primero la marca y el modelo del vehículo.';
+        return;
+      }
+      if (!supabaseClient) {
+        status.textContent = 'Inicia sesión con una cuenta Premium para consultar los precios oficiales.';
+        return;
+      }
+      boeSearchButton.disabled = true;
+      resultsBox.replaceChildren();
+      status.textContent = 'Verificando tu sesión Premium y buscando versiones en las tablas oficiales…';
+      try {
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (sessionError || !token) throw new Error('Inicia sesión con una cuenta Premium para continuar.');
+        const response = await fetch(SUPABASE_URL + '/functions/v1/premium-itp-vehicle-lookup', {
+          method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            brand, model,
+            engineCc: num('itp-cilindrada'),
+            engineKw: num('itp-potencia-kw'),
+            cvf: num('itp-potencia')
+          })
+        });
+        const server = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(server.message || server.error || 'No se pudo consultar el catálogo del BOE.');
+        const rows = Array.isArray(server.results) ? server.results : [];
+        if (!rows.length) {
+          status.textContent = 'No hay coincidencias con esos datos. Comprueba marca/modelo y, si has rellenado cilindrada, kW o CVF, revisa esos datos de la ficha técnica.';
+          return;
+        }
+        status.textContent = 'Se han encontrado ' + Number(server.total || rows.length).toLocaleString('es-ES') +
+          ' coincidencias. Selecciona la versión exacta; no se asigna automáticamente la primera.';
+        const fuelLabels = { G: 'Gasolina', D: 'Diésel', M: 'Etanol / bio', S: 'GLP', Elc: 'Eléctrico', H: 'Hidrógeno', PHEV: 'Híbrido enchufable', GyE: 'Híbrido gasolina-eléctrico', DyE: 'Híbrido diésel-eléctrico', SyE: 'Híbrido GLP-eléctrico' };
+        rows.forEach(row => {
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'itp-boe-result';
+          const period = row.commercialStart
+            ? String(row.commercialStart) + '–' + (row.commercialEnd || 'sin fin indicado')
+            : 'Periodo no indicado';
+          const tech = [
+            period,
+            row.engineCc ? Number(row.engineCc).toLocaleString('es-ES') + ' cc' : '',
+            row.cylinders ? row.cylinders + ' cilindros' : '',
+            fuelLabels[row.engineType] || row.engineType || '',
+            row.powerKw ? Number(row.powerKw).toLocaleString('es-ES') + ' kW' : '',
+            row.powerCv ? row.powerCv + ' CV' : '',
+            row.cvf ? 'CVF ' + Number(row.cvf).toLocaleString('es-ES') : ''
+          ].filter(Boolean).join(' · ');
+          const title = document.createElement('strong');
+          title.textContent = row.modelType;
+          const detail = document.createElement('span');
+          detail.textContent = tech;
+          const value = document.createElement('em');
+          value.textContent = money(Number(row.value2026)) + ' · valor medio BOE 2026';
+          choice.append(title, detail, value);
+          choice.addEventListener('click', () => {
+            $('itp-tabla-inicial').value = String(row.value2026);
+            $('itp-tabla-consultada').checked = true;
+            if (row.engineCc && !$('itp-cilindrada').value) $('itp-cilindrada').value = row.engineCc;
+            if (row.powerKw && !$('itp-potencia-kw').value) $('itp-potencia-kw').value = row.powerKw;
+            if (row.cvf && !$('itp-potencia').value) $('itp-potencia').value = row.cvf;
+            const fuelMap = { G: 'gasolina', D: 'diesel', Elc: 'electrico', PHEV: 'phev', GyE: 'hibrido', DyE: 'hibrido', SyE: 'glp', S: 'glp' };
+            if (fuelMap[row.engineType]) $('itp-motor').value = fuelMap[row.engineType];
+            [...resultsBox.querySelectorAll('.itp-boe-result')].forEach(item => item.removeAttribute('aria-pressed'));
+            choice.setAttribute('aria-pressed', 'true');
+            status.textContent = 'Versión seleccionada: ' + row.modelType + '. Valor inicial BOE: ' + money(Number(row.value2026)) +
+              '. El cálculo Premium aplicará la depreciación por fecha de primera matriculación. Si has introducido un valor final en el campo anterior, ese valor final tendrá prioridad.';
+          });
+          resultsBox.append(choice);
+        });
+        if (server.limited) {
+          const note = document.createElement('p');
+          note.className = 'itp-note';
+          note.textContent = 'Se muestran las primeras 50 coincidencias. Completa los datos técnicos de la ficha para reducir los resultados.';
+          resultsBox.append(note);
+        }
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Error al consultar las tablas del BOE.';
+      } finally {
+        boeSearchButton.disabled = false;
+      }
+    });
     const euro = id => $(id).value.trim()===''?0:num(id);
     $('itp-calcular').addEventListener('click', async () => {
       const button = $('itp-calcular'), result = $('itp-resultado');
