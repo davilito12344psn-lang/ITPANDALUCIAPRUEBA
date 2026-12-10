@@ -6,6 +6,7 @@ on:
       - "supabase/functions/itprf-site-assistant/**"
       - "supabase/migrations/*itprf_assistant_shared_quotas.sql"
       - "scripts/assistant-staging-smoke.mjs"
+      - "tests/assistant-quota-sql.test.mjs"
       - ".github/workflows/assistant-security-tests.yml"
   workflow_dispatch:
 
@@ -24,6 +25,8 @@ jobs:
         run: deno check supabase/functions/itprf-site-assistant/index.ts
       - name: Run assistant security unit tests
         run: deno test supabase/functions/itprf-site-assistant/tests/security.test.ts
+      - name: Test atomic shared-quota migration guards
+        run: node --test tests/assistant-quota-sql.test.mjs
 
   staging-http-smoke:
     if: github.event_name == 'pull_request'
