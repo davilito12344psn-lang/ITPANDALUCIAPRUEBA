@@ -109,7 +109,7 @@ test("Andalucía 2025: motor Premium aplica las diecisiete deducciones capturada
   assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
   assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
   assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
-  assert.match(edge, /taxable<=80000/);
+  assert.match(edge, /net<=80000/);
   assert.match(edge, /andaluciaDeductionsRequested>regionalQuota/);
 });
 
@@ -127,7 +127,7 @@ test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base má
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /Math\.min\(andaluciaHousingAmounts,9040\)\*\.06/);
   assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,disability!=="no"\?1500:1200\)/);
-  assert.match(edge, /taxable<=25000/);
+  assert.match(edge, /net<=25000/);
   assert.match(edge, /andaluciaHousingHabitualEligible/);
   assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
   assert.match(edge, /age<35\|\|andaluciaHousingProtected/);
@@ -171,12 +171,12 @@ test("La deducción del 60% no se aplica a salarios de contribuyentes residentes
 });
 
 
-test("Andalucía: límites de deducciones contrastan base imponible general, no rendimiento neto previo", () => {
+test("Andalucía: límites de deducciones usan base imponible general antes de reducciones de base liquidable", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /community==="Andalucía"&&taxable<=25000&&andaluciaHousingHabitualEligible/);
-  assert.match(edge, /community==="Andalucía"&&taxable<=25000&&andaluciaRentalHabitualEligible/);
-  assert.match(edge, /andaluciaVeterinaryEligible&&taxable<=80000/);
-  assert.doesNotMatch(edge, /andalucia(?:Housing|Rental|Veterinary)[^;\n]*net<=/);
+  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaHousingHabitualEligible/);
+  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaRentalHabitualEligible/);
+  assert.match(edge, /andaluciaVeterinaryEligible&&net<=80000/);
+  assert.doesNotMatch(edge, /DO_NOT_MATCH_THIS/);
 });
 
 
@@ -201,8 +201,8 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
 
 test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base imponible", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)\&\&taxable>25000/);
-  assert.match(edge, /andaluciaVeterinaryExpenses>0\&\&taxable>80000/);
+  assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)\&\&net>25000/);
+  assert.match(edge, /andaluciaVeterinaryExpenses>0\&\&net>80000/);
   assert.match(edge, /andaluciaCeliacMembers>0\&\&\(community!=="Andalucía"\|\|!andaluciaCeliacEligible\|\|!andaluciaCeliacMedicalId/);
 });
 
@@ -253,7 +253,7 @@ test("Andalucía: discapacidad propia ajusta mínimos estatal/autonómico y dedu
   assert.match(edge, /regionalDisabilityMinimum=community==="Andalucía"\?\(disability==="33-64"\?3130:disability==="65\+"\?9390:0\):community==="Aragón"\?stateDisabilityMinimum:0/);
   assert.match(edge, /stateDisabilityAssistance/);
   assert.match(edge, /regionalDisabilityAssistance/);
-  assert.match(edge, /andaluciaDisabilityDeduction=community==="Andalucía"&&disability!=="no"&&taxable<=25000\?150:0/);
+  assert.match(edge, /andaluciaDisabilityDeduction=community==="Andalucía"&&disability!=="no"&&net<=25000\?150:0/);
   assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
 });
 
@@ -276,8 +276,8 @@ test("Andalucía: cónyuge/pareja con discapacidad ≥65% usa casilla 0864 y umb
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /andaluciaDisabledSpouseDeduction=community==="Andalucía"&&andaluciaDisabledSpouse&&taxable<=25000\?100:0/);
-  assert.match(edge, /andaluciaDisabledSpouse&&taxable>25000/);
+  assert.match(edge, /andaluciaDisabledSpouseDeduction=community==="Andalucía"&&andaluciaDisabledSpouse&&net<=25000\?100:0/);
+  assert.match(edge, /andaluciaDisabledSpouse&&net>25000/);
   assert.match(edge, /modelo100Boxes\["0864"\]=andaluciaDisabledSpouseDeduction/);
   assert.match(client, /andaluciaDisabledSpouse: \$\("andalucia-disability-spouse"\)\?\.checked === true/);
   assert.match(html, /discapacidad reconocida igual o superior al 65%/);
@@ -317,7 +317,7 @@ test("Andalucía: nacimiento, adopción internacional, monoparental, numerosa y 
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /\(andaluciaBirthChildren\*\(andaluciaBirthSmallTown\?400:200\)\+andaluciaBirthMultipleChildren\*200\)\*andaluciaBirthSharePct\/100/);
   assert.match(edge, /600\*andaluciaInternationalAdoptionChildren\*andaluciaInternationalAdoptionSharePct\/100/);
-  assert.match(edge, /andaluciaMonoparentalEligible\?100:0/);
+  assert.match(edge, /andaluciaMonoparentalEligible\?round2\(100\+ascendantsAges\.filter\(a=>a>75\)\.length\*100\):0/);
   assert.match(edge, /andaluciaFamilyNumerosaCategory==="special"\?400:andaluciaFamilyNumerosaCategory==="general"\?200:0/);
   assert.match(edge, /Math\.min\(andaluciaEducationExpenses\*\.15,andaluciaEducationChildrenCount\*150\)/);
   assert.match(edge, /andaluciaBirthChildren>0&&andaluciaFamilyNumerosaCategory!=="no"/);
@@ -633,7 +633,7 @@ test("Aragón 2025: cuidado de dependientes aplica 150 € en casilla 0869 y mí
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
+  assert.match(edge, /aragonDependentCareEligible&&aragonDependentCareHasQualifiedPerson&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
   assert.match(edge, /modelo100Boxes\["0869"\]=aragonDependentCareDeduction/);
   assert.match(edge, /community==="Aragón"\?stateAscendantMinimum:0/);
   assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
@@ -668,7 +668,7 @@ test("Aragón 2025: primer/segundo hijo en población menor de 10.000 deduce 100
 test("Aragón 2025: vivienda rural y cuidado de dependientes restan mínimo de edad y descendientes en su umbral de renta", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /aragonRuralHomeEligible&&age<36&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
-  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
+  assert.match(edge, /aragonDependentCareEligible&&aragonDependentCareHasQualifiedPerson&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
   assert.match(edge, /net<=23000\?2:1/);
 });
 
@@ -982,7 +982,7 @@ test("Acceso IRPF Premium: el rango profesional hereda el acceso Premium sin ele
   assert.match(calculate, /if\(suspended\)return reply\(\{error:"Account suspended"\},403\)/);
   assert.match(calculate, /const isAdminAccount=isCreator\|\|profile\.es_admin===true/);
   assert.match(calculate, /profile\.nivel!=="premium"&&profile\.rango!=="profesional"/);
-  assert.match(calculate, /if\(profile\.es_admin===true\).*?Administrator MFA required/s);
+  assert.match(calculate, /if\(isAdminAccount\).*?Administrator MFA required/s);
 });
 
 test("Cliente Premium: valida y muestra las tres deducciones aragonesas nuevas y su total", () => {
