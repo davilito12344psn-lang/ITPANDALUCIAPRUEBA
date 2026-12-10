@@ -1,4 +1,4 @@
-import { calculateEstateInventory, calculateInheritance } from "./inheritance-rules.ts";
+import { calculateEstateInventory, calculateInheritance, validateBeneficiaryAllocation } from "./inheritance-rules.ts";
 import { n } from "./money.ts";
 
 function expect(actual: unknown, expected: unknown, label: string) {
@@ -73,4 +73,26 @@ Deno.test("estate inventory rejects missing, excessive or invalid ownership data
   }
   let emptyRejected=false;try{calculateEstateInventory([]);}catch{emptyRejected=true;}
   expect(emptyRejected,true,"empty inventory");
+});
+
+
+Deno.test("inheritance beneficiaries must allocate exactly 100 percent",()=>{
+  const valid=validateBeneficiaryAllocation([
+    {name:"Heredera A",group:"II",share:n(60,"share",100)},
+    {name:"Heredero B",group:"III",share:n(40,"share",100)},
+  ]);
+  expect(valid.length,2,"beneficiary count");
+  expect(valid[0].share,6000n,"first share");
+  expect(valid[1].share,4000n,"second share");
+  const invalid=[
+    [{name:"A",group:"II",share:n(60,"share",100)}],"under-allocation"],
+    [{name:"A",group:"II",share:n(60,"share",100)},{name:"B",group:"III",share:n(50,"share",100)}],"over-allocation"],
+    [{name:"",group:"II",share:10000n}],"missing beneficiary name"],
+    [{name:"A",group:"V",share:10000n}],"invalid kinship group"],
+    [{name:"A",group:"II",share:0n}],"zero share"],
+  ] as const;
+  for(const [items,label] of invalid){
+    let rejected=false;try{validateBeneficiaryAllocation(items as Parameters<typeof validateBeneficiaryAllocation>[0]);}catch{rejected=true;}
+    expect(rejected,true,label);
+  }
 });
