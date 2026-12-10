@@ -82,6 +82,13 @@
 - Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
 
 ### FIX-018 — Cookies en comercio electrónico
+
+### FIX-019 — Navegación por teclado y semántica
+- Se incorpora un enlace «Saltar al contenido principal», situado antes de la navegación y visible al recibir foco.
+- El elemento principal recibe un identificador y `tabindex="-1"` para que el enlace de salto pueda dirigir el foco al contenido.
+- La navegación obtiene `aria-label="Navegación principal"` y un identificador; el botón de menú declara `aria-controls` y estado inicial `aria-expanded="false"`, que el script compartido actualiza al abrir/cerrar.
+- El enlace de la página actual declara `aria-current="page"`.
+- No se modifica `app.js` ni `styles.css`; la corrección es local a la página. La comprobación manual con teclado/lector de pantalla sigue pendiente.
 - Se añade una tarea para cookies no técnicas: consentimiento previo e informado, opción de aceptar y rechazar con igual visibilidad y mecanismo sencillo para retirar la elección.
 - Se añade enlace a la guía de cookies de la AEPD.
 - La auditoría de esta página no valida el banner global real ni el comportamiento de scripts compartidos; esa comprobación queda expresamente pendiente.
@@ -134,6 +141,8 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- W3C, WCAG 2.2: https://www.w3.org/TR/WCAG22/
+- W3C WAI, etiquetado de controles y relaciones accesibles: https://www.w3.org/WAI/tutorials/forms/labels/
 - AEPD, Guía sobre el uso de cookies: https://www.aepd.es/guias/guia-cookies.pdf
 - BOE, Real Decreto Legislativo 1/2007, artículos 102 a 105, derecho de desistimiento y excepciones: https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555
 - Centro Europeo del Consumidor en España, devoluciones y desistimiento en compras online: https://portal-cec.consumo.gob.es/es/informacion-general/compras-online/devoluciones
