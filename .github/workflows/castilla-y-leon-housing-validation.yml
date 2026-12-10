@@ -11,6 +11,8 @@ on:
       - 'supabase/functions/premium-itp-housing-calculate/**'
       - 'calculadora-itp-viviendas.html'
       - 'calculadora-itp-viviendas-server.js'
+      - 'scripts/cyl/**'
+      - 'protocolos/PROTOCOLO-ITP-VIVIENDA-CASTILLA-Y-LEON.md'
       - '.github/workflows/castilla-y-leon-housing-validation.yml'
   pull_request:
     branches: [main]
@@ -40,3 +42,23 @@ jobs:
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/castilla-y-leon.test.ts
       - name: Run shared regional regressions
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts supabase/functions/premium-itp-housing-calculate/tests/baleares-regression.test.ts supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts supabase/functions/premium-itp-housing-calculate/tests/asturias-rules.test.ts supabase/functions/premium-itp-housing-calculate/tests/castilla-la-mancha.test.ts
+
+  official-rural-source:
+    name: Download official 2026 rural exclusion list for audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PDF text extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Download and extract official Junta PDF
+        run: python3 scripts/cyl/fetch-official-rural-list-2026.py
+      - name: Preserve source PDF, extracted text and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyl-official-rural-list-2026-source
+          path: artifacts/cyl-rural-2026/
+          if-no-files-found: error
+          retention-days: 14
