@@ -81,7 +81,7 @@ try {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
-  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
+  for (const required of ["purchase.getUTCFullYear() !== 2026", "depreciation(firstRegistration: Date, purchase: Date, vehicleClass: string)", "input.specialUseOver6Months === true", "appliedDepreciation *= 0.70"]) { if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing 2026 date, anniversary depreciation or qualifying-use adjustment ${required}`); }
   if (!premiumCalc.toLowerCase().includes("no se puede descartar el tipo incrementado del 8 %")) fail(`${premiumCalcPath}: missing fail-closed CVF guard for regional high-rate rules`);
   const vehiclePage = read("calculadora.html");
   if (!vehiclePage.includes("itp-vehiculos-gratis.js") || vehiclePage.includes("free-rate")) fail("calculadora.html: free vehicle calculator must select the legal rate automatically, not ask the user for a percentage");
@@ -92,6 +92,15 @@ try {
   if (!clientCalc.includes("/functions/v1/premium-itp-calculate")) fail("calculadora-premium.js: missing server calculation call");
   if (/let rate\s*=|const tax\s*=\s*base\s*\*/.test(clientCalc)) fail("calculadora-premium.js: client-side tax formula found");
 } catch { fail(`${premiumCalcPath}: missing server-side Premium calculation`); }
+
+  const vehicleLookupPath = "supabase/functions/premium-itp-vehicle-lookup/index.ts";
+  try {
+    const vehicleLookup = read(vehicleLookupPath);
+    for (const required of ["auth.getUser(token)", '.from("perfiles")', 'profile.nivel !== "premium"', "SUPABASE_SERVICE_ROLE_KEY", 'from("vehicle_price_tables_2026")']) {
+      if (!vehicleLookup.includes(required)) fail(`${vehicleLookupPath}: missing Premium-protected private BOE lookup guard ${required}`);
+    }
+    if (!/if\\s*\\(profile\\.es_admin\\s*===\\s*true\\)\\s*\\{/.test(vehicleLookup)) fail(`${vehicleLookupPath}: administrator MFA branch missing`);
+  } catch { fail(`${vehicleLookupPath}: missing Premium BOE lookup function`); }
 
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
@@ -130,7 +139,7 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]
 verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
