@@ -94,7 +94,7 @@ function calc(x:Record<string,unknown>){
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
   if(!Number.isFinite(canariasIncome)||canariasIncome< -1||canariasIncome>1e9)throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
   if(!Number.isFinite(canariasSavingsIncome)||canariasSavingsIncome< -1||canariasSavingsIncome>1e9)throw new Error("Canarias: introduce una base imponible del ahorro válida del IRPF del período anterior al devengo.");
-  const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0;
+  const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);
   const canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000;
   if(canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
   if(canariasFivePercentPossible&&firstHome&&canariasNoOtherProperty&&!canariasVawg&&age<=0)throw new Error("Canarias: indica la edad del adquirente para comprobar el artículo 35.");
