@@ -18,7 +18,7 @@ try {
     window.SUPABASE_URL = "https://example.test";
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   });
-  await page.route(/functions\\/v1\\/premium-itp-housing-calculate/, async route => {
+  await page.route(/functions\/v1\/premium-itp-housing-calculate/, async route => {
     if (route.request().method() === "OPTIONS") {
       await route.fulfill({ status: 204, headers: {
         "access-control-allow-origin": "http://127.0.0.1:4173",
