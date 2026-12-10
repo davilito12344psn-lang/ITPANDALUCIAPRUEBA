@@ -204,3 +204,51 @@ Se ha ejecutado una matriz lógica de 12 escenarios que cubre:
 **Resultado: 12/12 escenarios coinciden con el resultado esperado de la regla modelada.** También se ha comprobado por inspección estática que cliente y servidor incluyen la condición de declaración espontánea, el umbral, la justificación del origen de fondos, la entrega simultánea y los bloqueos específicos de cada operación.
 
 **Límite de esta prueba:** es una prueba lógica de las condiciones aisladas, no una prueba automatizada ejecutada contra el DOM real ni contra una Edge Function desplegada. Tampoco acredita por sí sola el historial trienal de donaciones, entregas aplazadas, veracidad de documentos o competencia territorial. Estos puntos siguen pendientes y el motor no se certifica.
+
+
+## 14. Tercera corrección: seguros de vida separados de la adquisición hereditaria ordinaria
+
+### ISD-011 — Acumulación de seguros de vida
+**Severidad: alta. Estado: bloqueado preventivamente en cliente y servidor.**
+
+Se ha añadido un bloqueo cuando se informa un importe de seguro de vida. El motor anterior sumaba el seguro directamente a la adquisición hereditaria y aplicaba la reducción ordinaria por parentesco como si se tratara de un único concepto. No se debe emitir una cuota conjunta sin determinar beneficiario, póliza, parentesco, reducciones específicas, acumulación con el resto de la adquisición y normativa temporal.
+
+El simulador solicita revisión individual hasta que se modele el seguro como hecho imponible y adquisición diferenciada, evitando duplicidades y aplicación incorrecta de reducciones.
+
+## 15. Cuarta corrección: aritmética monetaria en céntimos enteros
+
+### ISD-012 — Precisión decimal
+**Severidad: alta. Estado: implementado en cliente y Edge Function; pendiente de compilación/integración real.**
+
+Se ha sustituido la aritmética monetaria basada en `Number`, `Math.round` y decimales binarios por operaciones en céntimos con `BigInt`:
+- Conversión decimal a céntimos con redondeo explícito de medio céntimo hacia arriba.
+- Cálculo de tramos de tarifa con límites y cuotas acumuladas expresados en céntimos.
+- Coeficientes multiplicadores aplicados como décimas enteras (10, 15 o 19).
+- Participación hereditaria calculada como porcentaje con dos decimales.
+- Bonificación del 99 % calculada como el 1 % restante de la cuota, redondeado a céntimos.
+- Conversión a número decimal solo al construir la respuesta JSON o presentar el resultado.
+
+Se corrigieron además los tipos del acumulador de la Edge Function y el divisor de la participación, que debe operar sobre el porcentaje expresado en centésimas.
+
+**Pruebas aritméticas de referencia ejecutadas sobre la misma lógica:**
+- Conversión: 0,01 € → 1 céntimo; 5.000,01 € → 500.001 céntimos.
+- Conversión científica: 1,234 × 10² → 12.340 céntimos; 1,239 × 10⁻² € → 1 céntimo.
+- Tarifa: 8.000 € → 560 €; 9.000 € → 640 €; 15.000 € → 1.120 €; 800.000 € → 171.620 €; 900.000 € → 197.620 €.
+- Participación: 33,33 % de 123.456,78 € → 41.148,14 €.
+- Ejemplo de cuota: 9.000 € de base → 640 € de cuota íntegra; coeficiente 1,5 → 960 €; bonificación del 99 % → 9,60 €.
+
+**Limitación:** estas son pruebas unitarias lógicas de la conversión y fórmulas, no una compilación Deno ni una invocación real de la Edge Function. Deben ejecutarse en entorno local de Supabase antes de desplegar.
+
+## 16. Control de ajuar doméstico
+
+Se ha añadido una confirmación expresa en la interfaz y una validación equivalente en servidor. La estimación hereditaria no continúa si no se confirma que el ajuar se ha revisado y que no procede incluirlo. Si existe ajuar sujeto a presunción o cálculo, el caso debe salir del simulador hasta implementar la regla legal, la titularidad y la prueba en contrario. La casilla es una declaración del usuario, no una verificación documental.
+
+**Commits relacionados:**
+- `627be017b72c0ce82fea3a2f50899e28c3468a81` y `b5f1f49bf78fd809310ba089e68d73f29e956762` — primera implantación de céntimos enteros.
+- `5f1b5caad2907e21d52f3b004cdad90c3d260684`, `ec13ce61ddbd889ac05e9c4293242473d6b21bd7`, `18327d45df3acefaa23216be29861ef2d87d7cfd`, `f000a161f47c007f18e3631b985a8ff63d3c81ad`, `a73cd26023f806d8923150a4b341d6b1fde989fd`, `34c74e4490390229d9fdca31ddbf57365757808d` — correcciones de escala, tipos y parser decimal.
+- `9a4937dafac83adacebfc785fa5162840cf3dc59`, `2d11c193183da2ed82b0e93b01f38243330a668f`, `2fac0efb4f0da48cd1a1447ca87d53a81d6f975d` — confirmación de revisión del ajuar.
+- `87531c5b65eb3968c0977a5513d3e252d4f9cafc` y `62444b5ab698907d2422eee12b7e50c24f6df3da` — bloqueo de seguros de vida.
+
+## 17. Compatibilidad Supabase revisada
+
+La Edge Function continúa utilizando TypeScript sobre el runtime Deno compatible de Supabase. La documentación oficial consultada describe ese runtime y recomienda pruebas locales con Supabase CLI antes de desplegar. No se identificó en el changelog consultado un cambio de compatibilidad que impida el uso de `BigInt` en la lógica de la función. No se ha desplegado ningún cambio.
