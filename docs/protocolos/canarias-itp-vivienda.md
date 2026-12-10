@@ -32,12 +32,13 @@
 
 ### 3.1 Tipo general y tipo general reducido por vivienda habitual — art. 31
 
-- **6,5 %**: tipo general para transmisión de inmuebles.
-- **5 %**: si el inmueble va a constituir vivienda habitual y se cumplen conjuntamente:
+- **6,5 %**: tipo general para transmisión ordinaria de inmuebles.
+- **7 %**: tipo general en transmisiones de inmuebles realizadas mediante subasta judicial, administrativa o notarial (art. 31.1.f).
+- **5 %**: tanto para transmisiones ordinarias (art. 31.1.a) como para las realizadas en subasta (art. 31.1.f), si el inmueble va a constituir vivienda habitual y se cumplen conjuntamente:
   - todos los adquirentes contribuyentes son personas físicas y la vivienda será habitual para todos;
   - base imponible de la vivienda, incluidos garajes y anexos transmitidos conjuntamente en el mismo edificio, ≤ 200.000 €; si hay varios contribuyentes, suma de bases imputables ≤ 200.000 €;
   - el adquirente no es propietario, nudo propietario ni usufructuario de otra vivienda al devengo, salvo que transmita esos bienes/derechos en escritura pública en el plazo de dos años.
-- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos.
+- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos; el resto conserva el tipo general aplicable (6,5 % o 7 % en subasta). El límite de 200.000 € se comprueba sobre la base imponible de la adquisición, no sobre el valor íntegro del inmueble cuando se adquiere una participación.
 
 ### 3.2 Familia numerosa — art. 32
 
@@ -165,4 +166,22 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Pull request revisable; no integrar directamente a main.
 - Lista final de tareas manuales inevitables para el cierre.
 
-**Estado de este documento:** investigación inicial documentada en rama aislada. No se ha modificado el motor fiscal, la base de datos ni la web publicada. La matriz no se considera cerrada hasta completar el contraste normativo y las pruebas indicadas.
+**Estado de este documento:** protocolo, matriz inicial e implementación autonómica aislada en rama de trabajo. La matriz no se considera cerrada hasta completar el contraste normativo, ejecutar las pruebas y obtener revisión técnica y jurídica.
+
+
+## 10. Implementación aislada en curso
+
+Se ha trabajado únicamente en las reglas y controles identificados como Canarias dentro del motor Premium de ITP de vivienda. Los cambios se mantienen en la rama `feature/canarias-itp-vivienda-protocol` y no se han integrado en `main`.
+
+- Tipo general del 6,5 % y tipo del 7 % para subastas judiciales, administrativas o notariales.
+- Tipo reducido del 5 % con prorrateo de la participación elegible y límite de base imponible de 200.000 €.
+- Tipos del 1 % para familia numerosa, discapacidad ≥65 % y familia monoparental, con sus límites de renta y prorrateo por contribuyente.
+- Tipo del 0 % para vivienda protegida que sea primera vivienda habitual.
+- Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble.
+- Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
+- Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
+- Suite de pruebas específica de Canarias y workflow propio.
+
+**Límites actuales:** la suite se ha creado, pero aún no hay resultado de ejecución de GitHub Actions disponible. No se afirma que las pruebas, CodeQL o la validación en Supabase hayan pasado. La integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+
+**Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
