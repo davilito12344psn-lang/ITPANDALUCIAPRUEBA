@@ -473,9 +473,12 @@
           historyList.append(row);
         }
       }
-      const appVersion = versionManifest?.app?.version;
+      const releaseLabels = [];
+      if (versionManifest?.app?.version) releaseLabels.push("web v" + versionManifest.app.version);
+      if (versionManifest?.platform?.version) releaseLabels.push("plataforma v" + versionManifest.platform.version);
+      if (versionManifest?.database?.version) releaseLabels.push("base de datos v" + versionManifest.database.version);
       status.textContent = "Registro consultado correctamente · " + engines.length + " motores · " + historyRows.length + " eventos · " +
-        (appVersion ? "web v" + appVersion + " · " : "") + "versiones de código automáticas · auditoría STAGING.";
+        (releaseLabels.length ? releaseLabels.join(" · ") + " · " : "") + "versiones automáticas · auditoría STAGING.";
     } catch (error) {
       status.textContent = "Acceso denegado o servicio no disponible: " + error.message;
       emptyMessage(list, "El registro permanece protegido. No se han mostrado datos.");
