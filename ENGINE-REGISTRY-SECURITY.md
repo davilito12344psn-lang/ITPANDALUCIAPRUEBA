@@ -43,11 +43,13 @@
 
 ## Pendiente antes de promocionar
 1. Probar el panel en navegador con la sesión real del propietario y MFA AAL2.
-2. Inventariar los motores reales del repositorio y asignarles rutas, commits y hashes SHA-256 comprobados. El catálogo sigue vacío hasta completar ese inventario.
-3. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
-4. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
-5. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
-6. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
+2. Reconciliar las 5 funciones desplegadas que no tienen carpeta fuente en el repositorio principal.
+3. Auditar el código de las 26 entradas, asignar versiones SemVer reales, commits verificables y resultados de pruebas. Hasta entonces permanecen en `0.0.0` y `inventory_pending`.
+4. Revisar individualmente las 6 funciones que tienen `verify_jwt=false` y documentar su autenticación interna.
+5. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
+6. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
+7. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
+8. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
 
 ## Límites importantes
 La cadena SHA-256 dentro de la misma base de datos detecta alteraciones de filas y cambios de secuencia, pero no protege frente a un administrador de base de datos con privilegios suficientes que reescriba datos, funciones y hashes. El anclaje externo WORM es necesario para una evidencia resistente a un administrador comprometido.
