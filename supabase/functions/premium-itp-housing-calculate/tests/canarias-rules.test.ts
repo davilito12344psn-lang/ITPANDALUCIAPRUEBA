@@ -399,3 +399,30 @@ Deno.test("Canarias: la bonificación del art. 35 por violencia de género no ex
   });
   near(result.tax, 7200, "La bonificación del 20 % se aplica a la participación elegible por orden de protección o sentencia firme, sin requisito de edad/renta");
 });
+
+Deno.test("Canarias: el 1 % de familia numerosa se mantiene en subasta y no depende del requisito de todos los adquirentes del 5 %", () => {
+  const result = calculate({
+    base: 250000,
+    eligibleBuyerShare: 0.5,
+    profile: "family",
+    canariasFamilyTitle: true,
+    canariasIncome: 46455,
+    canariasNoHome: true,
+    canariasAuction: true,
+    canariasAllBuyers: false,
+  });
+  // 50 % al 1 % por el art. 32 y 50 % al 7 % general de subasta.
+  near(result.tax, 10000, "El beneficio personal del art. 32 se pondera por la participación sin heredar el requisito de todos los compradores del art. 31");
+});
+
+Deno.test("Canarias: la vivienda protegida del art. 34 no hereda el límite de 200.000 €", () => {
+  const result = calculate({
+    base: 250000,
+    eligibleBuyerShare: 0.5,
+    profile: "vpo",
+    canariasFirstHome: true,
+    canariasVpoCertificate: true,
+  });
+  // 50 % al 0 % por el art. 34 y 50 % al 6,5 % general.
+  near(result.tax, 8125, "El art. 34 no contiene el límite de 200.000 € del art. 31");
+});
