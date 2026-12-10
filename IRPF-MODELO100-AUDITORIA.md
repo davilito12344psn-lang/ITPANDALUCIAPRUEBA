@@ -64,7 +64,7 @@ Auditoría específica de Andalucía: `IRPF-ANDALUCIA-2025-AUDITORIA.md` (17 ded
 - Se incorporó el campo de confirmación de rentas del trabajo efectivamente realizadas en la ciudad y la deducción del 60% condicionada a esa confirmación.
 - Se transmitió el indicador al motor Premium y se muestra la deducción en el resultado.
 - Prueba funcional local de la Calculadora Básica: supuesto de 30.000 € de salario, 2.000 € de Seguridad Social, 2.000 € de otros gastos y trabajo realizado en Ceuta: cuota íntegra conjunta 4.911,00 €, deducción 2.946,60 € y diferencia previa a otras deducciones 1.964,40 € antes de retenciones. Se repitió la prueba con Melilla y se verificó la ruta de cálculo.
-- Pruebas estáticas de integración: selectores, casillas, envío del indicador, tabla territorial, cálculo de deducción y renderizado de resultados. Parseo sintáctico de los dos archivos JavaScript del navegador superado.
+- Pruebas estáticas de integración: selectores, casillas, envío del indicador, tabla territorial, cálculo de deducción y renderizado de resultados. Parseo sintáctico de los dos archivos JavaScript del navegador superado. Se añadió una batería persistente de regresión en `tests/irpf-modelo100.test.cjs`; se ejecutaron en el entorno de herramientas los cuatro supuestos equivalentes (Andalucía, Ceuta con deducción, Melilla con deducción y Ceuta sin confirmación) y todos superaron las aserciones.
 - Pendiente: ejecutar pruebas de integración de la Edge Function en un entorno desplegado de pruebas; la función activa en Supabase sigue sin actualizar para no alterar producción.
 
 ## 5. Pendiente para poder hablar de un Modelo 100 completo
