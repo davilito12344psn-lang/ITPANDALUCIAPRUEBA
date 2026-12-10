@@ -1,0 +1,110 @@
+export interface CanariasHousingInput {
+  base: number;
+  use: string;
+  profile: string;
+  eligibleBuyerShare: number;
+  canariasNoHome: boolean;
+  canariasPriorHomeSold: boolean;
+  canariasMinimumFamily: number;
+  canariasIncome: number;
+  canariasFamilyExtra: number;
+  canariasFamilyTitle: boolean;
+  canariasVpoCertificate: boolean;
+  canariasVawg: boolean;
+  canariasNoOtherProperty: boolean;
+  canariasAuction: boolean;
+  canariasDisabilityProof: boolean;
+  canariasSingleParentTitle: boolean;
+  age: number;
+  firstHome: boolean;
+  residenceCommitment: boolean;
+}
+
+export interface CanariasHousingResult {
+  tax: number;
+  reason: string;
+  source: string;
+}
+
+export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
+  const {
+    base, use, profile, eligibleBuyerShare, canariasNoHome, canariasPriorHomeSold,
+    canariasMinimumFamily, canariasIncome, canariasFamilyExtra, canariasFamilyTitle,
+    canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
+    canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
+  } = x;
+  if (!Number.isFinite(base) || base <= 0) throw new Error("Canarias: base imponible inválida.");
+  if (!Number.isFinite(eligibleBuyerShare) || eligibleBuyerShare < 0 || eligibleBuyerShare > 1) {
+    throw new Error("Canarias: la participación elegible debe estar entre 0 y 100 %.");
+  }
+
+  const source = "Decreto Legislativo 1/2009, arts. 31 a 38, texto vigente desde 1-1-2026; Ley 9/2025";
+  const generalRate = canariasAuction ? 0.07 : 0.065;
+  const propertyRule = canariasNoHome || canariasPriorHomeSold;
+  const share = eligibleBuyerShare;
+  const mixedRate = (reducedRate: number, eligibleShare: number) =>
+    base * (reducedRate * eligibleShare + generalRate * (1 - eligibleShare));
+  const familyIncomeLimit = 46455 + 18200 * canariasFamilyExtra;
+  const dependentIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
+  const familyIncomeOk = canariasIncome >= 0 && canariasIncome <= familyIncomeLimit;
+  const dependentIncomeOk = canariasIncome >= 0 && canariasIncome <= dependentIncomeLimit;
+
+  let tax = base * generalRate;
+  let reason = canariasAuction
+    ? "Tipo general canario del 7 % para transmisión de inmueble en subasta judicial, administrativa o notarial (art. 31.1.f)."
+    : "Tipo general canario del 6,5 % (art. 31.1.a).";
+
+  // The taxable base of the acquired share, not the full property market value,
+  // is tested against the €200,000 ceiling in art. 31.1.a/f.
+  if (use === "habitual" && propertyRule && residenceCommitment && base <= 200000 && share > 0) {
+    tax = mixedRate(0.05, share);
+    reason = "Tipo canario del 5 % sobre la participación elegible (" +
+      (share * 100).toLocaleString("es-ES") +
+      " %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1." +
+      (canariasAuction ? "f" : "a") +
+      "). La parte no elegible tributa al tipo general del " +
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
+
+    const bonusShare = share;
+    const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
+    const bonusAgeOk = age > 0 && age <= 40 && canariasIncome >= 0 && canariasIncome <= bonusIncomeLimit;
+    if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
+      tax -= base * bonusShare * 0.05 * 0.20;
+      reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
+        (bonusShare * 100).toLocaleString("es-ES") + " %.";
+    }
+  }
+
+  // Personal/family benefits are evaluated for each taxpayer and prorated.
+  if (use === "habitual" && residenceCommitment && share > 0 && profile === "vpo" && firstHome && canariasVpoCertificate) {
+    tax = mixedRate(0, share);
+    reason = "Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del " +
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
+  } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "family" && canariasFamilyTitle && familyIncomeOk) {
+    tax = mixedRate(0.01, share);
+    reason = "Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al tipo general del " +
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
+  } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "disability65" && canariasDisabilityProof && dependentIncomeOk) {
+    tax = mixedRate(0.01, share);
+    reason = "Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al tipo general del " +
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
+  } else if (use === "habitual" && residenceCommitment && propertyRule && share > 0 && profile === "singleParent" && canariasSingleParentTitle && dependentIncomeOk) {
+    tax = mixedRate(0.01, share);
+    reason = "Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al tipo general del " +
+      (generalRate * 100).toLocaleString("es-ES") + " %.";
+  }
+
+  if (use === "habitual" && profile === "family" && canariasFamilyTitle && !familyIncomeOk) {
+    reason += " No se aplica el 1 % de familia numerosa: falta acreditar la renta dentro del límite legal.";
+  }
+  if (use === "habitual" && profile === "disability65" && canariasDisabilityProof && !dependentIncomeOk) {
+    reason += " No se aplica el 1 % por discapacidad: falta acreditar la renta dentro del límite legal.";
+  }
+  if (use === "habitual" && profile === "singleParent" && canariasSingleParentTitle && !dependentIncomeOk) {
+    reason += " No se aplica el 1 % de familia monoparental: falta acreditar la renta dentro del límite legal.";
+  }
+  if (use === "habitual" && canariasPriorHomeSold && !canariasNoHome) {
+    reason += " Se ha declarado el compromiso de transmitir la vivienda anterior en escritura pública dentro de dos años desde el devengo. Si no se cumple, deberá regularizarse el beneficio fiscal con los intereses que procedan.";
+  }
+  return { tax, reason, source };
+}
