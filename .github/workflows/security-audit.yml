@@ -50,3 +50,7 @@ jobs:
         run: node scripts/admin-moderation-staging-smoke.mjs
       - name: Verify premium ISD requires a user JWT
         run: node scripts/premium-isd-staging-smoke.mjs
+      - name: Verify site visitor origin, key and quota
+        run: node scripts/site-visitor-staging-smoke.mjs
+      - name: Verify owner dashboard requires internal JWT
+        run: node scripts/owner-dashboard-staging-smoke.mjs
