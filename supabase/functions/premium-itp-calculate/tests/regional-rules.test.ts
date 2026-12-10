@@ -400,3 +400,16 @@ Deno.test("Exención provisional de revendedores exige destino real de reventa y
   assert(shared.effect.includes("Exención provisional") && shared.legalBasis.bizkaia.includes("art. 58.21"),
     "El catálogo debe documentar el carácter provisional y las normas forales.");
 });
+
+Deno.test("Cantabria limita la tabla de primer año a gasolina y eléctricos", () => {
+  assert(engine.includes('engineType === "electrico"'), "Debe conservarse la tabla específica de eléctricos.");
+  assert(engine.includes('else if (engineType === "gasolina")'), "La tabla por cilindrada solo se aplica a gasolina.");
+  assert(engine.includes("La tabla específica de Cantabria para el primer año solo permite clasificar automáticamente motores de gasolina y eléctricos."),
+    "Las demás tecnologías deben quedar en revisión manual.");
+});
+
+Deno.test("La clase tributaria invalida la selección BOE del navegador", async () => {
+  const uiUrl = new URL("../../../../calculadora-premium.js", import.meta.url);
+  const ui = await Deno.readTextFile(uiUrl);
+  assert(ui.includes("itp-clase-premium"), "Cambiar la clase tributaria debe invalidar la selección BOE.");
+});
