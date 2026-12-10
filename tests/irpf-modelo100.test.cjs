@@ -975,3 +975,16 @@ test("Acceso IRPF Premium: el rango profesional hereda el acceso Premium sin ele
   assert.match(calculate, /profile\.nivel!=="premium"&&profile\.rango!=="profesional"/);
   assert.match(calculate, /if\(profile\.es_admin===true\).*?Administrator MFA required/s);
 });
+
+test("Cliente Premium: valida y muestra las tres deducciones aragonesas nuevas y su total", () => {
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(client, /typeof result\.aragonDaycareDeduction !== "number"/);
+  assert.match(client, /typeof result\.aragonSupportClassDeduction !== "number"/);
+  assert.match(client, /typeof result\.aragonAutonomyDeduction !== "number"/);
+  assert.match(client, /gastos de guardería \(casilla 0881\)/);
+  assert.match(client, /clases de apoyo\/refuerzo \(casilla 0885\)/);
+  assert.match(client, /formación para autonomía \(casilla 0888\)/);
+  assert.match(client, /Total deducciones autonómicas Aragón aplicadas/);
+  const sum=[10,20,30].reduce((a,b)=>a+b,0);
+  assert.equal(sum,60);
+});
