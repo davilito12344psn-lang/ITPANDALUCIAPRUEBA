@@ -1,0 +1,1 @@
+update private.module_catalog set feature_code='premium_calculators',updated_at=now() where module_key in ('itp_vehiculos','itp_vivienda','isd_650_651');
