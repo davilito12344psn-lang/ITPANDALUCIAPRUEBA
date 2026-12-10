@@ -368,7 +368,7 @@
       document.getElementById("creator-premium-count").textContent = Number(result.rank_counts?.premium || 0).toLocaleString("es-ES");
       const breakdown = document.getElementById("creator-rank-breakdown");
       breakdown.replaceChildren();
-      const labels = [["propietario","Propietario"],["administrador","Administrador"],["profesional","Profesional"],["premium","Premium"],["usuario","Usuario"]];
+      const labels = [["propietario","Propietario"],["administrador","Administrador"],["profesional","Profesional"],["premium","Premium"],["cliente","Cliente"],["usuario","Usuario"]];
       for (const [key,label] of labels) {
         const row = document.createElement("div"); row.className = "creator-rank-row";
         const name = document.createElement("span"); name.textContent = label;
