@@ -1,0 +1,85 @@
+# Auditoría IRPF / Modelo 100 — ejercicio 2025
+
+Fecha de auditoría inicial: 10/12/2026  
+Rama de trabajo: `feature/irpf-modelo100-ccaa-audit`  
+Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2; Modelo D-100 oficial y normativa estatal/autonómica aplicable.
+
+## 1. Alcance real encontrado antes de corregir
+
+### Calculadora básica
+- Estimación simplificada de rendimientos dinerarios del trabajo.
+- No es una confección del Modelo 100.
+- Solo contempla contribuyente individual de 18 a 64 años, sin otras rentas, descendientes, ascendientes, discapacidad ni retribuciones en especie.
+- Antes de esta auditoría solo estaba parametrizada para Andalucía. En esta rama se ha ampliado a las 15 comunidades autónomas de régimen común para el cálculo limitado de cuota general.
+
+### Simulador Premium
+- Asistente de seis apartados con cálculo en Edge Function.
+- El motor realmente implementado solo calcula un supuesto de rendimientos dinerarios del trabajo del ejercicio 2025, individual, 18–64 años, sin descendientes, ascendientes, discapacidad, retribuciones en especie, otras rentas, reducciones ni deducciones.
+- Los campos de otras rentas, aportaciones y donativos no significan que esos conceptos se calculen: el motor los rechaza cuando tienen importe distinto de cero.
+- El ejercicio 2026 se bloquea expresamente por no disponer todavía de un módulo anual verificado.
+- La vista de Modelo 100 es una recreación interactiva, no el formulario oficial completo.
+
+## 2. Incidencias detectadas y correcciones en esta rama
+
+1. **Escala autonómica de la Comunitat Valenciana:** los tipos de los tramos desde 72.000 € estaban desplazados un tramo a la baja. Se han corregido conforme a la escala AEAT 2025: 26,5 %, 27,5 %, 28,5 % y 29,5 % en los tramos correspondientes.
+2. **Mínimo personal autonómico:** el motor Premium solo tenía valores cargados para seis comunidades y bloqueaba las otras nueve aun cuando en varias de ellas se aplica el mínimo estatal general. Se ha completado la tabla de los 15 territorios de régimen común para el supuesto básico de edad 18–64 y sin circunstancias familiares/discapacidad.
+3. **Ascendientes:** la interfaz no preguntaba por ascendientes, aunque el motor afirmaba que no los había. Se ha añadido el campo y se envía al servidor; cualquier valor distinto de cero mantiene el cálculo bloqueado hasta implementar el mínimo correspondiente.
+4. **Cotizaciones superiores al salario:** el servidor no rechazaba expresamente ese dato imposible para este supuesto y podía devolver una liquidación engañosa. Ahora bloquea el cálculo.
+5. **Validación de edades y número de familiares:** se exige que sean números enteros.
+
+Estas correcciones están en la rama de trabajo y **no se han desplegado en producción**.
+
+## 3. Territorios y límites
+
+- Se incluyen 15 comunidades autónomas de régimen común: Andalucía, Aragón, Asturias, Illes Balears, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Comunidad de Madrid, Región de Murcia, La Rioja y Comunitat Valenciana.
+- País Vasco y Navarra tienen regímenes forales propios y no deben calcularse con las escalas comunes.
+- Ceuta y Melilla requieren el tratamiento específico correspondiente y no están incluidas en el motor actual.
+
+## 4. Pendiente para poder hablar de un Modelo 100 completo
+
+La calculadora todavía no integra, entre otros bloques:
+- Rendimientos del capital inmobiliario con detalle de ingresos, gastos, amortizaciones, reducciones y arrendamientos.
+- Capital mobiliario y base imponible del ahorro.
+- Actividades económicas en estimación directa normal/simplificada y objetiva, con sus reglas específicas.
+- Imputaciones de rentas inmobiliarias y demás regímenes especiales.
+- Ganancias y pérdidas patrimoniales, exenciones, reinversiones, integración y compensación.
+- Reducciones de la base general y del ahorro, incluidos límites de aportaciones y tributación conjunta.
+- Mínimos personales y familiares completos: edad, descendientes, ascendientes, discapacidad, anualidades por alimentos y prorrateos.
+- Cuotas estatal y autonómica de la base general y del ahorro, especialidades y deducciones generales.
+- Deducciones autonómicas de cada una de las 15 comunidades, con requisitos, bases, límites, incompatibilidades, convivencia, residencia y justificación.
+- Retenciones, ingresos a cuenta, pagos fraccionados, deducciones de cuota líquida, cuota diferencial y resultado final.
+- Mapeo completo y validado de casillas del Modelo D-100.
+
+## 5. Orden de auditoría autonómica
+
+Se seguirá el orden del Manual AEAT 2025:
+1. Andalucía
+2. Aragón
+3. Principado de Asturias
+4. Illes Balears
+5. Canarias
+6. Cantabria
+7. Castilla-La Mancha
+8. Castilla y León
+9. Cataluña
+10. Extremadura
+11. Galicia
+12. Comunidad de Madrid
+13. Región de Murcia
+14. La Rioja
+15. Comunitat Valenciana
+
+Cada deducción deberá documentarse con: norma y artículo vigente, ejercicio de aplicación, contribuyente beneficiario, base, porcentaje/importe, límites, umbrales de renta, reglas de tributación conjunta, compatibilidades/incompatibilidades, documentación y casillas del Modelo 100. No se activará una fórmula hasta verificar todos esos extremos.
+
+## 6. Fuentes oficiales de referencia
+
+- AEAT, Manual práctico de Renta 2025, Parte 1: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-practico-renta-2025.html
+- AEAT, Manual práctico de Renta 2025, Parte 2 — deducciones autonómicas: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/guia-deducciones-autonomicas.html
+- AEAT, escalas autonómicas 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico.html
+- AEAT, cuadro de mínimos personales y familiares estatal/autonómicos 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html
+- AEAT, Modelo 100 y cumplimentación 2025: https://sede.agenciatributaria.gob.es/Sede/Ayuda/25Presentacion/100.html
+
+## 7. Estado
+
+Auditoría inicial y correcciones de seguridad aritmética/parametrización autonómica básica: realizadas en rama aislada.  
+Auditoría integral del Modelo 100 y desarrollo de todas las deducciones autonómicas: pendiente; no debe anunciarse como completada ni utilizarse como declaración completa hasta terminar las fases y pruebas oficiales.
