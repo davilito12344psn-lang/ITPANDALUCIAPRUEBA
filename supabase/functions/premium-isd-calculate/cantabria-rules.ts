@@ -25,18 +25,20 @@ export interface CantabriaIsdInput {
   nonResidentOrMultiRegion?: boolean;
 }
 
-const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number]> = [
-  [7_993.46, 0.0765], [15_980.91, 0.085], [23_968.36, 0.0935],
-  [31_955.81, 0.102], [39_943.26, 0.1105], [47_930.72, 0.119],
-  [55_918.17, 0.1275], [63_905.62, 0.136], [71_893.07, 0.1445],
-  [79_880.52, 0.153], [119_757.67, 0.1615], [159_634.83, 0.187],
-  [239_389.13, 0.2125], [398_777.54, 0.255], [797_555.08, 0.2975],
-  [Number.POSITIVE_INFINITY, 0.34],
+const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
+  [7_993.46, 0, 0.0765], [15_980.91, 611.50, 0.085],
+  [23_968.36, 1_290.43, 0.0935], [31_955.81, 2_037.26, 0.102],
+  [39_943.26, 2_851.98, 0.1105], [47_930.72, 3_734.59, 0.119],
+  [55_918.17, 4_685.10, 0.1275], [63_905.62, 5_703.50, 0.136],
+  [71_893.07, 6_789.79, 0.1445], [79_880.52, 7_943.98, 0.153],
+  [119_757.67, 9_166.06, 0.1615], [159_634.83, 15_606.22, 0.187],
+  [239_389.13, 23_063.25, 0.2125], [398_777.54, 40_011.04, 0.255],
+  [797_555.08, 65_055.08, 0.2975], [Number.POSITIVE_INFINITY, 199_291.40, 0.34],
 ];
 
-const DONATION_GROUP_I_II_BRACKETS: ReadonlyArray<readonly [number, number]> = [
-  [50_000, 0.01], [100_000, 0.10], [400_000, 0.20],
-  [Number.POSITIVE_INFINITY, 0.30],
+const DONATION_GROUP_I_II_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
+  [50_000, 0, 0.01], [100_000, 500, 0.10],
+  [400_000, 5_500, 0.20], [Number.POSITIVE_INFINITY, 65_500, 0.30],
 ];
 
 const WEALTH_BANDS: ReadonlyArray<{ upper: number; lower: number; factors: Record<CantabriaGroup, number> }> = [
@@ -48,17 +50,16 @@ const WEALTH_BANDS: ReadonlyArray<{ upper: number; lower: number; factors: Recor
 
 const cents = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
-export function cantabriaIsdTariff(base: number, brackets: ReadonlyArray<readonly [number, number]> = GENERAL_BRACKETS): number {
+export function cantabriaIsdTariff(base: number, brackets: ReadonlyArray<readonly [number, number, number]> = GENERAL_BRACKETS): number {
   if (!Number.isFinite(base) || base < 0) throw new Error("Base liquidable no válida.");
   let lower = 0;
-  let quota = 0;
-  for (const [upper, rate] of brackets) {
-    const slice = Math.max(0, Math.min(base, upper) - lower);
-    quota += slice * rate;
-    if (base <= upper) break;
+  let quotaAtLower = 0;
+  for (const [upper, quotaAtUpper, rate] of brackets) {
+    if (base <= upper) return cents(quotaAtLower + Math.max(0, base - lower) * rate);
     lower = upper;
+    quotaAtLower = quotaAtUpper;
   }
-  return cents(quota);
+  return cents(quotaAtLower);
 }
 
 function wealthAdjustedQuota(gross: number, wealth: number, group: CantabriaGroup): { factor: number; corrected: number } {
