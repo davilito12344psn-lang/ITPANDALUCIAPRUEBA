@@ -36,6 +36,7 @@ Estas correcciones están en la rama de trabajo y **no se han desplegado en prod
 - Las dos tablas contienen los mismos 15 territorios y sus límites son estrictamente crecientes, con tramo final abierto.
 - Se ha comprobado que el mapa de mínimos generales contiene las 15 comunidades y coincide entre Básica y Premium.
 - La escala valenciana coincide con la tabla oficial AEAT 2025 y reproduce las cuotas acumuladas oficiales en los umbrales de 72.000 €, 100.000 €, 150.000 € y 200.000 €.
+- Se ha contrastado además el ejemplo oficial de Aragón: para una base liquidable general de 23.900 € y mínimo de 5.550 €, el cálculo reproduce 2.140,50 € de cuota estatal general y 2.094,64 € de cuota autonómica general.
 - Se han comprobado la presencia del campo de ascendientes en la interfaz Premium, su envío al servidor y los bloqueos de validación.
 - Estas son pruebas de consistencia de datos y validación; todavía no equivalen a una batería completa de casos fiscales contra Renta WEB.
 
