@@ -436,3 +436,36 @@ Workflow `Cantabria AJD - pruebas de regresión`, commit `25977de72cf858a32e024d
 3. Completar la captura de hechos imponibles, sujeción, exenciones, sujeto pasivo y base imponible estatal de cada escritura, evitando usar el precio de compraventa como base AJD por defecto.
 4. Integrar el módulo en el flujo Premium con selección de comunidad y fecha de devengo; añadir pruebas de integración y revisión del coordinador.
 5. Confirmar con ACAT la operativa y documentación vigente del modelo 601 y los procedimientos telemáticos/presenciales.
+
+
+## 28. Delimitación oficial de municipios por despoblamiento (10/12/2026)
+
+Se ha localizado la norma que faltaba para dejar de depender de una casilla declarativa del navegador: **Orden PRE/1/2025, de 2 de enero**, publicada en BOC núm. 2 de 03/01/2025, CVE-2025-29. La orden derogó expresamente la delimitación anterior PRE/134/2020, establece la aplicación a hechos imponibles desde el 01/01/2025 y prevé actualizar el anexo cada dos años.
+
+El anexo distingue tres categorías:
+- **26 municipios en riesgo de despoblamiento**.
+- **13 municipios en riesgo grave de despoblamiento**.
+- **2 municipios con tratamiento especial y diferenciado**: Tresviso y Valle de Villaverde.
+
+Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supabase/functions/_shared/cantabria-depopulation.ts`. El helper reconoce tildes y variantes de artículos en los nombres y controla la fecha del devengo.
+
+**Criterio conservador aplicado:** los 26 municipios de riesgo ordinario y los 13 de riesgo grave se consideran incluidos para el beneficio por riesgo de despoblamiento. Los dos municipios de tratamiento especial y diferenciado se mantienen separados y bloqueados para el beneficio automático, porque el artículo 9.3.e del DL 62/2008 y el artículo 13.4.d remiten a municipios afectados por riesgo de despoblamiento, mientras que la Orden PRE/1/2025 clasifica estos dos municipios en una categoría distinta. Esta interpretación debe confirmarla el coordinador/revisión jurídica antes de ampliar el beneficio a Tresviso o Valle de Villaverde.
+
+### Integración y validación técnica
+- ITP vivienda Premium: `premium-itp-housing-calculate/index.ts` ya no confía en `cantabriaRuralListed` enviado por el cliente; consulta el listado oficial en servidor mediante nombre del municipio y fecha de devengo.
+- AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
+- Listado: 5 pruebas superadas / 0 fallidas.
+- AJD: 16 pruebas superadas / 0 fallidas.
+- ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
+
+Evidencia GitHub Actions:
+- `Cantabria - listado oficial de despoblamiento`, run `48477337272`.
+- `Cantabria AJD - pruebas de regresión`, run `48477363502`.
+- `Cantabria ITP vivienda Premium - validación`, run `48477433646`.
+
+Fuentes oficiales:
+- Orden PRE/1/2025 y anexo: BOC 03/01/2025, CVE-2025-29; copia de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
+- Convocatorias oficiales de 2026 siguen remitiendo a la Orden PRE/1/2025: BOC CVE-2026-1879 y CVE-2026-1887.
+- Cartografía oficial de Cantabria: servicio geográfico de población, capa «Municipios en Riesgo de Despoblamiento según la Orden PRE_1_2025»: https://geoservicios.cantabria.es/inspire/rest/services/Poblacion/MapServer
+
+**Límites:** la validación del motor Premium en CI no acredita que el nuevo código esté desplegado en Supabase ni que la interfaz ya capture/valide todos los datos. No se ha desplegado. Debe revisarse también la actualización bienal del anexo antes de devengos futuros posteriores a cualquier nueva orden.
