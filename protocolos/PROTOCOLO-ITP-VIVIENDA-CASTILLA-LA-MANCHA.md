@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 1.3 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 1.8 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -383,3 +383,47 @@ Se han añadido dos artefactos exclusivos de Castilla-La Mancha:
 **Límite de estas pruebas:** verifican la presencia y conexión de guardas de código; no simulan todavía peticiones completas al Edge Function, no validan resultados de cuota con fixtures jurídicos exhaustivos y no prueban el catálogo territorial. No deben interpretarse como certificación fiscal ni como validación de los tipos rurales.
 
 **Control de alcance e integración:** los dos artefactos se encuentran en la rama de trabajo y en el PR #44, que permanece abierto y en borrador. No se ha fusionado ni desplegado. La resolución territorial oficial, el catálogo exhaustivo, las pruebas funcionales de casos reales y la revisión del coordinador siguen siendo bloqueantes.
+
+### 19. Catálogo territorial F10 extraído y resolución server-side — versión 1.8 (10-12-2026)
+
+**Extracción completa verificada:** se ha ejecutado desde GitHub Actions una consulta paginada a la capa oficial MedidasRetoDemografico2025, FeatureServer/0, con F01_Provincia, F02_Código_INE, F03_Municipio, F04_Código_Zona, F05_Clasificación_Zona, F10_ITP_AJD_red_adq_1VH y F19_Observaciones. La consulta devolvió **919 entidades**, todas con código INE y sin códigos INE repetidos. La paginación terminó correctamente y el snapshot de atributos quedó como artefacto auditable de CI.
+
+**Distribución del campo F10 (tipo reducido ITP/AJD por adquisición de primera vivienda habitual):**
+
+| Valor / contenido F10 | Registros |
+|---|---:|
+| 3 % | 523 |
+| 4 % | 173 |
+| 5 % | 25 |
+| Sin tipo rural ("-") | 196 |
+| Desglose de localidades ("Varias") | 2 |
+| **Total** | **919** |
+
+La clasificación concuerda en todos los registros numéricos con el campo de zona: extrema despoblación = 3 %, intensa despoblación = 4 %, en riesgo = 5 %. Los 196 registros con guion incluyen zonas intermedias, periurbanas y urbanas; no se les asigna un tipo rural ITP por analogía.
+
+**Dos registros con desglose por núcleo/localidad que no deben reducirse a una sola categoría municipal:**
+
+- **Hellín (INE 02037, Albacete):** F10 enumera Agra, Agramón, Cancarix, Cañada de Agra, La Horca, Las Minas, Minateda, Mingogil, Nava Campaña, Rincón del Moro y Torre Uchea con 3 %; Hellín casco e Isso figuran con guion.
+- **Cuenca (INE 16078):** F10 enumera Cólliga, La Melgosa, Mohorte, Tondos, Valdecabras y Villanueva de los Escuderos con 3 %; Cuenca casco y Nohales figuran con guion.
+
+En total, las dos entradas especiales contienen 17 localidades con tipo rural 3 % y cuatro localidades sin tipo rural. El catálogo conserva el desglose literal de F10 y las observaciones F19. No se asigna a todo el término municipal el tipo de una pedanía.
+
+**Artefactos en la rama:**
+- supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json: snapshot versionado del catálogo, 919 registros, versión fechada 2026-12-10, fuente y campos de auditoría.
+- supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts: resolución exacta por provincia y municipio, y por núcleo cuando el registro F10 contiene varias localidades.
+- scripts/clm/fetch-arcgis-itp-catalog.ts: extracción paginada, validación de códigos INE, coherencia entre clasificación y F10, análisis de entradas compuestas y generación del snapshot.
+- .github/workflows/castilla-la-mancha-housing-validation.yml: extracción y artefacto de auditoría en CI; el catálogo generado se incorpora a la rama del PR, no a main.
+
+**Cambio del motor Premium CLM:** la Edge Function ya utiliza el catálogo local versionado. El navegador envía provincia, municipio y, si procede, núcleo; no envía tipo, clasificación ni porcentaje decisorio. El servidor rechaza municipio no encontrado, coincidencias ambiguas y omisión del núcleo en Hellín/Cuenca. Si F10 es guion, no concede tipo rural. Si F10 es 3/4/5, aplica ese tipo únicamente si se cumplen todos los requisitos comunes del artículo 19.2: primera vivienda habitual, compromiso de ocupación/permanencia, límite de 240.000 €, hipoteca superior al 50 %, entidad habilitada y comprobación de valor de referencia o tasación según corresponda.
+
+**Conflictos y exclusiones que siguen bloqueados para revisión:**
+- Concurrencia de tipo rural con tipo personal del 5 % o tipo joven del 3 %.
+- Concurrencia entre tipo personal del 5 % y tipo joven del 3 %.
+- Operaciones con garajes, trasteros, otros anejos o contratos separados.
+- Municipios o núcleos no resueltos con exactitud.
+
+La resolución territorial está implementada en la rama de trabajo, pero no se considera validación de coordenadas catastrales ni prueba de residencia real; los requisitos personales y de vivienda habitual siguen sujetos a acreditación del contribuyente.
+
+**Pruebas añadidas:** cobertura de las 919 entidades, ejemplos positivos de tipos 3 %, 4 % y 5 %, zonas sin tipo rural, Hellín/Agra frente a Hellín/Isso, Cuenca/Tondos frente a Cuenca/Nohales, municipio desconocido y exigencia de núcleo. La suite sigue siendo principalmente estática y de unidad del resolvedor; aún faltan peticiones completas de la Edge Function con fixtures de valoración, cotitularidad y manipulación del payload.
+
+**Pendiente antes de cierre:** cotejar la totalidad del snapshot con los cinco listados provinciales específicos de ITP/AJD y el Anexo vigente del Decreto 108/2021; cerrar la lectura íntegra de las consultas 217/2026, 158/2026 y 173/2026; probar compras parciales y el valor proporcional frente al valor íntegro del inmueble; ampliar pruebas de extremo a extremo; obtener revisión del coordinador. El PR sigue sin merge ni despliegue. El catálogo habilita la resolución territorial en esta rama, no la autorización para producción.
