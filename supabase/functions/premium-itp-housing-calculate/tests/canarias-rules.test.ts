@@ -56,6 +56,7 @@ function calculate(overrides: Partial<typeof defaults> = {}) {
 
 Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tributa por TPO", () => {
   throws(() => calculate({ canariasTpoConfirmed: false }), "segunda entrega de vivienda usada sujeta a TPO");
+  throws(() => calculate({ canariasTpoConfirmed: "true" as unknown as boolean }), "segunda entrega de vivienda usada sujeta a TPO");
   near(calculate({ canariasTpoConfirmed: true, use: "other" }).tax, 11700, "Con confirmación expresa mantiene el tipo general del 6,5 %");
 });
 
@@ -117,6 +118,7 @@ Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta prev
 
 Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos independientes fuera del alcance", () => {
   throws(() => calculate({ canariasPropertyScopeConfirmed: false }), "participación adquirida corresponde al pleno dominio");
+  throws(() => calculate({ canariasPropertyScopeConfirmed: "true" as unknown as boolean }), "participación adquirida corresponde al pleno dominio");
   near(calculate({ canariasPropertyScopeConfirmed: true }).tax, 9000, "La confirmación de plena propiedad mantiene el tipo del 5 % cuando concurren los requisitos");
 });
 
