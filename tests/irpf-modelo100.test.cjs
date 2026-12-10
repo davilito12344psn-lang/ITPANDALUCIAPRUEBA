@@ -1121,3 +1121,11 @@ test("Básica Aragón: residencia en asentamiento Rango X exige ISDT inferior a 
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
   assert.match(html, /asentamiento rural de riesgo extremo[\s\S]*?Índice Sintético de Desarrollo Territorial \(ISDT\) es inferior a 100/);
 });
+
+
+test("Básica y Premium informan el requisito ISDT de la deducción 1850", () => {
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(basic, /Rango X con ISDT inferior a 100/);
+  assert.match(edge, /su ISDT es inferior a 100/);
+});
