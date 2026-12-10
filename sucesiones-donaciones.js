@@ -224,4 +224,49 @@ $("isd-usufruct-calculate")?.addEventListener("click",()=>{
   usufructResult.hidden=false;
  }catch(error){usufructResult.textContent=error instanceof Error?error.message:"No se pudo calcular la valoración.";usufructResult.hidden=false;}
 });
+
+$("isd-consolidation-calculate")?.addEventListener("click",async()=>{
+ const box=$("isd-consolidation-result"),button=$("isd-consolidation-calculate");
+ if(!box)return;
+ box.hidden=false;box.textContent="Validando datos y comprobando acceso Premium…";button.disabled=true;
+ try{
+  const client=window.supabaseClient;if(!client)throw new Error("No se ha podido iniciar sesión. Recarga la página.");
+  const {data,error}=await client.auth.getSession(),token=data?.session?.access_token;
+  if(error||!token)throw new Error("Inicia sesión con una cuenta Premium para utilizar la liquidación de consolidación.");
+  const numeric=id=>{const value=Number($(id).value);if(!Number.isFinite(value)||value<0)throw new Error("Revisa los importes y porcentajes introducidos.");return value;};
+  const payload={
+   operation:"consolidation",
+   initialTitle:$("isd-consolidation-title-type").value,
+   extinctionCause:$("isd-consolidation-cause").value,
+   originalUsufructValue:numeric("isd-consolidation-original-value"),
+   unusedReduction:numeric("isd-consolidation-unused-reduction"),
+   effectiveAverageRatePercent:numeric("isd-consolidation-tme"),
+   initialDeclarationReference:$("isd-consolidation-reference").value.trim(),
+   initialDeclarationDate:$("isd-consolidation-initial-date").value,
+   extinctionDate:$("isd-consolidation-extinction-date").value,
+   firstBareOwner:$("isd-consolidation-first-owner").checked,
+   singleUsufruct:$("isd-consolidation-single-usufruct").checked,
+   originalUsufructValueReviewed:$("isd-consolidation-value-reviewed").checked,
+   unusedReductionReviewed:$("isd-consolidation-reduction-reviewed").checked,
+   effectiveAverageRateReviewed:$("isd-consolidation-tme-reviewed").checked,
+   initialDeclarationReviewed:$("isd-consolidation-return-reviewed").checked,
+   bareOwnershipTransferred:$("isd-consolidation-transferred").checked,
+   acceptedUsufructRenounced:$("isd-consolidation-renounced").checked,
+   legalPersonUsufruct:$("isd-consolidation-legal-person").checked,
+   jointSpouseUsufruct:$("isd-consolidation-joint-spouse").checked,
+   lastSurvivingSpouseDied:$("isd-consolidation-last-spouse").checked
+  };
+  const response=await fetch(SUPABASE_URL+"/functions/v1/premium-isd-calculate",{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"No se pudo calcular la consolidación.");
+  box.replaceChildren();
+  const add=(label,value)=>{const p=document.createElement("p"),strong=document.createElement("strong");strong.textContent=label+": ";p.append(strong,document.createTextNode(value));box.append(p);};
+  add("Base de consolidación",fmt(result.consolidationTaxableAmount));
+  add("Tipo medio efectivo aplicado",Number(result.effectiveAverageRatePercent).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+"%");
+  add("Cuota estimada de consolidación",fmt(result.estimatedQuota));
+  for(const note of result.notes||[]){const p=document.createElement("p");p.className="isd-small";p.textContent=note;box.append(p);}
+  const warning=document.createElement("p");warning.className="isd-note";warning.textContent="Estimación limitada; no es una autoliquidación final. No se ha recalculado la liquidación inicial ni verificado documentalmente los datos aportados.";box.append(warning);
+ }catch(error){box.textContent=error instanceof Error?error.message:"Error de cálculo.";box.hidden=false;}
+ finally{button.disabled=false;}
+});
 })();
