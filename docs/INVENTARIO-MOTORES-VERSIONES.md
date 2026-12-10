@@ -261,3 +261,147 @@ Se comparó el texto completo del archivo `index.ts` en `main` con el contenido 
 En ambas comparaciones, el contenido de GitHub y el contenido remoto coincidieron byte por byte en la cadena recuperada (misma longitud y mismo texto). Esto acredita sincronía de esos dos archivos en el momento de la consulta; no acredita pruebas funcionales ni que no existan otros archivos de soporte o dependencias.
 
 Las tres funciones de monitorización sin fuente localizada en las rutas de `main` siguen pendientes de reconciliación y procedencia.
+
+
+## 17. Clasificación funcional oficial propuesta
+
+La clasificación se organiza por **dominio funcional**, no por nombre de archivo, tecnología ni modalidad comercial. Un motor de cálculo es distinto de su interfaz, de su API y de los servicios compartidos que lo soportan.
+
+### 17.1 Motores tributarios principales
+
+| Código canónico | Nombre oficial del motor | Alcance funcional | Componentes actuales / alias localizados |
+|---|---|---|---|
+| `TAX-ITP-VEH` | Motor ITP de vehículos | Valoración, tipo, bonificaciones y cuota de transmisiones de vehículos | `itp-vehiculos-gratis.js`, `calculadora-premium.js`, `premium-itp-calculate` |
+| `TAX-ITP-HOU` | Motor ITP de vivienda | Cálculo de transmisiones de vivienda por territorio, fecha y condiciones | `itp-vivienda-territorios.js`, `calculadora-itp-viviendas-server.js`, `premium-itp-housing-calculate` |
+| `TAX-IRPF-100` | Motor IRPF anual / Modelo 100 | Liquidación anual de IRPF | `irpf-gratis.js`, `irpf-modelo100-server.js`, `irpf-wizard.js`, `premium-irpf-calculate` |
+| `TAX-IVA-303` | Motor IVA / Modelo 303 | Régimen general, liquidación periódica y reglas específicas soportadas | `calculadora-303-ui.js`, `calculadora-303-server.js`, `calculadora-303-free-preview.js`, `premium-modelo303-calculate` |
+| `TAX-IRPF-130` | Motor pagos fraccionados IRPF / Modelo 130 | Cálculo de pagos fraccionados de estimación directa | `calculadora-130-server.js`, `premium-modelo130-calculate` |
+| `TAX-IS-202` | Motor pagos fraccionados Sociedades / Modelo 202 | Pagos fraccionados del Impuesto sobre Sociedades | `calculadora-202.js`, `premium-modelo202-calculate` |
+| `TAX-IVA-SIM` | Motor IVA simplificado / módulos | Cuotas, índices, pagos a cuenta y regularización del régimen simplificado | `calculadora-modulos-server.js`, `premium-modulos-calculate` |
+| `TAX-IS-200` | Motor Impuesto sobre Sociedades | Liquidación del impuesto y Modelo 200, según alcance implementado | `calculadora-sociedades-premium.js`, `sociedades-gratis.js`, `premium-sociedades-calculate` |
+| `TAX-ISD` | Motor Sucesiones y Donaciones | Sucesiones, donaciones, reducciones, bonificaciones y cuota | `sucesiones-donaciones.js`, `premium-isd-calculate` |
+
+**Separación obligatoria:** Modelo 303 general y régimen simplificado son motores diferenciados, aunque ambos pertenezcan al dominio IVA. Modelo 100 y Modelo 130 también son motores distintos. Modelo 202 y la liquidación anual del Impuesto sobre Sociedades no se deben confundir.
+
+### 17.2 Área jurídica y de extranjería
+
+| Código canónico | Nombre oficial | Alcance |
+|---|---|---|
+| `LEGAL-IMM` | Motor de Extranjería e Inmigración | Orientación y tramitación guiada por procedimiento, nacionalidad, situación, vigencia y documentación |
+| `LEGAL-NORM` | Motor de normativa y vigencia | Fuentes oficiales, versiones normativas, fechas de entrada en vigor y trazabilidad |
+| `LEGAL-REVIEW` | Motor de revisión jurídica | Revisión asistida y escalado de expedientes; no sustituye aprobación profesional |
+
+Componentes actuales de Extranjería: `extranjeria-orientador.js`, `extranjeria-premium.js` y Edge Function `extranjeria-premium`. La función remota identificada como versión de despliegue 33 no equivale a versión funcional 33.
+
+### 17.3 Servicios de plataforma y motores transversales
+
+| Código canónico | Nombre oficial | Componentes actuales |
+|---|---|---|
+| `PLAT-AUTH` | Servicio de identidad, acceso y permisos | `premium-access`, controles de administración y autenticación |
+| `PLAT-DOC` | Servicio documental | `premium-document-upload.js`, `extract-premium-document`, `map-premium-document-fields` |
+| `PLAT-AI` | Asistente general de plataforma | `asistente-ia.js`, `itprf-site-assistant` |
+| `PLAT-AUDIT` | Auditoría y actividad | `site-activity`, registros de actividad y trazabilidad |
+| `PLAT-NOTIFY` | Notificaciones | `notify-owner` |
+| `PLAT-ADMIN` | Administración y moderación | `admin-moderation`, `owner-manage-member` |
+| `PLAT-VEH-DATA` | Servicio de consulta de datos de vehículos | `premium-itp-vehicle-lookup` |
+
+Los servicios de plataforma no deben contener reglas tributarias propias. Pueden proporcionar identidad, documentos, auditoría o datos a los motores, pero la decisión fiscal debe permanecer en el motor tributario responsable.
+
+### 17.4 Vigilancia normativa
+
+| Código canónico | Nombre oficial | Función remota identificada |
+|---|---|---|
+| `MON-BOE-303` | Monitor normativo BOE de Modelo 303 | `boe-modelo303-monitor` |
+| `MON-TAX-SOURCES` | Monitor de páginas tributarias oficiales | `official-tax-pages-monitor` |
+| `MON-LEGAL-NORM` | Monitor jurídico-normativo | `legal-normative-monitor` |
+
+Estas tres funciones están activas en Supabase, pero su fuente no se localizó en las rutas esperadas de `main` durante la revisión documentada. Sus nombres canónicos son etiquetas de inventario, no una orden de renombrado ni de redepliegue. Antes de asignarles propietario técnico definitivo hay que reconstruir la procedencia de su código.
+
+## 18. Convención de nombres técnicos
+
+### 18.1 Identidad estable
+
+Cada componente tendrá:
+- **Código canónico:** identificador estable, por ejemplo `TAX-IVA-303`.
+- **Nombre funcional:** etiqueta legible y única.
+- **Nombre de implementación:** ruta, archivo o Edge Function existente.
+- **Responsable:** equipo o agente que mantiene la lógica.
+- **Contrato:** entradas, salidas, errores y dependencias.
+- **Versión funcional:** SemVer, inicialmente `No declarada` hasta aprobación.
+- **Versión normativa:** territorio, ejercicio, fecha de vigencia y fuente oficial.
+- **Revisión técnica:** SHA del commit y huella del artefacto desplegado cuando exista.
+- **Estado:** propuesto, en desarrollo, en revisión, validado, desplegado o retirado.
+
+### 18.2 Convención de rutas y símbolos para nuevas piezas
+
+- Archivos de dominio: `<dominio>-<materia>-<modelo>-<capa>.ts` o `.js`, en minúsculas y kebab-case.
+- Edge Functions: nombres orientados a acción y dominio, por ejemplo `tax-iva-303-calculate`, solo para funciones nuevas o tras migración compatible.
+- Tipos y contratos compartidos: `<dominio>-<materia>.types.ts` y `<dominio>-<materia>.contract.ts`.
+- Pruebas: `<nombre>.test.ts` o `<nombre>_test.ts`, manteniendo una sola convención por paquete cuando sea viable.
+- Constantes normativas: identificadas por territorio y ejercicio; nunca ocultar el año fiscal dentro de una versión de software.
+- Evitar nombres ambiguos como `server`, `premium`, `new`, `final`, `v2` o `copy` como única identidad del motor.
+
+Los nombres actuales se conservan como **alias de compatibilidad** hasta que exista plan de migración, búsqueda de todas las referencias, pruebas de contrato y autorización de despliegue.
+
+## 19. Arquitectura y límites de responsabilidad
+
+Se establece la siguiente separación lógica:
+
+1. **Presentación:** formularios, asistentes visuales, resultados y accesibilidad. No decide reglas fiscales.
+2. **Orquestación/API:** autentica, valida el contrato, llama al motor adecuado y normaliza errores. No duplica cálculos.
+3. **Dominio:** contiene reglas, fórmulas, límites, redondeos y decisiones del impuesto o procedimiento.
+4. **Normativa/datos:** mantiene tablas, fuentes, vigencias, territorios y trazabilidad de la regla aplicada.
+5. **Infraestructura común:** identidad, permisos, documentos, auditoría, notificaciones y observabilidad.
+6. **Pruebas y control:** pruebas unitarias, integración, regresión, seguridad y evidencia de publicación.
+
+Una regla fiscal debe tener una única fuente de verdad. Si existe versión gratuita y prémium, ambas deben reutilizar el mismo núcleo de dominio siempre que el alcance funcional lo permita; las diferencias de acceso o presentación no pueden alterar silenciosamente el cálculo.
+
+## 20. Órdenes técnicas para los responsables de motores
+
+Estas órdenes son el estándar de trabajo para nuevas entregas y revisiones. No autorizan cambios en producción ni renombrados masivos.
+
+1. Identificar el motor por su código canónico y declarar el responsable técnico.
+2. Enumerar archivos, funciones remotas, tablas y dependencias que realmente utiliza.
+3. Declarar por separado versión funcional, versión normativa, revisión Git y contador de despliegue.
+4. Documentar entradas, salidas, errores, permisos y límites del contrato.
+5. Separar interfaz, API y núcleo de cálculo; eliminar duplicación de reglas mediante refactorización controlada y pruebas.
+6. Para cada regla normativa, registrar territorio, ejercicio, fecha de vigencia, artículo/disposición y URL oficial.
+7. Crear pruebas reproducibles: caso normal, mínimo, máximo, frontera temporal, territorio, valores nulos/incorrectos, redondeos y regresiones.
+8. No reutilizar porcentajes, umbrales o tablas de otro ejercicio sin comprobar vigencia.
+9. No incluir secretos, claves de servicio ni tokens en cliente, logs o repositorio.
+10. No cambiar nombres públicos, rutas, contratos ni tablas sin plan de compatibilidad y análisis de impacto.
+11. No declarar validado un motor por superar únicamente compilación o lint; se requieren pruebas de dominio y revisión normativa.
+12. Entregar evidencia: commit, archivos afectados, pruebas ejecutadas y resultado, fuentes oficiales, limitaciones y riesgos abiertos.
+
+## 21. Matriz de estados y criterio de aceptación
+
+| Estado | Significado | Evidencia mínima |
+|---|---|---|
+| Propuesto | Clasificación o alcance definido, no implementado | Ficha y responsable pendiente/asignado |
+| En desarrollo | Cambios en curso | Rama y alcance identificados |
+| En revisión | Implementación presentada | Diff revisable y pruebas adjuntas |
+| Validado técnicamente | Contratos, seguridad y pruebas técnicas superadas | CI y pruebas reproducibles |
+| Validado normativamente | Reglas cotejadas con fuentes oficiales vigentes | Matriz normativa revisada |
+| Desplegado | Artefacto activo en entorno identificado | ID/versión de despliegue y huella |
+| Retirado | Ya no debe recibir tráfico ni ser mantenido | Migración, sustituto y retirada acreditados |
+
+Un motor solo podrá figurar como **validado integralmente** cuando tenga validación técnica y normativa, además de despliegue identificado si se presenta como disponible en producción.
+
+## 22. Orden de ejecución de la normalización
+
+1. **Fase A — Inventario y propiedad:** asignar código canónico, responsable y lista de componentes por motor.
+2. **Fase B — Contratos:** documentar entradas, salidas, errores, permisos y dependencias.
+3. **Fase C — Fuentes normativas:** fijar territorio, ejercicio y fechas de vigencia.
+4. **Fase D — Pruebas:** completar matriz de casos y regresiones por motor.
+5. **Fase E — Versionado:** aprobar primera versión SemVer a partir de evidencia real.
+6. **Fase F — Migración de nombres:** solo si aporta valor, con alias, compatibilidad, pruebas y despliegue controlado.
+
+**Prioridad de control:** primero conciliar los tres monitores desplegados sin fuente localizada; después completar fichas y contratos de los motores fiscales principales; a continuación Extranjería y los servicios transversales. No iniciar renombrados masivos antes de cerrar las fases A–D.
+
+## 23. Límites de esta orden
+
+- Esta clasificación establece nombres canónicos y responsabilidades lógicas; no afirma que la arquitectura actual ya esté separada de esa forma.
+- No se asignan versiones SemVer retrospectivas.
+- No se cambian archivos, imports, rutas, nombres de Edge Functions, tablas, permisos ni secretos como consecuencia automática de esta documentación.
+- No se fusiona el PR ni se despliega a producción por el hecho de documentar el estándar.
+- Las asignaciones nominales de responsables quedan pendientes de confirmación; no se atribuye trabajo a agentes concretos sin evidencia.
