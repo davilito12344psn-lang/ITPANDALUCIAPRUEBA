@@ -185,3 +185,43 @@ Deno.test("Aragón aplica el 50 % familiar sobre cuota y no lo acumula con otros
   assert(source.includes("No se acumula con otras bonificaciones autonómicas de TPO."),
     "La respuesta debe advertir la incompatibilidad con otras bonificaciones autonómicas de TPO.");
 });
+
+
+Deno.test("Aragón admite extracción documental y mapea solo datos objetivos de vivienda", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const upload = await Deno.readTextFile(new URL("../../../../premium-document-upload.js", import.meta.url));
+  assert(mapper.includes('body.form !== "itp-vivienda-andalucia" && body.form !== "itp-vivienda-aragon"'),
+    "El servicio de mapeo debe aceptar el formulario documental de Aragón sin alterar Andalucía.");
+  for (const field of [
+    "house-premium-aragon-family-income",
+    "house-premium-aragon-family-extra",
+    "house-premium-aragon-prior-home-sale-date",
+    "house-premium-aragon-new-useful-area",
+    "house-premium-aragon-prior-surface",
+    "house-premium-aragon-complex-annexes",
+  ]) {
+    assert(mapper.includes(`fieldId: "${field}"`), `El extractor debe poder reconocer el campo objetivo ${field}.`);
+    assert(upload.includes(`"${field}"`), `La interfaz debe admitir el traslado del campo ${field}.`);
+  }
+  assert(upload.includes('housingSupported=["andalucia","aragon"].includes(housingRegion)'),
+    "La carga documental debe activar el mapeo para Aragón y Andalucía.");
+  assert(upload.includes("if(hasValue&&!untouched)"),
+    "Los datos ya introducidos por la persona usuaria nunca deben sobrescribirse.");
+});
+
+Deno.test("Aragón no activa automáticamente requisitos personales ni compromisos fiscales desde documentos", async () => {
+  const mapper = await Deno.readTextFile(new URL("../../map-premium-document-fields/index.ts", import.meta.url));
+  const upload = await Deno.readTextFile(new URL("../../../../premium-document-upload.js", import.meta.url));
+  for (const forbidden of [
+    "house-premium-aragon-family-title",
+    "house-premium-aragon-disability-proof",
+    "house-premium-aragon-vawg",
+    "house-premium-aragon-family-first-home",
+    "house-premium-residence-commitment",
+  ]) {
+    assert(!mapper.includes(`fieldId: "${forbidden}"`),
+      `El extractor no debe activar automáticamente el requisito ${forbidden}.`);
+  }
+  assert(upload.includes("No se marcan automáticamente la vivienda habitual, los compromisos personales"),
+    "La interfaz debe advertir que los requisitos personales y compromisos se confirman manualmente.");
+});
