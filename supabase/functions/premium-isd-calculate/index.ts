@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
-import { donationBonusEligible, calculateDonationForHabitualHomePurchase, calculateDonationOfHabitualHome } from "./donation-rules.ts";
+import { donationBonusEligible, calculateDonationForHabitualHomePurchase, calculateDonationOfHabitualHome, calculateDonationForBusinessCreationExpansion } from "./donation-rules.ts";
 import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
 import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
 import { calculateAccumulatedTax } from "./accumulation.ts";
@@ -147,6 +147,28 @@ Deno.serve(async(req:Request)=>{
     if(!housingProperty.eligible)throw new Error("No se cumplen todos los requisitos declarados del artículo 33 o se ha superado el límite agregado. Revisa los datos y la documentación de la reducción por vivienda habitual.");
     reduction=housingProperty.reductionCents;
     reason="Reducción del 99% por donación de vivienda habitual a descendiente (artículo 33 Ley 5/2021), sujeta a comprobación documental.";
+   }
+   if(x.giftBusinessCreation===true){
+    if(x.giftHousingPurchase===true||x.giftHousingProperty===true)throw new Error("Selecciona solo un beneficio especial por donación para esta operación.");
+    if(x.giftCash!==true||x.giftArt12===true)throw new Error("La reducción del artículo 34 exige una donación de dinero.");
+    if(group==="IV")throw new Error("La reducción del artículo 34 exige donante comprendido en grupos I, II o III.");
+    if(x.publicDeed!==true)throw new Error("La reducción del artículo 34 exige escritura pública con destino exclusivo del dinero.");
+    const business=calculateDonationForBusinessCreationExpansion({
+     date,
+     donationCents:gift,
+     taxableBaseCents:base,
+     priorQualifiedBaseCents:n(x.businessDonationPriorBase,"donaciones anteriores para el límite de empresa"),
+     donorRelationshipGroup:group as "I"|"II"|"III"|"IV",
+     amountAppliedExclusivelyToBusinessCents:n(x.businessDonationAppliedAmount,"importe aplicado a la empresa o negocio"),
+     businessManagementAndDirectionInAndalusia:x.businessDonationManagementAndalusia===true,
+     managementAndDirectionMaintainedForThreeYears:x.businessDonationMaintenanceThreeYears===true,
+     businessEstablishedOrExpandedDate:typeof x.businessDonationEstablishmentDate==="string"?x.businessDonationEstablishmentDate:"",
+     publicDeedExpresslyStatesExclusiveBusinessPurpose:x.businessDonationDeedExclusivePurpose===true,
+     businessNotPrimarilyAssetManagement:x.businessDonationNotAssetManagement===true,
+    });
+    if(!business.eligible)throw new Error("No se cumplen todos los requisitos declarados del artículo 34 o se ha superado el límite agregado. Revisa los datos y la documentación de la reducción por empresa o negocio.");
+    reduction=business.reductionCents;
+    reason="Reducción del 99% por donación de dinero para constituir o ampliar empresa o negocio (artículo 34 Ley 5/2021), sujeta a comprobación documental.";
    }
   }
   const taxable=operation==="inheritance"?inheritanceTaxable:(base>reduction?base-reduction:0n),gross=operation==="inheritance"?inheritanceGross:tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=operation==="inheritance"?null:Number(coefficientTenths)/10;
