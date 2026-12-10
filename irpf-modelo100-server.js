@@ -58,7 +58,7 @@
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
         gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos"),
-        andaluciaLegalDefense: num("andalucia-defensa"), andaluciaLegalDefenseEligible: $("andalucia-defensa-ok")?.checked === true,
+        legalDefenseExpenses: num("gastos-defensa-laboral"), legalDefenseEligible: $("gastos-defensa-laboral-ok")?.checked === true,
         andaluciaEcologicalDonations: num("andalucia-ecologico"), andaluciaEcologicalDonationEligible: $("andalucia-ecologico-ok")?.checked === true,
         andaluciaSportExpenses: num("andalucia-deporte"), andaluciaSportEligible: $("andalucia-deporte-ok")?.checked === true,
         andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true
@@ -81,6 +81,7 @@
       const lines = [
         ["Rendimiento íntegro del trabajo", result.salary],
         ["Seguridad Social deducible", -result.socialSecurity],
+        ["Gastos de defensa jurídica deducibles art. 19 LIRPF", -result.stateLegalDefenseExpense],
         ["Otros gastos art. 19.2.f LIRPF", -result.otherExpenses],
         ["Rendimiento neto del trabajo", result.net],
         ["Reducción art. 20 LIRPF", -result.reduction],
