@@ -2,7 +2,7 @@
 
 Fecha de auditoría inicial: 10/12/2026  
 Rama de trabajo: `feature/irpf-modelo100-ccaa-audit`  
-Versión de los motores IRPF Básico/Premium: 1.0.122
+Versión de los motores IRPF Básico/Premium: 1.0.128
 Versionado automático: el flujo de GitHub incrementa el parche semántico en cada push de esta rama, sincroniza Basic/Premium/Edge y los parámetros de caché, y ejecuta pruebas y type-check antes de confirmar el cambio. El cliente Premium y la Edge Function verifican la misma versión y bloquean cálculos si no coincide. No se realiza despliegue automático.
 Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2; Modelo D-100 oficial y normativa estatal/autonómica aplicable.
 
