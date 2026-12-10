@@ -98,6 +98,30 @@ function extractFields(text: string): MappedField[] {
 
   // Los documentos personales nunca activan automáticamente requisitos o beneficios fiscales.
 
+
+  // Aragón: importes y datos objetivos propios de la bonificación por familia numerosa.
+  // Los documentos nunca activan por sí solos títulos, discapacidad, violencia de género,
+  // vivienda habitual ni compromisos de residencia.
+  addAmount("house-premium-aragon-family-income", "Renta familiar computable para Aragón", /renta\\s+familiar\\s+computable[^\\d\\n]{0,55}([\\d][\\d., \\t]*\\d|\\d)\\s*(?:€|eur)?/i, 0.94);
+  addAmount("house-premium-aragon-family-extra", "Hijos que exceden el mínimo legal de familia numerosa", /hijos?\\s+(?:que\\s+)?exceden?\\s+(?:del\\s+)?(?:mínimo|minimo)\\s+(?:legal|exigido)[^\\d\\n]{0,25}(\\d{1,2})/i, 0.92);
+  addAmount("house-premium-aragon-new-useful-area", "Superficie útil de la nueva vivienda (m²)", /superficie\\s+útil\\s+(?:de\\s+)?(?:la\\s+)?(?:nueva\\s+)?vivienda[^\\d\\n]{0,35}([\\d][\\d., \\t]*\\d|\\d)\\s*(?:m2|m²)/i, 0.94);
+  addAmount("house-premium-aragon-prior-surface", "Superficie útil de la vivienda habitual anterior (m²)", /superficie\\s+útil\\s+(?:de\\s+)?(?:la\\s+)?(?:vivienda|casa)\\s+(?:habitual\\s+)?anterior[^\\d\\n]{0,35}([\\d][\\d., \\t]*\\d|\\d)\\s*(?:m2|m²)/i, 0.94);
+
+  const priorSaleMatch = /fecha\\s+(?:de\\s+)?venta\\s+(?:de\\s+)?(?:la\\s+)?vivienda\\s+(?:habitual\\s+)?anterior[^\\d\\n]{0,25}(\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{4})/i.exec(text);
+  if (priorSaleMatch) {
+    const parts = priorSaleMatch[1].split(/[\\/.-]/);
+    const iso = `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+    const parsed = new Date(iso + "T12:00:00Z");
+    if (!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso) {
+      fields.push({ fieldId: "house-premium-aragon-prior-home-sale-date", label: "Fecha de venta de la vivienda habitual anterior", value: iso, confidence: 0.94, evidence: priorSaleMatch[0].trim().slice(0, 220) });
+    }
+  }
+
+  const complexAnnexMatch = /(?:más\\s+de\\s+dos|mas\\s+de\\s+dos|3|tres)\\s+(?:plazas?\\s+de\\s+garaje|garajes?)(?:[^\\n]{0,80}(?:separad[oa]s?|no\\s+se\\s+adquieren\\s+conjuntamente|edificios?\\s+distintos))?/i.exec(text);
+  if (complexAnnexMatch) {
+    fields.push({ fieldId: "house-premium-aragon-complex-annexes", label: "Anejos complejos que requieren desglose", value: "true", confidence: 0.90, evidence: complexAnnexMatch[0].trim().slice(0, 220) });
+  }
+
   const unique = new Map<string, MappedField>();
   for (const field of fields) {
     const current = unique.get(field.fieldId);
@@ -143,7 +167,7 @@ Deno.serve(async (req: Request) => {
 
   let body: { form?: string; text?: string };
   try { body = await req.json(); } catch { return respond({ error: "Invalid JSON" }, 400); }
-  if (body.form !== "itp-vivienda-andalucia") return respond({ error: "Unsupported document form" }, 400);
+  if (body.form !== "itp-vivienda-andalucia" && body.form !== "itp-vivienda-aragon") return respond({ error: "Unsupported document form" }, 400);
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > 30000) return respond({ error: "Document text is empty or exceeds 30,000 characters" }, 400);
 
