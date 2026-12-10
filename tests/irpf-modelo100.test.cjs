@@ -1344,3 +1344,26 @@ test("Asturias 2025: formación cualificada I+D, límite 2.000 € y casilla 155
   assert.equal(deduction(1250, true), 1250);
   assert.equal(deduction(2400, false), 0);
 });
+
+
+test("Asturias 2025: traslado laboral, porcentajes, años e incompatibilidad", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasMoveDeduction=community==="Asturias"&&asturiasMoveEligible\?round2\(Math\.min\(asturiasMoveExpenses\*\.15,asturiasMoveQualified\?2000:1000\)\):0/);
+  assert.match(edge, /modelo100Boxes\["0689"\]=asturiasMoveDeduction/);
+  assert.match(edge, /asturiasMoveYear<2022\|\|asturiasMoveYear>2025/);
+  assert.match(edge, /asturiasMoveQualified&&asturiasTrainingExpenses>0/);
+  assert.match(client, /asturiasMoveExpenses: num\("asturias-move-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasMoveDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-move-year"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-move-year"/);
+  assert.match(basic, /asturiasMoveDeduction=community==="Asturias"&&asturiasMoveEligible/);
+  const deduction = (expenses, qualified) => Math.min(expenses * .15, qualified ? 2000 : 1000);
+  assert.equal(deduction(5000, false), 750);
+  assert.equal(deduction(10000, false), 1000);
+  assert.equal(deduction(10000, true), 1500);
+  assert.equal(deduction(20000, true), 2000);
+});
