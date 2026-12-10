@@ -19,6 +19,7 @@ Deno.test("CLM: el 6 % requiere todos los requisitos comunes y no solo primera v
   assert(engine.includes('use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment'), "Debe exigir vivienda habitual, primera adquisición, ausencia de vivienda habitual previa y compromiso de residencia.");
   assert(engine.includes('propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk'), "Debe exigir valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada y regla de valoración.");
   assert(engine.includes("indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €"), "La ausencia del valor íntegro debe detener el cálculo CLM de primera vivienda.");
+  assert(engine.includes('if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))'), "El servidor debe rechazar un valor íntegro ausente, negativo o fuera de rango.");
   assert(engine.includes("tax=base*.06"), "El tipo ordinario reducido debe ser del 6 %.");
 });
 
