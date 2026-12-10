@@ -135,6 +135,14 @@ if not pdf_candidates:
     sys.exit(4)
 
 label, pdf_url = pdf_candidates[0]
+elm_csv_url = "https://datosabiertos.jcyl.es/web/jcyl/risp/es/sector-publico/entidades-locales-menores/1284278802557.csv"
+municipality_csv_url = "https://datosabiertos.jcyl.es/web/jcyl/risp/es/sector-publico/municipios/1284278782067.csv"
+elm_csv = get(elm_csv_url)
+municipality_csv = get(municipality_csv_url)
+elm_csv_path = OUT / "junta-entities-minor.csv"
+municipality_csv_path = OUT / "junta-municipalities.csv"
+elm_csv_path.write_bytes(elm_csv)
+municipality_csv_path.write_bytes(municipality_csv)
 pdf_bytes = get(pdf_url)
 pdf_path = OUT / "junta-rural-excluded-2026.pdf"
 pdf_path.write_bytes(pdf_bytes)
@@ -150,6 +158,12 @@ metadata = {
     "pdf_bytes": len(pdf_bytes),
     "pdf_sha256": hashlib.sha256(pdf_bytes).hexdigest(),
     "extracted_text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    "official_elm_csv": elm_csv_url,
+    "elm_csv_bytes": len(elm_csv),
+    "elm_csv_sha256": hashlib.sha256(elm_csv).hexdigest(),
+    "official_municipality_csv": municipality_csv_url,
+    "municipality_csv_bytes": len(municipality_csv),
+    "municipality_csv_sha256": hashlib.sha256(municipality_csv).hexdigest(),
     "automatically_classified": False,
 }
 (OUT / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
