@@ -82,5 +82,6 @@ Los artículos 28, 29 y 30, así como los artículos 32 ter, 32 quáter, 32 quin
 - La normativa se evalúa según la fecha de devengo.
 - Los límites se comparan sin redondear previamente el valor del inmueble.
 - La base liquidable y el valor íntegro del inmueble son magnitudes distintas.
+- En adquisiciones parciales, el valor íntegro del inmueble usado para seleccionar el tramo no puede ser inferior a la base imponible declarada para la participación adquirida; si los importes introducidos son incoherentes, el servidor detiene el cálculo y solicita corregirlos.
 - No se conceden tipos reducidos por una mera declaración no acreditada.
 - Ante falta de datos, contradicción o supuesto especial no automatizado, se detiene el cálculo de ese beneficio y se informa de la revisión necesaria.
