@@ -113,7 +113,8 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
-- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.\n- Base imponible general del IRPF de los adquirentes para verificar el límite de renta del art. 35; la base del ahorro no se suma para este límite (art. 38.2).
+- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.
+- Base imponible general del IRPF de los adquirentes para verificar el límite de renta del art. 35; la base del ahorro no se suma para este límite (art. 38.2).
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
@@ -186,7 +187,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble.
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 19 pruebas superadas en la ejecución #77 del workflow propio.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 19 pruebas superadas en la ejecución #77; se añade una regresión específica para el art. 35, pendiente de CI del workflow propio.
 
 **Límites actuales:** GitHub Actions #77 completó correctamente la comprobación TypeScript y las 19 pruebas, con 0 fallos. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
