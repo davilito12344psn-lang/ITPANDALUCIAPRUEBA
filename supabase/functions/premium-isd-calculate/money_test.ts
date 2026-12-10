@@ -8,9 +8,13 @@ function assertEquals(actual: unknown, expected: unknown, label: string) {
 
 Deno.test("decimal to cents conversion", () => {
   assertEquals(n(0.01, "test"), 1n, "0.01 EUR");
+  assertEquals(n(0.005, "test"), 1n, "half-cent rounds up");
   assertEquals(n(5000.01, "test"), 500001n, "5,000.01 EUR");
   assertEquals(n(1.234e2, "test"), 12340n, "scientific notation");
   assertEquals(n(1.239e-2, "test"), 1n, "sub-cent half-up rounding");
+  let rejected = false;
+  try { n(-0.01, "test"); } catch { rejected = true; }
+  assertEquals(rejected, true, "negative amount rejected");
 });
 
 Deno.test("Andalusian tariff thresholds", () => {
@@ -41,4 +45,16 @@ Deno.test("individual share and coefficients use integer cents", () => {
   const beforeBonus = divRound(gross * 15n, 10n);
   assertEquals(asEuros(beforeBonus), 960, "1.5 coefficient");
   assertEquals(asEuros(divRound(beforeBonus, 100n)), 9.6, "99 percent bonus");
+});
+
+Deno.test("tariff remains monotonic around every bracket boundary", () => {
+  const boundaries = [8000, 15000, 30000, 50000, 70000, 100000, 150000, 200000, 400000, 800000];
+  for (const boundary of boundaries) {
+    const below = tariff(n(Number((boundary - 0.01).toFixed(2)), "below"));
+    const at = tariff(n(boundary, "at"));
+    const above = tariff(n(Number((boundary + 0.01).toFixed(2)), "above"));
+    if (!(below <= at && at <= above)) {
+      throw new Error("Non-monotonic tariff at " + boundary);
+    }
+  }
 });
