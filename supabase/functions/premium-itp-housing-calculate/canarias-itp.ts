@@ -46,6 +46,8 @@ export interface CanariasArt35AgeInputCheck {
 export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputCheck): boolean {
   const familyLimit = 46455 + 18200 * x.canariasFamilyExtra;
   const dependentLimit = 46455 + 6825 * x.canariasMinimumFamily;
+  const art35IncomeLimit = dependentLimit;
+  const generalIncomeAlreadyOverLimit = x.canariasIncome >= 0 && x.canariasIncome > art35IncomeLimit;
   const familyBenefitApplies = x.profile === "family" && x.canariasFamilyTitle &&
     x.canariasIncome >= 0 && x.canariasIncome <= familyLimit;
   const disabilityBenefitApplies = x.profile === "disability65" && x.canariasDisabilityProof &&
@@ -54,7 +56,8 @@ export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputChec
     x.canariasIncome >= 0 && x.canariasIncome <= dependentLimit;
   const vpoBenefitApplies = x.profile === "vpo" && x.canariasVpoCertificate && x.canariasFirstHome;
   return x.fivePercentPossible && x.canariasFirstHome && x.canariasNoOtherProperty && !x.canariasVawg &&
-    !familyBenefitApplies && !disabilityBenefitApplies && !singleParentBenefitApplies && !vpoBenefitApplies;
+    !familyBenefitApplies && !disabilityBenefitApplies && !singleParentBenefitApplies && !vpoBenefitApplies &&
+    !generalIncomeAlreadyOverLimit;
 }
 
 export interface CanariasHousingResult {
