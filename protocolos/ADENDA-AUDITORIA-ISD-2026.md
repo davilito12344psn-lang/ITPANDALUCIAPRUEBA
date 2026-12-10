@@ -823,3 +823,64 @@ La base liquidable anterior es una declaración introducida por el usuario y no 
 Se conserva un bloqueo específico cuando una operación histórica coincidente tiene la misma fecha natural que la adquisición actual. El formulario no recoge hora ni minuto, por lo que no permite demostrar si la operación anterior precedió al devengo actual. La Edge Function y el simulador gratuito rechazan ese caso para revisión individual.
 
 Los resultados acumulados muestran la base liquidable teórica, la cuota tributaria teórica y el tipo medio efectivo aplicado, además de la cuota calculada sobre la base liquidable actual. Esto permite reconciliar el cálculo con el esquema publicado por la Agencia Tributaria de Andalucía.
+
+
+
+## 46. Cierre del CI de acumulación y siguiente bloque de reducciones especiales
+
+### 46.1 Resultado comprobado del workflow
+
+El workflow **ISD isolated tests**, ejecución **106**, ha finalizado con estado `completed` y conclusión `success` para el commit:
+
+`689dcfdc643d8c5ded81fa0a6645e12972ffb992`
+
+La ejecución incluyó y superó:
+- `node --check sucesiones-donaciones.js` — validación de sintaxis del cliente.
+- `deno check` de la Edge Function Premium.
+- Suite de pruebas unitarias ISD, incluida la acumulación del artículo 30 LISD.
+
+Job: `Deno unit tests (ISD only)`, conclusión `success`.  
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48489764707
+
+Este resultado acredita únicamente los controles automatizados ejecutados en ese commit. No acredita todavía pruebas de navegador, integración desplegada, revisión documental ni validación de todos los supuestos jurídicos. No se ha desplegado ni fusionado la rama.
+
+### 46.2 Reducción por discapacidad en adquisiciones mortis causa: regla confirmada y brecha del motor
+
+El contraste con la información vigente de la Agencia Tributaria de Andalucía y la Ley 5/2021 confirma, para fallecimientos desde el 1 de enero de 2022, una mejora autonómica de la reducción estatal por discapacidad:
+- 250.000 € para grado igual o superior al 33 % e inferior al 65 %.
+- 500.000 € para grado igual o superior al 65 %.
+- Es compatible con la mejora por parentesco del artículo 28 de la Ley 5/2021.
+- Se aplica con independencia del grupo de parentesco y del patrimonio preexistente, siempre que se acredite la condición legal de discapacidad y el grado exigido.
+
+Por tanto, el límite de reducción personal por parentesco y la reducción por discapacidad son conceptos distintos y acumulables cuando concurran sus requisitos. No debe sustituirse una por otra ni incluir la discapacidad como simple incremento del límite de parentesco.
+
+**Brecha detectada:** el motor actual mantiene una reducción ordinaria por parentesco (1.000.000 € en grupos I/II; 10.000 € en grupo III) pero no modela la reducción por discapacidad. La interfaz y el servidor bloquean actualmente el supuesto cuando se declara discapacidad. Ese bloqueo es conservador y debe mantenerse hasta que exista captura individual por heredero, grado acreditado y reglas de compatibilidad. No se debe retirar el bloqueo mediante una casilla genérica.
+
+### 46.3 Especificación obligatoria antes de habilitar el cálculo
+
+La futura implementación debe:
+1. Capturar discapacidad por cada heredero, no como dato global de la herencia.
+2. Capturar el grado en intervalos jurídicos inequívocos: inferior al 33 %, desde 33 % hasta menos de 65 %, y desde 65 %.
+3. Distinguir reconocimiento/acreditación y fecha de efectos a la fecha del devengo; una declaración del usuario no equivale a prueba.
+4. Aplicar 250.000 € o 500.000 € únicamente cuando se cumpla el umbral legal y la condición esté acreditada.
+5. Mantener separada y compatible la reducción por parentesco, con el límite conjunto de la adquisición individual.
+6. Aplicar cada reducción en la base imponible del heredero correspondiente, antes de calcular tarifa, coeficiente, tipo medio por acumulación y bonificación, respetando la secuencia legal.
+7. Definir expresamente qué ocurre con adquisiciones acumuladas y reducciones de operaciones anteriores; no reutilizar automáticamente la reducción de discapacidad actual en bases históricas sin respaldo normativo.
+8. Replicar la regla en el motor gratuito y en Premium, con tests de frontera al 32,99 %, 33 %, 64,99 % y 65 %, compatibilidad con los grupos I–IV, topes por adquisición y redondeo en céntimos.
+9. Mantener bloqueado el supuesto si no se aporta información suficiente o si concurre otra reducción especial aún no modelada.
+
+### 46.4 Otras reducciones especiales: orden de implementación
+
+- **Vivienda habitual:** 99 % en Andalucía para beneficiarios y supuestos legalmente habilitados; revisar parentesco/equiparación, colateral mayor de 65 años y convivencia, mantenimiento de tres años, porcentaje atribuible al causante y límite estatal de valor/base. No calcular sobre el valor total del inmueble si solo una parte pertenecía al causante.
+- **Empresa individual y negocio profesional:** mejora del 99 % y requisitos de actividad habitual, personal y directa, parentesco/equiparaciones y situaciones de jubilación/incapacidad; verificar bienes afectos, exclusiones y mantenimiento.
+- **Participaciones en entidades:** modelar participación individual/familiar, funciones de dirección y remuneración cuando procedan, activos afectos y no afectos, beneficios no distribuidos, alcance de parentesco y mantenimiento de los bienes adquiridos. No usar una simple casilla de “empresa familiar”.
+- **Explotaciones agrarias:** desde 2022 quedan integradas en el tratamiento de empresa/negocio previsto por la Ley 5/2021 en Andalucía; las referencias antiguas a una reducción autonómica agraria independiente no deben aplicarse sin controlar la fecha del devengo.
+- **Donaciones para vivienda o constitución/ampliación de negocio:** son beneficios inter vivos propios con requisitos y límites específicos; no deben mezclarse con las reducciones mortis causa.
+
+### 46.5 Fuentes oficiales de contraste
+
+- ATRIAN, beneficios fiscales en sucesiones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-sucesiones/beneficios.html
+- Ley 5/2021, de Tributos Cedidos de Andalucía, texto consolidado: https://www.boe.es/eli/es-an/l/2021/10/20/5/con
+- Junta de Andalucía, información general del ISD: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-sucesiones.html
+
+**Estado:** CI del bloque de acumulación cerrado satisfactoriamente. La discapacidad y las restantes reducciones especiales siguen bloqueadas en el motor hasta implementar y probar su captura individual y requisitos completos. Sin merge ni despliegue.
