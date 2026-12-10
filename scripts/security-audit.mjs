@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { moneyToCents,centsToMoney,percentOfCents,microCompanyQuotaCents,ratioOfCents } from "../sociedades-money.mjs";
+import { moneyToCents,centsToMoney,percentOfCents,microCompanyQuotaCents,ratioOfCents } from "../supabase/functions/shared/sociedades-money.mjs";
 
 const root = process.cwd();
 const errors = [];
