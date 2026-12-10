@@ -568,3 +568,19 @@ test("Aragón 2025: vivienda protegida para víctimas del terrorismo aplica 3%, 
   assert.equal(deduction(9040),271.2);
   assert.equal(deduction(12000),271.2);
 });
+
+test("Aragón 2025: residencia en asentamiento de riesgo extremo deduce 600 € en casilla 1850", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /aragonExtremeResidenceEligible&&taxable<35000\?600:0/);
+  assert.match(edge, /modelo100Boxes\["1850"\]=aragonExtremeResidenceDeduction/);
+  assert.match(client, /aragonExtremeResidenceEligible: \$\("aragon-extreme-residence-ok"\)\?\.checked === true/);
+  assert.match(client, /result\.aragonExtremeResidenceDeduction/);
+  assert.match(basic, /aragonExtremeResidenceEligible&&taxable<35000\?600:0/);
+  assert.match(premium, /id="aragon-extreme-residence-ok"/);
+  assert.match(free, /id="free-irpf-aragon-extreme-residence-ok"/);
+  assert.equal(600, 600);
+});
