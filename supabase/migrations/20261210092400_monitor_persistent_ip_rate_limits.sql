@@ -57,14 +57,3 @@ $$;
 revoke all on function public.consume_monitor_rate_limit(text, text, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_monitor_rate_limit(text, text, integer, integer) to service_role;
 
--- STAGING ONLY: never copy this deny-all stub to production.
-create or replace function public.verify_boe_modelo303_monitor_token(p_token text)
-returns boolean
-language sql
-security definer
-set search_path = ''
-as $function$
-  select false;
-$function$;
-revoke all on function public.verify_boe_modelo303_monitor_token(text) from public, anon, authenticated;
-grant execute on function public.verify_boe_modelo303_monitor_token(text) to service_role;
