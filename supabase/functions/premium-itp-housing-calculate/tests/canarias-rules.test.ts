@@ -190,6 +190,7 @@ Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro benefic
     canariasFamilyExtra: 0,
     canariasIncome: 40000,
     canariasArt35GeneralIncome: 40000,
+    canariasBonusAge: -1,
     canariasMinimumFamily: 0,
     canariasDisabilityProof: true,
     canariasSingleParentTitle: true,
@@ -200,6 +201,8 @@ Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro benefic
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "singleParent" }), "El 1 % monoparental sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "vpo" }), "El 0 % VPO sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none" }), "Cuando no aplica otro beneficio, debe comprobarse la edad y, en su caso, la renta del art. 35.");
+  assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasBonusAge: 40 }), "A los 40 años todavía debe comprobarse la renta del art. 35.");
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasBonusAge: 41, canariasArt35GeneralIncome: -1 }), "Con más de 40 años no debe exigir la base del ahorro porque ya no puede aplicarse la bonificación por edad.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "family", canariasIncome: 80000, canariasArt35GeneralIncome: 40000 }), "Si la renta del grupo familiar no permite el 1 %, el art. 35 debe comprobarse con la base general del conjunto de adquirentes.");
   assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 0 }), "Si la base general por sí sola supera el límite del art. 35, no debe pedir edad ni base del ahorro.");
   assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none", canariasArt35GeneralIncome: 50000, canariasMinimumFamily: 1 }), "Si el mínimo familiar eleva el límite por encima de la base general, sí debe comprobar la edad y la base del ahorro.");
