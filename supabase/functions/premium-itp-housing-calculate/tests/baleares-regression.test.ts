@@ -35,3 +35,7 @@ Deno.test("Baleares: la simulación personal se realiza por sujeto pasivo", () =
   assert(engine.includes("balearicAllBuyers"),
     "El servidor debe comprobar la confirmación de cálculo individual.");
 });
+Deno.test("Baleares: VPL y VPO se distinguen y no se presume una exención TPO", () => {
+  assert(html.includes("VPL no es lo mismo que VPO"), "La interfaz debe distinguir vivienda de precio limitado y vivienda de protección oficial.");
+  assert(html.includes("no acredita por sí solo una exención de TPO en una reventa"), "La interfaz no debe aplicar una exención automática de VPO a una reventa.");
+});
