@@ -1,4 +1,4 @@
-# Control central de servicios y permisos — v1.3
+# Control central de servicios y permisos — v1.4
 
 ## Estado
 
@@ -82,6 +82,8 @@ La interfaz administrativa incluye una matriz comparativa de los servicios visib
 - Las páginas de Modelo 130, 303, 131/módulos, Sociedades, IRPF avanzado, Modelo 202, Sucesiones, ITP, Extranjería y herramientas agrarias llevan claves de servicio.
 - Los motores de cálculo y extracción documental principales consultan `puede_usar_servicio` en servidor. Las funciones Edge actualizadas se han desplegado en Supabase con verificación JWT.
 - Se retiró el permiso `anon` para ejecutar el RPC de permisos; el acceso público a las calculadoras básicas no depende de ese RPC.
+- Se comprobó que el propietario sin AAL2 queda como `registrado` para el motor de permisos y no puede usar servicios de pago; con AAL2 recupera los permisos de propietario.
+- Las funciones de administración y restauración sensibles exigen AAL2; el RPC de asignación de rangos solo admite `service_role`.
 
 ## Pendiente antes de publicación web
 
