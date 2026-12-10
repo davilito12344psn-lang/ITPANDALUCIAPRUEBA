@@ -18,7 +18,7 @@ async function request(name, init, expected) {
 const preflight = await request("CORS preflight", {
   method: "OPTIONS",
   headers: { Origin: origin, "Access-Control-Request-Method": "POST" }
-}, 204);
+}, 200);
 if (preflight.response.headers.get("access-control-allow-origin") !== origin) {
   throw new Error("CORS preflight did not return the configured origin.");
 }
