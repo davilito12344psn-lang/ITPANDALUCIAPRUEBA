@@ -66,6 +66,7 @@
     internationalWrap.hidden = internationalToggle.value !== 'yes';
   };
   if (internationalToggle) internationalToggle.addEventListener('change', updateInternationalVisibility);
+  if (internationalSelect) internationalSelect.addEventListener('change', () => renderInternationalGroup(true));
   updateInternationalVisibility();
 
   const internationalTasks = {
@@ -124,13 +125,18 @@
     }
   };
 
-  function renderInternationalGroup() {
+  function renderInternationalGroup(force = false) {
     if (!result || !internationalToggle) return;
     const groups = [...result.querySelectorAll('.wizard-group')];
     const generic = groups.find(group => /operaciones internacionales/i.test(group.querySelector('h4')?.textContent || ''));
-    if (!generic) return;
-    generic.remove();
-    if (internationalToggle.value !== 'yes') return;
+    const previous = result.querySelector('#wiz-international-generated');
+    if (!generic && !force) return;
+    if (generic) generic.remove();
+    if (previous) previous.remove();
+    if (internationalToggle.value !== 'yes') {
+      updateProgress();
+      return;
+    }
 
     const config = internationalTasks[internationalSelect?.value] || {
       title: 'Operaciones internacionales: clasificación pendiente',
@@ -142,6 +148,7 @@
     };
     const section = document.createElement('section');
     section.className = 'wizard-group';
+    section.id = 'wiz-international-generated';
     const heading = document.createElement('h4');
     heading.textContent = config.title;
     section.appendChild(heading);
