@@ -19,7 +19,9 @@ const regional={
 "Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]],
 "Región de Murcia":[[12450,.095],[20200,.112],[34000,.133],[60000,.179],[Infinity,.225]],
 "La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]],
-"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]],\n"Ceuta":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]],\n"Melilla":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]
+"Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]],
+"Ceuta":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]],
+"Melilla":[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[Infinity,.225]]
 };
 const regionalMinimum={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105,"Ceuta":5550,"Melilla":5550};
 const round2=value=>Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;
@@ -35,7 +37,10 @@ calc.addEventListener("click",()=>{
  const stateMinimum=Math.min(5550,taxable),regionMinimum=Math.min(regionalMinimum[community],taxable);
  const stateQuota=round2(Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state)));
  const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
- const gross=round2(stateQuota+regionalQuota),cityWork=$("free-irpf-city-work")?.checked===true;\n if(cityWork && community!=="Ceuta" && community!=="Melilla"){alert("La confirmación de trabajo realizado en Ceuta/Melilla solo puede utilizarse si resides en una de esas ciudades.");return;}\n const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&cityWork?round2(gross*.60):0;\n const balance=round2(gross-ceutaMelillaDeduction-withheld),box=$("free-irpf-result");
+ const gross=round2(stateQuota+regionalQuota),cityWork=$("free-irpf-city-work")?.checked===true;
+ if(cityWork && community!=="Ceuta" && community!=="Melilla"){alert("La confirmación de trabajo realizado en Ceuta/Melilla solo puede utilizarse si resides en una de esas ciudades.");return;}
+ const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&cityWork?round2(gross*.60):0;
+ const balance=round2(gross-ceutaMelillaDeduction-withheld),box=$("free-irpf-result");
  box.replaceChildren();
  const lines=[["Comunidad autónoma",community],["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Deducción por rentas obtenidas en Ceuta/Melilla", "−"+money(ceutaMelillaDeduction)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];
  for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}
