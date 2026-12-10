@@ -1,4 +1,5 @@
 name: ISD isolated tests
+# Keep the tax-engine regression suites isolated from unrelated modules.
 
 on:
   push:
