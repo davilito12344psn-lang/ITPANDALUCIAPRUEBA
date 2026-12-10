@@ -58,7 +58,7 @@
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
         gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos"),
-        legalDefenseInvoiceTotal: num("gastos-defensa-factura"), stateLegalDefenseExpense: num("gastos-defensa-estatal"), legalDefenseEligible: $("gastos-defensa-laboral-ok")?.checked === true, andaluciaLegalDefenseDeductionInput: num("andalucia-defensa-cuota"),
+        legalDefenseInvoiceTotal: num("gastos-defensa-factura"), stateLegalDefenseExpense: num("gastos-defensa-estatal"), legalDefenseEligible: $("gastos-defensa-laboral-ok")?.checked === true, andaluciaLegalDefenseDeductionInput: num("andalucia-defensa-cuota"), andaluciaLegalDefenseTypeEligible: $("andalucia-defensa-tipo-ok")?.checked === true,
         andaluciaEcologicalDonations: num("andalucia-ecologico"), andaluciaEcologicalDonationEligible: $("andalucia-ecologico-ok")?.checked === true,
         andaluciaSportExpenses: num("andalucia-deporte"), andaluciaSportEligible: $("andalucia-deporte-ok")?.checked === true,
         andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true
