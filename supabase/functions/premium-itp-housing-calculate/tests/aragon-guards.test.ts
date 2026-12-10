@@ -102,3 +102,40 @@ Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no a
     );
   }
 });
+
+
+Deno.test("Aragón verifica los importes exactos en los límites de la escala progresiva", () => {
+  const match = source.match(/function progressive\(base:number, brackets:\[number,number\]\[\]\) \{[^}]+\}/);
+  assert(Boolean(match), "Debe existir la función progresiva usada por el cálculo aragonés.");
+  const executable = match![0]
+    .replace("function progressive(base:number, brackets:[number,number][])", "function progressive(base, brackets)");
+  const progressive = new Function(`${executable}; return progressive;`)() as
+    (base: number, brackets: [number, number][]) => number;
+  const brackets: [number, number][] = [
+    [400000, .08], [450000, .085], [500000, .09], [750000, .095], [Infinity, .10],
+  ];
+  const cases: [number, number][] = [
+    [400000, 32000],
+    [450000, 36250],
+    [500000, 40750],
+    [750000, 64500],
+    [800000, 69500],
+  ];
+  for (const [base, expected] of cases) {
+    assert(Math.abs(progressive(base, brackets) - expected) < 0.001,
+      `La cuota progresiva para ${base} € debe ser ${expected} €.`);
+  }
+});
+
+Deno.test("Aragón prorratea la cuota progresiva por la participación adquirida", () => {
+  const match = source.match(/tax=base\*\(totalScaleTax\/totalPropertyValue\);/);
+  assert(Boolean(match), "La cuota debe calcularse aplicando el tipo medio del valor total a la base adquirida.");
+  const calculate = new Function(
+    "base", "propertyValue", "totalScaleTax",
+    `return ${match![0].replace("tax=", "return ").replace("totalScaleTax/totalPropertyValue", "totalScaleTax/propertyValue").replace("base*", "base*")}`
+  ) as (base: number, propertyValue: number, totalScaleTax: number) => number;
+  assert(Math.abs(calculate(200000, 400000, 32000) - 16000) < 0.001,
+    "La adquisición del 50 % de una vivienda de 400.000 € debe soportar el 50 % de la cuota total.");
+  assert(Math.abs(calculate(100000, 400000, 32000) - 8000) < 0.001,
+    "La adquisición del 25 % de una vivienda de 400.000 € debe soportar el 25 % de la cuota total.");
+});
