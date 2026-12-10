@@ -187,7 +187,7 @@ test("el clic del IVA simplificado envía el ejercicio, Z y las casillas 51–56
   assert.equal(sent.adjust, 25);
 });
 test("el formulario contempla reducciones D y las transmite al motor de IVA simplificado", () => {
-  assert.match(modulesHtml, /Reducciones aplicables sobre C \\(D/);
+  assert.ok(modulesHtml.includes("Reducciones aplicables sobre C (D"));
   assert.match(modulesClient, /reduction: n\\("s303reduction"\\)/);
   assert.match(modulesClient, /"s303reduction"/);
 });
