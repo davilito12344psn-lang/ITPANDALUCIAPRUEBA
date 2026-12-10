@@ -81,6 +81,11 @@
 - Modelo 390: se precisa que la exoneración trimestral puede mantenerse con otras actividades sin obligación de autoliquidación periódica y que no opera si no existe obligación de presentar el último 303.
 - Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
 
+### FIX-018 — Cookies en comercio electrónico
+- Se añade una tarea para cookies no técnicas: consentimiento previo e informado, opción de aceptar y rechazar con igual visibilidad y mecanismo sencillo para retirar la elección.
+- Se añade enlace a la guía de cookies de la AEPD.
+- La auditoría de esta página no valida el banner global real ni el comportamiento de scripts compartidos; esa comprobación queda expresamente pendiente.
+
 ### FIX-017 — Derecho de desistimiento en ventas a distancia
 - Se añade una tarea específica para comercio electrónico que exige informar antes de contratar sobre el derecho de desistimiento, generalmente de 14 días naturales, sus excepciones y el procedimiento para ejercerlo.
 - Se añade una advertencia en la sección de protección de consumidores y enlaces al texto consolidado del RDL 1/2007 y al Centro Europeo del Consumidor.
@@ -129,6 +134,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- AEPD, Guía sobre el uso de cookies: https://www.aepd.es/guias/guia-cookies.pdf
 - BOE, Real Decreto Legislativo 1/2007, artículos 102 a 105, derecho de desistimiento y excepciones: https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555
 - Centro Europeo del Consumidor en España, devoluciones y desistimiento en compras online: https://portal-cec.consumo.gob.es/es/informacion-general/compras-online/devoluciones
 - BOE, Real Decreto 1424/2002, artículo 1: comunicación de contratos en diez días hábiles: https://www.boe.es/buscar/act.php?id=BOE-A-2003-3398
