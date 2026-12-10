@@ -130,10 +130,22 @@ export function calculateInheritanceDistribution(
 ) {
   const allocations = validateBeneficiaryAllocation(input.beneficiaries);
   let individual = 0n, reduction = 0n, taxable = 0n, gross = 0n, preBonus = 0n, due = 0n;
-  const results = allocations.map((beneficiary) => {
+  // Allocate integer cents with the largest-remainder method so every cent
+  // of the estate is assigned exactly once, even with many fractional shares.
+  const weighted = allocations.map((beneficiary, index) => {
+    const product = input.assets * beneficiary.share;
+    return { beneficiary, index, amount: product / 10000n, remainder: product % 10000n };
+  });
+  const floorTotal = weighted.reduce((sum, item) => sum + item.amount, 0n);
+  const residualCents = Number(input.assets - floorTotal);
+  const ranked = [...weighted].sort((a, b) => a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1);
+  for (let i = 0; i < residualCents; i++) ranked[i].amount += 1n;
+  const amounts = new Map(weighted.map(item => [item.index, item.amount]));
+  const results = allocations.map((beneficiary, index) => {
     const acquisition = calculateInheritance({
       ...input,
-      share: beneficiary.share,
+      assets: amounts.get(index)!,
+      share: 10000n,
       group: beneficiary.group,
     });
     const taxablePart = acquisition.individual > acquisition.reduction
