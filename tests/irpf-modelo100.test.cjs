@@ -117,3 +117,16 @@ test("Defensa jurídica: gasto estatal y deducción andaluza no superan la factu
   assert.equal(validSplit(600, 300, 200), true);
   assert.match(edge, /stateLegalDefenseExpenseInput/);
 });
+
+test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base máxima", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /Math\.min\(andaluciaHousingAmounts,9040\)\*\.06/);
+  assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,1200\)/);
+  assert.match(edge, /taxable<=25000/);
+  assert.match(edge, /andaluciaHousingHabitualEligible/);
+  assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
+  const housing = amount => Math.min(amount, 9040) * .06;
+  const rent = amount => Math.min(amount * .15, 1200);
+  assert.equal(housing(10000), 542.4);
+  assert.equal(rent(10000), 1200);
+});
