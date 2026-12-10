@@ -1,0 +1,1 @@
+grant execute on function public.puede_usar_modulo(text) to authenticated,service_role;
