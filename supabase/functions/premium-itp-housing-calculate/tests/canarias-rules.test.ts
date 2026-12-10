@@ -31,7 +31,6 @@ const defaults = {
   canariasPriorHomeSold: false,
   canariasMinimumFamily: 0,
   canariasIncome: -1,
-  canariasSavingsIncome: -1,
   canariasFamilyExtra: 0,
   canariasFamilyTitle: false,
   canariasVpoCertificate: false,
@@ -72,7 +71,6 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 atiende a la base gen
     canariasNoOtherProperty: true,
     age: 35,
     canariasIncome: 40000,
-    canariasSavingsIncome: 0,
   });
   const highSavings = calculate({
     base: 180000,
@@ -80,7 +78,6 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 atiende a la base gen
     canariasNoOtherProperty: true,
     age: 35,
     canariasIncome: 40000,
-    canariasSavingsIncome: 250000,
   });
   near(ordinarySavings.tax, 7200, "Bonificación del 20 % sobre la cuota al 5 % con base general dentro del límite");
   near(highSavings.tax, 7200, "La base del ahorro no excluye la bonificación cuando el art. 38.2 ordena atender a la parte general");
