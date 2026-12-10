@@ -437,3 +437,21 @@ test("Aragón 2025: donaciones ecológicas aplican 20% con límite del 10% de cu
   assert.equal(deduction(500, 1000), 100);
   assert.equal(deduction(1000, 500), 50);
 });
+
+test("Aragón 2025: inversión MAB aplica 20%, máximo 10.000 €, y completa casillas 0872/1142", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(\(aragonMabInvestment1\+aragonMabInvestment2\)\*\.20,10000\)/);
+  assert.match(edge, /modelo100Boxes\["0872"\]=aragonMabDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["1142"\]=String\(aragonMabDeduction\)/);
+  assert.match(client, /aragonMabInvestment1: num/);
+  assert.match(client, /aragonMabNif1:/);
+  assert.match(basic, /Math\.min\(\(aragonMabAmount1\+aragonMabAmount2\)\*\.20,10000\)/);
+  assert.match(html, /id="aragon-mab-nif1"/);
+  const deduction = investment => Math.min(investment * .20, 10000);
+  assert.equal(deduction(10000), 2000);
+  assert.equal(deduction(50000), 10000);
+  assert.equal(deduction(60000), 10000);
+});
