@@ -35,7 +35,7 @@
 <label>Edad al devengo (grupo I)<input id="isd-cantabria-age" type="number" min="0" max="20" step="1"></label>
 <label>Seguro de vida percibido (€)<input id="isd-cantabria-insurance" type="number" min="0" step="0.01" value="0"></label>
 <label>Grado de discapacidad reconocido (%)<input id="isd-cantabria-disability" type="number" min="0" max="100" step="1" value="0"></label>
-<label>Edad del colateral del grupo III (€)<input id="isd-cantabria-collateral-age" type="number" min="0" step="1"></label>
+<label>Edad del colateral del grupo III (años)<input id="isd-cantabria-collateral-age" type="number" min="0" step="1"></label>
 <label>Valor de vivienda habitual del causante (€)<input id="isd-cantabria-habitual-value" type="number" min="0" step="0.01" value="0"></label>
 <label>Valor de empresa/negocio familiar (€)<input id="isd-cantabria-business-value" type="number" min="0" step="0.01" value="0"></label>
 <label>Valor de patrimonio histórico (€)<input id="isd-cantabria-historic-value" type="number" min="0" step="0.01" value="0"></label>
@@ -66,6 +66,12 @@
 <div class="isd-check"><input id="isd-cantabria-accumulated" type="checkbox"><label for="isd-cantabria-accumulated">Hay donaciones/herencias acumulables en el período legal (bloquear cálculo automático).</label></div>
 <div class="isd-check"><input id="isd-cantabria-usufruct" type="checkbox"><label for="isd-cantabria-usufruct">Existe usufructo o nuda propiedad (bloquear cálculo automático).</label></div>
 <div class="isd-check"><input id="isd-cantabria-nonresident" type="checkbox"><label for="isd-cantabria-nonresident">Hay no residentes o bienes con conexión en varias comunidades (bloquear cálculo automático).</label></div>
+<label>Tasa de valoración previa pagada (€)<input id="isd-cantabria-valuation-fee" type="number" min="0" step="0.01" value="0"></label>
+<div class="isd-check"><input id="isd-cantabria-valuation-paid" type="checkbox"><label for="isd-cantabria-valuation-paid">La tasa de valoración previa se pagó y no procede su devolución.</label></div>
+<div class="isd-check"><input id="isd-cantabria-valuation-same-taxpayer" type="checkbox"><label for="isd-cantabria-valuation-same-taxpayer">El sujeto pasivo es el mismo que pagó la tasa.</label></div>
+<div class="isd-check"><input id="isd-cantabria-valuation-not-below" type="checkbox"><label for="isd-cantabria-valuation-not-below">El valor declarado no es inferior al valor pericial administrativo.</label></div>
+<div class="isd-check"><input id="isd-cantabria-valuation-region" type="checkbox"><label for="isd-cantabria-valuation-region">Cantabria gestiona y percibe el impuesto.</label></div>
+<div class="isd-check"><input id="isd-cantabria-valuation-valid" type="checkbox"><label for="isd-cantabria-valuation-valid">La declaración y el pago se realizan dentro de la vigencia de la valoración.</label></div>
 <div class="isd-note">Si hay valores especiales simultáneos, el motor exige confirmar que no se solapan. Las casillas son declaraciones de entrada, no sustituyen la comprobación documental.</div>
 </div>
 <h2>Simulación avanzada de modelos 650 / 660 / 651</h2><p>Andalucía mantiene su motor propio. Cantabria se calcula en servidor mediante una rama autonómica independiente.</p><div class="isd-actions"><button class="btn btn-primary" id="isd-premium-calc" type="button">Calcular desglose Premium</button><a class="btn btn-secondary" href="premium.html#membership-shop">Ver suscripción · 40 €/mes</a></div><div class="isd-result" id="isd-premium-result" aria-live="polite" hidden></div></section>
