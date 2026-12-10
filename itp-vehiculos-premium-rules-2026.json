@@ -138,8 +138,8 @@
       "code": "cantabria",
       "name": "Cantabria",
       "generalRate": 0.06,
-      "legalBasis": "Decreto Legislativo 62/2008, art. 11, modificado por Ley 3/2024 (BOE-A-2025-643).",
-      "source": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20241230&tn=1",
+      "legalBasis": "Decreto Legislativo 62/2008, art. 11, texto consolidado a 30-04-2026 (cuotas mínimas y tipos de transmisión de bienes muebles).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0",
       "rules": [
         {
           "id": "CB-CAR-MINIMUM",
@@ -399,7 +399,7 @@
       "code": "cataluna",
       "name": "Cataluña",
       "generalRate": 0.05,
-      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6 (texto consolidado 2026)",
+      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6, modificado para el tipo 0 % cero emisiones por Decreto-ley 5/2025, art. 5.",
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
       "rules": [
         {
@@ -421,7 +421,11 @@
           "filingExempt": true
         }
       ],
-      "monitorSourceId": "itp-vehiculos-cataluna"
+      "monitorSourceId": "itp-vehiculos-cataluna",
+      "monitorSourceIds": [
+        "itp-vehiculos-cataluna",
+        "itp-vehiculos-cataluna-cero-emisiones"
+      ]
     },
     {
       "order": 10,
