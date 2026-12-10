@@ -499,3 +499,17 @@ test("Aragón 2025: alquiler por dación en pago aplica 10% sobre base máxima 4
   assert.equal(deduction(4800),480);
   assert.equal(deduction(6000),480);
 });
+
+test("Aragón 2025: dación en pago admite identificación fiscal extranjera y casilla 1156", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const free = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  assert.match(edge, /aragonDationForeignId=x\.aragonDationForeignId===true/);
+  assert.match(edge, /modelo100AdditionalData\["1156"\]="X"/);
+  assert.match(client, /aragonDationForeignId: \$\("aragon-dation-foreign-id"\)\?\.checked === true/);
+  assert.match(premium, /id="aragon-dation-foreign-id"/);
+  assert.match(basic, /aragonDationForeignId=\$\("free-irpf-aragon-dation-foreign-id"\)\?\.checked===true/);
+  assert.match(free, /id="free-irpf-aragon-dation-foreign-id"/);
+});
