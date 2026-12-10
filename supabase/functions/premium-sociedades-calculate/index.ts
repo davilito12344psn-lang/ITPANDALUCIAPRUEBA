@@ -28,7 +28,8 @@ Deno.serve(async(req:Request)=>{
   const credits=n(x.credits,"deducciones");const withheld=n(x.withheld,"retenciones");const installments=n(x.installments,"pagos fraccionados");
   const turnover=n(x.turnover,"INCN de referencia");const periodDays=periodDayCount(x.periodStartDate,x.periodEndDate);const periodFraction=Math.min(1,periodDays/365);const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax!=="no")throw new Error("Confirma expresamente que no resulta aplicable la tributación mínima del artículo 30 bis LIS; si no lo sabes, requiere revisión profesional.");
   const preBase=Math.round((accountingResult+increases-decreases)*100)/100;
-  if(reserve>Math.max(0,preBase))throw new Error("La reserva aplicada no puede superar la base previa positiva.");
+  const reserveLimitPercent=turnover<1000000?0.25:0.20;const reserveLimit=Math.round(Math.max(0,preBase)*reserveLimitPercent*100)/100;
+  if(reserve>reserveLimit)throw new Error("La reserva de capitalización supera el límite legal estimado del "+(reserveLimitPercent*100)+" % de la base previa ("+reserveLimit.toLocaleString("es-ES")+" €). Comprueba además los requisitos del artículo 25 LIS y el incremento de fondos propios.");
   const afterReserve=Math.max(0,preBase-reserve);
   const binLimitPercent=turnover>=60000000?0.25:turnover>=20000000?0.50:0.70;
   const binMinimum=1000000*periodFraction;
