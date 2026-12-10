@@ -107,10 +107,13 @@ function extractFields(text: string): MappedField[] {
   addAmount("house-premium-aragon-new-useful-area", "Superficie útil de la nueva vivienda (m²)", /superficie\s+útil\s+(?:de\s+)?(?:la\s+)?(?:nueva\s+)?vivienda[^\d\n]{0,35}([\d][\d., \t]*\d|\d)\s*(?:m2|m²)/i, 0.94);
   addAmount("house-premium-aragon-prior-surface", "Superficie útil de la vivienda habitual anterior (m²)", /superficie\s+útil\s+(?:de\s+)?(?:la\s+)?(?:vivienda|casa)\s+(?:habitual\s+)?anterior[^\d\n]{0,35}([\d][\d., \t]*\d|\d)\s*(?:m2|m²)/i, 0.94);
 
-  const priorSaleMatch = /fecha\s+(?:de\s+)?venta\s+(?:de\s+)?(?:la\s+)?vivienda\s+(?:habitual\s+)?anterior[^\d\n]{0,25}(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/i.exec(text);
+  const priorSaleMatch = /fecha\s+(?:de\s+)?venta\s+(?:de\s+)?(?:la\s+)?vivienda\s+(?:habitual\s+)?anterior[^\d\n]{0,25}(\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/i.exec(text);
   if (priorSaleMatch) {
-    const parts = priorSaleMatch[1].split(/[\/.-]/);
-    const iso = `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+    const rawDate = priorSaleMatch[1];
+    const parts = rawDate.split(/[\/.-]/);
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? rawDate
+      : `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
     const parsed = new Date(iso + "T12:00:00Z");
     if (!Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso) {
       fields.push({ fieldId: "house-premium-aragon-prior-home-sale-date", label: "Fecha de venta de la vivienda habitual anterior", value: iso, confidence: 0.94, evidence: priorSaleMatch[0].trim().slice(0, 220) });
