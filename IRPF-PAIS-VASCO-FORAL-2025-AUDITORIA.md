@@ -116,11 +116,25 @@ Las tres Haciendas incluyen deducciones que se solapan temáticamente pero no en
 - El usuario debe elegir territorio histórico y ejercicio; la residencia fiscal y puntos de conexión deben verificarse antes de calcular.
 - Las pruebas deben contrastarse con simuladores/ejemplos oficiales de cada Diputación y no con el resultado del Modelo 100 estatal.
 
-Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22. Estas pruebas no validan ni sustituyen los simuladores forales.
+Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22. Estas pruebas no validan ni sustituyen los simuladores forales.
 
-## 7. Estado de implementación
+## 7. Alcance pendiente de inventario normativo
+
+Este documento no es todavía un inventario exhaustivo de todas las deducciones de Álava, Bizkaia y Gipuzkoa. Recoge la arquitectura, tarifas, mínimos seleccionados y ejemplos representativos; antes de desarrollar los tres motores habrá que extraer de cada manual oficial la totalidad de deducciones, sus límites, anexos, arrastres y casillas forales. No deben reutilizarse las casillas ni las reglas de otra Hacienda.
+
+## 8. Estado de implementación
 
 - Álava, Bizkaia y Gipuzkoa: 0 motores forales implementados en la rama común.
 - Los valores de escala y deducciones documentados son referencias normativas 2025; no se han incorporado al cálculo común ni se han desplegado en producción.
 - Se requiere una fase de desarrollo foral separada, con validación completa de los tres formularios y sus respectivos simuladores.
 
+
+## 9. Verificación oficial de tarifas y minoraciones
+
+La tarifa general 2025 de los tres territorios históricos coincide con la publicada por las tres Haciendas: 23 %, 28 %, 35 %, 40 %, 45 %, 46 %, 47 % y 49 % con umbrales de 17.720 €, 35.440 €, 53.160 €, 75.910 €, 105.130 €, 140.130 € y 204.270 €. La tarifa del ahorro debe mantenerse separada. La minoración general de 1.583 € es distinta de mínimos personales/familiares y no puede hacer negativa la cuota.
+
+Fuentes:
+- Álava, Hacienda Foral, tarifa Renta 2025: https://web.araba.eus/es/hacienda/renta/informacion
+- Álava, Manual Renta 2025, cuota íntegra: https://web.araba.eus/documents/d/araba/manual_renta_renta2025_es-pdf
+- Bizkaia, tabla de gravamen Renta 2025: https://gidak.bizkaia.eus/content/imagenes/Renta/2025/siac11331RENTA2025TABLAES.pdf
+- Gipuzkoa, Norma Foral 3/2014 consolidada a 2025, art. 75: https://www.gipuzkoa.eus/documents/2456431/80760262/NF%2B3-2014%2B%282025-3%29.pdf
