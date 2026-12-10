@@ -517,3 +517,29 @@ Fuentes oficiales:
 - Cartografía oficial de Cantabria: servicio geográfico de población, capa «Municipios en Riesgo de Despoblamiento según la Orden PRE_1_2025»: https://geoservicios.cantabria.es/inspire/rest/services/Poblacion/MapServer
 
 **Límites:** la validación del motor Premium en CI no acredita que el nuevo código esté desplegado en Supabase ni que la interfaz ya capture/valide todos los datos. No se ha desplegado. Debe revisarse también la actualización bienal del anexo antes de devengos futuros posteriores a cualquier nueva orden.
+
+
+## 30. Validación conjunta de la rama de trabajo y estado de integración (10/12/2026)
+
+La rama `work/cantabria-complete-current` se ha validado en el pull request **#52**, sobre el commit `c494b08fe8215879e5c2bf34e0e837aec9cee70a`:
+
+| Comprobación | Resultado |
+|---|---:|
+| ISD Cantabria: type-check y regresión | **28 passed / 0 failed** |
+| AJD Cantabria: type-check y regresión | **28 passed / 0 failed** |
+| Registro oficial de municipios | **6 passed / 0 failed** |
+| ITP vivienda Premium: type-check y regresión | **46 passed / 0 failed** |
+| Auditoría de seguridad y política JWT | **SUCCESS** |
+| CodeQL JavaScript/TypeScript | **SUCCESS** |
+| ITP vehículos Premium | **SUCCESS** |
+| Regresión general ITP vivienda / Aragón housing | **SUCCESS** |
+
+Ejecuciones PR del commit indicado: ISD `48480462481`; AJD `48480462087`; municipios `48480462290`; vivienda Premium `48480462154`; auditoría `48480462076`; CodeQL `48480462072`; vehículos `48480462095`.
+
+La validación demuestra que los módulos aislados y las regresiones incluidas pasan en CI. **No demuestra integración funcional de ISD/AJD en las pantallas ni en el Edge Function Premium**, ni sustituye la revisión normativa del coordinador.
+
+### Estado de integración
+- PR #52: abierto, en borrador, mergeable según GitHub; no fusionado.
+- La rama se encuentra 41 commits por delante y 3 por detrás de `main` en la comparación observada. Antes de integrar debe actualizarse/revisarse contra la punta vigente de `main` para resolver cualquier cambio concurrente.
+- No se ha desplegado ninguna Edge Function en Supabase ni se ha publicado una versión de producción con estas reglas.
+- Se mantiene pendiente la revisión del coordinador y la aprobación expresa antes de fusionar o desplegar.
