@@ -86,6 +86,9 @@ Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO"
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes("segunda entrega") && freeBlock.includes("sujetas a TPO"), "El bloque gratuito debe limitar claramente su alcance a segundas entregas sujetas a TPO.");
   assert(freeBlock.includes("IGIC") && freeBlock.includes("renuncia a la exención") && freeBlock.includes("AJD"), "La interfaz gratuita debe advertir de los supuestos excluidos.");
+  assert(freeBlock.includes('id="house-canarias-free-not-auction"') && freeBlock.includes("no se realiza mediante subasta"), "La versión gratuita debe excluir expresamente las subastas para no aplicar el 6,5 % general en lugar del 7 %.");
+  assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-auction")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no cubre adquisiciones en subasta'), "El motor gratuito debe exigir la confirmación de que la operación no es una subasta.");
+  assert(freeCalculator.includes('"house-canarias-free-not-auction"'), "El botón de limpiar debe reiniciar la confirmación de subasta.");
   assert(client.includes('canariasTpoConfirmed: $("house-premium-canarias-tpo-confirmed")?.checked === true'), "El flujo Premium debe mantener su confirmación TPO independiente.");
 });
 
