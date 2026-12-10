@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.12 — regresión de tarifa gratuita y 37 pruebas
+**Versión:** 1.13 — requisito alternativo de venta previa en gratuita y 38 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 37 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 38 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -392,3 +392,14 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La prueba también protege la separación entre la tarifa gratuita simplificada y el motor Premium, que contiene las reglas personales y el prorrateo por participación.
 - Suite definida: **37 pruebas**. La nueva prueba está incorporada; falta una ejecución CI verificable de esta revisión.
 - Commit: `86ea648a71a9de56a6370db04ea1c43e22bd553b`.
+
+
+### Flujo gratuito: titularidad previa y compromiso de transmisión — 10/12/2026
+- Se han añadido etiquetas visibles a las casillas de Canarias que antes eran controles sin texto asociado.
+- El usuario puede declarar que no tiene otra vivienda o, alternativamente, comprometerse a transmitir en escritura pública la vivienda anterior dentro de los dos años siguientes al devengo, tal como contempla el artículo 31.1.a y f.
+- Se bloquea la selección simultánea de ambas declaraciones, por ser contradictorias.
+- El botón de limpiar reinicia también la nueva casilla; los controles siguen dentro del bloque oculto para cualquier territorio distinto de Canarias.
+- El tipo del 5 % gratuito se activa con cualquiera de las dos vías de titularidad, siempre que todos los adquirentes sean personas físicas, la vivienda sea habitual para todos y la base total no supere 200.000 €.
+- Se añade una prueba estática de interfaz, lógica alternativa, contradicción y reinicio.
+- Suite definida: **38 pruebas**. No se afirma que la suite completa esté ejecutada: el CI más reciente verificable continúa siendo el anterior.
+- Commits: `06411b72d9b81d5795e22e2160b844f361c97761`, `474bb9da7ae5494eb5e92798c90f704eddfdba31` y `bd83231cfdbd8a5150a69046ef7e45831e25ad25`.
