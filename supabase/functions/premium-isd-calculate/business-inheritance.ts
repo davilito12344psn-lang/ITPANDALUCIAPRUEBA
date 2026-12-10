@@ -50,7 +50,7 @@ export function validateEstateBusinessRelief(
     throw new Error("El valor neto cualificado debe ser positivo y no superar el valor del activo atribuible al causante.");
   }
   if (relief.valuationReviewed !== true || relief.maintenanceConfirmed !== true || relief.allocationReviewed !== true) {
-    throw new Error("La reducción exige valoración fiscal revisada y compromiso de mantener los bienes o participaciones durante tres años.");
+    throw new Error("La reducción exige valoración fiscal revisada, adjudicación proporcional confirmada y compromiso de mantener los bienes o participaciones durante tres años.");
   }
   if (kind === "business") {
     if (relief.commonMaritalProperty === true && relief.commonMaritalPropertyUsedInActivity !== true) {
