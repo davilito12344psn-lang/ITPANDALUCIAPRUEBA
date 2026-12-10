@@ -1388,3 +1388,35 @@ La ejecución **158** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499585350
 
 La CI valida la base técnica aislada, no una integración de la reducción en Modelo 651 ni una comprobación visual del formulario. Se mantiene expresamente bloqueada la aplicación automática hasta cerrar los requisitos del apartado 59.3.
+
+
+## 60. Base de reglas para donación de dinero destinada a empresa o negocio (art. 34)
+
+### 60.1 Requisitos legales verificados
+
+El artículo 34 de la Ley 5/2021 establece una reducción del 99% de la base imponible, con límite agregado de 1.000.000 euros, para donaciones dinerarias destinadas íntegramente a constituir o ampliar una empresa individual o negocio profesional. Requisitos:
+- El donante debe estar comprendido, respecto del donatario, en los grupos I, II o III o en los supuestos de equiparación del artículo 26.
+- El importe íntegro debe destinarse a la constitución o ampliación.
+- La gestión administrativa y dirección deben estar centralizadas en Andalucía y mantenerse allí durante tres años, salvo fallecimiento del donatario.
+- La constitución o ampliación debe realizarse dentro de los seis meses siguientes a la formalización.
+- La donación debe formalizarse en documento público, que expresará que el destino exclusivo del dinero es la constitución o ampliación de la empresa o negocio.
+- La empresa o negocio no puede tener como actividad principal la gestión de un patrimonio mobiliario o inmobiliario, conforme al artículo 4.Ocho.Dos.a) de la Ley 19/1991.
+- Las donaciones computables de uno o varios donantes elegibles se agregan para el límite de 1.000.000 euros.
+
+Fuente oficial: BOE, Ley 5/2021, artículo 34, texto consolidado: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+
+### 60.2 Implementación técnica
+
+Se ha incorporado la función pura `calculateDonationForBusinessCreationExpansion`:
+- Cálculo monetario en céntimos enteros.
+- Límite agregado de 1.000.000 euros.
+- Aplicación del 99% sobre la base elegible.
+- Rechazo si el donante pertenece al grupo IV, si no se destina todo el dinero, o si falta cualquiera de las condiciones de territorio, mantenimiento, plazo de constitución/ampliación, escritura o actividad económica no patrimonial.
+
+Pruebas: límite máximo, agregación de donaciones de varios donantes, grupos de parentesco, destino íntegro, localización y mantenimiento de dirección, plazo de seis meses, escritura y exclusión de entidades patrimoniales.
+
+### 60.3 Límite de integración
+
+La función es una base aislada. No se ha conectado al formulario, al resultado del Modelo 651 ni a Premium. La interfaz debe capturar importes y fechas verificables, identificar la actividad y su condición no patrimonial, documentar la relación donante-donatario y agregar las donaciones previas sin mezclar este límite con el de los artículos 32 y 33. No se debe aplicar la reducción en un cálculo real hasta completar dicha integración y validación.
+
+**Estado:** función y pruebas incorporadas a la rama de auditoría. Pendiente CI 160 e integración posterior. Sin despliegue ni fusión.
