@@ -18,8 +18,10 @@ jobs:
           deno-version: v2.x
       - name: Run Catalonia regression tests
         run: deno test --allow-net supabase/functions/premium-itp-housing-calculate/tests/cataluna-itp.test.ts
-      - name: Type-check Catalonia engine
-        run: deno check supabase/functions/premium-itp-housing-calculate/cataluna-itp.ts
+      - name: Type-check Catalonia engine and integrated Edge Function
+        run: |
+          deno check supabase/functions/premium-itp-housing-calculate/cataluna-itp.ts
+          deno check supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Check browser scripts syntax
         run: |
           node --check calculadora-itp-viviendas-server.js
