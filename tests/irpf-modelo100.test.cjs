@@ -1397,3 +1397,27 @@ test("Asturias 2025: adquisición/rehabilitación vivienda habitual, tramos y ca
   assert.equal(deduction(20000, false, 35, 250001), 0);
   assert.equal(deduction(20000, false, 35, 200000, 35000.01), 0);
 });
+
+
+test("Asturias 2025: vivienda protegida, límites de adquisición/rehabilitación y casilla 0886", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasProtectedHousingCap=asturiasProtectedHousingYear===2025\|\|asturiasProtectedHousingRehabCurrent\?5000:1000/);
+  assert.match(edge, /asturiasProtectedHousingDeduction=community==="Asturias"&&asturiasProtectedHousingEligible\?round2\(Math\.min\(asturiasProtectedHousingExpenses,asturiasProtectedHousingCap\)\):0/);
+  assert.match(edge, /modelo100Boxes\["0886"\]=asturiasProtectedHousingDeduction/);
+  assert.match(edge, /asturiasProtectedHousingYear<1900\|\|asturiasProtectedHousingYear>2025/);
+  assert.match(client, /asturiasProtectedHousingExpenses: num\("asturias-protected-housing-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasProtectedHousingDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-protected-housing-expenses"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-protected-housing-expenses"/);
+  assert.match(basic, /asturiasProtectedHousingDeduction=community==="Asturias"&&asturiasProtectedHousingEligible/);
+  const deduction = (expenses, acquisitionYear, rehabCurrent=false) =>
+    Math.min(expenses, acquisitionYear===2025 || rehabCurrent ? 5000 : 1000);
+  assert.equal(deduction(6500, 2025), 5000);
+  assert.equal(deduction(700, 2024), 700);
+  assert.equal(deduction(4500, 2024), 1000);
+  assert.equal(deduction(4500, 2024, true), 4500);
+});
