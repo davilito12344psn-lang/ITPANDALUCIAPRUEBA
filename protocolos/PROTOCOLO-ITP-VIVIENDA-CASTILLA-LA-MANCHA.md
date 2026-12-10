@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 1.2 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 1.3 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -274,3 +274,35 @@ Se confirma la presencia de entradas de núcleo con INE repetido en Albacete (He
 **Control de alcance:** esta adenda solo modifica la documentación de Castilla-La Mancha. No cambia otras CCAA, el motor compartido, el despliegue ni el estado de integración del PR.
 
 **Estado:** investigación y diseño reforzados; catálogo rural completo, selector territorial, resolución server-side y matriz de compatibilidad siguen pendientes. No está listo para producción.
+
+
+## 14. Adenda de fuentes territoriales actualizadas — versión 1.3
+
+### 14.1 Hallazgo que corrige la revisión anterior
+
+La revisión de la página oficial de beneficios ITP/AJD confirma que la Junta enlaza el Decreto 108/2021 y publica expresamente los municipios **o núcleos de población** que integran el medio rural. La propia ficha identifica como normativa del beneficio ITP el artículo 21.2 de la Ley 8/2013 en la redacción dada por la Ley 1/2026, la Ley 2/2021 y el Decreto 108/2021. No basta, por tanto, con una lista genérica de municipios ni con un selector manual de zona. Fuente: página oficial de beneficios fiscales ITP/AJD, consultada el 10-12-2026.
+
+### 14.2 Fuente oficial posterior detectada
+
+Se ha localizado en el Portal Tributario una publicación posterior de las cinco relaciones provinciales de municipios/núcleos para la clasificación rural, asociada a la Campaña de Renta 2025 y publicada en marzo de 2026. La página oficial de IRPF 2025 identifica expresamente cinco documentos asociados: `ab-renta-2025.pdf`, `cr-renta-2025.pdf`, `cu-renta-2025_0.pdf`, `gu-renta-2025.pdf` y `to-renta-2025.pdf`. Las fichas de estos documentos describen la clasificación conforme a los artículos 11 a 15 de la Ley 2/2021 y el Decreto 108/2021.
+
+Estos documentos 2025 son una fuente oficial posterior y deben compararse con los cinco listados específicos de ITP/AJD antes de cerrar el catálogo. Su finalidad inmediata es la aplicación de deducciones del IRPF 2025; no se presume sin cotejo que sustituyan formalmente los anexos enlazados en la página ITP/AJD. La categoría territorial deriva del mismo marco de zonificación, pero se debe validar la correspondencia fila por fila, incluidos los núcleos.
+
+URLs de los documentos 2025:
+- Albacete: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/ab-renta-2025.pdf
+- Ciudad Real: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/cr-renta-2025.pdf
+- Cuenca: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/cu-renta-2025_0.pdf
+- Guadalajara: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/gu-renta-2025.pdf
+- Toledo: https://portaltributario.jccm.es/sites/portaltributario.castillalamancha.es/files/documentos/pdf/20260331/to-renta-2025.pdf
+
+### 14.3 Advertencias para el catálogo
+
+- No mezclar porcentaje o elegibilidad de IRPF con el tipo de ITP. Los documentos 2025 sirven como fuente de contraste de la zonificación, no como fundamento del tipo de gravamen ITP.
+- Mantener separados: provincia, código INE, municipio, núcleo/localidad, código de zona, categoría y fuente/fecha.
+- Las excepciones de núcleos deben preservarse. La relación de Albacete 2024 advierte expresamente sobre Agra, Agramón, Cancarix, Cañada de Agra, La Horca, Las Minas, Minateda, Mingogil, Nava Campaña, Rincón del Moro y Torre Uchea, núcleos del municipio de Hellín. La relación de Cuenca 2024 identifica Cólliga, La Melgosa, Mohorte, Nohales, Tondos, Valdecabras y Villanueva de los Escuderos.
+- Las notas sobre población municipal en los documentos IRPF no deben confundirse con la categoría de despoblación aplicable a la transmisión: población para una deducción no es el tipo ITP.
+- Antes de generar un catálogo de producción, comparar la tabla completa de 2025 con el Anexo vigente del Decreto 108/2021 y con los anexos que la Junta publica en su página específica de ITP/AJD. Las discrepancias se registrarán y bloquearán para revisión; no se inferirá el tipo a partir de una búsqueda parcial.
+
+### 14.4 Estado
+
+La fuente oficial más reciente ya está identificada, pero todavía no se ha completado una extracción íntegra y cotejada de las cinco tablas 2025 frente a los anexos ITP. No se habilitan aún los tipos rurales 5/4/3 en el motor. Se mantiene la resolución territorial server-side como requisito obligatorio y el bloqueo preventivo para selecciones desconocidas o ambiguas.
