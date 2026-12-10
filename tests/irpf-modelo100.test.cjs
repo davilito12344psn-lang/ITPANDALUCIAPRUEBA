@@ -124,7 +124,9 @@ test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base má
   assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,1200\)/);
   assert.match(edge, /taxable<=25000/);
   assert.match(edge, /andaluciaHousingHabitualEligible/);
-  assert.match(edge, /andaluciaRentalLandlordNifAvailable/);\n  assert.match(edge, /age<35\|\|andaluciaHousingProtected/);\n  assert.match(edge, /age<35\|\|andaluciaRentalVictimEligible/);
+  assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
+  assert.match(edge, /age<35\|\|andaluciaHousingProtected/);
+  assert.match(edge, /age<35\|\|andaluciaRentalVictimEligible/);
   const housing = amount => Math.min(amount, 9040) * .06;
   const rent = amount => Math.min(amount * .15, 1200);
   assert.equal(housing(10000), 542.4);
