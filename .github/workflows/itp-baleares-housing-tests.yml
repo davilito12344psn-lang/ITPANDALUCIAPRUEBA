@@ -31,5 +31,9 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < itp-vivienda-territorios.js
+          node --input-type=module --check < calculadora-itp-viviendas-server.js
       - name: Run Baleares ITP housing regression tests
-        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/
