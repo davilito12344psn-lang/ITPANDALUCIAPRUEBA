@@ -29,7 +29,7 @@ Se rechazan los títulos onerosos (ITP/AJD), causas distintas de muerte/vencimie
 - El resultado se etiqueta como estimación y no como liquidación final.
 - No se reconstruye ni verifica la liquidación inicial; los datos y documentos deben ser contrastados por el usuario/profesional.
 - La calculadora ordinaria sigue bloqueando estos casos; el nuevo flujo no retira ese bloqueo.
-- Desplegado únicamente en el proyecto Supabase STAGING `yfshrpzfvmrrpwscjhjz`, versión 6, estado ACTIVE y `verify_jwt=true`. No se ha desplegado en producción.
+- Desplegado únicamente en el proyecto Supabase STAGING `yfshrpzfvmrrpwscjhjz`, versión 7, estado ACTIVE y `verify_jwt=true`. No se ha desplegado en producción.
 - No se ha ejecutado E2E autenticado, por ausencia de cuenta de prueba autorizada.
 - La valoración del usufructo en la interfaz es un cálculo informativo local; la consolidación es Premium servidor.
 
@@ -37,7 +37,7 @@ Se rechazan los títulos onerosos (ITP/AJD), causas distintas de muerte/vencimie
 
 Se añade `consolidation_test.ts` con casos de herencia/donación, títulos onerosos, causas de extinción, primer nudo propietario, transmisión intermedia, renuncia, persona jurídica, usufructos sucesivos/conjuntos, vencimiento de plazo, fechas, límites del TME y datos inconsistentes. Se incluye en `.github/workflows/isd-tests.yml`.
 
-CI: ejecución 48519813008 completada correctamente para la integración inicial; la última corrección cronológica (fecha de constitución separada de fecha de presentación) tiene una ejecución nueva pendiente de confirmación. (validación de sintaxis del navegador, comprobación de tipos de la Edge Function y todas las pruebas unitarias ISD, incluida consolidación). La función STAGING se verificó después del despliegue: versión 6 ACTIVE, `verify_jwt=true`, con `consolidation.ts` incluido. No se ha realizado E2E autenticado por falta de cuenta de prueba autorizada.
+CI: ejecución 48519813008 completada correctamente para la integración inicial; la última corrección cronológica (fecha de constitución separada de fecha de presentación) también superó la ejecución 48520312722. (validación de sintaxis del navegador, comprobación de tipos de la Edge Function y todas las pruebas unitarias ISD, incluida consolidación). La función STAGING se verificó después del despliegue: versión 7 ACTIVE, `verify_jwt=true`, con `consolidation.ts` incluido y la validación de fecha de constitución confirmada. No se ha realizado E2E autenticado por falta de cuenta de prueba autorizada.
 
 ## Base legal
 
