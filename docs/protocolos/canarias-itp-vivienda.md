@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.24 — CI #242 verde tras validación estricta del módulo; 43 pruebas
+**Versión:** 1.25 — alcance limitado de Free explicitado; 44 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #242 comprobó TypeScript y ejecutó las 43 pruebas con 43 superadas y 0 fallidas en el commit `4e0534dafea685d7386e23bf22f6766ba82f5c4e`. CodeQL #52 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #242 comprobó TypeScript y ejecutó 43 pruebas con 43 superadas y 0 fallidas en el commit `4e0534dafea685d7386e23bf22f6766ba82f5c4e`. Después se añadió una prueba y una nota que aclara los beneficios que no calcula Free; la suite actual contiene 44 pruebas y requiere nueva ejecución CI. CodeQL y la validación real del endpoint Premium siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -494,3 +494,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508122372
 - Se confirma que el módulo fiscal rechaza valores truthy como la cadena `"true"` para las dos confirmaciones obligatorias, además de la validación estricta que ya realiza la Edge Function.
 - CodeQL run **#52** está en curso sobre el mismo commit; no se declara aprobado hasta obtener conclusión y revisar alertas.
+
+
+### Transparencia de beneficios no incluidos en la calculadora gratuita — 10/12/2026
+- El resultado gratuito de Canarias explica ahora que solo calcula el tipo general del 6,5 % y, cuando se cumplen sus requisitos, el 5 % del artículo 31.
+- Advierte expresamente que no calcula los tipos personales del 1 % (familia numerosa, discapacidad ≥65 % y familia monoparental), el 0 % de vivienda protegida ni la bonificación del 20 % del artículo 35; remite esos supuestos al simulador Premium.
+- Se añade una prueba estática para evitar que se elimine esta advertencia.
+- Suite definida: **44 pruebas**. El último CI #242 validó 43; la prueba adicional y el aviso requieren nueva ejecución.
+- Commits: `137437a17a92c70fc970f64617e6d55f49954a43` y `7b6333d8b2e70669768837772ce1eed336f71387`.
