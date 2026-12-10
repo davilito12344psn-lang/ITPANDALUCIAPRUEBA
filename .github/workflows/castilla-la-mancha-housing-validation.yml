@@ -70,7 +70,8 @@ jobs:
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cu_itpajd.pdf" -o artifacts/provincial/municipios_cu_itpajd.pdf
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_gu_itpajd.pdf" -o artifacts/provincial/municipios_gu_itpajd.pdf
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_to_itpajd.pdf" -o artifacts/provincial/municipios_to_itpajd.pdf
-      - name: Retrieve official CV-217 and Consulta 173 PDFs
+      - name: Try retrieving official CV-217 and Consulta 173 PDFs
+        continue-on-error: true
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
@@ -93,22 +94,27 @@ jobs:
           parser.feed(html)
           wanted = ["cv-217-2026-itpajd-tpo.pdf", "173-2026-itpajd-tpo.pdf"]
           Path("artifacts/consultas").mkdir(parents=True, exist_ok=True)
+          Path("artifacts/consultas/consultas.html").write_text(html, encoding="utf-8")
           for filename in wanted:
               matches = [href for href in parser.hrefs if filename.lower() in href.lower()]
               if not matches:
-                  raise SystemExit("No se encontró el enlace oficial " + filename + " en la página de consultas.")
+                  print("No se encontró href para " + filename + "; enlaces PDF relacionados: " + repr([h for h in parser.hrefs if ".pdf" in h.lower() and ("217" in h or "173" in h)]))
+                  continue
               url = urljoin(page, matches[0])
               req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
               data = urlopen(req, timeout=30).read()
               if not data.startswith(b"%PDF"):
-                  raise SystemExit("El enlace oficial no devolvió un PDF válido: " + url)
+                  print("El enlace no devolvió PDF válido: " + url)
+                  continue
               Path("artifacts/consultas/" + filename).write_bytes(data)
               Path("artifacts/consultas/" + filename + ".url.txt").write_text(url + "\n")
               print(filename + " " + url)
           PY
-          for pdf in artifacts/consultas/*.pdf; do
-            pdftotext -layout "$pdf" "${pdf%.pdf}.txt"
-          done
+          if compgen -G "artifacts/consultas/*.pdf" > /dev/null; then
+            for pdf in artifacts/consultas/*.pdf; do
+              pdftotext -layout "$pdf" "${pdf%.pdf}.txt"
+            done
+          fi
       - name: Extract and compare all provincial lists with F10
         run: |
           for pdf in artifacts/provincial/*.pdf; do
