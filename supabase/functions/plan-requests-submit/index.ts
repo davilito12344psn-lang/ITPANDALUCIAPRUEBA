@@ -27,7 +27,7 @@ Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")??"";if(origin!==ORIGIN)return reply({error:"Origen no permitido."},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
  if(req.method!=="POST")return reply({error:"Método no permitido."},405);
- if(!ENABLED)return reply({error:"El formulario está en preparación. El titular debe completar y publicar la información legal y de privacidad antes de habilitar la recepción de datos."},503);
+ if(!ENABLED)return reply({error:"El formulario de solicitudes no está disponible."},404);
  if(!URL||!SERVICE)return reply({error:"Servicio de solicitudes no configurado."},503);
  const clientIp=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||"").trim();
  if(!clientIp||clientIp.length>80)return reply({error:"No se pudo verificar el origen de la solicitud."},503);
