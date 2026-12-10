@@ -194,6 +194,9 @@ Deno.test("article 33 disability cap and aggregation across donor co-owners", ()
 Deno.test("donation habitual-home reductions reject dates before their effective period and negative values", () => {
   expect(calculateDonationForHabitualHomePurchase({...homePurchase,date:"2021-12-31"}).eligible,false,"pre-2022 purchase donation");
   expect(calculateDonationOfHabitualHome({...homeGift,donatedPropertyValueCents:-1n}).eligible,false,"negative property value");
+  expect(calculateDonationOfHabitualHome({...homeGift,taxableBaseCents:-1n}).eligible,false,"negative property taxable base");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase,donationCents:-1n,amountAppliedToPurchaseCents:-1n}).eligible,false,"negative cash gift");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,donationCents:-1n,amountAppliedExclusivelyToBusinessCents:-1n}).eligible,false,"negative business gift");
 });
 
 
