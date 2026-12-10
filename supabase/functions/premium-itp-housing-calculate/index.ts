@@ -1,7 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { resolveClmRuralRate } from "./clm-rural-itp.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
-const URL=Deno.env.get("SUPABASE_URL")??"";
-const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
+function readEnv(name:string){try{return Deno.env.get(name)??"";}catch{return "";}}
+const URL=readEnv("SUPABASE_URL");
+const KEY=readEnv("SUPABASE_ANON_KEY")||readEnv("SUPABASE_PUBLISHABLE_KEY");
 function reply(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store, max-age=0","Pragma":"no-cache","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'"}})}
 async function readBody(req:Request){const reader=req.body?.getReader();if(!reader)throw new Error("Request body required");const chunks:Uint8Array[]=[];let total=0;while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>8192){await reader.cancel();throw new Error("Request too large");}chunks.push(value);}const bytes=new Uint8Array(total);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("Invalid request");return data as Record<string,unknown>;}
 const regions=["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","navarra","pais-vasco","ceuta","melilla"];
@@ -29,6 +31,15 @@ export function calc(x:Record<string,unknown>){
  if(region==="andalucia"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, para comprobar los límites legales.");
  if(region==="aragon"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Aragón: indica el valor total del 100 % del inmueble para calcular la escala progresiva, aunque solo compres una participación.");
  if(region==="cantabria"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Cantabria: indica el valor fiscal total del 100 % del inmueble para aplicar correctamente el límite de 300.000 €, aunque solo compres una participación.");
+ if(region==="castilla-la-mancha"&&clmOldestBuyerAge!==0&&(!Number.isInteger(clmOldestBuyerAge)||clmOldestBuyerAge<1||clmOldestBuyerAge>120))throw new Error("Castilla-La Mancha: indica una edad entera y válida para el adquirente de mayor edad.");
+ if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Castilla-La Mancha: indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €, aunque solo adquieras una participación.");
+ if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(clmAcquiredSharePercent)||clmAcquiredSharePercent<=0||clmAcquiredSharePercent>100))throw new Error("Castilla-La Mancha: indica el porcentaje de propiedad transmitido en esta operación, entre más de 0 y 100 %.");
+ const clmFullPropertyValue=region==="castilla-la-mancha"&&clmAcquiredSharePercent>0?Math.max(propertyValue,base/(clmAcquiredSharePercent/100)):propertyValue;
+ if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
+
+ 
+ if(region==="castilla-la-mancha"&&date<"2026-03-31"&&use==="habitual"&&firstHome&&propertyValue>0&&propertyValue<=180000&&mortgagePercent>50&&qualifiedLender)throw new Error("Castilla-La Mancha: este devengo puede reunir requisitos de tipos reducidos históricos anteriores al 31-03-2026 (límite general de 180.000 € y condiciones de financiación/valoración anteriores). Esta versión no aplica retroactivamente la reforma de la Ley 1/2026; solicita revisión del régimen vigente en la fecha de devengo.");
+
  if(!isForalTerritory&&propertyValue>0&&propertyValue+0.01<base)throw new Error("El valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, no puede ser inferior a la base imponible de la participación que estás adquiriendo. Revisa ambos importes antes de calcular.");
  
  if(region==="aragon"&&[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare].some(v=>!Number.isFinite(v)||v<0||v>100))throw new Error("Aragón: los porcentajes de participación con derecho a bonificación deben estar entre 0 y 100.");
@@ -210,8 +221,42 @@ export function calc(x:Record<string,unknown>){
   break;
 }
  case "cantabria": {source="D. Legislativo 62/2008, art. 9, apartados 2 a 7, y Ley de Cantabria 5/2026, de 28 de abril";const totalValue=propertyValue;const generalTaxOnTotal=Math.min(totalValue,300000)*.07+Math.max(0,totalValue-300000)*.09;const generalRate=generalTaxOnTotal/totalValue;const reduced4Rate=(Math.min(totalValue,300000)*.04+Math.max(0,totalValue-300000)*.09)/totalValue;const reduced3Rate=(Math.min(totalValue,300000)*.03+Math.max(0,totalValue-300000)*.09)/totalValue;const rehabRate=(Math.min(totalValue,300000)*.05+Math.max(0,totalValue-300000)*.09)/totalValue;tax=base*.09;reason="Tipo general cántabro del 9 % para inmuebles que no se destinan a vivienda habitual.";if(cantabriaRehabPrice>0&&cantabriaRehabCost>=cantabriaRehabPrice*.25&&cantabriaRehabDeclared&&cantabriaRehabQualifying&&cantabriaRehabProfessional&&cantabriaRehabPaid&&cantabriaRehabDeadline&&cantabriaRehabResidential&&cantabriaRehabDocs){tax=base*rehabRate;reason="Tipo reducido cántabro del 5 % por adquisición para rehabilitación inmediata: coste de obra computable ≥25 % del precio de compra, declaración en escritura, obras legalmente calificadas, ejecución profesional, pagos trazables, finalización en menos de 18 meses, mantenimiento del uso residencial y documentación justificativa. El límite de 300.000 € se comprueba sobre el valor total del inmueble y la cuota se prorratea a la base del adquirente.";}else if(use==="habitual"){tax=base*generalRate;reason="Vivienda habitual: 7 % hasta 300.000 € del valor total del inmueble y 9 % sobre el exceso; cuota prorrateada a la base imponible del adquirente.";const eligible=(profile==="under40"&&age>0&&age<40)||(profile==="family"&&cantabriaFamilyTitle)||(profile==="singleParent"&&cantabriaSingleParentTitle)||(profile==="disability33to65"&&cantabriaDisability33Proof)||(profile==="vpo"&&cantabriaVpoProof)||(profile==="rural"&&cantabriaRuralListed);if(eligible&&(profile==="under40"?eligibleBuyerShare>0:profile==="disability33to65"?cantabriaDisabilityShareOk:cantabriaAllBuyers)){tax=profile==="under40"?base*(reduced4Rate*eligibleBuyerShare+generalRate*(1-eligibleBuyerShare)):base*reduced4Rate;reason="Tipo reducido cántabro del 4 % hasta 300.000 € del valor total del inmueble para menor de 40 años, familia numerosa/monoparental, discapacidad del 33 % al 64 %, Vivienda de Protección Pública no exenta o vivienda en municipio oficialmente incluido en la delimitación de riesgo de despoblamiento; 9 % sobre el exceso. La cuota se prorratea a la base del adquirente; para menores de 40 años, el 4 % se pondera por la participación de quienes cumplen el requisito.";}else if(profile==="disability65"&&cantabriaDisability65Proof&&cantabriaDisabilityShareOk){tax=base*reduced3Rate;reason="Tipo reducido cántabro del 3 % hasta 300.000 € del valor total del inmueble por discapacidad igual o superior al 65 %; 9 % sobre el exceso y cuota prorrateada a la base del adquirente, conforme al artículo 9.6.";}}break;}
- case "castilla-la-mancha": {tax=base*.09;reason="Tipo general del 9 %";source="Ley 8/2013, art. 19, redacción de Ley 1/2026";const refOk=referenceValue>0?base>=referenceValue:(appraisalValue>0&&base>=appraisalValue);const common=date>="2026-03-31"&&use==="habitual"&&firstHome&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&refOk&&(referenceValue>0||propertyValue>=appraisalValue&&appraisalValue>0);if(common){if(age>0&&age<36){tax=base*.03;reason="Primera vivienda habitual de menor de 36 años: 3 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %. Si además se encuentra en zona rural, se aplica este tipo personal del 3 % al resultar más favorable que el 5 % o 4 % de las zonas de riesgo o intensa despoblación."; }else if(ruralZone==="risk"||ruralZone==="intense"||ruralZone==="extreme"){const rate=ruralZone==="risk"?.05:ruralZone==="intense"?.04:.03;tax=base*rate;reason="Primera vivienda habitual en zona rural CLM: tipo "+(rate*100)+" %, con hipoteca superior al 50 % y requisitos de valor acreditados";}else if(profile==="disability65"||profile==="family"||profile==="singleParent"){tax=base*.05;reason="Primera vivienda habitual de persona con discapacidad ≥65 %, familia numerosa o monoparental: 5 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %";}else{tax=base*.06;reason="Primera vivienda habitual: 6 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %";}}else if(use==="habitual"&&firstHome&&base<=240000){reason+=". No se aplica el tipo reducido: falta acreditar hipoteca superior al 50 % y/o valor de referencia o tasación exigidos.";}break;}
- case "castilla-leon": {
+ case "castilla-la-mancha": {
+  tax=base*.09;
+  reason="Tipo general del 9 %";
+  source="Ley 8/2013, arts. 19.1, 19.2, 19.6, 19.9 y 22; Ley 1/2026, vigente desde 31-03-2026";
+  const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue);
+  let clmTerritory: ReturnType<typeof resolveClmRuralRate> | null = null;
+  if(use==="habitual"&&firstHome){
+    if(clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: las operaciones con garajes, trasteros, otros anejos o contratos separados requieren revisión documental hasta completar la regla específica de las consultas 158/2026 y 173/2026.");
+    clmTerritory=resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality);
+    source+="; catálogo territorial oficial JCCM MedidasRetoDemografico2025, versión "+clmTerritory.catalogueVersion;
+  }
+  const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment&&clmAnnexesStatus==="none"&&clmTerritory!==null&&clmFullPropertyValue>0&&clmFullPropertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
+  const clmYoung=clmOldestBuyerAge>0&&clmOldestBuyerAge<36;
+  const clmPersonal=clmAllBuyersPersonalBenefit&&((clmPersonalBenefitType==="disability65"&&clmDisabilityProof)||(clmPersonalBenefitType==="family"&&clmFamilyTitle)||(clmPersonalBenefitType==="singleParent"&&clmSingleParentProof));
+  if(clmCommon&&clmTerritory){
+    if((clmTerritory.rate!==null&&(clmYoung||clmPersonal))||(clmYoung&&clmPersonal))throw new Error("Castilla-La Mancha: concurren un tipo rural y/o beneficios personales (menores de 36 años, discapacidad, familia numerosa o monoparental). La compatibilidad entre los apartados 19.2, 19.6 y 19.9 requiere revisión; no se acumulan ni se elige automáticamente el tipo más bajo.");
+    if(clmTerritory.rate!==null){
+      tax=base*(clmTerritory.rate/100);
+      reason="Primera vivienda habitual en zona oficial "+clmTerritory.classification.toLowerCase()+": tipo rural del "+clmTerritory.rate+" % (art. 19.2). Zona "+clmTerritory.zoneCode+", código INE "+clmTerritory.ine+(clmTerritory.locality? ", núcleo "+clmTerritory.locality:"")+". Catálogo territorial oficial JCCM versión "+clmTerritory.catalogueVersion+". Se cumplen los requisitos comunes de valor, financiación, entidad y vivienda habitual.";
+    }else if(clmYoung){
+      tax=base*.03;
+      reason="Primera vivienda habitual de todos los adquirentes menores de 36 años: tipo reducido del 3 % (art. 19.9). Límite de 240.000 €, hipoteca superior al 50 % y requisitos de valoración acreditados.";
+    }else if(clmPersonal){
+      tax=base*.05;
+      reason=clmPersonalBenefitType==="disability65"?"Primera vivienda habitual: tipo reducido del 5 % por discapacidad acreditada igual o superior al 65 % (art. 19.6).":clmPersonalBenefitType==="family"?"Primera vivienda habitual: tipo reducido del 5 % por familia numerosa con título vigente (art. 19.6).":"Primera vivienda habitual: tipo reducido del 5 % por familia monoparental acreditada conforme a la Ley 8/2013 (art. 19.6).";
+      reason+=" Límite de 240.000 €, hipoteca superior al 50 % y requisitos de valoración acreditados para todos los adquirentes.";
+    }else{
+      tax=base*.06;
+      reason="Primera vivienda habitual: tipo reducido del 6 % (art. 19.2). La finca no figura con tipo rural ITP en el campo F10 del catálogo territorial oficial. Límite de 240.000 €, hipoteca superior al 50 %, entidad habilitada, ocupación y permanencia como vivienda habitual y requisitos de valoración acreditados para todos los adquirentes.";
+    }
+  }else if(use==="habitual"&&firstHome){
+    reason+=eligibleBuyerShare!==1?". No se aplica el tipo reducido: conforme a la Consulta vinculante 217/2026, todos los adquirentes deben cumplir los requisitos; no se prorratea el beneficio por cuotas entre compradores elegibles y no elegibles.":". No se aplica el tipo reducido: deben acreditarse conjuntamente la condición de primera vivienda habitual de cada adquirente, la ocupación y permanencia legal, el valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada, clasificación territorial oficial, ausencia de anejos y requisitos de valor de referencia o tasación.";
+  }
+  break;
+}
+case "castilla-leon": {
   tax=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;
   reason="8 % hasta 250.000 € y 10 % sobre el exceso";
   source="D. Legislativo 1/2013, arts. 25 y 28";
