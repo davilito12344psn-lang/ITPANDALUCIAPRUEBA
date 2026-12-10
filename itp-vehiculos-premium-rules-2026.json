@@ -609,7 +609,7 @@
       "source": "https://www.boe.es/eli/es-vc/l/1997/12/23/13/con/20260810",
       "rules": [
         {
-          "id": "VC-HIGH-5Y-20K",
+          "id": "VC-HIGH-20K-OR-5Y-2000CC",
           "when": "turismo|todoterreno|mixto|motocicleta|ciclomotor, antigüedad <=5 años y cc >2000 o valor >=20000",
           "rate": 0.08
         },

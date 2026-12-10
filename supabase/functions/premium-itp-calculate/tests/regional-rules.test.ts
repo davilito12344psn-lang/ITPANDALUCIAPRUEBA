@@ -236,8 +236,8 @@ Deno.test("Valencia deriva a revisión los vehículos históricos por la regla d
 
 Deno.test("Valencia mantiene estrictos los umbrales de 5, 12 años y 20.000 euros", () => {
   const branch = engine.slice(engine.indexOf('} else if (region === "comunitat-valenciana")'), engine.indexOf('if (region === "pais-vasco")'));
-  assert(branch.includes('!isOlderThanYears(registration, purchase, 5) && (engineCc > 2000 || base >= 20000)'),
-    "El tipo del 8 % debe alcanzar vehículos de hasta cinco años con más de 2.000 cc o base desde 20.000 €.");
+  assert(branch.includes('if (base >= 20000 || (ageAtMostFiveYears && engineCc > 2000))'),
+    "El umbral de 20.000 € opera sin límite de antigüedad; el de cilindrada superior a 2.000 cc exige hasta cinco años.");
   assert(branch.includes("isOlderThanYears(registration!, purchase, 12)"),
     "La cuota de más de doce años debe reservarse a antigüedad estrictamente superior a doce años.");
 });
@@ -412,4 +412,14 @@ Deno.test("La clase tributaria invalida la selección BOE del navegador", async 
   const uiUrl = new URL("../../../../calculadora-premium.js", import.meta.url);
   const ui = await Deno.readTextFile(uiUrl);
   assert(ui.includes("itp-clase-premium"), "Cambiar la clase tributaria debe invalidar la selección BOE.");
+});
+
+
+Deno.test("Comunitat Valenciana aplica el 8 % por valor de 20.000 € sin exigir antigüedad máxima de cinco años", () => {
+  assert(engine.includes('if (base >= 20000 || (ageAtMostFiveYears && engineCc > 2000))'),
+    "El umbral de valor igual o superior a 20.000 € debe activar el 8 % con independencia de la antigüedad.");
+  assert(engine.includes("valor igual o superior a 20.000 € con independencia de la antigüedad"),
+    "La explicación legal debe distinguir el umbral de valor del requisito de antigüedad aplicable a cilindrada.");
+  assert(engine.includes('VC-HIGH-20K-OR-5Y-2000CC'),
+    "La regla debe identificar separadamente los dos supuestos del tipo incrementado.");
 });
