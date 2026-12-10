@@ -7,10 +7,10 @@ Deno.test("article 30 applies the theoretical average rate only to the current t
     group: "III",
   });
   if (result.theoreticalTaxableBase !== 120_000_000n) throw new Error("Theoretical base must include current and prior taxable bases.");
-  if (result.theoreticalGrossQuota !== 8_800_000n) throw new Error("Incorrect Andalusian theoretical tariff quota.");
-  if (result.theoreticalTaxQuota !== 13_200_000n) throw new Error("The kinship coefficient must be applied to the theoretical quota.");
-  if (result.effectiveRateBasisPoints !== 1100n) throw new Error("Expected an effective rate of 11.00%.");
-  if (result.currentTaxQuota !== 6_600_000n) throw new Error("The effective rate must apply only to the current acquisition.");
+  if (result.theoreticalGrossQuota !== 27_562_000n) throw new Error("Incorrect Andalusian theoretical tariff quota.");
+  if (result.theoreticalTaxQuota !== 41_343_000n) throw new Error("The kinship coefficient must be applied to the theoretical quota.");
+  if (result.effectiveRateBasisPoints !== 3445n) throw new Error("Expected an effective rate of 34.45%.");
+  if (result.currentTaxQuota !== 20_670_000n) throw new Error("The effective rate must apply only to the current acquisition.");
 });
 
 Deno.test("group I and II coefficient is one; group IV coefficient is 1.9", () => {
