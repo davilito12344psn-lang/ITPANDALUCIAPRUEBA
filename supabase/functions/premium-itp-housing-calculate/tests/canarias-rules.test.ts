@@ -65,7 +65,7 @@ Deno.test("Canarias: tipo cero TPO especial de La Palma se prorratea a los adqui
     eligibleBuyerShare: 0.5,
   });
   near(result.tax, 5850, "La participación afectada tributa al 0 % y la restante al 6,5 %");
-  assert(result.reason.includes("tipo cero especial de La Palma") && result.source.includes("Decreto-ley 12/2021"), "El resultado debe identificar la norma especial de La Palma.");
+  assert(result.reason.includes("Tipo cero especial de La Palma") && result.source.includes("Decreto-ley 12/2021"), "El resultado debe identificar la norma especial de La Palma.");
 });
 
 Deno.test("Canarias: bloquea el supuesto especial de La Palma si faltan requisitos declarados", () => {
@@ -83,8 +83,8 @@ Deno.test("Canarias: bloquea el supuesto especial de La Palma si faltan requisit
 });
 
 Deno.test("Canarias: no aplica el tipo cero de La Palma si el inmueble no está allí o el adquirente no está afectado", () => {
-  near(calculate({ canariasLaPalmaProperty: false, canariasLaPalmaAffectedBuyer: true }).tax, 11700, "Vivienda fuera de La Palma");
-  near(calculate({ canariasLaPalmaProperty: true, canariasLaPalmaAffectedBuyer: false }).tax, 11700, "Adquirente no afectado");
+  near(calculate({ canariasLaPalmaProperty: false, canariasLaPalmaAffectedBuyer: true, use: "other" }).tax, 11700, "Vivienda fuera de La Palma");
+  near(calculate({ canariasLaPalmaProperty: true, canariasLaPalmaAffectedBuyer: false, use: "other" }).tax, 11700, "Adquirente no afectado");
 });
 
 Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tributa por TPO", () => {
