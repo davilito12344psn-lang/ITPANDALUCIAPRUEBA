@@ -62,6 +62,8 @@ Deno.test("Canarias: tipo cero TPO especial de La Palma se prorratea a los adqui
     canariasLaPalmaProperty: true,
     canariasLaPalmaAffectedBuyer: true,
     canariasLaPalmaZeroRequirements: true,
+    profile: "family",
+    canariasFamilyTitle: true,
     eligibleBuyerShare: 0.5,
   });
   near(result.tax, 5850, "La participación afectada tributa al 0 % y la restante al 6,5 %");
@@ -172,6 +174,7 @@ Deno.test("Canarias: la confirmación de alcance está conectada y se valida est
   assert(html.includes('id="house-premium-canarias-la-palma-property"') && html.includes('id="house-premium-canarias-la-palma-affected-buyer"') && html.includes('id="house-premium-canarias-la-palma-zero-requirements"'), "Premium debe exponer las tres confirmaciones del tipo cero especial de La Palma.");
   assert(client.includes("canariasLaPalmaProperty:") && client.includes("canariasLaPalmaAffectedBuyer:") && client.includes("canariasLaPalmaZeroRequirements:"), "El cliente debe enviar los flags especiales de La Palma.");
   assert(engine.includes("canariasLaPalmaProperty=x.canariasLaPalmaProperty===true") && engine.includes("canariasLaPalmaZeroRequirements=x.canariasLaPalmaZeroRequirements===true"), "La Edge Function debe interpretar estrictamente las confirmaciones de La Palma.");
+  assert(engine.includes("canariasPersonalBenefitPossible=!canariasLaPalmaSpecialPossible&&"), "La Edge Function debe priorizar el supuesto especial de La Palma sin exigir datos de perfiles ordinarios.");
   assert(html.includes('id="house-canarias-free-not-la-palma-affected"') && freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-la-palma-affected")?.checked!==true)'), "Free debe derivar a Premium los posibles supuestos del tipo cero de La Palma.");
 });
 
