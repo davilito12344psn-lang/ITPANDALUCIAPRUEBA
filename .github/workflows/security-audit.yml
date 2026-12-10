@@ -25,6 +25,11 @@ jobs:
         run: |
           node --check scripts/auto-version.mjs
           node --check administracion.js
+          node --check app.js
+          node --check planes.js
+          node --check asistente-ia.js
+          node --check extranjeria-orientador.js
+          node --check legal-review.js
       - name: Run security audit
         run: node scripts/security-audit.mjs
       - name: Verify explicit Edge Function JWT policy
