@@ -268,3 +268,40 @@ Se ha reforzado además la validación del servidor para que un valor positivo i
 
 
 La batería Deno se amplió con pruebas de redondeo de medio céntimo, rechazo de importes negativos y monotonicidad de la tarifa por debajo, en el límite y por encima de cada tramo. La matriz se encuentra preparada; la ejecución real sigue pendiente de un runtime Deno local.
+
+
+## 19. RECTIFICACIÓN NORMATIVA PRIORITARIA — artículo 40 antes y después del 1/1/2026
+
+**Esta sección deja sin efecto las afirmaciones incompatibles de la sección 11 y cualquier texto anterior de esta adenda que atribuyera a la redacción de 2022–2025 el umbral de 5.000 € o el requisito de declaración espontánea.**
+
+El cotejo directo de la redacción original publicada en el BOE en 2021 con la redacción vigente desde 1/1/2026 permite fijar la siguiente regla temporal:
+
+### Hechos imponibles desde 1/1/2022 hasta 31/12/2025
+- No existía umbral general de 5.000 € para la formalización.
+- La bonificación del 99 % exigía documento público y entrega simultánea del bien.
+- Si el objeto era metálico, el documento público debía formalizarse dentro del mes siguiente a la entrega.
+- Si el objeto era metálico o un bien/derecho del artículo 12 de la Ley 19/1991, debía justificarse el origen de los fondos y manifestarse en el propio documento público.
+- La redacción original no contenía el requisito autónomo de declaración espontánea sin requerimiento previo introducido en 2026.
+
+### Hechos imponibles desde 1/1/2026
+- La bonificación se limita a la parte proporcional de cuota correspondiente a bienes/derechos declarados espontáneamente, sin requerimiento previo.
+- Para bienes cuya transmisión no requiere documento público, el documento público con entrega simultánea se exige cuando la base imponible supera 5.000 €.
+- Para metálico y bienes/derechos del artículo 12 de la Ley 19/1991, cuando la base imponible supera 5.000 €, el documento público debe formalizarse dentro del mes y debe justificarse y manifestarse el origen de fondos.
+- El umbral para bienes no sujetos a documento público se calcula agregando los negocios gratuitos inter vivos del mismo donante al mismo donatario en los tres años anteriores, con la exclusión legal de los elementos que requieren documento público para su eficacia.
+- Las donaciones dinerarias con entregas aplazadas requieren una única escritura que contenga todas las entregas y reglas específicas de simultaneidad. El simulador bloquea este supuesto.
+
+### Corrección técnica aplicada
+- El cliente y el servidor separan ya la regla de 2022–2025 de la vigente desde 2026.
+- Se han separado las categorías «metálico» y «bienes/derechos del artículo 12 de la Ley 19/1991», porque no tienen idéntico tratamiento temporal de formalización.
+- El cliente y el servidor bloquean las entregas dinerarias aplazadas y las categorías contradictorias.
+- La declaración espontánea solo se exige desde 1/1/2026.
+- Se mantiene el bloqueo preventivo si se informa cualquier donación anterior, porque aún no existe historial estructurado por donante, donatario, fecha y naturaleza que permita calcular la acumulación trienal.
+
+**Pruebas Deno añadidas:** `donation-rules_test.ts` cubre el régimen anterior, el régimen desde 2026, umbrales, origen de fondos, escritura, simultaneidad, espontaneidad, categorías incompatibles y entregas aplazadas. Las pruebas están preparadas, pero no se afirma que se hayan ejecutado en un runtime Deno.
+
+**Fuentes oficiales:**
+- Texto original del artículo 40, BOE-A-2021-17915: https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20211026
+- Texto consolidado con vigencia desde 1/1/2026, artículo 40: https://boe.es/buscar/act.php?id=BOE-A-2021-17915&p=20251231&tn=1
+- Ley 8/2025, disposición final novena, apartado seis: https://www.boe.es/eli/es-an/l/2025/12/22/8
+
+**Estado:** corrección de alto impacto aplicada en la rama; pendiente de ejecución de pruebas Deno y revisión final.
