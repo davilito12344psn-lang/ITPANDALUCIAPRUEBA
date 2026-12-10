@@ -1,0 +1,22 @@
+name: Catalonia housing ITP validation
+on:
+  push:
+    branches: [work/cataluna-itp-housing-v1]
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+      - ".github/workflows/cataluna-housing-validation.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+jobs:
+  deno-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run Catalonia regression tests
+        run: deno test --allow-net supabase/functions/premium-itp-housing-calculate/tests/cataluna-itp.test.ts
+      - name: Type-check Catalonia engine
+        run: deno check supabase/functions/premium-itp-housing-calculate/cataluna-itp.ts
