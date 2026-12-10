@@ -15,11 +15,11 @@
 4. Privilegios revocados a `PUBLIC`, `anon` y `authenticated`; acceso operativo reservado a `service_role`.
 5. RPC públicas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida exclusivamente a `service_role`.
 6. Edge Function `engine-registry`, versión 4, activa en STAGING.
-7. La Edge Function valida explícitamente la sesión contra el Auth de PRODUCCIÓN, verifica MFA AAL2 y compara el UUID autenticado con la allowlist privada de STAGING. Se desactiva la verificación JWT del gateway STAGING únicamente porque el token pertenece al proyecto Auth de PRODUCCIÓN; la función realiza su propia validación criptográfica/servidor mediante `auth.getUser(token)` y comprueba AAL2 antes de cualquier operación.
-8. La allowlist de STAGING se ha inicializado a partir de la identidad protegida del propietario de PRODUCCIÓN. Ninguna otra cuenta queda autorizada.
-9. CORS limitado al origen GitHub Pages del sitio, respuestas `no-store`, límites de cuerpo, validación de entradas y respuestas de error sin detalles internos.
-10. Límite persistente de 30 operaciones por propietario en cinco minutos.
-11. La interfaz del panel de administración solo muestra ERSC al CREADOR con MFA verificado y llama exclusivamente a la Edge Function de STAGING.
+9. La Edge Function valida explícitamente la sesión contra el Auth de PRODUCCIÓN, verifica MFA AAL2 y compara el UUID autenticado con la allowlist privada de STAGING. Se desactiva la verificación JWT del gateway STAGING únicamente porque el token pertenece al proyecto Auth de PRODUCCIÓN; la función realiza su propia validación criptográfica/servidor mediante `auth.getUser(token)` y comprueba AAL2 antes de cualquier operación.
+10. La allowlist de STAGING se ha inicializado a partir de la identidad protegida del propietario de PRODUCCIÓN. Ninguna otra cuenta queda autorizada.
+11. CORS limitado al origen GitHub Pages del sitio, respuestas `no-store`, límites de cuerpo, validación de entradas y respuestas de error sin detalles internos.
+12. Límite persistente de 30 operaciones por propietario en cinco minutos.
+13. La interfaz del panel de administración solo muestra ERSC al CREADOR con MFA verificado y llama exclusivamente a la Edge Function de STAGING.
 
 ## Integridad y versionado
 - Formato semántico MAJOR.MINOR.PATCH.
@@ -45,18 +45,23 @@
 - Verificación de funciones: `anon` y `authenticated` no pueden ejecutar las RPC administrativas; `service_role` sí.
 - Supabase Security/Health/Performance checks completados. No hay hallazgos de severidad warning/critical en el último chequeo. Permanecen avisos informativos de RLS sin políticas (intencional: no hay acceso cliente) y algún índice sin uso inicial.
 - La Edge Function `engine-registry` está activa en versión de despliegue 4 en STAGING. No se ha realizado aún una prueba de navegador autenticada extremo a extremo.
-- El generador de versiones incluye pruebas de SemVer y clasificación automática de cambios; se ejecuta en el workflow de auditoría.
+- El generador de versiones incluye pruebas de SemVer, clasificación automática y recuperación de fuentes sin incremento ficticio; se ejecuta en el workflow de auditoría.
+- Limitador persistente del asistente: prueba transaccional 8 permitidas y la 9.ª bloqueada; RLS activo, `anon` y `authenticated` sin permisos y RPC solo para `service_role`.
+- Limitador del formulario: prueba transaccional 5 permitidas y la 6.ª bloqueada; RLS activo, `anon` y `authenticated` sin permisos y RPC solo para `service_role`.
+- Auditoría de las seis funciones con `verify_jwt=false`: cinco endpoints productivos tienen justificación funcional; los monitores usan un token de 64 caracteres verificado contra Vault mediante RPC no ejecutable por `anon` ni `authenticated`; el asistente y el formulario son públicos por diseño y se han endurecido únicamente en STAGING.
+- `plan-requests-admin` mantiene `verify_jwt=true`, valida sesión, MFA AAL2 y pertenencia a `owner_registry`.
 
 ## Pendiente antes de promocionar
 1. Probar el panel en navegador con la sesión real del propietario y MFA AAL2.
 2. Reconciliar las 5 funciones desplegadas que no tienen carpeta fuente en el repositorio principal.
 3. Auditar el código de las 26 entradas y confirmar commits, huellas y resultados de pruebas. Las 25 funciones productivas parten de `0.0.0` y `inventory_pending`; la API ERSC de STAGING registra `0.0.1` tras su primer cambio comprobado. No se declaran estables hasta completar la auditoría.
-4. Revisar individualmente las 6 funciones que tienen `verify_jwt=false` y documentar su autenticación interna.
-5. Conectar el manifiesto automático de versiones con los releases reales de Supabase: el workflow registra cambios de código, pero no despliega funciones ni modifica por sí solo el inventario privado de la base de datos. Para sincronizarlo hace falta un secreto de despliegue limitado y un pipeline de release autenticado.
-6. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
-7. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
-8. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
-9. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
+4. Completar la prueba autenticada de navegador y comprobar las seis rutas sin JWT tras la promoción controlada. Los monitores BOE/tributarios ya verifican un secreto de 64 caracteres contra Vault y la RPC no permite ejecución a roles cliente.
+5. Añadir limitación persistente por IP a los monitores BOE/tributarios y protección antiabuso adicional al formulario público antes de habilitarlo en producción. La copia STAGING ya incluye límites de IP para asistente y formulario.
+6. Conectar el manifiesto automático de versiones con los releases reales de Supabase: el workflow registra cambios de código, pero no despliega funciones ni modifica por sí solo el inventario privado de la base de datos. Para sincronizarlo hace falta un secreto de despliegue limitado y un pipeline de release autenticado.
+7. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
+8. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
+9. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
+10. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
 
 ## Límites importantes
 La cadena SHA-256 dentro de la misma base de datos detecta alteraciones de filas y cambios de secuencia, pero no protege frente a un administrador de base de datos con privilegios suficientes que reescriba datos, funciones y hashes. El anclaje externo WORM es necesario para una evidencia resistente a un administrador comprometido.
