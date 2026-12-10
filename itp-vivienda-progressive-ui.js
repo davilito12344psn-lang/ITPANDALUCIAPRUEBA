@@ -121,6 +121,8 @@
     set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
     set("house-premium-andalucia-storm-wrap",isAndalucia);
+    const residenceField=$("house-premium-residence-commitment")?.closest(".house-field");
+    if(residenceField) residenceField.hidden=!(isAndalucia&&$("house-premium-use")?.value==="habitual");
     const ageField=$("house-premium-age")?.closest(".house-field");
     if(ageField&&isAndalucia) ageField.hidden=profile!=="under35";
   }
