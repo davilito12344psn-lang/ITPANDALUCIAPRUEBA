@@ -261,3 +261,10 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - Se incorpora la Orden de 24/04/2026 que regula el sistema electrónico Hoj@ y actualiza modelos/cartelería, junto con la información de Consumo Responde y el texto consolidado de la Ley General de Consumidores y Usuarios.
 - Fuentes: https://www.juntadeandalucia.es/boja/2026/82/1 · https://www.consumoresponde.es/art%C3%ADculos/obligaciones_de_las_empresas_en_materia_de_quejas_y_reclamaciones_en_andalucia · https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555.
 - El segundo script inline ha cambiado por la nueva redacción de la matriz; ambos hashes CSP se han recalculado y verificado sobre el contenido exacto. El primer hash permanece idéntico. Pruebas de navegador real pendientes.
+
+
+### FIX-029 — Información legal y contratación electrónica (EMP-038)
+- La ruta de negocio online detalla la información general que debe estar accesible de forma permanente, fácil, directa y gratuita: identidad/denominación, domicilio, correo y medios de contacto directo, más datos registrales/fiscales cuando procedan.
+- Para contratación electrónica se añaden los elementos previos del art. 27 LSSI: pasos de contratación, archivo y acceso al documento contractual, medios de identificación/corrección de errores, idiomas y condiciones generales que puedan almacenarse y reproducirse.
+- Fuente oficial: BOE, Ley 34/2002, arts. 10 y 27: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758.
+- Se modifica el segundo script inline; el hash CSP se recalcula y se sincroniza. Pruebas de navegador real y comprobación de la implementación concreta del proceso de compra pendientes.
