@@ -39,6 +39,8 @@ export interface InheritanceBeneficiaryInput {
   name: string;
   group: "I" | "II" | "III" | "IV";
   share: bigint;
+  disabilityGrade?: 0 | 33 | 65;
+  disabilityEvidenceReviewed?: boolean;
 }
 
 export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput[]) {
@@ -57,8 +59,12 @@ export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput
     if (item.share <= 0n || item.share > 10000n) {
       throw new Error("La participación de " + name + " debe ser superior al 0 % y no superar el 100 %.");
     }
+    const disabilityGrade = item.disabilityGrade ?? 0;
+    const disabilityEvidenceReviewed = item.disabilityEvidenceReviewed ?? false;
+    if (![0, 33, 65].includes(disabilityGrade)) throw new Error("El grado de discapacidad de " + name + " debe ser 0, 33 o 65.");
+    if (disabilityGrade > 0 && disabilityEvidenceReviewed !== true) throw new Error("Para aplicar la reducción por discapacidad de " + name + " debes confirmar que dispones de acreditación válida a la fecha del fallecimiento.");
     totalShare += item.share;
-    return { name, group: item.group, share: item.share };
+    return { name, group: item.group, share: item.share, disabilityGrade, disabilityEvidenceReviewed };
   });
   if (totalShare !== 10000n) {
     throw new Error("El reparto de participaciones debe sumar exactamente el 100 %. Actualmente suma " + (Number(totalShare) / 100).toLocaleString("es-ES") + " %.");
@@ -81,12 +87,16 @@ export interface InheritanceInput {
   ownershipReviewed: boolean;
   usufructReviewed: boolean;
   group: "I" | "II" | "III" | "IV";
+  disabilityGrade?: 0 | 33 | 65;
+  disabilityEvidenceReviewed?: boolean;
 }
 
 export interface InheritanceResult {
   mass: bigint;
   individual: bigint;
   reduction: bigint;
+  kinshipReduction: bigint;
+  disabilityReduction: bigint;
 }
 
 export function calculateInheritance(x: InheritanceInput): InheritanceResult {
@@ -122,10 +132,15 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
   const statutoryReduction = x.group === "I" || x.group === "II"
     ? 100000000n
     : x.group === "III" ? 1000000n : 0n;
-  // Report the reduction actually applied, never a nominal amount above
-  // the beneficiary's individual acquisition.
-  const reduction = individual < statutoryReduction ? individual : statutoryReduction;
-  return { mass, individual, reduction };
+  const grade = x.disabilityGrade ?? 0;
+  if (![0, 33, 65].includes(grade)) throw new Error("El grado de discapacidad debe ser 0, 33 o 65.");
+  if (grade > 0 && x.disabilityEvidenceReviewed !== true) throw new Error("La reducción por discapacidad exige acreditar la condición y el grado a la fecha del fallecimiento.");
+  const disabilityLimit = grade === 65 ? 50000000n : grade === 33 ? 25000000n : 0n;
+  const kinshipReduction = individual < statutoryReduction ? individual : statutoryReduction;
+  const remainingAfterKinship = individual > kinshipReduction ? individual - kinshipReduction : 0n;
+  const disabilityReduction = remainingAfterKinship < disabilityLimit ? remainingAfterKinship : disabilityLimit;
+  const reduction = kinshipReduction + disabilityReduction;
+  return { mass, individual, reduction, kinshipReduction, disabilityReduction };
 }
 
 
@@ -151,6 +166,8 @@ export function calculateInheritanceDistribution(
       assets: amounts.get(index)!,
       share: 10000n,
       group: beneficiary.group,
+      disabilityGrade: beneficiary.disabilityGrade,
+      disabilityEvidenceReviewed: beneficiary.disabilityEvidenceReviewed,
     });
     const taxablePart = acquisition.individual > acquisition.reduction
       ? acquisition.individual - acquisition.reduction : 0n;
@@ -169,6 +186,7 @@ export function calculateInheritanceDistribution(
     return {
       name: beneficiary.name, group: beneficiary.group, share: beneficiary.share,
       individual: acquisition.individual, reduction: acquisition.reduction,
+      kinshipReduction: acquisition.kinshipReduction, disabilityReduction: acquisition.disabilityReduction,
       taxable: taxablePart, gross: grossPart,
       coefficient: Number(coefficientTenths) / 10,
       preBonus: preBonusPart, bonus, due: duePart,
