@@ -63,7 +63,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   }
   if (yes(x.cataloniaWholeBuilding)) {
     if (date < "2025-06-27") return defaultResult;
-    if (isHabitual) throw new Error("Cataluña: edificio completo destinado a vivienda habitual; comprueba la excepción para persona física, máximo de cuatro viviendas y destino habitual de todos los adquiridos. Requiere revisión individual.");
+    if (isHabitual || yes(x.cataloniaBuildingAnyHabitual)) throw new Error("Cataluña: alguna vivienda del edificio se destina a vivienda habitual. Debe separarse esa vivienda y comprobar la excepción para persona física, máximo de cuatro viviendas y destino habitual de todos los adquiridos; requiere revisión individual.");
     if (!yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: la tarifa TEH exige revisar quién adquiere el edificio. Si hay varios adquirentes, cada uno tributa según su condición; separa sus participaciones y utiliza revisión individual.");
     if (!yes(x.cataloniaWholeBuildingExclusionsClear)) throw new Error("Cataluña: confirma que no concurre una exclusión legal de la tarifa TEH.");
     const residentialValue=finite(x.cataloniaBuildingResidentialValue,-1);
