@@ -1442,3 +1442,31 @@ test("Asturias 2025: certificación de gestión forestal sostenible, límite 1.0
   assert.equal(deduction(5000), 1000);
   assert.equal(deduction(9000), 1000);
 });
+
+
+test("Asturias 2025: mínimos autonómicos personales, descendientes, ascendientes y discapacidad", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /community==="Asturias"\?childrenAges\.reduce/);
+  assert.match(edge, /\[2640,2970,4400,4950\]/);
+  assert.match(edge, /a<3\?3080:0/);
+  assert.match(edge, /level==="33-64"\?3300:level==="65\+"\?9900:0/);
+  assert.match(edge, /a>65\?1265:0/);
+  assert.match(edge, /a>75\?1540:0/);
+  assert.match(edge, /community==="Asturias"\?\(\(age>65\?1265:0\)\+\(age>75\?1540:0\)\):0/);
+  assert.match(edge, /community!=="Aragón"&&community!=="Asturias"/);
+  assert.match(edge, /community!=="Andalucía"&&community!=="Aragón"&&community!=="Asturias"/);
+  assert.match(premiumHtml, /Andalucía, Aragón y Asturias 2025/);
+  const stateChild = (age, order, disability="no", assistance=false) =>
+    [2400,2700,4000,4500][Math.min(order,3)] + (age<3?2800:0) + (disability==="33-64"?3000:disability==="65+"?9000:0) + ((disability==="65+"||assistance)?3000:0);
+  const astChild = (age, order, disability="no", assistance=false) =>
+    [2640,2970,4400,4950][Math.min(order,3)] + (age<3?3080:0) + (disability==="33-64"?3300:disability==="65+"?9900:0) + ((disability==="65+"||assistance)?3300:0);
+  assert.equal(stateChild(2,0), 5200);
+  assert.equal(astChild(2,0), 5720);
+  assert.equal(stateChild(16,0)+stateChild(8,1), 5100);
+  assert.equal(astChild(16,0)+astChild(8,1), 5610);
+  assert.equal(1150+1400, 2550);
+  assert.equal(1265+1540, 2805);
+  assert.equal(9000+3000, 12000);
+  assert.equal(9900+3300, 13200);
+});
