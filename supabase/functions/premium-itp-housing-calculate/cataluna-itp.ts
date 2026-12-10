@@ -41,11 +41,12 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const residence = yes(x.cataloniaResidenceCommitment);
   const fullOwnership = x.cataloniaRight === "full" || x.cataloniaRight == null;
   const occupancyOk = residence;
-  const ordinaryTax = progressive(propertyValue,date) * (base/propertyValue);
+  const meanRatePercent = Math.round((progressive(propertyValue,date)/propertyValue)*100*1000)/1000;
+  const ordinaryTax = base*(meanRatePercent/100);
   const defaultResult = {tax:ordinaryTax,reason:"Tipo general progresivo catalán aplicado al valor total del inmueble y prorrateado a la participación adquirida.",source};
   if (profile==="vpo" && yes(x.cataloniaVpoProof)) return {tax:base*.07,reason:"Tarifa THP del 7 % para vivienda de protección oficial acreditada.",source};
   if (["rural","special","rehab-rural","rehab-special"].includes(String(x.cataloniaRuralType??""))) throw new Error("Cataluña: el catálogo municipal/núcleo rural y los requisitos de rehabilitación todavía no están integrados como validación oficial de servidor. No se concede automáticamente el 3 % o 4 %; requiere revisión documental.");
-  if (date >= "2025-06-27" && yes(x.cataloniaLargeHolder)) {
+  if (date >= "2025-06-27" && yes(x.cataloniaLargeHolder) && !isHabitual) {
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
     if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
     if (yes(x.cataloniaWholeBuilding) && share < 1) throw new Error("Cataluña: varios adquirentes con condición distinta y edificio completo; separar las tarifas TGT/TEH por sujeto pasivo.");
@@ -53,6 +54,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   }
   if (yes(x.cataloniaWholeBuilding)) {
     if (date < "2025-06-27") return defaultResult;
+    if (isHabitual) throw new Error("Cataluña: edificio completo destinado a vivienda habitual; comprueba la excepción para persona física, máximo de cuatro viviendas y destino habitual de todos los adquiridos. Requiere revisión individual.");
     if (yes(x.cataloniaMixedUse)) throw new Error("Cataluña: edificio completo con usos mixtos; separar el valor residencial del valor de locales/otros usos antes de calcular TEH.");
     return {tax:base*.20,reason:"Tarifa TEH del 20 % por adquisición de edificio entero de viviendas, sujeta a comprobación de excepciones legales.",source};
   }
