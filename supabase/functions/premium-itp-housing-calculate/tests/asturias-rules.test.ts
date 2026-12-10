@@ -38,7 +38,7 @@ Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico 
   assert(source.includes("asturiasSecondOrSubsequent=x.asturiasSecondOrSubsequent===true"));
   assert(source.includes('const eligible=(young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasSecondOrSubsequent&&asturiasRuralListed&&asturiasRuralZoneConfirmed)'));
   assert(!source.includes('const eligible=asturiasSecondOrSubsequent&&'), "Los beneficios personales del artículo 32 bis no deben exigir segunda o ulterior transmisión; ese requisito corresponde al supuesto rural.");
-  assert(source.includes('(asturiasVpoEligible||profile==="rural")&&!asturiasSecondOrSubsequent'));
+  assert(source.includes('use==="habitual"&&(asturiasVpoEligible||profile==="rural")&&!asturiasSecondOrSubsequent'));
 
   assert(html.includes('id="house-premium-asturias-second-transfer"'));
   assert(client.includes('asturiasSecondOrSubsequent: $("house-premium-asturias-second-transfer").checked === true'));
@@ -160,4 +160,21 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
   assertEquals(calculate(300000.01, 50000), 4500);
   assertEquals(calculate(500000.01, 50000), 5000);
   assert(source.includes('propertyValue+0.01<base)throw new Error("El valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, no puede ser inferior a la base imponible de la participación que estás adquiriendo.'), "El servidor debe bloquear incoherencias entre el valor íntegro y la base de la participación.");
+});
+
+
+Deno.test("Asturias: las comprobaciones de beneficios de vivienda habitual no bloquean otros destinos", () => {
+  const personalGuards = [
+    /if\(region==="asturias"&&use==="habitual"&&asturiasOccupationException\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&\(asturiasVpoEligible\|\|profile==="rural"\)&&!asturiasSecondOrSubsequent\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&asturiasVpoEligible&&asturiasAnnexes!=="none"\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&\["under35","under36","family","singleParent","violence","rural"\]\.includes\(profile\)&&asturiasAnnexes==="unknown"\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&\["under35","under36","family","singleParent","violence","rural"\]\.includes\(profile\)&&asturiasAnnexes==="excess"\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&profile==="rural"&&!asturiasMunicipality\)throw/,
+    /if\(region==="asturias"&&use==="habitual"&&profile==="rural"&&asturiasRuralListed&&!asturiasRuralZoneConfirmed\)throw/
+  ];
+  for (const guard of personalGuards) assert(guard.test(source), "Cada guard de beneficio personal/rural/VPO debe limitarse a vivienda habitual.");
+  assert(source.includes('if(region==="asturias"&&asturiasSpecialOperation)throw'), "Los regímenes especiales de la operación siguen sujetos a revisión con independencia del destino declarado.");
+  assert(source.includes('if(region==="asturias"&&asturiasLargeHolder)throw'));
+  assert(source.includes('if(region==="asturias"&&asturiasTouristBuilding)throw'));
 });
