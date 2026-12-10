@@ -1,0 +1,86 @@
+import catalog from "./data/clm-rural-itp-catalog.json" with { type: "json" };
+
+type ClmLocalities = Record<string, number | null>;
+type ClmRecord = {
+  ine: string;
+  province: string;
+  municipality: string;
+  zoneCode: string;
+  classification: string;
+  rate: number | null;
+  localities: ClmLocalities | null;
+  observations: string | null;
+};
+type ClmCatalog = {
+  catalogueVersion: string;
+  featureCount: number;
+  records: ClmRecord[];
+};
+
+const data = catalog as ClmCatalog;
+
+export function normalizeClmTerritorialName(value: string): string {
+  let normalized = value.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\((el|la|los|las)\)$/i, " $1")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  for (const article of ["el", "la", "los", "las"]) {
+    const suffix = " " + article;
+    if (normalized.endsWith(suffix)) {
+      normalized = article + " " + normalized.slice(0, -suffix.length).trim();
+      break;
+    }
+  }
+  return normalized;
+}
+
+export function resolveClmRuralRate(
+  provinceInput: string,
+  municipalityInput: string,
+  localityInput = "",
+): { rate: number | null; classification: string; zoneCode: string; ine: string; catalogueVersion: string; locality: string | null } {
+  const province = provinceInput.trim().toUpperCase();
+  const municipality = normalizeClmTerritorialName(municipalityInput);
+  if (!["ALBACETE", "CIUDAD REAL", "CUENCA", "GUADALAJARA", "TOLEDO"].includes(province) || !municipality) {
+    throw new Error("Castilla-La Mancha: selecciona provincia e introduce el nombre oficial del municipio para comprobar el catálogo territorial.");
+  }
+  const matches = data.records.filter((record) =>
+    record.province === province && normalizeClmTerritorialName(record.municipality) === municipality
+  );
+  if (matches.length !== 1) {
+    throw new Error(matches.length === 0
+      ? "Castilla-La Mancha: el municipio no aparece en el catálogo territorial oficial. Comprueba provincia y denominación; no se asignará una zona por aproximación."
+      : "Castilla-La Mancha: el municipio tiene más de una coincidencia territorial. Se requiere revisión manual.");
+  }
+  const record = matches[0];
+  let rate = record.rate;
+  let locality: string | null = null;
+  if (record.localities) {
+    const selected = normalizeClmTerritorialName(localityInput);
+    if (!selected) {
+      throw new Error("Castilla-La Mancha: este municipio contiene núcleos con tipos ITP distintos. Indica el núcleo o localidad exactos, incluido el casco principal si procede.");
+    }
+    const localMatch = Object.entries(record.localities).find(([name]) =>
+      normalizeClmTerritorialName(name) === selected
+    );
+    if (!localMatch) {
+      throw new Error("Castilla-La Mancha: el núcleo indicado no coincide con las localidades oficiales de este municipio. Comprueba el nombre o solicita revisión manual.");
+    }
+    locality = localMatch[0];
+    rate = localMatch[1];
+  }
+  return {
+    rate,
+    classification: record.classification,
+    zoneCode: record.zoneCode,
+    ine: record.ine,
+    catalogueVersion: data.catalogueVersion,
+    locality,
+  };
+}
+
+export const CLM_RURAL_CATALOGUE_VERSION = data.catalogueVersion;
+export const CLM_RURAL_CATALOGUE_FEATURE_COUNT = data.featureCount;
