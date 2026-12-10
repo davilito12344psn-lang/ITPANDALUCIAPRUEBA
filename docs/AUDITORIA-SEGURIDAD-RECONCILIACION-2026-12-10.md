@@ -295,3 +295,14 @@ Se revisó `.github/workflows/security-alert-email.yml`. El workflow:
 El repositorio se confirmó como **público**, por lo que esa dirección de destino queda visible para cualquier persona que consulte el archivo. Se registra como exposición innecesaria de dato de contacto del propietario, no como filtración de credenciales ni como acceso a la cuenta. Recomendación: sustituir el literal por un secreto de Actions, por ejemplo `SECURITY_ALERT_TO_EMAIL`, y revisar el historial del repositorio y la configuración del workflow antes de dar el dato por retirado. No se modificó el workflow ni se enviaron correos.
 
 Tras documentar este hallazgo, la PR 75 avanzó al commit `360f80a565b7629480b8791235de4eba73b91ee0`. Para ese nuevo head, la ejecución Security audit (`48506396698`) estaba `in_progress` en la última consulta; no se atribuye todavía un resultado final a ese commit. La PR sigue abierta, en borrador y sin fusionar. No se ha rebasado ni fusionado la rama.
+
+
+### 11.10 Alcance real de los smoke tests de CI
+
+Se inspeccionó el contenido de `scripts/security-runtime-smoke.mjs` en `main`, invocado por `.github/workflows/security-audit.yml`. El script no se limita a un entorno local: define como destino el proyecto Supabase de producción y el origen público de GitHub Pages.
+
+La prueba realiza solicitudes sin sesión de usuario a varias Edge Functions y espera respuestas HTTP 401/403. Para el asistente, además, utiliza la clave publicable del proyecto para comprobar el rechazo de un cuerpo vacío y de otro sobredimensionado (espera HTTP 400/413). No utiliza credenciales de usuario ni incluye datos personales en los cuerpos observados. Las rutas protegidas deben rechazar las llamadas antes de realizar operaciones autorizadas; aun así, son peticiones reales a producción y consumen capacidad de los endpoints.
+
+**Evaluación:** no se observó en el script una operación de escritura deliberada ni una prueba con datos de usuarios, pero sí existe tráfico de prueba automatizado contra producción cada vez que se ejecuta el workflow. Esto debe distinguirse de una auditoría puramente estática y del enunciado general de que no se hicieron pruebas de intrusión.
+
+**Recomendación:** cuando se habilite STAGING independiente, parametrizar el destino de estos smoke tests para que las pruebas funcionales y de rechazo se ejecuten allí. En producción, mantener solo una comprobación sintética mínima, de bajo volumen, sin payloads grandes y con límites de frecuencia, previa revisión del impacto. No se cambió el workflow ni se ejecutaron peticiones adicionales contra producción durante esta revisión.
