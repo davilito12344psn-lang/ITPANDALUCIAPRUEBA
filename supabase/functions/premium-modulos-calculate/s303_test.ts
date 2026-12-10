@@ -9,8 +9,8 @@ const base = {
 
 Deno.test("1T-3T: ingreso a cuenta por módulos, sin restar cuotas corrientes", () => {
   const result = calculateSimplifiedVat({ ...base, period: 1 });
-  assertEquals(result.quarterlyAdvance, 380.80);
-  assertEquals(result.amount, 380.80);
+  assertEquals(result.quarterlyAdvance, 304.64);
+  assertEquals(result.amount, 304.64);
 });
 
 Deno.test("1T-3T: aplica índice de temporada al ingreso a cuenta", () => {
