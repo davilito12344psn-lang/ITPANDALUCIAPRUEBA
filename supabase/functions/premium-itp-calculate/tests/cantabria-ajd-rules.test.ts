@@ -277,3 +277,50 @@ Deno.test("Cantabria AJD: beneficio familiar requiere confirmar elegibilidad de 
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de confirmación de los compradores.");
 });
+
+Deno.test("Cantabria AJD: deduce la tasa de valoración previa si cumple todos los requisitos", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "ordinary_notarial", taxableBase: 100_000,
+    priorValuationFeeAmount: 300, priorValuationFeePaid: true,
+    priorValuationFeeRefundDue: false, sameTaxpayerForFeeAndCurrentTax: true,
+    declaredValueAtLeastAdminValuation: true,
+    cantabriaManagesAndReceivesCurrentTax: true,
+    operationDeclaredAndPaidWithinValuationValidity: true,
+  });
+  near(r.quotaBeforeValuationDeduction, 1_500, "Cuota antes de deducción");
+  near(r.priorValuationFeeDeduction, 300, "Deducción de la tasa");
+  near(r.estimatedDue, 1_200, "Cuota final");
+});
+
+Deno.test("Cantabria AJD: bloquea deducción si la tasa no fue pagada o puede devolverse", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      qualifiesForVariableNotarialAjd: true,
+      document: "ordinary_notarial", taxableBase: 100_000,
+      priorValuationFeeAmount: 300, priorValuationFeePaid: true,
+      priorValuationFeeRefundDue: true, sameTaxpayerForFeeAndCurrentTax: true,
+      declaredValueAtLeastAdminValuation: true,
+      cantabriaManagesAndReceivesCurrentTax: true,
+      operationDeclaredAndPaidWithinValuationValidity: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la deducción por devolución posible.");
+});
+
+Deno.test("Cantabria AJD: no deduce una tasa superior a la deuda tributaria", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      qualifiesForVariableNotarialAjd: true,
+      document: "ordinary_notarial", taxableBase: 10_000,
+      priorValuationFeeAmount: 200, priorValuationFeePaid: true,
+      priorValuationFeeRefundDue: false, sameTaxpayerForFeeAndCurrentTax: true,
+      declaredValueAtLeastAdminValuation: true,
+      cantabriaManagesAndReceivesCurrentTax: true,
+      operationDeclaredAndPaidWithinValuationValidity: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la tasa superior a la deuda.");
+});
