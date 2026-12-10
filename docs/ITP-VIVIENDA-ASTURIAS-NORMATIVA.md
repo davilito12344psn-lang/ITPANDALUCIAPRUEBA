@@ -58,7 +58,7 @@ Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor supe
 - Familias numerosas.
 - Familias monoparentales.
 - Mujeres víctimas de violencia de género.
-- Segundas o ulteriores transmisiones de viviendas situadas en zonas rurales en riesgo de despoblación.
+- Segundas o ulteriores transmisiones de viviendas situadas en zonas rurales de concejos en riesgo de despoblamiento o en crisis demográfica.
 
 La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. Los artículos 27.2 y 32 bis.2 contemplan justa causa y supuestos en los que no se pierde el carácter habitual: fallecimiento u otras circunstancias que necesariamente impidan la ocupación; vivienda habitual por razón de cargo o empleo (el cómputo comienza al cesar); y obras previas justificadas (ocupación dentro de los tres meses siguientes a su finalización, con el límite de un año desde la adquisición). Cuando se declare una de estas circunstancias, la calculadora detiene el cálculo automático y exige revisión documental, en vez de denegar o conceder el tipo reducido sin comprobarla. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente. En compras con varios adquirentes, el simulador exige que todos cumplan el supuesto para aplicar el tipo automáticamente; si solo algunos reúnen los requisitos, deriva la distribución de la cuota a revisión individual.
 
