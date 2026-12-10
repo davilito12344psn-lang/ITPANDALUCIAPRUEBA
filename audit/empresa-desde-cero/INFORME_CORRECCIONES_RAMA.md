@@ -165,7 +165,14 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - No se han tocado autenticación, Supabase, pagos, formularios compartidos ni permisos.
 - No se ha fusionado la rama con `main` ni se ha desplegado.
 
-## 5. Pendiente antes de integrar
+## 5. Dependencias externas y bloqueos de producción
+
+- La revisión de solo lectura de `privacidad.html` muestra que la identidad, NIF, domicilio y correo del responsable del tratamiento siguen como campos pendientes. El propio documento declara que es un borrador y que la política de cookies está pendiente de revisión.
+- `aviso-legal.html` confirma que la información del responsable y la política definitiva deben completarse antes de activar nuevos formularios de recogida de datos.
+- Se registra como EMP-027, prioridad alta y dependencia externa. No se modifica ninguna de esas páginas en esta auditoría, por estar fuera del alcance asignado.
+- **Bloqueo:** no activar formularios ni nuevas recogidas de datos hasta completar la identidad del responsable, finalidades, bases jurídicas, destinatarios, conservación, derechos, política de cookies y mecanismo de consentimiento válido. La revisión del banner real y de las llamadas de red debe hacerse en una auditoría global de privacidad.
+
+## 6. Pendiente antes de integrar
 
 1. Abrir la página en navegador real y revisar consola y red.
 2. Probar teclado, lector de pantalla, móvil, zoom e impresión.
