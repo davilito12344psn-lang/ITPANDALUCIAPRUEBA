@@ -177,7 +177,7 @@ function calc(x:Record<string,unknown>){
  }
  case "canarias": {
   source="Decreto Legislativo 1/2009, arts. 31 a 38, texto vigente desde 1-1-2026; Ley 9/2025";
-  const generalRate=canariasAuction?.07:.065;
+  const generalRate=canariasAuction ? 0.07 : 0.065;
   tax=base*generalRate;
   reason=canariasAuction?"Tipo general canario del 7 % para transmisión de inmueble en subasta judicial, administrativa o notarial (art. 31.1.f).":"Tipo general canario del 6,5 % (art. 31.1.a).";
   const canariasPropertyRule=canariasNoHome||canariasPriorHomeSold;
