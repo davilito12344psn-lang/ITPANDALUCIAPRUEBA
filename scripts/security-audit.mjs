@@ -105,7 +105,7 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'profile.nivel!=="premium"', "reader.cancel()", "if(type===\"micro\")","const microThreshold=Math.min(taxableBase,50000*periodDays/365);","grossRaw=microThreshold*.19+Math.max(0,taxableBase-microThreshold)*.21"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
