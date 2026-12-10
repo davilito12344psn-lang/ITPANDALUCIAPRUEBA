@@ -143,8 +143,8 @@ Deno.serve(async (req: Request) => {
       const isOwner = ownerSet.has(u.id);
       const business = businessMap.get(u.id) ?? memberBusinessMap.get(u.id);
       const subscription = subscriptionMap.get(u.id);
-      const rankKey = isOwner ? "propietario" : p?.es_admin === true ? "administrador" : p?.rango || (p?.nivel === "premium" ? "premium" : "usuario");
-      const rank = ({ propietario:"Propietario", administrador:"Administrador", profesional:"Profesional", premium:"Premium", usuario:"Usuario", registrado:"Registrado" } as Record<string,string>)[rankKey] ?? "Usuario";
+      const rankKey = isOwner ? "propietario" : p?.es_admin === true ? "administrador" : p?.rango === "profesional" ? "profesional" : business ? "gestoria" : p?.rango || (p?.nivel === "premium" ? "premium" : "usuario");
+      const rank = ({ propietario:"Propietario", administrador:"Administrador", profesional:"Profesional", gestoria:"Gestoría", premium:"Premium", usuario:"Usuario", registrado:"Registrado" } as Record<string,string>)[rankKey] ?? "Usuario";
       const plan = business ? "Gestoría · " + (business.account_type === "company" ? "empresa" : "individual") : subscription?.plan_code ? ({ particular:"Particular",premium:"Premium",autonomo:"Autónomo" } as Record<string,string>)[subscription.plan_code] ?? subscription.plan_code : planFor(p, isOwner);
       return {
         id: u.id,
