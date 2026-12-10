@@ -640,3 +640,15 @@ No se ha implementado la liquidación acumulada del tipo medio ni la deducción 
 Se refuerza la calidad del historial para impedir que una misma referencia interna identifique a la vez al transmitente y al adquirente, y para impedir que dos herederos compartan la misma referencia. Las mismas validaciones se ejecutan en cliente y servidor. Se aclara también que el importe histórico solicitado es la base imponible o valor fiscal pertinente, no la cuota ingresada ni un importe arbitrario.
 
 Se amplía la suite con pruebas de referencias duplicadas y autoidentificación. Estas comprobaciones son controles de integridad del formulario; no acreditan identidad civil ni sustituyen la documentación de cada negocio.
+
+
+## 40. Corrección del reinicio y valores iniciales del historial
+
+La revisión de interfaz ha detectado que el botón de reinicio debía incorporar los nuevos controles de historial. Se ha ajustado para:
+- eliminar las operaciones previas introducidas;
+- vaciar las referencias actuales del donante/causante y donatario;
+- desmarcar la confirmación de revisión del historial;
+- restaurar la referencia H1 del heredero inicial;
+- asignar referencias secuenciales por defecto al añadir herederos, manteniendo validación de unicidad.
+
+La referencia autogenerada es una ayuda de captura, no una identidad verificada. El usuario debe mantener la misma referencia para la misma persona en el historial y en la operación actual.
