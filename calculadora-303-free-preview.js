@@ -26,6 +26,7 @@ function calc(){
  const total69=r2(attributed+n("importPending")-carryApplied+signed("annualAdjustment")),result=r2(total69-n("fuelAdvance"));
  if(signed("annualAdjustment")!==0&&n("territoryPercent")===100){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa la casilla 65.";return;}
  if(signed("annualAdjustment")!==0&&!["4T","M12"].includes(document.getElementById("period").value)){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="La casilla 68 solo puede cumplimentarse en el último período del ejercicio.";return;}
+ if(n("fuelAdvance")>0&&!document.getElementById("fuelAdvanceEligible").checked){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="Confirma que tienes derecho a aplicar la casilla 112 antes de introducirla.";return;}
  if(n("fuelAdvance")!==0&&["1T","M01"].includes(document.getElementById("period").value)){document.getElementById("result303").hidden=false;document.getElementById("total303").textContent="—";document.getElementById("status303").textContent="La casilla 112 no se utiliza en el primer período del ejercicio.";return;}
  document.getElementById("total303").textContent=money(result);
  document.getElementById("break303").innerHTML="<div><span>IVA devengado</span><strong>"+money(dev)+"</strong></div><div><span>IVA deducible</span><strong>"+money(ded)+"</strong></div><div><span>Cuotas de períodos anteriores aplicadas (casilla 78)</span><strong>"+money(carryApplied)+"</strong></div><div><span>Saldo pendiente (casilla 87)</span><strong>"+money(carryRemaining)+"</strong></div>";
@@ -42,7 +43,7 @@ document.getElementById("reset303").addEventListener("click",()=>{
  document.querySelectorAll(".tax-table td[id]").forEach(x=>x.textContent="0,00 €");
 });
 ids.forEach(id=>document.getElementById(id)?.addEventListener("input",()=>{if(!document.getElementById("result303").hidden)calc();}));
-document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction,#redaStartedPrev,#redaStartedCurrent,#redaAnnualizedVolume,#year").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});
+document.querySelectorAll("#redaVolume,#redaPrevious,#redaCurrent,#redaHolder,#redaSimplified,#redaGroup,#redaCash,#redaMonthly,#redaRedemeOnly,#redaCurrentAccount,#redaAllNatural,#redaAction,#redaStartedPrev,#redaStartedCurrent,#redaAnnualizedVolume,#fuelAdvanceEligible,#year").forEach(x=>{x.addEventListener("input",()=>{document.getElementById("resultReda").hidden=true;});x.addEventListener("change",()=>{document.getElementById("resultReda").hidden=true;});});
 })();
 
 document.getElementById("calcReda").addEventListener("click",()=>{
