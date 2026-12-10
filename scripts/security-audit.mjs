@@ -28,6 +28,8 @@ const moneyCases = [
   ["Empate inferior: 1,24 × 18%", percentOfCents(moneyToCents(1.24),18), 22],
   ["Empate superior: 1,26 × 18%", percentOfCents(moneyToCents(1.26),18), 23],
   ["Microempresa año completo, base 60.000 €", microCompanyQuotaCents(moneyToCents(60000),365), 1160000],
+  ["Microempresa 182 días, base 30.000 €", microCompanyQuotaCents(moneyToCents(30000),182), 580137],
+  ["Entrada monetaria 1,005 €", moneyToCents(1.005), 101],
   ["Umbral micro prorrateado 182 días", ratioOfCents(5000000,182,365), 2493151],
 ];
 for (const [label,actual,expected] of moneyCases) if (actual !== expected) fail(`Aritmética monetaria: ${label}; esperado ${expected} céntimos y obtenido ${actual}`);
