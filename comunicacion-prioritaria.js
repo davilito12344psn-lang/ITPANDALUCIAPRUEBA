@@ -3,7 +3,7 @@
   const $ = (s, root=document) => root.querySelector(s);
   const labels = {pendiente:"Pendiente",en_curso:"En curso",esperando_usuario:"Esperando respuesta",resuelto:"Resuelto",cerrado:"Cerrado"};
   const categoryLabels = {fiscal:"Fiscal",itp:"ITP",irpf:"IRPF",agraria:"Agraria",extranjeria:"Extranjería",expedientes:"Expedientes",cuenta:"Mi cuenta",general:"General"};
-  let client,user,profile,isAdmin=false,isProfessional=false,isPremium=false,people=[],refreshing=false;
+  let client,user,profile,isAdmin=false,isAdminAccount=false,adminMfaRequired=false,isProfessional=false,isPremium=false,people=[],refreshing=false;
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
   const setStatus=(id,msg,error=false)=>{const n=$("#"+id);if(n){n.textContent=msg;n.dataset.type=error?"error":"success";}};
   const date=v=>v?new Date(v).toLocaleString("es-ES"):"—";
@@ -92,6 +92,8 @@
     if(refreshing||!client||!user)return;refreshing=true;
     const box=$("#priority-conversation-list"),filter=$("#priority-filter")?.value||"";
     if(!box){refreshing=false;return;}
+    box.replaceChildren();
+    if(adminMfaRequired)box.append(el("p","priority-inline-status","Para consultar y gestionar la bandeja global como CREADOR/ADMINISTRADOR, verifica primero la autenticación de doble factor (MFA). Mientras tanto, solo se muestran las conversaciones propias permitidas por tu cuenta."));
     const r=await client.from("priority_conversations").select("id,requester_id,requester_role,subject,category,status,assigned_professional_id,created_at,updated_at,last_message_at").order("last_message_at",{ascending:false}).limit(200);
     if(r.error){box.replaceChildren(el("p","case-error",r.error.message.includes("MFA")?"Para supervisar todas las consultas, verifica MFA y vuelve a actualizar.":"No se pudo cargar la bandeja prioritaria. Comprueba tu sesión y permisos."));refreshing=false;return;}
     let rows=r.data||[];
@@ -128,10 +130,16 @@
     if(p.error||!p.data){panel.hidden=true;return;}
     profile=p.data;
     const rank=String(profile.rango||"").toLowerCase();
-    isAdmin=profile.es_admin===true||rank==="administrador"||rank==="propietario";
+    isAdminAccount=profile.es_admin===true||rank==="administrador"||rank==="propietario";
+    let aal2=false;
+    if(isAdminAccount){
+      try{const assurance=await client.auth.mfa.getAuthenticatorAssuranceLevel();aal2=!assurance.error&&assurance.data?.currentLevel==="aal2";}catch(_){}
+    }
+    isAdmin=isAdminAccount&&aal2;
+    adminMfaRequired=isAdminAccount&&!aal2;
     isProfessional=rank==="profesional";
     isPremium=String(profile.nivel||"").toLowerCase()==="premium";
-    panel.hidden=!(isAdmin||isProfessional||isPremium);
+    panel.hidden=!(isAdminAccount||isProfessional||isPremium);
     if(panel.hidden)return;
     $("#priority-new-panel").hidden=!(isAdmin||isProfessional||isPremium);
     $("#priority-create-form").addEventListener("submit",createConversation);
