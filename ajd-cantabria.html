@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests"><title>AJD Cantabria · ITPRF</title><link rel="stylesheet" href="styles.css?v=20261210-cantabria-ajd"><style>
+.ajd-shell{max-width:980px;margin:32px auto 70px}.ajd-hero{padding:32px;border-radius:20px;background:linear-gradient(115deg,#183346,#416174);color:#fff}.ajd-hero h1,.ajd-hero p{color:#fff}.ajd-panel{margin:18px 0;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.ajd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ajd-grid label{display:flex;flex-direction:column;gap:6px;font-weight:650}.ajd-grid input,.ajd-grid select{min-height:44px;padding:10px;border:1px solid #cbd5df;border-radius:9px;font:inherit}.ajd-check{display:flex;gap:9px;align-items:flex-start;margin:11px 0}.ajd-check input{margin-top:5px}.ajd-details{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:14px}.ajd-details summary{cursor:pointer;font-weight:750;color:#183346}.ajd-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.ajd-note{padding:14px;border-left:4px solid #c99d5d;background:#fff7e8;border-radius:8px;line-height:1.55}.ajd-result{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border-radius:12px;background:#edf3f4;font: .9rem/1.5 ui-monospace,monospace}.ajd-shell [hidden]{display:none!important}@media(max-width:700px){.ajd-grid{grid-template-columns:1fr}}
+</style></head><body>
+<header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="index.html">Inicio</a><a href="modelos-online.html">Modelos online</a><a href="calculadora-itp-viviendas.html">ITP vivienda</a><a href="sucesiones-donaciones.html">Sucesiones y Donaciones</a><a href="servicios.html">Servicios</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
+<main class="container ajd-shell">
+<section class="ajd-hero"><p class="eyebrow">CANTABRIA · MODELO 601 WEB</p><h1>Simulador Premium de Actos Jurídicos Documentados</h1><p>Formulario específico de Cantabria. El motor calcula en servidor y bloquea supuestos que no acrediten los requisitos legales. No presenta la autoliquidación oficial.</p></section>
+<section class="ajd-panel"><p class="eyebrow">DATOS DE LA OPERACIÓN</p><div class="ajd-grid">
+<label>Tipo de documento<select id="document"><option value="ordinary_notarial">Documento notarial ordinario · 1,5 %</option><option value="habitual_home">Adquisición de vivienda habitual</option><option value="mortgage_loan">Préstamo con garantía hipotecaria · sujeto pasivo prestamista</option><option value="vat_waiver">Renuncia expresa a exención de IVA · 2 %</option><option value="protected_public_housing">Vivienda de Protección Pública no exenta</option><option value="youth_entrepreneur_company">Sociedad de jóvenes empresarios</option><option value="industrial_park_productive_use">Inmueble productivo en polígono/parque empresarial</option><option value="qualifying_guarantee_entity">Operación de entidad de garantía habilitada</option></select></label>
+<label>Base imponible AJD (€)<input id="taxableBase" type="number" min="0" step="0.01" required></label>
+<label>Valor total del inmueble (€), si procede<input id="propertyValue" type="number" min="0" step="0.01"></label>
+<label>Fecha de devengo<input id="devengoDate" type="date" required></label>
+<label>Municipio del inmueble, si procede<input id="municipality" type="text" maxlength="180"></label>
+<label>Beneficio de vivienda habitual<select id="homeBenefit"><option value="none">Ninguno · tipo ordinario de vivienda habitual</option><option value="large_or_single_parent_family">Familia numerosa o monoparental</option><option value="disability_33_to_64">Discapacidad 33–64 %</option><option value="under_40">Adquirente menor de 40 años</option><option value="depopulation_municipality">Municipio en riesgo de despoblamiento</option><option value="disability_65_or_more">Discapacidad igual o superior al 65 %</option></select></label>
+<label>Porcentaje de participación de compradores elegibles (%)<input id="eligibleBuyerSharePercent" type="number" min="0" max="100" step="0.01"></label>
+<label>Sujeto pasivo en préstamo hipotecario<select id="mortgageTaxpayer"><option value="unknown">No determinado</option><option value="lender">Prestamista</option><option value="borrower">Prestatario</option></select></label>
+</div>
+<div class="ajd-check"><input id="qualifiesForVariableNotarialAjd" type="checkbox"><label for="qualifiesForVariableNotarialAjd">Confirmo que es primera copia de documento notarial evaluable e inscribible y no está sujeta a ISD, TPO ni Operaciones Societarias.</label></div>
+<div class="ajd-check"><input id="habitualResidence" type="checkbox"><label for="habitualResidence">La vivienda se destinará efectivamente a residencia habitual.</label></div>
+<div class="ajd-check"><input id="reducedRateRequestedInDeed" type="checkbox"><label for="reducedRateRequestedInDeed">El tipo reducido se solicita expresamente en la escritura cuando es exigible.</label></div>
+<div class="ajd-check"><input id="eligibilityCertified" type="checkbox"><label for="eligibilityCertified">Dispongo de documentación oficial que acredita la circunstancia personal seleccionada.</label></div>
+<div class="ajd-check"><input id="coOwnership" type="checkbox"><label for="coOwnership">La adquisición se realiza en copropiedad.</label></div>
+<div class="ajd-check"><input id="coOwnershipShareRuleSatisfied" type="checkbox"><label for="coOwnershipShareRuleSatisfied">Se ha comprobado la regla legal de participación mínima en copropiedad para discapacidad.</label></div>
+<div class="ajd-check"><input id="allBuyersEligible" type="checkbox"><label for="allBuyersEligible">Todos los sujetos pasivos cumplen la condición familiar requerida.</label></div>
+<div class="ajd-check"><input id="protectedHousingNotExempt" type="checkbox"><label for="protectedHousingNotExempt">La vivienda tiene calificación oficial de Protección Pública y la operación no está exenta.</label></div>
+</section>
+<section class="ajd-panel"><p class="eyebrow">SUPUESTOS EMPRESARIALES Y ESPECIALES</p>
+<details class="ajd-details"><summary>Sociedad de jóvenes empresarios · artículo 13.8</summary><div class="ajd-grid">
+<label class="ajd-check"><input id="allCompanyShareholdersUnder36" type="checkbox">Todos los socios son menores de 36 años.</label>
+<label class="ajd-check"><input id="companyFiscalDomicileCantabria" type="checkbox">Domicilio fiscal de la sociedad en Cantabria.</label>
+<label>Uso del inmueble<select id="companyUseOfProperty"><option value="">No indicado</option><option value="fiscal_domicile">Domicilio fiscal</option><option value="workplace">Centro de trabajo</option></select></label>
+<label class="ajd-check"><input id="fiveYearCompanyCommitment" type="checkbox">Compromiso de mantenimiento durante cinco años.</label>
+<label class="ajd-check"><input id="companyFormActivityMajorityAndShareholderDomicileMaintained" type="checkbox">Se mantienen forma societaria, actividad mayoritaria y domicilio de socios.</label>
+<label class="ajd-check"><input id="deedIdentifiesShareholdersAgesSharesAndPurpose" type="checkbox">La escritura identifica socios, edades, participaciones y finalidad.</label>
+</div></details>
+<details class="ajd-details"><summary>Polígono o parque empresarial · artículo 13.10</summary><div class="ajd-grid">
+<label class="ajd-check"><input id="qualifyingIndustrialPark" type="checkbox">Parque empresarial oficialmente habilitado.</label>
+<label class="ajd-check"><input id="companyEstablishedInPark" type="checkbox">La empresa está establecida en el parque.</label>
+<label class="ajd-check"><input id="productiveUseAndFiscalDomicileOrWorkplace" type="checkbox">Uso productivo y domicilio fiscal o centro de trabajo.</label>
+<label class="ajd-check"><input id="activityStartedWithinLegalWindow" type="checkbox">Actividad iniciada dentro del plazo legal.</label>
+<label>Incremento de empleo (%)<input id="employmentIncreasePercent" type="number" min="0" step="0.01"></label>
+<label class="ajd-check"><input id="newlyCreatedCompany" type="checkbox">Empresa de nueva creación.</label>
+<label class="ajd-check"><input id="newCompanyNetEmploymentIncrease" type="checkbox">Aumento neto de empleo en nueva empresa.</label>
+<label>Empleos directos previstos a dos años<input id="directJobsExpectedWithinTwoYears" type="number" min="0" step="1"></label>
+<label class="ajd-check"><input id="swornStatementForMoreThan100Jobs" type="checkbox">Declaración jurada para más de 100 empleos directos.</label>
+<label class="ajd-check"><input id="vatExemptionWaiverInDeed" type="checkbox">Renuncia a exención de IVA en la escritura (si se marca, el motor bloqueará el tipo incompatible).</label>
+</div></details>
+<details class="ajd-details"><summary>Entidad de garantía · artículo 13.11</summary><div class="ajd-grid">
+<label>Tipo de entidad<select id="guaranteeEntityType"><option value="">No indicado</option><option value="mutual_guarantee_company">Sociedad de garantía recíproca</option><option value="public_sector_company">Sociedad del sector público</option></select></label>
+<label>Participación pública de Cantabria (%)<input id="cantabriaPublicOwnershipPercent" type="number" min="0" max="100" step="0.01"></label>
+<label class="ajd-check"><input id="qualifyingGuaranteeRightOperation" type="checkbox">Operación sobre derecho/garantía comprendida en el régimen legal.</label>
+</div></details>
+<details class="ajd-details"><summary>Deducción de tasa por valoración previa · artículo 13.12</summary><div class="ajd-grid">
+<label>Tasa pagada (€)<input id="priorValuationFeeAmount" type="number" min="0" step="0.01"></label>
+<label class="ajd-check"><input id="priorValuationFeePaid" type="checkbox">La tasa se pagó.</label>
+<label class="ajd-check"><input id="priorValuationFeeRefundDue" type="checkbox">Existe derecho a devolución (no marcar si no procede).</label>
+<label class="ajd-check"><input id="sameTaxpayerForFeeAndCurrentTax" type="checkbox">Mismo sujeto pasivo en tasa y tributo actual.</label>
+<label class="ajd-check"><input id="declaredValueAtLeastAdminValuation" type="checkbox">Valor declarado igual o superior al valor administrativo.</label>
+<label class="ajd-check"><input id="cantabriaManagesAndReceivesCurrentTax" type="checkbox">Cantabria gestiona y percibe el tributo actual.</label>
+<label class="ajd-check"><input id="operationDeclaredAndPaidWithinValuationValidity" type="checkbox">Operación declarada y pagada dentro de la vigencia de la valoración.</label>
+</div></details>
+<div class="ajd-check"><input id="specialOrExemptOperation" type="checkbox"><label for="specialOrExemptOperation">La operación puede estar exenta o pertenece a un régimen especial no cubierto. El motor bloqueará el cálculo automático.</label></div>
+<p class="ajd-note">Los datos y acreditaciones se validan en servidor. No introduzcas datos personales identificativos. En préstamos hipotecarios, el sujeto pasivo legal es el prestamista; el simulador no presenta su deuda como si fuera del prestatario.</p>
+<div class="ajd-actions"><button class="btn btn-primary" id="ajd-calculate" type="button">Calcular AJD Cantabria · Premium</button><a class="btn btn-secondary" href="https://agenciacantabratributaria.es/tributos/transmisiones-patrimoniales-y-actos-juridicos-documentados/transmisiones-patrimoniales" target="_blank" rel="noopener">ACAT · Modelos 601 y 621</a></div>
+<div id="ajd-message" class="ajd-result" role="status" aria-live="polite" hidden></div></section>
+</main><footer>© ITPRF Andalucía · Simulación orientativa · <a href="aviso-legal.html">Aviso legal</a></footer>
+<script src="app.js?v=assistant-20261208-3"></script><script src="cantabria-ajd.js?v=1"></script><script src="ui-controls.js?v=3" defer></script></body></html>
