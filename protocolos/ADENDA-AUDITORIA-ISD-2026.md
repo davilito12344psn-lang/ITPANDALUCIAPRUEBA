@@ -141,3 +141,20 @@ La Ley 8/2025 exige computar los negocios gratuitos inter vivos realizados por e
 Para donaciones de elementos que no requieren documento público y superan el umbral, también debe comprobarse expresamente la entrega simultánea al otorgamiento del documento público. La interfaz actual no captura esa circunstancia de forma inequívoca. Hasta que se incorpore, estos supuestos deben quedar bloqueados o no recibir la bonificación automáticamente.
 
 **Fuente principal:** Ley 8/2025, disposición final novena, apartado seis, que da nueva redacción al artículo 40 de la Ley 5/2021.
+
+
+## 10. Requisito de entrega simultánea en donaciones no dinerarias
+
+Se añadió un control específico para el supuesto del artículo 40.2.a de la Ley 5/2021, en la redacción dada por la Ley 8/2025: cuando el elemento no requiere documento público para su eficacia y la base imponible supera 5.000 €, se exige documento público y entrega simultánea.
+
+- La interfaz incorpora una casilla específica para declarar la simultaneidad.
+- El simulador gratuito solo considera cumplido el requisito si se marca documento público y, cuando procede, entrega simultánea.
+- La Edge Function recibe y valida el mismo dato en servidor.
+- En elementos cuya transmisión requiere documento público, el control se basa en el documento exigido; la casilla de simultaneidad no se utiliza para sustituir los requisitos propios del negocio.
+
+**Commits:**
+- `c06bdc5a0d85962c9cd260d2b75f1088411b4280` — JavaScript y payload.
+- `4c13074a0bf3dcdc93b445816eacd6241bff8b28` — Edge Function.
+- `a1cc232d95197babb01c788ce6ef889e469f637f` — interfaz.
+
+La captura de esta casilla es una declaración del usuario, no verificación documental. El motor debe mantener el carácter estimativo y pedir revisión de la escritura y la prueba de entrega. La acumulación trienal permanece protegida por bloqueo conservador cuando el usuario declara donaciones anteriores; falta estructurar ese historial para un cálculo completo.
