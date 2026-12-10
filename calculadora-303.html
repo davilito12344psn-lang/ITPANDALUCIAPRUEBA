@@ -48,15 +48,45 @@
 <label>Régimen<select id="regime"><option value="general">Régimen general</option><option value="simplified">Régimen simplificado (módulos)</option><option value="reda">Régimen anual REDA (2027+)</option><option value="other">Otro régimen especial / situación compleja</option></select></label>
 </div></section>
 <section class="tax-panel"><h2>2. IVA devengado · operaciones interiores</h2><p class="tax-muted">Introduce bases imponibles sin IVA. El simulador aplica los tipos ordinarios indicados; si una operación utiliza otro tipo o tratamiento, incorpora su cuota en «Otras cuotas devengadas».</p><div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo</th><th>Base imponible (€)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
-<tr><td>21 %</td><td><input id="out21" type="number" min="0" step=".01" value="0"></td><td id="qout21">0,00 €</td></tr>
+<tr><td>0 % · casillas 150–152</td><td><input id="out0" type="number" min="0" step=".01" value="0"></td><td>0,00 €</td></tr><tr><td>21 %</td><td><input id="out21" type="number" min="0" step=".01" value="0"></td><td id="qout21">0,00 €</td></tr>
 <tr><td>10 %</td><td><input id="out10" type="number" min="0" step=".01" value="0"></td><td id="qout10">0,00 €</td></tr>
 <tr><td>4 %</td><td><input id="out4" type="number" min="0" step=".01" value="0"></td><td id="qout4">0,00 €</td></tr></tbody></table></div>
-<div class="tax-grid"><label>Auxiliar: suma de otras cuotas devengadas que hayas clasificado en sus casillas oficiales (+/-) (€)<input id="otherOutput" type="number" step=".01" value="0"></label><label>Auxiliar: cuota devengada de adquisiciones intracomunitarias (casilla 11; sin incluir otras operaciones) (€)<input id="euOutput" type="number" min="0" step=".01" value="0"></label></div></section>
+<div class="tax-grid">
+<label>Casilla 10 · Base de adquisiciones intracomunitarias de bienes y servicios (€)<input id="euBase" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 11 · Cuota devengada de adquisiciones intracomunitarias (€)<input id="euOutput" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 12 · Base por inversión del sujeto pasivo, distinta de casillas 10/11 (€)<input id="reverseBase" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 13 · Cuota por inversión del sujeto pasivo (€)<input id="reverseOutput" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 14 · Modificación de bases imponibles (+/-) (€)<input id="modBase" type="number" step=".01" value="0"></label>
+<label>Casilla 15 · Modificación de cuotas devengadas (+/-) (€)<input id="modQuota" type="number" step=".01" value="0"></label>
+<label>Otras cuotas devengadas, solo si no están incluidas en los campos anteriores (+/-) (€)<input id="otherOutput" type="number" step=".01" value="0"></label>
+</div>
+<h3>Recargo de equivalencia · bases por tipo</h3>
+<div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo de recargo</th><th>Base imponible (€)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
+<tr><td>0,50 % · casillas 168–170</td><td><input id="recargo05Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo05">0,00 €</td></tr>
+<tr><td>1,40 % · casillas 19–21</td><td><input id="recargo14Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo14">0,00 €</td></tr>
+<tr><td>5,20 % · casillas 22–24</td><td><input id="recargo52Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo52">0,00 €</td></tr>
+<tr><td>1,75 % · casillas 156–158</td><td><input id="recargo175Base" type="number" min="0" step=".01" value="0"></td><td id="qrecargo175">0,00 €</td></tr>
+</tbody></table></div>
+<div class="tax-grid"><label>Casilla 25 · Modificación de base del recargo de equivalencia (+/-) (€)<input id="recargoModBase" type="number" step=".01" value="0"></label><label>Casilla 26 · Modificación de cuota del recargo de equivalencia (+/-) (€)<input id="recargoModQuota" type="number" step=".01" value="0"></label></div></section>
 <section class="tax-panel"><h2>3. IVA deducible</h2><p class="tax-muted">Incluye únicamente cuotas que cumplan los requisitos legales de deducibilidad, afectación, justificación y registro. No introduzcas el importe total de facturas si incluye conceptos no deducibles.</p><div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo</th><th>Base de compras deducibles (€)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
 <tr><td>21 %</td><td><input id="in21" type="number" min="0" step=".01" value="0"></td><td id="qin21">0,00 €</td></tr>
 <tr><td>10 %</td><td><input id="in10" type="number" min="0" step=".01" value="0"></td><td id="qin10">0,00 €</td></tr>
 <tr><td>4 %</td><td><input id="in4" type="number" min="0" step=".01" value="0"></td><td id="qin4">0,00 €</td></tr></tbody></table></div>
-<div class="tax-grid"><label>Cuota deducible de importaciones (€)<input id="imports" type="number" min="0" step=".01" value="0"></label><label>Cuota deducible de adquisiciones intracomunitarias (€)<input id="euInput" type="number" min="0" step=".01" value="0"></label><label>Auxiliar: suma de otras cuotas deducibles ya clasificadas en las casillas oficiales (+/-) (€)<input id="otherInput" type="number" step=".01" value="0"></label><label>Auxiliar: regularizaciones deducibles admitidas en el período (+/-) (€)<input id="regularization" type="number" step=".01" value="0"></label></div></section>
+<div class="tax-grid">
+<label>Casillas 30/31 · Base y cuota deducible de bienes de inversión interiores (cuota €)<input id="investmentInputQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casillas 32/33 · Base de importaciones corrientes (€)<input id="importsBase" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 33 · Cuota deducible de importaciones corrientes (€)<input id="imports" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 35 · Cuota deducible de importaciones de bienes de inversión (€)<input id="importsInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 36 · Base de adquisiciones intracomunitarias corrientes (€)<input id="euInputBase" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 37 · Cuota deducible intracomunitaria corriente (€)<input id="euInput" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 39 · Cuota deducible intracomunitaria de bienes de inversión (€)<input id="euInvestmentQuota" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 41 · Rectificación de deducciones (+/-) (€)<input id="dedCorrectionQuota" type="number" step=".01" value="0"></label>
+<label>Casilla 42 · Compensaciones del régimen agrario (€)<input id="agriCompensation" type="number" min="0" step=".01" value="0"></label>
+<label>Casilla 43 · Regularización de bienes de inversión (+/-) (€)<input id="investmentRegularization" type="number" step=".01" value="0"></label>
+<label>Casilla 44 · Regularización por prorrata definitiva (+/-) (€)<input id="prorataRegularization" type="number" step=".01" value="0"></label>
+<label>Otras cuotas deducibles ya clasificadas y no incluidas arriba (+/-) (€)<input id="otherInput" type="number" step=".01" value="0"></label>
+<label>Otros ajustes deducibles justificados (+/-) (€)<input id="regularization" type="number" step=".01" value="0"></label>
+</div></section>
 <section class="tax-panel"><h2>4. Compensaciones y pagos anteriores</h2><div class="tax-grid"><label>Saldo de cuotas pendientes de compensar de períodos anteriores · casilla 110 (€)<input id="carry" type="number" min="0" step=".01" value="0"></label><label>IVA a la importación liquidado por Aduana pendiente de ingreso · casilla 77 (€)<input id="importPending" type="number" min="0" step=".01" value="0"></label><label>Regularización anual · casilla 68 (solo último período y cuando proceda) (€)<input id="annualAdjustment" type="number" step=".01" value="0"></label></div><div class="tax-check"><input id="rectifying" type="checkbox"><label for="rectifying">Estoy revisando una autoliquidación rectificativa o complementaria (requiere analizar las reglas específicas y el formulario oficial).</label></div>
 <div class="tax-actions"><button class="btn btn-primary" id="calc303" type="button" disabled>Preparando cálculo seguro…</button><button class="btn btn-secondary" id="reset303" type="button">Limpiar datos</button></div><div class="tax-result" id="result303" aria-live="polite" hidden><p class="eyebrow">RESULTADO ESTIMADO</p><div class="tax-total" id="total303">0,00 €</div><div id="break303" class="tax-breakdown"></div><p id="status303"></p><p class="tax-muted">Resultado aritmético estimado. El signo y destino final (ingresar, compensar, devolver o resultado cero) dependen del período, casillas, régimen y condiciones legales.</p></div></section>
 
