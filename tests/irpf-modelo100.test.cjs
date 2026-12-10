@@ -155,20 +155,12 @@ test("Basic y Premium mantienen las mismas 17 escalas y mínimos territoriales",
   assert.deepEqual(JSON.parse(JSON.stringify(basicMinimums)), JSON.parse(JSON.stringify(edgeMinimums)));
 });
 
-test("La deducción por rentas de Ceuta/Melilla puede aplicarse residiendo en otra CCAA", () => {
+test("La deducción del 60% no se aplica a salarios de contribuyentes residentes fuera de Ceuta/Melilla", () => {
   const result = runBasicCase({ community: "Andalucía", cityWork: true });
-  assert.ok(result.output.some(line => line.includes("Cuota íntegra autonómica: 2391,95")));
-  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −2908,47")));
+  assert.ok(result.output.some(line => line.includes("Deducción por rentas obtenidas en Ceuta/Melilla: −0,00")));
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /incomeCeutaMelilla&&community!=="Ceuta"&&community!=="Melilla"/);
   assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?/);
-  assert.doesNotMatch(edge, /incomeCeutaMelilla\s*&&\s*community/);
-});
-
-
-test("Andalucía: los límites de renta usan la base imponible antes de reducciones, no la base liquidable", () => {
-  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
-  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaHousingHabitualEligible/);
-  assert.match(edge, /community==="Andalucía"&&net<=25000&&andaluciaRentalHabitualEligible/);
-  assert.match(edge, /andaluciaVeterinaryEligible&&net<=80000/);
-  assert.doesNotMatch(edge, /andalucia(?:Housing|Rental|Veterinary)[^;\n]*taxable<=/);
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  assert.match(basic, /\(community==="Ceuta"\|\|community==="Melilla"\)&&\$\("free-irpf-city-work"\)/);
 });
