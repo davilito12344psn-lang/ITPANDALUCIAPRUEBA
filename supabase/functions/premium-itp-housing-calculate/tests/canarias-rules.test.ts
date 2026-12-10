@@ -525,6 +525,7 @@ Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () =>
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
   assert(html.includes("segundas entregas de viviendas usadas sujetas a TPO") && html.includes("segundas entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
   assert(html.includes("BOE-A-1993-25359") && html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la ley estatal de ITP, la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
+  assert(html.includes("las viviendas asequibles incentivadas de la Ley 7/2026 no son viviendas protegidas") && html.includes("el 0 % del art. 34 exige calificación de vivienda protegida"), "La interfaz debe impedir confundir vivienda asequible incentivada con VPO para el 0 % del art. 34.");
 });
 
 Deno.test("Canarias: los tipos personales del 1 % no heredan el límite de 200.000 € del artículo 31", () => {
