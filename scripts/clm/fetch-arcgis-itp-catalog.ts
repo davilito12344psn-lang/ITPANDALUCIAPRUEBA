@@ -1,4 +1,17 @@
 const endpoint = "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0/query";
+const layerUrl = endpoint.replace(/\\/query$/, "");
+const metadataResponse = await fetch(`${layerUrl}?f=json`);
+if (!metadataResponse.ok) throw new Error(`ArcGIS metadata HTTP ${metadataResponse.status}`);
+const layerMetadata = await metadataResponse.json();
+if (layerMetadata.error) throw new Error(`ArcGIS metadata error: ${JSON.stringify(layerMetadata.error)}`);
+if (!Array.isArray(layerMetadata.fields)) throw new Error("Metadatos ArcGIS sin definición de campos.");
+const layerFieldNames = new Set(layerMetadata.fields.map((field: { name: string }) => field.name));
+for (const requiredField of ["F01_Provincia","F02_Código_INE","F03_Municipio","F04_Código_Zona","F05_Clasificación_Zona","F10_ITP_AJD_red_adq_1VH","F19_Observaciones"]) {
+  if (!layerFieldNames.has(requiredField)) throw new Error(`La capa oficial ya no expone el campo requerido ${requiredField}.`);
+}
+const sourceLayerLastEdited = Number.isFinite(layerMetadata.editingInfo?.lastEditDate)
+  ? new Date(layerMetadata.editingInfo.lastEditDate).toISOString().slice(0,10)
+  : "unknown";
 const fields = [
   "OBJECTID",
   "F01_Provincia",
@@ -103,6 +116,8 @@ const result = {
   pageSize,
   pageCount,
   featureCount: features.length,
+  sourceLayerLastEdited,
+  sourceLayerMaxRecordCount: layerMetadata.maxRecordCount ?? null,
   f10Counts,
   duplicateIneCount,
   features: features.map(x => x.attributes),
@@ -111,7 +126,7 @@ const catalog = {
   schemaVersion: "1.0.0",
   catalogueVersion: new Date().toISOString().slice(0,10),
   sourceLayer: "MedidasRetoDemografico2025 / FeatureServer/0",
-  sourceLayerLastEdited: "2026-05-15",
+  sourceLayerLastEdited,
   sourceUrl: "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0",
   sourceField: "F10_ITP_AJD_red_adq_1VH",
   retrievedAt: result.retrievedAt.slice(0,10),
