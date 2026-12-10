@@ -77,10 +77,45 @@ Deno.serve(async (req: Request) => {
   const suspended = (suspensions ?? []).some((s) =>
     s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now())
   );
+  const { data: planAccess, error: planAccessError } = await supabase.rpc("get_my_plan_access");
+  if (planAccessError || !planAccess) return response({ error: "Plan access unavailable" }, 503);
+  let features = suspended || (isAdminAccount && !adminMfaVerified) || !Array.isArray(planAccess.features) ? [] : planAccess.features;
+  if (isAdminAccount && adminMfaVerified && !suspended) {
+    const { data: allFeatures, error: featuresError } = await service.schema("private").from("plan_entitlements").select("feature_code");
+    if (featuresError) return response({ error: "Administrative feature access unavailable" }, 503);
+    features = [...new Set((allFeatures ?? []).map((item) => item.feature_code).filter((value): value is string => typeof value === "string"))];
+  }
+  const checkService = async (serviceKey: string, action = "view") => {
+    const { data, error } = await supabase.rpc("puede_usar_servicio", {
+      p_service_key: serviceKey,
+      p_action: action,
+    });
+    return !error && data === true && !suspended && (!isAdminAccount || adminMfaVerified);
+  };
+  const [premium, autonomo, professional, gestoria, particular, immigration, inheritance, itp, agrarian, priority] = await Promise.all([
+    checkService("advanced_irpf"),
+    checkService("autonomo_tax_models"),
+    checkService("corporate_tax_tools"),
+    checkService("client_case_management"),
+    checkService("personal_tax_tools"),
+    checkService("immigration_casework"),
+    checkService("inheritance_tools"),
+    checkService("itp_tools"),
+    checkService("agrarian_tools"),
+    checkService("priority_support"),
+  ]);
   return response({
     authenticated: true,
     user_id: userResult.user.id,
-    premium: profile.nivel === "premium" && !suspended,
+    plan: suspended ? "free" : String(planAccess.plan || "free"),
+    plan_status: suspended ? "suspended" : String(planAccess.status || "free"),
+    features,
+    premium,
+    autonomo,
+    professional,
+    gestoria,
+    particular,
+    services: { autonomo_tax_models: autonomo, corporate_tax_tools: professional, advanced_irpf: premium, agrarian_tools: agrarian, immigration_casework: immigration, inheritance_tools: inheritance, itp_tools: itp, priority_support: priority, client_case_management: gestoria },
     admin: isAdminAccount && adminMfaVerified && !suspended,
     creator: isCreator,
     suspended,
