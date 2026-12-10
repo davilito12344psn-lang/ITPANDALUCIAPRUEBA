@@ -3,9 +3,7 @@
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 const calc=$("free-irpf-calc"); if(!calc)return;
-const citySelect=$("free-irpf-community"),cityFlag=$("free-irpf-city-work"),cityWrap=$("free-irpf-city-work-wrap");
-const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;};
-citySelect.addEventListener("change",syncCityFlag);syncCityFlag();
+const cityFlag=$("free-irpf-city-work");
 const state=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
 const regional={
 "Andalucía":[[13000,.095],[21100,.12],[35200,.15],[60000,.185],[Infinity,.225]],
@@ -41,13 +39,12 @@ calc.addEventListener("click",()=>{
  const stateQuota=round2(Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state)));
  const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
  const gross=round2(stateQuota+regionalQuota),cityWork=$("free-irpf-city-work")?.checked===true;
- if(cityWork && community!=="Ceuta" && community!=="Melilla"){alert("La confirmación de trabajo realizado en Ceuta/Melilla solo puede utilizarse si resides en una de esas ciudades.");return;}
- const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&cityWork?round2(gross*.60):0;
+ const ceutaMelillaDeduction=cityWork?round2(gross*.60):0;
  const balance=round2(gross-ceutaMelillaDeduction-withheld),box=$("free-irpf-result");
  box.replaceChildren();
  const lines=[["Comunidad autónoma",community],["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Deducción por rentas obtenidas en Ceuta/Melilla", "−"+money(ceutaMelillaDeduction)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];
  for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}
  const note=document.createElement("p");note.className="tax-small";note.textContent="Estimación limitada de IRPF 2025 para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con rendimientos dinerarios del trabajo como única renta. Para Ceuta/Melilla se aplica la escala especial 2025 y, solo si se confirma que el trabajo se realizó efectivamente en esa ciudad, la deducción del 60% sobre la cuota íntegra correspondiente a esa renta. No se calcula la extensión por residencia de tres años ni el requisito patrimonial para rentas obtenidas fuera. No incluye base del ahorro, otras deducciones ni Modelo 100 completo.";box.append(note);box.hidden=false;
 });
-$("free-irpf-reset")?.addEventListener("click",()=>{["free-irpf-salary","free-irpf-ss","free-irpf-withheld"].forEach(id=>$(id).value="0");$("free-irpf-age").value="35";$("free-irpf-community").value="";syncCityFlag();$("free-irpf-scope-confirm").checked=false;if($("free-irpf-city-work"))$("free-irpf-city-work").checked=false;$("free-irpf-result").hidden=true;});
+$("free-irpf-reset")?.addEventListener("click",()=>{["free-irpf-salary","free-irpf-ss","free-irpf-withheld"].forEach(id=>$(id).value="0");$("free-irpf-age").value="35";$("free-irpf-community").value="";$("free-irpf-scope-confirm").checked=false;if($("free-irpf-city-work"))$("free-irpf-city-work").checked=false;$("free-irpf-result").hidden=true;});
 })();
