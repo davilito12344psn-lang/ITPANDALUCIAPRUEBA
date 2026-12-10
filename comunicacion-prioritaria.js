@@ -4,6 +4,7 @@
   const labels = {pendiente:"Pendiente",en_curso:"En curso",esperando_usuario:"Esperando respuesta",resuelto:"Resuelto",cerrado:"Cerrado"};
   const categoryLabels = {fiscal:"Fiscal",itp:"ITP",irpf:"IRPF",agraria:"Agraria",extranjeria:"Extranjería",expedientes:"Expedientes",cuenta:"Mi cuenta",general:"General"};
   let client,user,profile,isAdmin=false,isAdminAccount=false,adminMfaRequired=false,isProfessional=false,isPremium=false,people=[],refreshing=false;
+  const expandedConversations=new Set();
   const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
   const setStatus=(id,msg,error=false)=>{const n=$("#"+id);if(n){n.textContent=msg;n.dataset.type=error?"error":"success";}};
   const date=v=>v?new Date(v).toLocaleString("es-ES"):"—";
@@ -80,7 +81,13 @@
       statusWrap.append(statusLabel,save);body.append(statusWrap);
     }
     const messages=el("div","priority-message-stack");body.append(messages);
-    await loadMessages(c.id,messages);
+    details.addEventListener("toggle",()=>{
+      if(details.open){
+        expandedConversations.add(c.id);
+        if(messages.dataset.loaded!=="true"){messages.dataset.loaded="true";loadMessages(c.id,messages);}
+      }else expandedConversations.delete(c.id);
+    });
+    details.open=expandedConversations.has(c.id);
     const form=document.createElement("form");form.className="priority-reply";
     const area=document.createElement("textarea");area.name="body";area.required=true;area.maxLength=5000;area.placeholder="Escribe una respuesta…";
     const send=el("button","btn btn-primary","Enviar respuesta");send.type="submit";
