@@ -721,3 +721,21 @@ test("Aragón 2025: adopción internacional aplica 600 € por hijo en casilla 0
   assert.equal(600*1,600);
   assert.equal(600*2,1200);
 });
+
+test("Aragón 2025: libros/material escolar aplica límites por hijo y familia numerosa en casilla 0875", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /net<=12500\?50:net<=20000\?37\.5:net<=25000\?25:0/);
+  assert.match(edge, /net<=30000\?75:0/);
+  assert.match(edge, /Math\.min\(aragonSchoolBookExpenses,aragonSchoolBookChildren\*aragonSchoolBookLimitPerChild\)/);
+  assert.match(edge, /modelo100Boxes\["0875"\]=aragonSchoolBookDeduction/);
+  assert.match(client, /aragonSchoolBookChildren: num/);
+  assert.match(client, /result\.aragonSchoolBookDeduction/);
+  assert.match(premium, /id="aragon-school-books-ok"/);
+  const cap = (income, count, expense, large) => Math.min(expense,count*(large?(income<=30000?75:0):(income<=12500?50:income<=20000?37.5:income<=25000?25:0)));
+  assert.equal(cap(12000,2,300,false),100);
+  assert.equal(cap(18000,2,300,false),75);
+  assert.equal(cap(29000,2,300,true),150);
+  assert.equal(cap(31000,2,300,true),0);
+});
