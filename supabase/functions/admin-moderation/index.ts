@@ -90,9 +90,13 @@ Deno.serve(async (req: Request) => {
   const isAdmin = !profileError && profile?.es_admin === true;
   if (!isCreator && !isAdmin) return json({ error: "Solo CREADOR o ADMINISTRADOR puede utilizar este módulo." }, 403);
 
-  const { data: ownSuspension, error: ownSuspensionError } = await admin.from("admin_user_suspensions")
-    .select("id").eq("user_id", actor.id).is("lifted_at", null).or("ends_at.is.null,ends_at.gt.now()").limit(1);
-  if (!ownSuspensionError && ownSuspension?.length) return json({ error: "La cuenta administrativa está suspendida." }, 403);
+  const { data: ownSuspensions, error: ownSuspensionError } = await admin.from("admin_user_suspensions")
+    .select("id,suspension_type,ends_at").eq("user_id", actor.id).is("lifted_at", null);
+  if (ownSuspensionError) return json({ error: "No se pudo verificar el estado de la cuenta." }, 503);
+  const ownIsSuspended = (ownSuspensions ?? []).some((s) =>
+    s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now())
+  );
+  if (ownIsSuspended) return json({ error: "La cuenta administrativa está suspendida." }, 403);
 
   let input: Record<string, unknown>;
   try { input = await readBody(req); } catch (error) {
@@ -108,6 +112,24 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+    if (action === "get_storage_status") {
+      const results = await Promise.all([...ALLOWED_BUCKETS].map(async (bucketId) => {
+        const { data, error } = await admin.storage.getBucket(bucketId);
+        return error || !data
+          ? { bucket_id: bucketId, available: false, versioning_status: "UNKNOWN" }
+          : { bucket_id: bucketId, available: true, versioning_status: data.versioning_status ?? data.versioningStatus ?? "DISABLED", public: data.public === true };
+      }));
+      return json({ success: true, buckets: results });
+    }
+
+    if (action === "list_audit") {
+      const { data, error } = await admin.from("admin_moderation_audit")
+        .select("id,actor_user_id,target_user_id,event_type,reason,details,created_at")
+        .order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return json({ success: true, events: data ?? [] });
+    }
+
     if (action === "list_users") {
       const page = Math.max(1, Math.min(1000, Number(input.page) || 1));
       const perPage = Math.max(1, Math.min(100, Number(input.perPage) || 50));
