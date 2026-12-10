@@ -142,6 +142,7 @@ Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el b
 });
 
 
+// Regresión: los campos de renta no deben bloquear casos que ya incumplen el requisito de vivienda previa.
 Deno.test("Canarias: no exige datos de renta si no se cumple la condición de vivienda anterior", () => {
   assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);'), "La validación de rentas debe quedar condicionada a la ausencia o transmisión de la vivienda anterior.");
 });
