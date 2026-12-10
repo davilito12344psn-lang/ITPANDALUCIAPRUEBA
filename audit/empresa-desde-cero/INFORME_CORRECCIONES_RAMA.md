@@ -275,3 +275,10 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - Se aclara que la factura simplificada solo puede utilizarse cuando concurran sus supuestos y límites reglamentarios; se destaca la obligación de factura completa cuando el destinatario actúe como empresario/profesional o la solicite para ejercer un derecho tributario, junto con la conservación de justificantes.
 - Se incorporan referencias oficiales: Decreto Legislativo 1/2012, texto refundido de la Ley del Comercio Interior de Andalucía, Real Decreto 3423/2000 y Reglamento de facturación (Real Decreto 1619/2012).
 - El cambio afecta al segundo script inline; el hash CSP se ha recalculado y sincronizado. El primer script inline conserva su hash. La verificación en navegador real sigue pendiente.
+
+
+### FIX-031 — Precios anteriores en rebajas y promociones (EMP-040)
+- La ruta comercial añade una tarea cuando se anuncien descuentos o promociones: mostrar con claridad el precio anterior junto al reducido; el precio anterior es, como regla general, el menor aplicado al mismo producto en los 30 días precedentes.
+- Se reflejan las excepciones legales para productos puestos a la venta por primera vez y determinados productos perecederos (alimentos frescos y bebidas con plazo corto de caducidad que puedan deteriorarse o caducar rápidamente).
+- Se exige revisar condiciones, productos incluidos, período de vigencia y disponibilidad de existencias de la promoción, con referencia al texto refundido de la Ley del Comercio Interior de Andalucía, arts. 60 bis y 61, en su redacción consolidada vigente.
+- El segundo script inline cambia; su hash CSP se recalcula y sincroniza. Pruebas de navegador real pendientes.
