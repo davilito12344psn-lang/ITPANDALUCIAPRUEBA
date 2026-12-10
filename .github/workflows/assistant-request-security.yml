@@ -29,4 +29,4 @@ jobs:
       - name: Check assistant function
         run: deno check supabase/functions/itprf-site-assistant/index.ts
       - name: Test streaming JSON body limits
-        run: deno test --allow-none supabase/functions/_shared/read-limited-json_test.ts
+        run: deno test supabase/functions/_shared/read-limited-json_test.ts
