@@ -1180,7 +1180,7 @@ test("Asturias 2025: deducción celíaca propia, límite de renta y casillas Mod
   assert.match(edge, /modelo100Boxes\["2242"\]=asturiasCeliacDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2245"\]=asturiasCeliacMedicalId/);
   assert.match(edge, /asturiasCeliacMembers>0&&net>35000/);
-  assert.match(edge, /asturiasCeliacDeduction>regionalQuota/);
+  assert.match(edge, /asturiasDeductionsTotal>regionalQuota/);
   assert.match(client, /asturiasCeliacMembers:.*asturias-celiac-ok/);
   assert.match(client, /typeof result\.asturiasCeliacDeduction !== "number"/);
   assert.match(premiumHtml, /id="asturias-celiac-deductions"/);
