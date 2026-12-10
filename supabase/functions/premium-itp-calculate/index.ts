@@ -48,6 +48,24 @@ function ageInYears(firstRegistration: Date, purchase: Date): number {
   return Math.max(0, years);
 }
 
+function isOlderThanYears(firstRegistration: Date, purchase: Date, years: number): boolean {
+  const targetYear = firstRegistration.getUTCFullYear() + years;
+  const month = firstRegistration.getUTCMonth();
+  const day = firstRegistration.getUTCDate();
+  const lastDay = new Date(Date.UTC(targetYear, month + 1, 0)).getUTCDate();
+  const anniversary = new Date(Date.UTC(targetYear, month, Math.min(day, lastDay)));
+  return purchase > anniversary;
+}
+
+function isAtLeastYears(firstRegistration: Date, purchase: Date, years: number): boolean {
+  const targetYear = firstRegistration.getUTCFullYear() + years;
+  const month = firstRegistration.getUTCMonth();
+  const day = firstRegistration.getUTCDate();
+  const lastDay = new Date(Date.UTC(targetYear, month + 1, 0)).getUTCDate();
+  const anniversary = new Date(Date.UTC(targetYear, month, Math.min(day, lastDay)));
+  return purchase >= anniversary;
+}
+
 function depreciation(firstRegistration: Date, purchase: Date): number {
   const factors = [1, 0.84, 0.67, 0.56, 0.47, 0.39, 0.34, 0.28, 0.24, 0.19, 0.17, 0.13, 0.10];
   for (let years = 1; years <= 12; years++) {
@@ -140,20 +158,16 @@ Deno.serve(async (req: Request) => {
 
     const seller = input.seller;
     const operation = input.operation;
-    const region = input.region;
-    const vehicleClass = input.vehicleClass;
-    if (seller !== "particular" || operation !== "compraventa" || region !== "andalucia") {
-      return reply({
-        status: "review_required",
-        message: "Este endpoint solo calcula compraventas entre particulares con competencia tributaria de Andalucía. Revisa IVA, ISD u otra comunidad con un profesional.",
-      }, 422);
+    const region = String(input.region ?? "");
+    const vehicleClass = String(input.vehicleClass ?? "");
+    const allowedRegions = ["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-y-leon","cataluna","extremadura","galicia","la-rioja","madrid","murcia","navarra","pais-vasco","comunitat-valenciana","ceuta","melilla"];
+    const allowedClasses = ["turismo","todoterreno","motocicleta","ciclomotor","mixto","comercial","camion","autocaravana","otro"];
+    if (seller !== "particular" || operation !== "compraventa") {
+      return reply({ status: "review_required", message: "Este motor Premium calcula únicamente compraventas onerosas entre particulares. Si el vendedor actúa como empresario, revisa IVA o el régimen especial aplicable; donaciones y herencias tributan por ISD." }, 422);
     }
-    if (!["turismo", "todoterreno", "motocicleta"].includes(String(vehicleClass))) {
-      return reply({
-        status: "review_required",
-        message: "Esta clase de vehículo necesita una regla específica que no está configurada en este simulador. No se genera una cuota automática.",
-      }, 422);
-    }
+    if (!allowedRegions.includes(region)) return reply({ status: "review_required", message: "No se ha identificado una jurisdicción fiscal válida. Selecciona la residencia habitual o domicilio fiscal correcto del adquirente." }, 422);
+    if (!allowedClasses.includes(vehicleClass)) return reply({ status: "review_required", message: "La clase tributaria del vehículo no está reconocida por el motor. No se generará una cuota automática." }, 422);
+    if (region === "pais-vasco") return reply({ status: "review_required", message: "El País Vasco aplica normativa foral propia. Debe seleccionarse y comprobarse la normativa vigente de Álava, Bizkaia o Gipuzkoa; este motor no aplicará por error un tipo de régimen común." }, 422);
 
     const price = finiteAmount(input.price, "price");
     const declared = finiteAmount(input.declared, "declared");
@@ -161,7 +175,16 @@ Deno.serve(async (req: Request) => {
     const tableInitial = finiteAmount(input.tableInitial, "tableInitial");
     const adminValue = finiteAmount(input.adminValue, "adminValue");
     const cvf = finiteAmount(input.cvf, "cvf");
+    const engineCc = finiteAmount(input.engineCc ?? 0, "engineCc");
+    const engineKw = finiteAmount(input.engineKw ?? 0, "engineKw");
+    const grossWeightKg = finiteAmount(input.grossWeightKg ?? 0, "grossWeightKg");
+    const engineType = String(input.engineType ?? "otro");
+    const isHistorical = input.isHistorical === true;
+    const economicActivity = input.economicActivity === true;
+    const endOfLife = input.endOfLife === true;
     const environmental = input.environmental;
+    if (!["gasolina","diesel","hibrido","phev","electrico","glp","otro"].includes(engineType)) throw new Error("Invalid engineType");
+    if (typeof input.isHistorical !== "boolean" || typeof input.economicActivity !== "boolean" || typeof input.endOfLife !== "boolean") throw new Error("Invalid vehicle flags");
     if (!["particular", "taxi", "alquiler", "autoescuela", "industrial", "desconocido"].includes(String(input.previousUse))) throw new Error("Invalid previousUse");
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
     if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean" || typeof input.specialUseOver6Months !== "boolean") throw new Error("Invalid boolean input");
@@ -190,17 +213,169 @@ Deno.serve(async (req: Request) => {
     const base = Math.max(...candidates.map((candidate) => candidate.value));
     const selected = candidates.filter((candidate) => candidate.value === base).map((candidate) => candidate.name);
 
-    const zeroEmissionEligible = environmental === "cero" && ["turismo", "motocicleta"].includes(String(vehicleClass));
-    const highPowerEligible = ["turismo", "todoterreno"].includes(String(vehicleClass)) && cvf > 15;
-    const rate = zeroEmissionEligible ? 0.01 : highPowerEligible ? 0.08 : 0.04;
-    const rateReason = zeroEmissionEligible
-      ? "Tipo reducido del 1 %: vehículo de turismo, ciclomotor o motocicleta clasificado oficialmente 0 emisiones."
-      : highPowerEligible
-        ? "Tipo incrementado del 8 %: turismo o todoterreno con potencia fiscal superior a 15 CVF."
-        : "Tipo general del 4 % para bienes muebles.";
+    const generalRates: Record<string, number> = {
+      "andalucia":0.04,"aragon":0.04,"asturias":0.04,"baleares":0.04,"canarias":0.055,
+      "cantabria":0.06,"castilla-la-mancha":0.06,"castilla-y-leon":0.05,"cataluna":0.05,
+      "extremadura":0.06,"galicia":0.08,"la-rioja":0.04,"madrid":0.04,"murcia":0.04,
+      "navarra":0.04,"comunitat-valenciana":0.06,"ceuta":0.04,"melilla":0.04
+    };
+    const legal: Record<string, {basis:string; url:string; name:string}> = {
+      "andalucia":{basis:"Ley 5/2021, arts. 46 y 47",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",name:"Andalucía"},
+      "aragon":{basis:"Decreto Legislativo 1/2005, art. 121-6",url:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",name:"Aragón"},
+      "asturias":{basis:"Decreto Legislativo 2/2014, normativa autonómica de TPO",url:"https://www.hacienda.gob.es/DocLeyes/onlinelt/c07.03.cd.transmisiones.autonomias_te_23162.htm",name:"Principado de Asturias"},
+      "baleares":{basis:"Decreto Legislativo 1/2014, art. 14",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",name:"Illes Balears"},
+      "canarias":{basis:"Decreto Legislativo 1/2009, art. 38-ter y tipo general de bienes muebles",url:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",name:"Canarias"},
+      "cantabria":{basis:"Decreto Legislativo 62/2008, art. 11, redacción Ley 3/2024",url:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",name:"Cantabria"},
+      "castilla-la-mancha":{basis:"Ley 8/2013, art. 20",url:"https://www.boe.es/eli/es-cm/l/2013/11/21/8/con/20210512",name:"Castilla-La Mancha"},
+      "castilla-y-leon":{basis:"Decreto Legislativo 1/2013, arts. 24 y 25",url:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",name:"Castilla y León"},
+      "cataluna":{basis:"Decreto Legislativo 1/2024, arts. 641-1 y 683-6",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951&p=20260713&tn=0",name:"Cataluña"},
+      "extremadura":{basis:"Decreto Legislativo 1/2018, art. 45",url:"https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",name:"Extremadura"},
+      "galicia":{basis:"Decreto Legislativo 1/2011, art. 14, apartado Seis",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",name:"Galicia"},
+      "la-rioja":{basis:"Ley 10/2017, art. 44.2",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",name:"La Rioja"},
+      "madrid":{basis:"Real Decreto Legislativo 1/1993, art. 11.1 (tipo estatal supletorio para bienes muebles)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Comunidad de Madrid"},
+      "murcia":{basis:"Decreto Legislativo 1/2010, art. 6.10",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542",name:"Región de Murcia"},
+      "navarra":{basis:"Decreto Foral Legislativo 129/1999, tipo de bienes muebles y exención 23",url:"https://www.boe.es/buscar/act.php?id=BON-n-1999-90001&p=20260420&tn=0",name:"Comunidad Foral de Navarra"},
+      "comunitat-valenciana":{basis:"Ley 13/1997, art. 13.Tres.3, texto consolidado 10-08-2026",url:"https://www.boe.es/eli/es-vc/l/1997/12/23/13/con/20260810",name:"Comunitat Valenciana"},
+      "ceuta":{basis:"Real Decreto Legislativo 1/1993, art. 11.1",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Ceuta"},
+      "melilla":{basis:"Real Decreto Legislativo 1/1993, art. 11.1",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Melilla"}
+    };
+    const legalInfo = legal[region];
+    let rate = generalRates[region];
+    let fixed: number | null = null;
+    let minimum: number | null = null;
+    let ruleId = "GENERAL";
+    let rateReason = "Tipo general de transmisión de bienes muebles de la jurisdicción seleccionada.";
+    let filingExempt = false;
+    const needsAge = ["aragon","canarias","cantabria","cataluna","galicia","murcia","navarra","comunitat-valenciana"].includes(region);
+    if (needsAge && age === null) return reply({status:"review_required",message:"Esta comunidad tiene reglas especiales por antigüedad. Introduce la fecha de primera matriculación para descartar o aplicar correctamente esas reglas."},422);
+    const isCar = ["turismo","todoterreno"].includes(vehicleClass);
+    const isMotorcycle = ["motocicleta","ciclomotor"].includes(vehicleClass);
+    const isTransport = ["turismo","todoterreno","motocicleta","ciclomotor","mixto","comercial","camion","autocaravana"].includes(vehicleClass);
+    const requireCc = (message:string) => engineCc > 0 ? null : reply({status:"review_required",message},422);
+
+    if (region === "andalucia") {
+      if (environmental === "cero" && ["turismo","motocicleta","ciclomotor"].includes(vehicleClass)) {
+        rate = 0.01; ruleId = "AN-ZERO-EMISIONES"; rateReason = "Tipo reducido del 1 % para turismo, ciclomotor o motocicleta con categoría ambiental oficial 0 emisiones.";
+      } else if (isCar) {
+        if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF. No se puede descartar el tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."},422);
+        if (cvf > 15) { rate = 0.08; ruleId = "AN-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismo o todoterreno con potencia fiscal superior a 15 CVF."; }
+      }
+    } else if (region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport) {
+      const missing = requireCc("Aragón aplica cuotas específicas a determinados vehículos de más de 10 años. Introduce la cilindrada exacta.");
+      if (missing) return missing;
+      if (engineCc <= 1000) { fixed = 0; ruleId = "AR-OLD-1000"; rateReason = "Cuota fija de 0 € para vehículo de más de 10 años y hasta 1.000 cc (art. 121-6)."; }
+      else if (engineCc <= 1500) { fixed = 20; ruleId = "AR-OLD-1500"; rateReason = "Cuota fija de 20 € para vehículo de más de 10 años y hasta 1.500 cc."; }
+      else if (engineCc <= 2000) { fixed = 30; ruleId = "AR-OLD-2000"; rateReason = "Cuota fija de 30 € para vehículo de más de 10 años y hasta 2.000 cc."; }
+    } else if (region === "asturias" && isCar) {
+      if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF, necesaria para descartar el tipo incrementado asturiano del 8 %."},422);
+      if (cvf > 15) { rate = 0.08; ruleId = "AS-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."; }
+    } else if (region === "baleares") {
+      if (vehicleClass === "ciclomotor") { rate = 0; ruleId = "IB-CICLOMOTOR-0"; rateReason = "Tipo del 0 % para ciclomotores en Illes Balears."; }
+      else if (isCar) {
+        if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF, necesaria para descartar el tipo incrementado balear del 8 %."},422);
+        if (cvf > 15) { rate = 0.08; ruleId = "IB-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."; }
+      }
+    } else if (region === "canarias" && vehicleClass === "turismo" && registration !== null && isOlderThanYears(registration, purchase, 10) && !isHistorical) {
+      const missing = requireCc("Canarias aplica cuotas fijas a turismos de más de 10 años. Introduce la cilindrada exacta.");
+      if (missing) return missing;
+      if (engineCc <= 1000) { fixed = 40; ruleId = "CN-OLD-1000"; rateReason = "Cuota fija de 40 € para turismo no histórico de más de 10 años y hasta 1.000 cc."; }
+      else if (engineCc <= 1500) { fixed = 70; ruleId = "CN-OLD-1500"; rateReason = "Cuota fija de 70 € para turismo no histórico de más de 10 años y hasta 1.500 cc."; }
+      else if (engineCc <= 2000) { fixed = 115; ruleId = "CN-OLD-2000"; rateReason = "Cuota fija de 115 € para turismo no histórico de más de 10 años y hasta 2.000 cc."; }
+    } else if (region === "cantabria") {
+      if (isCar && registration !== null && isOlderThanYears(registration, purchase, 10) && !isHistorical) {
+        const missing = requireCc("Cantabria aplica cuotas mínimas a turismos/todoterrenos de más de 10 años. Introduce la cilindrada exacta.");
+        if (missing) return missing;
+        if (engineCc <= 999) minimum = 45;
+        else if (engineCc <= 1499) minimum = 60;
+        else if (engineCc <= 1999) minimum = 90;
+        if (minimum !== null) { ruleId = "CB-CAR-MINIMUM"; rateReason = "Cuota mínima autonómica de Cantabria para turismo/todoterreno de más de 10 años; se compara con el 6 % de la base y se aplica el mayor importe."; }
+      } else if (vehicleClass === "comercial" && registration !== null && isOlderThanYears(registration, purchase, 5)) {
+        const missing = requireCc("Cantabria aplica cuotas mínimas a vehículos comerciales/industriales por antigüedad y cilindrada. Introduce la cilindrada exacta.");
+        if (missing) return missing;
+        if (isOlderThanYears(registration!, purchase, 12)) minimum = engineCc <= 1499 ? 50 : engineCc <= 1999 ? 60 : 100;
+        else if (isOlderThanYears(registration!, purchase, 8)) minimum = engineCc <= 1499 ? 95 : engineCc <= 1999 ? 115 : 265;
+        else minimum = engineCc <= 1499 ? 190 : engineCc <= 1999 ? 265 : 340;
+        ruleId = "CB-COMMERCIAL-MINIMUM"; rateReason = "Cuota mínima autonómica para vehículo comercial/industrial (excepto camión); se aplica el mayor entre el mínimo legal y el 6 % de la base.";
+      } else if (isMotorcycle && registration !== null && !isOlderThanYears(registration, purchase, 1)) {
+        if (engineType === "electrico") {
+          if (engineKw <= 0) return reply({status:"review_required",message:"Cantabria exige potencia en kW para ciclomotores/motocicletas eléctricos matriculados durante su primer año."},422);
+          const bands = [[2,66],[4,90],[6,120],[9,150],[12,180],[15,210],[20,240],[25,270],[30,342],[40,510],[55,720],[75,870],[90,1107],[Infinity,1200]];
+          minimum = bands.find(b => engineKw <= b[0])![1];
+        } else {
+          const missing = requireCc("Cantabria aplica cuotas mínimas a ciclomotores/motocicletas durante el primer año. Introduce la cilindrada exacta.");
+          if (missing) return missing;
+          const bands = [[50,48],[75,60],[125,84],[150,90],[200,102],[250,120],[350,168],[450,210],[550,234],[750,384],[1000,576],[1200,726],[Infinity,918]];
+          minimum = bands.find(b => engineCc <= b[0])![1];
+        }
+        ruleId = "CB-MOTO-FIRST-YEAR"; rateReason = "Cuota mínima del primer año para ciclomotores/motocicletas según cilindrada o potencia eléctrica; se compara con el 6 % de la base.";
+      }
+    } else if (region === "castilla-y-leon" && isCar) {
+      if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF, necesaria para descartar el tipo incrementado castellano-leonés del 8 %."},422);
+      if (cvf > 15) { rate = 0.08; ruleId = "CL-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismo o todoterreno con más de 15 CVF."; }
+    } else if (region === "cataluna") {
+      if (vehicleClass === "ciclomotor") { filingExempt = true; ruleId = "CT-MOPED-NO-RETURN"; rate = 0; rateReason = "Los ciclomotores no están obligados a presentar autoliquidación en Cataluña."; }
+      else if (registration !== null && isAtLeastYears(registration, purchase, 10) && !isHistorical) {
+        const preDepValue = tableInitial > 0 ? tableInitial : 0;
+        if (preDepValue <= 0) return reply({status:"review_required",message:"Cataluña exime de presentar autoliquidación a vehículos de 10 o más años salvo históricos o valor sin depreciación igual o superior a 40.000 €. Introduce el precio medio oficial del primer año para comprobar ese umbral."},422);
+        if (preDepValue < 40000) { filingExempt = true; rate = 0; ruleId = "CT-10Y-NO-RETURN"; rateReason = "Vehículo de 10 o más años y valor oficial sin depreciación inferior a 40.000 €: no existe obligación de presentar autoliquidación."; }
+      }
+    } else if (region === "extremadura" && vehicleClass === "comercial" && economicActivity) {
+      if (grossWeightKg <= 0) return reply({status:"review_required",message:"Para aplicar el 4 % de Extremadura es imprescindible acreditar que el vehículo comercial/industrial ligero no supera 3.500 kg de MMA."},422);
+      if (grossWeightKg <= 3500) { rate = 0.04; ruleId = "EX-LIGHT-COMMERCIAL-ECONOMIC"; rateReason = "Tipo reducido del 4 % para vehículo comercial/industrial ligero usado de hasta 3.500 kg, adquirido por contribuyente con actividad económica y afecto a ella."; }
+    } else if (region === "galicia") {
+      if (environmental === "cero") { rate = 0; ruleId = "GA-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo usado con categoría ambiental oficial 0 emisiones."; }
+      else {
+        rate = 0.03; ruleId = "GA-USED-LAND-TRANSPORT"; rateReason = "Tipo específico del 3 % para medios de transporte terrestre usados en Galicia.";
+        if (isCar && registration !== null && isAtLeastYears(registration, purchase, 15)) {
+          const missing = requireCc("Galicia aplica cuota fija a turismos/todoterrenos con 15 o más años. Introduce la cilindrada exacta.");
+          if (missing) return missing;
+          if (engineCc <= 1199) { fixed = 22; ruleId = "GA-OLD-1199"; rateReason = "Cuota fija de 22 € para turismo/todoterreno con 15 o más años y hasta 1.199 cc."; }
+          else if (engineCc <= 1599) { fixed = 38; ruleId = "GA-OLD-1599"; rateReason = "Cuota fija de 38 € para turismo/todoterreno con 15 o más años y cilindrada de 1.200 a 1.599 cc."; }
+        }
+      }
+    } else if (region === "murcia" && registration !== null && isOlderThanYears(registration, purchase, 12) && isTransport) {
+      const missing = requireCc("Murcia aplica cuotas especiales a vehículos de más de 12 años. Introduce la cilindrada exacta.");
+      if (missing) return missing;
+      if (engineCc <= 1000) { filingExempt = true; rate = 0; ruleId = "MU-OLD-1000-NO-RETURN"; rateReason = "Vehículo de más de 12 años y hasta 1.000 cc: cuota cero y no existe obligación de presentar autoliquidación."; }
+      else if (engineCc <= 1500) { fixed = 30; ruleId = "MU-OLD-1500"; rateReason = "Cuota fija de 30 € para vehículo de más de 12 años y 1.001-1.500 cc."; }
+      else if (engineCc <= 2000) { fixed = 50; ruleId = "MU-OLD-2000"; rateReason = "Cuota fija de 50 € para vehículo de más de 12 años y 1.501-2.000 cc."; }
+      else { fixed = 75; ruleId = "MU-OLD-OVER-2000"; rateReason = "Cuota fija de 75 € para vehículo de más de 12 años y más de 2.000 cc."; }
+    } else if (region === "navarra") {
+      if (vehicleClass === "ciclomotor") { filingExempt = true; rate = 0; ruleId = "NA-MOPED-EXEMPT"; rateReason = "La transmisión de ciclomotores está exenta en Navarra."; }
+      else if (["motocicleta","turismo","todoterreno"].includes(vehicleClass) && registration !== null && isAtLeastYears(registration, purchase, 10) && !isHistorical && base < 40000) { filingExempt = true; rate = 0; ruleId = "NA-10Y-EXEMPT"; rateReason = "Vehículo con 10 o más años, no histórico y base imponible inferior a 40.000 €: exención autonómica."; }
+    } else if (region === "comunitat-valenciana") {
+      if (endOfLife) { rate = 0.02; ruleId = "VC-END-OF-LIFE"; rateReason = "Tipo del 2 % para vehículo adquirido al final de su vida útil para valorización y eliminación conforme a la normativa de residuos."; }
+      else if (["turismo","todoterreno","mixto","motocicleta","ciclomotor"].includes(vehicleClass)) {
+        if (registration !== null && !isOlderThanYears(registration, purchase, 5) && (engineCc > 2000 || base >= 20000)) { rate = 0.08; ruleId = "VC-HIGH-5Y-20K"; rateReason = "Tipo incrementado del 8 %: vehículo con antigüedad hasta 5 años y cilindrada superior a 2.000 cc o valor igual/superior a 20.000 €."; }
+        else if (registration !== null && !isHistorical && base < 20000 && isOlderThanYears(registration, purchase, 5)) {
+          const missing = requireCc("La Comunitat Valenciana aplica cuotas fijas a determinados vehículos de valor inferior a 20.000 € y más de 5 años. Introduce la cilindrada exacta.");
+          if (missing) return missing;
+          const older = isOlderThanYears(registration!, purchase, 12);
+          if (["motocicleta","ciclomotor"].includes(vehicleClass)) {
+            if (engineCc <= 250) fixed = older ? 10 : 30;
+            else if (engineCc <= 550) fixed = older ? 20 : 60;
+            else if (engineCc <= 750) fixed = older ? 35 : 90;
+            else fixed = older ? 55 : 140;
+          } else {
+            if (engineCc <= 1500) fixed = older ? 40 : 120;
+            else if (engineCc <= 2000) fixed = older ? 60 : 180;
+            else fixed = older ? 140 : 280;
+          }
+          ruleId = older ? "VC-FIXED-OVER-12" : "VC-FIXED-5-12";
+          rateReason = older ? "Cuota fija valenciana para vehículo no histórico, valor inferior a 20.000 € y antigüedad superior a 12 años." : "Cuota fija valenciana para vehículo no histórico, valor inferior a 20.000 € y antigüedad superior a 5 y hasta 12 años.";
+        }
+      }
+    }
+
+    if (region === "ceuta" || region === "melilla") {
+      rateReason = "Tipo estatal supletorio del 4 % para transmisión de bienes muebles; verifica además el punto de conexión territorial.";
+    }
+    if (filingExempt) {
+      return reply({status:"exempt",message:rateReason,legalBasis:legalInfo.basis,sourceUrl:legalInfo.url,ruleId,filingExempt:true,base});
+    }
+    const warnings: string[] = [];
 
     const warnings: string[] = [];
-    if (!zeroEmissionEligible && ["turismo", "todoterreno"].includes(String(vehicleClass)) && cvf <= 0) warnings.push("Falta la potencia fiscal CVF: no se puede descartar el tipo incrementado del 8 % para turismos y todoterrenos que superen 15 CVF.");
     if (tableDirect > 0) warnings.push("El valor final de tablas/ATRIAN se ha introducido manualmente. El servidor no consulta ATRIAN ni verifica automáticamente que el importe corresponda a la versión exacta del vehículo.");
     else if (tableInitial > 0 && registration) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
     if (adminValue > 0) warnings.push("La valoración administrativa individual se ha introducido manualmente; comprueba que corresponde a este vehículo y a la fecha de devengo.");
@@ -216,20 +391,27 @@ Deno.serve(async (req: Request) => {
     if (input.hasCharges === true) warnings.push("Las deudas o financiación pendiente no se descuentan automáticamente de la base imponible.");
     if (input.relatedParties === true) warnings.push("La vinculación entre las partes requiere comprobar las reglas de valoración y la documentación.");
 
-    const tax = Math.round(base * rate * 100) / 100;
+    const proportionalTax = base * rate;
+    const tax = Math.round((fixed !== null ? fixed : minimum !== null ? Math.max(proportionalTax, minimum) : proportionalTax) * 100) / 100;
     return reply({
       status: "calculated",
       base,
       tax,
       rate,
       ratePercent: rate * 100,
+      fixedFee: fixed,
+      minimumFee: minimum,
       rateReason,
+      ruleId,
+      legalBasis: legalInfo.basis,
+      sourceUrl: legalInfo.url,
+      jurisdiction: legalInfo.name,
       selected,
       tableValue: table,
       ageYears: age,
       depreciationFactor: appliedDepreciation,
       warnings,
-      ruleset: "Andalucía · compraventa de determinados vehículos usados · comprobación obligatoria en ATRIAN",
+      ruleset: "ES-ITP-VEHICULOS-2026-12-10",
     });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Invalid calculation data" }, 400);
