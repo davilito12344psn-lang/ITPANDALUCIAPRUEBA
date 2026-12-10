@@ -123,7 +123,32 @@ El motor actual es solo individual, salario dinerario como única renta, y no ca
 - Mínimo autonómico base 5.550 € para 18–64 años: incorporado y correcto para el supuesto limitado.
 - Mínimos familiares y discapacidad autonómicos: no están implementados en su totalidad para Balears; no se admiten como resultado definitivo.
 - Deducciones autonómicas: 0 de 24 implementadas en Básica y Premium.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste directo de páginas AEAT y precisiones
+
+Se han comprobado las páginas específicas de las 24 deducciones del Manual Renta 2025 y el Anexo B.2 de la Orden HAC/277/2026. En particular:
+- La deducción por mejora de sostenibilidad exige subir al menos un nivel la calificación energética, certificados registrados antes/después, inversión elegible en renovables/ahorro de agua, límite de base 10.000 € y base imponible total ≤33.000/52.800 €.
+- El alquiler habitual distingue el tramo 15 %/530 € del 20 %/650 €, incluye a autónomos en alta al menos 183 días (con la excepción temporal de fallecidos antes del 25-07-2025) y tiene límites de renta reforzados según familia numerosa/monoparental.
+- La deducción por estudios superiores fuera de la isla es 1.800 € por descendiente, limitada al 50 % de la cuota íntegra autonómica; exige estudios de educación superior fuera de la isla y curso completo o al menos 30 créditos.
+- Los gastos de arrendadores se dividen en dos deducciones compatibles: seguros de impago (75 %, máximo 440 €) y otros gastos (50 %, máximo 1.500/1.800 €), con condiciones estrictas de contrato, fianza, renta por m², historial de no alquiler y rendimientos inmobiliarios declarados.
+- La compensación por vivienda ocupada/suspensión del lanzamiento tiene límite de 500 € por declaración y base imponible general + ahorro ≤33.000/52.800 €; exige propiedad de vivienda, situación de ocupación/suspensión y gastos proporcionales al periodo.
+- Conciliación de menores de seis años: 40 % hasta 660 €, o 50 % hasta 900 € si concurre alguno de los requisitos personales/familiares, con límites de renta, alta en Seguridad Social del empleado de hogar y prorrateo.
+- La deducción por ELA alcanza 100 % de gastos directamente derivados de la enfermedad, con límite conjunto de 3.500 € por persona afectada, repartido entre todos los contribuyentes que puedan aplicar el mínimo.
+- Las plazas de difícil cobertura aplican el 40 % de gastos elegibles y límites distintos según grupo profesional e isla; no basta con residir en Balears: se exige complemento específico o destino efectivo en Policía/Guardia Civil.
+
+En el inventario se han mantenido separadas las dos deducciones de arrendadores, y se han registrado las casillas 0909 y 1720; no deben fusionarse en una fórmula única.
+
+Páginas oficiales específicas:
+- Sostenibilidad vivienda: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/determinadas-inversiones-mejora-sostenibilidad-vivienda-habitual.html
+- Alquiler habitual: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/arrendamiento-vivienda-habitual.html
+- Libros de texto: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-adquisicion-libros-texto.html
+- Idiomas extraescolares: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-aprendizaje-extraescolar-idiomas-extranjeros.html
+- Conciliación menores de seis años: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-descendientes-acogidos-menores-seis-conciliacion.html
+- ELA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/gastos-derivados-esclerosis-lateral-amiotrofica.html
+- Autoocupación: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/fomento-autoocupacion.html
+- Plazas de difícil cobertura: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-illes-balears/ocupacion-plazas-declaradas-dificil-cobertura-balears.html
+- BOE, Anexo B.2, casillas 0898–1763 y 0564: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
