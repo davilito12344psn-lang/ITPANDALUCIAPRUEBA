@@ -253,3 +253,11 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 - Se corrige una apertura de lista mal formada en el bloque de fuentes (<code>&lt;ul&lt;li&gt;</code>) y se elimina un carácter &gt; aislado entre enlaces.
 - El cambio es solo HTML de presentación; no modifica scripts inline ni hashes CSP.
 - Pendiente de inspección del DOM y pruebas de teclado/lector en navegador real.
+
+
+### FIX-028 — Garantías legales y hojas de reclamaciones Hoj@ (EMP-037)
+- La ruta de comercio ahora diferencia la garantía legal según el tipo de suministro: bienes nuevos (tres años), bienes usados (posible pacto individual con mínimo de un año), contenidos/servicios digitales puntuales (dos años) y suministro digital continuo (durante el período contratado).
+- Se corrige la referencia imprecisa a hojas de reclamaciones «cuando procedan». En Andalucía, las empresas que comercializan bienes o prestan servicios deben disponer de hojas en papel y darse de alta en Hoj@ Empresas para el formato electrónico. Se añade la comprobación de cartel oficial/QR, entrega inmediata y gratuita de la hoja en papel y contestación en diez días hábiles.
+- Se incorpora la Orden de 24/04/2026 que regula el sistema electrónico Hoj@ y actualiza modelos/cartelería, junto con la información de Consumo Responde y el texto consolidado de la Ley General de Consumidores y Usuarios.
+- Fuentes: https://www.juntadeandalucia.es/boja/2026/82/1 · https://www.consumoresponde.es/art%C3%ADculos/obligaciones_de_las_empresas_en_materia_de_quejas_y_reclamaciones_en_andalucia · https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555.
+- El segundo script inline ha cambiado por la nueva redacción de la matriz; ambos hashes CSP se han recalculado y verificado sobre el contenido exacto. El primer hash permanece idéntico. Pruebas de navegador real pendientes.
