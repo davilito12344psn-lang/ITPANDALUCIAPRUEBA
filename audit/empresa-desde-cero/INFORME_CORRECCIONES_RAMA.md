@@ -77,7 +77,7 @@
 | Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 47 etiquetas `<li>` de apertura y 47 de cierre; sin desbalance. 22 enlaces externos verificados en el marcado. |
+| Estructura HTML | 54 etiquetas `<li>` de apertura y 54 de cierre; sin desbalance. 22 enlaces externos verificados en el marcado. |
 | CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
