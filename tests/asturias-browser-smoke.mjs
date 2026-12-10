@@ -104,6 +104,8 @@ try {
 
   // Simula una sesión Premium y intercepta el endpoint: se verifica el JSON enviado sin tocar Supabase ni producción.
   await page.locator("#house-premium-profile").selectOption("under36");
+  await page.locator("#house-premium-asturias-municipality").selectOption("");
+  await page.locator("#house-premium-asturias-rural-zone").uncheck();
   await page.locator("#house-premium-age").fill("35");
   await page.locator("#house-premium-use").evaluate(el => { el.value = "habitual"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator("#house-premium-declared-value").fill("100000");
