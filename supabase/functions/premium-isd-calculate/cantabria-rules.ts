@@ -26,7 +26,7 @@ export interface CantabriaIsdInput {
 }
 
 const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
-  [7_993.46, 0, 0.0765], [15_980.91, 611.50, 0.085],
+  [7_993.46, 611.50, 0.0765], [15_980.91, 611.50, 0.085],
   [23_968.36, 1_290.43, 0.0935], [31_955.81, 2_037.26, 0.102],
   [39_943.26, 2_851.98, 0.1105], [47_930.72, 3_734.59, 0.119],
   [55_918.17, 4_685.10, 0.1275], [63_905.62, 5_703.50, 0.136],
@@ -37,7 +37,7 @@ const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
 ];
 
 const DONATION_GROUP_I_II_BRACKETS: ReadonlyArray<readonly [number, number, number]> = [
-  [50_000, 0, 0.01], [100_000, 500, 0.10],
+  [50_000, 500, 0.01], [100_000, 500, 0.10],
   [400_000, 5_500, 0.20], [Number.POSITIVE_INFINITY, 65_500, 0.30],
 ];
 
