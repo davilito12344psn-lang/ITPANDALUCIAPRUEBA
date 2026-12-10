@@ -2,26 +2,26 @@ import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { calculateSimplifiedVat } from "./s303.ts";
 
 const base = {
-  annual: 6092.74, percent: 4, seasonIndex: 1, currentInput: 0,
+  annual: 6092.74, percent: 5, seasonIndex: 1, currentInput: 0,
   paid: 0, minimum: 0, foreignRefund: 0, regularization: 0, investmentInput: 0,
   intraCommunityQuota: 0, fixedAssetOutputQuota: 0, reverseChargeQuota: 0,
 };
 
 Deno.test("1T-3T: ingreso a cuenta por módulos, sin restar cuotas corrientes", () => {
   const result = calculateSimplifiedVat({ ...base, period: 1 });
-  assertEquals(result.quarterlyAdvance, 243.71);
-  assertEquals(result.amount, 243.71);
+  assertEquals(result.quarterlyAdvance, 380.80);
+  assertEquals(result.amount, 380.80);
 });
 
 Deno.test("1T-3T: aplica índice de temporada al ingreso a cuenta", () => {
   const result = calculateSimplifiedVat({ ...base, period: 2, seasonIndex: 1.25 });
-  assertEquals(result.quarterlyAdvance, 304.64);
-  assertEquals(result.amount, 304.64);
+  assertEquals(result.quarterlyAdvance, 380.80);
+  assertEquals(result.amount, 380.80);
 });
 
 Deno.test("1T-3T: las cuotas de activos fijos se deducen aparte", () => {
   const result = calculateSimplifiedVat({ ...base, period: 3, investmentInput: 8400 });
-  assertEquals(result.amount, -8156.29);
+  assertEquals(result.amount, -8095.36);
 });
 
 Deno.test("1T-3T: rechaza introducir cuotas corrientes o pagos previos en el ingreso a cuenta", () => {
@@ -30,13 +30,13 @@ Deno.test("1T-3T: rechaza introducir cuotas corrientes o pagos previos en el ing
 
 Deno.test("4T: calcula el 1% de difícil justificación, mínimo, pagos y activo fijo", () => {
   const result = calculateSimplifiedVat({
-    ...base, period: 4, currentInput: 2520, paid: 731.13,
+    ...base, period: 4, currentInput: 2520, paid: 913.92,
     minimum: 609.27, investmentInput: 8400,
   });
   assertEquals(result.difficultJustification, 60.93);
   assertEquals(result.currentOperationsResult, 3511.81);
   assertEquals(result.derivedQuota, 3511.81);
-  assertEquals(result.amount, -5619.32);
+  assertEquals(result.amount, -5802.11);
 });
 
 Deno.test("4T: aplica la cuota mínima cuando la diferencia corriente queda por debajo", () => {
@@ -48,10 +48,10 @@ Deno.test("4T: aplica la cuota mínima cuando la diferencia corriente queda por 
 Deno.test("4T: aplica índice de temporada al mayor entre I y L", () => {
   const result = calculateSimplifiedVat({
     ...base, period: 4, seasonIndex: 1.25, currentInput: 2520,
-    paid: 731.13, minimum: 609.27, investmentInput: 8400,
+    paid: 913.92, minimum: 609.27, investmentInput: 8400,
   });
   assertEquals(result.derivedQuota, 4389.76);
-  assertEquals(result.amount, -4741.37);
+  assertEquals(result.amount, -4924.16);
 });
 
 Deno.test("añade casillas 51, 52 y 53 y resta regularización deducible de bienes de inversión", () => {
