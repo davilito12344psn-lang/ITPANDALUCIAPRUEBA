@@ -1094,3 +1094,14 @@ test("Andalucía: anexo de alquiler separa total pagado de cantidad con derecho 
   assert.match(edge, /modelo100AdditionalData\["1124"\]=String\(andaluciaRentalTotalAmounts\)/);
   assert.match(edge, /modelo100AdditionalData\["1129"\]=String\(andaluciaRentalAmounts\)/);
 });
+
+
+test("Andalucía: ayuda doméstica admite progenitor sin cónyuge con descendientes y trabajo", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /!andaluciaDomesticSpouseRegistered&&andaluciaDomesticSingleParentWork&&children>0&&salary>0/);
+  assert.match(edge, /andaluciaDomesticSpouseRegistered&&\(\(children>0&&salary>0&&andaluciaDomesticSpouseWork\)\|\|andaluciaDomesticSpouseAge75\)/);
+  assert.match(client, /andaluciaDomesticSingleParentWork: \$\("andalucia-domestic-single-parent-work"\)/);
+  assert.match(html, /No tengo cónyuge ni pareja inscrita; soy progenitor/);
+});
