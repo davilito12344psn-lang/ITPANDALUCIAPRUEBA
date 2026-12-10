@@ -222,3 +222,11 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 7. Revisión humana del diff y aprobación antes de fusionar.
 
 **Conclusión:** parche funcional aislado preparado y probado a nivel lógico. No debe considerarse desplegado ni plenamente validado en navegador hasta completar las pruebas pendientes.
+
+
+### FIX-024 — Actualización ambiental autonómica de Andalucía (Ley 2/2026)
+- La guía general ahora advierte que los trámites ambientales dependen de actividad y municipio, y distingue la nueva regulación andaluza de las referencias estatales/autonómicas generales.
+- En Andalucía, desde el 20/06/2026, la Ley 2/2026 para la Gestión Ambiental sustituyó la calificación ambiental de la Ley 7/2007 por la licencia ambiental municipal para las actuaciones incluidas en su anexo I. La licencia, cuando proceda, debe obtenerse antes de presentar la declaración responsable de inicio u obtener otras autorizaciones sustantivas.
+- La hoja de ruta local incorpora una comprobación para distinguir licencia ambiental, declaración responsable de efectos ambientales, AAU y AAI según categoría y alcance; no afirma que todas las actividades necesiten licencia.
+- Fuentes oficiales: BOE Ley 2/2026 https://www.boe.es/eli/es/an/l/2026/03/12/2/con ; Junta de Andalucía, ámbito y procedimiento de licencia ambiental https://www.juntadeandalucia.es/medioambiente/portal/areas-tematicas/prevencion-y-calidad-ambiental/prevencion-ambiental/licencia-ambiental.
+- Verificación estática del texto y referencias realizada; queda pendiente la determinación individual por municipio, actividad y anexo I, así como pruebas de navegador real.
