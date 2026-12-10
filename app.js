@@ -676,20 +676,112 @@ async function renderPlanRequests(profile) {
 }
 
 async function renderOwnerMemberManagement(profile) {
-  const panel=document.getElementById("owner-member-management");
-  if(!panel)return;
-  if(profile?.rango!=="propietario"){panel.hidden=true;return;}
-  panel.hidden=false;
-  if(verifiedAccess?.admin!==true){const status=document.getElementById("owner-rank-status");if(status)status.textContent="Activa y completa MFA para administrar cuentas y designar administradores.";const save=document.getElementById("owner-rank-save");if(save)save.disabled=true;await renderPlanRequests(profile);return;}
-  const select=document.getElementById("owner-user-select");
-  const status=document.getElementById("owner-rank-status");
-  const save=document.getElementById("owner-rank-save");
-  if(!select||!save)return;
-  const {data,error}=await supabaseClient.from("perfiles").select("id,email,rango").order("email",{ascending:true}).limit(500);
-  select.replaceChildren();
-  if(error||!data?.length){status.textContent="No se han podido cargar los miembros.";return;}
-  data.forEach(user=>{const option=document.createElement("option");option.value=user.id;option.textContent=(user.email||"Cuenta")+" · "+(user.rango||"registrado");select.append(option)});
-  save.onclick=async()=>{if(!select.value)return;save.disabled=true;status.textContent="Guardando…";const {data:sessionData}=await supabaseClient.auth.getSession();const token=sessionData?.session?.access_token;let assignError=null;try{const response=await fetch(`${SUPABASE_URL}/functions/v1/owner-manage-member`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({userId:select.value,rank:document.getElementById("owner-rank-select").value,plan:document.getElementById("owner-plan-select")?.value||"keep",planStatus:document.getElementById("owner-plan-status")?.value||"pending",paymentVerified:document.getElementById("owner-payment-verified")?.checked===true})});const result=await response.json().catch(()=>({}));if(!response.ok)assignError=new Error(result.error||"No se pudo asignar el rango.");}catch(error){assignError=error;}save.disabled=false;if(assignError){status.textContent=assignError.message||"No se pudo asignar el rango.";return;}status.textContent="Rango actualizado.";await renderOwnerMemberManagement(profile);};
+  const panel = document.getElementById("owner-member-management");
+  if (!panel) return;
+  if (profile?.rango !== "propietario") { panel.hidden = true; return; }
+  panel.hidden = false;
+  if (verifiedAccess?.admin !== true) {
+    const status = document.getElementById("owner-rank-status");
+    if (status) status.textContent = "Activa y completa MFA para administrar cuentas y designar administradores.";
+    const save = document.getElementById("owner-rank-save");
+    if (save) save.disabled = true;
+    await renderPlanRequests(profile);
+    return;
+  }
+
+  const userSelect = document.getElementById("owner-user-select");
+  const rankSelect = document.getElementById("owner-rank-select");
+  const planSelect = document.getElementById("owner-plan-select");
+  const planStatusSelect = document.getElementById("owner-plan-status");
+  const paymentCheck = document.getElementById("owner-payment-verified");
+  const status = document.getElementById("owner-rank-status");
+  const save = document.getElementById("owner-rank-save");
+  if (!userSelect || !rankSelect || !planSelect || !planStatusSelect || !save) return;
+
+  const { data, error } = await supabaseClient
+    .from("perfiles")
+    .select("id,email,rango,es_admin")
+    .order("email", { ascending: true })
+    .limit(500);
+
+  userSelect.replaceChildren();
+  if (error || !data?.length) {
+    status.textContent = "No se han podido cargar los miembros.";
+    return;
+  }
+
+  data.filter(user => user.rango !== "propietario").forEach(user => {
+    const option = document.createElement("option");
+    option.value = user.id;
+    option.dataset.rank = user.rango || (user.es_admin ? "administrador" : "registrado");
+    option.textContent = (user.email || "Cuenta") + " · " + (user.rango || "registrado");
+    userSelect.append(option);
+  });
+
+  const defaultPlanForRank = {
+    cliente: "particular",
+    premium: "premium",
+    profesional: "profesional",
+    usuario: "free",
+    registrado: "free",
+    administrador: "free"
+  };
+
+  userSelect.onchange = () => {
+    const selected = userSelect.selectedOptions[0];
+    rankSelect.value = selected?.dataset.rank || "registrado";
+    planSelect.value = "keep";
+    planStatusSelect.value = "pending";
+    if (paymentCheck) paymentCheck.checked = false;
+  };
+
+  rankSelect.onchange = () => {
+    const mappedPlan = defaultPlanForRank[rankSelect.value];
+    if (!mappedPlan) return;
+    planSelect.value = mappedPlan;
+    planStatusSelect.value = "pending";
+    if (paymentCheck) paymentCheck.checked = false;
+  };
+
+  if (userSelect.options.length) userSelect.onchange();
+
+  save.onclick = async () => {
+    if (!userSelect.value) return;
+    save.disabled = true;
+    status.textContent = "Guardando…";
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    let assignError = null;
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/owner-manage-member`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          userId: userSelect.value,
+          rank: rankSelect.value,
+          plan: planSelect.value || "keep",
+          planStatus: planStatusSelect.value || "pending",
+          paymentVerified: paymentCheck?.checked === true
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) assignError = new Error(result.error || "No se pudo asignar el rango y el plan.");
+    } catch (error) {
+      assignError = error;
+    }
+    save.disabled = false;
+    if (assignError) {
+      status.textContent = assignError.message || "No se pudo asignar el rango y el plan.";
+      return;
+    }
+    status.textContent = "Rango y plan actualizados.";
+    await renderOwnerMemberManagement(profile);
+  };
+
   await renderPlanRequests(profile);
 }
 
