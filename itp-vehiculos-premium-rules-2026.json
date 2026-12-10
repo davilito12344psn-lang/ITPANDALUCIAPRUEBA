@@ -716,7 +716,7 @@
         "La adquisición concreta se realiza para la reventa, no para uso propio ni achatarramiento.",
         "Debe justificarse la venta del vehículo dentro del año siguiente a la fecha de adquisición."
       ],
-      "effect": "Exención provisional del ITP; si no se acredita la reventa en plazo, debe presentarse la autoliquidación e ingresarse la cuota con intereses de demora.",
+      "effect": "Exención provisional de la cuota de ITP. No equivale por sí sola a estar dispensado de presentar: debe formalizarse el modelo o documento de exención con cuota cero que exija la Hacienda competente. Si no se acredita la reventa dentro del año siguiente, debe autoliquidarse la cuota con intereses de demora.",
       "priority": "No desplaza una exención definitiva específica de presentación, como la exención navarra por antigüedad/ciclomotor; las reglas especiales de achatarramiento se evalúan por separado.",
       "legalBasis": {
         "state": "Real Decreto Legislativo 1/1993, art. 45.I.B.17",
@@ -724,7 +724,8 @@
         "bizkaia": "Norma Foral 1/2011, art. 58.21",
         "gipuzkoa": "Norma Foral 18/1987, art. 41.I.B.19",
         "navarra": "Decreto Foral Legislativo 129/1999, art. 35.I.B.17"
-      }
+      },
+      "filingTreatment": "La exención fiscal no se debe confundir con dispensa de presentación. Cataluña exige expresamente modelo 620 con cuota cero; la calculadora indica presentar el modelo/documento de exención que corresponda en la administración competente."
     }
   ]
 }
