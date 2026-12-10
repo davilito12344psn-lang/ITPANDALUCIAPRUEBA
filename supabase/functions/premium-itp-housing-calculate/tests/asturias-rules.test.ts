@@ -48,6 +48,12 @@ Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis",
   assert(source.includes('asturiasAnnexes===\"unknown\"'));
 });
 
+Deno.test("Asturias: regímenes especiales se derivan a revisión manual", () => {
+  assert(source.includes("asturiasSpecialOperation=x.asturiasSpecialOperation===true"));
+  assert(source.includes("asturiasSpecialOperation)throw"));
+  assert(source.includes("artículos 28, 29, 30, 31 o 32 ter"));
+});
+
 Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin validación", () => {
   const largeHolder = source.split("\n").find(line => line.includes("asturiasLargeHolder)throw"));
   const touristBuilding = source.split("\n").find(line => line.includes("asturiasTouristBuilding)throw"));
