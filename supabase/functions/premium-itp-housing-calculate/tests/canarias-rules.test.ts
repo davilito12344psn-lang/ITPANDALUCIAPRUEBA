@@ -124,7 +124,7 @@ Deno.test("Canarias: la calculadora gratuita exige que todos los adquirentes cum
   assert(freeCalculator.includes('"house-canarias-free-all-buyers-property-rule"'), "El botón de limpiar debe reiniciar la declaración conjunta.");
 });
 
-Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos independientes fuera del alcance", () => {
+Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos fuera del mismo edificio o transmitidos por separado", () => {
   throws(() => calculate({ canariasPropertyScopeConfirmed: false }), "participación adquirida corresponde al pleno dominio");
   throws(() => calculate({ canariasPropertyScopeConfirmed: "true" as unknown as boolean }), "participación adquirida corresponde al pleno dominio");
   near(calculate({ canariasPropertyScopeConfirmed: true }).tax, 9000, "La confirmación de plena propiedad mantiene el tipo del 5 % cuando concurren los requisitos");
@@ -144,7 +144,8 @@ Deno.test("Canarias: la calculadora gratuita exige pleno dominio de la participa
   assert(freeBlock.includes('id="house-canarias-free-property-scope-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del alcance jurídico.");
   assert(!freeBlock.includes('id="house-canarias-free-property-scope-confirmed" type="checkbox" checked'), "La confirmación de alcance no debe aparecer premarcada.");
   assert(freeBlock.includes("la participación adquirida es de pleno dominio"), "La confirmación debe permitir cuotas indivisas en pleno dominio.");
-  assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-property-scope-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear usufructos, nuda propiedad y anejos independientes.");
+  assert(freeBlock.includes("aunque tengan finca registral propia") && freeBlock.includes("transmitidos por separado"), "La interfaz debe admitir garajes o anejos con finca registral propia si están en el mismo edificio y se transmiten conjuntamente.");
+  assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-property-scope-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear usufructos, nuda propiedad y anejos situados en otro edificio o transmitidos por separado.");
   assert(freeCalculator.includes('"house-canarias-free-property-scope-confirmed"'), "El botón de limpiar debe reiniciar la confirmación de alcance.");
 });
 
