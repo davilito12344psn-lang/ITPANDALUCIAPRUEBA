@@ -82,3 +82,9 @@ Cada endpoint exige autenticación y comprueba el permiso en backend. La interfa
 - RPC de autorización no ejecutable por `anon`.
 - Las nueve funciones de cálculo y la consulta auxiliar de vehículos fueron actualizadas para comprobar su módulo específico.
 - La función de revisión exige JWT, MFA AAL2 y propietario registrado.
+
+## Herramientas complementarias que siguen siendo gratuitas
+
+Los comprobadores públicos de los modelos 111, 115, 180, 190, 390, 347, 720 y 349 continúan disponibles en la sección de modelos complementarios. No se han convertido en productos de pago en esta fase: sus cálculos actuales se ejecutan en el navegador y no sería correcto venderlos como módulos protegidos hasta trasladar sus operaciones a un endpoint de servidor y asociar cada endpoint a su propio permiso. El catálogo de compra incluye únicamente los nueve motores de cálculo que ya comprueban el acceso en backend.
+
+Los formularios oficiales o checklists informativos de modelos como 600/621 y las gestiones no calculadoras no se cobran como si fueran un simulador independiente. Las herramientas de ITP de vehículos y vivienda y de Sucesiones/Donaciones son las unidades funcionales de compra existentes.
