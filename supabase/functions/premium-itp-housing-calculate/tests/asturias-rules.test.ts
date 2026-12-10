@@ -101,7 +101,7 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
   const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\s\S]*?)<\/select>/);
   assert(municipalitySelect);
   const uiMunicipalities = [...municipalitySelect[1].matchAll(/<option value="([^"]+)">/g)].map(item => item[1]).filter(Boolean);
-  const ruralGroups = [...municipalitySelect[1].matchAll(/<optgroup label="([^"]+)">([\\s\\S]*?)<\\/optgroup>/g)];
+  const ruralGroups = [...municipalitySelect[1].matchAll(/<optgroup label="([^"]+)">([\s\S]*?)<\/optgroup>/g)];
   assertEquals(ruralGroups.length, 2, "El selector debe separar las dos categorías demográficas oficiales.");
   assertEquals(ruralGroups[0][1], "En riesgo de despoblamiento");
   assertEquals(ruralGroups[1][1], "En crisis demográfica");
