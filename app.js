@@ -229,7 +229,7 @@ async function updateProtectedAreas() {
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
     if (allowed) {
-      if (area._premiumLocked === true) area.innerHTML = area._premiumOriginalHTML;
+      if (area._premiumLocked === true) { area.innerHTML = area._premiumOriginalHTML; window.dispatchEvent(new Event("itprf-premium-area-restored")); }
       area._premiumLocked = false;
       area.hidden = false;
       return;
