@@ -82,7 +82,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
 
-**Recuento actualizado:** 37 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-039; EMP-004/005 consolidados).
+**Recuento actualizado:** 38 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-040; EMP-004/005 consolidados).
 
 **Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
 
@@ -99,4 +99,10 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 **Fuentes nuevas EMP-038:** BOE, Ley 34/2002 (LSSI), arts. 10 y 27: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758.
 
 
+
+
+| EMP-040 | Media · promociones y rebajas | La ruta de comercio no explicaba cómo mostrar el precio anterior en una reducción de precio ni la regla de los 30 días, actualizada en Andalucía con efectos desde el 23/03/2026. | Corregido en rama: se añade una tarea condicional para promociones y rebajas: mostrar junto al precio reducido el precio anterior (menor precio aplicado en los 30 días anteriores), con las excepciones legales de productos puestos a la venta por primera vez y determinados perecederos; informar de condiciones, productos y vigencia, y ajustar publicidad a existencias. Se cita el texto refundido andaluz, art. 60 bis y art. 61. Pendiente de revisión humana por tipo de promoción/producto. |
+
 **Fuentes nuevas EMP-039:** BOE, Ley 7/1994 de Actividad Comercial de Andalucía (precios, exposición al público y servicios): https://www.boe.es/buscar/act.php?id=BOJA-b-2012-90003 · BOE, Real Decreto 3423/2000 (indicación de precios y unidad de medida): https://www.boe.es/buscar/act.php?id=BOE-A-2000-24118 · BOE, Real Decreto 1619/2012 (obligaciones de facturación): https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696.
+
+**Fuente nueva EMP-040:** BOE, texto refundido de la Ley del Comercio Interior de Andalucía, Decreto Legislativo 1/2012, arts. 60 bis y 61 (redacción consolidada con efectos de 23/03/2026): https://www.boe.es/buscar/act.php?id=BOJA-b-2012-90003.
