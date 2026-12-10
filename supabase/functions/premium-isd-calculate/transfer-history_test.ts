@@ -34,9 +34,10 @@ Deno.test("inheritance beneficiary references must be unique",()=>{
  if(!rejected)throw new Error("Duplicate heir references were accepted");
 });
 
-Deno.test("same-day matching transfers are conservatively flagged because the form has date-only precision",()=>{
- const r=assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({date:"2026-06-01"})]});
- if(r.matching.length!==1)throw new Error("Same-day prior transaction was not conservatively matched");
+Deno.test("same-day matching transfers are blocked because the form has date-only precision",()=>{
+ let rejected=false;
+ try{assessTransferHistory({operation:"donation",date:"2026-06-01",currentDonorReference:"D1",currentRecipientReference:"R1",records:[record({date:"2026-06-01"})]});}catch{rejected=true;}
+ if(!rejected)throw new Error("Same-day prior transaction was accepted without time ordering evidence");
 });
 
 Deno.test("prior taxable base is mandatory and cannot be negative",()=>{
