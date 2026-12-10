@@ -2,7 +2,7 @@ name: Security audit
 
 on:
   push:
-    branches: [main]
+    branches: [main, "audit/**"]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -16,10 +16,12 @@ jobs:
     name: Static security checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      STAGING_SUPABASE_FUNCTIONS_URL: ${{ secrets.STAGING_SUPABASE_FUNCTIONS_URL }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Run security audit
         run: node scripts/security-audit.mjs
-      - name: Verify unauthenticated Edge Function calls are rejected
+      - name: Verify unauthenticated Edge Function calls are rejected in STAGING
         run: node scripts/security-runtime-smoke.mjs
