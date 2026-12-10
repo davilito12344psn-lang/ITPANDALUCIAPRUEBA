@@ -86,16 +86,18 @@ Deno.test("Cantabria AJD: bloquea tipo reducido sin solicitud expresa", () => {
   if (!blocked) throw new Error("Debió bloquearse la falta de solicitud.");
 });
 
-Deno.test("Cantabria AJD: bloquea regímenes empresariales aún no implementados", () => {
+Deno.test("Cantabria AJD: bloquea parque empresarial si no alcanza el incremento mínimo de empleo", () => {
   let blocked = false;
   try {
     calculateCantabriaAjd({
-    qualifiesForVariableNotarialAjd: true,
-      document: "ordinary_notarial", taxableBase: 100_000,
-      industrialParkProductiveUse: true,
+      qualifiesForVariableNotarialAjd: true,
+      document: "industrial_park_productive_use", taxableBase: 100_000, propertyValue: 100_000,
+      qualifyingIndustrialPark: true, companyEstablishedInPark: true,
+      productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
+      vatExemptionWaiverInDeed: false, employmentIncreasePercent: 9,
     });
   } catch { blocked = true; }
-  if (!blocked) throw new Error("Debió bloquearse el régimen empresarial especial.");
+  if (!blocked) throw new Error("Debió bloquearse el incremento de empleo inferior al 10 %.");
 });
 
 Deno.test("Cantabria AJD: bloquea discapacidad en copropiedad sin acreditar la cuota mínima", () => {
