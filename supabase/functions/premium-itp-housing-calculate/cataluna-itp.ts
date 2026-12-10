@@ -64,8 +64,16 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   if (yes(x.cataloniaWholeBuilding)) {
     if (date < "2025-06-27") return defaultResult;
     if (isHabitual) throw new Error("Cataluña: edificio completo destinado a vivienda habitual; comprueba la excepción para persona física, máximo de cuatro viviendas y destino habitual de todos los adquiridos. Requiere revisión individual.");
-    if (yes(x.cataloniaMixedUse)) throw new Error("Cataluña: edificio completo con usos mixtos; separar el valor residencial del valor de locales/otros usos antes de calcular TEH.");
-    return {tax:base*.20,reason:"Tarifa TEH del 20 % por adquisición de edificio entero de viviendas, sujeta a comprobación de excepciones legales.",source};
+    if (!yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: la tarifa TEH exige revisar quién adquiere el edificio. Si hay varios adquirentes, cada uno tributa según su condición; separa sus participaciones y utiliza revisión individual.");
+    if (!yes(x.cataloniaWholeBuildingExclusionsClear)) throw new Error("Cataluña: confirma que no concurre una exclusión legal de la tarifa TEH.");
+    const residentialValue=finite(x.cataloniaBuildingResidentialValue,-1);
+    const otherValue=finite(x.cataloniaBuildingOtherValue,-1);
+    if (!Number.isFinite(residentialValue)||!Number.isFinite(otherValue)||residentialValue<0||otherValue<0||Math.abs(residentialValue+otherValue-propertyValue)>.01)
+      throw new Error("Cataluña: desglosa el valor total del edificio entre superficie residencial y otros usos; ambos importes deben sumar el valor fiscal total.");
+    if (Math.abs(base-propertyValue)>.01) throw new Error("Cataluña: la adquisición de edificio completo por una sola persona debe calcularse sobre el 100 % del valor total; revisa participaciones.");
+    if (yes(x.cataloniaMixedUse)!==(otherValue>0)) throw new Error("Cataluña: el indicador de usos mixtos no coincide con el desglose de valores.");
+    const otherUseTax=otherValue>0?progressive(otherValue,date):0;
+    return {tax:residentialValue*.20+otherUseTax,reason:"Tarifa TEH del 20 % únicamente sobre el valor de uso residencial; los locales y otros usos tributan por la tarifa general calculada sobre su propio valor, conforme a la Consulta DGTJ 21/2026. Se han verificado el desglose declarado, adquirente único y exclusiones.",source};
   }
   if (!isHabitual) return defaultResult;
   if (!fullOwnership && ["family","singleParent","under36","disability65","vpo","domesticViolence","cataloniaVawg"].includes(profile))
