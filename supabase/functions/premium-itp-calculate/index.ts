@@ -314,7 +314,7 @@ Deno.serve(async (req: Request) => {
         if (cvf <= 0) return reply({status:"review_required",message:"Falta la potencia fiscal CVF. No se puede descartar el tipo incrementado del 8 % para turismos y todoterrenos superiores a 15 CVF."},422);
         if (cvf > 15) { rate = 0.08; ruleId = "AN-CVF-OVER-15"; rateReason = "Tipo incrementado del 8 % para turismo o todoterreno con potencia fiscal superior a 15 CVF."; }
       }
-    } else if (region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport) {
+    } else if (region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport && !isHistorical) {
       const missing = requireCc("Aragón aplica cuotas específicas a determinados vehículos de más de 10 años. Introduce la cilindrada exacta.");
       if (missing) return missing;
       if (engineCc <= 1000) { fixed = 0; ruleId = "AR-OLD-1000"; rateReason = "Cuota fija de 0 € para vehículo de más de 10 años y hasta 1.000 cc (art. 121-6)."; }
