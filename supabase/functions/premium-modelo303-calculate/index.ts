@@ -60,12 +60,10 @@ Deno.serve(async (req: Request) => {
   if (authError || !userResult.user) return reply({ error: "Invalid session" }, 401);
   const { data: profile, error: profileError } = await supabase.from("perfiles").select("nivel,es_admin").eq("id", userResult.user.id).maybeSingle();
   if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
-  if (profile.es_admin === true) {
-    const { data: assurance, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
-    if (error || assurance?.currentLevel !== "aal2") return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
-  } else if (profile.nivel !== "premium") return reply({ error: "Premium subscription required" }, 403);
-
-  let x: Record<string, unknown>;
+  if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"Administrator MFA required",mfa_required:true},403);}
+  const { data: moduleAllowed, error: moduleAccessError } = await supabase.rpc("puede_usar_modulo", { p_module_key: "modelo303" });
+  if (moduleAccessError) return reply({ error: "Module authorization unavailable", code: "ACCESS_CHECK_FAILED" }, 503);
+  if (moduleAllowed !== true) return reply({ error: "This module requires an active plan or a verified one-time purchase.", code: "MODULE_ACCESS_REQUIRED", module: "modelo303" }, 403);let x: Record<string, unknown>;
   try { x = await readBody(req); }
   catch (error) {
     const message = error instanceof Error ? error.message : "Invalid request";
