@@ -150,7 +150,7 @@
     const vawg=$("house-premium-aragon-vawg")?.checked===true;
     const set=(id,show)=>{const field=$(id)?.closest(".house-field");if(field)field.hidden=!(isAragon&&show);};
     [
-      "house-premium-aragon-family-share","house-premium-aragon-family-title",
+      "house-premium-aragon-family-share","house-premium-aragon-complex-buyers","house-premium-aragon-family-title",
       "house-premium-aragon-rural-special","house-premium-aragon-family-income",
       "house-premium-aragon-family-extra","house-premium-aragon-family-first-home",
       "house-premium-aragon-prior-home-sold","house-premium-aragon-prior-home-sale-date","house-premium-aragon-new-useful-area",
