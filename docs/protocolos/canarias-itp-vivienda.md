@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.19 — compromiso de transmisión de todas las titularidades incompatibles; 42 pruebas
+**Versión:** 1.20 — CI verificado: 42 pruebas superadas y TypeScript correcto
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 42 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #238 ha comprobado TypeScript y ejecutado las 42 pruebas con 42 superadas y 0 fallidas en el commit `a2f28d5f64ced0e64394407088f63dacdaf231b5`. CodeQL #48 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -454,3 +454,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La nota del resultado gratuito y la prueba estática se alinean con el texto actualizado.
 - Suite definida: **42 pruebas**.
 - Commits: `3d7bc71cc497b66fdac916dc50f0fb2f3547056e` y `6e6b314806d58e56c82221919181f4e1c58f4d11`.
+
+
+### CI completo de la suite autonómica — 10/12/2026
+- GitHub Actions run **#238**: comprobación TypeScript correcta y **42 pruebas superadas, 0 fallidas**.
+- Commit validado: `a2f28d5f64ced0e64394407088f63dacdaf231b5`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48507713379
+- La primera ejecución #237 detectó dos aserciones estáticas desactualizadas; se corrigieron las referencias al motor gratuito y la condición alternativa de titularidad. La ejecución #238 confirma que la suite completa queda verde.
+- CodeQL run **#48** está en curso y todavía no tiene conclusión; no se declara aprobado.
+- Estado de integración: PR #28 sigue en borrador, sin merge. La rama sigue divergida de `main` (**312 commits por delante y 141 por detrás**). No se ha desplegado ni modificado la función remota.
