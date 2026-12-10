@@ -381,3 +381,18 @@ Deno.test("Cantabria ISD: bloquea valores especiales superiores a la adquisició
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse el importe superior a la adquisición.");
 });
+
+Deno.test("Cantabria ISD: rechaza fechas de devengo imposibles aunque tengan formato ISO", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-02-30",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+      preExistingWealth: 0,
+    });
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("no existe en el calendario");
+  }
+  if (!blocked) throw new Error("Debió bloquearse una fecha de devengo imposible.");
+});
