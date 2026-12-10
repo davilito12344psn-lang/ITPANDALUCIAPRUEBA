@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.4 — individualización de requisitos personales y validación condicional del art. 35  
+**Versión:** 1.5 — separación de grupos de renta y validación condicional del art. 35  
 **Fecha de revisión:** 10-12-2026  
 **Estado:** protocolo y primera matriz normativa documentados; NO autoriza activar cálculos en producción.
 
@@ -88,7 +88,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Tipo reducido del **0,40 %** del art. 37.1 para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por ese precepto. El Decreto-ley 5/2026, art. 4 (BOC 163, 14/08/2026), modificó únicamente el apartado 2 del art. 37 para suprimir el requisito de domicilio social canario de las sociedades de garantía recíproca; no alteró el tipo del 0,40 % del apartado 1.
 - El módulo de esta rama calcula exclusivamente TPO. No calcula AJD ni sustituye la clasificación previa de operaciones sujetas a IGIC/IVA; estos casos quedan pendientes de un flujo específico y no deben recibir automáticamente una estimación TPO.
 - La solicitud de tipos reducidos y bonificaciones exige certificación acreditativa de los requisitos (art. 38).
-- Para límites de renta se utiliza la parte general de las bases del período impositivo del año natural anterior al devengo.
+- Para los límites de los arts. 32, 33 y 33 bis se utiliza la parte general del período impositivo del año natural anterior al devengo (art. 38.2), agregando las personas que indica cada artículo.
 - Vivienda habitual: concepto del art. 41 bis del Reglamento del IRPF.
 
 ## 4. Advertencias de diseño fiscal
@@ -115,8 +115,8 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
-- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.
-- Bases imponibles general y del ahorro del IRPF de los adquirentes, separadas, para calcular la renta conjunta del art. 35 conforme al art. 17.
+- Bases imponibles generales del IRPF del año natural anterior al devengo del grupo que corresponda a cada beneficio: miembros de familia numerosa (art. 32), adquirentes (art. 33) o miembros de familia monoparental (art. 33 bis), además de composición familiar y justificantes.
+- Bases imponibles general y del ahorro del IRPF de todos los adquirentes, separadas, del mismo año natural anterior al devengo, para calcular la renta conjunta del art. 35 conforme al art. 17. La base general del art. 35 se solicita en un campo separado porque el grupo de personas puede diferir del utilizado en los arts. 32, 33 y 33 bis.
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
@@ -189,9 +189,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #155 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta, el límite exacto de renta y las referencias estatales/autonómicas.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #179 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta, el límite exacto de renta y las referencias estatales/autonómicas.
 
-**Límites actuales:** GitHub Actions #155 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #179 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -227,8 +227,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Revisión jurídica de la renta para la bonificación del art. 35 — 10/12/2026
 - El art. 35.1.a remite expresamente al concepto de renta del art. 17: suma de la base imponible general y la base imponible del ahorro de los adquirentes.
-- El art. 38.2 dispone tomar la parte general para los límites formulados en función de bases imponibles; el requisito específico del art. 35 está redactado como renta y remite expresamente al art. 17. El simulador solicita ambas bases por separado y las suma exclusivamente para esta bonificación.
-- Los límites de los arts. 32, 33 y 33 bis continúan utilizando la base general, conforme al art. 38.2; no se reutiliza el total general + ahorro para esos tipos reducidos.
+- El art. 38.2 dispone tomar la parte general para los límites formulados en función de bases imponibles, todos referidos al período impositivo del año natural anterior al devengo. El requisito específico del art. 35 está redactado como renta y remite expresamente al art. 17, por lo que suma base general y ahorro de todos los adquirentes de ese mismo período. Se separa la base general del art. 35 porque el grupo de adquirentes puede diferir del grupo familiar computado para otros beneficios.
+- Los límites de los arts. 32, 33 y 33 bis utilizan solo la base general del mismo año natural anterior al devengo, conforme al art. 38.2, y agregan los sujetos indicados en cada precepto; no se reutiliza el total general + ahorro del art. 35.
 - Se añadió regresión con renta total exactamente en 46.455 € y otro caso que supera el límite en 0,01 €.
 - GitHub Actions #93: TypeScript correcto y 20 pruebas superadas, 0 fallidas.
 
@@ -256,19 +256,19 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Validación condicional del art. 35 — 10/12/2026
 - La edad y la base del ahorro solo se solicitan cuando la bonificación del art. 35 puede ser el beneficio aplicable.
 - No se piden datos de edad/ahorro si ya procede el 1 % por familia numerosa, discapacidad o familia monoparental, ni el 0 % de vivienda protegida.
-- Si la base general por sí sola ya supera el límite de renta del art. 35, no se piden edad ni base del ahorro porque el requisito económico no puede cumplirse.
+- Si la base general de todos los adquirentes, introducida en el campo específico del art. 35, ya supera por sí sola el límite, no se piden edad ni base del ahorro porque el requisito económico no puede cumplirse.
 - Si la base general está dentro del límite, se solicita también la base del ahorro y se compara la suma de ambas.
 - La bonificación del 20 % se prueba también sobre la cuota al 5 % de una transmisión en subasta (art. 31.1.f en relación con el art. 35).
-- GitHub Actions #155: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #179: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Prioridad de beneficios y entradas condicionales — 10/12/2026
 - La comprobación previa determina si realmente procede el art. 35 antes de exigir edad o base del ahorro.
 - Si se aplica el tipo del 1 % por familia numerosa, discapacidad o familia monoparental, o el 0 % por vivienda protegida, no se solicitan datos de edad/ahorro que no afectan al resultado.
-- Si la base general por sí sola ya excede el límite de renta del art. 35, tampoco se solicitan esos datos; si el mínimo familiar eleva el límite, se solicita la base del ahorro para completar la suma.
+- Si la base general de todos los adquirentes para el art. 35 ya excede el límite, tampoco se solicitan esos datos; si el mínimo familiar eleva el límite, se solicita la base del ahorro para completar la suma.
 - Se ha probado la bonificación del 20 % en subasta y el bloqueo de supuestos especiales.
 - El enlace al Decreto-ley 5/2026 del formulario apunta al PDF oficial firmado, no a la transcripción HTML no oficial.
-- GitHub Actions #155: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #179: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Auditoría jurídica y regresión vigente — 10/12/2026
@@ -289,3 +289,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Ajuste de edad mínima del art. 35
 - El campo de edad usa `-1` exclusivamente como marcador de dato no informado. La edad `0` se conserva como valor válido: la ley exige tener 40 años o menos y no establece edad mínima. Se añade una prueba de regresión para evitar que el formulario convierta una edad cero en dato ausente.
+
+
+### Separación de grupos de renta — 10/12/2026
+- Todos los límites se refieren al período impositivo del año natural anterior al devengo, conforme al art. 38.2.
+- Para los arts. 32, 33 y 33 bis se usa la parte general, pero el grupo cuya base se agrega cambia según el beneficio: familia numerosa, adquirentes o familia monoparental.
+- Para el art. 35 se agrega la base general y la base del ahorro de todos los adquirentes, conforme a los arts. 35.1.a y 17.
+- Por esa diferencia de población, el formulario y el servidor mantienen un campo general para los arts. 32/33/33 bis y otro campo general específico para el conjunto de adquirentes del art. 35; ambos corresponden al mismo año natural.
+- La prueba de regresión verifica que una renta familiar que impide el 1 % no bloquee el art. 35 cuando la suma de bases de los adquirentes sí cumple el límite.
+- GitHub Actions #179: TypeScript correcto y 21 pruebas superadas, 0 fallidas.
