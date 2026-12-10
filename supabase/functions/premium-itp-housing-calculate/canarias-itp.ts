@@ -28,6 +28,35 @@ export function validateCanariasSpecialOperation(input: { canariasOptionPurchase
   if (input.canarias35bis) throw new Error("Canarias: la operación puede encajar en las bonificaciones especiales del artículo 35 bis (dación en pago, arrendamiento con opción o recompra). Requiere revisión documental y no se calculará como una compraventa ordinaria.");
 }
 
+export interface CanariasArt35AgeInputCheck {
+  fivePercentPossible: boolean;
+  canariasFirstHome: boolean;
+  canariasNoOtherProperty: boolean;
+  canariasVawg: boolean;
+  profile: string;
+  canariasFamilyTitle: boolean;
+  canariasFamilyExtra: number;
+  canariasIncome: number;
+  canariasMinimumFamily: number;
+  canariasDisabilityProof: boolean;
+  canariasSingleParentTitle: boolean;
+  canariasVpoCertificate: boolean;
+}
+
+export function shouldRequireCanariasArt35AgeInputs(x: CanariasArt35AgeInputCheck): boolean {
+  const familyLimit = 46455 + 18200 * x.canariasFamilyExtra;
+  const dependentLimit = 46455 + 6825 * x.canariasMinimumFamily;
+  const familyBenefitApplies = x.profile === "family" && x.canariasFamilyTitle &&
+    x.canariasIncome >= 0 && x.canariasIncome <= familyLimit;
+  const disabilityBenefitApplies = x.profile === "disability65" && x.canariasDisabilityProof &&
+    x.canariasIncome >= 0 && x.canariasIncome <= dependentLimit;
+  const singleParentBenefitApplies = x.profile === "singleParent" && x.canariasSingleParentTitle &&
+    x.canariasIncome >= 0 && x.canariasIncome <= dependentLimit;
+  const vpoBenefitApplies = x.profile === "vpo" && x.canariasVpoCertificate && x.canariasFirstHome;
+  return x.fivePercentPossible && x.canariasFirstHome && x.canariasNoOtherProperty && !x.canariasVawg &&
+    !familyBenefitApplies && !disabilityBenefitApplies && !singleParentBenefitApplies && !vpoBenefitApplies;
+}
+
 export interface CanariasHousingResult {
   tax: number;
   reason: string;
