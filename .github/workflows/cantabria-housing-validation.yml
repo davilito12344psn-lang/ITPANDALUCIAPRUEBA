@@ -1,0 +1,32 @@
+name: Cantabria ITP vivienda Premium - validación
+
+on:
+  push:
+    branches:
+      - work/cantabria-ajd-engine
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+      - "supabase/functions/_shared/cantabria-depopulation.ts"
+      - ".github/workflows/cantabria-housing-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/premium-itp-housing-calculate/**"
+      - "supabase/functions/_shared/cantabria-depopulation.ts"
+      - ".github/workflows/cantabria-housing-validation.yml"
+
+jobs:
+  cantabria-housing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check housing Edge Function
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run housing regression suite
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/
