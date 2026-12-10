@@ -175,7 +175,7 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 ## Panel privado del CREADOR: usuarios y visitas diarias (10-12-2026)
 
 - Se añadió un apartado en `administracion.html`, visible solo si la autorización de servidor confirma `owner_registry` para la cuenta CREADOR.
-- Endpoint `owner-dashboard` activo v4; verifica JWT, identidad, MFA AAL2, registro de titularidad y ausencia de suspensión en cada petición.
+- Endpoint `owner-dashboard` activo v5; verifica JWT, identidad, MFA AAL2, registro de titularidad y ausencia de suspensión en cada petición.
 - Lista paginada de cuentas Auth con correo, fecha de alta, último acceso, rango y nivel/plan asignado. La etiqueta de plan se deriva de `perfiles.rango`, `perfiles.nivel` y `es_admin`; no se presenta una solicitud aprobada como suscripción pagada.
 - Métricas agregadas de rangos y gráfico de sesiones diarias estimadas durante 30 días, con zona horaria Europe/Madrid.
 - `site-visitor` activo v2. El navegador genera un UUID temporal en `sessionStorage`; el servidor almacena solo SHA-256 por día, sin IP ni ruta anónima. Se respeta Do Not Track y se eliminan registros con más de 90 días.
