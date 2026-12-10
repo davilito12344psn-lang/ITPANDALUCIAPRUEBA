@@ -1524,3 +1524,50 @@ La ejecución **174** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48500357245
 
 El commit posterior solo incorpora esta documentación. La CI no sustituye la integración funcional ni la revisión manual de festivos y supuestos excepcionales.
+
+
+## 64. Integración del artículo 32 en el simulador gratuito y Premium
+
+La reducción por donación de dinero para compra de vivienda habitual ya no queda solo como función aislada: se ha conectado al flujo de cálculo del Modelo 651.
+
+### 64.1 Datos incorporados al formulario
+
+El apartado específico solicita:
+- Confirmación de donación dineraria y relación de ascendiente/equiparado.
+- Confirmación de que el donatario cumple una condición personal del artículo 32; la discapacidad se distingue únicamente para aplicar el límite de 250.000 euros.
+- Patrimonio preexistente.
+- Importe bruto de la donación y cantidad aplicada al precio.
+- Fecha de compraventa, ubicación en Andalucía, escritura que identifica la donación y su aplicación, y mantenimiento como vivienda habitual durante tres años.
+- Base de reducciones previas que consume el límite agregado de 150.000/250.000 euros.
+
+No se solicitan certificados, DNI ni detalles de situaciones personales especialmente sensibles.
+
+### 64.2 Cálculo y controles
+
+- Se exige grupo I o II, dinero en metálico y donante ascendente/equiparado.
+- Se contrasta el importe bruto donado con el importe aplicado íntegramente al precio.
+- Se calcula la base imponible neta separadamente del importe bruto.
+- Se calcula el plazo de compra de dos meses desde el día siguiente al devengo, conforme al artículo 68.
+- Se aplica el 99% sobre la base elegible, con el límite agregado restante.
+- La reducción se resta antes de tarifa y coeficiente; la bonificación del artículo 40 se evalúa después, sin confundir ambos beneficios.
+- El simulador gratuito y Premium usan los mismos requisitos declarados y devuelven el importe de reducción aplicado.
+
+### 64.3 Límites y salvaguardas
+
+- Las confirmaciones son declaraciones del usuario; la aplicación no verifica escrituras, certificados, origen de fondos, justificantes bancarios ni patrimonio preexistente.
+- El cálculo ordinario de plazo no incorpora por sí mismo calendarios de festivos; los vencimientos que puedan desplazarse por día inhábil requieren revisión.
+- El límite agregado previo se introduce por el usuario y debe contrastarse con todas las donaciones que legalmente computan, incluidas las de diferentes ascendientes.
+- Si se marca el beneficio y falta algún requisito, el cálculo se detiene en vez de aplicar una reducción parcial no justificada.
+- Los artículos 33–36 siguen sin integrarse en el formulario.
+
+### 64.4 CI
+
+La ejecución **187** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48500818129`
+- Commit probado: `0c1a0e71b03100303a2249ada480bc8d6b794e5f`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48500818129
+
+**Estado:** integración técnica en ambas vías y CI superada. Pendiente prueba visual/DOM en navegador, comprobación autenticada de Premium y validación documental de casos reales. Sin despliegue ni fusión.
