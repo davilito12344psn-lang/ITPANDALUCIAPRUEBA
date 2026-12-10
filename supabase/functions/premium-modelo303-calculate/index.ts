@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
       if (fuelAdvance > 0 && !fuelAdvanceEligible) throw new Error("Para aplicar la casilla 112 debes confirmar que tienes derecho a deducir pagos a cuenta del modelo 319.");
       const lastPeriod = period === "4T" || period === "M12";
       if (annualAdjustment !== 0 && !lastPeriod) throw new Error("La casilla 68 solo puede cumplimentarse en el último período del ejercicio.");
-      if (fuelAdvance !== 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 no se utiliza en el primer período de 2026.");
+      if (year === 2026 && fuelAdvance !== 0 && (period === "1T" || period === "M01")) throw new Error("La casilla 112 no se incorporó al primer período de 2026; se aplica desde febrero o el segundo trimestre de 2026.");
       if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
       const outputTotal = round2(output165 + output153 + output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargo16 + recargoModQuota);
       const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
