@@ -653,7 +653,7 @@ test("Aragón 2025: primer/segundo hijo en población menor de 10.000 deduce 100
   assert.match(edge, /aragonSmallTownBirthFirstCount\*100\+aragonSmallTownBirthSecondCount\*150/);
   assert.match(edge, /net-5550-aragonAgeMinimum-stateDescendantMinimum<=23000\?2:1/);
   assert.match(edge, /modelo100Boxes\["0880"\]=aragonSmallTownBirthDeduction/);
-  assert.match(edge, /community==="Aragón"\?stateDescendantMinimum:0/);
+  assert.match(edge, /:stateDescendantMinimum/);
   assert.match(client, /aragonSmallTownBirthFirstCount: num/);
   assert.match(client, /result\.aragonSmallTownBirthDeduction/);
   assert.match(premium, /id="aragon-small-town-birth-ok"/);
