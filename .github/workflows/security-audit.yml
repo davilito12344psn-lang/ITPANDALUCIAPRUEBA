@@ -41,3 +41,5 @@ jobs:
         run: node scripts/monitor-staging-smoke.mjs
       - name: Verify site activity requires a user JWT
         run: node scripts/site-activity-staging-smoke.mjs
+      - name: Verify moderation requires a user JWT
+        run: node scripts/admin-moderation-staging-smoke.mjs
