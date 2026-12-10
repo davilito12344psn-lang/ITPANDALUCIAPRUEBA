@@ -227,3 +227,12 @@ Deno.test("Cantabria: el motor selecciona las tarifas y edad aplicables por fech
   assert(cantabriaRates.includes("const ageLimit: 36 | 40 = reformApplied ? 40 : 36"),
     "La edad máxima debe pasar de 36 a 40 años desde la reforma.");
 });
+
+Deno.test("Cantabria: el perfil de edad se interpreta según la fecha de devengo", () => {
+  assert(engine.includes('const ageProfile=profile==="under40"||profile==="under36"'),
+    "Ambas opciones de edad deben poder representar el requisito cántabro según la fecha.");
+  assert(engine.includes('["under40","under36"].includes(profile)'),
+    "La nota de elegibilidad debe usar el mismo umbral histórico.");
+  assert(html.includes("Cantabria: el requisito de edad es menor de 36 años para devengos hasta el 30/04/2026 y menor de 40 años desde el 01/05/2026."),
+    "La interfaz debe explicar el cambio temporal de edad.");
+});
