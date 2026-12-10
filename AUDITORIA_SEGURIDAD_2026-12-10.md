@@ -83,3 +83,24 @@ Cambios de backend y frontend guardados; permisos revisados sin abrir tablas ni 
 - Supabase sigue notificando tres funciones `SECURITY DEFINER` públicas ejecutables por `authenticated`. Se mantienen porque son operaciones deliberadas y sus cuerpos exigen administración MFA o asignación Profesional autenticada; no se han abierto a `anon`.
 - La protección de contraseñas filtradas continúa deshabilitada por limitación del plan actual.
 - No se han ejecutado pruebas de cambio de rango contra cuentas reales; la prueba del trigger fue aislada y revertida.
+
+
+### Verificación final de versiones
+Comprobación posterior al despliegue: las funciones siguientes aparecen activas y con `verify_jwt=true`:
+- `premium-access` v11
+- `owner-manage-member` v8
+- `extract-premium-document` v8
+- `premium-irpf-calculate` v8
+- `premium-itp-calculate` v53
+- `premium-itp-housing-calculate` v203
+- `premium-sociedades-calculate` v13
+- `premium-modelo130-calculate` v8
+- `premium-modelo202-calculate` v9
+- `premium-modelo303-calculate` v10
+- `premium-modulos-calculate` v8
+- `premium-isd-calculate` v13
+- `extranjeria-premium` v34
+- `premium-itp-vehicle-lookup` v3
+- `map-premium-document-fields` v8
+
+La migración `preserve_professional_member_rank` figura aplicada y el análisis de incidencias críticas continúa devolviendo cero resultados.
