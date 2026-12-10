@@ -276,7 +276,10 @@ async function updateProtectedAreas() {
   const allowed = !!verifiedAccess && verifiedAccess.features?.includes("premium_calculators") === true;
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
-    if (allowed) {
+    const areaAllowed = area.dataset.requiredFeature
+      ? Array.isArray(verifiedAccess?.features) && verifiedAccess.features.includes(area.dataset.requiredFeature)
+      : allowed;
+    if (areaAllowed) {
       if (area._premiumLocked === true) { area.innerHTML = area._premiumOriginalHTML; window.dispatchEvent(new Event("itprf-premium-area-restored")); }
       area._premiumLocked = false;
       area.hidden = false;
@@ -298,7 +301,7 @@ async function updateProtectedAreas() {
     area._premiumLocked = true;
     area.hidden = false;
   });
-  document.querySelectorAll("[data-required-feature]").forEach(area => {
+  document.querySelectorAll("[data-required-feature]:not([data-premium-area])").forEach(area => {
     const feature = String(area.dataset.requiredFeature || "");
     if (!feature) return;
     if (typeof area._planOriginalHTML === "undefined") area._planOriginalHTML = area.innerHTML;
