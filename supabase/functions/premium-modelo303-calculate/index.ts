@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
       const regime = String(x.regime);
       if (regime !== "general") return reply({ status: "unsupported_regime", message: "Esta función solo calcula el régimen general. Para módulos, REDA u otros regímenes utiliza su apartado específico." });
       if (flag(x.rectifying)) return reply({ status: "unsupported_rectification", message: "No se calcula una autoliquidación rectificativa o complementaria: requiere analizar el período, las casillas y el formulario oficial." });
-      const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+      const round2 = (value: number) => Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100;
       const output0Base = amount(x.output0Base ?? 0, "base al 0 %");
       const output165Base = amount(x.output165Base ?? 0, "base casillas 165-167");
       const output165Rate = amount(x.output165Rate ?? 0, "tipo casillas 165-167", 0, 100);
