@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.31 — auditoría de alcance PR #28 y estado de integración
+**Versión:** 1.32 — estado final de rama y función remota verificados
 **Fecha de revisión:** 10-12-2026  
 **Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 finalizó correctamente y subió el análisis SARIF. La revisión manual del panel de alertas, la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
@@ -560,6 +560,14 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Auditoría de alcance y estado de integración de la PR #28 — 10/12/2026
 - La comparación de la PR contra `main` contiene **9 archivos**, todos relacionados con el módulo canario, sus dos motores (gratuito y Premium), el cableado de formulario/Edge Function, pruebas, documentación y workflows.
 - La revisión de líneas añadidas/eliminadas no encuentra modificaciones de lógica fiscal de otras CCAA. Los cambios en archivos compartidos se ejecutan únicamente bajo `region === "canarias"`; el motor gratuito también limita sus nuevas validaciones a Canarias.
-- Estado de Git: rama **344 commits por delante y 149 por detrás** de `main`; la PR registra 344 commits, 9 archivos, 1.526 adiciones y 39 eliminaciones, y GitHub la marca no mergeable.
+- Estado de Git: rama **345 commits por delante y 152 por detrás** de `main`; la PR registra 345 commits, 9 archivos, 1.534 adiciones y 39 eliminaciones, y GitHub la marca no mergeable.
 - No se rebasea ni fusiona desde este módulo: la integración debe coordinarla el responsable general para no mezclar los trabajos paralelos ni resolver conflictos fuera del alcance de Canarias.
 - PR #28 permanece **DRAFT**, abierta, sin merge. La Edge Function remota sigue en la versión anterior; no se ha desplegado.
+
+
+### Verificación final de integración y producción — 10/12/2026
+- Rama: `feature/canarias-itp-vivienda-protocol`; PR #28: **345 commits**, **9 archivos**, **1.534 adiciones** y **39 eliminaciones**.
+- Divergencia actual respecto de `main`: **345 por delante y 152 por detrás**; GitHub indica `mergeable: false`.
+- PR sigue **DRAFT**, abierta y sin fusionar.
+- Supabase Edge Function remota `premium-itp-housing-calculate`: versión **200**, sin importación del módulo Canarias ni campo `canariasTpoConfirmed`. No se ha desplegado.
+- Validación de código en rama: CI #257, **44/44 pruebas** y TypeScript correctos; CodeQL v4 #66 completado y SARIF subido. La revisión manual del panel de alertas y la prueba E2E Premium quedan pendientes.
