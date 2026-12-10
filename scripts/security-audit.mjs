@@ -123,7 +123,7 @@ if (assistantQuotaMigration.includes("grant select on table private.itprf_assist
 const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
 try {
   const assistant = read(assistantPath);
-  for (const required of ['Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")', 'Deno.env.get("OPENAI_API_KEY")', 'model:"gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin", "consume_itprf_assistant_quota", "hmacSha256Hex", "readBodyWithinLimit", "MAX_REQUEST_BYTES", "MAX_UPSTREAM_BYTES", "AbortSignal.timeout(25000)", "localAnswer", "humanReviewNotice"]) {
+  for (const required of ['Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")', 'Deno.env.get("OPENAI_API_KEY")', 'model:"gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin", "ALLOWED_ORIGIN", "req.headers.get(\"Origin\")", "!==ALLOWED_ORIGIN", "consume_itprf_assistant_quota", "hmacSha256Hex", "readBodyWithinLimit", "MAX_REQUEST_BYTES", "MAX_UPSTREAM_BYTES", "AbortSignal.timeout(25000)", "localAnswer", "humanReviewNotice"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
   if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")') || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: service-role credentials must be read only from server environment and never hardcoded`);
@@ -173,7 +173,7 @@ for (const monitor of ["boe-modelo303-monitor", "legal-normative-monitor", "offi
 const planSubmitPath = "supabase/functions/plan-requests-submit/index.ts";
 try {
   const planSubmit = read(planSubmitPath);
-  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "hashClientIp", "HMAC", "cf-connecting-ip", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
+  for (const required of ['Deno.env.get("OWNER_NOTIFICATION_EMAIL")', "consume_plan_request_ip_rate_limit", "hashClientIp", "HMAC", "cf-connecting-ip", "origin!==ORIGIN", "readJson(req)", 'input.privacyAccepted!==true', 'if(!ENABLED)']) {
     if (!planSubmit.includes(required)) fail(`${planSubmitPath}: missing public-form safety control ${required}`);
   }
   if (/franciscodavid|@gmail\.com/.test(planSubmit)) fail(`${planSubmitPath}: owner notification address must be configured as a server secret, not committed`);
