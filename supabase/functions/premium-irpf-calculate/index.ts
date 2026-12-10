@@ -81,7 +81,7 @@ Deno.serve(async(req:Request)=>{
   else if(!aragonSchoolBookEligible&&(aragonSchoolBookChildren>0||aragonSchoolBookExpenses>0||aragonSchoolBookLargeFamily))unsupported="Marca la confirmación de requisitos para aplicar la deducción por libros y material escolar.";
    else if(aragonDaycareExpenses>0&&community!=="Aragón")unsupported="La deducción por gastos de guardería solo corresponde a residentes en Aragón.";
    else if(aragonDaycareExpenses>0&&(!aragonDaycareEligible||children===0||!childrenEligible||childrenAges.length!==children||childrenAges[0]>3|| (childrenAges[0]===3&&!aragonDaycareTurnedThree) || (childrenAges[0]<3&&aragonDaycareTurnedThree)))unsupported="La deducción de guardería exige un descendiente con derecho al mínimo, menor de 3 años o que cumpla 3 en 2025, centro autorizado, pago bancario y ausencia de prorrateo no admitido.";
-   else if(aragonDaycareExpenses>0&&net>=35000)unsupported="La deducción de guardería exige que la base imponible general y del ahorro se sitúe por debajo de 35.000 € en tributación individual; no se admiten rentas del ahorro.";
+   
    else if(aragonDaycareEligible&&aragonDaycareExpenses===0)unsupported="Introduce el gasto de guardería efectivamente satisfecho para aplicar la deducción.";
   else if(aragonInternationalAdoptionEligible&&(community!=="Aragón"||children===0||!childrenEligible||aragonInternationalAdoptionCount<1||aragonInternationalAdoptionCount>children||!Number.isInteger(aragonInternationalAdoptionCount)))unsupported="La deducción por adopción internacional exige resolución judicial constitutiva de la adopción en 2025, derecho al mínimo por descendientes, convivencia y ser el único contribuyente con derecho; incluye los hijos en los datos familiares.";
   else if(!aragonInternationalAdoptionEligible&&aragonInternationalAdoptionCount>0)unsupported="Marca la confirmación de requisitos para aplicar la deducción por adopción internacional.";
@@ -136,6 +136,7 @@ Deno.serve(async(req:Request)=>{
   const net=round2(Math.max(0,rnt-otherExpenses));
   const reduction=workReduction(rnt);
   const taxable=round2(Math.max(0,net-reduction));
+   if(community==="Aragón"&&aragonDaycareExpenses>0&&net>=35000)return reply({status:"unsupported",message:"La deducción de guardería exige que la base imponible general y del ahorro se sitúe por debajo de 35.000 € en tributación individual; no se admiten rentas del ahorro."});
    if(community==="Aragón"&&aragonExtremeResidenceEligible&&taxable>=35000)return reply({status:"unsupported",message:"La deducción por residencia en asentamiento de riesgo extremo exige base liquidable general + ahorro inferior a 35.000 € en declaración individual; esta calculadora no admite tributación conjunta ni rentas del ahorro."});
   if(community==="Andalucía"&&(andaluciaHousingAmounts>0||andaluciaRentalAmounts>0)&&taxable>25000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 25.000 € para las deducciones andaluzas de vivienda/alquiler en tributación individual."});
   if(community==="Andalucía"&&andaluciaVeterinaryExpenses>0&&taxable>80000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 80.000 € para la deducción veterinaria andaluza en tributación individual."});
