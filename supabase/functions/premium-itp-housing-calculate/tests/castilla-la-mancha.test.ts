@@ -33,7 +33,8 @@ Deno.test("CLM: el 3 % exige que la edad máxima de los compradores sea inferior
 });
 
 Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables del navegador", () => {
-  assert(engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "Rural o desconocido debe bloquear la aplicación automática del tipo no rural.");
+  assert(engine.includes("if(clmCommon)throw new Error"), "Hasta disponer de resolución territorial oficial en servidor, ningún tipo reducido puede depender de una declaración del navegador.");
+  assert(!engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "No debe existir una vía para eludir la salvaguarda enviando clmRuralStatus=no desde el cliente.");
   assert(engine.includes('if(clmCommon&&clmAnnexesStatus!=="none")throw new Error'), "Los anejos deben pasar a revisión hasta completar la regla.");
   assert(html.includes('id="house-premium-clm-rural-status"') && client.includes("clmRuralStatus:"), "El estado territorial debe estar declarado en la interfaz.");
   assert(html.includes('id="house-premium-clm-annexes-status"') && client.includes("clmAnnexesStatus:"), "La presencia de anejos debe transmitirse al servidor.");
