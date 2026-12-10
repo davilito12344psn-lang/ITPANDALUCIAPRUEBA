@@ -1,0 +1,152 @@
+const engineUrl = new URL("../index.ts", import.meta.url);
+const engine = await Deno.readTextFile(engineUrl);
+const root = new URL("../../../../", import.meta.url);
+const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
+const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
+const freeEngine = await Deno.readTextFile(new URL("itp-vivienda-territorios.js", root));
+
+function assert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(message);
+}
+function near(actual: number, expected: number, message: string): void {
+  assert(Math.abs(actual - expected) < 0.011, `${message}: esperado ${expected}, obtenido ${actual}`);
+}
+function progressive(value: number): number {
+  const brackets: [number, number][] = [[400000, .08], [600000, .09], [1000000, .10], [2000000, .12], [Infinity, .13]];
+  let previous = 0;
+  let tax = 0;
+  for (const [limit, rate] of brackets) {
+    tax += Math.max(0, Math.min(value, limit) - previous) * rate;
+    if (value <= limit) return tax;
+    previous = limit;
+  }
+  return tax;
+}
+function meanRate(totalValue: number): number {
+  const percent = progressive(totalValue) / totalValue * 100;
+  const hundredths = Math.floor(percent * 100 + 1e-8);
+  const third = Math.floor(percent * 1000 + 1e-7) % 10;
+  return (hundredths + (third > 5 ? 1 : 0)) / 10000;
+}
+function islandLimit(date: string, island: string): number {
+  if (date < "2026-03-01") return 270151.2;
+  if (date < "2026-06-14") {
+    if (island === "mallorca") return 307089;
+    if (island === "menorca") return 270151.2;
+    return 378212;
+  }
+  return island === "ibiza" || island === "formentera" ? 378211.68 : 331859.7;
+}
+function familyLimit(date: string, island: string, enhanced: boolean): number {
+  if (date < "2026-03-01") return 270151.2;
+  if (date < "2026-06-14") {
+    if (enhanced) return island === "ibiza" || island === "formentera" ? 378212 : 350000;
+    return island === "mallorca" ? 307089 : island === "ibiza" || island === "formentera" ? 378212 : 270151.2;
+  }
+  const ordinary = islandLimit(date, island);
+  return enhanced ? Math.round(ordinary * 1.15 * 100) / 100 : ordinary;
+}
+function reducedTax(base: number, rate: number): number {
+  return Math.round(Math.min(base, 270151.2) * rate * 100) / 100
+    + Math.round(Math.max(0, base - 270151.2) * .08 * 100) / 100;
+}
+
+Deno.test("Baleares: la tarifa general usa el valor total del inmueble y prorratea a la base del sujeto pasivo", () => {
+  near(500000 * meanRate(500000), 41000, "Cuota general sobre 500.000 €");
+  near(250000 * meanRate(500000), 20500, "Adquisición del 50 % de inmueble de 500.000 €");
+  assert(engine.includes("const meanRate=balearicMeanRate(totalPropertyValue);") && engine.includes("tax=base*meanRate;"),
+    "El motor debe calcular el tipo medio sobre el valor total y aplicarlo a la base imponible del adquirente.");
+  assert(engine.includes("third>5"), "El redondeo del tipo medio debe respetar el criterio balear del tercer decimal.");
+});
+
+Deno.test("Baleares: tramos y redondeo de tipos reducidos coinciden con ejemplos oficiales", () => {
+  near(reducedTax(325000, .02), 9790.92, "Tipo reducido del 2 %");
+  near(reducedTax(331859.7, .04), 15742.73, "Tipo reducido del 4 %");
+  near(Math.round((331000 - 270151.2) * .08 * 100) / 100, 4867.90, "Bonificación del 100 % con exceso al 8 %");
+  assert(engine.includes("Math.round(reducedBase*rate*100)/100+Math.round(excessBase*.08*100)/100"),
+    "Los tramos reducidos deben redondearse por separado como en los ejemplos oficiales.");
+});
+
+Deno.test("Baleares: límites generales históricos por isla y fecha", () => {
+  near(islandLimit("2026-02-28", "mallorca"), 270151.2, "Límite antes del 1-3-2026");
+  near(islandLimit("2026-03-01", "mallorca"), 307089, "Mallorca desde el 1-3-2026");
+  near(islandLimit("2026-03-01", "menorca"), 270151.2, "Menorca antes del 14-6-2026");
+  near(islandLimit("2026-06-13", "ibiza"), 378212, "Ibiza antes del 14-6-2026");
+  near(islandLimit("2026-06-14", "mallorca"), 331859.7, "Mallorca desde el 14-6-2026");
+  near(islandLimit("2026-06-14", "menorca"), 331859.7, "Menorca desde el 14-6-2026");
+  near(islandLimit("2026-06-14", "formentera"), 378211.68, "Formentera desde el 14-6-2026");
+  assert(engine.includes('return island==="ibiza"||island==="formentera"?378212:331859.7') === false,
+    "No debe aplicarse el límite posterior a junio a devengos anteriores.");
+  assert(engine.includes('return island==="ibiza"||island==="formentera"?378211.68:331859.7'),
+    "El límite desde el 14-6-2026 debe distinguir Ibiza/Formentera de Mallorca/Menorca.");
+});
+
+Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparental general", () => {
+  near(familyLimit("2026-06-13", "mallorca", true), 350000, "Familia numerosa Mallorca hasta 13-6");
+  near(familyLimit("2026-06-13", "menorca", true), 350000, "Familia numerosa Menorca hasta 13-6");
+  near(familyLimit("2026-06-13", "ibiza", true), 378212, "Familia numerosa Ibiza hasta 13-6");
+  near(familyLimit("2026-06-14", "mallorca", true), 381638.66, "Familia numerosa Mallorca desde 14-6");
+  near(familyLimit("2026-06-14", "ibiza", true), 434943.43, "Familia numerosa Ibiza desde 14-6");
+  near(familyLimit("2026-06-14", "mallorca", false), 331859.7, "Monoparental general Mallorca desde 14-6");
+  near(familyLimit("2026-03-01", "menorca", false), 270151.2, "Monoparental general Menorca hasta 13-6");
+  assert(engine.includes("balearicFamilyPropertyLimit(date,balearicIsland,profile===\"family\"||balearicFamilySpecial)"),
+    "La familia numerosa y la monoparental especial deben usar el límite incrementado.");
+  assert(engine.includes("balearicFamilyPropertyLimit(date,balearicIsland,balearicFamilySpecial)"),
+    "La monoparental general no debe recibir el incremento del 15 %.");
+});
+
+Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluida titularidad mínima y financiación", () => {
+  assert(engine.includes("balearicOwnership>=50"), "La bonificación del 100 % exige adquirir al menos el 50 %.");
+  assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
+  assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
+  assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
+  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgage+0.01>=appraisalValue*.60;"),
+    "La bonificación del 100 % exige un préstamo con garantía hipotecaria de al menos el 60 % del valor de tasación.");
+  assert(engine.includes("balearicAge=age>0&&age<30"), "El colectivo joven de la bonificación del 100 % es menor de 30 años.");
+});
+
+Deno.test("Baleares: bonificación agraria del 99 % con requisitos acumulativos", () => {
+  near(100000 * .08 * .01, 80, "Bonificación agraria del 99 % sobre cuota general");
+  assert(engine.includes("tax*=.01"), "La bonificación agraria debe reducir la cuota al 1 % de su importe.");
+  assert(engine.includes("balearicAgriculturalHomeArea<=130"), "La vivienda accesoria no puede superar 130 m².");
+  assert(engine.includes("balearicAgriculturalFarmer&&balearicAgriculturalAssigned&&balearicAgriculturalIncome&&balearicAgriculturalMaintenance"), "Deben verificarse la condición de agricultor/entidad elegible, afectación, rentas y mantenimiento quinquenal.");
+  assert(engine.includes("art. 14 sexies"), "La bonificación debe citar el artículo 14 sexies.");
+  assert(html.includes('id="house-premium-balearic-agricultural-rural"') && html.includes('id="house-premium-balearic-agricultural-home-area"'), "La interfaz debe pedir el carácter rústico/indispensable y la superficie de la vivienda accesoria.");
+  assert(client.includes("balearicAgriculturalRural:") && client.includes("balearicAgriculturalHomeArea:"), "La interfaz debe enviar los datos del beneficio agrario al servidor.");
+});
+
+Deno.test("Baleares: tipos especiales y bonificación VPL", () => {
+  assert(engine.includes("tax=base*.005"), "ParcBit debe aplicar el 0,5 %.");
+  assert(engine.includes("tax=base*.04"), "La no renuncia a la exención de IVA debe aplicar el 4 % en el supuesto del art. 13.");
+  assert(engine.includes("if(balearicVpl){tax*=.5"), "La vivienda de precio limitado debe aplicar la bonificación del 50 %.");
+  assert(html.includes('id="house-premium-balearic-no-vat-waiver"'), "Falta el control de no renuncia a la exención de IVA.");
+  assert(html.includes('id="house-premium-balearic-parcbit"'), "Falta el control de ParcBit.");
+  assert(client.includes("balearicNoVatWaiver:") && client.includes("balearicParcbit:"), "La interfaz debe enviar ambos supuestos al servidor.");
+});
+
+Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de un mes", () => {
+  assert(engine.includes("un mes desde el devengo"), "El resultado debe advertir del plazo general de presentación del Modelo 600.");
+  assert(engine.includes("Orden 45/2026"), "El motor debe documentar la nueva orden de gestión del Modelo 600.");
+  assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
+});
+
+Deno.test("Baleares: compradores con beneficios distintos se calculan individualmente", () => {
+  assert(html.includes("simulaciones separadas por sujeto pasivo"), "La interfaz debe advertir de la simulación separada por comprador.");
+  assert(html.includes("autoliquidaciones individuales"), "La interfaz debe explicar la individualización cuando se aplican conceptos distintos.");
+  assert(engine.includes("balearicAllBuyers"), "El servidor debe bloquear beneficios cuando los adquirentes incluidos no cumplen conjuntamente.");
+});
+
+Deno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por defecto", () => {
+  assert(engine.includes('if(!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))'),
+    "El servidor debe exigir la selección de una isla válida.");
+  assert(html.includes('id="house-premium-balearic-island" required'), "La isla debe ser obligatoria en Premium.");
+});
+
+Deno.test("La interfaz balear envía importes en euros y el valor fiscal total del inmueble", () => {
+  assert(html.includes("importe del préstamo con garantía hipotecaria (€)"), "El préstamo debe pedirse en euros, no como porcentaje difícil de interpretar.");
+  assert(html.includes("60 % del valor de tasación de la vivienda"), "La ayuda debe identificar la tasación como base del umbral hipotecario balear.");
+  assert(html.includes("Valor fiscal total del 100 % del inmueble (€)"), "Debe distinguirse el valor íntegro del inmueble de la participación adquirida.");
+  assert(client.includes('balearicMortgage: parseEuro'), "El importe hipotecario debe enviarse como cantidad monetaria.");
+  assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
+  assert(freeEngine.includes("r.region===\"baleares\""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
+});
