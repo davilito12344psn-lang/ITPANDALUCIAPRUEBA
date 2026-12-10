@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.29 — CI #257 verde tras optimizar la comprobación de edad del art. 35
+**Versión:** 1.30 — CI #257 y CodeQL v4 #66 superados
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 sigue en curso. La validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 finalizó correctamente y subió el análisis SARIF. La revisión manual del panel de alertas, la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -546,3 +546,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - GitHub Actions **#257**: TypeScript correcto y **44 pruebas superadas, 0 fallidas** en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`.
 - Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48509208497
 - CodeQL v4 **#66** sigue en curso sobre el mismo commit.
+
+
+### CodeQL v4 #66 completado — 10/12/2026
+- GitHub Actions **#66** terminó correctamente con CodeQL Action v4 y checkout v7.
+- Se analizaron 25/25 archivos JavaScript, 24/24 TypeScript, 14/14 HTML y 10/10 workflows de GitHub Actions; resultados SARIF subidos correctamente.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48509208378
+- El log indica que un archivo minificado ajeno a este módulo (`premium-document-upload.js`) se omitió por estar minificado; no es un archivo de Canarias.
+- El job terminó en éxito, pero este resultado por sí solo no demuestra que el repositorio tenga cero alertas. La revisión del panel de alertas de Code Scanning queda pendiente porque la integración disponible no permite consultar ese listado.
+- La suite de regresión **#257** también está verde: TypeScript correcto y 44/44 pruebas superadas.
