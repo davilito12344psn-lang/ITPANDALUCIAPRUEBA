@@ -18,7 +18,7 @@ Toda intervención debe seguir: inventario → modelo de amenazas → revisión 
 | Identidad y sesiones | Funciones administrativas inspeccionadas validan JWT mediante `auth.getUser`; algunas exigen AAL2. | Parcial |
 | MFA | Se exige AAL2 en funciones administrativas/registro de motores revisadas. No se ha verificado configuración global ni cobertura total. | Parcial |
 | Roles y privilegios | Se revisaron las funciones privilegiadas del canal prioritario, restauración de expedientes y permisos de servicios. | Parcial; falta prueba de aislamiento con cuentas |
-| API y Edge Functions | Se inventariaron 10 funciones STAGING. Varias usan `verify_jwt=false` con autenticación propia o token específico; requiere revisión individual y prueba de rechazo. | Parcial |
+| API y Edge Functions | Se inventariaron 10 funciones STAGING. `legal-normative-monitor` se endureció y desplegó como v2; las demás funciones con `verify_jwt=false` siguen pendientes de revisión y pruebas individuales. | Parcial |
 | PostgreSQL/RLS | Todas las tablas públicas revisadas tienen RLS habilitado. Tres tablas internas de servicio no tienen políticas y carecen de grants a clientes, situación coherente con acceso exclusivo de servicio. | Parcial |
 | Secretos y almacenamiento | Se observó uso de variables de entorno para claves de servicio en funciones revisadas; no se ha completado un escaneo integral de secretos ni auditoría de buckets/backups. | Pendiente |
 | Detección y recuperación | Existen registros/auditoría y controles de cuota; faltan ejercicios de restauración y respuesta a incidentes. | Parcial |
@@ -27,7 +27,7 @@ Toda intervención debe seguir: inventario → modelo de amenazas → revisión 
 
 El Security Advisor de producción detecta que `public.puede_usar_servicio(text,text)` es `SECURITY DEFINER` y permite `EXECUTE` a `anon` y `authenticated`.
 
-La inspección de la matriz `role_permissions` confirma que `no_registrado` tiene permisos limitados para consultar guías/catálogos y usar ciertas calculadoras públicas. Por ello, no se revoca todavía el permiso anónimo: podría romper el control de acceso de la interfaz pública. La función devuelve un booleano de autorización y no concede por sí misma acceso a tablas o expedientes. Sigue siendo un aviso del scanner y debe revisarse su uso en el cliente y reforzarse la comprobación de permisos en cada recurso protegido.
+La inspección de la matriz `role_permissions` confirma que `no_registrado` tiene permisos limitados para consultar guías/catálogos y usar ciertas calculadoras públicas. Por ello, no se revoca el permiso anónimo: podría romper el control de acceso de la interfaz pública. La función devuelve un booleano de autorización y no concede por sí misma acceso a tablas o expedientes. Sigue siendo un aviso del scanner y debe revisarse su uso en el cliente y reforzarse la comprobación de permisos en cada recurso protegido. No se clasifica como puerta trasera confirmada.
 
 La migración inicial que revocaba anon fue retirada de la rama antes de desplegarse, al detectar este posible impacto de compatibilidad. No se aplicó en ningún entorno.
 
@@ -71,12 +71,13 @@ La inspección detectó `USAGE` explícito de `private` para `anon` y `authentic
 
 Inventario leído: 10 funciones activas. `premium-isd-calculate` y `site-activity` tienen `verify_jwt=true`. Otras funciones con `verify_jwt=false` implementan validación propia de JWT/MFA o token de monitor, o son endpoints públicos limitados por origen y cuota. La bandera por sí sola no determina vulnerabilidad.
 
+Implementado en STAGING para `legal-normative-monitor` v2: token antes del rate limit, validación de URL por allowlist oficial, HTTPS estricto, redirecciones manuales revalidadas, límites de cuerpo/respuesta y timeout de verificación del token. Prueba local del helper TypeScript: 7 hosts oficiales aceptados y 8 formas inseguras rechazadas. La prueba Deno y la integración autenticada siguen pendientes. Evidencia: `docs/audits/LEGAL-MONITOR-SSRF-HARDENING-2026-12-10.md`.
+
 Riesgos/pendientes concretos:
 1. Monitores con CORS comodín y token secreto en cabecera: endurecer CORS para navegadores sin impedir llamadas server-to-server.
-2. En monitores, comprobar el token antes de consumir la cuota por IP para evitar que peticiones sin autenticar agoten el límite compartido.
-3. En `legal-normative-monitor`, las URL fuente vienen de la base de datos y se usan en `fetch`: validar HTTPS, host oficial permitido, ausencia de credenciales/puerto no estándar y controlar redirecciones para mitigar SSRF.
-4. Verificar límites de cuerpo, tiempos máximos, respuesta upstream y errores sin filtrar datos internos.
-5. Revisar la función `admin-moderation` con pruebas de privilegios y confirmación de auditoría; el uso de service role obliga a controles estrictos en cada acción.
+2. Aplicar el patrón token-antes-de-cuota y límites de cuerpo/respuesta a los otros monitores, tras revisar su contrato de ejecución.
+3. Revisar la función `admin-moderation` con pruebas de privilegios y confirmación de auditoría; el uso de service role obliga a controles estrictos en cada acción.
+4. Completar pruebas negativas y autenticadas de todas las funciones con `verify_jwt=false`.
 
 ## Separación de entornos
 
