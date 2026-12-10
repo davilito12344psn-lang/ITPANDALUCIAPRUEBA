@@ -4,7 +4,7 @@ export interface EstateBusinessReliefInput {
   qualifyingNetValue: bigint;
   valuationReviewed: boolean;
   maintenanceConfirmed: boolean;
-  allocationReviewed: boolean;
+  allocationReviewed?: boolean;
   commonMaritalProperty?: boolean;
   commonMaritalPropertyUsedInActivity?: boolean;
   // Article 30: individual business or professional activity
