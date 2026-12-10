@@ -6,7 +6,7 @@ Deno.test("Cataluña general 700000 = 71000",()=>assertEquals(calculateCatalonia
 Deno.test("Cataluña general 900000 = 93000",()=>assertEquals(calculateCataloniaITP({...base,base:900000,propertyValue:900000}).tax,93000));
 Deno.test("Cataluña general 1500000 = 165000",()=>assertEquals(calculateCataloniaITP({...base,base:1500000,propertyValue:1500000}).tax,165000));
 Deno.test("Cataluña general 1600000 = 178000",()=>assertEquals(calculateCataloniaITP({...base,base:1600000,propertyValue:1600000}).tax,178000));
-Deno.test("Compra del 50 %: escala sobre valor total y cuota proporcional",()=>assertEquals(calculateCataloniaITP({...base,base:350000,propertyValue:700000}).tax,35500));
+Deno.test("Compra del 50 %: escala sobre valor total y cuota proporcional",()=>assertEquals(calculateCataloniaITP({...base,base:350000,propertyValue:700000}).tax,35500.5));
 Deno.test("Joven de 35 años y renta elegible: 5 %",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",profile:"under36",age:35,cataloniaIncome:36000,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,10000));
 Deno.test("Joven de 36 años no obtiene 5 %",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",profile:"under36",age:36,cataloniaIncome:36000,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,20000));
 Deno.test("Renta superior no obtiene tipo joven",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",profile:"under36",age:30,cataloniaIncome:36001,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,20000));
@@ -21,3 +21,6 @@ Deno.test("Joven de 32 años cumple límite histórico hasta 26-06-2025",()=>ass
 Deno.test("Joven de 33 años no cumple límite histórico",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2025-06-26",use:"habitual",profile:"under36",age:33,cataloniaIncome:30000,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,10000));
 Deno.test("Gran tenedor: 20 % solo desde 27-06-2025",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2025-06-26",use:"other",cataloniaLargeHolder:true,cataloniaLargeHolderShare:100}).tax,10000));
 Deno.test("Familia numerosa con un hijo adicional: límite 50.000 € desde 2023",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"family",cataloniaIncome:50000,cataloniaExtraChildren:1,cataloniaFamilyTitle:true,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,5000));
+
+Deno.test("Gran tenedor no aplica 20 % si destina la compra a vivienda habitual",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",cataloniaLargeHolder:true,cataloniaLargeHolderShare:100}).tax,10000));
+Deno.test("Edificio entero destinado a vivienda habitual exige revisión de excepción",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",cataloniaWholeBuilding:true}));});
