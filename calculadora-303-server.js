@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out21","out10","out4","otherOutput","euOutput","in21","in10","in4","imports","euInput","otherInput","regularization","carry","settlement"];
+  const standardInputs = ["out21","out10","out4","otherOutput","euOutput","in21","in10","in4","imports","euInput","otherInput","regularization","carry","importPending","annualAdjustment"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
         otherOutput: n("otherOutput"), euOutput: n("euOutput"),
         input21: n("in21"), input10: n("in10"), input4: n("in4"),
         imports: n("imports"), euInput: n("euInput"), otherInput: n("otherInput"),
-        regularization: n("regularization"), carry: n("carry"), settlement: n("settlement")
+        regularization: n("regularization"), carry: n("carry"), importPending: n("importPending"), annualAdjustment: n("annualAdjustment")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
@@ -92,8 +92,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const breakdown = $("break303");
       row(breakdown, "IVA devengado", result.outputTotal);
       row(breakdown, "IVA deducible", result.inputTotal);
-      row(breakdown, "Cuotas a compensar de períodos anteriores", result.carry);
-      row(breakdown, "Otros ajustes de liquidación", result.settlement);
+      row(breakdown, "Cuotas de períodos anteriores aplicadas (casilla 78)", result.carryApplied);
+      row(breakdown, "Saldo de cuotas pendiente para períodos posteriores (casilla 87)", result.carryRemaining);
+      row(breakdown, "IVA a la importación pendiente de ingreso (casilla 77)", result.importPending);
+      row(breakdown, "Regularización anual (casilla 68)", result.annualAdjustment);
       $("status303").textContent = result.message + " " + (result.note || "");
     } catch (error) {
       $("total303").textContent = "No calculado";
