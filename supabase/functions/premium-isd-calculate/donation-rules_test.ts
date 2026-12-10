@@ -123,6 +123,7 @@ Deno.test("article 32 donation for habitual-home purchase requires every statuto
   }
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, donorIsAscendantOrEquivalent:false}).eligible, false, "non-ascendant donor");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, recipientCondition:"none"}).eligible, false, "no qualifying personal condition");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, recipientCondition:"other_qualifying_condition"}).eligible, true, "other qualifying statutory condition");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, preexistingWealthCents:40267812n}).eligible, false, "wealth above first state bracket");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, amountAppliedToPurchaseCents:19999999n}).eligible, false, "donation not fully applied to purchase");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, propertyInAndalusia:false}).eligible, false, "property outside Andalusia");
