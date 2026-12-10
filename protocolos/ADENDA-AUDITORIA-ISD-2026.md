@@ -400,3 +400,22 @@ Se ha extraído la lógica de masa y adquisición individual a `inheritance-rule
 El workflow aislado se ha ampliado para ejecutar también `inheritance-rules_test.ts`.
 
 **Limitación:** se ha incorporado la lógica y la suite de pruebas, pero GitHub Actions no ha devuelto todavía una ejecución asociada a estos commits. No se declara superada la ejecución Deno/CI ni la integración completa de la Edge Function.
+
+
+## 26. Competencia territorial y normativa autonómica aplicable
+
+El motor utiliza tarifa y beneficios de Andalucía. Se ha identificado que no puede presumir que esa normativa sea aplicable por el mero hecho de acceder a la web o introducir una dirección andaluza.
+
+Conforme al artículo 32 de la Ley 22/2009, para contribuyentes residentes en España:
+- Sucesiones: el punto de conexión es la residencia habitual del causante en la fecha del devengo.
+- Donación de inmuebles: el territorio donde radiquen los inmuebles.
+- Donación de otros bienes y derechos: la residencia habitual del donatario.
+- Las donaciones de bienes situados o conectados con varias comunidades pueden exigir distribuir el rendimiento y aplicar reglas de tipo medio.
+
+Los supuestos de no residentes, elementos internacionales, territorios forales y reglas especiales de residencia habitual exigen un análisis específico y no se resuelven mediante una simple selección de Andalucía.
+
+**Mitigación:** se ha añadido una confirmación obligatoria en el cliente y en el servidor de que se ha comprobado el punto de conexión y que la competencia normativa corresponde a Andalucía. Si no se confirma, el cálculo se bloquea.
+
+**Limitación:** la confirmación no calcula ni verifica por sí sola el punto de conexión. Sigue pendiente un formulario estructurado de residencia habitual, período de residencia, ubicación de bienes, residencia del donante/donatario y condición de residente/no residente, con motor de competencia territorial. No se debe usar el simulador para casos dudosos, internacionales, forales o con bienes repartidos entre territorios.
+
+**Fuente oficial:** artículo 32 de la Ley 22/2009: https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375
