@@ -1,0 +1,18 @@
+[extend]
+useDefault = true
+
+# Supabase publishable keys are intentionally public client identifiers.
+# Do not allow sb_secret_ keys or arbitrary JWTs.
+[[allowlists]]
+description = "Supabase publishable keys (public by design)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+# Allow only the legacy Supabase anon JWT whose payload role is exactly anon.
+# Any different JWT payload (including service_role) remains detectable.
+[[allowlists]]
+description = "The known Supabase legacy anon public key"
+targetRules = ["jwt"]
+regexTarget = "secret"
+regexes = ['''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sZmRxZHJvcXR6cHRmamJnYmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzYxNzQsImV4cCI6MjExMjI1MjE3NH0\.[A-Za-z0-9_-]+$''']
