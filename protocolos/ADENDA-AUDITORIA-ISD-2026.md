@@ -816,3 +816,10 @@ Se ha ampliado `donation-rules.ts` y su suite para comprobar que una donación a
 La base liquidable anterior es una declaración introducida por el usuario y no una extracción/validación de la autoliquidación previa. Siguen requiriendo revisión especializada los expedientes con operaciones de varios donantes, atribución de bienes gananciales entre cónyuges, transmisiones con particularidades de usufructo/nuda propiedad, reglas internacionales o puntos de conexión entre varias comunidades autónomas, y cualquier reducción especial que afecte a la base liquidable teórica. La integración no constituye una presentación de modelos ni sustituye la revisión de las autoliquidaciones anteriores.
 
 **Estado:** integración funcional realizada en cliente y servidor; pendiente de CI satisfactorio y pruebas reales de navegador/Edge Function en entorno de pruebas. No se ha desplegado.
+
+
+### 45.7 Controles de orden temporal y trazabilidad del tipo medio
+
+Se conserva un bloqueo específico cuando una operación histórica coincidente tiene la misma fecha natural que la adquisición actual. El formulario no recoge hora ni minuto, por lo que no permite demostrar si la operación anterior precedió al devengo actual. La Edge Function y el simulador gratuito rechazan ese caso para revisión individual.
+
+Los resultados acumulados muestran la base liquidable teórica, la cuota tributaria teórica y el tipo medio efectivo aplicado, además de la cuota calculada sobre la base liquidable actual. Esto permite reconciliar el cálculo con el esquema publicado por la Agencia Tributaria de Andalucía.
