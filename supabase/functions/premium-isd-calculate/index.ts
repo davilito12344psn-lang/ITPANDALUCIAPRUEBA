@@ -30,7 +30,7 @@ Deno.serve(async(req:Request)=>{
   if(x.territoryReviewed!==true)throw new Error("Confirma que has verificado que el punto de conexión atribuye la competencia a Andalucía. Deben revisarse residencia habitual, ubicación de inmuebles, residencia del donante o causante y posibles elementos internacionales o forales.");
   const disability=x.disability===true;if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales y que no se aplica ninguna no contemplada por este simulador. Si puede aplicarse una reducción por vivienda habitual, empresa, participaciones, explotaciones agrarias, discapacidad u otra, solicita revisión individual.");if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
   n(x.previousDonations,"donaciones anteriores");if(x.noPriorGiftsConfirmed!==true)throw new Error("Confirma que no existen donaciones anteriores acumulables del mismo donante al mismo adquirente: tres años para donaciones y cuatro años para herencias. Si existen, el cálculo automático queda bloqueado.");if(Number(x.previousDonations)>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
-  let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
+  let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";let estateInventory:ReturnType<typeof calculateEstateInventory>["assets"]=[];
   if(operation==="inheritance"){
    if(!Array.isArray(x.estateAssets))throw new Error("El inventario hereditario individualizado es obligatorio. Añade cada bien y el porcentaje que pertenecía al causante.");
    const inventory=calculateEstateInventory(x.estateAssets.map((item,index)=>{
@@ -39,6 +39,7 @@ Deno.serve(async(req:Request)=>{
     if(typeof asset.description!=="string"||typeof asset.kind!=="string")throw new Error("Cada bien debe incluir descripción y tipo.");
     return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100)};
    }));
+   estateInventory=inventory.assets;
    const result=calculateInheritance({
     assets:inventory.total,
     household:n(x.household,"ajuar"),
@@ -70,6 +71,6 @@ Deno.serve(async(req:Request)=>{
   const donationEligible=operation==="donation"&&donationBonusEligible({date,base,giftCash,giftArt12,giftDeferredInstallments,giftRequiresDeed,publicDeed,giftDeliverySimultaneous,giftDeedTimely,fundsOrigin,voluntary});
   const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(donationEligible?0.99:0)):0;
   const due=bonus===0.99?divRound(preBonus,100n):preBonus;
-  return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
+  return reply({status:"calculated",op:operation,group,model,mass:asEuros(mass),estateBeforeLegacies:asEuros(estateBeforeLegacies),estateInventory:estateInventory.map(asset=>({description:asset.description,kind:asset.kind,grossValue:asEuros(asset.grossValue),ownership:Number(asset.ownership)/100,ownedValue:asEuros(asset.ownedValue)})),individual:asEuros(individual),base:asEuros(base),reduction:asEuros(reduction),taxable:asEuros(taxable),gross:asEuros(gross),coefficient,preBonus:asEuros(preBonus),bonus,due:asEuros(due),reason,note:"Estimación del régimen ordinario andaluz para hechos imponibles desde 2022. No incluye discapacidad, vivienda habitual, empresa familiar, explotaciones agrarias, usufructo/nuda propiedad, acumulación de donaciones, seguros con reglas especiales, no residentes, bienes en varias comunidades ni otros beneficios. La bonificación del 99% en donaciones de grupos I y II exige cumplir los requisitos de formalización y justificación de fondos; se ha aplicado de forma conservadora."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
