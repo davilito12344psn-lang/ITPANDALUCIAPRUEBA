@@ -45,9 +45,10 @@
 ### SOC-003 — Compensación de BIN: excepciones no parametrizadas
 - Severidad: MEDIA.
 - Estado: LIMITACIÓN CONFIRMADA.
-- Evidencia: el motor aplica límites generales estimados 70 %, 50 % o 25 % según INCN y mínimo de 1.000.000 € prorrateado por meses. No identifica expresamente supuestos de excepción del art. 26.3 y 26.4 LIS, ni reglas de grupos fiscales; rechaza importes superiores al límite estimado.
+- Evidencia: el motor aplica límites generales 70 %, 50 % o 25 % según INCN y mínimo de 1.000.000 € prorrateado mediante meses enteros. El art. 26.2 LIS exige prorratear el mínimo cuando el período es inferior al año. No identifica expresamente supuestos de excepción del art. 26.3 y 26.4 LIS, ni reglas de grupos fiscales; rechaza importes superiores al límite estimado.
 - Impacto: puede bloquear una compensación legalmente admisible (por ejemplo, en los tres primeros períodos con base positiva de determinadas entidades de nueva creación) o no resolver situaciones especiales.
-- Acción: incorporar clasificación de supuestos y derivación a revisión; sustituir prorrateo por meses por duración exacta cuando proceda; probar límites y excepciones.
+- Acción: incorporar clasificación de supuestos y derivación a revisión; usar fechas y duración efectiva para el prorrateo del mínimo; probar límites y excepciones.
+- Estado de corrección: el parche en rama sustituye el campo de meses por fechas de inicio/fin y aplica un factor de días/365 limitado a un año para el mínimo de BIN. Pendiente de pruebas y revisión normativa final.
 - Nota: el límite general del 70 % se calcula sobre la base positiva previa a reserva de capitalización y BIN; la comprobación independiente debe confirmar el orden exacto y el mínimo de 1 millón.
 - Fuente: art. 26 LIS, BOE consolidado.
 
@@ -100,9 +101,9 @@ Estos controles son hallazgos de lectura estática; no certifican el comportamie
 
 ## 4. Pruebas pendientes
 
-1. Obtener SHA/versión desplegada de ambos Edge Functions y cotejarla con `main`.
+1. Obtener SHA/versión desplegada de ambos Edge Functions y cotejarla con `main` (completado: Modelo 200 v12 y Modelo 202 v8 coinciden con `main`; la rama contiene una propuesta posterior aún no desplegada).
 2. Ejecutar pruebas de cálculo en entorno seguro para 2025, 2026 y 2027, con tipos y transitorios correspondientes.
-3. Verificar períodos cortos usando fechas exactas y prorrateos.
+3. Verificar períodos cortos usando fechas exactas y prorrateos: 1 día, 90 días, 181 días, período completo y fechas inválidas.
 4. Verificar BIN: INCN por debajo de 20m, entre 20m y 60m, y ≥60m; mínimo de 1m; entidades nuevas; extinción; adquisición de entidad con BIN; quitas/esperas; grupo fiscal.
 5. Verificar reserva de capitalización, tributación mínima, deducciones y pagos a cuenta en supuestos controlados.
 6. Verificar Modelo 202 40.2 y 40.3, elección válida de modalidad, umbrales 6m/10m, tipos progresivos, redondeo y mínimo de grandes empresas.
@@ -119,7 +120,7 @@ Estos controles son hallazgos de lectura estática; no certifican el comportamie
 
 ## 6. Cambios realizados
 
-En esta fase solo se han añadido documentos de protocolo y auditoría en una rama separada. No se ha modificado lógica de cálculo, interfaz, base de datos, Supabase, permisos, RLS, Auth, secretos ni despliegues.
+En la rama separada se han añadido los documentos de protocolo y auditoría y se ha preparado una propuesta de corrección para los prorrateos por días del Modelo 200, modificando únicamente los archivos versionados del cliente y Edge Function en dicha rama. No se ha modificado `main`, ni el código desplegado en Supabase, ni base de datos, permisos, RLS, Auth, secretos o despliegues.
 
 
 ## 7. Verificación de despliegue (solo lectura)
@@ -146,3 +147,34 @@ Prioridad 2: precisar la duración del período y revisar prorrateos por días e
 Prioridad 3: ampliar los casos de excepción y derivación para BIN, reserva de capitalización y tributación mínima.  
 Prioridad 4: revisar los casos de prueba de Modelo 202 y la determinación del tipo efectivo.  
 Prioridad 5: ejecutar pruebas de integración y regresión en entorno no productivo cuando esté disponible.
+
+
+## 9. Hallazgo adicional
+
+### SOC-009 — Prorrateo del mínimo de compensación de BIN por meses enteros
+- Severidad: MEDIA.
+- Estado: CONFIRMADA.
+- Componente: Modelo 200, `premium-sociedades-calculate/index.ts`.
+- Evidencia: `binMinimum=1.000.000 × (periodMonths/12)`, con `periodMonths` limitado a meses enteros.
+- Norma: artículo 26.2 LIS: si el período impositivo dura menos de un año, el importe compensable mínimo se obtiene multiplicando 1.000.000 € por la proporción entre la duración del período y el año.
+- Impacto: en períodos de duración no coincidente con meses completos, el mínimo puede desviarse de la duración efectiva.
+- Corrección propuesta: introducir fecha inicial y final, validar período no superior a 12 meses y calcular el factor con duración exacta. La implementación de auditoría usa días/365 con límite de un año, pendiente de pruebas y revisión de casos de calendario.
+- Fuente: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-010 — Enlace de instrucciones del Modelo 202 desfasado respecto al ejercicio seleccionable
+- Severidad: BAJA.
+- Estado: CONFIRMADA.
+- Evidencia: `calculadora-202.html` permite seleccionar 2026 y 2027, pero el enlace de instrucciones lleva a una página de instrucciones del Modelo 202 para 2025.
+- Impacto: el usuario puede consultar instrucciones de un ejercicio distinto al seleccionado.
+- Acción: sustituirlo por el índice oficial del Modelo 202 o resolver dinámicamente la documentación del ejercicio elegido; no mantener un enlace anual fijo que contradiga el selector.
+
+## 10. Casos de prueba de regresión propuestos para el parche por días
+
+| Caso | Fechas (inclusive) | Días | Tramo 19 % (2026) | Mínimo BIN |
+|---|---|---:|---:|---:|
+| Un día | 01/01/2026–01/01/2026 | 1 | 136,99 € | 2.739,73 € |
+| Trimestre | 01/01/2026–31/03/2026 | 90 | 12.328,77 € | 246.575,34 € |
+| Semestre | 01/01/2026–30/06/2026 | 181 | 24.794,52 € | 495.890,41 € |
+| Año completo | 01/01/2026–31/12/2026 | 365 | 50.000,00 € | 1.000.000,00 € |
+
+Estos importes son valores de prueba de las fórmulas, no liquidaciones fiscales. Deben comprobarse además fechas imposibles, fecha final anterior a inicial y período superior a 12 meses.
