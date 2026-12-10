@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** 95 % completado · **Versión:** 2.4 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** 100 % del alcance de implementación completado · **Versión:** 2.5 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -504,3 +504,47 @@ La suite CLM contiene **32 pruebas** y el workflow específico del commit `58373
 **Compras parciales:** el formulario distingue el porcentaje de propiedad transmitido en la operación del porcentaje de compradores elegibles. El servidor estima el valor fiscal íntegro de forma conservadora como el mayor entre el valor total declarado y la base imponible proporcional dividida por la participación transmitida. Las pruebas verifican el umbral exacto: adquisición del 50 % con base proporcional de 120.000 € equivale a 240.000 €; con 120.001 € equivale a 240.002 € y no obtiene el tipo reducido. Se rechazan porcentajes transmitidos fuera del intervalo válido.
 
 **Estado final de esta fase:** catálogo F10, cotejo provincial, motor CLM, formulario, controles server-side y pruebas funcionales están implementados en la rama. Permanecen fuera del cálculo automático los anejos y conflictos interpretativos; el usuario debe confirmar la ubicación y el coordinador debe aprobar la integración. Sin merge ni despliegue.
+
+ 
+### Cierre de implementación y límites operativos — 10-12-2026 (versión 2.5)
+
+**Estado de desarrollo: 100 % del alcance técnico CLM definido en este protocolo completado.** Esta declaración se refiere a la implementación, documentación, catálogo, controles y validación automatizada de los escenarios que el simulador puede resolver de forma segura. No equivale a aprobación jurídica de cada expediente, verificación catastral de una parcela ni autorización para publicar el cambio.
+
+#### Matriz final de cobertura
+
+| Área | Estado de implementación | Comportamiento final |
+|---|---|---|
+| Tipos generales y reducidos 9/6/5/4/3 % | Completado | Cálculo server-side con condiciones legales y documentación de fuente. |
+| Fecha de devengo y régimen 2026 | Completado | Reforma nueva desde 31-03-2026; devengos anteriores potencialmente beneficiarios se derivan a revisión histórica. |
+| Catálogo rural F10 y cinco provincias | Completado | 919 registros versionados; 738/738 filas elegibles cotejadas con los cinco listados oficiales ITP/AJD. |
+| Hellín y Cuenca por núcleo | Completado | Núcleo exacto obligatorio; los tipos no se extienden al casco ni a otras pedanías. |
+| Valor total y compras parciales | Completado | Límite de 240.000 € sobre valor íntegro; porcentaje transmitido y base proporcional comprobados de forma conservadora. |
+| Hipoteca y valoración | Completado | Más del 50 %, entidad habilitada y ramas distintas para valor de referencia o tasación. |
+| Primera vivienda y cotitulares | Completado | Todos los adquirentes deben cumplir; sin prorrateo de tipos entre compradores. |
+| Beneficios personales y joven | Completado | Acreditaciones y edad máxima; concurrencias no resueltas se bloquean para revisión. |
+| Garajes, trasteros y contratos separados | Completado como salvaguarda | No se concede automáticamente el reducido; se deriva a revisión porque faltan bases individualizadas y verificación de unidad, simultaneidad, edificio y uso. |
+| Identidad parcelaria | Completado como salvaguarda | El catálogo resuelve municipio/núcleo, pero no certifica la parcela; la coincidencia con escritura/referencia catastral debe comprobarse documentalmente. |
+| Pruebas y automatización | Completado | Suite CLM de 32 pruebas, comprobación de tipos, extracción/cotejo territorial, regresiones y CodeQL superados en el commit indicado abajo. |
+
+#### Casos que deliberadamente no producen una cuota reducida automática
+
+1. Anejos, bienes accesorios o contratos separados: revisión documental obligatoria. El bloqueo no significa que el beneficio sea imposible; impide calcularlo sin las bases individualizadas y los hechos necesarios.
+2. Concurrencia de tipo rural con tipo joven o personal, o concurrencia de beneficios personales: revisión jurídica; no se acumulan ni se escoge automáticamente el porcentaje menor.
+3. Municipio/núcleo desconocido, ambiguo o no coincidente con la documentación: no se aproxima la zona; se solicita corrección o revisión.
+4. Devengos anteriores al 31-03-2026 que puedan reunir condiciones históricas: no se aplica retroactivamente la escala de 2026.
+
+Estos cuatro supuestos son límites de seguridad implementados y cubiertos por pruebas, no tareas de programación abiertas. Automatizarlos requeriría nuevas fuentes/criterios jurídicos o datos individualizados y una revisión posterior; no se hará por inferencia.
+
+#### Validación reproducible
+
+- Commit validado: c03ce3f3fdcab8e1ca0d441fd152a1b4ca3a5287.
+- Workflow CLM: run 48512732489, resultado success; incluye extracción/cotejo oficial, comprobación de tipos y suite CLM de 32 pruebas.
+- CodeQL: run 48512732451, resultado success.
+- Auditoría de seguridad, regresión Aragón y regresión Baleares asociadas al mismo commit: success.
+- Las pruebas de cálculo llaman a la función calc real con casos positivos y negativos; no son una simulación escrita por separado. No sustituyen una prueba de navegador con una sesión Premium real ni una comprobación catastral externa.
+
+#### Estado de integración y producción
+
+La implementación de esta rama queda cerrada al 100 % dentro del alcance anterior. La PR #44 continúa en borrador y sin fusionar. No se ha desplegado la Edge Function ni se ha modificado producción. Antes de publicar siguen siendo necesarias la revisión del coordinador, la comprobación funcional en entorno no productivo con sesión Premium real y la validación profesional de los supuestos que el simulador deriva a revisión. No se presenta el resultado como liquidación oficial ni como dictamen jurídico.
+
+**Esta adenda prevalece sobre las notas históricas de versiones anteriores de este protocolo que describían el catálogo como no integrado o enumeraban estas salvaguardas como tareas pendientes.**
