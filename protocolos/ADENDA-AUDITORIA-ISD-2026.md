@@ -1,0 +1,83 @@
+# ADENDA DE AUDITORÍA JURÍDICA Y TÉCNICA — ISD ANDALUCÍA
+
+**Fecha de revisión:** 10/12/2026  
+**Rama de trabajo:** `audit/isd-legal-and-engine-fixes`  
+**Alcance:** exclusivamente `sucesiones-donaciones.html`, `sucesiones-donaciones.js` y `supabase/functions/premium-isd-calculate/index.ts`.  
+**Estado:** auditoría en curso; no constituye certificación ni autoriza presentar autoliquidaciones.
+
+## 1. Corrección expresa del informe preliminar
+
+### ISD-001 — Coeficientes multiplicadores
+**Estado: CERRADO COMO FALSO POSITIVO. No requiere corrección de código.**
+
+El informe preliminar afirmó que el motor debía incorporar el patrimonio preexistente. Esa conclusión no es correcta para la normativa autonómica andaluza aplicable desde el 1 de enero de 2022. El artículo 38.1 de la Ley 5/2021 fija coeficientes por grupo de parentesco, sin discriminar por patrimonio preexistente:
+
+- Grupos I y II: 1,0.
+- Grupo III: 1,5.
+- Grupo IV: 1,9.
+
+La exposición de motivos de la Ley 5/2021 confirma expresamente que la reforma eliminó la discriminación por patrimonio preexistente. El código aplica esos tres coeficientes correctamente. No se debe añadir el patrimonio preexistente al motor andaluz ordinario como si fuera un factor vigente de la escala autonómica.
+
+**Fuentes:** Ley 5/2021, arts. 37 y 38; BOE-A-2021-17915, texto consolidado y exposición de motivos.
+
+## 2. Contrastes normativos confirmados
+
+### 2.1 Tarifa autonómica
+La escala progresiva implementada (7 %, 8 %, 10 %, 12 %, 14 %, 16 %, 18 %, 20 %, 22 %, 24 % y 26 %, con cuotas acumuladas) coincide con el artículo 37 de la Ley 5/2021. El motor debe conservar pruebas automatizadas de todos los límites de tramo y de los valores inmediatamente inferiores/superiores.
+
+### 2.2 Coeficientes
+Los coeficientes 1 / 1,5 / 1,9 por grupos I-II / III / IV coinciden con el artículo 38.1. No se incorpora patrimonio preexistente al coeficiente andaluz general.
+
+### 2.3 Reducción por parentesco en sucesiones
+La lógica de 1.000.000 € para grupos I y II y 10.000 € para grupo III coincide, en términos generales, con la mejora autonómica descrita en la Ley 5/2021. No obstante, la aplicación individual exige verificar grupo, equiparaciones, normativa temporal y compatibilidades con otras reducciones. El importe fijo no autoriza a omitir los restantes requisitos de la liquidación.
+
+### 2.4 Bonificación mortis causa
+La bonificación del 99 % para grupos I y II y supuestos equiparados está prevista en el artículo 39 de la Ley 5/2021. La aplicación por el motor es coherente para el caso ordinario, pero el cálculo solo será válido cuando la base individual y el grupo se hayan determinado correctamente.
+
+### 2.5 Bonificación inter vivos desde 1/1/2026
+La redacción anterior del artículo 40 de la Ley 5/2021 fue sustituida por la disposición final novena, apartado seis, de la Ley 8/2025, con entrada en vigor el 1 de enero de 2026. La regla vigente establece:
+- Bonificación del 99 % para grupos I y II y equiparaciones del artículo 26.
+- Solo sobre la parte de cuota proporcional a los bienes y derechos declarados espontáneamente, sin requerimiento previo.
+- Para elementos cuya transmisión no requiere documento público, documento público con entrega simultánea cuando la base imponible supere 5.000 €.
+- Para metálico y bienes/derechos del artículo 12 de la Ley 19/1991, cuando la base imponible supere 5.000 €, documento público dentro del mes desde la entrega y justificación y manifestación documental del origen de los fondos.
+- Para donaciones en metálico con entregas aplazadas, una única escritura debe comprender la totalidad de las entregas previstas; se regula cuándo se entiende cumplida la simultaneidad.
+- Para calcular el umbral de 5.000 €, se computan los negocios gratuitos inter vivos del mismo donante al mismo donatario en los tres años anteriores, con exclusión de transmisiones de elementos que requieran documento público para su eficacia.
+
+La lógica actual cubre parte de estos requisitos mediante casillas, pero no modela explícitamente el cómputo acumulado de tres años ni distingue adecuadamente el conjunto de entregas aplazadas. Aunque el campo de donaciones anteriores bloquea el cálculo si se introduce un importe positivo, la interfaz no garantiza que el usuario haya identificado y declarado todas las operaciones relevantes. **No se considera validada la bonificación de donaciones de 2026 hasta reforzar este control y probar los escenarios legales.**
+
+## 3. Hallazgos que permanecen abiertos
+
+| ID | Severidad | Hallazgo / trabajo necesario |
+|---|---|---|
+| ISD-002 | Alta | Ajuar doméstico introducido como cifra libre. Separar regla legal, presunciones, exclusiones, titularidad y prueba en contrario; bloquear o advertir cuando no exista información suficiente. |
+| ISD-003 | Alta | El campo «exenciones comunes» se resta del caudal relicto sin identificar concepto ni norma. Eliminarlo del cálculo genérico o convertirlo en conceptos individualizados con fundamento legal. |
+| ISD-004 | Alta | Los legados se restan globalmente antes de distribuir participaciones. Modelar adjudicación, legatarios, bienes concretos y cargas; no asumir que todo legado reduce proporcionalmente la adquisición de cada heredero. |
+| ISD-005 | Alta | No se calculan reducciones especiales y la captura no cubre sus requisitos. Bloquear la estimación cuando el usuario declare vivienda habitual, empresa/negocio, explotación agraria, discapacidad, usufructo u otro supuesto no implementado. |
+| ISD-006 | Alta | Bonificación inter vivos 2026 incompleta: acumulación trienal por donante/donatario, exclusiones, entregas aplazadas y trazabilidad de declaración espontánea. |
+| ISD-007 | Alta | Faltan datos de competencia territorial, residencia, ubicación de bienes, titularidad, régimen económico matrimonial, parentesco/equiparaciones y documentación. La calculadora no puede producir una cuota final fiable sin resolverlos. |
+| ISD-008 | Media | Uso de `Number` y `Math.round` en aritmética monetaria. Adoptar decimal exacto y una política de redondeo explícita y común en cliente/servidor. |
+
+## 4. Hallazgos técnicos adicionales
+
+1. **Doble motor cliente/servidor.** La tarifa y las reglas de bonificación están duplicadas en JavaScript y en la Edge Function. Deben compartir especificación y casos de prueba para impedir divergencias.
+2. **Datos insuficientes para herencias.** Una única participación porcentual y una cifra agregada de legados no describen el reparto real del caudal ni la atribución individual de seguros y bienes.
+3. **Exenciones y gastos.** No deben admitirse como cantidades libres sin clasificación legal, justificación, beneficiario y tratamiento individual.
+4. **Fechas.** La Edge Function rechaza fechas futuras y valida formato estricto; el simulador gratuito no replica completamente esa validación. Unificar controles.
+5. **Trazabilidad normativa.** Cada regla debe llevar identificador, fuente oficial, fecha inicial/final de vigencia, territorio, supuesto, tests y versión del motor.
+6. **Bloqueos explícitos.** El mensaje de resultado debe diferenciar estimación parcial, supuesto no soportado y cálculo completo; no llamar «cuota» final a una estimación con datos incompletos.
+
+## 5. Decisión de auditoría
+
+- La tarifa, los coeficientes andaluces y la bonificación mortis causa ordinaria han superado el primer contraste normativo.
+- El hallazgo preliminar sobre patrimonio preexistente queda retirado.
+- La bonificación inter vivos desde 2026 necesita una revisión funcional adicional, especialmente el umbral acumulado trienal.
+- Los defectos de masa hereditaria, ajuar, legados, datos territoriales y reducciones especiales impiden certificar el motor para autoliquidaciones reales.
+- No se despliega a producción ni se modifica ningún módulo ajeno al ISD durante esta auditoría.
+
+## 6. Fuentes oficiales consultadas
+
+- Ley 5/2021, de 20 de octubre, de Tributos Cedidos de Andalucía: https://www.boe.es/eli/es-an/l/2021/10/20/5/con
+- Ley 8/2025, de 22 de diciembre, del Presupuesto de Andalucía para 2026, disposición final novena, apartado seis y disposición final decimoctava: https://www.boe.es/eli/es-an/l/2025/12/22/8
+- ATRIAN, información oficial de Sucesiones y Donaciones: https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos.html
+
+**Próxima fase:** convertir los hallazgos abiertos en especificación de corrección, implementar pruebas de frontera y de regresión en esta rama, y solo después modificar los motores ISD.
