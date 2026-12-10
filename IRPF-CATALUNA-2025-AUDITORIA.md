@@ -86,7 +86,19 @@ Los importes generados por cooperativas con derecho a ejercicios siguientes se i
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con la escala nueva del Decreto-ley 5/2025, vigente desde 1-1-2025.
 - Mínimo personal 5.550 €: correcto para el supuesto básico y coincide con el art. 611-2 del Código tributario de Cataluña.
 - Deducciones autonómicas: 0 de 13 implementadas en Básica y Premium.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste directo de escala y cobertura
+
+El índice oficial AEAT confirma 13 deducciones autonómicas. La escala 2025 coincide en ambos motores con el art. 611-1 del Código tributario catalán: 9,5 % hasta 12.500 €, 12,5 % hasta 22.000 €, 16 % hasta 33.000 €, 19 % hasta 53.000 €, 21,5 % hasta 90.000 €, 23,5 % hasta 120.000 €, 24,5 % hasta 175.000 € y 25,5 % en adelante. Esta escala se aplica desde 1-1-2025 por la modificación del Decreto-ley 5/2025; no debe usarse la tabla 2024.
+
+El mínimo personal de 5.550 € es el mínimo general aplicable a 18–64 años. Los mínimos familiares y de discapacidad siguen las reglas estatales y no están completos en el motor general. Las deducciones por múltiples pagadores, inversión ángel, cooperativas, vivienda transitoria y víctima de violencia machista necesitan datos y controles especiales; no deben reducirse a porcentajes simples sobre el salario.
+
+Fuentes:
+- Índice AEAT de 13 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-cataluna.html
+- Escala oficial Cataluña 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-cataluna.html
+- Decreto-ley 5/2025, de 25 de marzo: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-10270
+- Modelo 100 2025, Anexo B.5, casillas 0824, 1000–1009 y 2002–2005: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
