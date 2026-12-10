@@ -7,7 +7,7 @@ export async function readLimitedJsonObject(
     throw new Error("Invalid request size limit");
   }
   const declaredLength = req.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
     throw new Error("Request too large");
   }
   const reader = req.body?.getReader();
