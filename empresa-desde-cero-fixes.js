@@ -23,7 +23,9 @@
         message = 'Introduce una cantidad numérica válida.';
       } else if (value !== '' && Number(value) < 0) {
         message = 'No se admiten importes negativos.';
-      } else if (field.id === 'co-capital' && isCompany && value !== '' && Number(value) < 1) {
+      } else if (field.id === 'co-capital' && isCompany && value === '') {
+        message = 'Introduce el capital social de la SL/SLU (mínimo 1 €).';
+      } else if (field.id === 'co-capital' && isCompany && Number(value) < 1) {
         message = 'El capital social de una SL/SLU no puede ser inferior a 1 €.';
       }
       field.setCustomValidity(message);
@@ -65,7 +67,10 @@
     if (!internationalToggle || !internationalWrap) return;
     internationalWrap.hidden = internationalToggle.value !== 'yes';
   };
-  if (internationalToggle) internationalToggle.addEventListener('change', updateInternationalVisibility);
+  if (internationalToggle) internationalToggle.addEventListener('change', () => {
+    updateInternationalVisibility();
+    renderInternationalGroup(true);
+  });
   if (internationalSelect) internationalSelect.addEventListener('change', () => renderInternationalGroup(true));
   updateInternationalVisibility();
 
