@@ -37,3 +37,7 @@ Deno.test("TEH: valores residenciales y otros usos deben sumar el valor total",(
 Deno.test("TEH: varios adquirentes no se calculan como un único sujeto",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"other",cataloniaWholeBuilding:true,cataloniaWholeBuildingSingleBuyer:false,cataloniaWholeBuildingExclusionsClear:true,cataloniaBuildingResidentialValue:200000,cataloniaBuildingOtherValue:0,cataloniaMixedUse:false}));});
 
 Deno.test("TEH: bloquea si alguna unidad se destina a vivienda habitual",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"other",cataloniaWholeBuilding:true,cataloniaWholeBuildingSingleBuyer:true,cataloniaWholeBuildingExclusionsClear:true,cataloniaBuildingResidentialValue:200000,cataloniaBuildingOtherValue:0,cataloniaMixedUse:false,cataloniaBuildingAnyHabitual:true}));});
+
+Deno.test("Tarifa histórica 2014: tipo general único del 10 %",()=>assertEquals(calculateCataloniaITP({...base,base:1200000,propertyValue:1200000,date:"2014-06-01"}).tax,120000));
+Deno.test("Tarifa histórica 2012: tipo general único del 8 %",()=>assertEquals(calculateCataloniaITP({...base,base:1200000,propertyValue:1200000,date:"2012-06-01"}).tax,96000));
+Deno.test("Devengo anterior a julio de 2010 se deriva a revisión",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:100000,propertyValue:100000,date:"2009-12-31"}));});
