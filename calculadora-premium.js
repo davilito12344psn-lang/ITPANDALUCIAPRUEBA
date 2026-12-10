@@ -94,6 +94,12 @@
       const status = $('itp-catalog-status');
       if (status) status.textContent = 'No se pudo cargar el catálogo. Puedes escribir manualmente la marca y el modelo; revisa tu conexión si quieres usar el listado completo.';
     });
+    let selectedBoeVehicleId = null;
+    const clearBoeSelection = () => { selectedBoeVehicleId = null; };
+    [brandSelect, modelSelect, brandOther, modelOther, $('itp-clase'), $('itp-cilindrada'), $('itp-potencia-kw'), $('itp-potencia'), $('itp-tabla-inicial')].forEach(field => {
+      field?.addEventListener('input', clearBoeSelection);
+      field?.addEventListener('change', clearBoeSelection);
+    });
     const boeSearchButton = $('itp-boe-search');
     boeSearchButton?.addEventListener('click', async () => {
       const status = $('itp-boe-status');
@@ -113,6 +119,7 @@
         return;
       }
       boeSearchButton.disabled = true;
+      selectedBoeVehicleId = null;
       resultsBox.replaceChildren();
       status.textContent = 'Verificando tu sesión Premium y buscando versiones en las tablas oficiales…';
       try {
@@ -163,6 +170,7 @@
           value.textContent = money(Number(row.value2026)) + ' · valor medio BOE 2026';
           choice.append(title, detail, value);
           choice.addEventListener('click', () => {
+            selectedBoeVehicleId = Number(row.id);
             $('itp-tabla-inicial').value = String(row.value2026);
             $('itp-tabla-consultada').checked = true;
             if (row.engineCc && !$('itp-cilindrada').value) $('itp-cilindrada').value = row.engineCc;
@@ -234,6 +242,7 @@
             economicActivity: $('itp-actividad-economica').checked,
             endOfLife: $('itp-fin-vida-util').checked,
             price, declared, tableDirect, tableInitial, adminValue,
+            vehicleTableId: selectedBoeVehicleId,
             tableConsulted: $('itp-tabla-consultada').checked,
             previousUse: $('itp-uso').value, specialUseOver6Months: $('itp-uso-exclusivo').checked, vehicleCondition: $('itp-estado').value,
             hasCharges: $('itp-cargas').checked, relatedParties: $('itp-vinculadas').checked
