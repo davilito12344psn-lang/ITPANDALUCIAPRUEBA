@@ -834,3 +834,13 @@ test("Galicia 2025: escala autonómica y mínimo personal propio coinciden con A
   assert.match(edge, /"Galicia":5789/);
   assert.match(basic, /"Galicia":5789/);
 });
+
+test("Madrid 2025: escala autonómica y mínimo personal propio coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Comunidad de Madrid":[[13362.22,.085],[19004.63,.107],[35425.68,.128],[57320.4,.174],[Infinity,.205]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Comunidad de Madrid":5956\.65/);
+  assert.match(basic, /"Comunidad de Madrid":5956\.65/);
+});
