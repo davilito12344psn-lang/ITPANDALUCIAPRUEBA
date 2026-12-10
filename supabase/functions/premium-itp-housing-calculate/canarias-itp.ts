@@ -72,7 +72,7 @@ export interface CanariasHousingResult {
 
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
-    date, base, use, profile, eligibleBuyerShare, canariasTpoConfirmed, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
+    date, base, use, profile, eligibleBuyerShare, canariasTpoConfirmed, canariasPropertyScopeConfirmed, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
     canariasMinimumFamily, canariasIncome, canariasArt35GeneralIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, canariasFirstHome, residenceCommitment,
