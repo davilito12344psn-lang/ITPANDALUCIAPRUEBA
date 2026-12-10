@@ -41,11 +41,13 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
     throw new Error("Selecciona si el objeto es metálico o un bien/derecho del artículo 12; no marques ambas categorías.");
   }
   const thresholdBase = x.base + (x.thresholdPriorCents ?? 0n);
-  const underThreshold = thresholdBase <= 500000n;
+  // The EUR 5,000 documentary exception was introduced with effect from 1 January 2026.
+  const underThreshold = x.date >= "2026-01-01" && thresholdBase <= 500000n;
   if (x.giftDeferredInstallments) {
     if (x.date < "2026-01-01") throw new Error("Las donaciones dinerarias con entregas aplazadas anteriores a 2026 requieren revisión de la normativa temporal aplicable.");
     if (!x.giftCash) throw new Error("El régimen especial de entregas aplazadas del artículo 40 se refiere a donaciones en metálico.");
-    if (underThreshold && !x.publicDeed && !x.giftRequiresDeed) return x.voluntary;
+    // Deferred cash gifts require one deed covering all instalments; the ordinary
+    // EUR 5,000 exception does not waive this specific statutory requirement.
     if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate) || x.date !== x.giftDeedDate) return false;
     if (!underThreshold && !x.fundsOrigin) return false;
     return x.voluntary;
