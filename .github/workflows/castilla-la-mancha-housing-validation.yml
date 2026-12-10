@@ -68,6 +68,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json
+          git add supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts
           if git diff --cached --quiet; then
             echo "Catalogue unchanged; no commit needed."
             exit 0
