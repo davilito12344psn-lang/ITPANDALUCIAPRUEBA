@@ -1,6 +1,6 @@
 # Registro consolidado de hallazgos — Tu empresa desde 0
 
-**Fecha de consolidación:** 10/12/2026  
+**Fecha de consolidación:** 10/12/2026 · revisión fiscal y societaria adicional  
 **Página auditada:** `empresa-desde-cero.html`  
 **Rama de referencia:** `main`  
 **Rama de correcciones:** `audit/empresa-desde-cero-fixes-v2`  
@@ -17,7 +17,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Aclarado en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Aclarado en rama aislada; se detallan el tipo 19 %, la opción de cálculo especial y la exoneración de 85.000 € con sus dos requisitos acumulativos; pendiente de revisión y fusión. |
 | EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Aclarado en rama aislada; se incorporan límites de exclusión del método objetivo IRPF para 2026-2027 y se advierte que no equivalen a los del IVA simplificado; pendiente de revisión y fusión. |
-| EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Aclarado en rama aislada; pendiente de revisión y fusión. |
+| EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Ampliado en rama aislada con delimitación de exenciones, relación 036/840 y plazos generales; pendiente de revisión en navegador y fusión. |
 | EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Aclarado en rama aislada con referencia al art. 305.2.b LGSS; requiere revisión de caso y fusión. |
 | EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Aclarado en rama aislada: 3 meses para escritura y 6 meses de reserva; pendiente de revisión y fusión. |
 | EMP-013 | Baja | CIRCE/DUE sin aclarar que no sustituye licencias ni todas las autorizaciones. | Aclarado en rama aislada; pendiente de revisión y fusión. |
@@ -39,12 +39,13 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-029 | Media · cumplimiento sectorial | La ruta de comercio electrónico no incluía la obligación de comprobar la aplicabilidad de los requisitos de accesibilidad de la Ley 11/2023 ni la exención prevista para microempresas prestadoras de servicios. | Corregido en rama aislada: se añade comprobación de ámbito y posible exención, sin afirmar que todas las tiendas online están sujetas ni que todas están exentas; se enlaza la Ley 11/2023 y la guía oficial para microempresas. |
 | EMP-030 | Media · contraste visual | El texto de los rótulos `.company-kicker` se mostraba en dorado claro sobre tarjetas blancas, con contraste aproximado 1,81:1, insuficiente para texto normal. El foco del enlace de salto también usaba un dorado con contraste aproximado 2,48:1 sobre blanco. | Corregido en rama aislada: rótulos oscuros 5,73:1 sobre blanco y dorado claro reservado al fondo oscuro del hero (8,08:1); foco del enlace de salto cambiado a azul oscuro (11,27:1). Cálculo basado en colores CSS; contraste renderizado final pendiente de navegador. |
 | EMP-031 | Media · foco visible | Los estilos globales de foco utilizan un dorado con contraste inferior a 3:1 sobre blanco en varios controles y enlaces. | Corregido solo en los componentes de esta página: foco azul oscuro para wizard, simulador y fuentes, foco blanco en el hero oscuro. No se altera `styles.css`; pendiente de prueba visual con teclado en navegador. |
+| EMP-032 | Baja · precisión fiscal y societaria | El resumen del IAE no delimitaba con suficiente precisión las exenciones, la relación entre los modelos 036/840 ni los plazos; el 347 no indicaba el plazo de febrero; y la regla de SL con capital inferior a 3.000 € no explicaba el porcentaje de reserva legal ni la responsabilidad solidaria especial. | Corregido en rama aislada: se detallan exenciones y supuestos de 840, plazo general de alta, presentación del 347 en febrero e inclusión de IVA/recargos en el umbral; se explica la reserva legal mínima del 20 % del beneficio y la responsabilidad solidaria en liquidación conforme al art. 4 LSC. Referencias AEAT/BOE añadidas. Pendiente de revisión humana y navegador. |
 
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
 - 65 etiquetas de lista de apertura y 65 de cierre; sin desbalance.
-- Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013 y EMP-016; EMP-017 queda advertido como límite funcional.
+- Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013, EMP-016 y EMP-032; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
 - Los dos hashes CSP de scripts inline se verificaron contra el contenido exacto: el primero se conserva y el segundo se actualizó para reflejar el script de la rama.
@@ -69,5 +70,9 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 3. **Después EMP-014 y EMP-015:** corregir las expectativas de las llamadas a la acción.
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
+
+**Recuento actualizado:** 30 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-032; EMP-004/005 consolidados).
+
+**Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
 
 **Regla de cierre:** ningún hallazgo se marca como corregido hasta que exista un cambio identificable, prueba reproducible y revisión de regresión. Ningún cambio se desplegará como parte de esta auditoría sin una autorización separada.
