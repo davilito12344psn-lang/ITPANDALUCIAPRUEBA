@@ -1,0 +1,1 @@
+-- Recreate the hardened per-module check with suspension start/end and admin MFA gates. See full definition in 20261210113436_one_time_module_access_catalog_and_purchases.sql. grant execute on function public.puede_usar_modulo(text) to authenticated,service_role;
