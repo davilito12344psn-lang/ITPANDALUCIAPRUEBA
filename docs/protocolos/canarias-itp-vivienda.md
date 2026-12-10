@@ -71,10 +71,10 @@
 
 Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a) o f), cuando sea primera vivienda habitual y el contribuyente no haya sido titular propietario, nudo propietario o usufructuario de otro inmueble, y concurra uno de estos supuestos:
 
-- Edad de **40 años o menos** al devengo y suma de las bases imponibles general y del ahorro del IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
+- Edad de **40 años o menos** al devengo y suma de las bases imponibles generales del IRPF de los adquirentes ≤ 46.455 €, incrementada en 6.825 € por cada persona con derecho a mínimo familiar, excluido el contribuyente; o
 - Mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme.
 
-La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. El umbral del art. 35 se calcula con las bases imponibles general y del ahorro conforme a los arts. 17 y 35; no se debe reutilizar solo la base general que se emplea para los límites de los arts. 32, 33 y 33 bis.
+La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota del 5 % a la que legalmente se refiere. El límite de renta se calcula con la parte general de las bases imponibles conforme al art. 38.2, también para el art. 35.
 
 ### 3.7 Operaciones especiales — art. 35 bis
 
@@ -113,7 +113,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
-- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.\n- Base imponible del ahorro de los adquirentes, separada de la general, para verificar el límite de renta del art. 35 conforme a los arts. 17 y 35.
+- Bases imponibles generales IRPF del período requerido, composición familiar y justificantes para los tipos reducidos de los arts. 32, 33 y 33 bis.\n- Base imponible general del IRPF de los adquirentes para verificar el límite de renta del art. 35; la base del ahorro no se suma para este límite (art. 38.2).
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
