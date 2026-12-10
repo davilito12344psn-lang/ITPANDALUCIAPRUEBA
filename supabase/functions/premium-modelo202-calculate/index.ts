@@ -27,8 +27,8 @@ Deno.serve(async(req:Request)=>{
   const credits=n(x.credits,"bonificaciones");const withheld=n(x.withheld,"retenciones e ingresos a cuenta");const prior=n(x.prior,"pagos previos");const accounting=n(x.accounting,"resultado contable");
   if(rate<=0)throw new Error("El tipo de gravamen debe ser superior a cero.");
   if(x.special===true)throw new Error("El régimen especial, grupo fiscal o exclusión indicada requiere un cálculo individual y no se liquida aquí.");
-  if(turnover>=6000000&&String(x.mode)!=="40.3")throw new Error("Con INCN igual o superior a 6 millones de euros, debe aplicarse la modalidad 40.3.");
-  if(turnover<6000000&&x.opted403!==true)throw new Error("Para INCN inferior a 6 millones, acredita que la entidad ha optado válidamente por la modalidad 40.3.");
+  if(turnover>6000000&&String(x.mode)!=="40.3")throw new Error("Con INCN igual o superior a 6 millones de euros, debe aplicarse la modalidad 40.3.");
+  if(turnover<=6000000&&x.opted403!==true)throw new Error("Para INCN igual o inferior a 6 millones, acredita que la entidad ha optado válidamente por la modalidad 40.3.");
   const highTurnover=turnover>=10000000;
   const ratePercent=highTurnover?Math.ceil(rate*19/20):Math.floor(rate*5/7);
   const gross=Math.round(base*ratePercent/100*100)/100;
