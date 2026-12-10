@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 70 pruebas; la última ejecución CI finalizó con 70 correctas y 0 fallos en Node 22.... Incluye las dieciocho deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
+La suite CI de la rama contiene 84 pruebas; la última ejecución CI finalizó con 84 correctas y 0 fallos en Node 22.... Incluye las dieciocho deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
@@ -268,9 +268,9 @@ La suite CI de la rama contiene 42 pruebas y la última ejecución ha finalizado
 
 ### Décima deducción implementada en Premium: cuidado de personas dependientes
 
-Premium admite ahora un ascendiente cualificado para la deducción de 150 € (casilla 0869) cuando es mayor de 75 años o tiene discapacidad ≥65%, convivió al menos medio año, sus rentas anuales no superan 8.000 €, el contribuyente es familiar de grado más cercano y único titular con derecho, y la base imponible general menos el mínimo del contribuyente no supera 21.000 €. El ascendiente debe introducirse también en los datos de mínimos familiares; el motor incorpora el mínimo estatal por ascendiente tanto a la cuota estatal como a la autonómica aragonesa, ya que Aragón aplica el mínimo estatal. Se admite un solo ascendiente cualificado para la deducción; otros ascendientes pueden introducirse para el cálculo del mínimo cuando se cumplan los requisitos de convivencia/rentas. La Calculadora Básica no aplica esta deducción porque no admite ascendientes.
+Premium admite ahora una o varias personas dependientes cualificadas para la deducción única de 150 € (casilla 0869): ascendientes mayores de 75 años y ascendientes/descendientes con discapacidad ≥65%, convivientes al menos medio año, rentas anuales no exentas ≤8.000 €, parentesco de grado más cercano y un único contribuyente con derecho. El límite es base imponible general + ahorro menos mínimo del contribuyente y mínimo por descendientes ≤21.000 € individual. El ascendiente debe introducirse también en los datos de mínimos familiares; el motor incorpora el mínimo estatal por ascendiente tanto a la cuota estatal como a la autonómica aragonesa, ya que Aragón aplica el mínimo estatal. Se admite un solo ascendiente cualificado para la deducción; otros ascendientes pueden introducirse para el cálculo del mínimo cuando se cumplan los requisitos de convivencia/rentas. La Calculadora Básica no aplica esta deducción porque no admite ascendientes.
 
-La cumplimentación de Renta WEB exige consignar el número de personas dependientes en la casilla «Del titular» y el número de contribuyentes con derecho; el motor limita el caso a un dependiente y un único contribuyente con derecho, por lo que la captura auxiliar debe reflejar 1 y 1, respectivamente. Esta información de cumplimentación no se representa como una casilla numérica adicional independiente.
+La cumplimentación de Renta WEB exige consignar el número de personas dependientes en «Del titular» y el número de contribuyentes con derecho. El motor calcula el número de ascendientes/descendientes que cumplen la definición y, dado que la pantalla bloquea el prorrateo, informa un único contribuyente con derecho. Estos datos se muestran ahora en `modelo100AuxiliaryData`, sin inventar casillas numéricas independientes.
 
 ### Undécima deducción implementada en Premium: nacimiento/adopción del primer o segundo hijo en municipio pequeño
 
@@ -319,7 +319,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, «Por adquisición de libros de te
 - AEAT, cumplimentación Modelo 100 2025, apartado Aragón: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/
 - Gobierno de Aragón, listados de municipios, entidades singulares y asentamientos: https://www.aragon.es/administracion-tributaria-de-aragon/impuestos/irpf-en-aragon
 
-La consulta directa de las páginas AEAT confirma cuantías y requisitos de varias deducciones de alta complejidad, en particular: 150/300 € para cuidado de dependientes; 5 %/7,5 % para vivienda en núcleo rural según régimen; 100 % del gasto de libros/material con límites individuales por descendiente; 20 % en inversiones en entidades nuevas limitado a 4.000 € y solo sobre la inversión que excede la base máxima estatal; y guardería al 15 % con límites de 250/125 € o 300/150 € según régimen. El resto de cuantías del inventario debe mantenerse como pendiente de validación individual cuando se diseñe el formulario y sus pruebas, y no activarse aún en código.
+La consulta directa de las páginas AEAT confirma cuantías y requisitos de varias deducciones de alta complejidad, en particular: 150/300 € para cuidado de dependientes; 5 %/7,5 % para vivienda en núcleo rural según régimen; 100 % del gasto de libros/material con límites individuales por descendiente; 20 % en inversiones en entidades nuevas limitado a 4.000 € y solo sobre la inversión que excede la base máxima estatal; y guardería al 15 % con límites de 250/125 € o 300/150 € según régimen. La validación de cuantías y fórmulas de las dieciocho deducciones activas se ha contrastado con el Manual AEAT 2025 y dispone de pruebas de regresión; la deducción 0877 sigue sin fórmula por depender de rendimientos de capital inmobiliario y atribución de cuota autonómica.
 
 ### Precisiones de reglas contrastadas en las páginas AEAT de 2025
 
