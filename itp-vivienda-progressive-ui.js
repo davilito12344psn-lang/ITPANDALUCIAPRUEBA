@@ -153,7 +153,7 @@
       "house-premium-aragon-family-share","house-premium-aragon-family-title",
       "house-premium-aragon-rural-special","house-premium-aragon-family-income",
       "house-premium-aragon-family-extra","house-premium-aragon-family-first-home",
-      "house-premium-aragon-prior-home-sold","house-premium-aragon-new-useful-area",
+      "house-premium-aragon-prior-home-sold","house-premium-aragon-prior-home-sale-date","house-premium-aragon-new-useful-area",
       "house-premium-aragon-prior-surface","house-premium-aragon-adjacent-union"
     ].forEach(id=>set(id,family));
     set("house-premium-aragon-disability-eligible",profile!=="disability65");
