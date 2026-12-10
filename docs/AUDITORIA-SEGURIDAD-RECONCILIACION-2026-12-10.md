@@ -102,7 +102,7 @@ Las búsquedas de código por nombre de función y por el nombre de la RPC tampo
 
 ## 6. Configuración de JWT versionada
 
-El archivo `supabase/config.toml` de `main` declara 19 funciones con `verify_jwt=true) y las cuatro excepciones anteriores con `verify_jwt=false). La configuración coincide en recuento con el inventario remoto consultado. La coincidencia de configuración no sustituye a verificar el comportamiento de cada handler.
+El archivo `supabase/config.toml` de `main` declara 19 funciones con `verify_jwt=true` y las cuatro excepciones anteriores con `verify_jwt=false`. La configuración coincide en recuento con el inventario remoto consultado. La coincidencia de configuración no sustituye a verificar el comportamiento de cada handler.
 
 ## 7. Base de datos: alcance limitado de revisión
 
