@@ -214,6 +214,47 @@ async function getVerifiedServerAccess(profile) {
   return access;
 }
 
+function showAccountSuspendedWall() {
+  let wall = document.getElementById("account-suspension-wall");
+  if (!wall) {
+    wall = document.createElement("section");
+    wall.id = "account-suspension-wall";
+    wall.setAttribute("role", "alertdialog");
+    wall.setAttribute("aria-modal", "true");
+    wall.setAttribute("aria-labelledby", "account-suspension-title");
+    Object.assign(wall.style, {
+      position: "fixed", inset: "0", zIndex: "2147483000", display: "grid",
+      placeItems: "center", padding: "24px", background: "rgba(12, 24, 31, .96)",
+      color: "#fff", textAlign: "center", fontFamily: "inherit"
+    });
+    const panel = document.createElement("div");
+    Object.assign(panel.style, { maxWidth: "560px", padding: "32px", borderRadius: "18px", background: "#243943", border: "1px solid #536a74" });
+    const title = document.createElement("h1");
+    title.id = "account-suspension-title";
+    title.textContent = "Cuenta suspendida";
+    const text = document.createElement("p");
+    text.textContent = "El acceso a ITP Andalucía está temporal o permanentemente suspendido. Si considera que se trata de un error, contacte con la administración de la plataforma.";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-primary";
+    button.textContent = "Cerrar sesión";
+    button.addEventListener("click", async () => {
+      try { await supabaseClient?.auth.signOut(); } finally { location.href = "index.html"; }
+    });
+    panel.append(title, text, button);
+    wall.append(panel);
+    document.body.append(wall);
+  }
+  wall.hidden = false;
+  document.querySelectorAll("body > *:not(#account-suspension-wall)").forEach((el) => { el.inert = true; });
+}
+
+function hideAccountSuspendedWall() {
+  const wall = document.getElementById("account-suspension-wall");
+  if (wall) wall.hidden = true;
+  document.querySelectorAll("body > *:not(#account-suspension-wall)").forEach((el) => { el.inert = false; });
+}
+
 async function updateProtectedAreas() {
   const profile = currentProfile;
   verifiedAccess = null;
@@ -225,6 +266,8 @@ async function updateProtectedAreas() {
     }
   }
   if ((currentProfile?.id || null) !== (profile?.id || null)) return;
+  if (verifiedAccess?.suspended === true) { showAccountSuspendedWall(); return; }
+  hideAccountSuspendedWall();
   const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
