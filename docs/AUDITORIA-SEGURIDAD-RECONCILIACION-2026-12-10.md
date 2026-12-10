@@ -104,18 +104,47 @@ Las búsquedas de código por nombre de función y por el nombre de la RPC tampo
 
 El archivo `supabase/config.toml` de `main` declara 19 funciones con `verify_jwt=true` y las cuatro excepciones anteriores con `verify_jwt=false`. La configuración coincide en recuento con el inventario remoto consultado. La coincidencia de configuración no sustituye a verificar el comportamiento de cada handler.
 
-## 7. Base de datos: alcance limitado de revisión
+## 7. Base de datos, RLS, RPC y Storage
 
-Se revisaron seis tablas seleccionadas de los esquemas `public` y `private`. En las tablas consultadas no se observó privilegio directo de SELECT para `anon` ni `authenticated`; algunas carecen de políticas RLS explícitas. Este resultado no permite generalizar a todas las tablas, operaciones INSERT/UPDATE/DELETE, vistas, Storage ni funciones RPC.
+La segunda pasada amplió la consulta de catálogo a **45 tablas** de los esquemas `public` y `private`:
 
-También se inspeccionó el código de tres funciones SQL con privilegios elevados:
-- `priority_assign_professional`
-- `priority_set_status`
-- `restaurar_expediente`
+- 45/45 tienen RLS activado.
+- 0/45 tienen RLS desactivado.
+- No se detectaron privilegios directos de SELECT, INSERT, UPDATE o DELETE para `anon` en esas tablas.
+- 14 tablas conceden alguna operación de escritura a `authenticated`; sus operaciones quedan sujetas a políticas RLS.
+- Seis tablas no tienen políticas RLS: cuatro en `private` y dos en `public`. No tienen grants directos a `anon` ni `authenticated` en la consulta realizada; la ausencia de políticas no equivale por sí sola a exposición.
 
-Se observaron comprobaciones internas de autorización. Quedan pendientes pruebas positivas y negativas con perfiles sintéticos en un entorno STAGING confirmado.
+### 7.1 Funciones SECURITY DEFINER
 
-La protección de contraseñas filtradas de Supabase Auth figura como pendiente de configuración. No se cambió.
+El asesor de seguridad de Supabase identifica tres RPC públicas ejecutables por `authenticated` que usan `SECURITY DEFINER`:
+- `public.priority_assign_professional`
+- `public.priority_set_status`
+- `public.restaurar_expediente`
+
+Se leyó la definición de las tres. Las tres fijan un `search_path` explícito. Las comprobaciones de autorización observadas son:
+- `priority_assign_professional`: requiere `private.es_administrador()`; esta función exige AAL2 y rol de administrador/propietario.
+- `priority_set_status`: permite administrador AAL2 o profesional asignado a la conversación.
+- `restaurar_expediente`: requiere usuario autenticado y administrador AAL2.
+
+La advertencia del linter es real por el patrón SECURITY DEFINER + EXECUTE para usuarios autenticados, pero la revisión estática encontró guardas explícitas. No se declara cerrado el riesgo hasta probar perfiles autorizados y no autorizados en STAGING.
+
+### 7.2 Funciones en el esquema private
+
+El catálogo muestra USAGE del esquema `private` para `anon` y `authenticated`. También muestra EXECUTE para `anon` sobre:
+- `private.modelo303_normative_status_data()`: devuelve metadatos agregados del último escaneo y el número de eventos pendientes de revisión.
+- `private.marcar_expediente_eliminado()`: función de tipo trigger; no es una RPC ordinaria invocable directamente.
+
+La exposición efectiva de `private` a través de PostgREST no se pudo confirmar con las herramientas disponibles. Por tanto, esto se registra como **comprobación pendiente**, no como acceso anónimo demostrado. Confirmar la lista de esquemas expuestos en la configuración API y, si `private` no debe ser público, revocar USAGE/EXECUTE innecesarios mediante migración revisada. No se ha cambiado ningún permiso.
+
+### 7.3 Storage
+
+Los buckets `immigration-case-documents` y `premium-calculator-documents` están marcados como privados. Ambos limitan el tamaño por archivo a 10 MiB y restringen los MIME declarados a PDF, texto/CSV y formatos Office Open XML de Word/Excel.
+
+Las políticas observadas exigen autenticación y limitan lectura/borrado por carpeta del UID. La carga de documentos Premium y la lectura del bucket Premium incluyen además una comprobación de entitlement. El bucket de expedientes de extranjería exige Premium para cargar, pero permite leer/borrar los documentos propios del usuario autenticado. La revisión de políticas no verifica el contenido real de archivos ni sustituye pruebas de acceso cruzado.
+
+### 7.4 Auth
+
+El asesor de Supabase mantiene la advertencia de protección de contraseñas filtradas desactivada. No se cambió.
 
 ## 8. GitHub Actions
 
@@ -136,7 +165,7 @@ La PR 16 sigue abierta y en borrador. La comparación consultada entre su head `
 |---|---|---|
 | SEC-01 | Inventario remoto de 23 funciones, versiones, JWT y hashes | HECHO |
 | SEC-02 | Verificar configuración JWT en `supabase/config.toml` | HECHO |
-| SEC-03 | Revisar muestra delimitada de tablas y funciones SQL | PARCIAL |
+| SEC-03 | Revisar catálogo de 45 tablas, RLS, grants, RPC y Storage | HECHO EN REVISIÓN ESTÁTICA; pruebas dinámicas pendientes |
 | SEC-04 | Recuperar fuentes originales de los tres monitores | PENDIENTE |
 | SEC-05 | Reconciliar el código desplegado del asistente con Git | PENDIENTE |
 | SEC-06 | Diseñar y probar rate limit compartido del asistente | PENDIENTE |
@@ -144,7 +173,7 @@ La PR 16 sigue abierta y en borrador. La comparación consultada entre su head `
 | SEC-08 | Confirmar proyecto y URL de STAGING separados de producción | BLOQUEADO |
 | SEC-09 | Ejecutar pruebas de autorización y aislamiento con cuentas sintéticas | BLOQUEADO |
 | SEC-10 | Revisar protección de contraseñas filtradas de Auth | PENDIENTE |
-| SEC-11 | Reconciliar PR 16 con `main` sin pérdida documental | PENDIENTE |
+| SEC-11 | Reconciliar PR 16 con `main` sin pérdida documental | PENDIENTE |\n| SEC-12 | Confirmar esquemas PostgREST expuestos y cerrar grants de `private` | PENDIENTE |\n| SEC-13 | Probar aislamiento de Storage y propiedad de expedientes en STAGING | BLOQUEADO |
 
 ### Regla de seguridad
 
