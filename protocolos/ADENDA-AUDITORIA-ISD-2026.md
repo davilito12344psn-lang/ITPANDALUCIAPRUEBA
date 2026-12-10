@@ -1571,3 +1571,45 @@ La ejecución **187** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48500818129
 
 **Estado:** integración técnica en ambas vías y CI superada. Pendiente prueba visual/DOM en navegador, comprobación autenticada de Premium y validación documental de casos reales. Sin despliegue ni fusión.
+
+
+## 65. Integración del artículo 33 en el simulador gratuito y Premium
+
+La reducción por donación directa de vivienda habitual a descendientes también se ha conectado al flujo de cálculo del Modelo 651.
+
+### 65.1 Datos y requisitos capturados
+
+El formulario solicita:
+- Donante ascendente o equiparado.
+- Condición personal habilitante del donatario y, separadamente, si concurre discapacidad para el límite de 250.000 euros.
+- Patrimonio preexistente.
+- Recepción del pleno dominio.
+- Ubicación del inmueble en Andalucía, destino como vivienda habitual y mantenimiento durante tres años.
+- Escritura pública y confirmación de que recoge expresamente el destino y el compromiso de mantenimiento.
+- Base de donaciones anteriores que consume el límite agregado entre donantes cotitulares.
+
+### 65.2 Cálculo y controles
+
+- Se exige grupo I o II.
+- Se exige que la operación sea una donación de inmueble formalizada en escritura pública; no se acepta marcar metálico ni activos del artículo 12.
+- Se comprueba el pleno dominio, ubicación, destino habitual, condición personal, patrimonio preexistente y mantenimiento.
+- Se separa valor bruto del inmueble y base imponible neta.
+- Se aplica el 99% sobre la base elegible, con límite agregado restante de 150.000/250.000 euros.
+- La reducción se resta antes de tarifa, coeficiente y bonificación.
+- El simulador impide combinar simultáneamente los artículos 32 y 33 para una misma donación.
+
+### 65.3 Límites
+
+Las confirmaciones son declaraciones del usuario. No se verifican escrituras, títulos de propiedad, certificado de discapacidad, parentesco, valoración fiscal ni cumplimiento futuro del mantenimiento. El límite agregado previo se introduce manualmente y requiere conciliación con las donaciones de todos los cotitulares. Los supuestos de usufructo, nuda propiedad, donaciones parciales que no transmitan pleno dominio y situaciones internacionales requieren revisión individual.
+
+### 65.4 CI
+
+La ejecución **197** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48501159760`
+- Commit probado: `4c9782ea2243b40ec7de92209a94b97d1c53c8f8`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48501159760
+
+**Estado:** artículos 32 y 33 integrados en simulador gratuito y Premium, con CI superada. Pendiente prueba visual/DOM en navegador, comprobación Premium autenticada y revisión documental de expedientes reales. Sin despliegue ni fusión.
