@@ -1,7 +1,7 @@
 name: Castilla-La Mancha housing validation
 
 concurrency:
-  group: clm-housing-validation-${{ github.ref }}
+  group: clm-housing-validation-fast-${{ github.ref }}
   cancel-in-progress: false
 
 on:
