@@ -298,6 +298,29 @@ async function updateProtectedAreas() {
     area._premiumLocked = true;
     area.hidden = false;
   });
+  document.querySelectorAll("[data-required-feature]").forEach(area => {
+    const feature = String(area.dataset.requiredFeature || "");
+    if (!feature) return;
+    if (typeof area._planOriginalHTML === "undefined") area._planOriginalHTML = area.innerHTML;
+    const features = Array.isArray(verifiedAccess?.features) ? verifiedAccess.features : [];
+    if (features.includes(feature)) {
+      if (area._planLocked === true) { area.innerHTML = area._planOriginalHTML; window.dispatchEvent(new Event("itprf-plan-area-restored")); }
+      area._planLocked = false;
+      area.hidden = false;
+      return;
+    }
+    if (area._planLocked !== true) {
+      area.innerHTML = `
+        <section class="card premium-access-wall" aria-live="polite">
+          <p class="eyebrow">CONTENIDO NO INCLUIDO EN TU PLAN</p>
+          <h2>Necesitas otro plan para acceder</h2>
+          <p>Esta herramienta no está incluida en tu plan actual o tu suscripción no está activa. Consulta los planes disponibles.</p>
+          <div class="service-actions"><a class="btn btn-primary" href="planes.html">Ver planes</a></div>
+        </section>`;
+    }
+    area._planLocked = true;
+    area.hidden = false;
+  });
   document.querySelectorAll("[data-admin-only]").forEach(el => { el.hidden = verifiedAccess?.admin !== true; });
   const adminMfaSetup = document.getElementById("admin-mfa-setup");
   if (adminMfaSetup) adminMfaSetup.hidden = verifiedAccess?.admin_mfa_required !== true;
