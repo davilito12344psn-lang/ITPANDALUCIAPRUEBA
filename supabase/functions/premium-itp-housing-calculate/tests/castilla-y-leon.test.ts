@@ -46,6 +46,7 @@ Deno.test("CYL: venta de vivienda anterior se controla por fecha dentro de un a�
   assert(block.includes('cylPriorHomeOwned'), "La regla debe controlar la titularidad de alguna vivienda, no solo una vivienda habitual.");
   assert(block.includes('const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned'), "La obligación de venta debe aplicarse a cualquier tipo reducido si concurre familia numerosa o discapacidad y titularidad previa.");
   assert(block.includes('allAcquirersEligible&&priorSaleOk&&firstHomeOk'), "La venta previa y la primera vivienda deben aplicarse como condiciones comunes.");
+  assert(block.includes('if(priorSaleRequired&&!priorSaleOk)reasons.push'), "El motivo de bloqueo por venta previa debe mostrarse también si se elige otro perfil reducido.");
   assert(block.includes('firstHomeRequired=(age>0&&age<36)||allBuyersUnder36||x.cylAnyBuyerUnder36===true'), "La primera vivienda también se exige si cualquier adquirente tiene menos de 36 años, aunque se elija otro perfil.");
   assert(engine.includes('x.cylVpoCertificate===true&&x.cylVpoNotExempt!==true'), "Una VPO sin aclarar la exención debe bloquear el cálculo TPO.");
   assert(html.includes('house-premium-cyl-prior-home-sale-date'), "La interfaz debe solicitar fecha de venta.");
