@@ -1,0 +1,26 @@
+[extend]
+useDefault = true
+
+# Supabase publishable keys are intentionally public client identifiers.
+# Do not allow sb_secret_ keys or arbitrary JWTs.
+[[allowlists]]
+description = "Supabase publishable keys (public by design)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+# Allow only this project's known legacy anon JWT payload.
+# JWTs with any other payload (including service_role) remain detectable.
+[[allowlists]]
+description = "Known legacy Supabase anon public key for this project"
+targetRules = ["jwt"]
+regexTarget = "secret"
+regexes = ['''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sZmRxZHJvcXR6cHRmamJnYmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NzYxNzQsImV4cCI6MjExMjI1MjE3NH0\.[A-Za-z0-9_-]+$''']
+
+# Exact public anon key used by the isolated assistant staging project in historical CI.
+# Exact-token allowlist only; no wildcard signature or service-role key is allowed.
+[[allowlists]]
+description = "Exact public anon JWT for historical isolated assistant staging tests"
+targetRules = ["jwt"]
+regexTarget = "secret"
+regexes = ['''^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlmc2hycHpmdm1ycnB3c2NqaGp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjU3MzcsImV4cCI6MjExMjQ0MTczN30\.3SY6TQ5QuIiWtUilanK_zjZX23NrdCk9ZREu66m_KLE$''']
