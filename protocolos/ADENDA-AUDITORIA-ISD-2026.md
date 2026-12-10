@@ -423,7 +423,7 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 
 ## 27. Estado de integración y control de cambios
 
-En la última comparación con `main`, la rama de auditoría contiene 98 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+En la última comparación con `main`, la rama de auditoría contiene 102 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
 
 Los cambios ISD de esta rama afectan a 11 archivos:
 - HTML y JavaScript del simulador.
@@ -469,3 +469,16 @@ Referencias de ejecución:
 - Run 15: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48479825143
 
 **Alcance de esta aprobación:** únicamente las tres suites unitarias Deno enumeradas en el workflow. No acredita la compilación ni invocación integral de la Edge Function, el comportamiento DOM del simulador, la integración con Supabase, el cálculo de supuestos sucesorios complejos ni la aptitud para presentar autoliquidaciones. No se ha desplegado ni fusionado a producción.
+
+
+## 30. Paridad de validación de fechas entre simulador gratuito y servidor
+
+Se detectó que el simulador gratuito solo rechazaba años anteriores a 2022, mientras que la Edge Function también rechazaba fechas futuras, formatos inválidos y fechas de calendario inexistentes. Esta diferencia permitía que el cliente mostrase una estimación para un hecho imponible futuro que el servidor no aceptaría.
+
+**Corrección aplicada:** el cliente valida ahora el formato ISO de fecha, el intervalo desde el 1/1/2022 hasta la fecha actual y la existencia real de la fecha de calendario, con el mismo criterio temporal del servidor.
+
+**Commits:**
+- `f0b0f06aa62d110bad75bd8dc6cc8b6b83403038` — primera incorporación de la validación estricta.
+- `d3b300e4b9d682b21821348b0df4829966766981` — corrección de escape de la expresión regular.
+
+**Verificación:** inspección del código final y comparación del criterio cliente/servidor. El workflow Deno no contiene pruebas de navegador para esta validación; sigue pendiente una prueba DOM automatizada. La validación no altera el cálculo de hechos imponibles válidos.
