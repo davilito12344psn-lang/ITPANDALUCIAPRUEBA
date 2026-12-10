@@ -249,3 +249,15 @@ La invalidación de caché forma parte del cambio funcional: no basta con actual
 - Impacto: una petición directa al endpoint podía enviar un período iniciado en 2025 o 2027 y recibir un cálculo con tipos de 2026.
 - Corrección propuesta en rama: rechazar cualquier fecha inicial cuyo año no sea 2026. La fecha final puede estar en 2027 si el período iniciado en 2026 no supera 12 meses.
 - Pruebas: inicio 2025/2027 rechazado; inicio 2026 aceptado si el rango es válido.
+
+
+## 17. Verificación final de lógica local (sin despliegue)
+
+Se ejecutó una comprobación local con Node.js sobre las reglas de calendario y las fórmulas propuestas:
+- Períodos 2026 de 1, 90, 181 y 365 días: duración, tramo microempresa y mínimo de BIN.
+- Rechazo de inicios en 2025 y 2027, fecha inexistente, rango invertido y período que supera 12 meses.
+- Aritmética de aniversario bisiesto probada por separado.
+- Límites de reserva de 25.000 € y 20.000 € en los dos supuestos de INCN.
+- Frontera del artículo 40.3 en 5.999.999,99 €, 6.000.000,00 € y 6.000.000,01 €.
+
+Resultado: todos los casos locales anteriores pasaron. Esta ejecución no sustituye `deno check`, pruebas integradas de la Edge Function ni pruebas de interfaz en navegador.
