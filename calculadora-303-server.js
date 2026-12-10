@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const standardButton = $("calc303"), redaButton = $("calcReda");
   if (!standardButton || !redaButton) return;
 
-  const standardInputs = ["out21","out10","out4","otherOutput","euOutput","in21","in10","in4","imports","euInput","otherInput","regularization","carry","importPending","annualAdjustment"];
+  const standardInputs = ["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputQuota","importsBase","imports","importsInvestmentQuota","euInputBase","euInput","euInvestmentQuota","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment"];
   for (const id of standardInputs) {
     const input = $(id);
     if (!input) continue;
@@ -73,11 +73,16 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const result = await post({
         mode: "general", regime: $("regime").value, rectifying: checked("rectifying"),
-        output21: n("out21"), output10: n("out10"), output4: n("out4"),
-        otherOutput: n("otherOutput"), euOutput: n("euOutput"),
+        output0Base: n("out0"), output21: n("out21"), output10: n("out10"), output4: n("out4"),
+        euBase: n("euBase"), euOutput: n("euOutput"), reverseBase: n("reverseBase"), reverseOutput: n("reverseOutput"),
+        modBase: n("modBase"), modQuota: n("modQuota"), otherOutput: n("otherOutput"),
+        recargo05Base: n("recargo05Base"), recargo14Base: n("recargo14Base"), recargo52Base: n("recargo52Base"), recargo175Base: n("recargo175Base"),
+        recargoModBase: n("recargoModBase"), recargoModQuota: n("recargoModQuota"),
         input21: n("in21"), input10: n("in10"), input4: n("in4"),
-        imports: n("imports"), euInput: n("euInput"), otherInput: n("otherInput"),
-        regularization: n("regularization"), carry: n("carry"), importPending: n("importPending"), annualAdjustment: n("annualAdjustment")
+        importsBase: n("importsBase"), imports: n("imports"), importsInvestmentQuota: n("importsInvestmentQuota"),
+        investmentInputQuota: n("investmentInputQuota"), euInputBase: n("euInputBase"), euInput: n("euInput"), euInvestmentQuota: n("euInvestmentQuota"),
+        dedCorrectionQuota: n("dedCorrectionQuota"), agriCompensation: n("agriCompensation"), investmentRegularization: n("investmentRegularization"), prorataRegularization: n("prorataRegularization"),
+        otherInput: n("otherInput"), regularization: n("regularization"), carry: n("carry"), importPending: n("importPending"), annualAdjustment: n("annualAdjustment")
       });
       if (result.status !== "calculated") {
         $("total303").textContent = "—";
@@ -87,13 +92,17 @@ document.addEventListener("DOMContentLoaded", () => {
       $("qout21").textContent = money(result.output21);
       $("qout10").textContent = money(result.output10);
       $("qout4").textContent = money(result.output4);
+      $("qrecargo05").textContent = money(result.recargo05);
+      $("qrecargo14").textContent = money(result.recargo14);
+      $("qrecargo52").textContent = money(result.recargo52);
+      $("qrecargo175").textContent = money(result.recargo175);
       $("qin21").textContent = money(result.input21);
       $("qin10").textContent = money(result.input10);
       $("qin4").textContent = money(result.input4);
       $("total303").textContent = money(result.result);
       const breakdown = $("break303");
-      row(breakdown, "IVA devengado", result.outputTotal);
-      row(breakdown, "IVA deducible", result.inputTotal);
+      row(breakdown, "IVA devengado · operaciones interiores y regímenes de inversión", result.outputTotal);
+      row(breakdown, "IVA deducible · todas las categorías introducidas", result.inputTotal);
       row(breakdown, "Cuotas de períodos anteriores aplicadas (casilla 78)", result.carryApplied);
       row(breakdown, "Saldo de cuotas pendiente para períodos posteriores (casilla 87)", result.carryRemaining);
       row(breakdown, "IVA a la importación pendiente de ingreso (casilla 77)", result.importPending);
