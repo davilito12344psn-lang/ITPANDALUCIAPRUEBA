@@ -313,3 +313,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Nueva prueba: la bonificación del 20 % del art. 35 por mujer víctima de violencia de género con orden de protección vigente o sentencia judicial firme no está condicionada a edad ni al límite de renta previsto para la vía alternativa de edad; se verifica sin edad ni bases IRPF declaradas.
 - GitHub Actions run **48490788110**: TypeScript correcto y **25 pruebas superadas, 0 fallidas**.
 - Head de rama: `11564a3fe8fd019ddb6e8a7eff8f17a8af0355cf`. No se ha desplegado ni integrado.
+
+### Ampliación de regresión fiscal — 10/12/2026
+- Suite ampliada de 25 a **27 pruebas**.
+- Se añade prueba de tipo del 1 % de familia numerosa en subasta: el 1 % se aplica a la participación elegible y el resto conserva el 7 % general; el beneficio personal no hereda el requisito de todos los adquirentes propio del 5 % del art. 31.
+- Se añade prueba de vivienda protegida con base superior a 200.000 €: el art. 34 aplica el 0 % a la participación elegible y el resto conserva el tipo general, sin trasladar el límite del art. 31 al art. 34.
+- GitHub Actions #189 (run `48491485986`): comprobación TypeScript correcta y **27 pruebas superadas, 0 fallidas**.
+- El commit posterior `e7ab2a22d48c1ef629f259d78f829dcf99f641bb` solo documenta la cobertura ampliada en el workflow; no cambia el motor ni los tests.
+- Comprobación del proyecto Supabase remoto: la función `premium-itp-housing-calculate` está activa en versión 200 y su código desplegado no contiene todavía el módulo Canarias de esta rama. No se ha desplegado ni modificado la función remota.
+- Estado: pendiente CodeQL/revisión de seguridad independiente, prueba real del endpoint con usuario Premium de prueba y aprobación del coordinador. No integrar ni desplegar desde esta rama divergente.
