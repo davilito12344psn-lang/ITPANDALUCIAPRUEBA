@@ -284,3 +284,10 @@ La fórmula del backend ya contemplaba la deducción de 100 € por cada ascendi
 Referencia oficial: AEAT, Modelo 100 2025, apartado 10.1.8, casillas 0858, 0859 y 0860: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_1-andalucia/10_1_8-asistencia-personas-discapacidad.html
 
 Suite de regresión común: GitHub Actions completó 72/72 pruebas correctas y 0 fallos en Node 22.
+
+
+### Ajuste de bases imponibles y deducción monoparental
+
+Se corrige el uso de la magnitud de renta en los límites andaluces. El Manual AEAT exige sumar las bases imponibles general y del ahorro ([0435] + [0460]); en el alcance de nómina única de este motor, esa magnitud corresponde al rendimiento neto integrado en base imponible (`net`), no a la base liquidable general tras la reducción por rendimientos del trabajo. Se ajustan los límites de vivienda, alquiler, discapacidad, cónyuge con discapacidad, adopción internacional, monoparental, familia numerosa, educación, asistencia y veterinaria. Además, la deducción monoparental se incrementa ahora en 100 € por cada ascendiente mayor de 75 años que genere el mínimo por ascendientes y conviva con la familia; se mantiene la limitación del formulario a familia monoparental con descendiente menor de edad y derecho íntegro.
+
+Fuentes AEAT: Manual Renta 2025, familia monoparental y límites de base imponible general + ahorro: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/padre-madre-familia-monoparental-ascendientes-anos.html ; discapacidad/asistencia: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/asistencia-personas-discapacidad.html
