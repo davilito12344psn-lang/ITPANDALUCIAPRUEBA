@@ -8,6 +8,7 @@
   const identity = document.getElementById("admin-identity");
   let busy = false;
   let usersCache = [];
+  let usersNextPage = null;
 
   function showGate(title, message, error = false) {
     dashboard.hidden = true;
@@ -97,15 +98,19 @@
     return node;
   }
 
-  async function loadUsers() {
+  async function loadUsers(append = false) {
     const container = document.getElementById("mod-users-list");
-    container.replaceChildren();
-    addText(container, "p", "Consultando cuentas…", "admin-empty");
+    if (!append) {
+      usersCache = [];
+      usersNextPage = null;
+      emptyMessage(container, "Consultando cuentas…");
+    }
     try {
-      const result = await api("list_users", { page: 1, perPage: 100 });
-      usersCache = result.users || [];
+      const result = await api("list_users", { page: append && usersNextPage ? usersNextPage : 1, perPage: 100 });
+      usersCache = append ? usersCache.concat(result.users || []) : (result.users || []);
+      usersNextPage = result.next_page || null;
       renderUsers();
-    } catch (error) { emptyMessage(container, error.message); }
+    } catch (error) { if (!append) emptyMessage(container, error.message); else alert(error.message); }
   }
 
   function renderUsers() {
@@ -181,6 +186,13 @@
       }
       row.append(actions);
       container.append(row);
+    }
+    if (usersNextPage) {
+      const more = document.createElement("button");
+      more.type = "button"; more.className = "admin-mini-btn";
+      more.textContent = "Cargar los siguientes 100 usuarios";
+      more.addEventListener("click", () => loadUsers(true));
+      container.append(more);
     }
   }
 
@@ -315,7 +327,7 @@
     }
   }
 
-  document.getElementById("mod-load-users").addEventListener("click", loadUsers);
+  document.getElementById("mod-load-users").addEventListener("click", () => loadUsers(false));
   document.getElementById("mod-user-filter").addEventListener("input", renderUsers);
   document.getElementById("recovery-search").addEventListener("click", searchVersions);
   document.getElementById("mod-load-audit").addEventListener("click", loadAudit);
