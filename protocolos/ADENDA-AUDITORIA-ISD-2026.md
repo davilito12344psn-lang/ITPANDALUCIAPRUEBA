@@ -1613,3 +1613,45 @@ La ejecución **197** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48501159760
 
 **Estado:** artículos 32 y 33 integrados en simulador gratuito y Premium, con CI superada. Pendiente prueba visual/DOM en navegador, comprobación Premium autenticada y revisión documental de expedientes reales. Sin despliegue ni fusión.
+
+
+## 66. Integración del artículo 34 en el simulador gratuito y Premium
+
+La reducción por donación de dinero para constituir o ampliar una empresa individual o negocio profesional se ha conectado al Modelo 651.
+
+### 66.1 Datos y requisitos capturados
+
+El formulario solicita:
+- Donación de dinero y grupo de parentesco I, II o III.
+- Importe bruto destinado íntegramente al negocio y base imponible neta.
+- Fecha de constitución o ampliación.
+- Base de donaciones anteriores que consume el límite agregado de 1.000.000 euros.
+- Gestión administrativa y dirección centralizadas en Andalucía y mantenimiento durante tres años.
+- Escritura pública que recoja expresamente el destino exclusivo.
+- Confirmación de que la actividad principal no es la gestión de patrimonio mobiliario o inmobiliario.
+
+### 66.2 Cálculo y controles
+
+- Se calcula el plazo de seis meses desde la fecha de donación mediante fechas de calendario, con ajuste al último día del mes cuando no exista día equivalente.
+- Se exige que el importe bruto íntegro se aplique a la empresa/negocio.
+- Se distingue importe bruto de base imponible neta.
+- Se exige escritura pública para esta reducción aunque el artículo 40 no la exija por el umbral general de 5.000 euros.
+- Se aplica el 99% sobre la base elegible, con límite agregado restante de 1.000.000 euros.
+- La reducción se resta antes de tarifa, coeficiente y bonificación.
+- El simulador impide combinar esta reducción con los artículos 32 o 33 en la misma donación.
+
+### 66.3 Límites
+
+Las confirmaciones no sustituyen la revisión de escritura, alta censal, documentación de constitución/ampliación, localización efectiva de la dirección, actividad económica ni estructura patrimonial. El importe de donaciones anteriores que consume el límite se introduce manualmente y debe conciliarse con las operaciones de todos los donantes computables. El vencimiento que coincida con día inhábil requiere revisión del calendario aplicable.
+
+### 66.4 CI
+
+La ejecución **205** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48501528902`
+- Commit probado: `de1105eace5da1afe87b967f0a1c70695731f38d`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias, incluidas las pruebas del plazo de seis meses y los requisitos del artículo 34.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48501528902
+
+**Estado:** artículos 32, 33 y 34 integrados en simulador gratuito y Premium. Pendiente prueba visual/DOM, prueba Premium autenticada y revisión documental de expedientes reales. Sin despliegue ni fusión.
