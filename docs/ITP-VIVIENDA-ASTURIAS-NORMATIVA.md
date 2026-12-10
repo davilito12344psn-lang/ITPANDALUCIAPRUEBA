@@ -85,3 +85,20 @@ Los artículos 28, 29 y 30, así como los artículos 32 ter, 32 quáter, 32 quin
 - En adquisiciones parciales, el valor íntegro del inmueble usado para seleccionar el tramo no puede ser inferior a la base imponible declarada para la participación adquirida; el control común del servidor bloquea incoherencias con una tolerancia técnica de un céntimo.
 - No se conceden tipos reducidos por una mera declaración no acreditada.
 - Ante falta de datos, contradicción o supuesto especial no automatizado, se detiene el cálculo de ese beneficio y se informa de la revisión necesaria.
+
+
+## Alerta de seguimiento — proyecto de Presupuestos 2027 (no vigente)
+
+En el texto articulado del **proyecto de Ley de Presupuestos del Principado de Asturias para 2027**, publicado por el Gobierno del Principado, aparecen modificaciones relevantes del ITP que deben vigilarse, pero **no se incorporan al cálculo de 2026 mientras no se aprueben, promulguen y publiquen en el BOPA**. El propio proyecto fija, con carácter general, la entrada en vigor para el 1 de enero de 2027.
+
+Cambios proyectados que afectan al simulador:
+
+- **Artículo 26:** mantiene en el proyecto la tarifa general 8/9/10 % por valor íntegro, pero añade tipos incrementados del 10 %, 12 % y 14 % cuando la adquisición convierta al adquirente en titular de dos, tres o cuatro o más viviendas, respectivamente; prevé excluir la vivienda habitual anterior si se transmite en dos años y se cumplen los requisitos.
+- **Artículo 31 bis:** proyecta elevar al 25 % el tipo de edificios enteros destinados a uso turístico y al 30 % si están en zona de mercado residencial tensionado.
+- **Artículo 32 octies nuevo:** proyecta un tipo del 0 % para los primeros 150.000 € en la adquisición de primera vivienda habitual, con condiciones, límite de valor total de 300.000 €, participación mínima del 50 % y prorrateo por adquirente elegible; para el exceso se remite al tipo general o reducido aplicable.
+- **Artículo 34 ter nuevo:** proyecta un tratamiento equivalente en AJD para primera vivienda habitual.
+- El proyecto también modifica aspectos del artículo 32 bis y añade una deducción del 100 % para determinados supuestos de suelo rústico.
+
+**Criterio técnico:** mantener el motor actual para devengos de 2026. Antes de activar reglas de 2027, verificar la ley definitiva publicada en el BOPA/BOE, sus disposiciones finales y fecha efectiva, comparar el texto final con el proyecto y añadir pruebas de límites, vivienda previa, copropiedad, varios adquirentes y compatibilidad con los artículos 27 y 32 bis. No tratar el proyecto como norma vigente ni presentar estos beneficios como disponibles todavía.
+
+Fuente oficial de seguimiento: Gobierno del Principado de Asturias, *Proyecto de Presupuestos Generales 2027, Tomo 1 — Texto articulado*, especialmente exposición de motivos y modificaciones del ITP, pp. 9 y 45–48: https://transparencia.asturias.es/documents/2213862/4442392/proyecto_2027_T1_texto_articulado.pdf/85de404c-22cb-e06b-22fe-f6aeb7f59baa#page=46
