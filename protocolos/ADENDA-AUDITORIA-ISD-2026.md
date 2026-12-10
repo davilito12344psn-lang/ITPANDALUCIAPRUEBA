@@ -1511,3 +1511,16 @@ Fuentes:
 **Límite de calendario:** el cálculo de plazo utiliza el vencimiento ordinario de dos meses y no incorpora por sí mismo calendarios de festivos nacionales, autonómicos y locales ni incidencias de notificación. Si el último día cae en inhábil o concurre una circunstancia que pueda desplazar el vencimiento, debe revisarse manualmente; la función no debe utilizarse para denegar definitivamente la reducción por ese solo motivo.
 
 **Estado:** correcciones incorporadas en el motor aislado; pendiente CI posterior a los últimos cambios. La integración con el formulario y la Edge Function continúa pendiente.
+
+
+## 63.1 CI satisfactoria de las correcciones de precisión
+
+La ejecución **174** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48500357245`
+- Commit probado: `9ed3db89a9139ef2fc79ddf88371ab07829d22b9`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente, comprobación de tipos de Premium y todas las suites unitarias, incluidas las pruebas del vencimiento de dos meses del artículo 32, fechas de fin de mes, importes brutos/base imponible y condiciones de empresa.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48500357245
+
+El commit posterior solo incorpora esta documentación. La CI no sustituye la integración funcional ni la revisión manual de festivos y supuestos excepcionales.
