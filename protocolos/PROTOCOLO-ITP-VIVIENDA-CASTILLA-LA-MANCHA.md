@@ -35,7 +35,7 @@ Para los supuestos de los artículos 19.2, 19.6 y 19.9 se comprobarán, según c
 - Primera vivienda habitual de cada sujeto pasivo, atendiendo al concepto de vivienda habitual del IRPF.
 - Ocupación efectiva y permanente en un máximo de 12 meses.
 - Mantenimiento como vivienda habitual durante al menos 3 años, salvo excepciones legales.
-- Valor de la vivienda no superior a 240.000 €.
+- Valor de la vivienda no superior a 240.000 €, comprobado sobre el valor íntegro del inmueble y no sobre la cuota adquirida en una compra parcial.
 - Financiación de más del 50 % de la adquisición mediante préstamo hipotecario sobre el inmueble, concertado con entidad de crédito habilitada conforme a la Ley 10/2014.
 - Si existe valor de referencia, valor declarado igual o superior a dicho valor.
 - Si no existe valor de referencia, valor de la vivienda igual o superior al valor asignado en la tasación hipotecaria.
@@ -76,7 +76,7 @@ Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos r
 La base imponible general se determina conforme al artículo 10 del texto refundido estatal del ITPAJD. El simulador mantiene separados:
 - valor declarado y precio de adquisición correspondientes a la participación transmitida;
 - valor de referencia, cuando exista;
-- valor total del 100 % del inmueble para comprobar límites legales;
+- valor total del 100 % del inmueble para comprobar el límite de 240.000 €, aunque se adquiera una participación;
 - tasación hipotecaria del 100 % del inmueble cuando no exista valor de referencia.
 
 La condición de valor del artículo 19.2 no se confundirá con el cálculo de la base imponible. En operaciones con porcentajes de titularidad, anejos o valores de referencia/tasación de distinta proporción, se requiere una comprobación específica.
