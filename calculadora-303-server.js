@@ -28,6 +28,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  for (const id of ["sinActividad","fuelAdvanceEligible","rectifying","year","period"]) $(id)?.addEventListener("change", () => { $("result303").hidden = true; });
+
   const client = () => typeof supabaseClient !== "undefined" ? supabaseClient : window.supabaseClient;
   async function post(payload) {
     const sb = client();
