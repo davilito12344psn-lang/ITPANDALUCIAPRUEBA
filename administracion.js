@@ -7,12 +7,13 @@
   const refresh = document.getElementById("admin-refresh");
   const identity = document.getElementById("admin-identity");
   let busy = false;
+  let usersCache = [];
 
   function showGate(title, message, error = false) {
     dashboard.hidden = true;
     gate.hidden = false;
     gate.classList.toggle("admin-error", error);
-    gate.innerHTML = "";
+    gate.replaceChildren();
     const state = document.createElement("div");
     state.className = "admin-state";
     const heading = document.createElement("h2");
@@ -31,12 +32,16 @@
     gate.append(state);
   }
 
-  async function getAccess() {
+  async function getSessionToken() {
     const client = window.supabaseClient;
     if (!client) throw new Error("El servicio de autenticación todavía no está disponible.");
-    const { data: sessionData, error: sessionError } = await client.auth.getSession();
-    const token = sessionData?.session?.access_token;
-    if (sessionError || !token) return { authenticated: false };
+    const { data, error } = await client.auth.getSession();
+    if (error || !data?.session?.access_token) throw new Error("Inicia sesión para continuar.");
+    return data.session.access_token;
+  }
+
+  async function getAccess() {
+    const token = await getSessionToken();
     const response = await fetch(URL + "/functions/v1/premium-access", {
       method: "GET",
       headers: { apikey: KEY, Authorization: "Bearer " + token },
@@ -46,7 +51,22 @@
     if (!response.ok) throw new Error("El servidor no ha podido verificar los permisos administrativos.");
     const access = await response.json();
     if (access.authenticated !== true || !access.user_id) throw new Error("La respuesta de autorización no es válida.");
-    return { authenticated: true, admin: access.admin === true, access };
+    return { authenticated: true, admin: access.admin === true, creator: access.creator === true, access };
+  }
+
+  async function api(action, extra = {}) {
+    const token = await getSessionToken();
+    const response = await fetch(URL + "/functions/v1/admin-moderation", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+      cache: "no-store",
+      credentials: "omit"
+    });
+    let result;
+    try { result = await response.json(); } catch (_) { throw new Error("Respuesta no válida del servidor."); }
+    if (!response.ok || result.success !== true) throw new Error(result.error || "No se pudo completar la operación.");
+    return result;
   }
 
   async function countRows(client, table) {
@@ -54,10 +74,202 @@
     if (error) return { value: null, reason: "No disponible por las políticas actuales" };
     return { value: Number.isFinite(count) ? count : 0, reason: "Consulta de solo lectura" };
   }
-
   function setMetric(name, result) {
     document.getElementById("metric-" + name).textContent = result.value === null ? "—" : result.value.toLocaleString("es-ES");
     document.getElementById("metric-" + name + "-note").textContent = result.reason;
+  }
+  function formatDate(value) {
+    if (!value) return "Sin fecha";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Fecha no disponible" : date.toLocaleString("es-ES");
+  }
+  function emptyMessage(container, message) {
+    const p = document.createElement("p");
+    p.className = "admin-empty";
+    p.textContent = message;
+    container.replaceChildren(p);
+  }
+  function addText(parent, tag, text, className = "") {
+    const node = document.createElement(tag);
+    node.textContent = text ?? "";
+    if (className) node.className = className;
+    parent.append(node);
+    return node;
+  }
+
+  async function loadUsers() {
+    const container = document.getElementById("mod-users-list");
+    container.replaceChildren();
+    addText(container, "p", "Consultando cuentas…", "admin-empty");
+    try {
+      const result = await api("list_users", { page: 1, perPage: 100 });
+      usersCache = result.users || [];
+      renderUsers();
+    } catch (error) { emptyMessage(container, error.message); }
+  }
+
+  function renderUsers() {
+    const container = document.getElementById("mod-users-list");
+    const filter = (document.getElementById("mod-user-filter").value || "").trim().toLowerCase();
+    const rows = usersCache.filter((u) => !filter || u.email.toLowerCase().includes(filter) || u.id.toLowerCase().includes(filter));
+    if (!rows.length) return emptyMessage(container, "No hay usuarios que coincidan con el filtro.");
+    container.replaceChildren();
+    for (const user of rows) {
+      const row = document.createElement("article");
+      row.className = "admin-data-row";
+      const main = document.createElement("div");
+      main.className = "admin-data-main";
+      const role = user.is_creator ? "CREADOR" : user.is_admin ? "ADMINISTRADOR" : user.level === "premium" ? "CLIENTE PREMIUM" : "CLIENTE";
+      addText(main, "strong", user.email || user.id);
+      addText(main, "small", role + " · " + user.id);
+      const activeSuspension = user.suspension && (user.suspension.suspension_type === "permanent" || (user.suspension.ends_at && new Date(user.suspension.ends_at) > new Date()));
+      addText(main, "small", activeSuspension
+        ? (user.suspension.suspension_type === "permanent" ? "Expulsión permanente" : "Suspendido hasta " + formatDate(user.suspension.ends_at)) + " · " + user.suspension.reason
+        : user.banned_until ? "Bloqueo de acceso hasta " + formatDate(user.banned_until) : "Cuenta sin suspensión activa");
+      row.append(main);
+      const actions = document.createElement("div");
+      actions.className = "admin-row-actions";
+      if (user.is_creator) {
+        addText(actions, "span", "Cuenta protegida", "admin-state-note");
+      } else if (activeSuspension || user.banned_until) {
+        const lift = document.createElement("button");
+        lift.type = "button";
+        lift.className = "admin-mini-btn";
+        lift.textContent = "Restaurar acceso";
+        lift.addEventListener("click", async () => {
+          if (!confirm("¿Restaurar el acceso de esta cuenta? La operación quedará registrada.")) return;
+          lift.disabled = true;
+          try {
+            await api("lift_suspension", { userId: user.id, reason: "Restauración autorizada desde el panel administrativo." });
+            await loadUsers();
+            await loadAudit();
+            alert("Acceso restaurado.");
+          } catch (error) { alert(error.message); lift.disabled = false; }
+        });
+        actions.append(lift);
+      } else {
+        const duration = document.createElement("select");
+        duration.setAttribute("aria-label", "Duración de la suspensión");
+        for (const [value, label] of [["1","1 hora"],["24","24 horas"],["168","7 días"],["720","30 días"],["2160","90 días"],["8760","365 días"]]) {
+          const option = document.createElement("option"); option.value = value; option.textContent = label; duration.append(option);
+        }
+        const temporary = document.createElement("button");
+        temporary.type = "button"; temporary.className = "admin-mini-btn"; temporary.textContent = "Suspender";
+        temporary.addEventListener("click", async () => {
+          const reason = document.getElementById("mod-reason").value.trim();
+          if (reason.length < 5) return alert("Escriba un motivo de al menos 5 caracteres.");
+          if (!confirm("¿Suspender temporalmente esta cuenta durante " + duration.selectedOptions[0].textContent + "?")) return;
+          temporary.disabled = true;
+          try {
+            await api("suspend_user", { userId: user.id, kind: "temporary", durationHours: Number(duration.value), reason });
+            await loadUsers(); await loadAudit(); alert("Cuenta suspendida temporalmente.");
+          } catch (error) { alert(error.message); temporary.disabled = false; }
+        });
+        const permanent = document.createElement("button");
+        permanent.type = "button"; permanent.className = "admin-mini-btn danger"; permanent.textContent = "Expulsión permanente";
+        permanent.addEventListener("click", async () => {
+          const reason = document.getElementById("mod-reason").value.trim();
+          if (reason.length < 5) return alert("Escriba un motivo de al menos 5 caracteres.");
+          if (!confirm("ATENCIÓN: la cuenta quedará bloqueada permanentemente, sin borrar sus datos. ¿Desea continuar?")) return;
+          permanent.disabled = true;
+          try {
+            await api("suspend_user", { userId: user.id, kind: "permanent", reason });
+            await loadUsers(); await loadAudit(); alert("Expulsión permanente aplicada.");
+          } catch (error) { alert(error.message); permanent.disabled = false; }
+        });
+        actions.append(duration, temporary, permanent);
+      }
+      row.append(actions);
+      container.append(row);
+    }
+  }
+
+  async function loadStorageStatus() {
+    const container = document.getElementById("storage-bucket-status");
+    try {
+      const result = await api("get_storage_status");
+      container.replaceChildren();
+      for (const bucket of result.buckets || []) {
+        const card = document.createElement("article"); card.className = "admin-bucket";
+        addText(card, "strong", bucket.bucket_id === "immigration-case-documents" ? "Documentos de expedientes" : "Documentos Premium");
+        addText(card, "small", bucket.available ? "Historial de versiones: " + bucket.versioning_status : "Almacén no disponible");
+        if (bucket.available && bucket.versioning_status !== "ENABLED") {
+          const button = document.createElement("button"); button.type = "button"; button.className = "admin-mini-btn";
+          button.textContent = "Activar historial de versiones";
+          button.addEventListener("click", async () => {
+            if (!confirm("Activar el historial es una configuración del almacén. Solo protege archivos eliminados o sobrescritos desde ese momento y aumenta el almacenamiento utilizado. ¿Confirmar?")) return;
+            button.disabled = true;
+            try {
+              await api("enable_versioning", { bucketId: bucket.bucket_id });
+              await loadStorageStatus();
+              alert("Historial de versiones activado.");
+            } catch (error) { alert(error.message); button.disabled = false; }
+          });
+          card.append(button);
+        } else if (bucket.versioning_status === "ENABLED") addText(card, "small", "Protección de nuevas versiones activa.");
+        container.append(card);
+      }
+    } catch (error) { emptyMessage(container, error.message); }
+  }
+
+  async function searchVersions() {
+    const container = document.getElementById("recovery-results");
+    const bucketId = document.getElementById("recovery-bucket").value;
+    const prefix = document.getElementById("recovery-prefix").value.trim();
+    emptyMessage(container, "Buscando versiones…");
+    try {
+      const result = await api("list_versions", { bucketId, prefix });
+      if (!result.versioning_enabled) return emptyMessage(container, "El historial de versiones no está activado en este almacén. Actívelo primero para proteger los próximos cambios.");
+      if (!result.files?.length) return emptyMessage(container, "No se encontraron versiones archivadas con esa ruta. Las eliminaciones anteriores a la activación del historial no se pueden recuperar desde Storage.");
+      container.replaceChildren();
+      for (const file of result.files) {
+        const row = document.createElement("article"); row.className = "admin-data-row";
+        const main = document.createElement("div"); main.className = "admin-data-main";
+        addText(main, "strong", file.name);
+        addText(main, "small", (file.is_delete_marker ? "Marca de eliminación" : "Versión archivada") + " · ID: " + (file.version || "no disponible"));
+        addText(main, "small", "Archivado: " + formatDate(file.archived_at || file.created_at) + (file.metadata?.size ? " · " + Number(file.metadata.size).toLocaleString("es-ES") + " bytes" : ""));
+        row.append(main);
+        if (file.version) {
+          const button = document.createElement("button"); button.type = "button"; button.className = "admin-mini-btn";
+          button.textContent = file.is_delete_marker ? "Deshacer eliminación" : "Restaurar esta versión";
+          button.addEventListener("click", async () => {
+            const message = file.is_delete_marker ? "¿Retirar la marca de eliminación y recuperar la versión anterior?" : "¿Restaurar esta versión del archivo? La versión seleccionada se promoverá a actual.";
+            if (!confirm(message)) return;
+            button.disabled = true;
+            try {
+              await api("restore_file", { bucketId, path: file.name, versionId: file.version });
+              await searchVersions(); await loadAudit(); alert("Operación de recuperación completada.");
+            } catch (error) { alert(error.message); button.disabled = false; }
+          });
+          row.append(button);
+        }
+        container.append(row);
+      }
+    } catch (error) { emptyMessage(container, error.message); }
+  }
+
+  async function loadAudit() {
+    const container = document.getElementById("mod-audit-list");
+    emptyMessage(container, "Consultando registro de auditoría…");
+    try {
+      const result = await api("list_audit");
+      if (!result.events?.length) return emptyMessage(container, "Todavía no hay eventos de moderación o recuperación.");
+      container.replaceChildren();
+      for (const event of result.events) {
+        const row = document.createElement("article"); row.className = "admin-data-row admin-audit-event";
+        addText(row, "time", formatDate(event.created_at));
+        const main = document.createElement("div"); main.className = "admin-data-main";
+        addText(main, "strong", event.event_type.replaceAll("_", " "));
+        addText(main, "small", "Actor: " + (event.actor_user_id || "Sistema") + " · Destino: " + (event.target_user_id || "Archivo/almacén"));
+        if (event.reason) addText(main, "small", event.reason);
+        if (event.details?.bucket_id) addText(main, "small", "Almacén: " + event.details.bucket_id + (event.details.path ? " · Archivo: " + event.details.path : ""));
+        row.append(main); container.append(row);
+      }
+    } catch (error) { emptyMessage(container, error.message); }
+  }
+
+  async function loadModeration() {
+    await Promise.all([loadUsers(), loadStorageStatus(), loadAudit()]);
   }
 
   async function loadDashboard() {
@@ -74,13 +286,13 @@
       }
       if (!auth.admin) {
         identity.textContent = "Acceso restringido";
-        showGate("No tienes autorización administrativa", "El servidor no ha concedido permisos de administración a esta cuenta. No se ha consultado ningún dato de gestión.", true);
+        showGate("No tienes autorización administrativa", "El servidor no ha concedido permisos de administración a esta cuenta. Se requiere una cuenta CREADOR o ADMINISTRADOR con MFA.", true);
         return;
       }
-      identity.textContent = "Sesión administrativa verificada";
+      identity.textContent = auth.creator ? "CREADOR · MFA verificado" : "ADMINISTRADOR · MFA verificado";
       document.getElementById("security-auth").textContent = "Verificada";
-      document.getElementById("security-admin").textContent = "Autorizado";
-      document.getElementById("security-server").textContent = "Correcta";
+      document.getElementById("security-admin").textContent = auth.creator ? "CREADOR autorizado" : "ADMINISTRADOR autorizado";
+      document.getElementById("security-server").textContent = "Correcta · AAL2";
       gate.hidden = true;
       dashboard.hidden = false;
 
@@ -90,11 +302,10 @@
         countRows(client, "mensajes_cliente"),
         countRows(client, "avisos_cliente")
       ]);
-      setMetric("users", users);
-      setMetric("cases", cases);
-      setMetric("messages", messages);
-      setMetric("notices", notices);
+      setMetric("users", users); setMetric("cases", cases);
+      setMetric("messages", messages); setMetric("notices", notices);
       document.getElementById("admin-last-updated").textContent = "Actualizado: " + new Date().toLocaleString("es-ES");
+      await loadModeration();
     } catch (error) {
       identity.textContent = "Verificación no disponible";
       showGate("No se puede abrir el panel", error?.message || "Se ha producido un error de verificación.", true);
@@ -104,6 +315,10 @@
     }
   }
 
+  document.getElementById("mod-load-users").addEventListener("click", loadUsers);
+  document.getElementById("mod-user-filter").addEventListener("input", renderUsers);
+  document.getElementById("recovery-search").addEventListener("click", searchVersions);
+  document.getElementById("mod-load-audit").addEventListener("click", loadAudit);
   refresh.addEventListener("click", loadDashboard);
   window.addEventListener("itprf-auth-initialized", loadDashboard, { once: true });
   window.addEventListener("itprf-auth-ready", () => { if (!busy) loadDashboard(); });
