@@ -29,9 +29,10 @@
 6. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
 7. Edge Function `itprf-site-assistant`: STAGING v5. Límite persistente de 8 solicitudes por IP y minuto; IP pseudonimizada mediante HMAC con clave de servidor, sin guardar la IP original; lectura JSON limitada a 20 KB; timeout del proveedor; fallo cerrado si el limitador no está disponible. Se ignora `X-Forwarded-For`.
 8. Edge Function `plan-requests-submit`: STAGING v4. Límite persistente de 5 intentos por IP y hora; HMAC de IP, origen exacto, honeypot, validación de aceptación de privacidad y cuerpo limitado. El correo de notificación se lee de `OWNER_NOTIFICATION_EMAIL`, no está escrito en el código. La función permanece deshabilitada si no se activa expresamente mediante su variable de entorno.
-9. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
-10. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
-11. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
+9. Copia STAGING de `site-activity`: v1, con gateway JWT activo y lectura del cuerpo en streaming limitada a 12 KB. La función vincula el registro al usuario autenticado y exige MFA AAL2 para consultar actividad administrativa.
+10. Copias STAGING de `boe-modelo303-monitor`, `legal-normative-monitor` y `official-tax-pages-monitor`: v1 cada una. Límite persistente de 30 intentos por IP cada cinco minutos, con HMAC y sin confiar en `X-Forwarded-For`.
+11. En STAGING, `verify_boe_modelo303_monitor_token` es un stub de denegación total: no acepta ningún token. No se ha copiado el secreto de producción. Ese stub se creó directamente en STAGING y **no forma parte de ninguna migración de producción**.
+12. La interfaz del panel consulta el manifiesto de versiones y distingue versión SemVer de código, versión de despliegue Supabase y metadatos separados de PRODUCCIÓN/STAGING.
 
 ## Versionado automático
 
@@ -51,7 +52,7 @@ Se han identificado cinco endpoints productivos con `verify_jwt=false`, además 
 
 - Los tres monitores tributarios exigen un token secreto de 64 caracteres verificado contra Vault mediante una RPC que no pueden ejecutar `anon` ni `authenticated`. En el código endurecido se añade limitación persistente por IP antes de verificar el token.
 - El asistente y el formulario de solicitudes son endpoints públicos por diseño. Sus versiones endurecidas se han desplegado solo en STAGING.
-- `plan-requests-admin` conserva `verify_jwt=true`, validación de sesión, MFA AAL2 y comprobación de `owner_registry`.
+- `plan-requests-admin` y `site-activity` conservan `verify_jwt=true`, validación de sesión, MFA AAL2 para operaciones administrativas y comprobación de `owner_registry`.
 - La configuración de producción no incluye la función `engine-registry`, que es exclusiva de STAGING.
 
 ## Pruebas y verificaciones
