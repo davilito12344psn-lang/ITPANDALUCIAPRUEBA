@@ -43,6 +43,7 @@ const updateForm=()=>{
  const dedQuotas=round2(round2(num("in21")*.21)+round2(num("in10")*.10)+round2(num("in4")*.04)+num("investmentInputQuota")+num("imports")+num("importsInvestmentQuota")+num("euInput")+num("euInvestmentQuota")+Number($("dedCorrectionQuota")?.value||0)+num("agriCompensation")+Number($("investmentRegularization")?.value||0)+Number($("prorataRegularization")?.value||0)+Number($("otherInput")?.value||0)+Number($("regularization")?.value||0));
  const output165=round2(num("out165Base")*num("out165Rate")/100),output153=round2(num("out153Base")*num("out153Rate")/100);
  const recargo05=round2(num("recargo05Base")*.005),recargo14=round2(num("recargo14Base")*.014),recargo52=round2(num("recargo52Base")*.052),recargo175=round2(num("recargo175Base")*.0175),recargo16=round2(num("recargo16Base")*num("recargo16Rate")/100);
+ put("qout165",money(output165));put("qout153",money(output153));put("qrecargo16",money(recargo16));
  const dev=round2(output165+output153+round2(num("out21")*.21)+round2(num("out10")*.10)+round2(num("out4")*.04)+num("euOutput")+num("reverseOutput")+Number($("modQuota")?.value||0)+Number($("otherOutput")?.value||0)+recargo05+recargo14+recargo52+recargo175+recargo16+Number($("recargoModQuota")?.value||0));
  const general=round2(dev-dedQuotas);
  const carry=num("carry"),importPending=num("importPending"),annualAdjustment=Number($("annualAdjustment")?.value||0),art80Adjustment=Number($("art80Adjustment")?.value||0),fuelAdvance=num("fuelAdvance"),territoryPercent=Math.min(100,num("territoryPercent"));
@@ -64,7 +65,7 @@ const updateForm=()=>{
  put("box303-78",money(carryApplied));
  put("box303-87",money(carryRemaining));
  put("box303-68",money(annualAdjustment));
- put("box303-69",money(total));
+ put("box303-69",money(total69));
  put("box303-71",money(total));
  if($("form303-year")&&$("year"))$("form303-year").value=$("year").value;
  if($("form303-period")&&$("period"))$("form303-period").value=$("period").value;
