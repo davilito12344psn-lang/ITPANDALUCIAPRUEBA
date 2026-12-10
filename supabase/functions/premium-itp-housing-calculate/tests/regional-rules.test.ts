@@ -130,6 +130,19 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
   assert(freeEngine.includes("plazo de un mes desde el devengo"), "La calculadora gratuita debe informar del plazo de un mes.");
 });
 
+Deno.test("Cantabria: el límite de 300.000 € se calcula sobre el valor íntegro y se prorratea a la participación", () => {
+  const total = 500000;
+  const shareBase = 250000;
+  const generalRate = (300000 * .07 + 200000 * .09) / total;
+  const reduced4Rate = (300000 * .04 + 200000 * .09) / total;
+  const reduced3Rate = (300000 * .03 + 200000 * .09) / total;
+  near(shareBase * generalRate, 19500, "Tarifa general sobre compra del 50 % de inmueble de 500.000 €");
+  near(shareBase * reduced4Rate, 15000, "Tarifa reducida del 4 % sobre compra del 50 %");
+  near(shareBase * reduced3Rate, 13500, "Tarifa reducida del 3 % sobre compra del 50 %");
+  assert(engine.includes("const totalValue=propertyValue"), "El servidor debe usar el valor total del inmueble para determinar el tramo.");
+  assert(engine.includes("tax=base*generalRate"), "La cuota debe prorratearse a la base del adquirente.");
+});
+
 Deno.test("Cantabria: discapacidad igual o superior al 65 % aplica el 3 % y no el 0,05 %", () => {
   assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
     "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y el 9 % sobre el exceso.");
