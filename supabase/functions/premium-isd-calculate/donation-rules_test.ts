@@ -110,7 +110,7 @@ const homePurchase = {
   preexistingWealthCents: 10000000n,
   amountAppliedToPurchaseCents: 20000000n,
   propertyInAndalusia: true,
-  purchaseWithinDonationFilingPeriod: true,
+  purchaseDate: "2026-07-15",
   purchaseDeedIdentifiesDonationAndApplication: true,
   recipientMaintainsHabitualResidenceForThreeYears: true,
 };
@@ -126,9 +126,20 @@ Deno.test("article 32 donation for habitual-home purchase requires every statuto
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, preexistingWealthCents:40267812n}).eligible, false, "wealth above first state bracket");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, amountAppliedToPurchaseCents:19999999n}).eligible, false, "donation not fully applied to purchase");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, propertyInAndalusia:false}).eligible, false, "property outside Andalusia");
-  expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseWithinDonationFilingPeriod:false}).eligible, false, "purchase outside filing period");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseDate:"2026-08-17"}).eligible, false, "purchase outside filing period");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseDate:"2026-06-14"}).eligible, false, "purchase before donation");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, purchaseDeedIdentifiesDonationAndApplication:false}).eligible, false, "purchase deed does not identify donation");
   expect(calculateDonationForHabitualHomePurchase({...homePurchase, recipientMaintainsHabitualResidenceForThreeYears:false}).eligible, false, "no three-year maintenance commitment");
+});
+
+Deno.test("article 32 purchase period uses two calendar months from the day after donation",()=>{
+  const result=calculateDonationForHabitualHomePurchase({
+    ...homePurchase,
+    date:"2026-01-31",
+    purchaseDate:"2026-04-01",
+  });
+  expect(result.eligible,true,"last day of two-month period after month-end donation");
+  expect(calculateDonationForHabitualHomePurchase({...homePurchase,date:"2026-01-31",purchaseDate:"2026-04-02"}).eligible,false,"day after filing period");
 });
 
 Deno.test("article 32 disability increases the aggregate cap to 250,000 EUR", () => {
