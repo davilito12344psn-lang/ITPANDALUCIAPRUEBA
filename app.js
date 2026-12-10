@@ -197,7 +197,7 @@ async function submitAuth(event) {
     } else if (/user already registered/i.test(raw)) {
       message = "Este correo ya tiene una cuenta. Vuelve a «Iniciar sesión» o recupera la contraseña.";
     } else if (/password should be at least/i.test(raw)) {
-      message = "La contraseña debe tener al menos 6 caracteres.";
+      message = "La contraseña debe tener al menos 12 caracteres.";
     }
     setAuthMessage(message, "error");
   } finally {
@@ -265,10 +265,10 @@ async function updateProtectedAreas() {
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
           <h2>Este es el tramo avanzado de la calculadora</h2>
-          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una cuenta Premium activa, verificada por el servidor. Precio previsto: 40 € al mes. La pasarela de pago todavía no está operativa.</p>
+          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una cuenta Premium activa, verificada por el servidor. Consulta los planes y precios publicados. La contratación y la pasarela de pago todavía no están habilitadas.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-            <a class="btn btn-secondary" href="premium.html#membership-shop">Ver Premium · 40 €/mes</a>
+            <a class="btn btn-secondary" href="planes.html">Consultar planes y precios</a>
             <a class="btn btn-secondary" href="tarifas.html">Consultar tarifas</a>
           </div>
         </section>`;
