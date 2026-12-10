@@ -29,5 +29,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check Premium Edge Function
+        run: deno check --no-config supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Run Canarias ITP housing tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/canarias-rules.test.ts
