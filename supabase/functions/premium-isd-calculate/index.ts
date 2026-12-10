@@ -29,7 +29,7 @@ Deno.serve(async(req:Request)=>{
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   const disability=x.disability===true;if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
-  const previous=n(x.previousDonations,"donaciones anteriores");if(operation==="donation"&&previous>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
+  const previous=n(x.previousDonations,"donaciones anteriores");if(operation==="donation"&&previous>0n)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
   let mass=0,estateBeforeLegacies=0,individual=0,base=0,reduction=0,model="",reason="";
   if(operation==="inheritance"){
    const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
@@ -37,11 +37,11 @@ Deno.serve(async(req:Request)=>{
    if(exemptions>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
    if(legacies>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
     if(insurance>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
-   if(share>100)throw new Error("La participación no puede superar el 100%.");
+   if(share>10000n)throw new Error("La participación no puede superar el 100%.");
    const estateRaw=assets+household+added-charges-debts-expenses-exemptions;
    estateBeforeLegacies=estateRaw>0n?estateRaw:0n;
    mass=estateBeforeLegacies>legacies?estateBeforeLegacies-legacies:0n;
-   individual=divRound(mass*share,100n);base=individual;
+   individual=divRound(mass*share,10000n);base=individual;
    reduction=group==="I"||group==="II"?1000000:group==="III"?10000:0;
    model="Modelos 660 y 650";reason="Masa hereditaria neta, participación individual y seguros de vida; reducción ordinaria por parentesco.";
   }else{
@@ -51,7 +51,6 @@ Deno.serve(async(req:Request)=>{
   }
   const taxable=base>reduction?base-reduction:0n,gross=tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=Number(coefficientTenths)/10,preBonus=divRound(gross*coefficientTenths,10n);
   const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
-  const is2026=date>="2026-01-01";
   const cashSmallException=operation==="donation"&&giftCash&&base<=500000n;
   const noDeedSmallGift=operation==="donation"&&!giftCash&&!giftRequiresDeed&&base<=500000n;
   const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(giftCash?giftDeedTimely:(giftRequiresDeed||giftDeliverySimultaneous)));
