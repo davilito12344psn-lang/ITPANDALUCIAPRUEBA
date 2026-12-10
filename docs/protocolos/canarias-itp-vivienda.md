@@ -588,3 +588,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - El nuevo control se muestra solo en Canarias y se reinicia con el formulario. Se han añadido aserciones estáticas para la interfaz, el bloqueo y el reinicio.
 - Commit actual: `482a656ff8c018704e12f3ecefc6ff56474167a8`. Los checks locales disponibles validaron la sintaxis de los dos JavaScript modificados y la presencia de las condiciones; la suite Deno/CodeQL para este commit sigue pendiente de ejecución verificable.
 - Fuente oficial: BOE, Decreto Legislativo 1/2009, art. 31.1.f (tipo general 7 % y reducido 5 % condicionado): https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0 .
+
+### Control de enmiendas parlamentarias no incorporadas — 10/12/2026
+- Se localizó en el BOP del Parlamento de Canarias n.º 81/2026, dentro del proyecto 11L/PL-0013, una enmienda que proponía tipos del 20 % para grandes tenedores, adquisición de edificios completos y viviendas vacacionales, además de cambios en el artículo 35.
+- La publicación de una enmienda no la convierte en norma vigente. La iniciativa culminó en la Ley 7/2026, de 31 de julio, publicada en el BOC n.º 163/2026; el texto promulgado no incorpora una modificación del Decreto Legislativo 1/2009 ni los tipos del 20 % propuestos en aquella enmienda. Por tanto, no se añaden esos tipos al motor ITP de vivienda usada.
+- La comprobación de la Ley 7/2026 es adicional a la revisión del Decreto-ley 5/2026, que sí modificó el art. 37.2 AJD pero no los tipos TPO de los arts. 31–35.
+- Fuentes oficiales: BOP Canarias n.º 81/2026, proyecto 11L/PL-0013 y enmiendas: https://www.parcan.es/files/pub/bop/11l/2026/081/bo081.pdf ; Ley 7/2026 promulgada, BOC n.º 163/2026: https://www.gobiernodecanarias.org/boc/2026/163/2922.html .
