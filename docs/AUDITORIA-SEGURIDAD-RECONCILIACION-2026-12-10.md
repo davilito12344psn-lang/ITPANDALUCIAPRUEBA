@@ -1008,3 +1008,18 @@ La revisión de la fuente exacta de PR #120 identifica dos consideraciones adici
 La protección no queda anulada: el límite global sigue actuando aunque falte la IP y el HMAC no almacena IP en claro. Para mejorar disponibilidad, se recomienda separar una cuota ligera de intentos por IP antes de parsear, validar el cuerpo antes de consumir el presupuesto global, y reservar la cuota global para solicitudes válidas que puedan generar una respuesta/coste. También debe verificarse en una prueba de staging que Supabase siempre suministra `cf-connecting-ip` al runtime real, o documentar el fallback compartido como decisión intencional.
 
 No se invocó el endpoint ni OpenAI, no se cambió la función y no se alteraron los límites.
+
+
+
+### 11.49 Límites de la automatización SemVer del registro ERSC
+
+La función `engine_registry_mutate` incrementa correctamente la versión SemVer y `release_number` cuando el propietario ejecuta explícitamente la acción `bump` (major/minor/patch). La operación exige commit y hash con formato válido, bloquea el valor idéntico al commit/hash actualmente registrado y el trigger impide bajar de versión o cambiar artefacto sin incrementar SemVer.
+
+No se encontró un disparador automático que observe cada commit del repositorio y ejecute por sí mismo el bump. La automatización actual es asistida por el panel/operación del propietario: el número se incrementa automáticamente dentro de la transacción después de solicitar el tipo de bump, pero no se incrementa solo por modificar un archivo o fusionar una PR. Si el requisito es «cada actualización de código cambia automáticamente la versión», falta conectar un workflow de release fiable que detecte cambios por motor y solicite el bump adecuado.
+
+Además, la RPC solo compara el commit/hash propuesto con los valores actuales de la fila. No consulta el historial para impedir reutilizar un commit o artefacto antiguo ya registrado en una release anterior. Los índices de `release_history` observados no imponen unicidad global de `source_commit` ni `artifact_sha256`. Esto permite al propietario registrar un artefacto antiguo bajo una versión nueva si lo introduce manualmente. Se recomienda:
+- imponer unicidad de commit/hash por motor o comprobar el historial antes de aceptar una release;
+- verificar que el commit existe en el repositorio y que el hash se calcula sobre el artefacto generado por CI, no confiar solo en formato y entrada del panel;
+- definir política de bump por tipo de cambio (patch/minor/major) en un workflow, con revisión humana para releases de riesgo.
+
+No se modificaron las RPC, los triggers, el historial ni la numeración.
