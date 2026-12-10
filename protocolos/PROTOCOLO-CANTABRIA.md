@@ -432,7 +432,7 @@ Se ha incorporado a la rama `work/cantabria-ajd-engine-current`:
 - La deducción de tasa previa solo se aplica si se acreditan todos los requisitos del artículo 8.4 y la deuda neta antes de deducir es igual o superior a la tasa pagada.
 
 ### Validación y límites
-Workflow `Cantabria ISD - pruebas de regresión`, PR run `48479765181`, commit `a0c053389106fdb78c79f00ef89c525fbf357407`: **type-check correcto; 26 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
+Workflow `Cantabria ISD - pruebas de regresión`, PR run `48480357304`, commit `729f601976062f16c48178c66641b276f5c7a939`: **type-check correcto; 28 passed / 0 failed**. La suite cubre límites de tarifa general, cuotas de donaciones en todos sus tramos, reducciones por parentesco/edad/discapacidad/seguro de vida, coeficientes de patrimonio y bonificaciones.
 
 **No incluye todavía** acumulaciones de donaciones/sucesiones, usufructos/nuda propiedad, no residentes y otros regímenes complejos. Las reducciones especiales incluidas requieren prueba documental y revisión legal de sus condiciones.
 
@@ -498,18 +498,18 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - ITP vivienda Premium: `premium-itp-housing-calculate/index.ts` ya no confía en `cantabriaRuralListed` enviado por el cliente; consulta el listado oficial en servidor mediante nombre del municipio y fecha de devengo.
 - AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
-- ISD: type-check correcto y 26 pruebas superadas / 0 fallidas.
+- ISD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - AJD: type-check correcto y 28 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
-- Security audit PR: SUCCESS (run `48479274268`). CodeQL PR: SUCCESS (run `48479274243`).
+- Security audit PR: SUCCESS (run `48480357407`). CodeQL PR pendiente (run `48480357450`).
 
 Evidencia GitHub Actions:
 - `Cantabria - listado oficial de despoblamiento`, run `48478764955`.
 - `Cantabria ISD - pruebas de regresión`, run `48478764938`.
 - `Cantabria AJD - pruebas de regresión`, run `48478764910`.
 - `Cantabria ITP vivienda Premium - validación`, run `48478764968`.
-- `Security audit`, run `48479274268`.
-- `CodeQL security analysis`, run `48479274243`.
+- `Security audit`, run `48480357407`.
+- `CodeQL security analysis`, run `48480357450` (pending).
 
 Fuentes oficiales:
 - Orden PRE/1/2025, de 2 de enero, BOC núm. 2 de 03/01/2025, CVE-2025-29; transcripción de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
