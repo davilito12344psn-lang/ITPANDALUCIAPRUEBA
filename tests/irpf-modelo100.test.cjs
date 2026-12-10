@@ -906,3 +906,24 @@ test("Aragón 2025: libros escolares usa límites individuales 6.500/10.000/12.5
   assert.match(edge, /aragonSchoolBookLargeFamily\?\(net<=30000\?75:0\):\(net<=6500\?50:net<=10000\?37\.5:net<=12500\?25:0\)/);
   assert.match(html, /25 € si ≤12\.500 €; familia numerosa, 75 € si ≤30\.000 €/);
 });
+
+test("Aragón 2025: guardería aplica el 15%, topes 250/125 y casilla 0881", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /Math\.min\(aragonDaycareExpenses\*\.15,childrenAges\[0\]===3\?125:250\)/);
+  assert.match(edge, /modelo100Boxes\["0881"\]=aragonDaycareDeduction/);
+  assert.match(client, /aragonDaycareExpenses: num/);
+  assert.match(client, /aragonDaycareEligible:/);
+  assert.match(premium, /id="aragon-daycare-expenses"/);
+  const deduction=(expense,age)=>Math.min(expense*.15,age===3?125:250);
+  assert.equal(deduction(1000,2),150);
+  assert.equal(deduction(2000,2),250);
+  assert.equal(deduction(1000,3),125);
+});
+test("Aragón 2025: guardería rechaza descendiente sin mínimo, renta alta y edad incompatible", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /childrenAges\[0\]>3/);
+  assert.match(edge, /net>=35000/);
+  assert.match(edge, /!childrenEligible/);
+});
