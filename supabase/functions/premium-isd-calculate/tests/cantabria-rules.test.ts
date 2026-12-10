@@ -1,0 +1,131 @@
+import { calculateCantabriaIsd, cantabriaIsdTariff } from "../cantabria-rules.ts";
+
+function near(actual: number, expected: number, message: string) {
+  if (Math.abs(actual - expected) > 0.011) throw new Error(`${message}: expected ${expected}, got ${actual}`);
+}
+
+Deno.test("Cantabria ISD: todos los límites de la tarifa general coinciden con la escala oficial", () => {
+  const cases: Array<[number, number]> = [
+    [7_993.46, 611.50], [15_980.91, 1_290.43], [23_968.36, 2_037.26],
+    [31_955.81, 2_851.98], [39_943.26, 3_734.59], [47_930.72, 4_685.10],
+    [55_918.17, 5_703.50], [63_905.62, 6_789.79], [71_893.07, 7_943.98],
+    [79_880.52, 9_166.06], [119_757.67, 15_606.22], [159_634.83, 23_063.25],
+    [239_389.13, 40_011.04], [398_777.54, 80_655.08], [797_555.08, 199_291.40],
+  ];
+  for (const [base, quota] of cases) near(cantabriaIsdTariff(base), quota, "Límite " + base);
+  near(cantabriaIsdTariff(800_000), 200_122.67, "Cuota con exceso en el último tramo");
+});
+
+Deno.test("Cantabria ISD: donaciones grupos I y II usan tarifa especial", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "donation", group: "II", taxableAcquisition: 50_000,
+    preExistingWealth: 0,
+  });
+  near(r.gross, 500, "1 % hasta 50.000 €");
+  near(r.estimatedDue, 0, "Bonificación inter vivos del 100 %");
+  if (r.tariff !== "cantabria-donation-groups-I-II") throw new Error("No identifica la tarifa especial.");
+});
+
+Deno.test("Cantabria ISD: reducción de parentesco grupo I varía con la edad", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "I", ageAtDevengo: 20,
+    taxableAcquisition: 100_000, preExistingWealth: 0,
+  });
+  near(r.reduction, 55_000, "Reducción a los 20 años");
+  near(r.taxableBase, 45_000, "Base liquidable");
+  near(r.estimatedDue, 0, "Bonificación mortis causa del 100 %");
+});
+
+Deno.test("Cantabria ISD: grupo III segundo grado consanguíneo obtiene reducción y bonificación", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "III", groupIIISecondDegreeConsanguinity: true,
+    taxableAcquisition: 100_000, preExistingWealth: 0,
+  });
+  near(r.reduction, 25_000, "Reducción de grupo III segundo grado");
+  near(r.autonomousBonus, 0.5, "Bonificación del 50 %");
+  if (r.estimatedDue <= 0) throw new Error("La cuota de grupo III no debe anularse por completo.");
+});
+
+Deno.test("Cantabria ISD: ajuste por salto de coeficiente en patrimonio preexistente", () => {
+  const low = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "III", taxableAcquisition: 100_000,
+    preExistingWealth: 403_000,
+  });
+  const high = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "III", taxableAcquisition: 100_000,
+    preExistingWealth: 403_000.01,
+  });
+  near(low.wealthFactor, 1.5882, "Coeficiente tramo inferior");
+  near(high.wealthFactor, 1.6676, "Coeficiente tramo superior");
+  near(high.correctedQuota - low.correctedQuota, 0.01, "El salto queda limitado por el exceso de patrimonio sobre el umbral.");
+});
+
+Deno.test("Cantabria ISD: grupos IV no reciben bonificación autonómica", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "IV", taxableAcquisition: 100_000,
+    preExistingWealth: 0,
+  });
+  near(r.autonomousBonus, 0, "Sin bonificación para grupo IV");
+  if (r.estimatedDue <= 0) throw new Error("Debe resultar cuota positiva.");
+});
+
+Deno.test("Cantabria ISD: bloquea reducciones especiales y hechos complejos", () => {
+  for (const flags of [
+    { hasSpecialReduction: true },
+    { hasAccumulatedDonationOrInheritance: true },
+    { hasUsufructOrBareOwnership: true },
+    { nonResidentOrMultiRegion: true },
+  ]) {
+    let blocked = false;
+    try {
+      calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+        operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+        preExistingWealth: 0, ...flags,
+      });
+    } catch { blocked = true; }
+    if (!blocked) throw new Error("El supuesto complejo no se ha bloqueado.");
+  }
+});
+
+// Regression suite intentionally excludes special regimes until their inputs and legal conditions are modeled.
+
+Deno.test("Cantabria ISD: la tarifa especial de donaciones mantiene las cuotas acumuladas", () => {
+  const cases: Array<[number, number]> = [[50_000, 500], [100_000, 5_500], [400_000, 65_500], [500_000, 95_500]];
+  for (const [base, quota] of cases) near(cantabriaIsdTariff(base, [[50_000, 500, .01], [100_000, 5_500, .10], [400_000, 65_500, .20], [Number.POSITIVE_INFINITY, 95_500, .30]]), quota, "Donación " + base);
+});
+
+Deno.test("Cantabria ISD: reducción por discapacidad del 33 % al 64 %", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "IV", taxableAcquisition: 100_000,
+    preExistingWealth: 0, disabilityPercent: 33,
+  });
+  near(r.reduction, 50_000, "Reducción por discapacidad moderada");
+  near(r.taxableBase, 50_000, "Base tras reducción");
+});
+
+Deno.test("Cantabria ISD: reducción por discapacidad igual o superior al 65 %", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "IV", taxableAcquisition: 250_000,
+    preExistingWealth: 0, disabilityPercent: 65,
+  });
+  near(r.reduction, 200_000, "Reducción por discapacidad severa");
+  near(r.taxableBase, 50_000, "Base tras reducción");
+});
