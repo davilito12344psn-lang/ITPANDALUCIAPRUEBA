@@ -286,3 +286,6 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 ### Base imponible estatal — referencia vigente
 - La parte autonómica recibe la base calculada por el motor compartido. Se documenta como marco estatal el Real Decreto Legislativo 1/1993, especialmente arts. 7, 8, 10, 46 y 49.
 - El enlace estatal del formulario apunta al texto consolidado actualizado a 25/11/2026. La modificación estatal de noviembre relativa a una exención específica de AJD no altera el cálculo de TPO de vivienda usada.
+
+### Ajuste de edad mínima del art. 35
+- El campo de edad usa `-1` exclusivamente como marcador de dato no informado. La edad `0` se conserva como valor válido: la ley exige tener 40 años o menos y no establece edad mínima. Se añade una prueba de regresión para evitar que el formulario convierta una edad cero en dato ausente.
