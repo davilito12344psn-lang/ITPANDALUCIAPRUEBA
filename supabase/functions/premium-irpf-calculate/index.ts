@@ -48,8 +48,8 @@ Deno.serve(async(req:Request)=>{
   const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability),incomeCeutaMelilla=x.incomeCeutaMelilla===true;
   const age=num(x.age,"edad",120),children=num(x.children,"descendientes",100),ascendants=num(x.ascendants,"ascendientes",100);
   const salary=num(x.salary,"salario"),species=num(x.species,"retribuciones en especie"),ss=num(x.socialSecurity,"Seguridad Social"),withheld=num(x.withheld,"retenciones");
-  const andaluciaLegalDefense=num(x.andaluciaLegalDefense??0,"defensa jurídica laboral"),andaluciaEcologicalDonations=num(x.andaluciaEcologicalDonations??0,"donativos ecológicos"),andaluciaSportExpenses=num(x.andaluciaSportExpenses??0,"cuotas deportivas"),andaluciaVeterinaryExpenses=num(x.andaluciaVeterinaryExpenses??0,"gastos veterinarios");
-  const andaluciaLegalDefenseEligible=x.andaluciaLegalDefenseEligible===true,andaluciaEcologicalDonationEligible=x.andaluciaEcologicalDonationEligible===true,andaluciaSportEligible=x.andaluciaSportEligible===true,andaluciaVeterinaryEligible=x.andaluciaVeterinaryEligible===true;
+  const legalDefenseExpenses=num(x.legalDefenseExpenses??0,"gastos de defensa jurídica"),andaluciaEcologicalDonations=num(x.andaluciaEcologicalDonations??0,"donativos ecológicos"),andaluciaSportExpenses=num(x.andaluciaSportExpenses??0,"cuotas deportivas"),andaluciaVeterinaryExpenses=num(x.andaluciaVeterinaryExpenses??0,"gastos veterinarios");
+  const legalDefenseEligible=x.legalDefenseEligible===true,andaluciaEcologicalDonationEligible=x.andaluciaEcologicalDonationEligible===true,andaluciaSportEligible=x.andaluciaSportEligible===true,andaluciaVeterinaryEligible=x.andaluciaVeterinaryEligible===true;
   const otherIds=["capital","rentals","business","gains","contributions","donations"];
   const other=otherIds.map(id=>num(x[id],id));
   let unsupported="";
@@ -62,7 +62,7 @@ Deno.serve(async(req:Request)=>{
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
   else if(children!==0||ascendants!==0||disability!=="no")unsupported="Este módulo no aplica todavía mínimos por descendientes, ascendientes ni discapacidad. No muestra un resultado parcial como si fuera definitivo.";
   else if(other.some(v=>v!==0))unsupported="Para calcular correctamente otras rentas, reducciones y deducciones hacen falta reglas de integración y compensación. Este módulo solo admite rendimientos del trabajo.";
-  else if((andaluciaLegalDefense+andaluciaEcologicalDonations+andaluciaSportExpenses+andaluciaVeterinaryExpenses)>0 && community!=="Andalucía")unsupported="Las cuatro deducciones autonómicas capturadas en este formulario solo están verificadas para residentes en Andalucía en el ejercicio 2025.";
+  else if((andaluciaEcologicalDonations+andaluciaSportExpenses+andaluciaVeterinaryExpenses)>0 && community!=="Andalucía")unsupported="Las cuatro deducciones autonómicas capturadas en este formulario solo están verificadas para residentes en Andalucía en el ejercicio 2025.";
   else if(andaluciaLegalDefense>0&&!andaluciaLegalDefenseEligible)unsupported="Confirma que los gastos de defensa jurídica corresponden a procedimientos judiciales de despido, extinción contractual o reclamación de cantidades.";
   else if(andaluciaEcologicalDonations>0&&!andaluciaEcologicalDonationEligible)unsupported="Confirma que los donativos se realizaron a entidades que cumplen los requisitos de la deducción ecológica andaluza.";
   else if(andaluciaSportExpenses>0&&!andaluciaSportEligible)unsupported="Confirma que las cuotas deportivas y el pago cumplen los requisitos de la deducción andaluza.";
@@ -81,7 +81,7 @@ Deno.serve(async(req:Request)=>{
   const stateQuota=round2(Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale)));
   const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
   const grossQuota=round2(stateQuota+regionalQuota);
-  const andaluciaLegalDefenseDeduction=community==="Andalucía"&&andaluciaLegalDefenseEligible?round2(Math.min(andaluciaLegalDefense,200)):0;
+  const andaluciaLegalDefenseDeduction=community==="Andalucía"&&legalDefenseEligible?round2(Math.min(Math.max(0,legalDefenseExpenses-stateLegalDefenseExpense),200)):0;
   const andaluciaEcologicalDonationDeduction=community==="Andalucía"&&andaluciaEcologicalDonationEligible?round2(Math.min(andaluciaEcologicalDonations*.10,150)):0;
   const andaluciaSportDeduction=community==="Andalucía"&&andaluciaSportEligible?round2(Math.min(andaluciaSportExpenses*.15,100)):0;
   const andaluciaVeterinaryDeduction=community==="Andalucía"&&andaluciaVeterinaryEligible&&taxable<=80000?round2(Math.min(andaluciaVeterinaryExpenses*.30,100)):0;
@@ -91,7 +91,7 @@ Deno.serve(async(req:Request)=>{
   const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;
   const quotaAfterDeductions=round2(grossQuota-andaluciaDeductionsApplied);
   const balance=round2(quotaAfterDeductions-ceutaMelillaDeduction-withheld);
-  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,andaluciaLegalDefenseDeduction,andaluciaEcologicalDonationDeduction,andaluciaSportDeduction,andaluciaVeterinaryDeduction,andaluciaDeductionsApplied,quotaAfterDeductions,ceutaMelillaDeduction,withheld,balance,
-   message:"Cálculo limitado de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. Para Andalucía 2025 se calculan, bajo confirmación de requisitos, defensa jurídica laboral, donativos ecológicos, cuotas deportivas y gastos veterinarios elegibles, respetando sus límites y el límite de cuota autonómica. Para Ceuta/Melilla se aplica la escala especial 2025 y, si se confirma que el trabajo se realizó efectivamente en esa ciudad, la deducción del 60% sobre la cuota correspondiente a esa renta. No incluye las demás deducciones ni el Modelo 100 completo."});
+  return reply({status:"calculated",year,community,salary,socialSecurity:ss,stateLegalDefenseExpense,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,andaluciaLegalDefenseDeduction,andaluciaEcologicalDonationDeduction,andaluciaSportDeduction,andaluciaVeterinaryDeduction,andaluciaDeductionsApplied,quotaAfterDeductions,ceutaMelillaDeduction,withheld,balance,
+   message:"Cálculo limitado de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. Los gastos de defensa jurídica laboral reducen el rendimiento neto del trabajo hasta 300 euros; en Andalucía se calcula además la deducción autonómica sobre el exceso, hasta 200 euros, sin que la suma de ambos conceptos supere la factura. Para Andalucía 2025 también se calculan, bajo confirmación de requisitos, donativos ecológicos, cuotas deportivas y gastos veterinarios elegibles, respetando sus límites y el límite de cuota autonómica. Para Ceuta/Melilla se aplica la escala especial 2025 y, si se confirma que el trabajo se realizó efectivamente en esa ciudad, la deducción del 60% sobre la cuota correspondiente a esa renta. No incluye las demás deducciones ni el Modelo 100 completo."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
 });
