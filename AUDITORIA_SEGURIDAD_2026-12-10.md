@@ -171,3 +171,16 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - La consulta de logs de Extranjería no devolvió eventos con el filtro consultado; esto no se interpreta como prueba de ausencia total de errores ni de tráfico.
 - **Límite de publicación**: GitHub Pages no pudo abrirse desde el entorno de verificación. Por tanto, este cierre confirma la subida a GitHub `main` y el éxito de los workflows citados, pero no certifica que el sitio público esté sirviendo ya la última versión.
 - No se habilitaron pagos, solicitudes públicas ni secretos de correo; no se modificaron cuentas ni expedientes de usuarios reales.
+
+## Panel privado del CREADOR: usuarios y visitas diarias (10-12-2026)
+
+- Se añadió un apartado en `administracion.html`, visible solo si la autorización de servidor confirma `owner_registry` para la cuenta CREADOR.
+- Endpoint `owner-dashboard` activo v4; verifica JWT, identidad, MFA AAL2, registro de titularidad y ausencia de suspensión en cada petición.
+- Lista paginada de cuentas Auth con correo, fecha de alta, último acceso, rango y nivel/plan asignado. La etiqueta de plan se deriva de `perfiles.rango`, `perfiles.nivel` y `es_admin`; no se presenta una solicitud aprobada como suscripción pagada.
+- Métricas agregadas de rangos y gráfico de sesiones diarias estimadas durante 30 días, con zona horaria Europe/Madrid.
+- `site-visitor` activo v2. El navegador genera un UUID temporal en `sessionStorage`; el servidor almacena solo SHA-256 por día, sin IP ni ruta anónima. Se respeta Do Not Track y se eliminan registros con más de 90 días.
+- Tabla `public.site_visitor_sessions` con RLS habilitado; anon/authenticated no tienen SELECT. RPC de registro y consulta ejecutables únicamente por `service_role`.
+- Prueba SQL transaccional del RPC completada y revertida; se confirmó que no quedaron filas de prueba. Verificación de privilegios: anon/authenticated no pueden leer la tabla ni ejecutar las RPC; service_role sí.
+- Security issues críticos: cero en el chequeo posterior a los cambios.
+- Las métricas empiezan desde la activación del contador y no reconstruyen visitas anteriores. Se contabilizan sesiones estimadas de navegador, no personas únicas verificadas.
+- Archivos fuente de Edge Functions y migración documentados en el repositorio. La disponibilidad pública de GitHub Pages sigue pendiente de verificación independiente.
