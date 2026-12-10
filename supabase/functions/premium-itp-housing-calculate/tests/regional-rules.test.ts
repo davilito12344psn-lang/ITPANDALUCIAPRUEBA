@@ -1,3 +1,4 @@
+import { isCantabriaDepopulationMunicipality } from "../../_shared/cantabria-depopulation.ts";
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
 const root = new URL("../../../../", import.meta.url);
@@ -195,4 +196,14 @@ Deno.test("La interfaz balear envía importes en euros y el valor fiscal total d
   assert(client.includes('balearicMortgage: parseEuro'), "El importe hipotecario debe enviarse como cantidad monetaria.");
   assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
   assert(freeEngine.includes("r.region===\"baleares\""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
+});
+
+
+Deno.test("Cantabria: Premium vivienda consulta el anexo oficial y no confía en un booleano del cliente", () => {
+  assert(isCantabriaDepopulationMunicipality("Villacarriedo", "2026-10-10"), "Villacarriedo debe estar incluido.");
+  assert(!isCantabriaDepopulationMunicipality("Tresviso", "2026-10-10"), "La categoría especial no debe habilitarse automáticamente.");
+  assert(engine.includes("const cantabriaRuralListed=isCantabriaDepopulationMunicipality(municipality,date);"),
+    "El servidor debe resolver el municipio con el listado oficial.");
+  assert(!engine.includes("cantabriaRuralListed=x.cantabriaRuralListed===true"),
+    "No debe confiar en el booleano enviado por el navegador.");
 });
