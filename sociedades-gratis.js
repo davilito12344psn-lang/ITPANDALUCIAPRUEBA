@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 function dayStamp(value,label){
- if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value))throw new Error("Indica una fecha válida de "+label+".");
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))throw new Error("Indica una fecha válida de "+label+".");
  const [y,m,d]=value.split("-").map(Number),stamp=Date.UTC(y,m-1,d),date=new Date(stamp);
  if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)throw new Error("La fecha de "+label+" no existe.");
  return {stamp,year:y,month:m,day:d};
