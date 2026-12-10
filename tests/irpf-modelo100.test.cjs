@@ -262,7 +262,7 @@ test("Premium: muestra los mínimos aplicados y limita la asistencia según el g
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /stateMinimum=Math\.min\(5550\+aragonAgeMinimum\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum\+stateAscendantMinimum,taxable\)/);
   assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+aragonAgeMinimum\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum\+regionalAscendantMinimum,taxable\)/);
-  assert.match(edge, /disability!==\"no\"\&\&community!==\"Andalucía\"/);
+  assert.match(edge, /disability!==\"no\"\&\&!\[\"Andalucía\",\"Aragón\"\]\.includes\(community\)/);
   assert.match(client, /disabilityWrap\.hidden=disabilitySelect\.value!==\"33-64\"/);
   assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
   assert.match(client, /Mínimo personal\/familiar estatal aplicado/);
