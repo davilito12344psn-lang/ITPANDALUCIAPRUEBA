@@ -225,7 +225,7 @@ const businessDonation = {
   donationCents:120000000n,
   taxableBaseCents:120000000n,
   priorQualifiedBaseCents:0n,
-  donorRelationshipGroup:"II" as const,
+  recipientGroup:"II" as const,
   amountAppliedExclusivelyToBusinessCents:120000000n,
   businessManagementAndDirectionInAndalusia:true,
   managementAndDirectionMaintainedForThreeYears:true,
@@ -238,7 +238,7 @@ Deno.test("article 34 business creation or expansion donation requires all statu
   const result=calculateDonationForBusinessCreationExpansion(businessDonation);
   expect(result.eligible,true,"qualifying business donation");
   if(result.eligibleBaseCents!==100000000n||result.reductionCents!==99000000n) throw new Error("Article 34 1,000,000 EUR cap and 99% reduction were not applied.");
-  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,donorRelationshipGroup:"IV"}).eligible,false,"donor outside groups I to III");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,recipientGroup:"IV"}).eligible,false,"donor outside groups I to III");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,amountAppliedExclusivelyToBusinessCents:119999999n}).eligible,false,"donation not fully applied");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessManagementAndDirectionInAndalusia:false}).eligible,false,"management outside Andalusia");
   expect(calculateDonationForBusinessCreationExpansion({...businessDonation,managementAndDirectionMaintainedForThreeYears:false}).eligible,false,"management not maintained");
@@ -338,7 +338,7 @@ Deno.test("article 36 entity participation donation applies 99% to reviewed qual
 
 Deno.test("donation reduction engines reject malformed enum, percentage and tenure inputs",()=>{
   expect(calculateDonationForHabitualHomePurchase({...homePurchase,recipientCondition:"unknown" as any}).eligible,false,"unknown personal qualification");
-  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,donorRelationshipGroup:"unknown" as any}).eligible,false,"unknown donor group");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,recipientGroup:"unknown" as any}).eligible,false,"unknown donor group");
   expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,groupIVEmploymentOrServiceSeniorityYears:Number.POSITIVE_INFINITY}).eligible,false,"infinite employment tenure");
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,donorIndividualParticipationBasisPoints:10001}).eligible,false,"participation over 100 percent");
   expect(calculateDonationOfEntityParticipation({...entityParticipationDonation,recipientGroup:"unknown" as any}).eligible,false,"unknown recipient group");
