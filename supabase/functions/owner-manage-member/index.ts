@@ -18,7 +18,7 @@ Deno.serve(async(req:Request)=>{
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(e){const msg=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:msg},msg==="Request too large"?413:400);}
  const target=typeof input.userId==="string"?input.userId:"";const rank=typeof input.rank==="string"?input.rank:"";
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(target)||target===user.id)return reply({error:"Cuenta de destino no válida."},400);
- if(!["registrado","usuario","cliente","premium","profesional","administrador"].includes(rank))return reply({error:"Rango no permitido. Gestoría se asigna mediante una cuenta empresarial aprobada."},400);
+ if(!["registrado","usuario","premium","profesional","administrador"].includes(rank))return reply({error:"Rango no permitido. Gestoría se asigna mediante una cuenta empresarial aprobada."},400);
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario designado puede asignar rangos."},403);
