@@ -135,7 +135,7 @@ Deno.serve(async(req:Request)=>{
   const grossQuota=round2(stateQuota+regionalQuota);
    const aragonEcologicalDonationDeduction=community==="Aragón"&&aragonEcologicalDonationEligible?round2(Math.min(aragonEcologicalDonations*.20,regionalQuota*.10)):0;
    const aragonMabDeduction=community==="Aragón"&&aragonMabEligible?round2(Math.min((aragonMabInvestment1+aragonMabInvestment2)*.20,10000)):0;
-   const aragonOver70Deduction=community==="Aragón"&&age>70&&net<=23000?75:0;
+   const aragonOver70Deduction=community==="Aragón"&&age>=70&&net<=23000?75:0;
    const aragonDationDeduction=community==="Aragón"&&aragonDationEligible&&net<=15000?round2(Math.min(aragonDationRent,4800)*.10):0;
    if(community==="Aragón"&&aragonEcologicalDonationDeduction+aragonMabDeduction+aragonOver70Deduction+aragonDationDeduction>regionalQuota)return reply({status:"unsupported",message:"Las deducciones aragonesas introducidas superan la cuota íntegra autonómica disponible. No se asigna un reparto parcial ni un orden de prioridad."});
   const andaluciaHousingDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaHousingHabitualEligible&&andaluciaHousingHistoryAdjusted&&(age<35||andaluciaHousingProtected)?round2(Math.min(andaluciaHousingAmounts,9040)*.06):0;
