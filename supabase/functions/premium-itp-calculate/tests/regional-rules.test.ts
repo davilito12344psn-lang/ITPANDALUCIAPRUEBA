@@ -121,3 +121,10 @@ Deno.test("La migración evita duplicados aunque falten datos técnicos", async 
   const migration = await Deno.readTextFile(migrationUrl);
   assert(migration.includes("nulls not distinct"), "La tabla debe impedir duplicados exactos con campos técnicos nulos.");
 });
+
+Deno.test("El valor inicial BOE exige fecha de primera matriculación", () => {
+  assert(engine.includes("if (!tableDirect && tableInitial > 0 && !registration)"),
+    "El motor no debe ignorar el valor inicial BOE cuando falta la fecha de primera matriculación.");
+  assert(engine.includes("Anexo IV exige aplicar la depreciación por años de uso"),
+    "El motor debe explicar por qué necesita la fecha de primera matriculación.");
+});
