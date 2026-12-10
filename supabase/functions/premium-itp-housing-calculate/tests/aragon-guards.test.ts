@@ -240,3 +240,14 @@ Deno.test("Aragón reconoce fechas documentales de venta anterior en formato esp
   assert(pattern.exec("Fecha de venta de la vivienda habitual anterior: 2025-04-15")?.[1] === "2025-04-15",
     "Debe reconocer la fecha ISO sin invertir día y año.");
 });
+
+
+Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias para validar el régimen rural", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("Orden VFL/1310/2026"), "La interfaz debe identificar la actualización oficial de asentamientos publicada en septiembre de 2026.");
+  assert(html.includes("ISDT oficial por asentamientos (XLSX)"), "La interfaz debe enlazar el índice oficial a nivel de asentamiento, no sustituirlo por datos municipales.");
+  assert(html.includes("isdt_asentamientos_01.xlsx"), "El enlace debe apuntar al recurso oficial de Open Data Aragón.");
+  assert(source.includes('if(region==="aragon"&&aragonRuralSpecial)throw new Error('),
+    "La bonificación rural no debe calcularse hasta validar conjuntamente asentamiento, ISDT y criterio tributario.");
+  assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
+});
