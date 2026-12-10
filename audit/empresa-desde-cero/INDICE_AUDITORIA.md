@@ -1,0 +1,35 @@
+# Auditoría — Tu empresa desde 0
+
+## Alcance
+
+Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas cuando ha sido necesario comprobar un enlace o una integración. No se han modificado módulos ajenos ni archivos de producción.
+
+## Documentos
+
+1. [Protocolo de auditoría](./PROTOCOLO_AUDITORIA.md)
+2. [Primera inspección](./INFORME_PRIMERA_INSPECCION.md)
+3. [Configurador, simulador y CSP](./INFORME_FASE_2.md)
+4. [Revisión fiscal](./INFORME_FASE_3_REVISION_FISCAL.md)
+5. [Socios, administradores y CIRCE](./INFORME_FASE_4_SOCIOS_CIRCE.md)
+6. [Recorridos de botones y destinos](./INFORME_FASE_5_RECORRIDOS.md)
+7. [Accesibilidad estática](./INFORME_FASE_6_ACCESIBILIDAD.md)
+8. [Formas jurídicas y denominación](./INFORME_FASE_7_FORMAS_Y_NOMBRE.md)
+9. [Pruebas de lógica del configurador y simulador](./INFORME_FASE_8_PRUEBAS_LOGICA.md)
+10. [Enlaces externos](./INFORME_FASE_9_ENLACES.md)
+11. [Registro consolidado de hallazgos](./REGISTRO_HALLAZGOS.md)
+
+## Estado a 10/12/2026
+
+- Protocolo: establecido.
+- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-018 (16 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
+- Pruebas lógicas: 432 combinaciones del configurador ejecutadas sin excepciones.
+- Simulador: sumas base verificadas; defectos de validación confirmados.
+- CSP: hashes inline verificados.
+- Accesibilidad: revisión estática realizada; pruebas reales pendientes.
+- Navegador/end-to-end: pendiente.
+- Correcciones en página de producción: ninguna.
+- Despliegue: ninguno.
+
+## Siguiente fase
+
+Preparar un parche aislado y revisable para los defectos funcionales confirmados, empezando por capital social, entradas numéricas, internacionalización y duplicidad de tareas. Antes de integrar cambios, ejecutar pruebas reales de navegador y regresión. Las mejoras editoriales y las llamadas a la acción deben aplicarse sin modificar páginas compartidas ni activar pagos/formularios deshabilitados.
