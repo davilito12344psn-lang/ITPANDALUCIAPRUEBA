@@ -350,3 +350,34 @@ Deno.test("Cantabria ISD: bloquea empresa familiar si no se acredita mantenimien
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de mantenimiento.");
 });
+
+Deno.test("Cantabria ISD: exige confirmar que varias reducciones especiales no se solapan", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 200_000,
+      preExistingWealth: 0, habitualResidenceValue: 50_000,
+      habitualResidenceEligibilityConfirmed: true, habitualResidenceMaintainedFiveYears: true,
+      specialAssetsNoSubstantialDisposal: true, historicHeritageValue: 50_000,
+      historicHeritageEligibilityConfirmed: true, historicHeritageMaintainedFiveYears: true,
+      specialAssetsMaintainedFiveYears: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió exigirse confirmación de no solapamiento.");
+});
+
+Deno.test("Cantabria ISD: bloquea valores especiales superiores a la adquisición declarada", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+      preExistingWealth: 0, habitualResidenceValue: 100_000,
+      historicHeritageValue: 50_000, specialReductionsNonOverlappingConfirmed: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse el importe superior a la adquisición.");
+});
