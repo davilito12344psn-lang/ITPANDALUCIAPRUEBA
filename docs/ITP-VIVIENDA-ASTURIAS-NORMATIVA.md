@@ -1,0 +1,84 @@
+# ITP de vivienda usada — Principado de Asturias
+
+## Alcance
+
+Esta ficha documenta los criterios normativos que debe aplicar el simulador Premium de ITP de vivienda usada en Asturias. No sustituye la comprobación de la escritura, la calificación protegida ni los certificados administrativos.
+
+## Fuentes oficiales consultadas
+
+1. **Decreto Legislativo 2/2014, de 22 de octubre**, texto refundido asturiano en materia de tributos cedidos, versión consolidada con última actualización publicada el 2 de diciembre de 2025:  
+   https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1
+2. **Ley del Principado de Asturias 3/2025, de 19 de noviembre**, que incorpora el artículo 31 bis (grandes tenedores y edificios enteros de viviendas de uso turístico):  
+   https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707
+3. **Ley 2/2024, de 30 de abril, de Impulso Demográfico**, y portal oficial de zonificación demográfica del Principado:  
+   https://www.boe.es/buscar/act.php?id=BOE-A-2024-11191  
+   https://www.asturias.es/temas/vivienda-territorio/reto-demografico/zonificacion
+4. **Servicios Tributarios del Principado — beneficios fiscales autonómicos**, guía oficial de tipos y anexos:
+   https://sede.tributasenasturias.es/sites/epstpa/default/es_ES/tributos/transmisiones-patrimoniales/Beneficios-fiscales/Principado-de-Asturias
+5. **Consulta vinculante 6/2026**, artículo 27: confirma que la vivienda debe conservar la calificación protegida y estar sujeta a precio máximo de venta en la fecha del devengo:
+   https://www.asturias.es/documents/4911212/4919217/extracto-consulta-6-2026.pdf/45e00e24-6ff8-9f68-4941-63736a4cfbc7#page=2
+6. **Consultas vinculantes 7/2026 y 8/2026**, artículo 31 bis: el umbral general de gran tenedor computa el patrimonio residencial del adquirente en toda España; las cuotas en copropiedad se computan proporcionalmente. Para el umbral específico de zona tensionada solo se cuentan los inmuebles situados en esa zona:
+   https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B7-2026.pdf/9c03209e-3377-797e-44dd-730c1d2b1f21#page=5
+   https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B8-2026.pdf/db9f4d4a-2d0f-045e-d382-a77e4f7909bf#page=4
+7. **Ley del Principado de Asturias 5/2025, de Presupuestos Generales para 2026**, artículos 39.18 a 39.20: modifica el artículo 32 bis para incluir concejos en riesgo o crisis demográfica conforme al Decreto 83/2025 y suprime el apartado 4; deroga el artículo 31. Entrada en vigor general: 1 de enero de 2026:
+   https://www.boe.es/buscar/doc.php?id=BOE-A-2026-2888
+8. **Ley Orgánica 1/2004, artículo 23**, acreditación de la condición de víctima de violencia de género: sentencia, orden de protección u otra medida cautelar, informe del Ministerio Fiscal, servicios sociales/especializados/de acogida o título previsto en la normativa sectorial. En Asturias, la relación oficial incluye el Instituto Asturiano de la Mujer y los Centros Asesores de la Mujer:
+   https://www.boe.es/buscar/act.php?id=BOE-A-2004-21760
+   https://www.boe.es/boe/dias/2025/05/19/pdfs/BOE-A-2025-9910.pdf#page=6
+
+## Reglas que deben reflejarse en el motor
+
+### Artículo 26 — tipo general de inmuebles
+
+La tarifa se selecciona atendiendo al **valor íntegro del inmueble o derecho**, aunque la transmisión no recaiga sobre la totalidad:
+
+- Hasta 300.000 €: 8 %.
+- Más de 300.000 € y hasta 500.000 €: 9 %.
+- Más de 500.000 €: 10 %.
+
+El tipo seleccionado se aplica sobre la base liquidable de la adquisición. En adquisiciones parciales, no debe seleccionarse el tramo usando únicamente el valor de la cuota adquirida.
+
+### Artículo 27 — vivienda protegida
+
+Tipo del 3 % en segundas o ulteriores transmisiones de vivienda calificada como protegida por el Principado, si conserva la calificación y está sujeta a precio máximo de venta, constituye o constituirá vivienda habitual y el adquirente no resulta propietario o titular de derechos reales sobre más de una vivienda. Deben cumplirse los plazos de ocupación efectiva (seis meses) y permanencia (tres años), con las excepciones legales.
+
+### Artículo 31 bis — grandes tenedores y edificios de uso turístico
+
+Tipo del 20 % en los supuestos definidos legalmente. Para grandes tenedores, deben comprobarse los umbrales generales (>10 viviendas residenciales o hasta 10 con superficie construida conjunta >1.500 m²) y los específicos de zona de mercado residencial tensionado (>5 viviendas o hasta 5 con superficie >750 m²). Garajes y trasteros se excluyen. La consulta vinculante 7/2026 aclara que el umbral general computa inmuebles residenciales de cualquier comunidad autónoma, mientras que el umbral de zona tensionada solo computa los ubicados en esa zona. La consulta vinculante 8/2026 aclara que las copropiedades se computan en proporción a la cuota de participación. La ley prevé excepciones para promotores sociales y adquisiciones destinadas a sede social o centro de trabajo.
+
+Para edificios enteros destinados a uso turístico, deben verificarse la definición legal de edificio (al menos tres viviendas), el umbral de al menos el 25 % de viviendas destinadas a ese uso en el plazo de cuatro años y las adquisiciones parciales equiparadas realizadas por el mismo adquirente en los cuatro años anteriores.
+
+**Estado del simulador:** estos supuestos quedan bloqueados para revisión manual mientras no exista un expediente de comprobación suficiente. No se debe aplicar silenciosamente el tipo general si el usuario declara un supuesto potencialmente sujeto al 20 %.
+
+### Artículo 32 bis — tipos reducidos para vivienda habitual
+
+Tipo del 4 % para valor del inmueble hasta 150.000 € y del 6 % para valor superior, en los supuestos tasados de:
+- Adquisición de vivienda habitual por jóvenes de hasta 35 años.
+- Familias numerosas.
+- Familias monoparentales.
+- Mujeres víctimas de violencia de género.
+- Segundas o ulteriores transmisiones de viviendas situadas en zonas rurales en riesgo de despoblación.
+
+La vivienda debe ocuparse de forma efectiva y permanente en seis meses y mantenerse como residencia permanente durante al menos tres años, salvo excepciones legales. Los artículos 27.2 y 32 bis.2 contemplan justa causa y supuestos en los que no se pierde el carácter habitual: fallecimiento u otras circunstancias que necesariamente impidan la ocupación; vivienda habitual por razón de cargo o empleo (el cómputo comienza al cesar); y obras previas justificadas (ocupación dentro de los tres meses siguientes a su finalización, con el límite de un año desde la adquisición). Cuando se declare una de estas circunstancias, la calculadora detiene el cálculo automático y exige revisión documental, en vez de denegar o conceder el tipo reducido sin comprobarla. El beneficio se extiende, con el límite legal, a un trastero y hasta dos plazas de garaje adquiridos conjuntamente. En compras con varios adquirentes, el simulador exige que todos cumplan el supuesto para aplicar el tipo automáticamente; si solo algunos reúnen los requisitos, deriva la distribución de la cuota a revisión individual.
+
+**Criterio rural vigente para devengos de 2026:** la Ley 5/2025 modificó el artículo 32 bis.1 para incluir segundas o ulteriores transmisiones de vivienda habitual situadas en zonas rurales de concejos clasificados en riesgo de despoblamiento o en crisis demográfica conforme al Decreto 83/2025. Suprimió el antiguo apartado 4, por lo que ya no se utiliza el umbral anterior de 20.000 habitantes y caída del 10 % desde 2000. La clasificación oficial del Principado identifica 23 concejos en riesgo y 30 en crisis (53 en total); la calculadora solicita el concejo y lo valida en el servidor contra esa relación oficial. No obstante, el artículo 25 de la Ley 2/2024 establece que la parroquia es la unidad esencial para tipificar las zonas rurales (periurbanas, intermedias y naturalizadas). Por ello, seleccionar un concejo de la lista no basta: la interfaz exige confirmar que la vivienda está en una zona rural de ese concejo. El simulador no dispone de una validación automática de la parcela/parroquia y deja constancia de esa comprobación documental.
+
+**Concejos en riesgo de despoblamiento (23):** Allande, Aller, Amieva, Belmonte de Miranda, Boal, Caso, Colunga, Degaña, Grandas de Salime, Ibias, Illano, Pesoz, Ponga, Proaza, Riosa, San Martín de Oscos, Santa Eulalia de Oscos, Somiedo, Taramundi, Teverga, Tineo, Villanueva de Oscos y Villayón.
+
+**Concejos en crisis demográfica (30):** Bimenes, Cabrales, Candamo, Cangas del Narcea, Castropol, Cudillero, Grado, Laviana, Lena, Valdés, Mieres, Morcín, Nava, Onís, Parres, Peñamellera Alta, Peñamellera Baja, Piloña, Pravia, Quirós, Las Regueras, Ribadedeva, Ribadesella, Salas, San Martín del Rey Aurelio, San Tirso de Abres, Sobrescobio, Soto del Barco, Tapia de Casariego y Yernes y Tameza.
+
+La clasificación demográfica se revisa cada dos años; el conjunto incorporado queda identificado como relación oficial 2026 y deberá revisarse cuando el Principado publique una nueva zonificación.
+
+**Anexos:** la guía oficial del Principado indica que el tipo del artículo 32 bis también se aplica a los anexos adquiridos conjuntamente, con el límite de un trastero y dos plazas de garaje por vivienda. La calculadora solicita confirmar este límite; si se supera o no se adquieren conjuntamente, bloquea el cálculo automático para separar las bases. La consulta 2/2024 sobre anexos se emitió antes de la modificación legal que incorporó expresamente el apartado 3, por lo que no se usa para negar la extensión actualmente recogida en la ley y en la guía oficial.
+
+## Casos especiales fuera del cálculo automático ordinario
+
+Los artículos 28, 29 y 30, así como los artículos 32 ter, 32 quáter, 32 quinquies, 32 sexies y 32 septies, contemplan supuestos específicos (transmisión global de empresas o negocios, determinadas transmisiones con exención de IVA, explotaciones o maquinaria agrarias, suelo rústico, terrenos para vivienda protegida y supuestos de empresa pública). El artículo 31 fue derogado por la Ley 5/2025 desde el 1 de enero de 2026; no se aplicará su antiguo régimen del 3 % para sociedades inmobiliarias. Deben identificarse y derivarse a revisión especializada si la operación coincide con ellos; no se deben tratar como una compraventa ordinaria de vivienda entre particulares.
+
+## Criterio de implementación
+
+- La normativa se evalúa según la fecha de devengo.
+- Los límites se comparan sin redondear previamente el valor del inmueble.
+- La base liquidable y el valor íntegro del inmueble son magnitudes distintas.
+- No se conceden tipos reducidos por una mera declaración no acreditada.
+- Ante falta de datos, contradicción o supuesto especial no automatizado, se detiene el cálculo de ese beneficio y se informa de la revisión necesaria.
