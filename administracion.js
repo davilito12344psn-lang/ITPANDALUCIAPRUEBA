@@ -325,7 +325,8 @@
           signup_success: "Creó una cuenta",
           logout: "Cerró sesión",
           interaction: "Interactuó con la web",
-          form_submit: "Envió un formulario"
+          form_submit: "Envió un formulario",
+          data_change: "Realizó un cambio en los datos"
         };
         addText(main, "strong", labels[event.event_type] || event.event_type);
         addText(main, "small", (event.user_email || "Cuenta no disponible") + " · " + (event.user_role || "Usuario"));
