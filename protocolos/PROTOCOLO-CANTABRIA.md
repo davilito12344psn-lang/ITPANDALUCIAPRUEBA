@@ -269,3 +269,17 @@ Se ha cotejado el texto consolidado más reciente del BOE, con actualización pu
 **Límite importante:** el nuevo campo es una declaración de comprobación, no una verificación automática de la edad del usufructuario ni de la distribución de participaciones. Antes de activar la regla al público debe sustituirse o reforzarse con datos estructurados de cada adquirente (porcentaje, edad/condición, titularidad del usufructo y grado de discapacidad) o con revisión documental. Si no se acredita el umbral, el servidor conserva el tipo ordinario.
 
 Fuente primaria: BOE, texto consolidado del Decreto Legislativo 62/2008, última actualización 30/04/2026, artículo 9.3.b, 9.3.c y 9.6: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20260430&tn=0#a9 (líneas 646–653 y 689–692 del texto consultado).
+
+
+## 20. Corrección del umbral de 300.000 € y prorrateo en vivienda
+La revisión del artículo 9.2 y 9.7 del texto consolidado confirma que el límite de 300.000 € se refiere al **valor total del inmueble**, no a la base imponible correspondiente a la cuota indivisa adquirida. Se ha corregido el motor Premium de vivienda para:
+- exigir el valor fiscal total del 100 % del inmueble cuando la comunidad seleccionada sea Cantabria;
+- determinar los tramos 7 %/9 % de vivienda habitual, 4 %/9 % por los supuestos reducidos y 3 %/9 % por discapacidad ≥65 % sobre el valor total del inmueble;
+- prorratear después la cuota resultante a la base imponible de la participación del adquirente;
+- ponderar además el beneficio del menor de 40 años por el porcentaje de adquirentes que cumplen la edad, conforme al artículo 9.3.c;
+- mantener el tipo general del 9 % para inmuebles que no se destinan a vivienda habitual; la tarifa 7 %/9 % no se aplica a estos supuestos;
+- aplicar el tipo del 5 % por rehabilitación inmediata con límite calculado sobre el valor total del inmueble y cuota prorrateada a la base del adquirente.
+
+**Casos de control añadidos:** inmueble de 500.000 € y adquisición del 50 % (base 250.000 €): tarifa habitual general, cuota proporcional 19.500 €; tipo reducido del 4 %, cuota proporcional 15.000 €; tipo reducido del 3 %, cuota proporcional 13.500 €. Son pruebas matemáticas del tramo y prorrateo, no una autoliquidación individual ni validación de los demás requisitos.
+
+La interfaz actualiza la ayuda del campo «Valor fiscal total del 100 % del inmueble» para indicar que es obligatorio en Cantabria. El servidor rechaza la simulación si falta este dato o no es válido.
