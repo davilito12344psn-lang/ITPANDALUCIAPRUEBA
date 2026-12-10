@@ -199,3 +199,7 @@ El asesor posterior ya no señala claves foráneas sin índice en las tablas `ex
 - Edge Functions activas: owner-manage-member v14, owner-dashboard v11, premium-access v14.
 - Issues críticos de Supabase: 0.
 - Pendiente de verificación independiente: prueba HTTP real de sesión para cada nivel y publicación pública de GitHub Pages.
+- Actualización posterior: premium-access v15 devuelve todas las prestaciones del catálogo a Propietario/Administrador únicamente con MFA AAL2, para que el frontend refleje el acceso administrativo completo.
+- owner-dashboard v12 distingue el acceso administrativo del plan comercial y muestra estados de suscripción con fechas.
+- La pantalla de cuenta muestra Administración como acceso separado del plan de pago; cache busting actualizado a plan-entitlements-20261210-5.
+- Rango Cliente incorporado al selector del propietario y validado en el servidor; su acceso a herramientas personales requiere Particular activo.
