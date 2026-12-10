@@ -18,7 +18,7 @@ export interface CanariasHousingInput {
   canariasAuction: boolean;
   canariasDisabilityProof: boolean;
   canariasSingleParentTitle: boolean;
-  age: number;
+  canariasBonusAge: number;
   firstHome: boolean;
   residenceCommitment: boolean;
 }
@@ -39,7 +39,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     date, base, use, profile, eligibleBuyerShare, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
     canariasMinimumFamily, canariasIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
-    canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
+    canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, firstHome, residenceCommitment,
   } = x;
   const parsedAccrualDate = new Date(date + "T00:00:00Z");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedAccrualDate.getTime()) || parsedAccrualDate.toISOString().slice(0, 10) !== date) {
@@ -86,7 +86,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
     const bonusIncome = canariasIncome + canariasSavingsIncome;
-    const bonusAgeOk = age > 0 && age <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncome <= bonusIncomeLimit;
+    const bonusAgeOk = canariasBonusAge > 0 && canariasBonusAge <= 40 && canariasIncome >= 0 && canariasSavingsIncome >= 0 && bonusIncome <= bonusIncomeLimit;
     if (firstHome && canariasNoOtherProperty && bonusShare > 0 && (bonusAgeOk || canariasVawg)) {
       tax -= base * bonusShare * 0.05 * 0.20;
       reason += " Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: " +
