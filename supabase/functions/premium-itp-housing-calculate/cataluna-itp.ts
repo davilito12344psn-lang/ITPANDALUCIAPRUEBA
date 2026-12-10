@@ -60,9 +60,9 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.20,reason:"Tarifa TEH del 20 % por adquisición de edificio entero de viviendas, sujeta a comprobación de excepciones legales.",source};
   }
   if (!isHabitual) return defaultResult;
-  if (!fullOwnership && ["family","singleParent","under36","disability65","vpo","domesticViolence"].includes(profile))
+  if (!fullOwnership && ["family","singleParent","under36","disability65","vpo","domesticViolence","cataloniaVawg"].includes(profile))
     throw new Error("Cataluña: el derecho adquirido no es pleno dominio; los tipos personales reducidos no se conceden automáticamente para nuda propiedad/usufructo.");
-  if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence"].includes(profile))
+  if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence","cataloniaVawg"].includes(profile))
     return defaultResult;
   if (profile==="under36" && age>=1 && age<=(date >= "2025-06-27" ? 35 : 32) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de 35 años o menos, renta computable ≤36.000 € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
@@ -72,7 +72,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite de 36.000 € más el incremento legal de 14.000 € por cada hijo que exceda del mínimo de categoría especial.",source};
   if (profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤36.000 €.",source};
-  if (date >= "2025-06-27" && profile==="domesticViolence" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
+  if (date >= "2025-06-27" && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
   const rural = String(x.cataloniaRuralType??"");
   if (["rural","special"].includes(rural) && yes(x.cataloniaRuralVerified) && yes(x.cataloniaRuralFamily) && income>=0 && income<=36_000 && yes(x.cataloniaRuralSchooling) && fullOwnership && residence) {
