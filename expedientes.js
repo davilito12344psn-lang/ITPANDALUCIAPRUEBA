@@ -38,6 +38,8 @@
       all.push(...(r.data||[]));
       if(!r.data||r.data.length<500)break;
     }
+    const actorIds=[...new Set(all.filter(x=>x.deleted_by).map(x=>x.deleted_by))];
+    if(actorIds.length){const actors=await client.from("perfiles").select("id,email").in("id",actorIds);if(!actors.error){const names=new Map((actors.data||[]).map(x=>[x.id,x.email]));all.forEach(x=>{if(x.deleted_by)x.deleted_by_email=names.get(x.deleted_by)||x.deleted_by;});}}
     cases=all; return cases;
   }
   async function loadMessages(caseId,box){
@@ -61,7 +63,7 @@
     const card=node("article","case-workflow-card"),head=node("div","case-workflow-card-head");
     head.append(node("h4","",item.titulo+" · "+item.codigo),node("span","case-status",labels[item.estado]||item.estado));
     card.append(head,node("p","case-workflow-meta",(item.area||"General")+" · Actualizado "+new Date(item.fecha_actualizacion).toLocaleString("es-ES")));
-    if(item.deleted_at){card.classList.add("is-deleted");card.append(node("p","case-workflow-deleted","ELIMINADO · "+new Date(item.deleted_at).toLocaleString("es-ES")+(item.deleted_by?" · Usuario: "+item.deleted_by:"")+(item.deletion_reason?" · "+item.deletion_reason:"")));}
+    if(item.deleted_at){card.classList.add("is-deleted");card.append(node("p","case-workflow-deleted","ELIMINADO · "+new Date(item.deleted_at).toLocaleString("es-ES")+(item.deleted_by?" · Eliminado por: "+(item.deleted_by_email||item.deleted_by):"")+(item.deletion_reason?" · "+item.deletion_reason:"")));}
     if(staff){
       if(isAdmin){const actions=node("div","case-workflow-admin-actions");const action=node("button","btn btn-secondary",item.deleted_at?"Restaurar expediente":"Eliminar expediente");action.type="button";action.addEventListener("click",async()=>{if(item.deleted_at){if(!confirm("¿Restaurar este expediente?"))return;action.disabled=true;const r=await client.rpc("restaurar_expediente",{p_expediente_id:item.id});if(r.error){alert("No se pudo restaurar: "+r.error.message);action.disabled=false;return;}}else{if(!confirm("¿Enviar a la papelera? Se conservarán el expediente, sus mensajes, documentos vinculados e historial."))return;action.disabled=true;const r=await client.from("expedientes").delete().eq("id",item.id);if(r.error){alert("No se pudo eliminar: "+r.error.message);action.disabled=false;return;}}await refresh();});actions.append(action);card.append(actions);}
       card.append(node("p","case-workflow-meta","Cliente: "+item.cliente_id+(item.profesional_id?" · Profesional asignado":" · Sin profesional asignado")));
