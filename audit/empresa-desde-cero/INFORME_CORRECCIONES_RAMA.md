@@ -114,7 +114,7 @@
 | Cambio a autónomo con capital previamente inválido | Prueba controlada con DOM simulado: capital deshabilitado, sin error residual; al volver a SL se reactiva, exige mínimo 1 € y acepta 1 €. Prueba en navegador real pendiente. |
 | Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
-| Siete variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países, Canarias/Ceuta/Melilla y operaciones mixtas; entre 3 y 4 tareas por grupo. Seis rutas tenían pruebas controladas previas; la séptima se ha verificado estáticamente (clave de ruta, opción del selector y cuatro tareas); su ejecución real en navegador queda pendiente. |
+| Siete variantes de operaciones internacionales | Las siete rutas se ejecutan en un DOM simulado: cada opción genera su grupo, título y 3–4 tareas/checkboxes; el bloque se actualiza al cambiar de ruta y se retira al seleccionar «No». La ejecución en navegador real queda pendiente. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
 | Estructura HTML | 63 etiquetas `<li>` de apertura y 63 de cierre; sin desbalance. 31 enlaces externos verificados en el marcado. |
