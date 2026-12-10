@@ -84,7 +84,7 @@ Son etiquetas de recursos HTML. **No existe evidencia suficiente para afirmar qu
 
 Para identificar exactamente el estado del código, utilizar el commit de Git:
 
-`379f172fc6a86047e7e93d9390e3a60f033c4f36` (rama `main`, último commit observado el 10/12/2026 04:02:56 UTC).
+`02b1f533180808996ffc182104177f02d66d63f8` (rama `main`, último commit observado el 10/12/2026 04:08:49 UTC).
 
 La versión publicada en GitHub Pages debe comprobarse por separado mediante el despliegue y el commit asociado. No se debe asumir que coincide con el último commit de `main`.
 
@@ -158,8 +158,8 @@ Por tanto, hay tres funciones desplegadas sin fuente localizada en esas rutas de
 
 ## 10. Verificación de GitHub Actions y GitHub Pages
 
-- Último commit observado en `main`: `379f172fc6a86047e7e93d9390e3a60f033c4f36`, mensaje `Add private site activity audit dashboard`.
-- En ese commit, `Security audit` y `CodeQL security analysis` finalizaron con resultado `success`.
+- Último commit observado en `main`: `02b1f533180808996ffc182104177f02d66d63f8`, mensaje `Optimize Premium BOE vehicle lookup brand filtering`.
+- En ese commit, `ITP Vehículos Premium`, `Security audit` y `CodeQL security analysis` estaban en ejecución cuando se consultaron; sus resultados finales quedan pendientes.
 - Para el commit del inventario `bb053265b2888ee8a1b8c0f3e5ead88d70fe6770`, los workflows `CodeQL security analysis` y `Security audit` asociados a `pull_request` finalizaron con `success`.
 - No se ha obtenido evidencia concluyente del deployment de GitHub Pages ni del SHA exacto publicado. El endpoint de la página pública no pudo recuperarse en esta comprobación y los workflows consultados no proporcionaron un despliegue Pages asociado. Por tanto, **versión/SHA publicado en Pages: pendiente de verificar**. No debe equipararse automáticamente con el último commit de `main`.
 
