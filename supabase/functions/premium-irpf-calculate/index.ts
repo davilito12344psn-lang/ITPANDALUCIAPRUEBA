@@ -56,7 +56,6 @@ Deno.serve(async(req:Request)=>{
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
   else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants))unsupported="La edad y el número de descendientes y ascendientes deben ser números enteros.";
-  else if(incomeCeutaMelilla && community!=="Ceuta" && community!=="Melilla")unsupported="La confirmación de trabajo realizado en Ceuta/Melilla solo es válida si resides en una de esas ciudades.";
   else if(!Object.prototype.hasOwnProperty.call(regionalMinimum,community))unsupported="Este módulo aún no tiene verificado el mínimo personal autonómico de esta comunidad. No se calcula un resultado parcial con el mínimo estatal como sustituto.";
   else if(age<18||age>=65)unsupported="Este módulo solo cubre contribuyentes de 18 a 64 años. Los mínimos por edad requieren un cálculo adicional.";
   else if(filing!=="individual")unsupported="Este módulo aún no calcula tributación conjunta.";
@@ -97,7 +96,7 @@ Deno.serve(async(req:Request)=>{
   const andaluciaDeductionsRequested=round2(andaluciaHousingDeduction+andaluciaRentalDeduction+andaluciaLegalDefenseDeduction+andaluciaEcologicalDonationDeduction+andaluciaSportDeduction+andaluciaVeterinaryDeduction);
   if(community==="Andalucía"&&andaluciaDeductionsRequested>regionalQuota)return reply({status:"unsupported",message:"El total de las deducciones andaluzas introducidas supera la cuota íntegra autonómica disponible. No se asigna un orden de prioridad ni se inventa un reparto parcial."});
   const andaluciaDeductionsApplied=community==="Andalucía"?andaluciaDeductionsRequested:0;
-  const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;
+  const ceutaMelillaDeduction=incomeCeutaMelilla?round2(grossQuota*.60):0;
   const quotaAfterDeductions=round2(grossQuota-andaluciaDeductionsApplied);
   const balance=round2(quotaAfterDeductions-ceutaMelillaDeduction-withheld);
   return reply({status:"calculated",year,community,salary,socialSecurity:ss,legalDefenseInvoiceTotal,stateLegalDefenseExpense,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,andaluciaHousingDeduction,andaluciaRentalDeduction,andaluciaLegalDefenseDeduction,andaluciaEcologicalDonationDeduction,andaluciaSportDeduction,andaluciaVeterinaryDeduction,andaluciaDeductionsApplied,quotaAfterDeductions,ceutaMelillaDeduction,withheld,balance,
