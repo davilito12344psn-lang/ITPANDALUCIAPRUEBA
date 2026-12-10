@@ -107,7 +107,7 @@
     const declaredPropertyValue=parseEuro($("house-property-value")?.value);
     if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
     if(region==="andalucia"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)throw new Error("Para esta operación necesitamos revisar el valor total del inmueble en el simulador avanzado.");
-    if(region==="cantabria"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)throw new Error("Cantabria: para comprar una participación necesitamos el valor fiscal total del 100 % del inmueble para aplicar correctamente el límite de 300.000 €.");
+    if(region==="cantabria"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)throw new Error("Cantabria: la calculadora gratuita solo estima adquisiciones del 100 % de la vivienda. Para comprar una participación, utiliza el simulador Premium e introduce el valor fiscal total del inmueble.");
     const propertyValue=declaredPropertyValue>0?declaredPropertyValue:base;
     if(propertyValue+0.01<base)throw new Error("El valor total del inmueble no puede ser inferior a la base imponible de tu participación.");
     const use=$("house-use")?.value||"other";
