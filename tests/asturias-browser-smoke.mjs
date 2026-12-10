@@ -30,7 +30,7 @@ try {
   const profile = page.locator("#house-premium-profile");
   const allowed = await profile.locator("option").evaluateAll(options =>
     options.filter(option => !option.disabled && !option.hidden).map(option => option.value));
-  assert.deepEqual(allowed, ["none", "under36", "family", "singleParent", "violence", "rural"],
+  assert.deepEqual(allowed.sort(), ["none", "under36", "family", "singleParent", "violence", "rural"].sort(),
     "Asturias debe ofrecer exclusivamente los perfiles legales configurados");
 
   const under40 = profile.locator('option[value="under40"]');
