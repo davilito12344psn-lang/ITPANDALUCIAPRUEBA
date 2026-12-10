@@ -454,3 +454,12 @@ Estos valores son recuentos de commits observados, no números de versión funci
 Se crea `docs/MANIFIESTO-VERSIONES-MOTORES.json` (código `VER-MANIFEST-001`) como registro estructurado inicial de los 22 códigos canónicos. Incluye rutas conocidas, recuentos históricos observados, estado de línea base y reglas de versionado. Los motores sin reconstrucción histórica quedan marcados expresamente como pendientes; los tres monitores conservan estado de procedencia pendiente.
 
 El manifiesto está validado como JSON. El campo de versión funcional permanece sin asignar y la automatización se declara `DISABLED_PENDING_COMPONENT_OWNERSHIP_AND_DRY_RUN`: es una estructura preparada para el futuro, no un workflow activado ni un cambio de código funcional.
+
+
+## 28. Mapa de propiedad de componentes
+
+Se crea `docs/MAPA-PROPIEDAD-COMPONENTES-MOTORES.md` (código `ARC-OWN-001`) a partir del árbol de 186 rutas de archivo de `main`. El documento asigna rutas conocidas a motores fiscales, servicios jurídicos y transversales; separa componentes auxiliares de motores de cálculo; y marca páginas mixtas, servicios sin código canónico y monitores desplegados sin procedencia como pendientes.
+
+La propiedad es preliminar y se debe resolver a nivel de componente/función cuando una página o archivo contenga varias responsabilidades. No se han cambiado nombres técnicos ni código funcional.
+
+La reconstrucción histórica ampliada está en `docs/RECONSTRUCCION-HISTORIAL-ACTUALIZACIONES-MOTORES.md`; el manifiesto estructurado está en `docs/MANIFIESTO-VERSIONES-MOTORES.json`.
