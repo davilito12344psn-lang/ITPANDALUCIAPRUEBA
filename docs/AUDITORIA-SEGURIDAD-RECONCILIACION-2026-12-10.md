@@ -447,7 +447,7 @@ Se inspeccionó el cliente `asistente-ia.js` de `main` (blob `5d5830730ef3f02767
 
 ### 11.18 Estado de entorno y trazabilidad tras esta revisión
 
-- La consulta de ramas de desarrollo del proyecto Supabase `mlfdqdroqtzptfjbgbjt` devuelve una lista vacía. No hay una rama de desarrollo Supabase disponible que pueda identificarse como STAGING; las pruebas dinámicas siguen bloqueadas.
+- La consulta de ramas de desarrollo del proyecto de producción `mlfdqdroqtzptfjbgbjt` devuelve una lista vacía. Una consulta posterior del inventario de proyectos identificó un segundo proyecto activo llamado `ITP-ANDALUCIA-STAGING-ISD` (`yfshrpzfvmrrpwscjhjz`), en `eu-west-3`, sin migraciones registradas ni Edge Functions desplegadas. Es un entorno separado y aparentemente vacío, pero su nombre indica que podría estar reservado a pruebas de ISD; no se ha reutilizado para el asistente sin confirmar que no interfiera con ese trabajo.
 - La PR 75 continúa abierta, en borrador, sin fusionar y con un único archivo documental modificado. En la última consulta de GitHub, el diff reflejaba 455 líneas añadidas.
 - En la instantánea de comparación tomada el 10/12/2026 a las 08:54 UTC, la rama de auditoría figuraba `diverged`, 19 commits por delante y 17 por detrás de `main`, con base común `fba7fa278e932db297af41336b1c667bdbc813df`. El número puede cambiar si `main` avanza; no debe interpretarse como fallo de la auditoría.
 - La consulta de ejecuciones de GitHub Actions asociadas al commit documental consultado no devolvió todavía workflows de tipo `pull_request`. No se atribuye un resultado CI a ese commit hasta que aparezca una ejecución verificable.
@@ -471,8 +471,8 @@ Se preparó una implementación aislada en la rama `security/assistant-hardening
 **Estado de validación:** código y migración escritos en GitHub; no se ha aplicado el SQL ni desplegado la función. La PR #92 está abierta en borrador, con 5 archivos (workflow, Edge Function, helper, tests y migración). La rama se creó desde el commit `1d5b4443825f041426e877957925c07e93d5eada`; `main` avanzó después con 9 commits en archivos ajenos a esta implementación. La última comparación informa `diverged` (9 ahead / 9 behind), sin cambios solapados en los archivos revisados. GitHub informa que la PR es mergeable, aunque su estado de comprobaciones figura inestable; no se rebasó la rama.
 
 La consulta de ejecuciones de Actions no devuelve todavía una ejecución asociada a la PR. Deno no está instalado en el entorno de revisión, por lo que los tests aún no se han ejecutado. La revisión de SQL es estática; no se ha ejecutado contra PostgreSQL. **La PR debe permanecer en borrador y no fusionarse ni desplegarse** hasta:
-1. Crear/identificar STAGING independiente.
-2. Validar sintaxis y permisos de migración, RPC y RLS.
+1. Confirmar si el proyecto separado `ITP-ANDALUCIA-STAGING-ISD` puede reutilizarse para pruebas del asistente o si debe permanecer reservado a ISD.
+2. Validar sintaxis y permisos de migración, RPC y RLS en un STAGING autorizado.
 3. Confirmar que el proxy aporta `cf-connecting-ip` real.
 4. Ejecutar tests Deno y pruebas dinámicas de límites concurrentes, fallo de RPC, abuso y fallback.
 5. Ajustar límites según tráfico legítimo y gasto observado.
