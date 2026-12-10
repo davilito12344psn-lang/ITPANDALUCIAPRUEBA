@@ -353,3 +353,14 @@ El módulo actual `sucesiones-donaciones.js` y la Edge Function `premium-isd-cal
 **Estado:** normativa primaria contrastada; implementación Cantabria de ISD todavía pendiente. No presentar el módulo actual como válido para Cantabria.
 
 Fuente primaria: BOE, Decreto Legislativo 62/2008, texto consolidado actualizado 30/04/2026, artículos 5 a 8: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20260430&tn=0 (líneas 505–627).
+
+
+## 22. Evidencia de validación técnica tras los cambios de vivienda (10/12/2026)
+- Suite de regresión de vivienda ejecutada en GitHub Actions sobre el commit `ac4f143658f7c3b83539586c3f06a92a51918d26`: **15 passed / 0 failed**. Incluye la tarifa 7 %/9 % solo para vivienda habitual, umbral de 300.000 € sobre valor íntegro, prorrateo de cuota a participación, 3 % por discapacidad ≥65 % y umbral especial de copropiedad.
+- Type-check de `supabase/functions/premium-itp-housing-calculate/index.ts`: **SUCCESS** en el flujo `Aragón housing validation` del mismo commit.
+- Auditoría estática de seguridad y comprobación de rechazo de llamadas no autenticadas: **SUCCESS** en el flujo `Security audit` del mismo commit.
+- Pruebas de vehículo Premium Cantabria: la batería `ITP Vehículos Premium` ya había finalizado **SUCCESS** en la revisión anterior; los cambios recientes de este bloque no alteran ese motor.
+- CodeQL: ejecución asociada al commit más reciente en cola/pendiente; no hay resultado verde confirmado en el momento de esta anotación.
+- Despliegue de GitHub Pages: pendiente de completar el workflow; la validación del motor servidor no equivale a comprobar visualmente el sitio publicado.
+
+**Estado de ITP vivienda Cantabria:** motor actualizado y pruebas automatizadas específicas superadas; no se declara finalizado porque el control del umbral de usufructo es una confirmación introducida por el usuario y todavía requiere verificación documental/datos estructurados; además, faltan pruebas manuales de sede ACAT, contraste de todos los tipos y requisitos, y revisión integral del expediente.
