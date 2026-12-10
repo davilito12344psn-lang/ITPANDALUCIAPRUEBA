@@ -1091,3 +1091,24 @@ La ejecución **117** del workflow `ISD isolated tests` ha finalizado correctame
 Este run incluye los cambios de lógica del motor gratuito y Premium, pruebas de discapacidad y cambios de HTML/CSS de la interfaz. El posterior trabajo de documentación de los apartados 48–50 no modifica código ejecutable.
 
 **Estado actualizado:** implementación de discapacidad y ajustes de interfaz superan el CI automatizado. Continúan pendientes las pruebas de navegador/DOM y las pruebas de integración autenticadas contra Edge Function en entorno de pruebas. No se ha desplegado ni fusionado.
+
+
+## 52. Base técnica para asignar bienes concretos a herederos
+
+Se ha añadido en `inheritance-rules.ts` una función pura `allocateAssetValueByBeneficiary` que:
+- Distribuye el valor en céntimos de un bien atribuible al causante entre los herederos que lo reciben.
+- Exige referencias internas válidas y únicas.
+- Exige que las participaciones asignadas al bien sumen exactamente el 100%.
+- Rechaza porcentajes nulos, negativos o superiores al 100%, así como referencias duplicadas.
+- Utiliza el método de mayores restos para repartir los céntimos sin pérdida ni duplicación.
+- Admite hasta 50 herederos por bien.
+
+Se han añadido pruebas para conservación exacta del valor y rechazo de asignaciones inválidas.
+
+**Límite importante:** esta función es una base técnica aislada; todavía no está conectada al formulario de inventario, al reparto global ni al cálculo de reducciones. No habilita aún vivienda habitual, empresa familiar ni participaciones. Su finalidad es preparar una asignación verificable por bien y por heredero, necesaria para no duplicar beneficios fiscales entre coherederos.
+
+Archivos:
+- `supabase/functions/premium-isd-calculate/inheritance-rules.ts`
+- `supabase/functions/premium-isd-calculate/inheritance-rules_test.ts`
+
+**Estado:** implementación aislada realizada; ejecución CI 119 pendiente. No se ha desplegado.
