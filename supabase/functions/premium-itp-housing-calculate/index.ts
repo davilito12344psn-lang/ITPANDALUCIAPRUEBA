@@ -92,8 +92,10 @@ function calc(x:Record<string,unknown>){
   if(canarias35bis)throw new Error("Canarias: la operación puede encajar en las bonificaciones especiales del artículo 35 bis (dación en pago, arrendamiento con opción o recompra). Requiere revisión documental y no se calculará como una compraventa ordinaria.");
   if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
   if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
-  if(!Number.isFinite(canariasIncome)||canariasIncome< -1||canariasIncome>1e9)throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
-  if(!Number.isFinite(canariasSavingsIncome)||canariasSavingsIncome< -1||canariasSavingsIncome>1e9)throw new Error("Canarias: introduce una base imponible del ahorro válida del IRPF del período anterior al devengo.");
+  if(!Number.isInteger(age)||age<0||age>120)throw new Error("Canarias: la edad debe expresarse en años completos, entre 0 y 120.");
+  if(canariasNoHome&&canariasPriorHomeSold)throw new Error("Canarias: no puedes declarar simultáneamente que no eres titular de otra vivienda y que transmitirás una vivienda anterior.");
+  if(!Number.isFinite(canariasIncome)||(canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)))throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
+  if(!Number.isFinite(canariasSavingsIncome)||(canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)))throw new Error("Canarias: introduce una base imponible del ahorro válida del IRPF del período anterior al devengo.");
   const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold);
   const canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000;
   if(canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
