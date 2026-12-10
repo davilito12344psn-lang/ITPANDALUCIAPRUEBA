@@ -1,0 +1,29 @@
+name: Modelo 303 validation
+
+on:
+  pull_request:
+    paths:
+      - "calculadora-303.html"
+      - "calculadora-303-free-preview.js"
+      - "calculadora-303-server.js"
+      - "calculadora-303-ui.js"
+      - "supabase/functions/premium-modelo303-calculate/index.ts"
+      - ".github/workflows/modelo303-check.yml"
+
+jobs:
+  syntax-and-types:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Edge Function TypeScript
+        run: deno check supabase/functions/premium-modelo303-calculate/index.ts
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check calculadora-303-free-preview.js
+          node --check calculadora-303-server.js
+          node --check calculadora-303-ui.js
