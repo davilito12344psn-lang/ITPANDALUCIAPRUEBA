@@ -33,17 +33,17 @@ Deno.serve(async(req:Request)=>{
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
    const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
-   if(household>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
-   if(exemptions>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
-   if(legacies>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
-    if(insurance>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
+   if(household>0n)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
+   if(exemptions>0n)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
+   if(legacies>0n)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
+    if(insurance>0n)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
    if(share>10000n)throw new Error("La participación no puede superar el 100%.");
    const estateRaw=assets+household+added-charges-debts-expenses-exemptions;
    estateBeforeLegacies=estateRaw>0n?estateRaw:0n;
    mass=estateBeforeLegacies>legacies?estateBeforeLegacies-legacies:0n;
    individual=divRound(mass*share,10000n);base=individual;
-   reduction=group==="I"||group==="II"?1000000:group==="III"?10000:0;
-   model="Modelos 660 y 650";reason="Masa hereditaria neta, participación individual y seguros de vida; reducción ordinaria por parentesco.";
+   reduction=group==="I"||group==="II"?100000000n:group==="III"?1000000n:0n;
+   model="Modelos 660 y 650";reason="Masa hereditaria neta y participación individual; los seguros de vida se liquidan separadamente.";
   }else{
    const gift=n(x.giftValue,"valor de la donación"),giftCharges=n(x.giftCharges,"cargas y deudas asumidas");
    const giftNet=gift-giftCharges;base=giftNet>0n?giftNet:0n;if(base<=0n)throw new Error("La base imponible de la donación debe ser positiva.");
