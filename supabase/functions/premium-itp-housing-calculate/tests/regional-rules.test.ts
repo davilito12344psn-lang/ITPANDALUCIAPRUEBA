@@ -145,18 +145,18 @@ Deno.test("Castilla-La Mancha: tipos reducidos 2026 y requisitos de cada supuest
   assert(engine.includes('tax=base*.03'), "La primera vivienda habitual de todos los adquirentes menores de 36 años puede aplicar el 3 %.");
   assert(engine.includes('propertyValue<=240000') && engine.includes('mortgagePercent>50') && engine.includes('qualifiedLender'), "Deben validarse el límite de 240.000 €, hipoteca superior al 50 % y entidad habilitada.");
   assert(engine.includes('date>="2026-03-31"'), "La nueva redacción solo se aplica a devengos desde el 31-03-2026.");
-  assert(engine.includes('clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue)'), "Con referencia se exige valor declarado suficiente; sin referencia se comprueba la tasación sobre el valor total del inmueble.");
+  assert(engine.includes('clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)'), "Con referencia se exige valor declarado suficiente; sin referencia se comprueba la tasación sobre el valor total del inmueble.");
 });
 
 Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se exigen en el servidor", () => {
   assert(engine.includes("clmNoPriorHabitualHome") && engine.includes("clmResidenceCommitment"), "Deben confirmarse primera vivienda habitual y compromiso de ocupación/permanencia.");
   assert(engine.includes("clmAnnexesStatus") && client.includes("clmAnnexesStatus:") && html.includes('id="house-premium-clm-annexes-status"'), "Las operaciones con anejos o sin declaración expresa deben derivarse a revisión hasta separar correctamente sus bases y tipos.");
-  assert(engine.includes('if(clmCommon&&clmAnnexesStatus!=="none")throw new Error'), "La revisión por anejos solo debe bloquear la aplicación de un tipo reducido cuando se cumplen los demás requisitos.");
-  assert(html.includes("El límite de 240.000 € se comprueba sobre el valor íntegro del 100 % de la vivienda") && html.includes("introduce también la tasación del 100 % de la vivienda"), "El formulario debe distinguir el valor íntegro del inmueble y la tasación íntegra en CLM.");
-  assert(engine.includes("if(clmOldestBuyerAge>0&&clmOldestBuyerAge<36)"), "El 3 % debe aplicarse cuando todos los adquirentes sean menores de 36, aunque se haya seleccionado otra circunstancia personal.");
+  assert(engine.includes('if(use==="habitual"&&firstHome){if(clmAnnexesStatus!=="none")throw new Error'), "La revisión por anejos solo debe bloquear la aplicación de un tipo reducido cuando se cumplen los demás requisitos.");
+  assert(html.includes("El límite de 240.000 € se comprueba sobre el valor íntegro del 100 % de la vivienda") && html.includes("valor declarado de la participación debe ser igual o superior a la tasación hipotecaria proporcional"), "El formulario debe distinguir el valor íntegro del inmueble y la tasación íntegra en CLM.");
+  assert(engine.includes("const clmYoung=clmOldestBuyerAge>0&&clmOldestBuyerAge<36"), "El 3 % debe aplicarse cuando todos los adquirentes sean menores de 36, aunque se haya seleccionado otra circunstancia personal.");
   assert(engine.includes("Number.isInteger(clmOldestBuyerAge)") && engine.includes('["none","disability65","family","singleParent"].includes(clmPersonalBenefitType)'), "El servidor debe validar la edad entera y el tipo personal seleccionado.");
   assert(html.includes("este dato sustituye al campo genérico de edad"), "El formulario debe indicar qué campo de edad usa la regla CLM.");
-  assert(engine.includes('&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&'), "Los requisitos de primera vivienda y residencia deben cumplirse conjuntamente.");
+  assert(engine.includes('&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment&&'), "Los requisitos de primera vivienda y residencia deben cumplirse conjuntamente.");
   assert(engine.includes("clmAllBuyersPersonalBenefit") && engine.includes("clmOldestBuyerAge"), "Los beneficios personales requieren confirmación para todos los compradores.");
   assert(engine.includes('clmPersonalBenefitType==="family"') && client.includes("clmPersonalBenefitType:") && html.includes('id="house-premium-clm-personal-benefit-type"') && html.includes('id="house-premium-clm-oldest-buyer-age"'), "El beneficio personal del 5 % debe seleccionarse en el bloque autonómico CLM, sin depender del selector genérico de otras CCAA.");
   assert(client.includes('if(field)field.checked=false;') && client.includes('house-premium-clm-family-title'), "Al cambiar el beneficio personal, el formulario debe borrar las acreditaciones anteriores para evitar confirmaciones residuales.");
@@ -173,11 +173,11 @@ Deno.test("Castilla-La Mancha: la estructura HTML de los nuevos controles está 
 });
 
 Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
-  assert(engine.includes('if(clmCommon&&clmRuralStatus!=="no")throw new Error'), "Los casos rurales o no verificados solo deben bloquear el tipo reducido cuando reúnen el resto de requisitos.");
+  assert(engine.includes("resolveClmRuralRate(clmPropertyProvince,clmPropertyMunicipality,clmPropertyLocality)"), "Los casos rurales o no verificados solo deben bloquear el tipo reducido cuando reúnen el resto de requisitos.");
   assert(client.includes("clmRuralStatus:") && html.includes('id="house-premium-clm-rural-status"'), "El formulario debe enviar la declaración de clasificación rural CLM.");
   assert(engine.includes('date<"2026-03-31"&&use==="habitual"&&firstHome'), "Los devengos anteriores a la reforma deben derivarse a revisión histórica.");
   assert(engine.includes("propertyValue<=180000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "El bloqueo histórico debe reconocer el antiguo límite de 180.000 € y las condiciones hipotecarias previas.");
-  assert(html.includes("si el municipio es rural o no puedes verificarlo, el cálculo reducido se deriva a revisión"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
+  assert(html.includes("El tipo rural (5 %, 4 % o 3 %) se determina exclusivamente con el campo oficial F10"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
 });
 
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
