@@ -140,7 +140,8 @@ Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el b
   assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
   assert(engine.includes("if(canariasFivePercentPossible&&firstHome&&age>0&&age<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
 });
-\nDeno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
+
+Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
   assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales deben bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
