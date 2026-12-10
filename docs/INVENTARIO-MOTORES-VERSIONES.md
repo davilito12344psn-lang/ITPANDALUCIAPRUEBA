@@ -438,3 +438,12 @@ La versión inicial `.1` solo se asignará tras conciliar la línea base real. H
 **Automatización prevista:** el mecanismo deberá usar un manifiesto versionado de propiedad de componentes, clasificar cambios funcionales, calcular el incremento de forma idempotente, actualizar el registro y guardar commit, motivo y pruebas. No se activará un incremento automático por cualquier modificación de archivo: primero debe cerrarse la correspondencia componente → motor y probarse el mecanismo para evitar asignaciones erróneas o dobles incrementos. Hasta entonces, el versionado será controlado y documentado, sin tocar código funcional ni despliegues.
 
 Se mantienen separados: versión funcional, versión normativa/ejercicio, SHA técnico, identificador de despliegue y revisión documental.
+
+
+## 26. Reconstrucción histórica de actualizaciones por motor
+
+Se ha incorporado el informe `docs/RECONSTRUCCION-HISTORIAL-ACTUALIZACIONES-MOTORES.md` (código `VER-HIST-001`). Contiene los recuentos de commits distintos que tocaron las rutas conocidas de cada motor, deduplicados dentro de cada motor, el periodo observado, el método y sus límites.
+
+**Resultado principal:** ITP vehículos 38; ITP vivienda 249; IRPF Modelo 100 11; IVA Modelo 303 11; IRPF Modelo 130 7; Modelo 202 10; IVA simplificado/módulos 7; Sociedades/Modelo 200 17; Sucesiones y Donaciones 20; Extranjería 44.
+
+Estos valores son recuentos de commits observados, no números de versión funcional. Antes de asignar el sufijo `.N` se deben agrupar commits por entregas funcionales y separar correcciones, interfaz, seguridad, mantenimiento y documentación. Los motores transversales y monitores quedan pendientes de reconstrucción.
