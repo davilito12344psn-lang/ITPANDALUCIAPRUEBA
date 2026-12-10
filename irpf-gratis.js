@@ -22,19 +22,20 @@ const regional={
 "Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.265],[100000,.275],[150000,.285],[200000,.295],[Infinity,.295]]
 };
 const regionalMinimum={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105};
+const round2=value=>Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;
 const progressive=(base,scale)=>{let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;};
-const reduction=rnt=>rnt<=14852?7302:rnt<=17673.52?7302-1.75*(rnt-14852):rnt<19747.5?2364.34-1.14*(rnt-17673.52):0;
+const reduction=rnt=>rnt<=14852?7302:rnt<=17673.52?round2(7302-1.75*(rnt-14852)):rnt<19747.5?round2(2364.34-1.14*(rnt-17673.52)):0;
 calc.addEventListener("click",()=>{
  const community=$("free-irpf-community").value;
  if(!community||!regional[community]){alert("Selecciona tu comunidad autónoma.");return;}
  if(!$("free-irpf-scope-confirm").checked){alert("Confirma que tu situación coincide con el alcance del simulador.");return;}
  const salary=Number($("free-irpf-salary").value),ss=Number($("free-irpf-ss").value),withheld=Number($("free-irpf-withheld").value),age=Number($("free-irpf-age").value);
  if([salary,ss,withheld,age].some(v=>!Number.isFinite(v)||v<0)||salary<=0||ss>salary||!Number.isInteger(age)||age<18||age>64){alert("Introduce datos válidos. El simulador solo cubre edades de 18 a 64 años y cotizaciones que no superen el salario.");return;}
- const rnt=salary-ss,expenses=Math.min(2000,rnt),net=Math.max(0,rnt-expenses),workReduction=reduction(rnt),taxable=Math.max(0,net-workReduction);
+ const rnt=round2(salary-ss),expenses=round2(Math.min(2000,rnt)),net=round2(Math.max(0,rnt-expenses)),workReduction=reduction(rnt),taxable=round2(Math.max(0,net-workReduction));
  const stateMinimum=Math.min(5550,taxable),regionMinimum=Math.min(regionalMinimum[community],taxable);
- const stateQuota=Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state));
- const regionalQuota=Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community]));
- const gross=stateQuota+regionalQuota,balance=gross-withheld,box=$("free-irpf-result");
+ const stateQuota=round2(Math.max(0,progressive(taxable,state)-progressive(stateMinimum,state)));
+ const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
+ const gross=round2(stateQuota+regionalQuota),balance=round2(gross-withheld),box=$("free-irpf-result");
  box.replaceChildren();
  const lines=[["Comunidad autónoma",community],["Rendimiento íntegro del trabajo",money(salary)],["Seguridad Social", "−"+money(ss)],["Otros gastos deducibles aplicados", "−"+money(expenses)],["Reducción por rendimientos del trabajo", "−"+money(workReduction)],["Base liquidable general utilizada",money(taxable)],["Cuota íntegra estatal",money(stateQuota)],["Cuota íntegra autonómica",money(regionalQuota)],["Cuota íntegra general estimada",money(gross)],["Retenciones soportadas","−"+money(withheld)],["Resultado orientativo",money(Math.abs(balance))+" "+(balance>=0?"a ingresar":"a devolver")]];
  for(const [label,value] of lines){const p=document.createElement("p");p.textContent=label+": "+value;box.append(p);}
