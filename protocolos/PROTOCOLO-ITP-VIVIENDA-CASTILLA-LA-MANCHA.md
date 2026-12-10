@@ -69,7 +69,7 @@ La clasificación de IRPF no se debe trasladar sin comprobación al beneficio de
 
 Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos reducidos y la base imponible cuando se adquieren garajes y trasteros conjuntamente o mediante contratos separados.
 
-**Estado de implementación:** las operaciones con anejos o contratos separados se derivan a revisión. No se aplicará automáticamente el tipo reducido a la base conjunta hasta incorporar y probar el criterio íntegro de esas consultas y separar, cuando proceda, la base y el tipo de cada elemento.
+**Estado de implementación:** el formulario exige declarar si existen anejos. Si se incluyen anejos o contratos separados, la operación se deriva a revisión. No se aplicará automáticamente el tipo reducido a la base conjunta hasta incorporar y probar el criterio íntegro de esas consultas y separar, cuando proceda, la base y el tipo de cada elemento.
 
 ## 9. Valoración y base imponible
 
