@@ -8,34 +8,41 @@ const MAX_BODY_BYTES = 4096;
 const SELECT_FIELDS = "id,brand,model_type,commercial_start,commercial_end,engine_cc,cylinders,engine_type,power_kw,cvf,power_cv,value_eur,source_reference";
 
 function reply(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: {
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": SITE_ORIGIN,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-    "Access-Control-Max-Age": "600",
-    "Vary": "Origin",
-    "Cache-Control": "no-store, max-age=0",
-    "Pragma": "no-cache",
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "DENY",
-    "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
-  }});
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": SITE_ORIGIN,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+      "Access-Control-Max-Age": "600",
+      "Vary": "Origin",
+      "Cache-Control": "no-store, max-age=0",
+      "Pragma": "no-cache",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    },
+  });
 }
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (origin && origin !== SITE_ORIGIN) return reply({ error: "Origin not allowed" }, 403);
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: {
-    "Access-Control-Allow-Origin": SITE_ORIGIN,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-    "Access-Control-Max-Age": "600",
-    "Vary": "Origin",
-  }});
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": SITE_ORIGIN,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+      "Access-Control-Max-Age": "600",
+      "Vary": "Origin",
+    }});
+  }
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !SUPABASE_SERVICE_ROLE_KEY) return reply({ error: "Backend configuration unavailable" }, 503);
+  if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
+    return reply({ error: "Backend configuration unavailable" }, 503);
+  }
   const length = Number(req.headers.get("content-length") ?? "0");
   if (length > MAX_BODY_BYTES) return reply({ error: "Request too large" }, 413);
   const authorization = req.headers.get("authorization") ?? "";
@@ -48,13 +55,16 @@ Deno.serve(async (req: Request) => {
   });
   const { data: userResult, error: authError } = await authClient.auth.getUser(token);
   if (authError || !userResult.user) return reply({ error: "Invalid session" }, 401);
-  const { data: profile, error: profileError } = await authClient.from("perfiles")
-    .select("nivel, es_admin").eq("id", userResult.user.id).maybeSingle();
+
+  const { data: profile, error: profileError } = await authClient
+    .from("perfiles").select("nivel, es_admin").eq("id", userResult.user.id).maybeSingle();
   if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
   if (profile.nivel !== "premium" && profile.es_admin !== true) return reply({ error: "Premium subscription required" }, 403);
   if (profile.es_admin === true) {
     const { data: assurance, error: assuranceError } = await authClient.auth.mfa.getAuthenticatorAssuranceLevel(token);
-    if (assuranceError || assurance?.currentLevel !== "aal2") return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
+    if (assuranceError || assurance?.currentLevel !== "aal2") {
+      return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
+    }
   }
 
   let input: Record<string, unknown>;
@@ -82,7 +92,9 @@ Deno.serve(async (req: Request) => {
 
   const brand = typeof input.brand === "string" ? input.brand.trim() : "";
   const model = typeof input.model === "string" ? input.model.trim() : "";
-  if (!brand || !model || brand.length > 100 || model.length > 140) return reply({ error: "Selecciona una marca y un modelo válidos." }, 400);
+  if (!brand || !model || brand.length > 100 || model.length > 140) {
+    return reply({ error: "Selecciona una marca y un modelo válidos." }, 400);
+  }
   const numericFilter = (value: unknown, max: number, field: string): number | null => {
     if (value === undefined || value === null || value === "" || value === 0) return null;
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > max) throw new Error("Filtro técnico no válido: " + field);
@@ -107,15 +119,24 @@ Deno.serve(async (req: Request) => {
   if (engineCc !== null) query = query.eq("engine_cc", engineCc);
   if (engineKw !== null) query = query.eq("power_kw", engineKw);
   if (cvf !== null) query = query.eq("cvf", cvf);
+
   const { data, error, count } = await query.order("model_type", { ascending: true }).limit(50);
   if (error) return reply({ error: "No se pudo consultar el catálogo oficial.", detail: error.message }, 500);
 
   const results = (data ?? []).map((row: Record<string, unknown>) => ({
-    id: row.id, brand: row.brand, modelType: row.model_type,
-    commercialStart: row.commercial_start, commercialEnd: row.commercial_end,
-    engineCc: row.engine_cc, cylinders: row.cylinders, engineType: row.engine_type,
-    powerKw: row.power_kw, cvf: row.cvf, powerCv: row.power_cv,
-    value2026: row.value_eur, sourceReference: row.source_reference,
+    id: row.id,
+    brand: row.brand,
+    modelType: row.model_type,
+    commercialStart: row.commercial_start,
+    commercialEnd: row.commercial_end,
+    engineCc: row.engine_cc,
+    cylinders: row.cylinders,
+    engineType: row.engine_type,
+    powerKw: row.power_kw,
+    cvf: row.cvf,
+    powerCv: row.power_cv,
+    value2026: row.value_eur,
+    sourceReference: row.source_reference,
   }));
   return reply({
     status: "ok",
