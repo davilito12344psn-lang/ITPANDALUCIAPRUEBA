@@ -368,7 +368,7 @@
       "name": "Castilla-La Mancha",
       "generalRate": 0.06,
       "legalBasis": "Ley 8/2013, art. 20",
-      "source": "https://www.boe.es/eli/es-cm/l/2013/11/21/8/con/20210512",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=0",
       "rules": []
     },
     {
@@ -419,8 +419,8 @@
       "code": "extremadura",
       "name": "Extremadura",
       "generalRate": 0.06,
-      "legalBasis": "Decreto Legislativo 1/2018, art. 45",
-      "source": "https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",
+      "legalBasis": "Decreto Legislativo 1/2018, art. 37 (tipo general 6 %) y art. 45 (tipo reducido 4 % para vehículos comerciales e industriales ligeros afectos a actividad).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159&p=20260804&tn=1",
       "rules": [
         {
           "id": "EX-LIGHT-COMMERCIAL-ECONOMIC",
@@ -434,8 +434,8 @@
       "code": "galicia",
       "name": "Galicia",
       "generalRate": 0.08,
-      "legalBasis": "Decreto Legislativo 1/2011, art. 14, apartado Seis",
-      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",
+      "legalBasis": "Decreto Legislativo 1/2011, art. 14 Uno.2 (tipo general 8 %) y apartado Seis (tipos específicos de transporte terrestre usado y cero emisiones).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",
       "rules": [
         {
           "id": "GA-ZERO-EMISSION",
