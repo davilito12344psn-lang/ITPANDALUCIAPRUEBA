@@ -575,3 +575,34 @@ Se consultó el catálogo `storage.buckets` del proyecto `ITP-ANDALUCIA-STAGING-
 Por tanto, no es posible ejecutar todavía en este proyecto STAGING pruebas dinámicas de subida, descarga, políticas por propietario ni aislamiento cruzado de documentos. Esto no demuestra que Storage de producción esté vacío ni cambia los hallazgos previos sobre sus dos buckets privados. Tampoco se crearon buckets de prueba, porque ello supondría modificar la configuración de Storage y no es necesario para esta comprobación inicial.
 
 **Pendiente:** disponer de un entorno de pruebas de Storage autorizado y de dos identidades sintéticas independientes antes de probar aislamiento entre usuarios. No se consultaron ni mostraron documentos, nombres de usuario, tokens ni datos personales.
+
+
+### 11.25 Reconciliación posterior: el asistente de STAGING vuelve a cambiar a v5
+
+En una nueva consulta de solo lectura al proyecto STAGING `yfshrpzfvmrrpwscjhjz`, la Edge Function `itprf-site-assistant` figura **ACTIVE v5**, con SHA-256 `2b236891a531141dbe071538006f7360d5ea937751fa6f2bf2a94617d4932465`. El contenido recuperado coincide con el hash publicado por el inventario remoto. Esta versión es distinta de v2 y v4 documentadas anteriormente. No se ejecutó ningún despliegue de esta función en esta intervención después de v2; el cambio no se atribuye a esta auditoría.
+
+Se inspeccionó el código v5 y se contrastó con `main`, la rama `security/assistant-hardening-20261210` (PR #92), y las ramas de endurecimiento consultadas `security/assistant-and-activity-request-hardening-current` y `security/assistant-request-hardening`. No se localizó una copia idéntica de v5 en esas referencias examinadas. Esto no demuestra que no exista en otra rama, repositorio o historial; su procedencia sigue pendiente de confirmación.
+
+**Mejoras observadas respecto a v4:**
+- La IP se transforma mediante HMAC-SHA256 usando una clave server-side, en lugar de SHA-256 directo.
+- Se elimina `x-forwarded-for`; se usa `cf-connecting-ip` y, como alternativa, `x-real-ip`.
+- El cuerpo se lee por stream y se rechaza al superar 20.000 bytes; el control no depende exclusivamente de `Content-Length`.
+- El limitador es persistente en PostgreSQL y falla cerrado si no puede consultar la RPC.
+- La llamada al proveedor tiene timeout de 20 segundos.
+
+**Riesgos y diferencias aún pendientes:**
+- El límite es únicamente 8 solicitudes por identificador y ventana de 60 segundos. No se observan cuotas globales de 40/minuto ni 500/día de PR #92.
+- La función usa `SERVICE_ROLE_KEY` como secreto HMAC. No se expone el valor, pero se recomienda separar el secreto de seudonimización de la credencial privilegiada y permitir su rotación independiente.
+- La alternativa `x-real-ip` requiere verificar que el proxy la sobrescribe y que no puede ser suministrada por el cliente. No se realizó una llamada HTTP a v5 para comprobarlo.
+- La respuesta del proveedor se procesa con `upstream.json()` sin límite explícito de bytes. El timeout no sustituye un límite de tamaño de respuesta.
+- No se observa límite global de concurrencia ni presupuesto global de consumo.
+- `verify_jwt=false`; Origin y publishable key restringen el uso casual desde navegador, pero no identifican ni autentican individualmente a cada persona.
+- El código incluye FAQ locales y aviso de revisión humana solo en las ramas Git de endurecimiento examinadas, pero la v5 recuperada no contiene esos bloques de fallback local; la equivalencia funcional con la versión de producción no está demostrada.
+
+**RPC y base de datos de v5:** `public.consume_site_assistant_rate_limit(text,integer,integer)` es `SECURITY DEFINER`, propiedad de `postgres`, con `search_path` vacío. Su implementación hace un `INSERT ... ON CONFLICT DO UPDATE` por hash de IP y ventana; valida formato del hash y rangos de parámetros, y devuelve si el contador está dentro del límite. La tabla `engine_control.site_assistant_rate_limits` tiene RLS activado, sin políticas explícitas, y concede privilegios de tabla observados a `postgres` y `service_role`. Las pruebas de privilegios efectivos devolvieron EXECUTE=false para `anon` y `authenticated`, EXECUTE=true para `service_role`; SELECT de tabla false para `anon` y `authenticated`, true para `service_role`. No se modificaron RPC, tabla, RLS ni ACL.
+
+**Acciones:** no se llamó al endpoint, no se invocó OpenAI, no se leyeron ni modificaron secretos y no se desplegó ninguna función. Se mantiene la v5 intacta mientras se solicita conciliación de procedencia con el responsable de ISD.
+
+### 11.26 Revalidación del inventario de Edge Functions en STAGING
+
+La lista remota más reciente del mismo proyecto STAGING devuelve siete funciones ACTIVE, frente a las tres que figuraban en una inspección anterior. Además de `itprf-site-assistant` v5, aparecen `official-tax-pages-monitor`, `engine-registry` v4, `legal-normative-monitor`, `plan-requests-submit`, `boe-modelo303-monitor` y `premium-isd-calculate` v5. Las versiones y hashes actuales difieren de algunos inventarios previos. No se modificó ninguna de estas funciones ni se intentó reconciliar o desplegar las funciones ISD. Esta variación debe tratarse como cambio remoto no atribuido hasta contrastar con el responsable y el registro de despliegues.
