@@ -29,6 +29,7 @@ const defaults = {
   canariasPriorHomeSold: false,
   canariasMinimumFamily: 0,
   canariasIncome: -1,
+  canariasSavingsIncome: -1,
   canariasFamilyExtra: 0,
   canariasFamilyTitle: false,
   canariasVpoCertificate: false,
@@ -83,7 +84,7 @@ Deno.test("Canarias: familia numerosa al 1 % y umbral con hijos adicionales", ()
 Deno.test("Canarias: discapacidad ≥65 % y familia monoparental al 1 %", () => {
   const disability = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "disability65", canariasDisabilityProof: true, canariasMinimumFamily: 2, canariasIncome: 60105 });
   near(disability.tax, 9375, "Discapacidad con límite de renta incrementado");
-  const singleParent = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "singleParent", canariasSingleParentTitle: true, canariasMinimumFamily: 2, canariasIncome: 60105 });
+  const singleParent = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "singleParent", canariasSingleParentTitle: true, canariasMinimumFamily: 2, canariasIncome: 60105, canariasNoHome: false, canariasPriorHomeSold: false });
   near(singleParent.tax, 9375, "Familia monoparental con límite de renta incrementado");
 });
 
@@ -95,18 +96,20 @@ Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", 
 });
 
 Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de otro inmueble", () => {
-  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455 });
+  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 6455 });
   near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
-  const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 46455 });
+  const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 40000, canariasSavingsIncome: 6455 });
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
-  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, age: 41, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455 });
+  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, age: 41, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 6455 });
   near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
-  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 6455.01 });
   near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
+  assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar base del ahorro para el límite de renta del art. 35.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
+  assert(client.includes('canariasSavingsIncome: Number($("house-premium-canarias-savings-income").value || -1)'), "El cliente debe enviar la base del ahorro.");
 });
 
 Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
@@ -125,5 +128,6 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
   assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
   assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
+  assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro separada de la base general.");
   throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
 });
