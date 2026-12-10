@@ -47,6 +47,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - name: Checkout complete history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -57,6 +58,8 @@ jobs:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: node scripts/auto-version.mjs
       - name: Commit generated version manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- versions/manifest.json; then
             echo "No version changes to publish."
@@ -66,4 +69,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add versions/manifest.json
           git commit -m "chore(release): automatic version update [skip ci]"
-          git push origin HEAD:main
+          if git push origin HEAD:main; then
+            echo "Version manifest published directly to main."
+          else
+            branch="automation/version-bump-${GITHUB_SHA:0:7}"
+            git checkout -B "$branch"
+            git push --force-with-lease origin "$branch"
+            existing_pr=$(gh pr list --base main --head "$branch" --json number --jq '.[0].number')
+            if [ -z "$existing_pr" ]; then
+              gh pr create --base main --head "$branch" \
+                --title "chore(release): automatic version update" \
+                --body "Automatic SemVer and SHA-256 manifest update. Direct push to main was not permitted; review and merge this generated release PR."
+            fi
+          fi
