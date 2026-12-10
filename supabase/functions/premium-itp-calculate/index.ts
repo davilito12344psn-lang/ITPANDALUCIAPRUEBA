@@ -119,12 +119,14 @@ Deno.serve(async (req: Request) => {
     .eq("id", userResult.user.id)
     .maybeSingle();
   if (profileError || !profile) return reply({ error: "Entitlement unavailable" }, 403);
-  if (profile.nivel !== "premium" && profile.es_admin !== true) return reply({ error: "Premium subscription required" }, 403);
   if (profile.es_admin === true) {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
     const adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
     if (!adminMfaVerified) return reply({ error: "Administrator MFA required", mfa_required: true }, 403);
   }
+  const { data: moduleAllowed, error: moduleAccessError } = await supabase.rpc("puede_usar_modulo", { p_module_key: "itp_vehiculos" });
+  if (moduleAccessError) return reply({ error: "Module authorization unavailable", code: "ACCESS_CHECK_FAILED" }, 503);
+  if (moduleAllowed !== true) return reply({ error: "This module requires an active plan or a verified one-time purchase.", code: "MODULE_ACCESS_REQUIRED", module: "itp_vehiculos" }, 403);
 
   let input: Record<string, unknown>;
   try {
