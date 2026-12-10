@@ -339,4 +339,4 @@ Por tanto, el código desplegado se ha **recuperado como evidencia de producció
 
 ### 11.12 Estado de control tras recuperar evidencia de producción
 
-En la última consulta de seguimiento, la PR 75 permanece abierta, en borrador, sin fusionar y con un único archivo documental modificado. Head: `b67f72c5446ffdfc10a17aae0b06c2d9c617d53c`. La comparación con `main` devuelve `diverged`, 11 commits ahead y 11 behind, con merge base `fba7fa278e932db297af41336b1c667bdbc813df`. El head documental más reciente no tenía una ejecución de workflow asociada devuelta por la consulta de GitHub. No se realizó rebase, merge ni actualización de `main`.
+En la última consulta de seguimiento, la PR 75 permanece abierta, en borrador, sin fusionar y con un único archivo documental modificado. Head: `c0789eb507d136f8e31d3eb4cf41e7dd02babbeb`. La comparación con `main` devuelve `diverged`, 12 commits ahead y 11 behind, con merge base `fba7fa278e932db297af41336b1c667bdbc813df`. El head documental más reciente no tenía una ejecución de workflow asociada devuelta por la consulta de GitHub. No se realizó rebase, merge ni actualización de `main`.
