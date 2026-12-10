@@ -1,3 +1,4 @@
+import { calculateCantabriaIsd } from "./cantabria-rules.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
@@ -22,6 +23,31 @@ Deno.serve(async(req:Request)=>{
  else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
  let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
  try{
+  const region=String(x.region??"andalucia");
+  if(region==="cantabria"){
+   const operation=String(x.operation),group=String(x.group);
+   const result=calculateCantabriaIsd({
+    operation: operation as "inheritance"|"donation",
+    group: group as "I"|"II"|"III"|"IV",
+    taxableAcquisition:n(x.taxableAcquisition,"adquisición individual"),
+    preExistingWealth:n(x.preExistingWealth,"patrimonio preexistente"),
+    territorialJurisdictionConfirmed:x.territorialJurisdictionConfirmed===true,
+    devengoDate:String(x.devengoDate??""),
+    specialCasesChecked:x.specialCasesChecked===true,
+    lifeInsuranceChecked:x.lifeInsuranceChecked===true,
+    disabilityChecked:x.disabilityChecked===true,
+    ageAtDevengo:typeof x.ageAtDevengo==="number"?x.ageAtDevengo:undefined,
+    groupIIISecondDegreeConsanguinity:x.groupIIISecondDegreeConsanguinity===true,
+    lifeInsuranceBenefit:n(x.lifeInsuranceBenefit??0,"seguro de vida"),
+    disabilityPercent:typeof x.disabilityPercent==="number"?x.disabilityPercent:0,
+    hasUnsupportedSpecialReduction:x.specialCasesChecked!==true,
+    hasAccumulatedDonationOrInheritance:x.accumulatedDonationOrInheritance===true,
+    hasUsufructOrBareOwnership:x.usufructOrBareOwnership===true,
+    nonResidentOrMultiRegion:x.nonResidentOrMultiRegion===true,
+   });
+   return reply({status:"calculated",...result});
+  }
+  if(region!=="andalucia")throw new Error("Esta pantalla solo permite Andalucía o Cantabria. El resto de comunidades se habilitará cuando tenga su normativa implementada.");
   const operation=String(x.operation),group=String(x.group),date=String(x.date??"");
   if(!["inheritance","donation"].includes(operation))throw new Error("Selecciona herencia o donación.");
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
