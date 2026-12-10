@@ -22,6 +22,14 @@ export interface CantabriaIsdInput {
   lifeInsuranceChecked?: boolean;
   /** Explicit confirmation that statutory disability status has been reviewed. */
   disabilityChecked?: boolean;
+  /** Prior property valuation fee deduction under art. 8.4. */
+  priorValuationFeeAmount?: number;
+  priorValuationFeePaid?: boolean;
+  priorValuationFeeRefundDue?: boolean;
+  sameTaxpayerForFeeAndCurrentTax?: boolean;
+  declaredValueAtLeastAdminValuation?: boolean;
+  cantabriaManagesAndReceivesCurrentTax?: boolean;
+  operationDeclaredAndPaidWithinValuationValidity?: boolean;
   /** Required for group I inheritance: age in completed years at devengo. */
   ageAtDevengo?: number;
   /** True only for group III relatives in second degree by blood. */
@@ -101,6 +109,16 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   if (input.territorialJurisdictionConfirmed !== true) throw new Error("Debe confirmarse que Cantabria es la comunidad competente según las reglas de conexión del ISD.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
   if (input.specialCasesChecked !== true || input.lifeInsuranceChecked !== true || input.disabilityChecked !== true) throw new Error("Antes de calcular deben revisarse expresamente reducciones especiales, acumulaciones, usufructos, no residencia, seguros de vida y discapacidad.");
+  const valuationFee = input.priorValuationFeeAmount ?? 0;
+  if (!Number.isFinite(valuationFee) || valuationFee < 0) throw new Error("Tasa de valoración previa no válida.");
+  if (valuationFee > 0 && (
+    input.priorValuationFeePaid !== true
+    || input.priorValuationFeeRefundDue !== false
+    || input.sameTaxpayerForFeeAndCurrentTax !== true
+    || input.declaredValueAtLeastAdminValuation !== true
+    || input.cantabriaManagesAndReceivesCurrentTax !== true
+    || input.operationDeclaredAndPaidWithinValuationValidity !== true
+  )) throw new Error("No se acreditan todos los requisitos del artículo 8.4 para deducir la tasa de valoración previa.");
   for (const [name, value] of [["adquisición", taxableAcquisition], ["seguro de vida", lifeInsuranceBenefit]] as const) {
     if (!Number.isFinite(value) || value < 0) throw new Error("Importe de " + name + " no válido.");
   }
@@ -133,7 +151,10 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   const bonus = operation === "inheritance"
     ? (group === "I" || group === "II" ? 1 : group === "III" && groupIIISecondDegreeConsanguinity ? 0.5 : 0)
     : (group === "I" || group === "II" ? 1 : 0);
-  const due = cents(corrected * (1 - bonus));
+  const dueBeforeValuationDeduction = cents(corrected * (1 - bonus));
+  if (valuationFee > dueBeforeValuationDeduction) throw new Error("La deuda tributaria debe ser igual o superior a la tasa pagada para aplicar la deducción del artículo 8.4.");
+  const valuationFeeDeduction = valuationFee > 0 ? cents(valuationFee) : 0;
+  const due = cents(dueBeforeValuationDeduction - valuationFeeDeduction);
   return {
     jurisdiction: "Cantabria",
     operation,
@@ -146,6 +167,8 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     wealthFactor: factor,
     correctedQuota: corrected,
     autonomousBonus: bonus,
+    quotaBeforeValuationDeduction: dueBeforeValuationDeduction,
+    priorValuationFeeDeduction: valuationFeeDeduction,
     estimatedDue: due,
     supportedScope: "Reglas ordinarias de parentesco, tarifa, patrimonio preexistente y bonificaciones de los artículos 5 a 8. No incluye reducciones especiales ni regímenes complejos.",
   };
