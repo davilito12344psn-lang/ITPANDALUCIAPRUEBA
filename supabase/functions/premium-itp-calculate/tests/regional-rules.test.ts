@@ -385,7 +385,7 @@ Deno.test("Exención provisional de revendedores exige destino real de reventa y
     "Debe quedar identificado el beneficio fiscal provisional.");
   assert(engine.includes("dentro del año siguiente a la adquisición"),
     "Debe advertirse del plazo de un año para acreditar la reventa.");
-  assert(engine.includes("art. 69.Uno.B.18") && engine.includes("art. 58.B.21")
+  assert(engine.includes("art. 69.Uno.B.18") && engine.includes("art. 58.21")
     && engine.includes("art. 41.I.B.19") && engine.includes("art. 35.I.B.17")
     && engine.includes("art. 45.I.B.17"),
     "Deben documentarse las bases legales estatal, forales y navarra.");
