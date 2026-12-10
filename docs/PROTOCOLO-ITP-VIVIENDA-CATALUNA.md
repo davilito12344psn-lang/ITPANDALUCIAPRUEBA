@@ -1,0 +1,108 @@
+# Protocolo autonómico · ITP vivienda usada · Cataluña
+**Proyecto:** ITPRF ANDALUCÍA  
+**Ámbito:** Cataluña exclusivamente. No modificar tipos, reglas, formularios ni catálogos de otras comunidades autónomas.  
+**Corte normativo de trabajo:** 11-12-2026. Toda regla debe vincularse a su fecha de devengo y a una fuente oficial vigente.
+
+## 1. Objetivo y criterio de finalización
+Construir una implementación catalana equivalente en profundidad, trazabilidad y controles a los módulos autonómicos ya desarrollados. El objetivo operativo es llegar al 95 % con motor, interfaz, fuentes, pruebas y controles integrados. El 5 % restante queda reservado a revisión profesional final y validación documental/manual.
+
+No se marcará una fase como completada por haber añadido únicamente un tipo impositivo o una pregunta al formulario. Cada regla necesita: fuente primaria, vigencia temporal, datos de entrada, cálculo, mensajes de elegibilidad/no elegibilidad, pruebas positivas y negativas y comportamiento seguro ante datos incompletos.
+
+## 2. Fuentes oficiales de referencia
+1. Agencia Tributaria de Cataluña (ATC), compraventa de inmuebles: https://atc.gencat.cat/es/tributs/itpajd/operacions/immobles/compravenda-immobles/
+2. ATC, tarifas, tipos impositivos y cuota: https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/
+3. Portal normativo BOE, Decreto legislativo 1/2024: https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951
+4. Publicaciones oficiales de la Generalitat y resoluciones de la Dirección General de Tributos y Juego que interpreten los supuestos especiales.
+
+Las páginas ATC son la fuente operativa prioritaria para tarifas, requisitos y presentación. El BOE sirve para contrastar la norma consolidada. Registrar URL, fecha de consulta, artículo/resolución y fecha de efectos de cada cambio.
+
+## 3. Reglas fiscales que debe cubrir el módulo
+### 3.1 Base imponible y adquirentes
+- Aplicar las reglas estatales de valor de referencia catastral y valor declarado/precio cuando corresponda: no sustituir la determinación jurídica de la base por una comparación simplista.
+- Capturar valor total del inmueble, valor declarado, precio, valor de referencia, fecha de devengo y porcentaje adquirido por cada sujeto pasivo.
+- En adquisiciones parciales, calcular la tarifa progresiva sobre el valor total del inmueble para obtener el tipo medio y aplicar ese tipo medio a la base individual de cada adquirente. No calcular los tramos únicamente sobre la cuota/participación individual.
+- Varios compradores: evaluar por separado los requisitos personales y la participación de cada uno. No extender automáticamente un beneficio personal a quien no cumple sus requisitos.
+- Separar TPO de operaciones sujetas a IVA/AJD, operaciones gratuitas, herencias, consolidaciones y otros hechos imponibles especiales.
+
+### 3.2 Tarifa general TUB / TRT / TAM
+- Escala marginal sobre el valor total: 10 % hasta 600.000 €; 11 % entre 600.000 y 900.000 €; 12 % entre 900.000 y 1.500.000 €; 13 % sobre el exceso.
+- Calcular cuota íntegra total por tramos, dividir por el valor total para obtener el tipo medio y aplicar este tipo a la base imponible del adquirente.
+- Diferenciar inmueble urbano, rústico y amarre cuando proceda; confirmar que el hecho imponible y el tipo están correctamente clasificados.
+
+### 3.3 Tipos específicos del 20 %
+- Gran tenedor (TGT): detectar el supuesto legal, alcance territorial y cómputo de inmuebles/superficies conforme a la fecha de devengo; excluir los supuestos legalmente excluidos, incluida la vivienda habitual propia cuando corresponda.
+- Edificio entero de viviendas (TEH): distinguir edificio con dos o más viviendas, adquisición por uno o varios compradores, adquisición de todas las viviendas aunque existan locales, y exclusiones legales.
+- Desglosar valores de uso residencial y otros usos; no aplicar el 20 % a locales u otras superficies no residenciales. Revisar elementos comunes y anexos según criterio ATC vigente.
+- Si faltan datos sobre superficies, usos, composición, número de viviendas, condición del comprador o exclusiones, bloquear el cálculo automático del 20 % y emitir aviso de revisión; nunca aplicar un 20 % indiscriminado.
+
+### 3.4 Tarifas reducidas
+Implementar como reglas separadas y con requisitos verificables:
+- THP: 7 % para vivienda de protección oficial, según requisitos y ámbito de aplicación.
+- TUJ: 5 % para vivienda habitual de adquirente de 35 años o menos, con límite de renta y restantes requisitos vigentes.
+- TUF: 5 % para familia numerosa, con acreditación y límite de renta incrementado por hijos adicionales cuando proceda.
+- TMP: 5 % para familia monoparental, con acreditación y límite de renta.
+- TUM: 5 % para adquirente con discapacidad igual o superior al 65 %, límite de renta y vivienda habitual.
+- TVV: 5 % para víctima de violencia machista, acreditación y requisitos aplicables.
+- TMR / TEA: 4 % / 3 % para vivienda habitual en municipio rural / municipio rural de atención especial, con validación de la lista oficial, núcleo cuando sea relevante y requisitos de residencia/unidad familiar.
+- TRR / TRA: 4 % / 3 % para vivienda destinada a rehabilitación en municipio rural / rural de atención especial, con condiciones de antigüedad, renta, obras, plazos y justificación.
+- No mezclar los requisitos de las tarifas de vivienda habitual con los de rehabilitación rural. Mostrar el código de tarifa aplicado y su fundamento.
+
+### 3.5 Vivienda habitual y mantenimiento del beneficio
+- Comprobar ocupación efectiva y permanente dentro del plazo legal, permanencia mínima y excepciones justificadas.
+- Registrar compromisos y fecha límite de cumplimiento. Advertir sobre autoliquidación complementaria e intereses si se pierde el beneficio.
+- No marcar un beneficio como definitivo cuando su aplicación sea provisional o dependa de condiciones futuras.
+
+## 4. Formulario Premium
+El formulario debe preguntar solo lo necesario según la ruta elegida:
+- Fecha de devengo y localización del inmueble; uso y clase de inmueble.
+- Precio, valor declarado, valor de referencia, valor total y participación de cada comprador.
+- Vivienda habitual; condición de joven y edad en devengo; renta IRPF relevante y mínimos; título de familia numerosa/monoparental; discapacidad y grado; acreditación de víctima; VPO.
+- Para gran tenedor: número, ubicación, uso y superficie de inmuebles, titularidad directa/indirecta y exclusiones.
+- Para edificio entero: número de viviendas, locales/otros usos, porcentajes de superficie y valores separados, número/identidad fiscal de compradores y posibles exclusiones.
+- Para rural: municipio y núcleo, clasificación oficial y fecha de vigencia; residencia, unidad familiar e hijos/escolarización cuando sea requisito.
+- Para rehabilitación: año de construcción, estado, obras previstas/ejecutadas, presupuesto, licencias, calendario y cumplimiento de plazos.
+
+Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CCAA. Los campos compartidos deben conservar el patrón de visibilidad estricta y los identificadores catalanes existentes `house-premium-catalonia-*`.
+
+## 5. Motor de cálculo y seguridad
+- Mantener la tarifa catalana aislada en el selector territorial y evitar cambios en reglas de otras CCAA.
+- Separar tarifa general, tipo medio por valor total, beneficios personales, tipos específicos y liquidación por adquirente.
+- Usar cálculos decimales/precisos y redondeo monetario al final, no redondear prematuramente tipos medios.
+- Validar fecha de devengo, importes finitos/no negativos, porcentajes entre 0 y 100, suma de participaciones, coherencia entre valor total y bases individuales.
+- Si una regla no está implementada o falta prueba documental, mostrar cálculo general claramente etiquetado o bloquear el resultado especial. Nunca inferir elegibilidad a partir de una sola casilla.
+- El servidor debe volver a validar permisos Premium/Admin y recalcular la cuota; no confiar en resultados enviados por el navegador.
+- Guardar versión de reglas, fecha de consulta de fuentes, tarifa/código, desglose y advertencias en el resultado.
+
+## 6. Matriz mínima de pruebas
+1. 600.000 €: cuota general 60.000 €.
+2. 900.000 €: cuota general 93.000 €.
+3. 1.500.000 €: cuota general 165.000 €.
+4. 1.800.000 €: cuota general 204.000 €.
+5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 104.000 €, tipo medio 10,4 %, cuota individual 52.000 € sobre base de 500.000 €.
+6. Dos adquirentes con participaciones y circunstancias personales diferentes: evaluar cada uno de forma independiente.
+7. Tarifa TUJ: límites de edad y renta justo por debajo, en el límite y por encima.
+8. TUF/TMP: título vigente/ausente, renta y aumento por hijos adicionales.
+9. TUM: discapacidad 64,99 % / 65 % y límite de renta.
+10. TVV: acreditación y destino habitual; ausencia de acreditación.
+11. THP: vivienda protegida y supuesto no protegido.
+12. TMR/TEA: municipio rural, rural de atención especial, municipio no incluido y cambio de lista por fecha.
+13. TRR/TRA: antigüedad, renta, obras y plazos; incumplimiento.
+14. TGT: umbrales de número de inmuebles/superficie y exclusiones.
+15. TEH: edificio residencial completo, locales mixtos, adquisición parcial del edificio y exclusiones.
+16. IVA/AJD, donación, herencia o dato esencial ausente: impedir el cálculo TPO ordinario.
+17. Fechas anteriores y posteriores a cada cambio legal: aplicar la versión normativa correcta.
+18. Verificar que cambiar de Cataluña a otra CCAA no altera ningún campo ni resultado de esa otra CCAA.
+
+## 7. Estado de implementación a 11-12-2026
+- [x] Cataluña está incluida en el selector territorial.
+- [x] Enlace de referencia de Cataluña actualizado a la página oficial de tarifas de la ATC.
+- [x] Corregida la escala general para adquisiciones parciales: tipo medio calculado sobre el valor total y aplicado a la base individual.
+- [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
+- [ ] Implementar y probar reglas de reducciones TUJ/TUF/TMP/TUM/TVV/THP.
+- [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA.
+- [ ] Implementar cálculo específico y desglose TGT/TEH con exclusiones y usos mixtos.
+- [ ] Integrar la lógica Premium en servidor y verificar el bloqueo de supuestos no soportados.
+- [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA.
+- [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
+
+**Progreso técnico acreditado en esta entrega: 25 % del módulo catalán completo.** La corrección de tarifa general está aplicada en el repositorio; el resto de reglas no se considerará terminado hasta implementar y probar cada bloque anterior. El objetivo de trabajo sigue siendo 95 %, sin declarar alcanzado ese porcentaje antes de las pruebas.
