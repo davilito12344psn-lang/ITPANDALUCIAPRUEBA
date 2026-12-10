@@ -132,6 +132,8 @@
     set("house-premium-andalucia-reseller-wrap",isAndalucia);
     const residenceField=$("house-premium-residence-commitment")?.closest(".house-field");
     if(residenceField) residenceField.hidden=!(isAndalucia&&$("house-premium-use")?.value==="habitual");
+    const residenceLabel=residenceField?.querySelector("label");
+    if(residenceLabel?.lastChild?.nodeType===3) residenceLabel.lastChild.textContent=isAndalucia?" Andalucía: ocuparé la vivienda de forma efectiva y permanente en un máximo de 12 meses y la mantendré como residencia habitual durante al menos 3 años, salvo excepciones legales.":" Me comprometo a ocupar la vivienda como residencia habitual dentro del plazo legal y mantenerla durante el periodo exigido.";
     const ageField=$("house-premium-age")?.closest(".house-field");
     if(ageField&&isAndalucia) ageField.hidden=profile!=="under35";
   }
