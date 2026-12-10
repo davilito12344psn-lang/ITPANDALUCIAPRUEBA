@@ -50,6 +50,7 @@ Deno.serve(async(req:Request)=>{
   const taxable=base>reduction?base-reduction:0n,gross=tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=Number(coefficientTenths)/10,preBonus=divRound(gross*coefficientTenths,10n);
   const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftArt12=x.giftArt12===true,giftDeferredInstallments=x.giftDeferredInstallments===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
   const is2026=date>="2026-01-01";
+  if(operation==="donation"&&giftCash&&giftArt12)throw new Error("Selecciona si el objeto es metálico o un bien/derecho del artículo 12; no marques ambas categorías.");
   if(operation==="donation"&&giftDeferredInstallments)throw new Error("Las donaciones dinerarias con entregas aplazadas requieren una escritura única que incluya todas las entregas y reglas de simultaneidad específicas. Este supuesto queda fuera del cálculo automático.");
   const formalized=operation!=="donation"?false:!is2026?(publicDeed&&(giftCash?giftDeedTimely:giftDeliverySimultaneous)):(giftCash||giftArt12)?(base<=500000n&&!giftRequiresDeed?true:(publicDeed&&(base<=500000n||giftDeedTimely))):giftRequiresDeed?publicDeed:(base<=500000n||(publicDeed&&giftDeliverySimultaneous));
   const fundsOk=!(giftCash||giftArt12)||(is2026&&base<=500000n)||fundsOrigin;
