@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
-import { donationBonusEligible } from "./donation-rules.ts";
+import { donationBonusEligible, calculateDonationForHabitualHomePurchase } from "./donation-rules.ts";
 import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
 import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
 import { calculateAccumulatedTax } from "./accumulation.ts";
@@ -102,6 +102,27 @@ Deno.serve(async(req:Request)=>{
    const gift=n(x.giftValue,"valor de la donación"),giftCharges=n(x.giftCharges,"cargas y deudas asumidas");
    const giftNet=gift-giftCharges;base=giftNet>0n?giftNet:0n;if(base<=0n)throw new Error("La base imponible de la donación debe ser positiva.");
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
+   if(x.giftHousingPurchase===true){
+    if(x.giftCash!==true)throw new Error("La reducción del artículo 32 solo se aplica a donaciones de dinero.");
+    const condition=x.housingRecipientQualifies!==true?"none":x.housingRecipientDisability===true?"disability":"other_qualifying_condition";
+    const housing=calculateDonationForHabitualHomePurchase({
+     date,
+     donationCents:gift,
+     taxableBaseCents:base,
+     priorQualifiedBaseCents:n(x.housingPriorBase,"donaciones anteriores para el límite de vivienda"),
+     donorIsAscendantOrEquivalent:x.housingDonorAscendant===true,
+     recipientCondition:condition,
+     preexistingWealthCents:n(x.housingPreexistingWealth,"patrimonio preexistente"),
+     amountAppliedToPurchaseCents:n(x.housingAppliedAmount,"importe aplicado a la compra"),
+     propertyInAndalusia:x.housingPropertyAndalusia===true,
+     purchaseDate:typeof x.housingPurchaseDate==="string"?x.housingPurchaseDate:"",
+     purchaseDeedIdentifiesDonationAndApplication:x.housingDeedRecordsDonation===true,
+     recipientMaintainsHabitualResidenceForThreeYears:x.housingMaintenanceThreeYears===true,
+    });
+    if(!housing.eligible)throw new Error("No se cumplen todos los requisitos declarados del artículo 32 o se ha superado el límite agregado. Revisa los datos y la documentación de la reducción por vivienda habitual.");
+    reduction=housing.reductionCents;
+    reason="Reducción del 99% por donación de dinero para adquisición de vivienda habitual (artículo 32 Ley 5/2021), sujeta a comprobación documental.";
+   }
   }
   const taxable=operation==="inheritance"?inheritanceTaxable:(base>reduction?base-reduction:0n),gross=operation==="inheritance"?inheritanceGross:tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=operation==="inheritance"?null:Number(coefficientTenths)/10;
   let preBonus=operation==="inheritance"?inheritancePreBonus:divRound(gross*coefficientTenths,10n);
