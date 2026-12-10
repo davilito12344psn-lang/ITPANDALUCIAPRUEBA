@@ -871,3 +871,24 @@ Funciones públicas de estado normativo:
 - `private.marcar_expediente_eliminado()` aparece con EXECUTE efectivo para anon/authenticated, pero se confirmó que es una función de trigger asociada a `expedientes_soft_delete`; no es una RPC normal invocable directamente por PostgREST.
 
 Se mantienen como límites pendientes la comprobación dinámica de aislamiento con dos identidades sintéticas y la configuración exacta de schemas expuestos por PostgREST, que no pudo recuperarse mediante los parámetros de sesión consultados. No se usaron identidades reales ni se hicieron cambios de RLS/Storage.
+
+
+
+### 11.41 Conciliación de fuentes desplegadas y configuración de funciones
+
+Se compararon fuentes remotas de producción con los archivos de `main` y se volvió a consultar el inventario completo. La situación actual es:
+- `admin-moderation`, `owner-dashboard`, `site-visitor`, `notify-owner`, `site-activity`, `plan-requests-submit` y `premium-itp-housing-calculate` coinciden byte a byte con sus archivos `index.ts` de `main` en la comparación realizada.
+- Varias calculadoras/funciones Premium desplegadas difieren de `main` principalmente en la inclusión de `rango='profesional'` como entitlement: `owner-manage-member`, `premium-access`, `premium-modelo303-calculate`, `premium-sociedades-calculate`, `premium-irpf-calculate`, `premium-modelo130-calculate`, `premium-modelo202-calculate`, `premium-modulos-calculate`, `premium-itp-calculate`, `premium-itp-vehicle-lookup`, `map-premium-document-fields` y `extract-premium-document`. Esa diferencia es coherente con el rango Profesional como nivel Premium; no se ha copiado código remoto sobre Git ni al revés.
+- `legal-review-admin` v12 difiere de `main` en el flujo de revisión: el despliegue conserva una operación de aprobación manual explícita de citas y documentos con AAL2 y una nota que indica que se omitió el cotejo automático. La rama principal contiene validaciones adicionales para aprobar citas. No se ha decidido si la diferencia representa una excepción operativa deliberada o una versión pendiente de reconciliación; requiere revisión del propietario jurídico.
+- `itprf-site-assistant` v10 de producción difiere ampliamente de `main`; no se debe reemplazar por la versión de la rama de staging. La v8 de STAGING sí coincide con la rama específica PR #92.
+- Las tres fuentes de monitores `boe-modelo303-monitor`, `official-tax-pages-monitor` y `legal-normative-monitor` no están en `main`; sí se localizaron fuentes de trabajo en la rama de PR #106, que continúa bloqueada por alertas CodeQL según su descripción.
+- `plan-requests-admin` está desplegada v1 y tiene `verify_jwt=true`, pero no se localizó su fuente en `main` ni en las ramas consultadas. Requiere recuperación/versionado antes de cualquier cambio futuro.
+- `extract-premium-document` v8 sí se recuperó del entorno remoto tras un fallo inicial de lectura; coincide en su diseño general con la fuente de `main`, con una diferencia observada de entitlement para `rango='profesional'`. Su `finally` llama a Storage `remove` sin comprobar el error devuelto y después responde `deleted:true`; el borrado no queda verificado.
+
+**Descuadre entre inventario remoto y `supabase/config.toml`:**
+- El archivo de configuración de `main` contiene 23 secciones de funciones; el proyecto de producción tiene 27 funciones ACTIVE.
+- Faltan cuatro secciones de configuración: `owner-dashboard`, `site-visitor`, `plan-requests-submit` y `plan-requests-admin`.
+- Las tres primeras están desplegadas con `verify_jwt=false`; `plan-requests-admin` con `verify_jwt=true`.
+- El archivo actual sí declara las cuatro excepciones históricas `boe-modelo303-monitor`, `official-tax-pages-monitor`, `legal-normative-monitor` e `itprf-site-assistant`, pero no refleja las otras tres excepciones públicas actuales.
+
+El descuadre no demuestra que las funciones remotas estén mal configuradas hoy; sí supone riesgo de reproducibilidad: un despliegue futuro ejecutado desde la configuración versionada puede aplicar el valor predeterminado de JWT y alterar el comportamiento esperado de `site-visitor` y `plan-requests-submit`. Debe añadirse configuración explícita y fuente versionada para los endpoints correspondientes en una PR revisada, sin desplegar hasta validación. No se modificó `config.toml`, no se desplegó ninguna función y no se cambió `verify_jwt` en producción.
