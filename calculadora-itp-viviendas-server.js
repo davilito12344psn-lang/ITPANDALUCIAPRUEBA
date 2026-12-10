@@ -37,6 +37,8 @@ const initHousingPremium = () => {
       }
     }
     wasCanarias = isCanarias;
+    const result = $("house-result");
+    if (result) result.hidden = true;
     const fields = $("house-premium-canarias-fields");
     if (fields) fields.hidden = !isCanarias;
     const ageWrap = $("house-premium-age-wrap");
@@ -45,6 +47,11 @@ const initHousingPremium = () => {
     if (firstHomeWrap) firstHomeWrap.hidden = regionInput?.value === "canarias";
   };
   regionInput?.addEventListener("change", refreshCanariasFields);
+  for (const id of ["house-premium-canarias-tpo-confirmed","house-premium-canarias-property-scope-confirmed","house-premium-canarias-all-buyers","house-premium-canarias-no-home","house-premium-canarias-prior-home-sold","house-premium-canarias-minimum-family","house-premium-canarias-income","house-premium-canarias-art35-general-income","house-premium-canarias-savings-income","house-premium-canarias-bonus-age","house-premium-canarias-first-home","house-premium-canarias-family-extra","house-premium-canarias-family-title","house-premium-canarias-vpo-certificate","house-premium-canarias-vawg","house-premium-canarias-no-other-property","house-premium-canarias-auction","house-premium-canarias-option-purchase","house-premium-canarias-35bis","house-premium-canarias-disability-proof","house-premium-canarias-single-parent-title"]) {
+    const field = $(id);
+    field?.addEventListener("input", () => { const result = $("house-result"); if (result) result.hidden = true; });
+    field?.addEventListener("change", () => { const result = $("house-result"); if (result) result.hidden = true; });
+  }
   refreshCanariasFields();
   const refreshAndaluciaFields=()=>{const show=regionInput?.value==="andalucia";for(const id of ["house-premium-andalucia-rural-note","house-premium-andalucia-storm-wrap","house-premium-andalucia-married-wrap","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-storm-note","house-premium-andalucia-disability-proof-wrap","house-premium-andalucia-family-disability-proof-wrap","house-premium-andalucia-domestic-violence-proof-wrap","house-premium-andalucia-terrorism-proof-wrap"]){const field=$(id);if(field)field.hidden=!show;}const familyTitle=$( "house-premium-andalucia-family-title-wrap");if(familyTitle)familyTitle.hidden=!(show&&$("house-premium-profile")?.value==="family");const profile=$("house-premium-profile")?.value;const own=["disability33to65","disability65"].includes(profile);const fam=profile==="familyDisability"||own;const set=(id,visible)=>{const el=$(id);if(el)el.hidden=!visible;};set("house-premium-andalucia-disability-proof-wrap",show&&own);set("house-premium-andalucia-family-disability-proof-wrap",show&&fam&&$("house-premium-andalucia-family-disability")?.checked===true);set("house-premium-andalucia-domestic-violence-proof-wrap",show&&profile==="domesticViolence");set("house-premium-andalucia-terrorism-proof-wrap",show&&profile==="terrorism");};
   regionInput?.addEventListener("change",refreshAndaluciaFields);
