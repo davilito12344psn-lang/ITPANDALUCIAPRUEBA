@@ -80,6 +80,7 @@
         ["Cuota íntegra estatal", result.stateQuota],
         ["Cuota íntegra autonómica · " + result.community, result.regionalQuota],
         ["Cuota íntegra general conjunta", result.grossQuota],
+        ["Deducción por rentas obtenidas en Ceuta/Melilla", -result.ceutaMelillaDeduction],
         ["Retenciones introducidas", -result.withheld]
       ];
       for (const [label,value] of lines) {
