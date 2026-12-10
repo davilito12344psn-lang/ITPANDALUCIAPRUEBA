@@ -17,7 +17,7 @@ Deno.test("CLM: devengos anteriores al 31-03-2026 no reciben la nueva escala", (
 
 Deno.test("CLM: el 6 % requiere todos los requisitos comunes y no solo primera vivienda", () => {
   assert(engine.includes('use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&eligibleBuyerShare===1&&clmResidenceCommitment'), "Debe exigir vivienda habitual, primera adquisición, ausencia de vivienda habitual previa y compromiso de residencia.");
-  assert(engine.includes('propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk'), "Debe exigir valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada y regla de valoración.");
+  assert(engine.includes('clmFullPropertyValue>0&&clmFullPropertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk'), "Debe exigir valor íntegro máximo de 240.000 €, financiación hipotecaria superior al 50 %, entidad habilitada y regla de valoración.");
   assert(engine.includes("indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €"), "La ausencia del valor íntegro debe detener el cálculo CLM de primera vivienda.");
   assert(engine.includes('if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))'), "El servidor debe rechazar un valor íntegro ausente, negativo o fuera de rango.");
   assert(engine.includes("tax=base*.06"), "El tipo ordinario reducido debe ser del 6 %.");
@@ -176,6 +176,7 @@ function clmCase(overrides: Record<string, unknown> = {}) {
     clmPropertyMunicipality: "Cuenca",
     clmPropertyLocality: "Nohales",
     clmPersonalBenefitType: "none",
+    clmAcquiredSharePercent: 100,
     eligibleBuyerShare: 100,
     ...overrides,
   };
@@ -188,7 +189,7 @@ function expectClmError(input: Record<string, unknown>, expectedText: string) {
 }
 
 Deno.test("CLM E2E: tipo general 9 % cuando no se declara primera vivienda habitual", () => {
-  const result = calc(clmCase({ firstHome: false, use: "second" }));
+  const result = calc(clmCase({ firstHome: false, use: "other" }));
   assert(result.tax === 18000 && result.rate === 0.09, "La cuota general debe ser el 9 % de 200.000 €.");
 });
 
@@ -263,4 +264,23 @@ Deno.test("CLM E2E: payload manipulado no puede elegir porcentaje rural ni falsi
 Deno.test("CLM E2E: una edad manipulada o inválida se rechaza", () => {
   expectClmError({ clmOldestBuyerAge: 35.5 }, "edad entera y válida");
   expectClmError({ clmOldestBuyerAge: 121 }, "edad entera y válida");
+});
+
+
+Deno.test("CLM E2E: compras parciales reconstruyen de forma conservadora el valor íntegro", () => {
+  const atLimit = calc(clmCase({
+    declaredValue: 120000, agreedPrice: 120000, referenceValue: 120000,
+    propertyValue: 230000, clmAcquiredSharePercent: 50,
+  }));
+  assert(atLimit.rate === 0.06, "La adquisición del 50 % con base proporcional de 120.000 € equivale a 240.000 € íntegros.");
+  const aboveLimit = calc(clmCase({
+    declaredValue: 120001, agreedPrice: 120001, referenceValue: 120001,
+    propertyValue: 230000, clmAcquiredSharePercent: 50,
+  }));
+  assert(aboveLimit.rate === 0.09, "Una base proporcional de 120.001 € en una compra del 50 % equivale a 240.002 € y debe bloquear el tipo reducido.");
+});
+
+Deno.test("CLM E2E: porcentaje de inmueble transmitido inválido se rechaza", () => {
+  expectClmError({ clmAcquiredSharePercent: 0 }, "porcentaje de propiedad transmitido");
+  expectClmError({ clmAcquiredSharePercent: 100.01 }, "porcentaje de propiedad transmitido");
 });
