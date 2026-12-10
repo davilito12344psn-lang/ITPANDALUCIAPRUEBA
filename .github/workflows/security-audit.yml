@@ -21,5 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Run security audit
         run: node scripts/security-audit.mjs
+      - name: Verify explicit Edge Function JWT policy
+        run: node scripts/security-edge-config-audit.mjs
       - name: Verify unauthenticated Edge Function calls are rejected
         run: node scripts/security-runtime-smoke.mjs
