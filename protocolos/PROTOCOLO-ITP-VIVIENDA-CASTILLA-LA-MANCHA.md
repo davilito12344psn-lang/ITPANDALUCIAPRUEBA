@@ -1,0 +1,115 @@
+# Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
+
+**Estado:** desarrollo en curso · **Versión:** 0.2 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+
+## 1. Alcance y límites
+
+Este protocolo cubre exclusivamente la normativa autonómica de Castilla-La Mancha para la modalidad de Transmisiones Patrimoniales Onerosas (TPO) en adquisiciones de vivienda usada sujetas a ITP.
+
+Quedan fuera de este encargo: otras comunidades autónomas, ITP de vehículos, ISD, IRPF, AJD de vivienda nueva, autenticación, permisos, pagos y componentes compartidos ajenos a los controles CLM.
+
+No se integrarán cambios en `main` ni se desplegará sin revisión del coordinador.
+
+## 2. Régimen temporal
+
+La redacción introducida por la Ley 1/2026 entra en vigor el **31-03-2026**. Los devengos anteriores requieren la normativa histórica correspondiente; esta versión los deriva a revisión cuando se pretende aplicar un tipo reducido.
+
+## 3. Tipos de TPO
+
+| Supuesto | Tipo |
+|---|---:|
+| General | 9 % |
+| Primera vivienda habitual, requisitos del art. 19.2 | 6 % |
+| Primera vivienda habitual en municipio en riesgo de despoblación | 5 % |
+| Primera vivienda habitual en municipio de intensa despoblación | 4 % |
+| Primera vivienda habitual en municipio de extrema despoblación | 3 % |
+| Primera vivienda habitual con discapacidad acreditada ≥65 %, familia numerosa o monoparental | 5 % |
+| Primera vivienda habitual de adquirentes menores de 36 años | 3 % |
+
+Los tipos personales y rurales se tratarán como beneficios alternativos según el supuesto que resulte legalmente aplicable; no se acumularán porcentajes. La selección final debe respetar el cumplimiento individual de todos los requisitos.
+
+## 4. Requisitos comunes de los tipos reducidos
+
+Para los supuestos de los artículos 19.2, 19.6 y 19.9 se comprobarán, según corresponda:
+
+- Primera vivienda habitual de cada sujeto pasivo, atendiendo al concepto de vivienda habitual del IRPF.
+- Ocupación efectiva y permanente en un máximo de 12 meses.
+- Mantenimiento como vivienda habitual durante al menos 3 años, salvo excepciones legales.
+- Valor de la vivienda no superior a 240.000 €.
+- Financiación de más del 50 % de la adquisición mediante préstamo hipotecario sobre el inmueble, concertado con entidad de crédito habilitada conforme a la Ley 10/2014.
+- Si existe valor de referencia, valor declarado igual o superior a dicho valor.
+- Si no existe valor de referencia, valor de la vivienda igual o superior al valor asignado en la tasación hipotecaria.
+- En adquisiciones conjuntas, todos y cada uno de los adquirentes deben cumplir todos los requisitos del beneficio. No se aplica proporcionalmente a un único comprador que sí reúna las condiciones.
+
+## 5. Requisitos personales
+
+### Menores de 36 años — artículo 19.9
+
+El tipo del 3 % exige que todos los adquirentes cumplan la condición de edad, además de los requisitos comunes. Si uno de los adquirentes supera los 35 años, no se aplicará el tipo joven a una cuota parcial.
+
+### Discapacidad, familia numerosa y familia monoparental — artículo 19.6
+
+El tipo del 5 % requiere discapacidad acreditada igual o superior al 65 %, título oficial de familia numerosa vigente o acreditación de familia monoparental conforme al artículo 2 bis de la Ley 8/2013, según el supuesto. En cotitularidad, todos los adquirentes deben cumplir los requisitos exigidos por el artículo 22.2.
+
+## 6. Primera vivienda habitual
+
+La Ley 8/2013 remite al concepto de vivienda habitual del IRPF. La mera titularidad previa de un inmueble no basta para excluir el beneficio: debe analizarse si llegó a tener la consideración de vivienda habitual. Una vivienda anterior que sí llegó a ser habitual puede impedir calificar la adquisición posterior como primera vivienda habitual, aunque se haya dejado de ser titular.
+
+La confirmación del formulario es una declaración responsable del contribuyente, no una prueba automática de la realidad de los hechos. Los supuestos dudosos deben revisarse documentalmente.
+
+## 7. Zonas rurales
+
+El artículo 19.2 establece tipos del 5 %, 4 % y 3 % para primera vivienda habitual en municipios de zonas de riesgo, intensa y extrema despoblación, respectivamente, según los artículos 12 y 13 de la Ley 2/2021 y el Decreto 108/2021.
+
+**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo). Hasta que exista una tabla versionada con códigos INE y validación automática, el simulador no aceptará una zona seleccionada manualmente ni aplicará tipos rurales.
+
+La clasificación de IRPF no se debe trasladar sin comprobación al beneficio de ITP: debe verificarse que la categoría municipal corresponde exactamente a los artículos 12 y 13 citados por el artículo 19.2 y que sigue vigente a la fecha de devengo.
+
+## 8. Garajes, trasteros y otros anejos
+
+Las consultas tributarias 158/2026 y 173/2026 plantean el alcance de los tipos reducidos y la base imponible cuando se adquieren garajes y trasteros conjuntamente o mediante contratos separados.
+
+**Estado de implementación:** las operaciones con anejos o contratos separados se derivan a revisión. No se aplicará automáticamente el tipo reducido a la base conjunta hasta incorporar y probar el criterio íntegro de esas consultas y separar, cuando proceda, la base y el tipo de cada elemento.
+
+## 9. Valoración y base imponible
+
+La base imponible general se determina conforme al artículo 10 del texto refundido estatal del ITPAJD. El simulador mantiene separados:
+- valor declarado y precio de adquisición correspondientes a la participación transmitida;
+- valor de referencia, cuando exista;
+- valor total del 100 % del inmueble para comprobar límites legales;
+- tasación hipotecaria del 100 % del inmueble cuando no exista valor de referencia.
+
+La condición de valor del artículo 19.2 no se confundirá con el cálculo de la base imponible. En operaciones con porcentajes de titularidad, anejos o valores de referencia/tasación de distinta proporción, se requiere una comprobación específica.
+
+## 10. Validaciones y pruebas
+
+La rama incorpora:
+- validación server-side del régimen general y de los tipos reducidos 6 %, 5 % y 3 %;
+- controles de primera vivienda habitual, ocupación y permanencia;
+- controles de financiación, entidad y valoración;
+- controles de cotitularidad y acreditación personal;
+- bloqueo de devengos anteriores al 31-03-2026 para revisión histórica;
+- bloqueo de selección manual de zona rural;
+- derivación de operaciones con anejos a revisión;
+- pruebas de regresión específicas CLM en la suite regional.
+
+## 11. Fuentes oficiales
+
+- Ley 8/2013, texto consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368
+- Ley 1/2026, de 26 de marzo: https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23387
+- DOCM, publicación de la Ley 1/2026: https://docm.jccm.es/portaldocm/verArchivoHtml.do?ruta=2026%2F03%2F30%2Fhtml%2F2026_2465.html&tipo=rutaDocm
+- Ley 2/2021, de medidas frente a la despoblación: https://www.boe.es/buscar/act.php?id=BOE-A-2021-11513
+- Decreto 108/2021 y delimitación de zonas rurales: https://portaltributario.jccm.es/sites/tributos.castillalamancha.es/files/documentos/pdf/20250221/decreto_108_2021_de_19_octubre.pdf
+- Portal Tributario JCCM, consultas tributarias: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
+- Portal Tributario JCCM, beneficios fiscales en ITP/AJD: https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos
+
+## 12. Pendiente para cierre
+
+1. Integrar la clasificación municipal rural oficial completa y vigente de las cinco provincias, con códigos INE, fuentes, fecha de versión y tests positivos/negativos.
+2. Leer y documentar íntegramente las consultas vinculantes recientes sobre cotitularidad, tasación/valor de referencia y primera vivienda habitual.
+3. Resolver los supuestos de garajes, trasteros y contratos separados a partir de las consultas 158/2026 y 173/2026.
+4. Añadir pruebas de límites exactos (240.000 €, 50 % de financiación, 36 años y fecha de entrada en vigor), compras parciales y errores de documentación.
+5. Obtener resultado satisfactorio de CodeQL.
+6. Revisión del coordinador, sincronización final con `main` y aprobación antes de cualquier integración.
+
+**No se considera terminado ni apto para producción mientras haya tareas de esta sección pendientes.**
