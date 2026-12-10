@@ -356,7 +356,7 @@ case "castilla-leon": {
     reason="Tipo reducido de Castilla y León del 4 % para vivienda habitual de todos los adquirentes menores de 36 años, primera vivienda de cada adquirente (sin haber dispuesto de un derecho de plena propiedad igual o superior al 50 % sobre otra vivienda) y renta computable de adquirentes y ocupantes dentro de "+incomeLimit.toLocaleString("es-ES")+" € (arts. 25.3.c, 28.2.a y 28.2.c).";
   }else if(familyOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % por familia numerosa con título oficial vigente; renta computable de adquirentes y ocupantes ≤"+incomeLimit.toLocaleString("es-ES")+" €; si el adquirente era titular de una vivienda que constituía su residencia habitual, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.a y 28).";
+    reason="Tipo reducido de Castilla y León del 4 % por familia numerosa con título oficial vigente; renta computable de adquirentes y ocupantes ≤"+incomeLimit.toLocaleString("es-ES")+" €; si la persona que reúne el supuesto era titular de alguna vivienda, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.a y 28).";
   }else if(disabilityOk){
     tax=base*.04;
     reason="Tipo reducido de Castilla y León del 4 % por discapacidad legal ≥65 % del adquirente o miembro de su unidad familiar, acreditada oficialmente; renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €; si el adquirente o unidad familiar era titular de otra vivienda, debe venderse dentro del año siguiente a la adquisición (arts. 25.3.b y 28).";
