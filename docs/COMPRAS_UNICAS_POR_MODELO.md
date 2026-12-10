@@ -27,7 +27,7 @@ La compra individual es independiente de las suscripciones. Un usuario registrad
 | ITP · Vivienda | `itp_vivienda` | 6,99 € |
 | Sucesiones y Donaciones · 650/651/660 | `isd_650_651` | 6,99 € |
 
-Son importes iniciales configurables, no una confirmación de precio fiscal definitivo. Antes de activar cobros reales se debe cerrar la fiscalidad aplicable, información precontractual, factura/recibo, desistimiento cuando corresponda y política de reembolsos. No se habilita tarjeta, Bizum personal ni transferencia a una cuenta no verificada.
+Los modelos complementarios gratuitos 111, 115, 180, 190, 347, 349, 390 y 720 permanecen fuera del catálogo de pago y conservan su acceso público. No se cobra por ellos en esta fase.\n\nSon importes iniciales configurables, no una confirmación de precio fiscal definitivo. Antes de activar cobros reales se debe cerrar la fiscalidad aplicable, información precontractual, factura/recibo, desistimiento cuando corresponda y política de reembolsos. No se habilita tarjeta, Bizum personal ni transferencia a una cuenta no verificada.
 
 ## Acceso heredado de los planes
 
