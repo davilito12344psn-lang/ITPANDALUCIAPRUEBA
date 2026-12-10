@@ -32,9 +32,9 @@ Estas correcciones están en la rama de trabajo y **no se han desplegado en prod
 
 ## 3.1. Comprobaciones técnicas de la primera corrección
 
-- Se han comprobado las 15 escalas autonómicas en el código de la calculadora Básica y en la Edge Function Premium.
-- Las dos tablas contienen los mismos 15 territorios y sus límites son estrictamente crecientes, con tramo final abierto.
-- Se ha comprobado que el mapa de mínimos generales contiene las 15 comunidades y coincide entre Básica y Premium.
+- Se han comprobado las 17 escalas territoriales (15 comunidades autónomas de régimen común más Ceuta y Melilla) en el código de la calculadora Básica y en la Edge Function Premium.
+- Las dos tablas contienen exactamente los mismos 17 territorios y sus límites son estrictamente crecientes, con tramo final abierto.
+- Se ha comprobado que el mapa de mínimos generales contiene 17 territorios y coincide entre Básica y Premium. Esta consistencia interna no sustituye la verificación oficial de cada escala y mínimo; por ahora se han contrastado Andalucía y las especialidades de Ceuta/Melilla, quedando las demás comunidades pendientes.
 - La escala valenciana coincide con la tabla oficial AEAT 2025 y reproduce las cuotas acumuladas oficiales en los umbrales de 72.000 €, 100.000 €, 150.000 € y 200.000 €.
 - Se ha contrastado además el ejemplo oficial de Aragón: para una base liquidable general de 23.900 € y mínimo de 5.550 €, el cálculo reproduce 2.140,50 € de cuota estatal general y 2.094,64 € de cuota autonómica general.
 - Se han comprobado la presencia del campo de ascendientes en la interfaz Premium, su envío al servidor y los bloqueos de validación.
