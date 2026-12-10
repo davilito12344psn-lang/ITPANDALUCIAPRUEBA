@@ -79,7 +79,7 @@ jobs:
           done
           deno run --allow-read=artifacts/provincial,supabase/functions/premium-itp-housing-calculate --allow-write=artifacts scripts/clm/audit-provincial-itp-lists.ts
       - name: Upload source snapshot for audit
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clm-arcgis-itp-attributes
           path: artifacts/
