@@ -305,3 +305,38 @@ Deno.test("Galicia usa el tipo específico del 3 % para vehículos terrestres us
   assert(engine.includes('rate = 0.03; ruleId = "GA-USED-LAND-TRANSPORT"'),
     "El motor debe aplicar el 3 % específico a medios de transporte terrestre usados.");
 });
+
+
+Deno.test("Cantabria verifica los límites exactos de antigüedad y cilindrada", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "cantabria")'), engine.indexOf('} else if (region === "castilla-y-leon")'));
+  assert(branch.includes('isOlderThanYears(registration, purchase, 10)'),
+    "La cuota mínima de turismos exige superar diez años, no basta cumplir el décimo aniversario.");
+  assert(branch.includes('isAtLeastYears(registration, purchase, 5)'),
+    "El tramo comercial empieza al cumplir cinco años.");
+  assert(branch.includes('isAtLeastYears(registration!, purchase, 8)'),
+    "El tramo comercial intermedio empieza al cumplir ocho años.");
+  assert(branch.includes('isOlderThanYears(registration!, purchase, 12)'),
+    "El tramo comercial superior exige superar doce años.");
+  assert(branch.includes('engineCc <= 999') && branch.includes('engineCc <= 1499') && branch.includes('engineCc <= 1999'),
+    "Los límites de cilindrada de turismos y comerciales deben ser inclusivos en el extremo inferior.");
+});
+
+Deno.test("Cantabria no extiende las cuotas comerciales a camiones", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "cantabria")'), engine.indexOf('} else if (region === "castilla-y-leon")'));
+  assert(branch.includes('vehicleClass === "comercial"') && !branch.includes('vehicleClass === "camion"'),
+    "La tabla de cuotas comerciales excluye expresamente camiones.");
+});
+
+Deno.test("Cantabria aplica las cuotas del primer año de motocicletas en los límites legales", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "cantabria")'), engine.indexOf('} else if (region === "castilla-y-leon")'));
+  const gasoline = [[50,48],[75,60],[125,84],[150,90],[200,102],[250,120],[350,168],[450,210],[550,234],[750,384],[1000,576],[1200,726]];
+  const electric = [[2,66],[4,90],[6,120],[9,150],[12,180],[15,210],[20,240],[25,270],[30,342],[40,510],[55,720],[75,870],[90,1107]];
+  for (const [cc,fee] of gasoline) {
+    assert(branch.includes(`[${cc},${fee}]`), `Falta el tramo de gasolina ${cc} cc / ${fee} €.`);
+  }
+  for (const [kw,fee] of electric) {
+    assert(branch.includes(`[${kw},${fee}]`), `Falta el tramo eléctrico ${kw} kW / ${fee} €.`);
+  }
+  assert(branch.includes('!isAtLeastYears(registration, purchase, 1)'),
+    "La cuota especial solo se aplica antes de cumplir el primer aniversario de matriculación.");
+});
