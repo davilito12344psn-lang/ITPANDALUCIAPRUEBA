@@ -18,7 +18,7 @@ export interface CantabriaHousingRates {
 }
 
 export function cantabriaHousingRates(date: string, totalValue: number): CantabriaHousingRates {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error("Cantabria: introduce una fecha de devengo válida.");
   }
   const parsedDate = new Date(date + "T00:00:00Z");
