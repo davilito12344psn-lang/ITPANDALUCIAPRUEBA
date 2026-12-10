@@ -34,6 +34,11 @@ Deno.test("Canarias aplica el tipo general del 5,5 % a bienes muebles", () => {
   assert(!engine.includes('"canarias":0.04'), "El motor no debe conservar el tipo incorrecto del 4 % en Canarias.");
 });
 
+Deno.test("La cuota fija de Aragón no se aplica a vehículos históricos", () => {
+  assert(engine.includes('region === "aragon" && registration !== null && isOlderThanYears(registration, purchase, 10) && isTransport && !isHistorical'),
+    "Los vehículos históricos deben quedar fuera de las cuotas fijas por antigüedad de Aragón.");
+});
+
 Deno.test("Los identificadores documentados existen en el motor desplegable", () => {
   for (const jurisdiction of rules.jurisdictions) {
     for (const rule of jurisdiction.rules ?? []) {
