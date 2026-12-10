@@ -160,6 +160,7 @@
     set("house-premium-aragon-disability-share",disability);
     set("house-premium-aragon-disability-proof",disability);
     set("house-premium-aragon-under35-share",age>0&&age<35);
+    set("house-premium-aragon-prior-home-sale-date",$("house-premium-aragon-prior-home-sold")?.checked===true);
     set("house-premium-aragon-vawg-share",vawg);
     set("house-premium-aragon-dacion-option",true);
     set("house-premium-aragon-business-3percent",true);
@@ -221,6 +222,7 @@
     $("house-premium-age")?.addEventListener("input",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-aragon-vawg")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-aragon-disability-eligible")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-aragon-prior-home-sold")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-family-disability")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-eligible-share")?.addEventListener("input",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
