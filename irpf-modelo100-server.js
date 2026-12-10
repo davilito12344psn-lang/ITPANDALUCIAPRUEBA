@@ -3,8 +3,8 @@
   const form = document.getElementById("modelo100-form");
   if (!form) return;
   const $ = id => document.getElementById(id);
-  const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap");
-  const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;};
+  const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions");
+  const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
   citySelect.addEventListener("change",syncCityFlag);syncCityFlag();
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const num = id => Number($(id)?.value ?? 0) || 0;
@@ -57,7 +57,11 @@
         disability: $("discapacidad").value, salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
         capital: num("capital"), rentals: num("alquileres"), business: num("actividad"),
-        gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos")
+        gains: num("ganancias"), contributions: num("aportaciones"), donations: num("donativos"),
+        andaluciaLegalDefense: num("andalucia-defensa"), andaluciaLegalDefenseEligible: $("andalucia-defensa-ok")?.checked === true,
+        andaluciaEcologicalDonations: num("andalucia-ecologico"), andaluciaEcologicalDonationEligible: $("andalucia-ecologico-ok")?.checked === true,
+        andaluciaSportExpenses: num("andalucia-deporte"), andaluciaSportEligible: $("andalucia-deporte-ok")?.checked === true,
+        andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true
       };
       const response = await fetch(SUPABASE_URL + "/functions/v1/premium-irpf-calculate", {
         method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
@@ -83,6 +87,11 @@
         ["Cuota íntegra estatal", result.stateQuota],
         ["Cuota íntegra autonómica · " + result.community, result.regionalQuota],
         ["Cuota íntegra general conjunta", result.grossQuota],
+        ["Deducción Andalucía · defensa jurídica laboral", -result.andaluciaLegalDefenseDeduction],
+        ["Deducción Andalucía · donativos ecológicos", -result.andaluciaEcologicalDonationDeduction],
+        ["Deducción Andalucía · práctica deportiva", -result.andaluciaSportDeduction],
+        ["Deducción Andalucía · gastos veterinarios", -result.andaluciaVeterinaryDeduction],
+        ["Total deducciones autonómicas Andalucía aplicadas", -result.andaluciaDeductionsApplied],
         ["Deducción por rentas obtenidas en Ceuta/Melilla", -result.ceutaMelillaDeduction],
         ["Retenciones introducidas", -result.withheld]
       ];
