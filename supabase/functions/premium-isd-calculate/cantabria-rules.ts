@@ -18,6 +18,8 @@ export interface CantabriaIsdInput {
   groupIIISecondDegreeConsanguinity?: boolean;
   /** Life insurance benefit included in the acquisition; only the ordinary reduction is modeled. */
   lifeInsuranceBenefit?: number;
+  /** Statutory disability grade, if officially recognized. */
+  disabilityPercent?: number;
   /** Explicitly rejects unsupported special regimes rather than silently ignoring them. */
   hasSpecialReduction?: boolean;
   hasAccumulatedDonationOrInheritance?: boolean;
@@ -81,7 +83,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   const {
     operation, group, taxableAcquisition, preExistingWealth,
     ageAtDevengo, groupIIISecondDegreeConsanguinity = false,
-    lifeInsuranceBenefit = 0,
+    lifeInsuranceBenefit = 0, disabilityPercent = 0,
   } = input;
   if (!["inheritance", "donation"].includes(operation) || !["I", "II", "III", "IV"].includes(group)) {
     throw new Error("Operación o grupo de parentesco no válido.");
@@ -93,8 +95,10 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     throw new Error("Supuesto especial no cubierto por esta versión de Cantabria ISD. No se genera una cuota automática.");
   }
   if (operation === "donation" && lifeInsuranceBenefit > 0) throw new Error("El seguro de vida no forma parte de una donación inter vivos.");
+  if (!Number.isFinite(disabilityPercent) || disabilityPercent < 0 || disabilityPercent > 100) throw new Error("Grado de discapacidad no válido.");
   let reduction = 0;
   let insuranceReduction = 0;
+  const disabilityReduction = operation === "inheritance" && disabilityPercent >= 65 ? 200_000 : operation === "inheritance" && disabilityPercent >= 33 ? 50_000 : 0;
   let acquisition = taxableAcquisition;
   if (operation === "inheritance") {
     if (group === "I") {
@@ -107,7 +111,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     insuranceReduction = group === "I" || group === "II" ? Math.min(lifeInsuranceBenefit, 50_000) : 0;
     acquisition += lifeInsuranceBenefit;
   }
-  const totalReduction = Math.min(acquisition, reduction + insuranceReduction);
+  const totalReduction = Math.min(acquisition, reduction + insuranceReduction + disabilityReduction);
   const taxableBase = cents(Math.max(0, acquisition - totalReduction));
   const brackets = operation === "donation" && (group === "I" || group === "II")
     ? DONATION_GROUP_I_II_BRACKETS : GENERAL_BRACKETS;
