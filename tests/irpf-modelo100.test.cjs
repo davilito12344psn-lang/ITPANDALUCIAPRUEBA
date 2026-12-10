@@ -631,7 +631,7 @@ test("Aragón 2025: cuidado de dependientes aplica 150 € en casilla 0869 y mí
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550<=21000\?150:0/);
+  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
   assert.match(edge, /modelo100Boxes\["0869"\]=aragonDependentCareDeduction/);
   assert.match(edge, /community==="Aragón"\?stateAscendantMinimum:0/);
   assert.match(edge, /return sum\+\(a>65\?1150:0\)\+\(a>75\?1400:0\)\+\(level==="33-64"\?3000:level==="65\+"\?9000:0\)/);
@@ -651,7 +651,7 @@ test("Aragón 2025: primer/segundo hijo en población menor de 10.000 deduce 100
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /aragonSmallTownBirthFirstCount\*100\+aragonSmallTownBirthSecondCount\*150/);
-  assert.match(edge, /net-5550-aragonAgeMinimum-stateDescendantMinimum<=23000\?2:1/);
+  assert.match(edge, /net<=23000\?2:1/);
   assert.match(edge, /modelo100Boxes\["0880"\]=aragonSmallTownBirthDeduction/);
   assert.match(edge, /:stateDescendantMinimum/);
   assert.match(client, /aragonSmallTownBirthFirstCount: num/);
@@ -661,4 +661,11 @@ test("Aragón 2025: primer/segundo hijo en población menor de 10.000 deduce 100
   assert.equal(deduction(1,0,true),200);
   assert.equal(deduction(0,1,true),300);
   assert.equal(deduction(1,1,false),250);
+});
+
+test("Aragón 2025: vivienda rural y cuidado de dependientes restan mínimo de edad y descendientes en su umbral de renta", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /aragonRuralHomeEligible&&age<36&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
+  assert.match(edge, /aragonDependentCareEligible&&ascendants===1&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000/);
+  assert.match(edge, /net<=23000\?2:1/);
 });
