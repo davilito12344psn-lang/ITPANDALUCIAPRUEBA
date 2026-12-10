@@ -40,12 +40,13 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-030 | Media · contraste visual | El texto de los rótulos `.company-kicker` se mostraba en dorado claro sobre tarjetas blancas, con contraste aproximado 1,81:1, insuficiente para texto normal. El foco del enlace de salto también usaba un dorado con contraste aproximado 2,48:1 sobre blanco. | Corregido en rama aislada: rótulos oscuros 5,73:1 sobre blanco y dorado claro reservado al fondo oscuro del hero (8,08:1); foco del enlace de salto cambiado a azul oscuro (11,27:1). Cálculo basado en colores CSS; contraste renderizado final pendiente de navegador. |
 | EMP-031 | Media · foco visible | Los estilos globales de foco utilizan un dorado con contraste inferior a 3:1 sobre blanco en varios controles y enlaces. | Corregido solo en los componentes de esta página: foco azul oscuro para wizard, simulador y fuentes, foco blanco en el hero oscuro. No se altera `styles.css`; pendiente de prueba visual con teclado en navegador. |
 | EMP-032 | Baja · precisión fiscal y societaria | El resumen del IAE no delimitaba con suficiente precisión las exenciones, la relación entre los modelos 036/840 ni los plazos; el 347 no indicaba el plazo de febrero; y la regla de SL con capital inferior a 3.000 € no explicaba el porcentaje de reserva legal ni la responsabilidad solidaria especial. | Corregido en rama aislada: se detallan exenciones y supuestos de 840, plazo general de alta, presentación del 347 en febrero e inclusión de IVA/recargos en el umbral; se explica la reserva legal mínima del 20 % del beneficio y la responsabilidad solidaria en liquidación conforme al art. 4 LSC. Referencias AEAT/BOE añadidas. Pendiente de revisión humana y navegador. |
+| EMP-033 | Alta · actualización normativa ambiental andaluza | La hoja de ruta solo mencionaba genéricamente declaración responsable, licencia de actividad/apertura o autorización ambiental; no reflejaba el cambio normativo andaluz vigente desde el 20/06/2026. | Corregido en rama: se incorpora la Ley 2/2026 y la nueva licencia ambiental municipal para las actuaciones de su anexo I, con advertencia de obtención previa; se distingue de la declaración responsable de efectos ambientales, AAU y AAI, según el caso. Se añaden enlaces oficiales BOE/Junta. Pendiente de comprobación por actividad y municipio y revisión humana. |
 
 ## Comprobaciones satisfactorias
 
 - 38 IDs HTML; sin duplicados.
-- 68 etiquetas de lista de apertura y 68 de cierre; sin desbalance.
-- Se incorporan aclaraciones fiscales y societarias en EMP-007 a EMP-013, EMP-016 y EMP-032; EMP-017 queda advertido como límite funcional.
+- 70 etiquetas de lista de apertura y 70 de cierre; sin desbalance.
+- Se incorporan aclaraciones fiscales, societarias y ambientales en EMP-007 a EMP-013, EMP-016, EMP-032 y EMP-033; EMP-017 queda advertido como límite funcional.
 - 13 referencias locales comprobadas; sin rutas ausentes en el inventario inicial.
 - Enlaces externos con nueva pestaña incluyen `rel="noopener"`.
 - Los dos hashes CSP de scripts inline se verificaron contra el contenido exacto: el primero se conserva y el segundo se actualizó para reflejar el script de la rama.
@@ -71,8 +72,10 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 4. **Después EMP-003 y EMP-007 a EMP-013, EMP-016 y EMP-017:** mejoras editoriales y de cobertura jurídica.
 5. Ejecutar regresiones, revisión CSP y pruebas reales antes de integrar cualquier cambio.
 
-**Recuento actualizado:** 30 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-032; EMP-004/005 consolidados).
+**Recuento actualizado:** 31 hallazgos únicos (EMP-001 a EMP-003 y EMP-006 a EMP-033; EMP-004/005 consolidados).
 
 **Fuentes nuevas EMP-032:** AEAT, exenciones IAE y modelos 840/036: https://sede.agenciatributaria.gob.es/Sede/declaraciones-informativas-otros-impuestos-tasas/impuesto-sobre-actividades-economicas/tengo-que-presentar-declaracion-iae.html · AEAT, plazo 347: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/plazo-presentacion-modelo-347.html · BOE, Ley de Sociedades de Capital art. 4: https://www.boe.es/eli/es/rdlg/2010/07/02/1/con.
+
+**Fuentes nuevas EMP-033:** BOE, Ley 2/2026: https://www.boe.es/eli/es/an/l/2026/03/12/2/con · Junta de Andalucía, licencia ambiental: https://www.juntadeandalucia.es/medioambiente/portal/areas-tematicas/prevencion-y-calidad-ambiental/prevencion-ambiental/licencia-ambiental.
 
 **Regla de cierre:** ningún hallazgo se marca como corregido hasta que exista un cambio identificable, prueba reproducible y revisión de regresión. Ningún cambio se desplegará como parte de esta auditoría sin una autorización separada.
