@@ -17,6 +17,8 @@ on:
       - 'calculadora-premium.js'
       - 'itp-vehiculos-premium-rules-2026.json'
       - 'supabase/functions/premium-itp-calculate/**'
+      - 'supabase/functions/premium-itp-vehicle-lookup/**'
+      - 'supabase/migrations/*vehicle_price_tables_2026.sql'
 
 jobs:
   regional-rules:
