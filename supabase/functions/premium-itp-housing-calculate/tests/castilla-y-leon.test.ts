@@ -14,13 +14,13 @@ const block = engine.slice(start, end);
 
 Deno.test("CYL: tipo general progresivo 8 % hasta 250.000 € y 10 % sobre exceso", () => {
   assert(block.includes('Math.min(base,250000)*.08+Math.max(0,base-250000)*.10'), "La escala general debe aplicar 8 % hasta 250.000 € y 10 % sobre el exceso.");
-  assert(block.includes('D. Legislativo 1/2013, arts. 10, 25 y 28'), "La fuente normativa debe quedar identificada.");
+  assert(block.includes('Decreto Legislativo 1/2013, arts. 10, 25 y 28'), "La fuente normativa debe quedar identificada.");
 });
 
 Deno.test("CYL: 4 % joven exige edad inferior a 36 de todos y primera vivienda", () => {
   assert(block.includes('profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&firstHome&&incomeOk'), "El 4 % joven requiere edad menor de 36 de todos, primera vivienda y renta.");
   assert(block.includes('eligibleBuyerShare===1'), "No debe prorratearse automáticamente un beneficio entre adquirentes con requisitos diferentes.");
-  assert(block.includes('31.500'), "Debe conservarse el límite general de renta de 31.500 €.");
+  assert(block.includes('31500'), "Debe conservarse el límite general de renta de 31.500 €.");
 });
 
 Deno.test("CYL: primera vivienda usa el umbral legal de titularidad del 50 %", () => {
@@ -57,7 +57,7 @@ Deno.test("CYL: el 0,01 % rural no puede depender de una casilla del navegador",
   assert(engine.includes('if(region==="castilla-leon"&&cylRuralEligible)throw new Error'), "Una declaración manual de ruralidad debe bloquearse.");
   assert(client.includes('cylRuralEligible: false'), "El cliente no debe enviar una decisión territorial del usuario.");
   assert(!block.includes('tax=base*.0001'), "No se aplica el 0,01 % hasta integrar el catálogo territorial oficial.");
-  assert(html.includes('listado oficial vigente'), "La interfaz debe advertir del bloqueo del supuesto rural.");
+  assert(html.includes('listado oficial territorial vigente'), "La interfaz debe advertir del bloqueo del supuesto rural.");
 });
 
 Deno.test("CYL: los campos autonómicos solo se muestran para Castilla y León", () => {
