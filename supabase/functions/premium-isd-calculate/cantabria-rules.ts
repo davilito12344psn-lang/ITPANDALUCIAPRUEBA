@@ -1,0 +1,134 @@
+/**
+ * Cantabria ISD rules (Decreto Legislativo 62/2008, arts. 5–8).
+ * Isolated calculation core. Not wired to the public calculator until
+ * the complete fact-capture, territorial-jurisdiction and special-case
+ * review is finished.
+ */
+export type CantabriaGroup = "I" | "II" | "III" | "IV";
+export type CantabriaOperation = "inheritance" | "donation";
+
+export interface CantabriaIsdInput {
+  operation: CantabriaOperation;
+  group: CantabriaGroup;
+  taxableAcquisition: number;
+  preExistingWealth: number;
+  /** Required for group I inheritance: age in completed years at devengo. */
+  ageAtDevengo?: number;
+  /** True only for group III relatives in second degree by blood. */
+  groupIIISecondDegreeConsanguinity?: boolean;
+  /** Life insurance benefit included in the acquisition; only the ordinary reduction is modeled. */
+  lifeInsuranceBenefit?: number;
+  /** Explicitly rejects unsupported special regimes rather than silently ignoring them. */
+  hasSpecialReduction?: boolean;
+  hasAccumulatedDonationOrInheritance?: boolean;
+  hasUsufructOrBareOwnership?: boolean;
+  nonResidentOrMultiRegion?: boolean;
+}
+
+const GENERAL_BRACKETS: ReadonlyArray<readonly [number, number]> = [
+  [7_993.46, 0.0765], [15_980.91, 0.085], [23_968.36, 0.0935],
+  [31_955.81, 0.102], [39_943.26, 0.1105], [47_930.72, 0.119],
+  [55_918.17, 0.1275], [63_905.62, 0.136], [71_893.07, 0.1445],
+  [79_880.52, 0.153], [119_757.67, 0.1615], [159_634.83, 0.187],
+  [239_389.13, 0.2125], [398_777.54, 0.255], [797_555.08, 0.2975],
+  [Number.POSITIVE_INFINITY, 0.34],
+];
+
+const DONATION_GROUP_I_II_BRACKETS: ReadonlyArray<readonly [number, number]> = [
+  [50_000, 0.01], [100_000, 0.10], [400_000, 0.20],
+  [Number.POSITIVE_INFINITY, 0.30],
+];
+
+const WEALTH_BANDS: ReadonlyArray<{ upper: number; lower: number; factors: Record<CantabriaGroup, number> }> = [
+  { lower: 0, upper: 403_000, factors: { I: 1, II: 1, III: 1.5882, IV: 2 } },
+  { lower: 403_000, upper: 2_007_000, factors: { I: 1.05, II: 1.05, III: 1.6676, IV: 2.1 } },
+  { lower: 2_007_000, upper: 4_020_000, factors: { I: 1.1, II: 1.1, III: 1.7471, IV: 2.2 } },
+  { lower: 4_020_000, upper: Number.POSITIVE_INFINITY, factors: { I: 1.2, II: 1.2, III: 1.9059, IV: 2.4 } },
+];
+
+const cents = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+export function cantabriaIsdTariff(base: number, brackets: ReadonlyArray<readonly [number, number]> = GENERAL_BRACKETS): number {
+  if (!Number.isFinite(base) || base < 0) throw new Error("Base liquidable no válida.");
+  let lower = 0;
+  let quota = 0;
+  for (const [upper, rate] of brackets) {
+    const slice = Math.max(0, Math.min(base, upper) - lower);
+    quota += slice * rate;
+    if (base <= upper) break;
+    lower = upper;
+  }
+  return cents(quota);
+}
+
+function wealthAdjustedQuota(gross: number, wealth: number, group: CantabriaGroup): { factor: number; corrected: number } {
+  if (!Number.isFinite(wealth) || wealth < 0) throw new Error("Patrimonio preexistente no válido.");
+  const index = WEALTH_BANDS.findIndex((band) => wealth <= band.upper);
+  const band = WEALTH_BANDS[index];
+  const factor = band.factors[group];
+  let corrected = gross * factor;
+  if (index > 0) {
+    const previousFactor = WEALTH_BANDS[index - 1].factors[group];
+    const coefficientJump = gross * (factor - previousFactor);
+    const wealthAbovePreviousLimit = Math.max(0, wealth - band.lower);
+    corrected -= Math.max(0, coefficientJump - wealthAbovePreviousLimit);
+  }
+  return { factor, corrected: cents(Math.max(0, corrected)) };
+}
+
+export function calculateCantabriaIsd(input: CantabriaIsdInput) {
+  const {
+    operation, group, taxableAcquisition, preExistingWealth,
+    ageAtDevengo, groupIIISecondDegreeConsanguinity = false,
+    lifeInsuranceBenefit = 0,
+  } = input;
+  if (!["inheritance", "donation"].includes(operation) || !["I", "II", "III", "IV"].includes(group)) {
+    throw new Error("Operación o grupo de parentesco no válido.");
+  }
+  for (const [name, value] of [["adquisición", taxableAcquisition], ["seguro de vida", lifeInsuranceBenefit]] as const) {
+    if (!Number.isFinite(value) || value < 0) throw new Error("Importe de " + name + " no válido.");
+  }
+  if (input.hasSpecialReduction || input.hasAccumulatedDonationOrInheritance || input.hasUsufructOrBareOwnership || input.nonResidentOrMultiRegion) {
+    throw new Error("Supuesto especial no cubierto por esta versión de Cantabria ISD. No se genera una cuota automática.");
+  }
+  if (operation === "donation" && lifeInsuranceBenefit > 0) throw new Error("El seguro de vida no forma parte de una donación inter vivos.");
+  let reduction = 0;
+  let insuranceReduction = 0;
+  let acquisition = taxableAcquisition;
+  if (operation === "inheritance") {
+    if (group === "I") {
+      if (!Number.isInteger(ageAtDevengo) || ageAtDevengo! < 0 || ageAtDevengo! >= 21) {
+        throw new Error("Para grupo I debe indicarse una edad válida inferior a 21 años.");
+      }
+      reduction = 50_000 + (21 - ageAtDevengo!) * 5_000;
+    } else if (group === "II") reduction = 50_000;
+    else if (group === "III") reduction = groupIIISecondDegreeConsanguinity ? 25_000 : 8_000;
+    insuranceReduction = group === "I" || group === "II" ? Math.min(lifeInsuranceBenefit, 50_000) : 0;
+    acquisition += lifeInsuranceBenefit;
+  }
+  const totalReduction = Math.min(acquisition, reduction + insuranceReduction);
+  const taxableBase = cents(Math.max(0, acquisition - totalReduction));
+  const brackets = operation === "donation" && (group === "I" || group === "II")
+    ? DONATION_GROUP_I_II_BRACKETS : GENERAL_BRACKETS;
+  const gross = cantabriaIsdTariff(taxableBase, brackets);
+  const { factor, corrected } = wealthAdjustedQuota(gross, preExistingWealth, group);
+  const bonus = operation === "inheritance"
+    ? (group === "I" || group === "II" ? 1 : group === "III" && groupIIISecondDegreeConsanguinity ? 0.5 : 0)
+    : (group === "I" || group === "II" ? 1 : 0);
+  const due = cents(corrected * (1 - bonus));
+  return {
+    jurisdiction: "Cantabria",
+    operation,
+    group,
+    acquisition: cents(acquisition),
+    reduction: cents(totalReduction),
+    taxableBase,
+    tariff: operation === "donation" && (group === "I" || group === "II") ? "cantabria-donation-groups-I-II" : "cantabria-general",
+    gross,
+    wealthFactor: factor,
+    correctedQuota: corrected,
+    autonomousBonus: bonus,
+    estimatedDue: due,
+    supportedScope: "Reglas ordinarias de parentesco, tarifa, patrimonio preexistente y bonificaciones de los artículos 5 a 8. No incluye reducciones especiales ni regímenes complejos.",
+  };
+}
