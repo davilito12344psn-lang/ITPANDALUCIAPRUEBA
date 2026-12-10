@@ -110,5 +110,7 @@ Las deducciones 2, 3, 5, 9, 10, 12 y 16 dependen del catálogo oficial de peque�
 - Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
 - Las deducciones rurales requieren catálogo municipal, residencia, permanencia, fechas, edad, base liquidable general y ahorro, y prueba de gasto.
 - Las deducciones de vivienda transitorias solo cubren inversiones/gastos previos a 2013 o rehabilitaciones finalizadas antes de 2017; no deben activarse para nuevas inversiones 2025.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
