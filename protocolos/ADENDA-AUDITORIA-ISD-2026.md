@@ -1185,3 +1185,18 @@ Archivos modificados:
 - `sucesiones-donaciones.html`
 
 **Estado:** integración técnica implementada en la rama de auditoría. Pendiente CI posterior a los últimos cambios, comprobación de interfaz en navegador y prueba autenticada Premium. No desplegado ni fusionado.
+
+
+## 55. CI satisfactoria de la reducción por vivienda habitual
+
+La ejecución **131** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48494429911`
+- Commit probado: `7c196800a2e924383131a75baa93d99f150e0aba`
+- Job `Deno unit tests (ISD only)`: `success`
+- Validaciones superadas: sintaxis del cliente JavaScript, comprobación de tipos de la Edge Function Premium y todas las suites unitarias ISD, incluidas las pruebas nuevas de vivienda habitual, límites individuales, elegibilidad, mantenimiento, inventario y conservación de céntimos.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48494429911
+
+El commit probado contiene la integración del motor y de la interfaz, el envío Premium y las nuevas pruebas. La documentación de los apartados 54–55 se ha añadido después sin modificar código ejecutable.
+
+**Estado:** CI automatizada superada para la integración de vivienda habitual. No equivale a una prueba visual de navegador, revisión documental de un expediente real ni prueba de integración Premium autenticada. No se ha desplegado ni fusionado.
