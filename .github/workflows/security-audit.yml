@@ -39,3 +39,5 @@ jobs:
         run: node scripts/plan-requests-staging-smoke.mjs
       - name: Verify monitor token gates and persistent brute-force limits
         run: node scripts/monitor-staging-smoke.mjs
+      - name: Verify site activity requires a user JWT
+        run: node scripts/site-activity-staging-smoke.mjs
