@@ -12,6 +12,7 @@ Deno.test("Cantabria AJD: tipo general 1,5 %", () => {
 
 Deno.test("Cantabria AJD: vivienda habitual aplica 1 %", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 250_000, propertyValue: 250_000,
     habitualResidence: true,
   });
@@ -20,6 +21,7 @@ Deno.test("Cantabria AJD: vivienda habitual aplica 1 %", () => {
 
 Deno.test("Cantabria AJD: tipo reducido 0,1 % hasta 300.000 y general sobre exceso", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 350_000, propertyValue: 350_000,
     habitualResidence: true, homeBenefit: "under_40", reducedRateRequestedInDeed: true, eligibilityCertified: true,
   });
@@ -30,6 +32,7 @@ Deno.test("Cantabria AJD: tipo reducido 0,1 % hasta 300.000 y general sobre exce
 
 Deno.test("Cantabria AJD: discapacidad igual o superior al 65 % aplica 0,05 %", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
     habitualResidence: true, homeBenefit: "disability_65_or_more", coOwnership: false,
     reducedRateRequestedInDeed: true, eligibilityCertified: true,
@@ -39,6 +42,7 @@ Deno.test("Cantabria AJD: discapacidad igual o superior al 65 % aplica 0,05 %", 
 
 Deno.test("Cantabria AJD: vivienda protegida no exenta aplica 0,1 %", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "protected_public_housing", taxableBase: 100_000, propertyValue: 100_000,
     protectedHousingNotExempt: true, reducedRateRequestedInDeed: true,
   });
@@ -47,6 +51,7 @@ Deno.test("Cantabria AJD: vivienda protegida no exenta aplica 0,1 %", () => {
 
 Deno.test("Cantabria AJD: préstamo hipotecario corresponde al prestamista", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "mortgage_loan", taxableBase: 180_000, mortgageTaxpayer: "lender",
   });
   near(r.estimatedDue, 3_600, "Cuota hipotecaria");
@@ -57,6 +62,7 @@ Deno.test("Cantabria AJD: no atribuye al prestatario el impuesto hipotecario", (
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "mortgage_loan", taxableBase: 180_000, mortgageTaxpayer: "borrower",
     });
   } catch { blocked = true; }
@@ -72,6 +78,7 @@ Deno.test("Cantabria AJD: bloquea tipo reducido sin solicitud expresa", () => {
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
       habitualResidence: true, homeBenefit: "under_40", eligibilityCertified: true,
     });
@@ -83,6 +90,7 @@ Deno.test("Cantabria AJD: bloquea regímenes empresariales aún no implementados
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "ordinary_notarial", taxableBase: 100_000,
       industrialParkProductiveUse: true,
     });
@@ -94,6 +102,7 @@ Deno.test("Cantabria AJD: bloquea discapacidad en copropiedad sin acreditar la c
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
       habitualResidence: true, homeBenefit: "disability_33_to_64", coOwnership: true,
       reducedRateRequestedInDeed: true, eligibilityCertified: true,
@@ -106,6 +115,7 @@ Deno.test("Cantabria AJD: bloquea base distinta al valor del inmueble para aplic
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 280_000, propertyValue: 320_000,
       habitualResidence: true, homeBenefit: "under_40",
       reducedRateRequestedInDeed: true, eligibilityCertified: true,
@@ -116,6 +126,7 @@ Deno.test("Cantabria AJD: bloquea base distinta al valor del inmueble para aplic
 
 Deno.test("Cantabria AJD: vivienda habitual ordinaria conserva el 1 % también sobre 300.000 €", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 350_000, propertyValue: 350_000,
     habitualResidence: true, homeBenefit: "none",
   });
@@ -125,6 +136,7 @@ Deno.test("Cantabria AJD: vivienda habitual ordinaria conserva el 1 % también s
 
 Deno.test("Cantabria AJD: comprador único con discapacidad puede aplicar el tipo sin regla de copropiedad", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 100_000, propertyValue: 100_000,
     habitualResidence: true, homeBenefit: "disability_33_to_64", coOwnership: false,
     reducedRateRequestedInDeed: true, eligibilityCertified: true,
@@ -134,6 +146,7 @@ Deno.test("Cantabria AJD: comprador único con discapacidad puede aplicar el tip
 
 Deno.test("Cantabria AJD: valida el municipio de riesgo en el anexo oficial", () => {
   const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
     document: "habitual_home", taxableBase: 120_000, propertyValue: 120_000,
     habitualResidence: true, homeBenefit: "depopulation_municipality",
     municipality: "Villacarriedo", devengoDate: "2026-06-15",
@@ -146,6 +159,7 @@ Deno.test("Cantabria AJD: no concede automáticamente el tipo rural a la categor
   let blocked = false;
   try {
     calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
       document: "habitual_home", taxableBase: 120_000, propertyValue: 120_000,
       habitualResidence: true, homeBenefit: "depopulation_municipality",
       municipality: "Tresviso", devengoDate: "2026-06-15",
@@ -153,4 +167,82 @@ Deno.test("Cantabria AJD: no concede automáticamente el tipo rural a la categor
     });
   } catch { blocked = true; }
   if (!blocked) throw new Error("Tresviso requiere interpretación jurídica expresa.");
+});
+
+Deno.test("Cantabria AJD: sociedad joven empresaria aplica 0,1 % hasta el límite y 1,5 % sobre exceso", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "youth_entrepreneur_company", taxableBase: 350_000, propertyValue: 350_000,
+    allCompanyShareholdersUnder36: true, companyFiscalDomicileCantabria: true,
+    companyUseOfProperty: "workplace", fiveYearCompanyCommitment: true,
+    companyFormActivityAndMajorityMaintained: true,
+    deedIdentifiesShareholdersAgesSharesAndPurpose: true,
+  });
+  near(r.reducedQuota, 300, "Tipo 0,1 % sobre 300.000 €");
+  near(r.generalQuota, 750, "Exceso al 1,5 %");
+  near(r.estimatedDue, 1_050, "Cuota total");
+});
+
+Deno.test("Cantabria AJD: parque empresarial aplica 0,5 % con incremento de empleo del 10 %", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
+    qualifyingIndustrialPark: true, companyEstablishedInPark: true,
+    productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
+    employmentIncreasePercent: 10,
+  });
+  near(r.estimatedDue, 1_000, "Tipo 0,5 %");
+});
+
+Deno.test("Cantabria AJD: parque empresarial aplica 0,1 % con más de 100 empleos y declaración jurada", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "industrial_park_productive_use", taxableBase: 200_000, propertyValue: 200_000,
+    qualifyingIndustrialPark: true, companyEstablishedInPark: true,
+    productiveUseAndFiscalDomicileOrWorkplace: true, activityStartedWithinLegalWindow: true,
+    directJobsExpectedWithinTwoYears: 101, swornStatementForMoreThan100Jobs: true,
+  });
+  near(r.estimatedDue, 200, "Tipo 0,1 %");
+});
+
+Deno.test("Cantabria AJD: entidad de garantía recíproca aplica 0,3 %", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "qualifying_guarantee_entity", taxableBase: 250_000,
+    guaranteeEntityType: "mutual_guarantee_company", qualifyingGuaranteeRightOperation: true,
+  });
+  near(r.estimatedDue, 750, "Tipo 0,3 %");
+});
+
+Deno.test("Cantabria AJD: entidad pública solo accede al 0,3 % con participación autonómica mínima del 95 %", () => {
+  const r = calculateCantabriaAjd({
+    qualifiesForVariableNotarialAjd: true,
+    document: "qualifying_guarantee_entity", taxableBase: 250_000,
+    guaranteeEntityType: "public_sector_company", cantabriaPublicOwnershipPercent: 95,
+    qualifyingGuaranteeRightOperation: true,
+  });
+  near(r.estimatedDue, 750, "Tipo 0,3 %");
+});
+
+Deno.test("Cantabria AJD: bloquea documentos que no acreditan el hecho imponible variable", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({ document: "ordinary_notarial", taxableBase: 100_000 });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de confirmación de los requisitos del artículo 31.");
+});
+
+Deno.test("Cantabria AJD: bloquea el 0,1 % empresarial sin compromiso de cinco años", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      qualifiesForVariableNotarialAjd: true,
+      document: "youth_entrepreneur_company", taxableBase: 100_000, propertyValue: 100_000,
+      allCompanyShareholdersUnder36: true, companyFiscalDomicileCantabria: true,
+      companyUseOfProperty: "workplace", fiveYearCompanyCommitment: false,
+      companyFormActivityAndMajorityMaintained: true,
+      deedIdentifiesShareholdersAgesSharesAndPurpose: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse el incumplimiento del compromiso.");
 });
