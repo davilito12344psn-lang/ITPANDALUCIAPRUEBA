@@ -98,6 +98,10 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
   const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 46455 });
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
+  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, age: 41, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455 });
+  near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
+  near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
