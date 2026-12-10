@@ -391,3 +391,8 @@ Fuente AEAT, Manual Renta 2025, «Por gastos de guardería de hijos menores de 3
 La deducción de 600 € (casilla 1850) no se limita a residir en un asentamiento de rango X: también exige que el Índice Sintético de Desarrollo Territorial (ISDT) del asentamiento sea inferior a 100 y mantener residencia habitual en el ejercicio y los cuatro siguientes. Se ha añadido expresamente esta condición a la confirmación de la interfaz. El motor no consulta automáticamente el padrón/listado oficial ni verifica el ISDT; la elegibilidad depende de la declaración expresa del contribuyente y debe acreditarse documentalmente.
 
 Fuente AEAT, Manual Renta 2025, «Por residencia en determinados municipios»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/residencia-determinados-municipios.html
+
+
+### Ajuste de confirmación en Calculadora Básica: ISDT
+
+La casilla 1850 exige simultáneamente asentamiento de rango X e Índice Sintético de Desarrollo Territorial inferior a 100. Se ha actualizado la confirmación de la Calculadora Básica para incluir ambos requisitos, igual que en Premium. El motor no consulta automáticamente el padrón/listado de asentamientos ni verifica el índice; la confirmación corresponde al contribuyente.
