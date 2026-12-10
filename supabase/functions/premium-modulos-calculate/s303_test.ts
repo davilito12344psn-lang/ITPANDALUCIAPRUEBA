@@ -2,7 +2,7 @@ import { assertEquals, assertThrows } from "jsr:@std/assert";
 import { calculateSimplifiedVat } from "./s303.ts";
 
 const base = {
-  annual: 6092.74, percent: 5, seasonIndex: 1, currentInput: 0,
+  annual: 6092.74, reduction: 0, percent: 5, seasonIndex: 1, currentInput: 0,
   paid: 0, minimum: 0, foreignRefund: 0, regularization: 0, investmentInput: 0,
   intraCommunityQuota: 0, fixedAssetOutputQuota: 0, reverseChargeQuota: 0,
 };
@@ -68,4 +68,20 @@ Deno.test("4T: las devoluciones extranjeras incrementan la cuota mínima antes d
   });
   assertEquals(result.derivedQuota, 709.27);
   assertEquals(result.amount, 709.27);
+});
+Deno.test("1T-3T: descuenta la reducción D antes de aplicar porcentaje e índice de temporada", () => {
+  const result = calculateSimplifiedVat({ ...base, period: 1, reduction: 100 });
+  assertEquals(result.quarterlyAdvance, 299.64);
+  assertEquals(result.amount, 299.64);
+});
+
+Deno.test("4T: aplica reducción D a la cuota corriente, manteniendo el 1% sobre C", () => {
+  const result = calculateSimplifiedVat({ ...base, period: 4, reduction: 100, currentInput: 2520, minimum: 599.27 });
+  assertEquals(result.difficultJustification, 60.93);
+  assertEquals(result.currentOperationsResult, 3411.81);
+  assertEquals(result.derivedQuota, 3411.81);
+});
+
+Deno.test("rechaza una reducción D superior a la cuota devengada C", () => {
+  assertThrows(() => calculateSimplifiedVat({ ...base, period: 4, reduction: 7000 }));
 });
