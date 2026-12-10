@@ -59,7 +59,7 @@
 <label>Casilla 13 · Cuota por inversión del sujeto pasivo (€)<input id="reverseOutput" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 14 · Modificación de bases imponibles (+/-) (€)<input id="modBase" type="number" step=".01" value="0"></label>
 <label>Casilla 15 · Modificación de cuotas devengadas (+/-) (€)<input id="modQuota" type="number" step=".01" value="0"></label>
-<label>Otras cuotas devengadas, solo si no están incluidas en los campos anteriores (+/-) (€)<input id="otherOutput" type="number" step=".01" value="0"></label>
+
 </div>
 <h3>Recargo de equivalencia · bases por tipo</h3>
 <div class="tax-table-wrap"><table class="tax-table"><thead><tr><th>Tipo de recargo</th><th>Base imponible (€)</th><th>Tipo % (si es manual)</th><th>Cuota calculada (€)</th></tr></thead><tbody>
@@ -85,8 +85,7 @@
 <label>Casilla 42 · Compensaciones del régimen agrario (€)<input id="agriCompensation" type="number" min="0" step=".01" value="0"></label>
 <label>Casilla 43 · Regularización de bienes de inversión (+/-) (€)<input id="investmentRegularization" type="number" step=".01" value="0"></label>
 <label>Casilla 44 · Regularización por prorrata definitiva (+/-) (€)<input id="prorataRegularization" type="number" step=".01" value="0"></label>
-<label>Otras cuotas deducibles ya clasificadas y no incluidas arriba (+/-) (€)<input id="otherInput" type="number" step=".01" value="0"></label>
-<label>Otros ajustes deducibles justificados (+/-) (€)<input id="regularization" type="number" step=".01" value="0"></label>
+
 </div></section>
 <section class="tax-panel"><h2>4. Compensaciones y pagos anteriores</h2><div class="tax-grid"><label>Saldo de cuotas pendientes de compensar de períodos anteriores · casilla 110 (€)<input id="carry" type="number" min="0" step=".01" value="0"></label><label>IVA a la importación liquidado por Aduana pendiente de ingreso · casilla 77 (€)<input id="importPending" type="number" min="0" step=".01" value="0"></label><label>Casilla 76 · Regularización de cuotas del artículo 80.Cinco.5.ª LIVA (+/-) (€)<input id="art80Adjustment" type="number" step=".01" value="0"></label><label>Casilla 65 · Porcentaje del volumen de operaciones en territorio común (%)<input id="territoryPercent" type="number" min="0" max="100" step=".01" value="100"></label><label>Casilla 68 · Regularización anual (solo 4T/M12 y tributación conjunta foral) (€)<input id="annualAdjustment" type="number" step=".01" value="0"></label><label>Casilla 112 · Pago a cuenta por hidrocarburos del modelo 319 (solo sujetos habilitados) (€)<input id="fuelAdvance" type="number" min="0" step=".01" value="0"></label></div><div class="tax-check"><input id="rectifying" type="checkbox"><label for="rectifying">Estoy revisando una autoliquidación rectificativa o complementaria (requiere analizar las reglas específicas y el formulario oficial).</label></div>
 <div class="tax-actions"><button class="btn btn-primary" id="calc303" type="button" disabled>Preparando cálculo seguro…</button><button class="btn btn-secondary" id="reset303" type="button">Limpiar datos</button></div><div class="tax-result" id="result303" aria-live="polite" hidden><p class="eyebrow">RESULTADO ESTIMADO</p><div class="tax-total" id="total303">0,00 €</div><div id="break303" class="tax-breakdown"></div><p id="status303"></p><p class="tax-muted">Resultado aritmético estimado. El signo y destino final (ingresar, compensar, devolver o resultado cero) dependen del período, casillas, régimen y condiciones legales.</p></div></section>
@@ -158,8 +157,24 @@
 </div>
 <div class="official303-section-title">II. IVA deducible · operaciones corrientes ordinarias</div>
 <div class="official303-grid official303-grid-two">
-<div class="official303-cell"><span>28–40 · Bases deducibles agregadas (vista auxiliar)</span><strong id="box303-28">—</strong></div>
-<div class="official303-cell"><span>29–44 · Cuotas deducibles agregadas (vista auxiliar)</span><strong id="box303-29">—</strong></div><div class="official303-cell"><span>45 · Total a deducir</span><strong id="box303-45">—</strong></div>
+<div class="official303-cell"><span>28 · Base interior corriente</span><strong id="box303-28">—</strong></div>
+<div class="official303-cell"><span>29 · Cuota interior corriente</span><strong id="box303-29">—</strong></div>
+<div class="official303-cell"><span>30 · Base bienes de inversión interiores</span><strong id="box303-30">—</strong></div>
+<div class="official303-cell"><span>31 · Cuota bienes de inversión interiores</span><strong id="box303-31">—</strong></div>
+<div class="official303-cell"><span>32 · Base importaciones corrientes</span><strong id="box303-32">—</strong></div>
+<div class="official303-cell"><span>33 · Cuota importaciones corrientes</span><strong id="box303-33">—</strong></div>
+<div class="official303-cell"><span>34 · Base importaciones bienes de inversión</span><strong id="box303-34">—</strong></div>
+<div class="official303-cell"><span>35 · Cuota importaciones bienes de inversión</span><strong id="box303-35">—</strong></div>
+<div class="official303-cell"><span>36 · Base adquisiciones intracomunitarias corrientes</span><strong id="box303-36">—</strong></div>
+<div class="official303-cell"><span>37 · Cuota adquisiciones intracomunitarias corrientes</span><strong id="box303-37">—</strong></div>
+<div class="official303-cell"><span>38 · Base adquisiciones intracomunitarias de inversión</span><strong id="box303-38">—</strong></div>
+<div class="official303-cell"><span>39 · Cuota adquisiciones intracomunitarias de inversión</span><strong id="box303-39">—</strong></div>
+<div class="official303-cell"><span>40 · Base rectificación deducciones</span><strong id="box303-40">—</strong></div>
+<div class="official303-cell"><span>41 · Cuota rectificación deducciones</span><strong id="box303-41">—</strong></div>
+<div class="official303-cell"><span>42 · Compensaciones régimen agrario</span><strong id="box303-42">—</strong></div>
+<div class="official303-cell"><span>43 · Regularización bienes de inversión</span><strong id="box303-43">—</strong></div>
+<div class="official303-cell"><span>44 · Regularización prorrata</span><strong id="box303-44">—</strong></div>
+<div class="official303-cell"><span>45 · Total a deducir</span><strong id="box303-45">—</strong></div>
 </div>
 <div class="official303-section-title">III. Resultado de la autoliquidación · régimen general</div>
 <div class="official303-grid official303-grid-two">
