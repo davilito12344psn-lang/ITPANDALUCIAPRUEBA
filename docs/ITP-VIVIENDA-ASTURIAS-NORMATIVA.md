@@ -6,8 +6,8 @@ Esta ficha documenta los criterios normativos que debe aplicar el simulador Prem
 
 ## Fuentes oficiales consultadas
 
-1. **Decreto Legislativo 2/2014, de 22 de octubre**, texto refundido asturiano en materia de tributos cedidos, versión consolidada con última actualización publicada el 2 de diciembre de 2025:  
-   https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1
+1. **Decreto Legislativo 2/2014, de 22 de octubre**, texto refundido asturiano en materia de tributos cedidos, versión consolidada con última actualización publicada el 31 de diciembre de 2025:  
+   https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1
 2. **Ley del Principado de Asturias 3/2025, de 19 de noviembre**, que incorpora el artículo 31 bis (grandes tenedores y edificios enteros de viviendas de uso turístico):  
    https://www.boe.es/buscar/doc.php?id=BOE-A-2025-25707
 3. **Ley 2/2024, de 30 de abril, de Impulso Demográfico**, y portal oficial de zonificación demográfica del Principado:  
