@@ -114,7 +114,6 @@ document.addEventListener("DOMContentLoaded", () => {
       row(breakdown, "IVA a la importación pendiente de ingreso (casilla 77)", result.importPending);
       row(breakdown, "Regularización art. 80.Cinco.5.ª (casilla 76)", result.art80Adjustment);
       row(breakdown, "Regularización anual (casilla 68)", result.annualAdjustment);
-      row(breakdown, "Pago a cuenta hidrocarburos (casilla 112)", result.fuelAdvance);
       $("status303").textContent = result.message + " " + (result.note || "");
     } catch (error) {
       $("total303").textContent = "No calculado";
