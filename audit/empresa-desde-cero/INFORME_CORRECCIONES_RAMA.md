@@ -117,7 +117,7 @@
 | Siete variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países, Canarias/Ceuta/Melilla y operaciones mixtas; entre 3 y 4 tareas por grupo. Seis rutas tenían pruebas controladas previas; la séptima se ha verificado estáticamente (clave de ruta, opción del selector y cuatro tareas); su ejecución real en navegador queda pendiente. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 58 etiquetas `<li>` de apertura y 58 de cierre; sin desbalance. 26 enlaces externos verificados en el marcado. |
+| Estructura HTML | 63 etiquetas `<li>` de apertura y 63 de cierre; sin desbalance. 31 enlaces externos verificados en el marcado. |
 | CSP | El primer script inline y su hash se conservan; el segundo script inline modificado en la rama tiene su hash SHA-256 recalculado y sincronizado. Ambos hashes se verifican contra el contenido exacto; el script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
