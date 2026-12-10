@@ -129,6 +129,8 @@ Deno.serve(async (req: Request) => {
       const period = String(x.period);
       if (!["1T","2T","3T","4T","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","M11","M12"].includes(period)) throw new Error("Período no válido.");
       const territoryPercent = amount(x.territoryPercent, "porcentaje de territorio común", 0, 100);
+      const jointTerritory = flag(x.jointTerritory);
+      if (territoryPercent < 100 && !jointTerritory) throw new Error("Si el porcentaje de la casilla 65 es inferior al 100 %, confirma que tributas conjuntamente con una Hacienda Foral.");
       if (territoryPercent === 0) throw new Error("Si tributas exclusivamente en territorio foral, debes utilizar el formulario de la Hacienda Foral correspondiente; este simulador es para territorio común o tributación conjunta.");
       const carry = amount(x.carry, "cuotas pendientes de compensar");
       const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
@@ -161,7 +163,7 @@ Deno.serve(async (req: Request) => {
         output0Base, output165Base, output165Rate, output165, output153Base, output153Rate, output153, euBase, reverseBase, reverseOutput, modBase, modQuota, output21, output10, output4,
         recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16Rate, recargo16, recargoModBase, recargoModQuota,
         input21, input10, input4, investmentInputBase, importsBase, importsInvestmentBase, euInputBase, euInvestmentBase, dedCorrectionBase,
-        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, attributedResult, carry, carryApplied, carryRemaining, year, period, result69, sinActivity,
+        outputTotal, inputTotal, generalResult, art80Adjustment, total64, territoryPercent, jointTerritory, attributedResult, carry, carryApplied, carryRemaining, year, period, result69, sinActivity,
         importPending, importPendingEligible, annualAdjustment, result,
         message: sinActivity ? "Sin actividad: no se han devengado ni soportado cuotas durante el período."
           : result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
