@@ -42,7 +42,15 @@
     "house-premium-all-buyers-under36":["castilla-leon"],
     "house-premium-prior-home-sold":["madrid"],
     "house-premium-no-other-home":["pais-vasco"],
-    "house-premium-deed":["extremadura","murcia","pais-vasco","valencia"]
+    "house-premium-deed":["extremadura","murcia","pais-vasco","valencia"],
+    "house-premium-area":["pais-vasco"],"house-premium-type":["pais-vasco"],
+    "house-premium-plot":["pais-vasco"],"house-premium-homes":["pais-vasco"],
+    "house-premium-foral-declaration":["pais-vasco"],
+    "house-premium-no-other-home":["pais-vasco"],
+    "house-premium-alava-note":["pais-vasco"],
+    "house-premium-catalonia-rural-note":["cataluna"],
+    "house-premium-ext-rural-note":["extremadura"],
+    "house-premium-navarra-rural-note":["navarra"]
   };
   const profileOptions = {
     andalucia:["none","under35","violence","rural","disability33to65","disability65","family"],
@@ -113,6 +121,8 @@
     set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
     set("house-premium-andalucia-storm-wrap",isAndalucia);
+    const ageField=$("house-premium-age")?.closest(".house-field");
+    if(ageField&&isAndalucia) ageField.hidden=profile!=="under35";
   }
   function applyRegion(region,premium) {
     const root=$(premium?"house-premium-content":"house-reduced");
