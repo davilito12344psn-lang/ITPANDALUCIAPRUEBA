@@ -238,3 +238,24 @@ Deno.test("Valencia mantiene estrictos los umbrales de 5, 12 años y 20.000 euro
   assert(branch.includes("isOlderThanYears(registration!, purchase, 12)"),
     "La cuota de más de doce años debe reservarse a antigüedad estrictamente superior a doce años.");
 });
+
+
+Deno.test("Cataluña respeta el límite de 40.000 euros y los diez años para no presentar", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "cataluna")'), engine.indexOf('} else if (region === "extremadura"'));
+  assert(branch.includes('isAtLeastYears(registration, purchase, 10) && !isHistorical'),
+    "La no obligación de presentar requiere diez años o más y excluye vehículos históricos.");
+  assert(branch.includes("preDepValue < 40000"),
+    "El valor oficial sin depreciar debe ser estrictamente inferior a 40.000 euros.");
+  assert(branch.includes('filingExempt = true; rate = 0; ruleId = "CT-10Y-NO-RETURN"'),
+    "Solo el supuesto legal de antigüedad y valor puede suprimir la presentación.");
+  assert(branch.includes('ruleId = "CT-ZERO-EMISSION"') && branch.includes("la autoliquidación sigue siendo obligatoria"),
+    "El tipo cero de emisiones no debe confundirse con la no obligación de presentar.");
+});
+
+Deno.test("Baleares bloquea el conflicto entre ECO y más de 15 CVF", () => {
+  const branch = engine.slice(engine.indexOf('} else if (region === "baleares")'), engine.indexOf('} else if (region === "canarias")'));
+  assert(branch.includes('environmental === "eco" && isCar && cvf > 15)'),
+    "Debe detectar turismos/todoterrenos ECO que superan 15 CVF.");
+  assert(branch.includes('status:"review_required"') && branch.includes("concurren dos tipos específicos"),
+    "No debe escoger automáticamente entre el 2 % ECO y el 8 % por potencia sin criterio preferente verificado.");
+});
