@@ -145,7 +145,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico de rango VIII, IX o X, ISDT inferior a 100 y residencia habitual en el ejercicio y los cuatro siguientes (con particularidades expresas por deducción). Sus importes y requisitos no son un incremento uniforme: cada deducción establece cuantías, porcentajes y límites propios. Debe validarse contra los listados oficiales de asentamientos por rangos.
 - Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
 - No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
-- Las diecinueve deducciones se han asociado a sus casillas de resultado del Modelo 100 y a los anexos auxiliares que correspondan. Quince tienen fórmula activa en Premium (nueve también en Básica); se han trazado los anexos B.8, B.11 y B.12 para las deducciones implementadas. Las cuatro restantes en Premium siguen pendientes de captura y fórmula.
+- Las diecinueve deducciones se han asociado a sus casillas de resultado del Modelo 100 y a los anexos auxiliares que correspondan. Quince tienen fórmula activa en Premium (nueve también en Básica); se han trazado los anexos B.8, B.11 y B.12 para las deducciones implementadas. Las tres restantes en Premium siguen pendientes de captura y fórmula.
 
 ## 6. Estado de implementación
 
@@ -348,3 +348,9 @@ Fuentes adicionales:
 3. Los umbrales de otras deducciones que usan la base imponible [0435] se mantienen asociados al rendimiento neto del trabajo del supuesto salarial simple; no se confunden con la base liquidable [0500]. La deducción por residencia Rango X usa base liquidable, como exige su norma.
 
 Fuentes: AEAT, libros/material escolar Aragón 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-libros-texto-material-escolar.html ; AEAT, dación en pago: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-habitual-vinculado-operaciones-pago.html
+
+### Decimosexta deducción implementada en Premium: gastos de guardería
+
+Se incorpora la deducción del 15% de los gastos de custodia de un descendiente menor de tres años en un centro autorizado. El límite es 250 € por hijo, reducido a 125 € si cumple tres años durante 2025. Se limita la versión actual a un único descendiente, régimen general, declaración individual, salario como única renta, base imponible general + ahorro inferior a 35.000 €, ahorro no superior a 4.000 € (se considera cero al no admitirse rentas del ahorro), pago por medios bancarios y ausencia de prorrateo entre progenitores. Se valida que la edad del primer descendiente introducido sea 0–2 o 3 si marca que cumplió tres años en 2025. La casilla de resultado es 0881. La fiscalidad diferenciada (topes 300/150 €) y los supuestos de prorrateo entre progenitores quedan pendientes.
+
+Fuente: AEAT, Manual práctico Renta 2025, gastos de guardería Aragón: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-guarderia-hijos-menores-3-anos.html
