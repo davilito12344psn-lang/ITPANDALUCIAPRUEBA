@@ -17,6 +17,11 @@ const checks = [
   { name: "extract-premium-document", method: "POST", body: "{}" },
   { name: "map-premium-document-fields", method: "POST", body: "{}" },
   { name: "owner-manage-member", method: "POST", body: "{}" },
+  // These scheduled monitors intentionally disable gateway JWT, but must reject
+  // every request that lacks their independent server-verified monitor token.
+  { name: "legal-normative-monitor", method: "POST", body: "{}" },
+  { name: "boe-modelo303-monitor", method: "POST", body: "{}" },
+  { name: "official-tax-pages-monitor", method: "POST", body: "{}" },
 ];
 
 for (const check of checks) {
@@ -36,13 +41,15 @@ for (const check of checks) {
   console.log(`${check.name}: unauthenticated request rejected (HTTP ${response.status})`);
 }
 
+const assistantKey = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
+const assistantHeaders = {
+  Origin: origin,
+  "Content-Type": "application/json",
+  apikey: assistantKey,
+};
 const assistantConfigCheck = await fetch(`${base}/itprf-site-assistant`, {
   method: "POST",
-  headers: {
-    Origin: origin,
-    "Content-Type": "application/json",
-    apikey: "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL",
-  },
+  headers: assistantHeaders,
   body: "{}",
   signal: AbortSignal.timeout(20000),
 });
@@ -53,3 +60,15 @@ if (assistantConfigCheck.status === 503) {
 } else {
   throw new Error(`itprf-site-assistant: unexpected configuration-check status HTTP ${assistantConfigCheck.status}`);
 }
+
+const oversizedAssistantCheck = await fetch(`${base}/itprf-site-assistant`, {
+  method: "POST",
+  headers: assistantHeaders,
+  body: JSON.stringify({ message: "x".repeat(20001) }),
+  signal: AbortSignal.timeout(20000),
+});
+if (oversizedAssistantCheck.status !== 413) {
+  const body = await oversizedAssistantCheck.text().catch(() => "");
+  throw new Error(`itprf-site-assistant: expected oversized payload rejection (413), received HTTP ${oversizedAssistantCheck.status}. ${body.slice(0, 300)}`);
+}
+console.log("itprf-site-assistant: oversized request rejected (HTTP 413)");
