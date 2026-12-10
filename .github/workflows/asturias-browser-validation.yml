@@ -1,0 +1,50 @@
+name: Asturias browser validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-progressive-ui.js'
+      - 'tests/asturias-browser-smoke.mjs'
+      - '.github/workflows/asturias-browser-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-progressive-ui.js'
+      - 'tests/asturias-browser-smoke.mjs'
+      - '.github/workflows/asturias-browser-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    name: Asturias ITP housing browser smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve the repository
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/itprf-http.log 2>&1 &
+          echo $! > /tmp/itprf-http.pid
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/calculadora-itp-viviendas.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/itprf-http.log
+          exit 1
+      - name: Test Asturias UI in Chromium
+        run: node tests/asturias-browser-smoke.mjs
