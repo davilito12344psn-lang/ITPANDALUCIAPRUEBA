@@ -1,8 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const STAGING_SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const AUTH_PROJECT_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
+const AUTH_PUBLIC_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -51,12 +52,12 @@ Deno.serve(async (req: Request) => {
   if (origin !== SITE_ORIGIN) return reply({ error: "Origen no autorizado." }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: HEADERS });
   if (req.method !== "GET" && req.method !== "POST") return reply({ error: "Método no permitido." }, 405);
-  if (!SUPABASE_URL || !PUBLIC_KEY || !SERVICE_KEY) return reply({ error: "Servicio no configurado." }, 503);
+  if (!STAGING_SUPABASE_URL || !AUTH_PROJECT_URL || !AUTH_PUBLIC_KEY || !SERVICE_KEY) return reply({ error: "Servicio no configurado." }, 503);
 
   const authorization = req.headers.get("authorization") ?? "";
   if (!authorization.startsWith("Bearer ") || authorization.length > 8192) return reply({ error: "Sesión requerida." }, 401);
   const token = authorization.slice(7);
-  const caller = createClient(SUPABASE_URL, PUBLIC_KEY, {
+  const caller = createClient(AUTH_PROJECT_URL, AUTH_PUBLIC_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: authorization } },
   });
@@ -67,7 +68,7 @@ Deno.serve(async (req: Request) => {
   const { data: assurance, error: assuranceError } = await caller.auth.mfa.getAuthenticatorAssuranceLevel(token);
   if (assuranceError || assurance?.currentLevel !== "aal2") return reply({ error: "Se requiere autenticación multifactor AAL2." }, 403);
 
-  const service = createClient(SUPABASE_URL, SERVICE_KEY, {
+  const service = createClient(STAGING_SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
