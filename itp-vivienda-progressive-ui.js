@@ -136,7 +136,7 @@
     if(!grid) return;
     grid.querySelectorAll(":scope > .house-field").forEach(field=>{
       const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
-      if(premium&&ids.some(id=>["house-premium-region","house-premium-use"].includes(id))){field.hidden=true;return;}
+      if(premium&&ids.some(id=>id==="house-premium-use")){field.hidden=true;return;}
       const group=classify(field,premium);
       if(group==="shared") field.hidden=false;
       else if(Array.isArray(group)) field.hidden=!group.includes(region);
