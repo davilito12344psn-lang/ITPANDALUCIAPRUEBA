@@ -119,6 +119,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 
 - El impuesto se devenga, en TPO, el día en que se realiza el acto o contrato gravado (art. 49 RDL 1/1993).
 - El plazo general de presentación en Canarias es de un mes desde el acto o contrato (art. 39 del Decreto Legislativo 1/2009).
+- Si se incumple posteriormente un requisito de un beneficio fiscal, debe presentarse la declaración correspondiente dentro de un mes desde el día siguiente al hecho determinante y una autoliquidación complementaria por la cuota dejada de ingresar, más intereses de demora (art. 39).
 - La base imponible de inmuebles se determina por el art. 10 RDL 1/1993: valor de referencia a fecha de devengo, salvo que valor declarado o precio pactado sea superior; si no existe valor de referencia certificado, mayor entre valor declarado, precio pactado y valor de mercado.
 - El valor de referencia no se sustituye automáticamente por una tasación privada; su impugnación sigue el procedimiento legal de rectificación o recurso.
 
