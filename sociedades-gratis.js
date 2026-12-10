@@ -1,4 +1,5 @@
 (()=>{
+const money=globalThis.SociedadesMoney;if(!money)throw new Error("No se ha cargado el módulo de cálculo monetario.");
 const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 function dayStamp(value,label){
@@ -18,18 +19,19 @@ $("free-soc-calc")?.addEventListener("click",()=>{
  try{
   const p=Number($("free-soc-profit").value),a=Number($("free-soc-add").value),s=Number($("free-soc-sub").value),rate=$("free-soc-rate").value;
   if([p,a,s].some(v=>!Number.isFinite(v))||a<0||s<0)throw new Error("Revisa los importes introducidos.");
-  const days=getPeriodDays($("free-soc-start")?.value,$("free-soc-end")?.value),base=Math.max(0,p+a-s);
+  const days=getPeriodDays($("free-soc-start")?.value,$("free-soc-end")?.value),baseCents=Math.max(0,money.addCents(money.moneyToCents(p),money.moneyToCents(a),-money.moneyToCents(s))),base=money.centsToMoney(baseCents);
   let quota,rateLabel;
   if(rate==="micro"){
-   const threshold=Math.min(base,50000*days/365);
-   quota=threshold*.19+Math.max(0,base-threshold)*.21;
+   const thresholdCents=Math.min(baseCents,money.ratioOfCents(5000000,days,365));
+   quota=money.centsToMoney(money.microCompanyQuotaCents(baseCents,days));
+   const threshold=money.centsToMoney(thresholdCents);
    rateLabel="Microempresa · 19 % hasta "+fmt(threshold)+" y 21 % sobre el exceso";
   }else{
    const pct=Number(rate);
    if(!Number.isFinite(pct)||pct<=0||pct>0.35)throw new Error("Selecciona un tipo de gravamen válido.");
-   quota=base*pct;rateLabel=(pct*100).toLocaleString("es-ES")+" %";
+   quota=money.centsToMoney(money.percentOfCents(baseCents,pct*100));rateLabel=(pct*100).toLocaleString("es-ES")+" %";
   }
-  quota=Math.round(quota*100)/100;
+  quota=money.roundMoney(quota);
   const box=$("free-soc-result");box.replaceChildren();
   for(const [k,v] of [["Resultado contable",fmt(p)],["Aumentos fiscales",fmt(a)],["Disminuciones fiscales",fmt(s)],["Base positiva simplificada",fmt(base)],["Duración del período",days+" días"],["Tipo aplicado",rateLabel],["Cuota íntegra orientativa",fmt(quota)]]){
    const row=document.createElement("p");row.textContent=k+": "+v;box.append(row);
