@@ -34,7 +34,7 @@ Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloque
 });
 
 Deno.test("Aragón bloquea la bonificación familiar cuando solo parte de la compra cumple los requisitos", () => {
-  const match = source.match(/familyPartialBlocked=(base\\+0\\.01<propertyValue\\|\\|aragonFamilyShare<100);/);
+  const match = source.match(/familyPartialBlocked=(base\+0\.01<propertyValue\|\|aragonFamilyShare<100);/);
   assert(Boolean(match), "Debe existir una condición explícita para las adquisiciones parciales.");
   const evaluate = new Function(
     "base", "propertyValue", "aragonFamilyShare",
