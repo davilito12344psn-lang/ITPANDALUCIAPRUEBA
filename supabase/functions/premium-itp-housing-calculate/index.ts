@@ -86,6 +86,15 @@ function calc(x:Record<string,unknown>){
  if(region==="aragon"&&aragonVpoAssignment)throw new Error("Aragón: el artículo 121-8 prevé bonificación del 100 % en determinadas cesiones de derechos sobre viviendas de protección oficial en construcción antes de su calificación definitiva. Se requiere revisar la calificación provisional y el contrato de cesión.");
  if(region==="cataluna"&&cataloniaWholeBuilding)throw new Error("Operación en Cataluña: la adquisición de todas las viviendas de un edificio requiere un cálculo específico del tipo del 20 %, reparto entre usos residenciales y no residenciales y comprobación de excepciones. El simulador actual no dispone de todos esos datos; no se calculará una cuota potencialmente incorrecta.");
  if(!regions.includes(region))throw new Error("Comunidad autónoma o ciudad no válida.");
+ if(region==="canarias"){
+  if(!Number.isInteger(canariasMinimumFamily)||canariasMinimumFamily<0||canariasMinimumFamily>30)throw new Error("Canarias: el número de personas adicionales con derecho al mínimo familiar debe ser un entero entre 0 y 30.");
+  if(!Number.isInteger(canariasFamilyExtra)||canariasFamilyExtra<0||canariasFamilyExtra>20)throw new Error("Canarias: los hijos que exceden el mínimo legal de familia numerosa deben ser un entero entre 0 y 20.");
+  if(!Number.isFinite(canariasIncome)||canariasIncome< -1||canariasIncome>1e9)throw new Error("Canarias: introduce una base imponible general válida del IRPF del período anterior al devengo.");
+  if(profile==="family"&&canariasFamilyTitle&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF de los miembros de la familia numerosa.");
+  if(["disability65","singleParent"].includes(profile)&&canariasIncome<0)throw new Error("Canarias: indica la suma de las bases imponibles generales del IRPF para comprobar el límite del beneficio.");
+  if((profile==="family"&&canariasFamilyTitle||profile==="disability65"&&canariasDisabilityProof||profile==="singleParent"&&canariasSingleParentTitle)&&!(canariasNoHome||canariasPriorHomeSold))throw new Error("Canarias: confirma que no eres titular de otra vivienda o que te comprometes a transmitirla en escritura pública dentro de dos años.");
+  if(eligibleBuyerShare<=0&&canariasAllBuyers!==true&&["family","disability65","singleParent","vpo"].includes(profile))throw new Error("Canarias: indica un porcentaje de participación superior a 0 para el adquirente que cumple el beneficio.");
+ }
  if(!["habitual","other"].includes(use))throw new Error("Destino del inmueble no válido.");
  if(!["none","under36","under35","under40","violence","domesticViolence","terrorism","rural","disability","disability33to65","disability65","familyDisability","singleParent","family","vpo"].includes(profile))throw new Error("Circunstancia del adquirente no válida.");
  if(region==="baleares"&&use==="habitual"&&!["mallorca","menorca","ibiza","formentera"].includes(balearicIsland))throw new Error("Selecciona la isla de la vivienda para comprobar los límites fiscales de Illes Balears.");
@@ -164,32 +173,47 @@ function calc(x:Record<string,unknown>){
   break;
  }
  case "canarias": {
-  tax=base*.065;reason="Tipo general canario del 6,5 %";
-  source="D. Legislativo 1/2009, arts. 31 a 35, modificados por Ley 9/2025 (efectos 2026)";
+  source="Decreto Legislativo 1/2009, arts. 31 a 38, texto vigente desde 1-1-2026; Ley 9/2025";
+  tax=base*.065;
+  reason="Tipo general canario del 6,5 % (art. 31.1.a).";
   const canariasPropertyRule=canariasNoHome||canariasPriorHomeSold;
-  if(use==="habitual"&&canariasAllBuyers&&canariasPropertyRule&&propertyValue>0&&propertyValue<=200000){tax=base*.05;reason="Tipo canario del 5 % para vivienda habitual con base imponible total ≤200.000 €, todos los adquirentes personas físicas y vivienda habitual; ausencia de otra vivienda o transmisión en escritura pública dentro de dos años (art. 31.1.a).";}
-  const familyIncomeOk=canariasIncome>=0&&canariasIncome<=46455+18200*Math.max(0,canariasFamilyExtra);
-  const dependentIncomeOk=canariasIncome>=0&&canariasIncome<=46455+6825*Math.max(0,canariasMinimumFamily);
-  if(use==="habitual"&&profile==="vpo"&&firstHome&&residenceCommitment&&canariasVpoCertificate&&canariasAllBuyers){
-    tax=0;reason="Tipo 0 % para vivienda protegida que constituye la primera vivienda habitual, sujeto a calificación administrativa y acreditación.";
-  }else if(use==="habitual"&&profile==="family"&&canariasFamilyTitle&&canariasPropertyRule&&familyIncomeOk&&canariasAllBuyers&&residenceCommitment){
-    tax=base*.01;reason="Tipo reducido canario del 1 % para familia numerosa con título oficial: renta ≤46.455 € más 18.200 € por cada hijo que exceda del mínimo legal y ausencia de otra vivienda o transmisión en escritura dentro de dos años.";
-  }else if(use==="habitual"&&profile==="disability65"&&canariasDisabilityProof&&canariasPropertyRule&&dependentIncomeOk&&canariasAllBuyers&&residenceCommitment){
-    tax=base*.01;reason="Tipo reducido canario del 1 % por discapacidad legal ≥65 % del adquirente o persona por la que se aplica el mínimo familiar: renta ≤46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar y ausencia/transmisión de otra vivienda en dos años.";
-  }else if(use==="habitual"&&profile==="singleParent"&&canariasSingleParentTitle&&canariasPropertyRule&&dependentIncomeOk&&canariasAllBuyers&&residenceCommitment){
-    tax=base*.01;reason="Tipo reducido canario del 1 % para familia monoparental legalmente acreditada: renta ≤46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar y ausencia/transmisión de otra vivienda en dos años.";
-  }else if(use==="habitual"&&base<=200000&&canariasPropertyRule&&residenceCommitment&&canariasAllBuyers){
-    tax=base*.05;reason="Tipo reducido canario del 5 %: vivienda habitual con base imponible ≤200.000 €, sin otra vivienda o con transmisión en escritura dentro de dos años y ocupación efectiva.";
-    const incomeLimit=46455+6825*Math.max(0,canariasMinimumFamily);
-    if(firstHome&&canariasNoHome&&eligibleBuyerShare>0&&((age>0&&age<=40&&canariasIncome>=0&&canariasIncome<=incomeLimit)||canariasVawg)){
-      tax*=1-.20*eligibleBuyerShare;
-      reason+=" Bonificación adicional del 20 % de cuota por primera vivienda, ausencia de otra vivienda y adquirente de hasta 40 años con renta dentro del límite, o mujer víctima de violencia de género acreditada. Se aplica únicamente a la participación elegible del "+(eligibleBuyerShare*100).toLocaleString("es-ES")+" %, conforme al art. 35.2.";
+  const share=eligibleBuyerShare;
+  const mixedRate=(reducedRate:number,eligibleShare:number)=>base*(reducedRate*eligibleShare+.065*(1-eligibleShare));
+  const familyIncomeLimit=46455+18200*canariasFamilyExtra;
+  const dependentIncomeLimit=46455+6825*canariasMinimumFamily;
+  const familyIncomeOk=canariasIncome>=0&&canariasIncome<=familyIncomeLimit;
+  const dependentIncomeOk=canariasIncome>=0&&canariasIncome<=dependentIncomeLimit;
+  const rate5Share=canariasAllBuyers?1:share;
+  if(use==="habitual"&&canariasPropertyRule&&residenceCommitment&&base<=200000&&rate5Share>0){
+    tax=mixedRate(.05,rate5Share);
+    reason="Tipo canario del 5 % sobre la participación elegible ("+(rate5Share*100).toLocaleString("es-ES")+" %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1.a). La parte no elegible tributa al 6,5 %.";
+    const bonusShare=Math.min(rate5Share,share);
+    const bonusIncomeLimit=46455+6825*canariasMinimumFamily;
+    const bonusAgeOk=age>0&&age<=40&&canariasIncome>=0&&canariasIncome<=bonusIncomeLimit;
+    if(firstHome&&canariasNoOtherProperty&&bonusShare>0&&(bonusAgeOk||canariasVawg)){
+      tax-=base*bonusShare*.05*.20;
+      reason+=" Se aplica una bonificación adicional del 20 % de la cuota correspondiente a la participación elegible para el art. 35 (primera vivienda habitual, ausencia de titularidad sobre cualquier otro bien inmueble y edad/renta o condición acreditada de víctima de violencia de género). Participación bonificada: "+(bonusShare*100).toLocaleString("es-ES")+" %.";
     }
-  }else if(use==="habitual"){
-    reason+="; no se aplica el tipo reducido sin acreditar los requisitos de valor, vivienda habitual, renta, acreditación personal y ausencia/transmisión de otra vivienda.";
   }
+  if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="vpo"&&firstHome&&canariasVpoCertificate){
+    tax=mixedRate(0,share);
+    reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al 6,5 %.";
+  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="family"&&canariasFamilyTitle&&familyIncomeOk){
+    tax=mixedRate(.01,share);
+    reason="Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al 6,5 %.";
+  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="disability65"&&canariasDisabilityProof&&dependentIncomeOk){
+    tax=mixedRate(.01,share);
+    reason="Tipo reducido canario del 1 % para la participación elegible por discapacidad legal igual o superior al 65 % del adquirente o de persona por la que se aplica el mínimo familiar, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33). La parte no elegible tributa al 6,5 %.";
+  }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="singleParent"&&canariasSingleParentTitle&&dependentIncomeOk){
+    tax=mixedRate(.01,share);
+    reason="Tipo reducido canario del 1 % para la participación elegible de familia monoparental legalmente acreditada conforme al art. 11-ter, con renta dentro del límite de 46.455 € más 6.825 € por cada persona adicional con derecho al mínimo familiar (art. 33 bis). La parte no elegible tributa al 6,5 %.";
+  }
+  if(use==="habitual"&&profile==="family"&&canariasFamilyTitle&&!familyIncomeOk)reason+=" No se aplica el 1 % de familia numerosa: falta acreditar la renta dentro del límite legal.";
+  if(use==="habitual"&&profile==="disability65"&&canariasDisabilityProof&&!dependentIncomeOk)reason+=" No se aplica el 1 % por discapacidad: falta acreditar la renta dentro del límite legal.";
+  if(use==="habitual"&&profile==="singleParent"&&canariasSingleParentTitle&&!dependentIncomeOk)reason+=" No se aplica el 1 % de familia monoparental: falta acreditar la renta dentro del límite legal.";
+  if(use==="habitual"&&canariasPriorHomeSold&&!canariasNoHome)reason+=" Se ha declarado el compromiso de transmitir la vivienda anterior en escritura pública dentro de dos años desde el devengo. Si no se cumple, deberá regularizarse el beneficio fiscal con los intereses que procedan.";
   break;
-}
+ }
  case "cantabria": {source="D. Legislativo 62/2008, art. 9, apartados 2 a 7, y Ley de Cantabria 5/2026, de 28 de abril";tax=base*.09;reason="Tipo general cántabro del 9 %";if(cantabriaRehabPrice>0&&cantabriaRehabCost>=cantabriaRehabPrice*.25&&cantabriaRehabDeclared&&cantabriaRehabQualifying&&cantabriaRehabProfessional&&cantabriaRehabPaid&&cantabriaRehabDeadline&&cantabriaRehabResidential&&cantabriaRehabDocs){tax=Math.min(base,300000)*.05+Math.max(0,base-300000)*.09;reason="Tipo reducido cántabro del 5 % por adquisición para rehabilitación inmediata: coste de obra computable ≥25 % del precio de compra, declaración en escritura, obras legalmente calificadas, ejecución profesional, pagos trazables, finalización en menos de 18 meses, mantenimiento del uso residencial y documentación justificativa; 9 % sobre el exceso de 300.000 €.";}else if(use==="habitual"){tax=Math.min(base,300000)*.07+Math.max(0,base-300000)*.09;reason="Vivienda habitual: 7 % hasta 300.000 € y 9 % sobre el exceso, según la reforma de 2026.";const eligible=(profile==="under40"&&age>0&&age<40)||(profile==="family"&&cantabriaFamilyTitle)||(profile==="singleParent"&&cantabriaSingleParentTitle)||(profile==="disability33to65"&&cantabriaDisability33Proof)||(profile==="rural"&&cantabriaRuralListed);if(eligible&&(profile==="under40"?eligibleBuyerShare>0:cantabriaAllBuyers)){const reducedTax=Math.min(base,300000)*.04+Math.max(0,base-300000)*.09;tax=profile==="under40"?reducedTax*eligibleBuyerShare+(Math.min(base,300000)*.07+Math.max(0,base-300000)*.09)*(1-eligibleBuyerShare):reducedTax;reason="Tipo reducido cántabro del 4 % hasta 300.000 € para menor de 40 años, familia numerosa/monoparental, discapacidad del 33 % al 64 % o vivienda en municipio oficialmente incluido en la delimitación de riesgo de despoblamiento; 9 % sobre el exceso. Para menores de 40 años, el tipo reducido se pondera por la participación de los compradores que cumplen el requisito, conforme al art. 9.3.c de la Ley 5/2026.";}else if(profile==="disability65"&&cantabriaDisability65Proof&&cantabriaAllBuyers){tax=Math.min(base,300000)*.0005+Math.max(0,base-300000)*.09;reason="Tipo reducido cántabro del 0,05 % hasta 300.000 € por discapacidad igual o superior al 65 %; 9 % sobre el exceso, sujeto a acreditación y reglas de participación.";}}break;}
  case "castilla-la-mancha": {tax=base*.09;reason="Tipo general del 9 %";source="Ley 8/2013, art. 19, redacción de Ley 1/2026";const refOk=referenceValue>0?base>=referenceValue:(appraisalValue>0&&base>=appraisalValue);const common=date>="2026-03-31"&&use==="habitual"&&firstHome&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&refOk&&(referenceValue>0||propertyValue>=appraisalValue&&appraisalValue>0);if(common){if(age>0&&age<36){tax=base*.03;reason="Primera vivienda habitual de menor de 36 años: 3 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %. Si además se encuentra en zona rural, se aplica este tipo personal del 3 % al resultar más favorable que el 5 % o 4 % de las zonas de riesgo o intensa despoblación."; }else if(ruralZone==="risk"||ruralZone==="intense"||ruralZone==="extreme"){const rate=ruralZone==="risk"?.05:ruralZone==="intense"?.04:.03;tax=base*rate;reason="Primera vivienda habitual en zona rural CLM: tipo "+(rate*100)+" %, con hipoteca superior al 50 % y requisitos de valor acreditados";}else if(profile==="disability65"||profile==="family"||profile==="singleParent"){tax=base*.05;reason="Primera vivienda habitual de persona con discapacidad ≥65 %, familia numerosa o monoparental: 5 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %";}else{tax=base*.06;reason="Primera vivienda habitual: 6 %, valor máximo 240.000 € y financiación hipotecaria superior al 50 %";}}else if(use==="habitual"&&firstHome&&base<=240000){reason+=". No se aplica el tipo reducido: falta acreditar hipoteca superior al 50 % y/o valor de referencia o tasación exigidos.";}break;}
  case "castilla-leon": {
