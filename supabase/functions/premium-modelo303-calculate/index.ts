@@ -179,6 +179,7 @@ Deno.serve(async (req: Request) => {
       if (startedPrev && startedCurrent) throw new Error("Elige solo una situación de inicio de actividad.");
       const annualizedVolume = amount(x.annualizedVolume, "volumen anualizado");
       const volume = startedPrev ? annualizedVolume : volumeActual;
+      const volumeEligible = startedCurrent || volume <= 85000;
       const volumeUsed = startedCurrent ? 0 : volume;
       const holder = String(x.holder);
       if (!["person", "entity"].includes(holder)) throw new Error("Tipo de titular no válido.");
@@ -187,7 +188,7 @@ Deno.serve(async (req: Request) => {
       const monthly = flag(x.monthly), redemeOnly = flag(x.redemeOnly), currentAccount = flag(x.currentAccount);
       const action = String(x.action);
       if (!["april", "july", "october", "annual"].includes(action)) throw new Error("Operación REDA no válida.");
-      const eligible = (startedCurrent || volumeUsed <= 85000) && (holder !== "entity" || allNatural)
+      const eligible = volumeEligible && (holder !== "entity" || allNatural)
         && !simplified && !group && !cash && !(monthly && !redemeOnly) && !currentAccount;
       if (!eligible) return reply({ status: "ineligible", totalLabel: "No elegible",
         message: "Con los datos indicados no se cumplen los requisitos del régimen anual REDA. Comprueba el volumen de operaciones, la forma jurídica y las incompatibilidades del artículo 163 tricies de la Ley del IVA." });
