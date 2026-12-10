@@ -41,6 +41,7 @@ export interface CanariasArt35AgeInputCheck {
   canariasFamilyExtra: number;
   canariasIncome: number;
   canariasArt35GeneralIncome: number;
+  canariasBonusAge: number;
   canariasMinimumFamily: number;
   canariasDisabilityProof: boolean;
   canariasSingleParentTitle: boolean;
