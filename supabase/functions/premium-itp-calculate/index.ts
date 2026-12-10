@@ -253,6 +253,7 @@ Deno.serve(async (req: Request) => {
     };
     const legalInfo = region === "pais-vasco" ? foralLegal[foralTerritory] : legal[region];
     let legalBasis = legalInfo.basis;
+    let sourceUrl = legalInfo.url;
     let rate = generalRates[region];
     let fixed: number | null = null;
     let minimum: number | null = null;
@@ -335,8 +336,8 @@ Deno.serve(async (req: Request) => {
         const preDepValue = tableInitial > 0 ? tableInitial : 0;
         if (preDepValue <= 0) return reply({status:"review_required",message:"Cataluña exime de presentar autoliquidación a vehículos de 10 o más años salvo históricos o valor sin depreciación igual o superior a 40.000 €. Introduce el precio medio oficial del primer año para comprobar ese umbral."},422);
         if (preDepValue < 40000) { filingExempt = true; rate = 0; ruleId = "CT-10Y-NO-RETURN"; rateReason = "Vehículo de 10 o más años y valor oficial sin depreciación inferior a 40.000 €: no existe obligación de presentar autoliquidación."; }
-        else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; al no aplicarse la exención de presentación, debe autoliquidarse."; }
-      } else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; debe presentarse la autoliquidación."; }
+        else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; legalBasis = "Decreto-ley 5/2025, art. 5, que modifica el art. 641-1.4 del Decreto Legislativo 1/2024: tipo 0 % para vehículos con distintivo 0 emisiones; la autoliquidación sigue siendo obligatoria."; sourceUrl = "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-10270"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; al no aplicarse la exención de presentación, debe autoliquidarse."; }
+      } else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; legalBasis = "Decreto-ley 5/2025, art. 5, que modifica el art. 641-1.4 del Decreto Legislativo 1/2024: tipo 0 % para vehículos con distintivo 0 emisiones; la autoliquidación sigue siendo obligatoria."; sourceUrl = "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-10270"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; debe presentarse la autoliquidación."; }
     } else if (region === "extremadura" && vehicleClass === "comercial" && economicActivity) {
       if (grossWeightKg <= 0) return reply({status:"review_required",message:"Para aplicar el 4 % de Extremadura es imprescindible acreditar que el vehículo comercial/industrial ligero no supera 3.500 kg de MMA."},422);
       if (grossWeightKg <= 3500) { rate = 0.04; ruleId = "EX-LIGHT-COMMERCIAL-ECONOMIC"; legalBasis = "Decreto Legislativo 1/2018, art. 45: tipo reducido del 4 % para vehículos comerciales e industriales ligeros usados de hasta 3.500 kg afectos a actividad económica."; rateReason = "Tipo reducido del 4 % para vehículo comercial/industrial ligero usado de hasta 3.500 kg, adquirido por contribuyente con actividad económica y afecto a ella."; }
@@ -431,7 +432,7 @@ Deno.serve(async (req: Request) => {
       rateReason,
       ruleId,
       legalBasis,
-      sourceUrl: legalInfo.url,
+      sourceUrl,
       jurisdiction: legalInfo.name,
       selected,
       tableValue: table,
