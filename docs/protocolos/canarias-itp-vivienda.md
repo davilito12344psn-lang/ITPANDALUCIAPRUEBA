@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.26 — CI #244 verde: 44 pruebas superadas y TypeScript correcto
+**Versión:** 1.27 — CI #249 verde: 44 pruebas superadas con regla individual de todos los compradores
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #244 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `7b6333d8b2e70669768837772ce1eed336f71387`. CodeQL #54 está en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #249 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `1ac799a77e0f002b2039bb87cd8b760d6d2c14f9`. CodeQL #59 está en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -519,3 +519,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - GitHub Actions #248 ejecutó **44 pruebas, 44 superadas y 0 fallidas** en el commit `7447eece8cd6970e8a7511250b07c8dbf2d0cd29`: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508653277
 - Se añade una aserción adicional para impedir que vuelvan a aparecer referencias obsoletas; queda pendiente la ejecución CI de esa última aserción.
 - Commits: `e316071ed8ef6df243dbd66ab71c369ecd650dde`, `0eb134f59362d180c7cf709e5ab4009214d4db90`, `7447eece8cd6970e8a7511250b07c8dbf2d0cd29` y `1ac799a77e0f002b2039bb87cd8b760d6d2c14f9`.
+
+
+### CI #249: 44 pruebas superadas tras unificar titularidad de compradores — 10/12/2026
+- GitHub Actions run **#249**: TypeScript correcto y **44 pruebas superadas, 0 fallidas**.
+- Commit validado: `1ac799a77e0f002b2039bb87cd8b760d6d2c14f9`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508668335
+- Se valida la regla de que Free solo aplica el 5 % si **todos** los adquirentes cumplen individualmente la condición de titularidad; los casos mixtos se derivan a Premium.
+- CodeQL run **#59** está en curso sobre el mismo commit.
