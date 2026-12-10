@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
 import { donationBonusEligible } from "./donation-rules.ts";
 import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
+import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -29,7 +30,19 @@ Deno.serve(async(req:Request)=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   if(x.territoryReviewed!==true)throw new Error("Confirma que has verificado que el punto de conexión atribuye la competencia a Andalucía. Deben revisarse residencia habitual, ubicación de inmuebles, residencia del donante o causante y posibles elementos internacionales o forales.");
   const disability=x.disability===true;if(x.specialReductionsReviewed!==true)throw new Error("Confirma que has revisado las reducciones especiales y que no se aplica ninguna no contemplada por este simulador. Si puede aplicarse una reducción por vivienda habitual, empresa, participaciones, explotaciones agrarias, discapacidad u otra, solicita revisión individual.");if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
-  n(x.previousDonations,"donaciones anteriores");if(x.noPriorGiftsConfirmed!==true)throw new Error("Confirma que no existen donaciones anteriores acumulables del mismo donante al mismo adquirente: tres años para donaciones y cuatro años para herencias. Si existen, el cálculo automático queda bloqueado.");if(Number(x.previousDonations)>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
+  if(x.historyReviewed!==true)throw new Error("Confirma que has revisado y declarado el historial completo de transmisiones gratuitas anteriores.");
+  const transferRecordsRaw=x.transferHistory??[];
+  if(!Array.isArray(transferRecordsRaw)||transferRecordsRaw.length>100)throw new Error("El historial debe contener como máximo 100 operaciones.");
+  const transferRecords:PriorTransfer[]=transferRecordsRaw.map((item,index)=>{
+   if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Operación previa no válida en la posición "+(index+1)+".");
+   const record=item as Record<string,unknown>;
+   if(typeof record.date!=="string"||typeof record.donorReference!=="string"||typeof record.recipientReference!=="string"||typeof record.kind!=="string"||typeof record.requiresPublicDeed!=="boolean")throw new Error("La operación previa "+(index+1)+" debe incluir fecha, referencias de partes, naturaleza y requisito documental.");
+   return {date:record.date,donorReference:record.donorReference,recipientReference:record.recipientReference,amount:n(record.amount,"base o valor de operación previa"),kind:record.kind as PriorTransfer["kind"],requiresPublicDeed:record.requiresPublicDeed};
+  });
+  const donorReference=String(x.currentDonorReference??"");
+  const beneficiaryReferences=operation==="inheritance"&&Array.isArray(x.beneficiaries)?x.beneficiaries.map((item)=>{if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Identificación de heredero no válida.");return String((item as Record<string,unknown>).referenceId??"");}):[];
+  const history=assessTransferHistory({operation:operation as "donation"|"inheritance",date,currentDonorReference:donorReference,currentRecipientReference:String(x.currentRecipientReference??""),beneficiaryReferences,records:transferRecords});
+  if(history.matching.length)throw new Error("Se han identificado "+history.matching.length+" transmisiones previas acumulables dentro del período legal. No se calcula automáticamente: debe determinarse el tipo medio y la acumulación conforme al artículo 30 LISD y, para donaciones, comprobarse además el cómputo del artículo 40 de la Ley 5/2021.");
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";let estateInventory:ReturnType<typeof calculateEstateInventory>["assets"]=[];let beneficiaryResults:Array<Record<string,unknown>>=[];let inheritanceTaxable=0n,inheritanceGross=0n,inheritancePreBonus=0n,inheritanceDue=0n;
   if(operation==="inheritance"){
    if(!Array.isArray(x.estateAssets))throw new Error("El inventario hereditario individualizado es obligatorio. Añade cada bien y el porcentaje que pertenecía al causante.");
