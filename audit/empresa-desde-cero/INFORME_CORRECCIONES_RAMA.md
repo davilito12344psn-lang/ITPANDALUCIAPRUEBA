@@ -135,8 +135,8 @@
 | Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
 | Siete variantes de operaciones internacionales | Las siete rutas se ejecutan en un DOM simulado: cada opción genera su grupo, título y 3–4 tareas/checkboxes; el bloque se actualiza al cambiar de ruta y se retira al seleccionar «No». La ejecución en navegador real queda pendiente. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
-| IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 63 etiquetas `<li>` de apertura y 63 de cierre; sin desbalance. 31 enlaces externos verificados en el marcado. |
+| IDs HTML | 38 IDs; cero duplicados. |
+| Estructura HTML | 65 etiquetas `<li>` de apertura y 65 de cierre; sin desbalance. 33 enlaces externos verificados en el marcado. |
 | CSP | El primer script inline y su hash se conservan; el segundo script inline modificado en la rama tiene su hash SHA-256 recalculado y sincronizado. Ambos hashes se verifican contra el contenido exacto; el script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
