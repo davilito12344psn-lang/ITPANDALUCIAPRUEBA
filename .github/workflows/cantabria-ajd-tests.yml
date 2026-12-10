@@ -6,6 +6,7 @@ on:
       - work/cantabria-ajd-engine
       - work/cantabria-final-current
     paths:
+      - "supabase/functions/premium-ajd-calculate/**"
       - "supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts"
       - "supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts"
       - ".github/workflows/cantabria-ajd-tests.yml"
@@ -27,7 +28,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check Cantabria AJD rules
-        run: deno check supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts
+      - name: Type-check Cantabria AJD engine and authenticated Edge Function
+        run: deno check supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts supabase/functions/premium-ajd-calculate/index.ts
       - name: Run Cantabria AJD tests
         run: deno test supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts
