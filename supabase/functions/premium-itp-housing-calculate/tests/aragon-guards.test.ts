@@ -259,6 +259,14 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
   assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
 });
 
+Deno.test("Aragón enlaza la ley rural y el texto refundido tributario oficiales", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("https://www.boe.es/buscar/doc.php?id=BOE-A-2023-10878"),
+    "La documentación rural debe enlazar la Ley 13/2023.");
+  assert(html.includes("https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006&p=20250707&tn=0"),
+    "La documentación de familia numerosa debe enlazar el texto refundido tributario.");
+});
+
 Deno.test("Aragón documenta cómo se asigna la población diseminada en la clasificación 2025", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("asigna la población diseminada al asentamiento del núcleo más poblado de la entidad singular"),
