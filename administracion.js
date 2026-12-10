@@ -333,20 +333,37 @@
     tbody.replaceChildren();
     if (!rows.length) {
       const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 5; td.textContent = "No hay usuarios que coincidan con la búsqueda."; tr.append(td); tbody.append(tr); return;
+      td.colSpan = 6; td.textContent = "No hay usuarios que coincidan con la búsqueda."; tr.append(td); tbody.append(tr); return;
     }
+    const rankOptions = [["registrado","Registrado"],["usuario","Usuario"],["premium","Premium"],["profesional","Profesional"],["administrador","Administrador"]];
     for (const user of rows) {
       const tr = document.createElement("tr");
       for (const value of [user.email, formatDate(user.created_at), user.rank, user.plan, user.last_sign_in_at ? formatDate(user.last_sign_in_at) : "Nunca"]) {
         const td = document.createElement("td"); td.textContent = value || "No disponible"; tr.append(td);
       }
-      tbody.append(tr);
+      const actionCell = document.createElement("td");
+      if (user.rank_key === "propietario") actionCell.textContent = "Cuenta protegida";
+      else {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Nuevo rango para " + (user.email || "usuario"));
+        for (const [value,label] of rankOptions) { const option = document.createElement("option"); option.value = value; option.textContent = label; option.selected = value === user.rank_key; select.append(option); }
+        const save = document.createElement("button"); save.type = "button"; save.className = "admin-mini-btn"; save.textContent = "Guardar";
+        save.addEventListener("click", async () => {
+          const nextRank = select.value; if (nextRank === user.rank_key) return;
+          const note = nextRank === "profesional" ? "Se comprobará la solicitud y se aprobará al confirmar." : nextRank === "administrador" ? "La cuenta necesitará MFA AAL2." : "Se actualizarán sus permisos.";
+          if (!confirm("¿Asignar " + nextRank.toUpperCase() + " a " + user.email + "? " + note)) return;
+          save.disabled = true; save.textContent = "Guardando…";
+          try { await creatorAssignRank(user.id, nextRank); await Promise.all([loadCreatorUsers(creatorUsersPage), loadCreatorOverview()]); }
+          catch (error) { alert(error.message); save.disabled = false; save.textContent = "Guardar"; }
+        });
+        actionCell.append(select, save);
+      }
+      tr.append(actionCell); tbody.append(tr);
     }
   }
-
   async function loadCreatorUsers(page = 1) {
     const tbody = document.getElementById("creator-users-rows");
-    tbody.innerHTML = '<tr><td colspan="5">Consultando usuarios…</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6">Consultando usuarios…</td></tr>';
     try {
       const result = await creatorApi("users", { page, perPage: 100 });
       creatorUsersPage = page;
@@ -366,7 +383,7 @@
       }
     } catch (error) {
       tbody.innerHTML = ""; const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 5; td.textContent = error.message; tr.append(td); tbody.append(tr);
+      td.colSpan = 6; td.textContent = error.message; tr.append(td); tbody.append(tr);
     }
   }
 
