@@ -20,6 +20,8 @@ on:
       - 'supabase/functions/premium-itp-housing-calculate/**'
       - 'calculadora-itp-viviendas.html'
       - 'calculadora-itp-viviendas-server.js'
+      - 'scripts/cyl/**'
+      - 'protocolos/PROTOCOLO-ITP-VIVIENDA-CASTILLA-Y-LEON.md'
       - '.github/workflows/castilla-y-leon-housing-validation.yml'
 
 permissions:
