@@ -16,8 +16,8 @@ Los planes son acumulativos: cada plan superior incluye las prestaciones de los 
 | Visitante no registrado | Guías generales, guías de extranjería, biblioteca normativa, avisos/novedades y calculadoras básicas. |
 | Registrado gratuito / Usuario sin plan activo | El mismo contenido público gratuito. Las opciones de cuenta no conceden por sí solas prestaciones de pago. |
 | Cliente con Particular activo | Prestaciones personales: herramientas fiscales personales, archivo personal, plantillas/modelos y funciones personales asociadas. No incluye calculadoras Premium, ITP avanzado, sucesiones ni expedientes avanzados de extranjería. |
-| Premium activo | Todo Particular + IRPF avanzado, calculadoras Premium, simuladores autonómicos, asistente fiscal, herramientas ITP, sucesiones/donaciones, expedientes de extranjería avanzados y atención prioritaria. |
-| Autónomo activo | Todo Premium + herramientas de autónomos, modelos 130 y 303, módulos, calendario fiscal, control de obligaciones, historial de ejercicios y herramientas agrarias. |
+| Premium activo | Todo Particular + IRPF avanzado, calculadoras Premium, simuladores autonómicos, asistente fiscal, herramientas ITP, Modelo 720, sucesiones/donaciones, expedientes de extranjería avanzados y atención prioritaria. |
+| Autónomo activo | Todo Premium + herramientas de autónomos, modelos 130, 131, 303, 111, 115, 180, 190, 347, 349 y 390; módulos, calendario fiscal, control de obligaciones, historial de ejercicios y herramientas agrarias. |
 | Profesional activo | Todo Autónomo + Impuesto sobre Sociedades, Modelo 202, análisis técnico profesional, informes profesionales y prestaciones profesionales de la matriz. No incluye el directorio general de clientes ni la gestión de equipo de una gestoría. |
 | Gestoría activa | Todo Profesional + gestión multi-cliente, gestión de clientes y equipo. Requiere además una cuenta empresarial Gestoría activa y que el usuario sea titular o miembro autorizado. |
 | Administrador | Acceso a todas las prestaciones de la plataforma, con MFA AAL2. Las operaciones reservadas al propietario siguen siendo exclusivas del propietario. |
@@ -32,12 +32,12 @@ Los planes son acumulativos: cada plan superior incluye las prestaciones de los 
 ### Premium
 - Hereda Particular.
 - `advanced_irpf`: IRPF avanzado.
-- `premium_calculators`: calculadoras avanzadas, simuladores autonómicos, ITP, sucesiones y herramientas avanzadas de extranjería.
+- `premium_calculators`: calculadoras avanzadas, simuladores autonómicos, ITP, Modelo 720, sucesiones y herramientas avanzadas de extranjería.
 - `priority_support`: atención prioritaria.
 
 ### Autónomo
 - Hereda Premium.
-- `self_employed_tools`: modelos 130/303, módulos, calendario, obligaciones, historial y herramientas agrarias.
+- `self_employed_tools`: modelos 130/131/303, 111/115/180/190, 347/349/390, módulos, calendario, obligaciones, historial y herramientas agrarias.
 
 ### Profesional
 - Hereda Autónomo.
