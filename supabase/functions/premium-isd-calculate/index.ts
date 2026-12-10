@@ -46,11 +46,11 @@ Deno.serve(async(req:Request)=>{
    model="Modelo 651";reason="Adquisición lucrativa inter vivos. No se han aplicado reducciones especiales.";
   }
   const taxable=Math.max(0,base-reduction),gross=tariff(taxable),coefficient=group==="I"||group==="II"?1:group==="III"?1.5:1.9,preBonus=Math.round(gross*coefficient*100)/100;
-  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftRequiresDeed=x.giftRequiresDeed===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
+  const publicDeed=x.publicDeed===true,fundsOrigin=x.fundsOrigin===true,giftCash=x.giftCash===true,giftRequiresDeed=x.giftRequiresDeed===true,giftDeliverySimultaneous=x.giftDeliverySimultaneous===true,voluntary=x.voluntary===true,giftDeedTimely=x.giftDeedTimely===true;
   const is2026=date>="2026-01-01";
   const cashSmallException=operation==="donation"&&is2026&&giftCash&&base<=5000;
   const noDeedSmallGift=operation==="donation"&&is2026&&!giftCash&&!giftRequiresDeed&&base<=5000;
-  const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(!giftCash||giftDeedTimely));
+  const formalized=cashSmallException||noDeedSmallGift||(publicDeed&&(giftCash?giftDeedTimely:(giftRequiresDeed||giftDeliverySimultaneous)));
   const fundsOk=!giftCash||(is2026&&base<=5000)||fundsOrigin;
   const bonus=group==="I"||group==="II"?(operation==="inheritance"?0.99:(formalized&&(!is2026||voluntary)&&fundsOk?0.99:0)):0;
   const due=Math.round(preBonus*(1-bonus)*100)/100;
