@@ -4,12 +4,16 @@ function near(actual: number, expected: number, message: string) {
   if (Math.abs(actual - expected) > 0.011) throw new Error(`${message}: expected ${expected}, got ${actual}`);
 }
 
-Deno.test("Cantabria ISD: tarifa general respeta tramos y límites", () => {
-  near(cantabriaIsdTariff(7_993.46), 611.50, "Primer tramo");
-  near(cantabriaIsdTariff(7_993.47), 611.50, "Un céntimo sobre primer límite");
-  near(cantabriaIsdTariff(15_980.91), 1_290.43, "Segundo límite oficial");
-  near(cantabriaIsdTariff(797_555.08), 199_291.40, "Cuota oficial en el último límite");
-  near(cantabriaIsdTariff(800_000), 200_122.67, "Cuota oficial con exceso en el último tramo");
+Deno.test("Cantabria ISD: todos los límites de la tarifa general coinciden con la escala oficial", () => {
+  const cases: Array<[number, number]> = [
+    [7_993.46, 611.50], [15_980.91, 1_290.43], [23_968.36, 2_037.26],
+    [31_955.81, 2_851.98], [39_943.26, 3_734.59], [47_930.72, 4_685.10],
+    [55_918.17, 5_703.50], [63_905.62, 6_789.79], [71_893.07, 7_943.98],
+    [79_880.52, 9_166.06], [119_757.67, 15_606.22], [159_634.83, 23_063.25],
+    [239_389.13, 40_011.04], [398_777.54, 80_655.08], [797_555.08, 199_291.40],
+  ];
+  for (const [base, quota] of cases) near(cantabriaIsdTariff(base), quota, "Límite " + base);
+  near(cantabriaIsdTariff(800_000), 200_122.67, "Cuota con exceso en el último tramo");
 });
 
 Deno.test("Cantabria ISD: donaciones grupos I y II usan tarifa especial", () => {
@@ -84,3 +88,8 @@ Deno.test("Cantabria ISD: bloquea reducciones especiales y hechos complejos", ()
 });
 
 // Regression suite intentionally excludes special regimes until their inputs and legal conditions are modeled.
+
+Deno.test("Cantabria ISD: la tarifa especial de donaciones mantiene las cuotas acumuladas", () => {
+  const cases: Array<[number, number]> = [[50_000, 500], [100_000, 5_500], [400_000, 65_500], [500_000, 95_500]];
+  for (const [base, quota] of cases) near(cantabriaIsdTariff(base, [[50_000, 500, .01], [100_000, 5_500, .10], [400_000, 65_500, .20], [Number.POSITIVE_INFINITY, 95_500, .30]]), quota, "Donación " + base);
+});
