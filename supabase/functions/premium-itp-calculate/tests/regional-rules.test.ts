@@ -390,7 +390,10 @@ Deno.test("Exención provisional de revendedores exige destino real de reventa y
     && engine.includes("art. 45.I.B.17"),
     "Deben documentarse las bases legales estatal, forales y navarra.");
   assert(engine.includes("resaleDeadlineMonths:12"),
-    "La respuesta debe identificar el plazo de 365 días.");
+    "La respuesta debe identificar el plazo legal de un año.");
+  assert(engine.includes("filingRequired:true") && engine.includes("filingExempt:false")
+    && engine.includes("status:\"calculated\""),
+    "La exención provisional no debe confundirse con la ausencia de obligación formal de presentar.");
   const shared = rules.sharedExemptions.find((r: any) => r.id === "USED-VEHICLE-RESELLER-RESALE-1Y");
   assert(shared.effect.includes("Exención provisional") && shared.legalBasis.bizkaia.includes("art. 58.21"),
     "El catálogo debe documentar el carácter provisional y las normas forales.");
