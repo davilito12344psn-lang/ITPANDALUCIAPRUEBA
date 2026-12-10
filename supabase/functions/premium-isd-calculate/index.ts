@@ -54,6 +54,7 @@ Deno.serve(async(req:Request)=>{
     return {description:asset.description,kind:asset.kind as "real_estate"|"bank_account"|"vehicle"|"shares"|"business"|"other",grossValue:n(asset.grossValue,"valor bruto del bien"),ownership:n(asset.ownership,"porcentaje de titularidad",100),isDeceasedPrincipalResidence:asset.isDeceasedPrincipalResidence===true};
    }));
    estateInventory=inventory.assets;
+   if(inventory.assets.some(asset=>asset.isDeceasedPrincipalResidence)&&x.housingAllocationReviewed!==true)throw new Error("Confirma que la vivienda habitual se adjudica en la misma proporción que la participación hereditaria global. Si el reparto del inmueble es distinto, requiere cálculo individualizado.");
    if(!Array.isArray(x.beneficiaries))throw new Error("El reparto individualizado de herederos es obligatorio. Identifica a cada heredero, su grupo y su porcentaje.");
    const distribution=calculateInheritanceDistribution({
     assets:inventory.total,housingResidenceOwnedValue:inventory.assets.find(asset=>asset.isDeceasedPrincipalResidence)?.ownedValue??0n,household:n(x.household,"ajuar"),added:n(x.added,"bienes adicionables"),
