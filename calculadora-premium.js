@@ -96,7 +96,7 @@
     });
     let selectedBoeVehicleId = null;
     const clearBoeSelection = () => { selectedBoeVehicleId = null; };
-    [brandSelect, modelSelect, brandOther, modelOther, $('itp-clase'), $('itp-cilindrada'), $('itp-potencia-kw'), $('itp-potencia'), $('itp-tabla-inicial')].forEach(field => {
+    [brandSelect, modelSelect, brandOther, modelOther, $('itp-clase'), $('itp-cilindrada'), $('itp-potencia-kw'), $('itp-potencia'), $('itp-motor'), $('itp-tabla-inicial')].forEach(field => {
       field?.addEventListener('input', clearBoeSelection);
       field?.addEventListener('change', clearBoeSelection);
     });
@@ -176,7 +176,7 @@
             if (row.engineCc && !$('itp-cilindrada').value) $('itp-cilindrada').value = row.engineCc;
             if (row.powerKw && !$('itp-potencia-kw').value) $('itp-potencia-kw').value = row.powerKw;
             if (row.cvf && !$('itp-potencia').value) $('itp-potencia').value = row.cvf;
-            const fuelMap = { G: 'gasolina', D: 'diesel', Elc: 'electrico', PHEV: 'phev', GyE: 'hibrido', DyE: 'hibrido', SyE: 'glp', S: 'glp' };
+            const fuelMap = { G: 'gasolina', D: 'diesel', M: 'otro', Elc: 'electrico', H: 'otro', PHEV: 'phev', GyE: 'hibrido', DyE: 'hibrido', SyE: 'glp', S: 'glp' };
             if (fuelMap[row.engineType]) $('itp-motor').value = fuelMap[row.engineType];
             [...resultsBox.querySelectorAll('.itp-boe-result')].forEach(item => item.removeAttribute('aria-pressed'));
             choice.setAttribute('aria-pressed', 'true');
