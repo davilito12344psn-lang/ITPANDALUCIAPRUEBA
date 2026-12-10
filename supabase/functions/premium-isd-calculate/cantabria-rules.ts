@@ -41,7 +41,17 @@ export interface CantabriaIsdInput {
   habitualResidenceMaintainedFiveYears?: boolean;
   collateralRelativeAgeAtDevengo?: number;
   livedWithDeceasedTwoYears?: boolean;
-  /** Mortis-causa Spanish/regional historic heritage value. */
+  /** Eligible family business, professional business or qualifying entity shares. */
+  familyBusinessValue?: number;
+  familyBusinessWealthTaxExemptionConfirmed?: boolean;
+  familyBusinessBeneficiaryEligibilityConfirmed?: boolean;
+  /** Inter-vivos donor and donee requirements for family-business/historic donations. */
+  donorAgeAtDevengo?: number;
+  donorAbsolutePermanentDisability?: boolean;
+  donationRecipientEligibilityConfirmed?: boolean;
+  specialAssetsMaintainedFiveYears?: boolean;
+  specialAssetsNoSubstantialDisposal?: boolean;
+  /** Mortis-causa or inter-vivos Spanish/regional historic heritage value. */
   historicHeritageValue?: number;
   historicHeritageMaintainedFiveYears?: boolean;
   /** Mortis-causa reversal of assets contributed to a protected patrimony. */
@@ -124,7 +134,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.devengoDate ?? "")) throw new Error("Debe indicarse una fecha de devengo válida.");
   if (input.specialCasesChecked !== true || input.lifeInsuranceChecked !== true || input.disabilityChecked !== true) throw new Error("Antes de calcular deben revisarse expresamente reducciones especiales, acumulaciones, usufructos, no residencia, seguros de vida y discapacidad.");
   const valuationFee = input.priorValuationFeeAmount ?? 0;
-  const specialAmounts = [input.habitualResidenceValue ?? 0, input.historicHeritageValue ?? 0, input.protectedPatrimonyReversionValue ?? 0, input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0];
+  const specialAmounts = [input.habitualResidenceValue ?? 0, input.familyBusinessValue ?? 0, input.historicHeritageValue ?? 0, input.protectedPatrimonyReversionValue ?? 0, input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0];
   for (const amount of specialAmounts) if (!Number.isFinite(amount) || amount < 0) throw new Error("Importe de reducción especial no válido.");
   if (!Number.isFinite(valuationFee) || valuationFee < 0) throw new Error("Tasa de valoración previa no válida.");
   if (valuationFee > 0 && (
@@ -161,7 +171,7 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     acquisition += lifeInsuranceBenefit;
     if ((input.habitualResidenceValue ?? 0) > 0) {
       if (group !== "I" && group !== "II" && group !== "III") throw new Error("La reducción por vivienda habitual del causante solo corresponde a grupos I, II y III.");
-      if (input.habitualResidenceMaintainedFiveYears !== true) throw new Error("Debe confirmarse el mantenimiento de la vivienda habitual durante cinco años.");
+      if (input.habitualResidenceMaintainedFiveYears !== true || input.specialAssetsNoSubstantialDisposal !== true) throw new Error("Debe confirmarse el mantenimiento de la vivienda habitual durante cinco años y la ausencia de actos de disposición que minoren sustancialmente su valor.");
       if (group === "III" && (!Number.isInteger(input.collateralRelativeAgeAtDevengo) || input.collateralRelativeAgeAtDevengo! <= 65 || input.livedWithDeceasedTwoYears !== true)) {
         throw new Error("Para colaterales del grupo III se exige edad superior a 65 años y convivencia mínima de dos años con el causante.");
       }
@@ -170,9 +180,19 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     }
     if ((input.historicHeritageValue ?? 0) > 0) {
       if (group !== "I" && group !== "II") throw new Error("La reducción por patrimonio histórico mortis causa exige parentesco de grupo I o II.");
-      if (input.historicHeritageMaintainedFiveYears !== true) throw new Error("Debe confirmarse el mantenimiento del patrimonio histórico durante cinco años.");
+      if (input.historicHeritageMaintainedFiveYears !== true || input.specialAssetsNoSubstantialDisposal !== true) throw new Error("Debe confirmarse el mantenimiento del patrimonio histórico durante cinco años y la ausencia de actos de disposición que minoren sustancialmente su valor.");
       specialReduction += (input.historicHeritageValue ?? 0) * 0.95;
       specialReductionDetails.push("Patrimonio histórico: 95 %.");
+    }
+    if ((input.familyBusinessValue ?? 0) > 0) {
+      if (input.familyBusinessWealthTaxExemptionConfirmed !== true
+        || input.familyBusinessBeneficiaryEligibilityConfirmed !== true
+        || input.specialAssetsMaintainedFiveYears !== true
+        || input.specialAssetsNoSubstantialDisposal !== true) {
+        throw new Error("La reducción del 99 % por empresa familiar exige exención de Patrimonio, beneficiario legalmente elegible y mantenimiento sin disposición sustancial durante cinco años.");
+      }
+      specialReduction += (input.familyBusinessValue ?? 0) * 0.99;
+      specialReductionDetails.push("Empresa/negocio/participaciones mortis causa: 99 %.");
     }
     if ((input.protectedPatrimonyReversionValue ?? 0) > 0) {
       if (input.protectedPatrimonyReversionConfirmed !== true) throw new Error("Debe acreditarse que se trata de reversión al aportante por extinción del patrimonio protegido tras el fallecimiento de su titular.");
@@ -182,8 +202,30 @@ export function calculateCantabriaIsd(input: CantabriaIsdInput) {
     if ((input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0) > 0) throw new Error("La reducción por aportación a patrimonio protegido solo se aplica en adquisiciones inter vivos.");
   }
   if (operation === "donation") {
-    if ((input.habitualResidenceValue ?? 0) > 0 || (input.historicHeritageValue ?? 0) > 0 || (input.protectedPatrimonyReversionValue ?? 0) > 0) {
-      throw new Error("Las reducciones por vivienda habitual, patrimonio histórico y reversión de patrimonio protegido son mortis causa.");
+    if ((input.habitualResidenceValue ?? 0) > 0 || (input.protectedPatrimonyReversionValue ?? 0) > 0) {
+      throw new Error("Las reducciones por vivienda habitual y reversión de patrimonio protegido son mortis causa.");
+    }
+    const donorQualifies = (Number.isInteger(input.donorAgeAtDevengo) && input.donorAgeAtDevengo! >= 65)
+      || input.donorAbsolutePermanentDisability === true;
+    if ((input.familyBusinessValue ?? 0) > 0) {
+      if (!donorQualifies || input.donationRecipientEligibilityConfirmed !== true
+        || input.familyBusinessWealthTaxExemptionConfirmed !== true
+        || input.specialAssetsMaintainedFiveYears !== true
+        || input.specialAssetsNoSubstantialDisposal !== true) {
+        throw new Error("La reducción del 99 % inter vivos exige donante de 65 años o más o incapacidad absoluta/gran invalidez, donatario elegible, exención de Patrimonio y mantenimiento sin disposición sustancial durante cinco años.");
+      }
+      specialReduction += (input.familyBusinessValue ?? 0) * 0.99;
+      specialReductionDetails.push("Empresa/negocio/participaciones inter vivos: 99 %.");
+    }
+    if ((input.historicHeritageValue ?? 0) > 0) {
+      if (!donorQualifies || input.donationRecipientEligibilityConfirmed !== true
+        || input.familyBusinessWealthTaxExemptionConfirmed !== true
+        || input.specialAssetsMaintainedFiveYears !== true
+        || input.specialAssetsNoSubstantialDisposal !== true) {
+        throw new Error("La reducción del 95 % inter vivos por patrimonio histórico exige donante de 65 años o más o incapacidad absoluta/gran invalidez, donatario elegible y mantenimiento durante cinco años.");
+      }
+      specialReduction += (input.historicHeritageValue ?? 0) * 0.95;
+      specialReductionDetails.push("Patrimonio histórico inter vivos: 95 %.");
     }
     if ((input.protectedPatrimonyContributionExcessOfEmploymentIncome ?? 0) > 0) {
       if (input.protectedPatrimonyContributionFormalitiesConfirmed !== true) throw new Error("Debe acreditarse el cumplimiento de los requisitos y formalidades de la Ley 41/2003 para aportaciones a patrimonios protegidos.");
