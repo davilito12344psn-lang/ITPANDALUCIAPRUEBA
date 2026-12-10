@@ -38,6 +38,25 @@
 <article class="admin-metric"><span>Avisos publicados</span><strong id="metric-notices">—</strong><small id="metric-notices-note">Esperando consulta</small></article>
 </div>
 </section>
+<section class="admin-section owner-dashboard-section" id="creator-overview" hidden>
+<div class="admin-section-title"><div><p class="eyebrow">SOLO CREADOR · DATOS PRIVADOS</p><h2>Usuarios y visitantes de la plataforma</h2><p>Resumen de cuentas, rangos asignados y sesiones de visita. Esta información solo se entrega al propietario con MFA AAL2.</p></div><button id="creator-overview-refresh" class="btn btn-secondary" type="button">Actualizar estadísticas</button></div>
+<div class="admin-metrics creator-metrics">
+<article class="admin-metric"><span>Total de usuarios registrados</span><strong id="creator-total-users">—</strong><small>Perfiles registrados</small></article>
+<article class="admin-metric"><span>Visitantes de hoy</span><strong id="creator-visitors-today">—</strong><small>Sesiones estimadas · hora peninsular</small></article>
+<article class="admin-metric"><span>Profesionales</span><strong id="creator-professional-count">—</strong><small>Rango Profesional</small></article>
+<article class="admin-metric"><span>Premium</span><strong id="creator-premium-count">—</strong><small>Rango o nivel Premium</small></article>
+</div>
+<div class="creator-analytics-grid">
+<article class="admin-surface creator-chart-card"><div class="admin-section-title"><div><p class="eyebrow">TRÁFICO WEB</p><h3>Visitantes diarios · últimos 30 días</h3></div></div><div id="creator-visitors-chart" class="creator-visitors-chart" role="img" aria-label="Gráfico de sesiones de visita por día"><p class="admin-empty">Cargando estadísticas…</p></div><p class="admin-footnote">Cuenta sesiones de navegador estimadas, no personas identificadas. Un mismo visitante puede generar más de una sesión.</p></article>
+<article class="admin-surface creator-rank-card"><p class="eyebrow">DISTRIBUCIÓN DE CUENTAS</p><h3>Usuarios por rango</h3><div id="creator-rank-breakdown" class="creator-rank-breakdown"><p class="admin-empty">Cargando distribución…</p></div></article>
+</div>
+<article class="admin-surface creator-users-card"><div class="admin-section-title"><div><p class="eyebrow">DIRECTORIO PRIVADO</p><h3>Relación de usuarios registrados y su plan asignado</h3></div><span id="creator-users-total" class="admin-updated">—</span></div>
+<div class="admin-toolbar"><label for="creator-user-filter">Buscar usuario</label><input id="creator-user-filter" type="search" maxlength="254" placeholder="Filtrar por correo o plan"><button id="creator-users-load" class="btn btn-secondary" type="button">Cargar usuarios</button></div>
+<div class="creator-users-table-wrap"><table class="creator-users-table"><thead><tr><th>Correo electrónico</th><th>Fecha de registro</th><th>Rango</th><th>Plan asignado</th><th>Último acceso</th></tr></thead><tbody id="creator-users-rows"><tr><td colspan="5">Cargando usuarios…</td></tr></tbody></table></div>
+<p class="admin-footnote">El plan mostrado se infiere del rango/nivel actual del perfil. Las solicitudes aprobadas no se consideran una suscripción activa si no existe un rango asignado; el sistema de cobro aún no está conectado.</p>
+<div id="creator-users-pagination" class="creator-users-pagination"></div>
+</article>
+</section>
 <section class="admin-section admin-grid">
 <article class="admin-surface">
 <p class="eyebrow">CONTROL OPERATIVO</p><h2>Áreas de administración</h2>
@@ -103,6 +122,6 @@
 </main>
 <footer>© ITPRF Andalucía · Administración</footer>
 <script src="app.js?v=activity-1"></script>
-<script src="administracion.js?v=2" defer></script>
+<script src="administracion.js?v=creator-dashboard-1" defer></script>
 <script src="ui-motion.js?v=2" defer></script>
 </body></html>
