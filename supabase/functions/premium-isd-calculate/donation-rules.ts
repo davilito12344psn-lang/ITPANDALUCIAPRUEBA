@@ -82,7 +82,7 @@ export interface DonationHousingPurchaseInput {
   preexistingWealthCents: bigint;
   amountAppliedToPurchaseCents: bigint;
   propertyInAndalusia: boolean;
-  purchaseWithinDonationFilingPeriod: boolean;
+  purchaseDate: string;
   purchaseDeedIdentifiesDonationAndApplication: boolean;
   recipientMaintainsHabitualResidenceForThreeYears: boolean;
 }
@@ -139,6 +139,17 @@ function validGroupIVTenure(employmentYears: number, managementYears: number): b
     && employmentYears >= 0 && managementYears >= 0;
 }
 
+function donationPurchaseWithinFilingPeriod(donationDate: string, purchaseDate: string): boolean {
+  if (!isValidIsoDate(donationDate) || !isValidIsoDate(purchaseDate) || purchaseDate < donationDate) return false;
+  const [year, month, day] = donationDate.split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day + 1));
+  const deadlineBase = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+  deadlineBase.setUTCMonth(deadlineBase.getUTCMonth() + 2);
+  const lastDay = new Date(Date.UTC(deadlineBase.getUTCFullYear(), deadlineBase.getUTCMonth() + 1, 0)).getUTCDate();
+  deadlineBase.setUTCDate(Math.min(start.getUTCDate(), lastDay));
+  return purchaseDate <= deadlineBase.toISOString().slice(0, 10);
+}
+
 function donationHousingCap(condition: AndalusianDonationHousingCondition): bigint {
   return condition === "disability"
     ? DISABILITY_HOUSING_DONATION_CAP_CENTS
@@ -176,7 +187,7 @@ export function calculateDonationForHabitualHomePurchase(
     && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
     && x.amountAppliedToPurchaseCents === x.donationCents
     && x.propertyInAndalusia
-    && x.purchaseWithinDonationFilingPeriod
+    && donationPurchaseWithinFilingPeriod(x.date, x.purchaseDate)
     && x.purchaseDeedIdentifiesDonationAndApplication
     && x.recipientMaintainsHabitualResidenceForThreeYears;
   if (!eligible) {
