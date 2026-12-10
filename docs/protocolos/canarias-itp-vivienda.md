@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.15 — alcance del derecho adquirido y anejos precisado; 40 pruebas
+**Versión:** 1.16 — confirmación de pleno dominio también en gratuita; 41 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 40 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 41 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -422,3 +422,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La adquisición de una cuota indivisa en pleno dominio sigue admitida; usufructo y nuda propiedad permanecen fuera del cálculo automático.
 - Se actualiza el texto del formulario, el error de validación del motor y la prueba estática correspondiente. La suite sigue en **40 pruebas**.
 - Commits: `d61f270df632a57e028032fb47a13c0d0bf947fd`, `0b942d4d09bb8df6d16d80c5d090056b99811e2e`, `b5a10cba2afb5aa66203aa60012a9de5765af48c` y `472b61d334ad7265cd1072b2e3099a68681f4465`.
+
+
+### Protección de derechos transmitidos en la calculadora gratuita — 10/12/2026
+- La versión gratuita de Canarias incorpora también una confirmación expresa, no premarcada, de que la participación adquirida es de pleno dominio de una vivienda usada.
+- Si se incluyen anejos en la base, se confirma que se transmiten conjuntamente y están situados en el mismo edificio. Se bloquean usufructos, nuda propiedad y anejos independientes para evitar valorarlos como plena propiedad.
+- La casilla solo se muestra dentro del bloque Canarias y se reinicia con el botón de limpiar.
+- Se añade una prueba estática de integración y bloqueo en la calculadora gratuita.
+- Suite definida: **41 pruebas**. La ejecución CI de esta revisión sigue pendiente.
+- Commits: `24f973736f29886f742230888b608f3723dcc370`, `3cf640be1b09a14163a713e5d307941a0cc350fb` y `56036310a8e6fc76e69706b56bc3418aa168b0ad`.
