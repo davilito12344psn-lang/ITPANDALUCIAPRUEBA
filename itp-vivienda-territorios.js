@@ -19,7 +19,7 @@
     andalucia:"https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-transmisiones.html",
     aragon:"https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
     asturias:"https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251202&tn=1",
-    baleares:"https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925",
+    baleares:"https://atib.es/General/Mostrar_TextoLargo.aspx?idTexto=16198&lang=es",
     canarias:"https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008",
     cantabria:"https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028",
     "castilla-la-mancha":"https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368",
@@ -51,12 +51,13 @@
     return tax+Math.max(0,base-previous)*last[1];
   };
   const effective = (tax,base) => tax/base;
+  const balearicMeanRate = (totalTax,totalValue) => { const pct=totalTax/totalValue*100; const hundredths=Math.floor(pct*100+1e-8); const third=Math.floor(pct*1000+1e-7)%10; return (hundredths+(third>5?1:0))/10000; };
   function standard(region,base,devengo,province,propertyValue=base) {
     switch(region) {
       case "andalucia": return {tax:base*.07,rate:.07,label:"Tipo general andaluz del 7 %",source:"Ley 5/2021, arts. 41 y 43"};
       case "aragon": {const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]);const average=totalTax/total;const t=base*average;return {tax:t,rate:effective(t,base),label:"Escala general aragonesa determinada por el valor íntegro del inmueble y aplicada proporcionalmente a la base del adquirente",source:"D. Legislativo 1/2005, art. 121-1"};}
       case "asturias": {const r=base<=300000?.08:base<=500000?.09:.10;return {tax:base*r,rate:r,label:"Tipo según valor íntegro del inmueble",source:"D. Legislativo 2/2014, art. 26"};}
-      case "baleares": {const t=progressive(base,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);return {tax:t,rate:effective(t,base),label:"Tipo medio según escala balear",source:"D. Legislativo 1/2014, art. 10"};}
+      case "baleares": {const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[400000,.08],[600000,.09],[1000000,.10],[2000000,.12],[Infinity,.13]]);const mean=balearicMeanRate(totalTax,total);const t=base*mean;return {tax:t,rate:mean,label:"Tipo medio balear calculado sobre el valor total del inmueble y aplicado a la base imponible del adquirente",source:"D. Legislativo 1/2014, art. 10.a), texto vigente 2026"};}
       case "canarias": return {tax:base*.065,rate:.065,label:"Tipo general canario del 6,5 %",source:"D. Legislativo 1/2009, art. 31, redacción Ley 9/2025"};
       case "cantabria": return {tax:base*.09,rate:.09,label:"Tipo general cántabro del 9 %",source:"D. Legislativo 62/2008, art. 9"};
       case "castilla-la-mancha": return {tax:base*.09,rate:.09,label:"Tipo general del 9 %",source:"Ley 8/2013, art. 19"};
@@ -240,7 +241,7 @@
         $("house-free-total").textContent=money(r.tax);
         $("house-free-detail").textContent="Base estimada: "+money(r.base)+" · Tipo aplicado: "+(r.rate*100).toLocaleString("es-ES",{maximumFractionDigits:4})+" % · "+r.label+".";
         const note=$("house-free-note");
-        if(note)note.textContent="Estimación básica para una compra del 100 % de la vivienda. No comprueba automáticamente beneficios personales, familiares, rurales ni supuestos especiales. La fecha usada es "+r.date+". Consulta la norma oficial y revisa el simulador avanzado si crees que puedes tener derecho a una reducción.";
+        if(note)note.textContent=r.region==="baleares"?"Estimación básica para una compra del 100 % de la vivienda. No aplica automáticamente beneficios personales ni especiales. En Illes Balears, el Modelo 600 debe presentarse, con carácter general, en el plazo de un mes desde el devengo. Consulta ATIB y el simulador Premium para comprobar requisitos y beneficios. Fecha de devengo: "+r.date+".":"Estimación básica para una compra del 100 % de la vivienda. No comprueba automáticamente beneficios personales, familiares, rurales ni supuestos especiales. La fecha usada es "+r.date+". Consulta la norma oficial y revisa el simulador avanzado si crees que puedes tener derecho a una reducción."
         const source=$("house-free-source");if(source)source.href=r.sourceUrl;
         $("house-free-result").hidden=false;
       }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;const note=$("house-free-note");if(note)note.textContent="";}
