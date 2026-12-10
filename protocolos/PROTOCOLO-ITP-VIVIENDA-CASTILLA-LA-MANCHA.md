@@ -213,3 +213,30 @@ Fuentes:
 - Índice oficial de consultas tributarias JCCM: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
 
 **Estado:** se amplía la matriz de requisitos y se corrige la documentación jurídica. No se ha modificado el motor de cálculo ni el formulario en esta adenda. La implementación de anejos y la clasificación rural siguen pendientes de catálogo, reglas verificadas y pruebas.
+
+
+### Adenda técnica sobre anexos y adquisición conjunta — versión 1.0 (10-12-2026)
+
+Se ha comprobado el texto íntegro de la Consulta 158/2026, páginas 1 a 5. Se mantiene la advertencia de su página 2: la contestación concreta carece de valor jurídico vinculante por no acreditarse los requisitos formales del artículo 88 LGT; no obstante, en páginas 4 y 5 la Dirección General transcribe el criterio administrativo que declara establecer para unificar la interpretación de los artículos 19.2 y 21.2.
+
+El criterio publicado para vivienda y anejos es:
+
+- Máximo: dos plazas de garaje y un trastero.
+- Adquisición en un mismo acto/unidad de operación; puede haber autoliquidaciones separadas.
+- Anejos en el mismo edificio o complejo inmobiliario y destinados al uso privativo del adquirente como accesorios de la vivienda.
+- Valor conjunto vivienda + anejos no superior a 240.000 €.
+- Referencias catastrales o registrales independientes no impiden por sí solas el beneficio.
+- Que solo exista tasación hipotecaria de la vivienda principal no excluye automáticamente los anejos si se prueba la unidad de operación y el préstamo no excede el valor declarado conjunto de los bienes adquiridos.
+- No se aplica si los anejos se adquieren en otro momento, fuera del mismo edificio/complejo o si se supera el límite conjunto.
+- La vivienda habitual se acredita mediante valoración conjunta de los medios de prueba; no por un único documento.
+
+**Consulta 173/2026:** el índice oficial describe una adquisición de vivienda por 232.000 € y una compraventa independiente posterior/conexa de dos plazas de garaje y un trastero por 27.000 €, con un único préstamo de 259.000 €. La descripción confirma que el supuesto debe analizarse separadamente del criterio de unidad de operación; no se debe asumir que compartir préstamo convierte dos contratos/actos en una sola operación. Se requiere obtener y leer el PDF íntegro antes de codificar la solución concreta.
+
+**Cambio requerido en el simulador CLM:** sustituir el bloqueo genérico «si hay anejos, revisión» por una recogida estructurada de: número de plazas, número de trasteros, unidad de operación, ubicación en mismo edificio/complejo, uso privativo, valores de vivienda y anejos, valor conjunto declarado, valor de referencia por elemento cuando exista, préstamo y tasación. Mientras el formulario y el contrato de datos no recojan estos campos, los casos con anejos seguirán derivados a revisión; no se autoriza aplicar automáticamente un tipo reducido con la información actual.
+
+Fuentes:
+- Consulta 158/2026 (04-08-2026), PDF oficial, págs. 1-5: https://portaltributario.jccm.es/sites/default/files/2026-11/C-158-2026-%20itpajd-tpo.pdf
+- Índice oficial de consultas tributarias JCCM, ficha de Consulta 173/2026: https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
+- Ley 1/2026, BOE: https://www.boe.es/eli/es-cm/l/2026/03/26/1
+
+**Estado de catálogo territorial:** la página oficial de beneficios fiscales enlaza actualmente los cinco documentos provinciales. Sus tablas distinguen «municipios o núcleos de población» y presentan códigos INE repetidos para distintos núcleos (por ejemplo, Hellín). La clave de catálogo debe incluir provincia + código INE + núcleo/localidad normalizada, y no solo código INE. La fuente oficial de consulta es https://portaltributario.jccm.es/informacion-tributaria/beneficios-fiscales-en-el-impuesto-sobre-transmisiones-patrimoniales-y-actos.
