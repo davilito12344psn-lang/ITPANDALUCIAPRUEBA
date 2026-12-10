@@ -18,34 +18,33 @@ function expect(value: boolean, expected: boolean, label: string) {
   if (value !== expected) throw new Error(label + ": expected " + expected + ", got " + value);
 }
 
-Deno.test("pre-2026 cash gifts require public deed within one month and origin", () => {
-  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true}), false, "no deed");
-  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true}), false, "cash origin missing");
-  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true,voluntary:false}), true, "pre-2026 has no spontaneity requirement");
+Deno.test("5,000 EUR documentary threshold and spontaneity apply consistently before and from 2026", () => {
+  for (const date of ["2025-12-31", "2026-01-01"]) {
+    expect(donationBonusEligible({...common,date,base:500000n,giftCash:true}), true, date+" cash at threshold");
+    expect(donationBonusEligible({...common,date,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, date+" cash above threshold");
+    expect(donationBonusEligible({...common,date,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:false}), false, date+" cash source missing");
+    expect(donationBonusEligible({...common,date,base:500000n}), true, date+" non-cash at threshold");
+    expect(donationBonusEligible({...common,date,base:500001n,publicDeed:true,giftDeliverySimultaneous:true}), true, date+" non-cash above threshold with simultaneous delivery");
+    expect(donationBonusEligible({...common,date,base:500001n,publicDeed:true,giftDeliverySimultaneous:false}), false, date+" non-cash delivery not simultaneous");
+    expect(donationBonusEligible({...common,date,voluntary:false}), false, date+" not spontaneous");
+  }
 });
 
-Deno.test("pre-2026 non-cash gifts require public deed and simultaneous delivery regardless of 5000 EUR", () => {
-  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n}), false, "no deed");
-  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,publicDeed:true,giftDeliverySimultaneous:true}), true, "deed and simultaneous delivery");
-  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,giftArt12:true,publicDeed:true,giftDeliverySimultaneous:true,fundsOrigin:true,voluntary:false}), true, "article 12 asset with origin and no spontaneity condition");
+Deno.test("cash and article 12 assets above threshold require timely deed and origin evidence", () => {
+  for (const date of ["2025-12-31", "2026-01-01"]) {
+    for (const category of [{giftCash:true},{giftArt12:true}]) {
+      expect(donationBonusEligible({...common,date,base:500001n,...category,publicDeed:true,giftDeedTimely:false,fundsOrigin:true}), false, date+" late deed");
+      expect(donationBonusEligible({...common,date,base:500001n,...category,publicDeed:true,giftDeedTimely:true,fundsOrigin:false}), false, date+" missing origin");
+      expect(donationBonusEligible({...common,date,base:500001n,...category,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, date+" complete formalization");
+    }
+  }
 });
 
-Deno.test("2026 cash and article 12 gifts apply the 5000 EUR threshold", () => {
-  expect(donationBonusEligible({...common,giftCash:true}), true, "cash <= 5000");
-  expect(donationBonusEligible({...common,giftArt12:true}), true, "article 12 assets <= 5000");
-  expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "cash > 5000");
-  expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true}), false, "cash source not justified");
-  expect(donationBonusEligible({...common,base:500001n,giftArt12:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "article 12 assets > 5000");
-  expect(donationBonusEligible({...common,base:500001n,giftArt12:true,publicDeed:true,giftDeedTimely:true}), false, "article 12 source not justified");
-  expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:false,fundsOrigin:true}), false, "late deed");
-});
-
-Deno.test("2026 other assets use the deed and simultaneous delivery threshold", () => {
-  expect(donationBonusEligible({...common}), true, "other asset <= 5000");
-  expect(donationBonusEligible({...common,base:500001n}), false, "other asset > 5000 no deed");
-  expect(donationBonusEligible({...common,base:500001n,publicDeed:true,giftDeliverySimultaneous:true}), true, "other asset > 5000 deed and simultaneous");
-  expect(donationBonusEligible({...common,giftRequiresDeed:true}), false, "asset requiring deed without deed");
-  expect(donationBonusEligible({...common,giftRequiresDeed:true,publicDeed:true}), true, "asset requiring deed with deed");
+Deno.test("assets whose transfer requires a public deed always require it", () => {
+  expect(donationBonusEligible({...common,giftRequiresDeed:true}), false, "required deed absent");
+  expect(donationBonusEligible({...common,giftRequiresDeed:true,publicDeed:true}), true, "required deed present");
+  expect(donationBonusEligible({...common,giftCash:true,giftRequiresDeed:true}), false, "cash flagged as requiring deed");
+  expect(donationBonusEligible({...common,giftCash:true,giftRequiresDeed:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "cash with deed and origin");
 });
 
 Deno.test("deferred instalments and conflicting asset categories are blocked", () => {
@@ -54,9 +53,4 @@ Deno.test("deferred instalments and conflicting asset categories are blocked", (
   try { donationBonusEligible({...common,giftCash:true,giftArt12:true}); } catch { conflict = true; }
   expect(deferred, true, "deferred instalments");
   expect(conflict, true, "conflicting categories");
-});
-
-Deno.test("non-spontaneous donation is never bonified", () => {
-  expect(donationBonusEligible({...common,voluntary:false}), false, "2026 not spontaneous");
-  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,publicDeed:true,giftDeliverySimultaneous:true,voluntary:false}), true, "pre-2026 no spontaneity requirement");
 });
