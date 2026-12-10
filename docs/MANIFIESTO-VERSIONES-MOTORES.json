@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestId": "VER-MANIFEST-001",
+  "generatedAt": "2026-12-10",
+  "policy": "CODIGO_CANONICO.N",
+  "versioning": {
+    "functionalVersion": null,
+    "initialVersionRule": "Assign .1 only after verified baseline approval; do not infer from raw commit count.",
+    "incrementRule": "Increment once per accepted functional delivery affecting the engine; do not increment for editorial-only changes or equivalent refactors.",
+    "idempotencyRequired": true,
+    "automaticMode": "DISABLED_PENDING_COMPONENT_OWNERSHIP_AND_DRY_RUN"
+  },
+  "engines": [
+    {
+      "code": "TAX-ITP-VEH",
+      "name": "ITP de vehículos",
+      "observedDistinctCommits": 38,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "itp-vehiculos-gratis.js",
+        "calculadora-premium.js",
+        "supabase/functions/premium-itp-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-ITP-HOU",
+      "name": "ITP de vivienda",
+      "observedDistinctCommits": 249,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "itp-vivienda-territorios.js",
+        "calculadora-itp-viviendas-server.js",
+        "supabase/functions/premium-itp-housing-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IRPF-100",
+      "name": "IRPF anual / Modelo 100",
+      "observedDistinctCommits": 11,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "irpf-gratis.js",
+        "irpf-modelo100-server.js",
+        "irpf-wizard.js",
+        "supabase/functions/premium-irpf-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IVA-303",
+      "name": "IVA / Modelo 303",
+      "observedDistinctCommits": 11,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-303-ui.js",
+        "calculadora-303-server.js",
+        "calculadora-303-free-preview.js",
+        "supabase/functions/premium-modelo303-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IRPF-130",
+      "name": "IRPF / Modelo 130",
+      "observedDistinctCommits": 7,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-130-server.js",
+        "supabase/functions/premium-modelo130-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IS-202",
+      "name": "Pagos fraccionados / Modelo 202",
+      "observedDistinctCommits": 10,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-202.js",
+        "supabase/functions/premium-modelo202-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IVA-SIM",
+      "name": "IVA simplificado / módulos",
+      "observedDistinctCommits": 7,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-modulos-server.js",
+        "supabase/functions/premium-modulos-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-IS-200",
+      "name": "Impuesto sobre Sociedades / Modelo 200",
+      "observedDistinctCommits": 17,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "calculadora-sociedades-premium.js",
+        "sociedades-gratis.js",
+        "supabase/functions/premium-sociedades-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "TAX-ISD",
+      "name": "Sucesiones y Donaciones",
+      "observedDistinctCommits": 20,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "sucesiones-donaciones.js",
+        "supabase/functions/premium-isd-calculate/index.ts"
+      ]
+    },
+    {
+      "code": "LEGAL-IMM",
+      "name": "Extranjería e inmigración",
+      "observedDistinctCommits": 44,
+      "baseline": "PENDING_CLASSIFICATION",
+      "files": [
+        "extranjeria-orientador.js",
+        "extranjeria-premium.js",
+        "supabase/functions/extranjeria-premium/index.ts"
+      ]
+    },
+    {
+      "code": "LEGAL-NORM",
+      "name": "Normativa y vigencia",
+      "observedDistinctCommits": 3,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "normativa-calculadoras.js"
+      ],
+      "observedPeriodUTC": "2026-12-08T23:31:35Z/2026-12-08T23:35:31Z"
+    },
+    {
+      "code": "LEGAL-REVIEW",
+      "name": "Revisión jurídica",
+      "observedDistinctCommits": 41,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "legal-review.js",
+        "legal-review.html",
+        "supabase/functions/legal-review-admin/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-09T01:35:26Z/2026-12-09T04:41:36Z"
+    },
+    {
+      "code": "PLAT-AUTH",
+      "name": "Identidad, acceso y permisos",
+      "observedDistinctCommits": 99,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "cuenta.html",
+        "premium.html",
+        "supabase/functions/premium-access/index.ts",
+        "supabase/functions/owner-manage-member/index.ts",
+        "admin-mfa-setup.js"
+      ],
+      "observedPeriodUTC": "2026-12-08T06:20:24Z/2026-12-10T04:22:42Z"
+    },
+    {
+      "code": "PLAT-DOC",
+      "name": "Servicio documental",
+      "observedDistinctCommits": 27,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "documentos.html",
+        "premium-document-upload.js",
+        "supabase/functions/extract-premium-document/index.ts",
+        "supabase/functions/map-premium-document-fields/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T05:42:34Z/2026-12-10T05:12:06Z"
+    },
+    {
+      "code": "PLAT-AI",
+      "name": "Asistente general de plataforma",
+      "observedDistinctCommits": 14,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "asistente-ia.js",
+        "supabase/functions/itprf-site-assistant/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T12:58:26Z/2026-12-09T01:02:59Z"
+    },
+    {
+      "code": "PLAT-AUDIT",
+      "name": "Auditoría y actividad",
+      "observedDistinctCommits": 116,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "supabase/functions/site-activity/index.ts",
+        "scripts/security-audit.mjs",
+        "scripts/security-edge-config-audit.mjs",
+        "scripts/security-runtime-smoke.mjs"
+      ],
+      "observedPeriodUTC": "2026-12-08T10:24:28Z/2026-12-10T05:18:37Z",
+      "countIsLowerBound": true
+    },
+    {
+      "code": "PLAT-NOTIFY",
+      "name": "Notificaciones",
+      "observedDistinctCommits": 8,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "contacto-form.js",
+        "supabase/functions/notify-owner/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-08T10:33:28Z/2026-12-08T12:33:36Z"
+    },
+    {
+      "code": "PLAT-ADMIN",
+      "name": "Administración y moderación",
+      "observedDistinctCommits": 2,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "administracion.html",
+        "administracion.js",
+        "administracion.css",
+        "supabase/functions/admin-moderation/index.ts"
+      ],
+      "observedPeriodUTC": "2026-12-10T03:34:03Z/2026-12-10T04:02:56Z"
+    },
+    {
+      "code": "PLAT-VEH-DATA",
+      "name": "Consulta de datos de vehículos",
+      "observedDistinctCommits": 3,
+      "baseline": "PENDING_FUNCTIONAL_CLASSIFICATION",
+      "files": [
+        "supabase/functions/premium-itp-vehicle-lookup/index.ts",
+        "vehicles-catalog.json"
+      ],
+      "observedPeriodUTC": "2026-12-08T08:18:52Z/2026-12-10T04:08:49Z"
+    },
+    {
+      "code": "MON-BOE-303",
+      "name": "Monitor BOE Modelo 303",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    },
+    {
+      "code": "MON-TAX-SOURCES",
+      "name": "Monitor de páginas tributarias oficiales",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    },
+    {
+      "code": "MON-LEGAL-NORM",
+      "name": "Monitor jurídico-normativo",
+      "observedDistinctCommits": null,
+      "baseline": "SOURCE_PROVENANCE_PENDING",
+      "files": []
+    }
+  ],
+  "notes": [
+    "Observed commit counts are not functional versions.",
+    "Counts are deduplicated within each engine across listed paths only.",
+    "Some commits may affect multiple engines; do not sum counts as repository-wide unique commits.",
+    "Three deployed monitors still have unresolved source provenance; do not overwrite or redeploy them.",
+    "PLAT-AUDIT count is a lower bound: the scripts/security-audit.mjs path returned 100 commits, the API page limit; further pagination/history reconstruction is required.",
+    "normativa-calculadoras.js is a client-side shared status display; its 3 commits do not establish provenance or version history for the three deployed monitoring Edge Functions.",
+    "PLAT-AUTH, PLAT-DOC, PLAT-AI, PLAT-AUDIT, PLAT-NOTIFY, PLAT-ADMIN, PLAT-VEH-DATA, LEGAL-REVIEW and LEGAL-NORM now have preliminary path-based history counts; these are not functional versions.",
+    "Some paths have overlapping responsibilities; ownership must be split at component/function level before enabling automatic increments.",
+    "Ownership refinement dated 2026-12-10: case workflow and priority conversations are proposed separate candidates PLAT-CASE and PLAT-COMMS; not added as active engines pending scope approval. PLAT-DOC excludes expediente workflow from canonical ownership; PLAT-NOTIFY covers contact-form email delivery, not persistent priority conversations. Historical commit counts remain provisional and must be recalculated after path ownership is finalized.",
+    "Three deployed monitor names were not found in the complete main tree (220 paths, not truncated); source provenance remains pending and must be recovered before inclusion in version automation.",
+    "PLAT-NOTIFY path count recalculated as 8 distinct commits across contacto-form.js (2) and notify-owner Edge (6); persistent priority-channel client/migrations are excluded and proposed as PLAT-COMMS."
+  ]
+}
