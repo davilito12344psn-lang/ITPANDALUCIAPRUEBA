@@ -892,3 +892,35 @@ Se compararon fuentes remotas de producción con los archivos de `main` y se vol
 - El archivo actual sí declara las cuatro excepciones históricas `boe-modelo303-monitor`, `official-tax-pages-monitor`, `legal-normative-monitor` e `itprf-site-assistant`, pero no refleja las otras tres excepciones públicas actuales.
 
 El descuadre no demuestra que las funciones remotas estén mal configuradas hoy; sí supone riesgo de reproducibilidad: un despliegue futuro ejecutado desde la configuración versionada puede aplicar el valor predeterminado de JWT y alterar el comportamiento esperado de `site-visitor` y `plan-requests-submit`. Debe añadirse configuración explícita y fuente versionada para los endpoints correspondientes en una PR revisada, sin desplegar hasta validación. No se modificó `config.toml`, no se desplegó ninguna función y no se cambió `verify_jwt` en producción.
+
+
+
+### 11.42 Auditoría del frontend público, CSP y superficies DOM
+
+Se revisaron `index.html`, `app.js`, `asistente-ia.js`, `extranjeria-premium.js`, `legal-review.js` y los clientes de calculadoras relevantes:
+- Las páginas HTML incluyen CSP por meta etiqueta: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `form-action 'self'`, conexión restringida al proyecto Supabase, y scripts propios/CDN más hashes SHA-256 de los dos scripts inline de la portada.
+- No se detectaron `eval`, `new Function`, `document.write`, atributos HTML inline `on...` ni uso de `outerHTML` en los archivos revisados.
+- El asistente construye mensajes con nodos de texto; los enlaces detectados se validan como HTTPS y se abren con `noopener noreferrer`. No se interpreta la respuesta del modelo como HTML.
+- Los lugares donde se usa `innerHTML` en `app.js` son plantillas estáticas o valores dinámicos acotados por una lista permitida de rangos; el resto de datos de expedientes/notificaciones se inserta mediante `textContent`/nodos.
+- `extranjeria-premium.js` usa HTML estático para estados de acceso y nodos de texto para datos de procedimientos, documentos y citas.
+- La calculadora de vehículos construye el resultado HTML con valores de enums, tasas numéricas y URL/razones emitidas por la Edge Function; no se ha identificado una cadena libre del usuario que se inserte directamente. Conviene conservar esta separación y no aceptar nunca HTML en los mensajes del asistente ni en campos jurídicos.
+
+Mejoras del frontend pendientes:
+- `app.js` carga `@supabase/supabase-js@2.120.0` desde jsDelivr, versión fijada, pero sin atributo SRI `integrity`. La CSP permite el origen completo de jsDelivr. Recomendada la inclusión de hash SRI verificado o alojar el SDK localmente y reducir la confianza en el CDN.
+- La CSP está en una meta etiqueta y no incluye `frame-ancestors`; esa directiva no es efectiva desde una meta CSP. No se encontró archivo `_headers` en el repositorio y no se pudieron confirmar cabeceras HTTP del hosting. Queda pendiente comprobar `X-Frame-Options`/CSP de respuesta y protección anti-clickjacking en el origen publicado.
+- `style-src 'unsafe-inline'` sigue permitido por estilos inline; no permite por sí solo ejecutar JavaScript, pero puede endurecerse usando hashes/nonces o moviendo estilos a ficheros.
+
+### 11.43 Riesgo de abuso en el formulario público de solicitudes de plan
+
+La función de producción `plan-requests-submit` v3 se recuperó y comparó con `main`; el código desplegado coincide con el archivo versionado. Su flujo:
+- acepta solicitudes públicas sin JWT y sin exigir la publishable key;
+- solo rechaza Origin si está presente y no coincide; una llamada directa sin Origin pasa esa comprobación;
+- valida campos, usa honeypot, limita el cuerpo a 10.000 bytes mediante lector streaming y escapa los valores que inserta en el correo HTML;
+- cuenta solicitudes previas por correo durante 24 horas y rechaza cuando ya hay tres; el patrón es SELECT count seguido de INSERT, no atómico;
+- no aplica límite persistente por IP, límite global por hora/día ni CAPTCHA; no existe trigger de rate limit en `public.plan_requests`;
+- la tabla no tiene índices observados para `email` o `created_at`, aunque la consulta de rate limit filtra por ambos campos;
+- si Resend está configurado, envía un correo por cada solicitud aceptada; el fetch no tiene timeout explícito. El destinatario del correo está escrito en el código de la función en vez de estar separado como configuración.
+
+**Evaluación:** riesgo de abuso/spam y consumo de cuota de correo, además de crecimiento de tabla y coste de consultas. La limitación por correo es fácilmente eludible con direcciones distintas y puede superar tres solicitudes mediante concurrencia por la carrera SELECT/INSERT. El control Origin no autentica al remitente. El límite de cuerpo y la validación reducen payloads malformados, pero no resuelven el abuso distribuido.
+
+Se recomienda añadir una cuota atómica compartida (IP HMAC + correo HMAC + límites globales), índice apropiado y timeout del proveedor; considerar CAPTCHA/Turnstile como defensa adicional, no como sustituto del rate limit. El destinatario debe pasar a un secreto/configuración de entorno. La migración y el código deben revisarse primero en STAGING y no aplicarse a producción sin autorización expresa. No se ejecutó el formulario, no se enviaron correos y no se leyó ningún secreto.
