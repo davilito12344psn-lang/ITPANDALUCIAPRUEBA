@@ -335,7 +335,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Separación expresa TPO / AJD y auditoría de seguridad — 10/12/2026
-- El módulo de Canarias de esta rama calcula exclusivamente TPO de segundas entregas de vivienda usada. No debe mostrar una cuota AJD como si estuviera incluida en el resultado TPO.
+- El módulo de Canarias de esta rama calcula exclusivamente TPO de segundas y ulteriores entregas de vivienda usada. No debe mostrar una cuota AJD como si estuviera incluida en el resultado TPO.
 - Cuando la operación requiera AJD, debe clasificarse y calcularse en un flujo separado: tipo general del 0,75 % para documentos notariales y tipo del 0,40 % para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos del art. 37.1; las escrituras relativas a operaciones sujetas a IGIC/IVA tienen el tipo general del 1 % del art. 36. La procedencia de AJD y su base deben verificarse según el documento y el hecho imponible concreto.
 - Se añade `.github/workflows/codeql-canarias.yml`, workflow aislado de CodeQL para JavaScript/TypeScript con consultas `security-extended`, limitado a los archivos del simulador Premium de vivienda y su módulo autonómico.
 - La existencia del workflow no equivale a una ejecución satisfactoria: debe comprobarse un run completado y revisar sus alertas antes de solicitar integración.
@@ -368,7 +368,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Aviso de clasificación fiscal en la calculadora gratuita — 10/12/2026
-- El bloque gratuito que aparece al seleccionar Canarias incluye ahora un aviso visible: la estimación solo contempla segundas entregas sujetas a TPO y excluye primeras entregas sujetas a IGIC, renuncia a la exención y AJD.
+- El bloque gratuito que aparece al seleccionar Canarias incluye ahora un aviso visible: la estimación solo contempla segundas y ulteriores entregas sujetas a TPO y excluye primeras entregas sujetas a IGIC, renuncia a la exención y AJD.
 - La advertencia no altera la tarifa gratuita ni las reglas de otras comunidades. La confirmación expresa y obligatoria del hecho imponible sigue en el formulario Premium y se valida también en servidor.
 - Se añade una prueba estática del aviso y de la separación respecto de la confirmación Premium.
 - Suite definida: **34 pruebas**. La prueba está añadida, pero sigue pendiente una ejecución CI verificable del último estado de la rama.
@@ -621,5 +621,5 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Fuente oficial: Ley 7/2026, BOC 163/14-08-2026, arts. 31 a 33 y especialmente art. 33.4 incorporado: https://www.boe.es/ccaa/boc/2026/163/j31643-31707.pdf .
 
 ### Precisión terminológica del hecho imponible — 10/12/2026
-- Se sustituye en los textos visibles y mensajes de validación la expresión abreviada «segunda entrega» por «segunda o ulterior entrega» (o «segundas y ulteriores entregas»), para dejar claro que el alcance TPO comprende las entregas posteriores a la primera, no exclusivamente la segunda transmisión cronológica.
+- Se sustituye en los textos visibles y mensajes de validación la expresión abreviada «segunda o ulterior entrega» por «segunda o ulterior entrega» (o «segundas y ulteriores entregas»), para dejar claro que el alcance TPO comprende las entregas posteriores a la primera, no exclusivamente la segunda transmisión cronológica.
 - Se actualizan las aserciones estáticas correspondientes. No cambia la calificación fiscal ni la fórmula de cálculo.
