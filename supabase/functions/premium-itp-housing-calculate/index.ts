@@ -205,7 +205,6 @@ function calc(x:Record<string,unknown>){
   const clmReferenceOk=referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&propertyValue>=appraisalValue);
   const clmCommon=date>="2026-03-31"&&use==="habitual"&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&propertyValue>0&&propertyValue<=240000&&mortgagePercent>50&&qualifiedLender&&clmReferenceOk;
   if(clmCommon)throw new Error("Castilla-La Mancha: el motor todavía no dispone de una resolución territorial oficial en servidor. No se aplica automáticamente ningún tipo reducido (6 %, 5 % o 3 %) basándose en una declaración del navegador; el expediente requiere revisión manual hasta integrar y validar el catálogo oficial por municipio, INE y, cuando proceda, núcleo.");
-  if(clmCommon&&clmAnnexesStatus!=="none")throw new Error("Castilla-La Mancha: la presencia de garajes o trasteros no excluye automáticamente el tipo reducido. Puede extenderse a un máximo de dos plazas de garaje y un trastero si forman una unidad de operación con la vivienda, están en el mismo edificio o complejo, se destinan al uso privativo y el valor conjunto no supera 240.000 €. Esta versión aún no recoge todos esos datos ni acredita la unidad de operación; el caso requiere revisión y no se calculará automáticamente.");
   if(clmCommon){
     if(clmOldestBuyerAge>0&&clmOldestBuyerAge<36){
       tax=base*.03;
