@@ -334,3 +334,41 @@ Deno.test("Cantabria aplica las cuotas del primer año de motocicletas en los l�
   assert(branch.includes('!isAtLeastYears(registration, purchase, 1)'),
     "La cuota especial solo se aplica antes de cumplir el primer aniversario de matriculación.");
 });
+
+ 
+Deno.test("Asturias aplica el 8 % solo por encima de 15 CVF", () => {
+  const asturias = rules.jurisdictions.find((j: any) => j.code === "asturias");
+  assert(asturias.generalRate === 0.04, "El tipo general asturiano debe ser del 4 %.");
+  assert(asturias.rules.find((r: any) => r.id === "AS-CVF-OVER-15")?.rate === 0.08,
+    "El tipo incrementado debe ser del 8 %.");
+  const branch = engine.slice(engine.indexOf('region === "asturias"'), engine.indexOf('region === "baleares"'));
+  assert(branch.includes("cvf > 15"), "El 8 % debe aplicarse estrictamente por encima de 15 CVF.");
+  assert(branch.includes("cvf <= 0"), "Si falta la potencia fiscal, el motor debe pedir revisión.");
+});
+
+Deno.test("Galicia respeta el umbral exacto de quince años y las cuotas fijas", () => {
+  const branch = engine.slice(engine.indexOf('region === "galicia"'), engine.indexOf('region === "murcia"'));
+  assert(branch.includes('environmental === "cero"') && branch.includes("rate = 0"),
+    "Los vehículos de cero emisiones deben aplicar el tipo del 0 %.");
+  assert(branch.includes("isAtLeastYears(registration, purchase, 15)"),
+    "La cuota fija debe empezar al cumplir quince años.");
+  assert(branch.includes("engineCc <= 1199") && branch.includes("fixed = 22"),
+    "Hasta 1.199 cc corresponde la cuota de 22 €.");
+  assert(branch.includes("engineCc <= 1599") && branch.includes("fixed = 38"),
+    "De 1.200 a 1.599 cc corresponde la cuota de 38 €.");
+});
+
+Deno.test("Álava, Bizkaia y Gipuzkoa mantienen el 4 % general y la excepción vizcaína condicionada", () => {
+  const pv = rules.jurisdictions.find((j: any) => j.code === "pais-vasco");
+  assert(pv.generalRate === 0.04, "El tipo general foral debe ser del 4 %.");
+  for (const territory of pv.foralTerritories) {
+    assert(territory.rate === 0.04, `El tipo general de ${territory.name} debe ser del 4 %.`);
+  }
+  const bizkaia = pv.foralTerritories.find((t: any) => t.code === "bizkaia");
+  assert(bizkaia.rules.find((r: any) => r.id === "BI-VEHICLE-SCRAP-RESELLER-0")?.rate === 0,
+    "Bizkaia debe documentar la regla condicionada del 0 %.");
+  const branch = engine.slice(engine.indexOf('if (region === "pais-vasco")'), engine.indexOf('if (region === "ceuta"'));
+  assert(branch.includes('foralTerritory === "bizkaia" && buyerRevender && endOfLife && economicActivity'),
+    "La excepción de Bizkaia exige revendedor, fin de vida útil y afectación económica.");
+  assert(branch.includes("buyerCannotApplyREBU"), "La regla debe comprobar además la imposibilidad de aplicar REBU.");
+});
