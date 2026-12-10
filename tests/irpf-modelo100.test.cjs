@@ -854,3 +854,13 @@ test("Región de Murcia 2025: escala autonómica y mínimo personal estatal coin
   assert.match(edge, /"Región de Murcia":5550/);
   assert.match(basic, /"Región de Murcia":5550/);
 });
+
+test("La Rioja 2025: escala autonómica y mínimo personal general coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"La Rioja":[[12450,.08],[20200,.106],[35200,.136],[40000,.178],[50000,.183],[60000,.19],[120000,.245],[Infinity,.27]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"La Rioja":5550/);
+  assert.match(basic, /"La Rioja":5550/);
+});
