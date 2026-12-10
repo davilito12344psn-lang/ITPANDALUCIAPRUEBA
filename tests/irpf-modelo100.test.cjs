@@ -104,7 +104,7 @@ test("Andalucía 2025: motor Premium aplica las seis deducciones capturadas y su
   assert.match(edge, /Math\.min\(andaluciaEcologicalDonations\*\.10,150\)/);
   assert.match(edge, /Math\.min\(andaluciaSportExpenses\*\.15,100\)/);
   assert.match(edge, /Math\.min\(andaluciaVeterinaryExpenses\*\.30,100\)/);
-  assert.match(edge, /net<=80000/);
+  assert.match(edge, /taxable<=80000/);
   assert.match(edge, /andaluciaDeductionsRequested>regionalQuota/);
 });
 
@@ -122,7 +122,7 @@ test("Andalucía 2025: vivienda y alquiler respetan porcentaje, topes y base má
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /Math\.min\(andaluciaHousingAmounts,9040\)\*\.06/);
   assert.match(edge, /Math\.min\(andaluciaRentalAmounts\*\.15,1200\)/);
-  assert.match(edge, /net<=25000/);
+  assert.match(edge, /taxable<=25000/);
   assert.match(edge, /andaluciaHousingHabitualEligible/);
   assert.match(edge, /andaluciaRentalLandlordNifAvailable/);
   assert.match(edge, /age<35\|\|andaluciaHousingProtected/);
@@ -163,4 +163,13 @@ test("La deducción del 60% no se aplica a salarios de contribuyentes residentes
   assert.match(edge, /const ceutaMelillaDeduction=incomeCeutaMelilla\?/);
   const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
   assert.match(basic, /\(community==="Ceuta"\|\|community==="Melilla"\)&&\$\("free-irpf-city-work"\)/);
+});
+
+
+test("Andalucía: límites de deducciones contrastan base imponible general, no rendimiento neto previo", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /community==="Andalucía"&&taxable<=25000&&andaluciaHousingHabitualEligible/);
+  assert.match(edge, /community==="Andalucía"&&taxable<=25000&&andaluciaRentalHabitualEligible/);
+  assert.match(edge, /andaluciaVeterinaryEligible&&taxable<=80000/);
+  assert.doesNotMatch(edge, /andalucia(?:Housing|Rental|Veterinary)[^;\n]*net<=/);
 });
