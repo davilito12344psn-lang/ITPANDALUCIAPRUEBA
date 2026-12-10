@@ -168,9 +168,10 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 ## 5. Dependencias externas y bloqueos de producción
 
 - La revisión de solo lectura de `privacidad.html` muestra que la identidad, NIF, domicilio y correo del responsable del tratamiento siguen como campos pendientes. El propio documento declara que es un borrador y que la política de cookies está pendiente de revisión.
+- Se comprobó que `contacto.html` carga `contacto-form.js`: tras iniciar sesión, el botón de envío se habilita y el formulario envía asunto, mensaje y el valor de la casilla de consentimiento a la función Supabase `notify-owner`. Esto contrasta con la política de privacidad todavía incompleta. `presupuesto.html`, en cambio, mantiene el formulario desactivado.
 - `aviso-legal.html` confirma que la información del responsable y la política definitiva deben completarse antes de activar nuevos formularios de recogida de datos.
 - Se registra como EMP-027, prioridad alta y dependencia externa. No se modifica ninguna de esas páginas en esta auditoría, por estar fuera del alcance asignado.
-- **Bloqueo:** no activar formularios ni nuevas recogidas de datos hasta completar la identidad del responsable, finalidades, bases jurídicas, destinatarios, conservación, derechos, política de cookies y mecanismo de consentimiento válido. La revisión del banner real y de las llamadas de red debe hacerse en una auditoría global de privacidad.
+- **Bloqueo:** no activar nuevas funciones de recogida de datos. El formulario de contacto existente requiere revisión inmediata por el responsable del sitio y asesoría de privacidad: completar la identidad del responsable, finalidades, bases jurídicas, destinatarios, conservación, derechos, política de cookies y mecanismo de consentimiento válido. La revisión del banner real, de los registros y de las llamadas de red debe hacerse en una auditoría global de privacidad. No se modifica aquí el formulario ni su función de servidor.
 
 ## 6. Pendiente antes de integrar
 
