@@ -39,7 +39,7 @@ Deno.test("CLM: ruralidad y anejos no se resuelven mediante valores manipulables
   assert(html.includes('id="house-premium-clm-rural-status"') && client.includes("clmRuralStatus:"), "El estado territorial debe estar declarado en la interfaz.");
   assert(html.includes('id="house-premium-clm-rural-status" disabled'), "La selección manual de zona debe permanecer deshabilitada hasta la verificación oficial en servidor.");
   assert(html.includes("Verificación automática pendiente") && html.includes("No se permite seleccionar manualmente una zona"), "La interfaz debe explicar que la clasificación no se decide mediante el navegador.");
-  assert(!html.includes("</small></div>>\\n<div class=\"house-field\""), "El bloque de clasificación no debe contener un carácter HTML sobrante.");
+  assert(!html.includes("</small></div>>\n<div class=\"house-field\""), "El bloque de clasificación no debe contener un carácter HTML sobrante.");
   assert(html.includes('id="house-premium-clm-annexes-status"') && client.includes("clmAnnexesStatus:"), "La presencia de anejos debe transmitirse al servidor.");
 });
 
