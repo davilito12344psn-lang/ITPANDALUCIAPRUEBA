@@ -1,0 +1,38 @@
+name: Asturias housing validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-progressive-ui.js'
+      - '.github/workflows/asturias-housing-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-progressive-ui.js'
+      - '.github/workflows/asturias-housing-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  asturias-housing:
+    name: Validate Asturias ITP housing rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Premium housing Edge Function
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run Asturias rule and interface regression tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/asturias-rules.test.ts
