@@ -402,16 +402,16 @@ Deno.serve(async (req: Request) => {
       return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base});
     }
     const warnings: string[] = [];
-    if (tableDirect > 0) warnings.push("El valor final de tablas/ATRIAN se ha introducido manualmente. El servidor no consulta ATRIAN ni verifica automáticamente que el importe corresponda a la versión exacta del vehículo.");
+    if (tableDirect > 0) warnings.push("El valor final de tablas oficiales se ha introducido manualmente. El servidor no consulta automáticamente el catálogo de valoración de cada administración ni verifica que el importe corresponda a la versión exacta del vehículo.");
     else if (tableInitial > 0 && registration) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
     if (adminValue > 0) warnings.push("La valoración administrativa individual se ha introducido manualmente; comprueba que corresponde a este vehículo y a la fecha de devengo.");
     if (!input.tableConsulted) warnings.push("No se ha confirmado la consulta de las tablas/valoración oficial. La base no queda validada.");
-    if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas/ATRIAN o una valoración administrativa individual.");
+    if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas o una valoración administrativa individual de la comunidad competente.");
     if (!registration) warnings.push("Falta la fecha de primera matriculación; no se ha podido contrastar la antigüedad ni depreciar el valor inicial de tablas.");
     if (tableInitial > 0 && !tableDirect && !registration) warnings.push("Se ha recibido un precio inicial de tablas, pero no se ha aplicado depreciación por falta de fecha de matriculación.");
     if (input.previousUse !== "particular") warnings.push("El uso previo del vehículo puede modificar la valoración; comprueba las instrucciones y acredita el uso exclusivo si solicitas una reducción.");
     if (input.specialUseOver6Months === true && !["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse))) warnings.push("La reducción adicional del 70 % solo se contempla para taxi/autotaxi, autoescuela o alquiler sin conductor, con dedicación exclusiva durante más de seis meses desde la primera matriculación.");
-    if (input.specialUseOver6Months === true && tableDirect > 0) warnings.push("Se ha introducido un valor final de tablas/ATRIAN: no se aplica otra reducción del 70 % para evitar duplicar una depreciación que debe estar incorporada en el valor final.");
+    if (input.specialUseOver6Months === true && tableDirect > 0) warnings.push("Se ha introducido un valor final de tablas oficiales: no se aplica otra reducción del 70 % para evitar duplicar una depreciación que debe estar incorporada en el valor final.");
     if (["taxi", "alquiler", "autoescuela"].includes(String(input.previousUse)) && input.specialUseOver6Months !== true) warnings.push("No se ha aplicado el coeficiente adicional del 70 % porque no se ha confirmado la dedicación exclusiva durante más de seis meses desde la primera matriculación.");
     if (input.vehicleCondition !== "normal") warnings.push("El estado especial del vehículo exige revisar la valoración y aportar prueba técnica; no se ha aplicado una reducción automática.");
     if (input.hasCharges === true) warnings.push("Las deudas o financiación pendiente no se descuentan automáticamente de la base imponible.");
