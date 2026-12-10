@@ -49,7 +49,7 @@
       const token = data?.session?.access_token;
       if (error || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
       const payload = {
-        year: $("ejercicio").value, community: $("comunidad").value,
+        year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
         filing: $("situacion").value, age: num("edad"), children: num("hijos"), ascendants: num("ascendientes"),
         disability: $("discapacidad").value, salary: num("salario"), species: num("especie"),
         socialSecurity: num("ss"), withheld: num("retenciones"),
