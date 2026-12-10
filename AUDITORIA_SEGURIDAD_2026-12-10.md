@@ -104,3 +104,6 @@ Comprobación posterior al despliegue: las funciones siguientes aparecen activas
 - `map-premium-document-fields` v8
 
 La migración `preserve_professional_member_rank` figura aplicada y el análisis de incidencias críticas continúa devolviendo cero resultados.
+
+
+Prueba adicional de jerarquía (tabla temporal y transacción revertida): se comprobaron seis escenarios —propietario, administrador, Profesional, Premium, cliente y usuario registrado—. El trigger conserva la jerarquía prevista en los seis casos; los datos de prueba se revirtieron y no se modificaron cuentas reales.
