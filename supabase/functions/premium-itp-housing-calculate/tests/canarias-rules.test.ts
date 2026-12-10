@@ -208,8 +208,10 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
   const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 41, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000 });
   near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
-  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
-  near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
+  const exactIncomeLimit = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455, canariasSavingsIncome: 0 });
+  near(exactIncomeLimit.tax, 5250, "La bonificación se aplica en el límite exacto de renta de 46.455 €");
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01, canariasSavingsIncome: 0 });
+  near(overIncome.tax, 5750, "Un céntimo por encima del límite de renta no aplica la bonificación por edad");
   const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, canariasFirstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-all-buyers"'), "La interfaz debe confirmar que todos los adquirentes son personas físicas y usarán la vivienda habitualmente.");
