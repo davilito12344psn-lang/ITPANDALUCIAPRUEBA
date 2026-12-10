@@ -46,3 +46,15 @@ Deno.test("invalid or absent accumulation inputs are rejected", () => {
     if (!rejected) throw new Error("Invalid accumulation input was accepted.");
   }
 });
+
+Deno.test("matches the Junta de Andalucía accumulation example: 45,000 EUR at 9.82 percent on the last 15,000 EUR", () => {
+  const result = calculateAccumulatedTax({
+    currentTaxableBase: 1_500_000n,
+    priorTaxableBases: [1_000_000n, 2_000_000n],
+    group: "II",
+  });
+  if (result.theoreticalTaxableBase !== 4_500_000n) throw new Error("Expected 45,000 EUR theoretical taxable base.");
+  if (result.theoreticalTaxQuota !== 442_000n) throw new Error("Expected 4,420 EUR theoretical tax quota.");
+  if (result.effectiveRateBasisPoints !== 982n) throw new Error("Expected rounded TME of 9.82 percent.");
+  if (result.currentTaxQuota !== 147_300n) throw new Error("Expected 1,473 EUR current quota before bonus.");
+});
