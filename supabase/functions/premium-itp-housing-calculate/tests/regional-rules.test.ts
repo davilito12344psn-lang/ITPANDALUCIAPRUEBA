@@ -140,7 +140,7 @@ Deno.test("Castilla-La Mancha: tipos generales y reducidos vigentes desde el 31-
 });
 
 Deno.test("Castilla-La Mancha: el valor declarado se compara con el valor de referencia o tasación", () => {
-  assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)"), "Debe comprobarse el valor declarado frente al valor de referencia o tasación, no solo la base fiscal automática.");
+  assert(engine.includes("referenceValue>0?declaredOrAgreed>=referenceValue:(appraisalValue>0&&declaredOrAgreed>=appraisalValue)"), "Debe comprobarse el valor declarado frente al valor de referencia o tasación, no solo la base fiscal automática.");
 });
 
 Deno.test("Castilla-La Mancha: todos los adquirentes y acreditaciones personales se validan", () => {
