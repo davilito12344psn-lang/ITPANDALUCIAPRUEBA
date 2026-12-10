@@ -46,7 +46,7 @@ Deno.serve(async(req:Request)=>{
     charges:n(x.charges,"cargas"),debts:n(x.debts,"deudas"),expenses:n(x.expenses,"gastos deducibles"),
     exemptions:n(x.exemptions,"exenciones comunes"),legacies:n(x.legacies,"legados"),
     insurance:n(x.insurance,"seguros de vida"),householdReviewed:x.householdReviewed===true,
-    ownershipReviewed:x.estateOwnershipReviewed===true,
+    ownershipReviewed:x.estateOwnershipReviewed===true,usufructReviewed:x.usufructReviewed===true,
     beneficiaries:x.beneficiaries.map((item,index)=>{
      if(!item||typeof item!=="object"||Array.isArray(item))throw new Error("Heredero no válido en la posición "+(index+1)+".");
      const beneficiary=item as Record<string,unknown>;
