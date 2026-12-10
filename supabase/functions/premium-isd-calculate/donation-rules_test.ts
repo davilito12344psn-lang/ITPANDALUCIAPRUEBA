@@ -20,6 +20,7 @@ function expect(value: boolean, expected: boolean, label: string) {
 
 Deno.test("pre-2026 cash gifts require public deed within one month and origin", () => {
   expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true}), false, "no deed");
+  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true}), false, "cash origin missing");
   expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true,voluntary:false}), true, "pre-2026 has no spontaneity requirement");
 });
 
@@ -31,7 +32,9 @@ Deno.test("pre-2026 non-cash gifts require public deed and simultaneous delivery
 
 Deno.test("2026 cash and article 12 gifts apply the 5000 EUR threshold", () => {
   expect(donationBonusEligible({...common,giftCash:true}), true, "cash <= 5000");
+  expect(donationBonusEligible({...common,giftArt12:true}), true, "article 12 assets <= 5000");
   expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "cash > 5000");
+  expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:true}), false, "cash source not justified");
   expect(donationBonusEligible({...common,base:500001n,giftArt12:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "article 12 assets > 5000");
   expect(donationBonusEligible({...common,base:500001n,giftArt12:true,publicDeed:true,giftDeedTimely:true}), false, "article 12 source not justified");
   expect(donationBonusEligible({...common,base:500001n,giftCash:true,publicDeed:true,giftDeedTimely:false,fundsOrigin:true}), false, "late deed");
