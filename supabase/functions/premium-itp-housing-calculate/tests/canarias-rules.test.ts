@@ -282,7 +282,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
 });
 
 Deno.test("Canarias: la interfaz advierte cuando hay perfiles de beneficio distintos entre adquirentes", () => {
-  assert(html.includes("esta simulación admite un único perfil de beneficio por cálculo"), "Debe advertir que cada simulación admite un solo perfil de beneficio.");
+  assert(html.includes("esta simulación admite un único perfil y una única composición familiar por cálculo") && html.includes("mínimos familiares distintos"), "Debe advertir que cada simulación admite un solo perfil y composición familiar.");
   assert(html.includes("realiza cálculos separados por cada participación"), "Debe indicar que los perfiles diferentes se calculan por separado.");
 });
 
