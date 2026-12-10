@@ -15,7 +15,9 @@ No modificar el cálculo de otras comunidades. No desplegar ni fusionar en `main
 - ATC — bonificaciones: https://atc.gencat.cat/es/tributs/itpajd/tpo/bonificacions
 - ATC — compraventa de inmuebles, distinción TPO/IVA/AJD y modelo 600: https://atc.gencat.cat/es/tributs/itpajd/operacions/immobles/compravenda-immobles/
 - Decreto legislativo 1/2024, de 12 de marzo, libro sexto del Código tributario de Cataluña: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-6951
-- DOGC / Resolución PRE/415/2026, de 18 de febrero: lista inicial de municipios rurales publicada el 24-02-2026.\n- DOGC / Resolución PRE/3375/2026, de 18 de septiembre: municipios incorporados al régimen especial, publicada el 29-09-2026. La ATC actualizó su página de tarifas para reflejar ambos listados; el motor debe versionar ambos catálogos y fechas.\n- ATC: https://atc.gencat.cat/ca/tributs/itpajd/tpo/tarifes-tipus/ (versión catalana actualizada, incluye detalle de TGT/TEH y Resolución PRE/3375/2026).
+- DOGC / Resolución PRE/415/2026, de 18 de febrero: lista inicial de municipios rurales publicada el 24-02-2026.
+- DOGC / Resolución PRE/3375/2026, de 18 de septiembre: municipios incorporados al régimen especial, publicada el 29-09-2026. La ATC actualizó su página de tarifas para reflejar ambos listados; el motor debe versionar ambos catálogos y fechas.
+- ATC: https://atc.gencat.cat/ca/tributs/itpajd/tpo/tarifes-tipus/ (versión catalana actualizada, incluye detalle de TGT/TEH y Resolución PRE/3375/2026).
 - Resoluciones de la DGTJ 1/2025 y 2/2025 sobre la determinación de la última declaración IRPF.
 - Resolución 3/2025, modificada por Resolución 2/2026, y Resolución 5/2026 DGTJ para gran tenedor/edificios completos.
 
