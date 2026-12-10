@@ -1,4 +1,4 @@
-# Control central de servicios y permisos — v1.0
+# Control central de servicios y permisos — v1.1
 
 ## Estado
 
@@ -58,7 +58,7 @@ Todas las tablas anteriores tienen RLS habilitado. Los cambios administrativos s
 
 ## Reglas comerciales y de seguridad
 
-1. Una cuenta registrada sin suscripción solo ve los servicios públicos.
+1. Visitantes sin cuenta y cuentas registradas gratuitas tienen acceso a todos los servicios clasificados como públicos: guías generales, avisos, calculadoras básicas (incluido su uso/ejecución), biblioteca normativa y guías de extranjería. No se exige registro ni pago para el visitante.
 2. Particular obtiene herramientas personales con una suscripción Particular activa.
 3. Premium amplía prestaciones personales; no concede por sí mismo rango Profesional.
 4. Profesional requiere solicitud y aprobación administrativa; los expedientes de terceros deben estar asignados.
@@ -69,7 +69,7 @@ Todas las tablas anteriores tienen RLS habilitado. Los cambios administrativos s
 9. El panel administrativo permite editar la matriz y activar/desactivar servicios; los cambios se registran en auditoría.
 10. No se debe activar una suscripción por aprobar una solicitud o por un pago meramente informativo. La confirmación de pago debe proceder de una integración de pagos verificada.
 
-## Pendiente antes de publicación web
+## Comparativa de planes y acceso gratuito\n\nLa interfaz administrativa incluye una matriz comparativa de los servicios visibles por categoría: No registrado, Registrado gratis, Particular, Premium, Profesional y Gestoría. La ejecución de calculadoras básicas está autorizada también para usuarios anónimos; las herramientas de pago permanecen bloqueadas hasta disponer de una suscripción o autorización válida. Particular conserva acceso al catálogo público además de sus herramientas personales contratadas. Premium añade IRPF avanzado y atención prioritaria; Profesional incorpora análisis, informes y Sociedades; Gestoría añade directorio, expedientes y gestión de equipo dentro de su cuenta empresarial.\n\n## Pendiente antes de publicación web
 
 - Revisar y desplegar la rama con el panel de matriz.
 - Conectar cada enlace, tarjeta, calculadora y acción de la web a la comprobación central del servicio.
