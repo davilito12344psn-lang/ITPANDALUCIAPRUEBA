@@ -580,12 +580,59 @@ function initBudgetRequestForm(profile) {
   };
 }
 
+async function renderPlanRequests(profile) {
+  const panel=document.getElementById("owner-plan-requests");
+  if(!panel)return;
+  if(profile?.rango!=="propietario"){panel.hidden=true;const requests=document.getElementById("owner-plan-requests");if(requests)requests.hidden=true;return;}
+  panel.hidden=false;
+  const list=document.getElementById("owner-plan-request-list");
+  const status=document.getElementById("owner-plan-request-status");
+  const refresh=document.getElementById("owner-plan-request-refresh");
+  const load=async()=>{
+    if(verifiedAccess?.admin!==true){if(status)status.textContent="Activa y completa MFA para consultar solicitudes como propietario.";if(list)list.replaceChildren();return;}
+    if(status)status.textContent="Cargando solicitudes…";
+    if(list)list.replaceChildren();
+    const {data:sessionData}=await supabaseClient.auth.getSession();
+    const token=sessionData?.session?.access_token;
+    try{
+      const response=await fetch(`${SUPABASE_URL}/functions/v1/plan-requests-admin`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list"}),cache:"no-store"});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"No se pudieron cargar las solicitudes.");
+      const rows=result.requests||[];
+      const pending=rows.filter(x=>x.status==="pendiente").length;
+      if(status)status.textContent=rows.length+" solicitudes · "+pending+" pendientes. La aprobación no asigna automáticamente un rol ni activa el plan.";
+      if(!list)return;
+      if(!rows.length){list.textContent="Todavía no hay solicitudes.";return;}
+      rows.forEach(item=>{
+        const card=document.createElement("article");card.className="notice-item";
+        const title=document.createElement("h3");title.textContent=(item.plan||"Plan").toUpperCase()+" · "+(item.billing_period==="yearly"?"Anual":"Mensual");
+        const state=document.createElement("strong");state.textContent="Estado: "+item.status;state.className="plan-request-state";
+        const details=document.createElement("p");details.textContent=item.full_name+" · "+item.email+" · "+item.phone+(item.username?" · Usuario: "+item.username:"");
+        const amount=document.createElement("p");amount.textContent="Importe publicado: "+new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(Number(item.amount_eur))+" · Recibida: "+new Date(item.created_at).toLocaleString("es-ES");
+        const message=document.createElement("p");message.textContent=item.message||"Sin mensaje adicional.";
+        card.append(title,state,details,amount,message);
+        if(item.status==="pendiente"){
+          const actions=document.createElement("div");actions.className="account-actions";
+          const approve=document.createElement("button");approve.type="button";approve.className="btn btn-primary";approve.textContent="Aprobar solicitud";
+          const reject=document.createElement("button");reject.type="button";reject.className="btn btn-secondary";reject.textContent="Rechazar";
+          const update=async(next)=>{approve.disabled=true;reject.disabled=true;if(status)status.textContent="Guardando resolución…";try{const {data:session}=await supabaseClient.auth.getSession();const res=await fetch(`${SUPABASE_URL}/functions/v1/plan-requests-admin`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session?.session?.access_token},body:JSON.stringify({action:"update",id:item.id,status:next}),cache:"no-store"});const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||"No se pudo actualizar.");await load();}catch(err){if(status)status.textContent=err.message||"No se pudo actualizar.";approve.disabled=false;reject.disabled=false;}};
+          approve.addEventListener("click",()=>update("aprobada"));reject.addEventListener("click",()=>update("rechazada"));actions.append(approve,reject);card.append(actions);
+        }
+        if(item.status==="aprobada"){const note=document.createElement("p");note.textContent="Solicitud aprobada. La asignación del rango y la activación del plan se realizan por separado desde la gestión de cuentas.";card.append(note);}
+        list.append(card);
+      });
+    }catch(error){if(status)status.textContent=error.message||"No se pudieron cargar las solicitudes.";}
+  };
+  if(refresh&&!refresh.dataset.bound){refresh.dataset.bound="true";refresh.addEventListener("click",load);}
+  await load();
+}
+
 async function renderOwnerMemberManagement(profile) {
   const panel=document.getElementById("owner-member-management");
   if(!panel)return;
   if(profile?.rango!=="propietario"){panel.hidden=true;return;}
   panel.hidden=false;
-  if(verifiedAccess?.admin!==true){const status=document.getElementById("owner-rank-status");if(status)status.textContent="Activa y completa MFA para administrar cuentas y designar administradores.";const save=document.getElementById("owner-rank-save");if(save)save.disabled=true;return;}
+  if(verifiedAccess?.admin!==true){const status=document.getElementById("owner-rank-status");if(status)status.textContent="Activa y completa MFA para administrar cuentas y designar administradores.";const save=document.getElementById("owner-rank-save");if(save)save.disabled=true;await renderPlanRequests(profile);return;}
   const select=document.getElementById("owner-user-select");
   const status=document.getElementById("owner-rank-status");
   const save=document.getElementById("owner-rank-save");
@@ -595,6 +642,7 @@ async function renderOwnerMemberManagement(profile) {
   if(error||!data?.length){status.textContent="No se han podido cargar los miembros.";return;}
   data.forEach(user=>{const option=document.createElement("option");option.value=user.id;option.textContent=(user.email||"Cuenta")+" · "+(user.rango||"registrado");select.append(option)});
   save.onclick=async()=>{if(!select.value)return;save.disabled=true;status.textContent="Guardando…";const {data:sessionData}=await supabaseClient.auth.getSession();const token=sessionData?.session?.access_token;let assignError=null;try{const response=await fetch(`${SUPABASE_URL}/functions/v1/owner-manage-member`,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({userId:select.value,rank:document.getElementById("owner-rank-select").value})});const result=await response.json().catch(()=>({}));if(!response.ok)assignError=new Error(result.error||"No se pudo asignar el rango.");}catch(error){assignError=error;}save.disabled=false;if(assignError){status.textContent=assignError.message||"No se pudo asignar el rango.";return;}status.textContent="Rango actualizado.";await renderOwnerMemberManagement(profile);};
+  await renderPlanRequests(profile);
 }
 
 async function initAuth() {
