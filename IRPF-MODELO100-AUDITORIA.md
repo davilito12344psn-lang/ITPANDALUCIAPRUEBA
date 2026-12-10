@@ -21,7 +21,7 @@ Referencia fiscal principal: Manual práctico de Renta 2025, AEAT, partes 1 y 2;
 
 ## 2. Incidencias detectadas y correcciones en esta rama
 
-1. **Escala autonómica de la Comunitat Valenciana:** los tipos de los tramos desde 72.000 € estaban desplazados un tramo a la baja. Se han corregido conforme a la escala AEAT 2025: 26,5 %, 27,5 %, 28,5 % y 29,5 % en los tramos correspondientes.
+1. **Escala autonómica de la Comunitat Valenciana:** se revisó una posible desalineación de tramos. La comprobación de las cuotas acumuladas oficiales confirmó que la tabla original ya era correcta: 12.280 € a 72.000 €, 19.700 € a 100.000 €, 33.450 € a 150.000 € y 47.700 € a 200.000 €. Se conserva la secuencia oficial de tipos marginales.
 2. **Mínimo personal autonómico:** el motor Premium solo tenía valores cargados para seis comunidades y bloqueaba las otras nueve aun cuando en varias de ellas se aplica el mínimo estatal general. Se ha completado la tabla de los 15 territorios de régimen común para el supuesto básico de edad 18–64 y sin circunstancias familiares/discapacidad.
 3. **Ascendientes:** la interfaz no preguntaba por ascendientes, aunque el motor afirmaba que no los había. Se ha añadido el campo y se envía al servidor; cualquier valor distinto de cero mantiene el cálculo bloqueado hasta implementar el mínimo correspondiente.
 4. **Cotizaciones superiores al salario:** el servidor no rechazaba expresamente ese dato imposible para este supuesto y podía devolver una liquidación engañosa. Ahora bloquea el cálculo.
@@ -35,7 +35,7 @@ Estas correcciones están en la rama de trabajo y **no se han desplegado en prod
 - Se han comprobado las 15 escalas autonómicas en el código de la calculadora Básica y en la Edge Function Premium.
 - Las dos tablas contienen los mismos 15 territorios y sus límites son estrictamente crecientes, con tramo final abierto.
 - Se ha comprobado que el mapa de mínimos generales contiene las 15 comunidades y coincide entre Básica y Premium.
-- La escala valenciana corregida coincide con la tabla oficial AEAT 2025.
+- La escala valenciana coincide con la tabla oficial AEAT 2025 y reproduce las cuotas acumuladas oficiales en los umbrales de 72.000 €, 100.000 €, 150.000 € y 200.000 €.
 - Se han comprobado la presencia del campo de ascendientes en la interfaz Premium, su envío al servidor y los bloqueos de validación.
 - Estas son pruebas de consistencia de datos y validación; todavía no equivalen a una batería completa de casos fiscales contra Renta WEB.
 
