@@ -956,3 +956,20 @@ Se registra SOC-059 al comprobar que los campos de base del Modelo 202 parten de
 En la misma fase se ha contrastado la instrucción oficial del Modelo 202: para la modalidad 40.2, la cantidad a ingresar se expresa con dos decimales y el medio céntimo exacto se redondea hacia arriba. Esto confirma la regla documentada en SOC-056. Para el Modelo 200, la fuente consultada no ha permitido confirmar una regla general idéntica para todas las casillas; SOC-057 permanece pendiente de confirmación por casilla y ejercicio. No se trasladará automáticamente el criterio del Modelo 202 al Modelo 200.
 
 La revisión ha sido estática y documental. No se ha modificado código funcional, no se ha desplegado y no se han ejecutado pruebas de integración o navegador.
+
+
+### SOC-060 — Resultado contable del Modelo 200 puede quedar sin informar y convertirse en cero
+- Severidad: MEDIA-BAJA; riesgo de resultado orientativo sin datos contables completos.
+- Estado: LIMITACIÓN DE VALIDACIÓN CONFIRMADA EN CLIENTE.
+- Componentes: `calculadora-sociedades.html` y `calculadora-sociedades-premium.js`.
+- Evidencia: el campo obligatorio desde el punto de vista funcional `soc-profit` no tiene atributo `required` y tiene `value="0"`. El cliente recoge sus valores mediante `Number(node?.value??0)`; si el usuario borra el campo, `Number("")` devuelve 0 y se transmite un cero numérico al endpoint. El endpoint valida correctamente que el resultado contable sea numérico y admite negativos, pero no puede distinguir un cero introducido deliberadamente de un campo vacío transformado por el cliente.
+- Impacto: una omisión del resultado contable puede producir una simulación con base cero o distorsionada, presentada como cálculo completado.
+- Acción segura: quitar el cero inicial del resultado contable, exigir presencia expresa en cliente antes de convertir y mantener en servidor la aceptación de cero y negativos cuando sean datos reales. Aplicar la misma distinción de presencia a INCN y a cualquier magnitud principal requerida. Los ajustes opcionales podrán conservar cero por defecto solo si la interfaz los identifica como opcionales.
+- Pruebas: campo vacío, cero explícito, resultado negativo, resultado positivo, entrada no numérica y restablecimiento del formulario.
+- No se ha modificado código funcional ni desplegado.
+
+## 25. Estado de la vigesimoquinta fase — presencia de resultado contable Modelo 200
+
+Se registra SOC-060 al comprobar que el resultado contable principal del Modelo 200 puede omitirse en pantalla y convertirse silenciosamente en cero en el cliente Premium. La validación numérica del endpoint no detecta la omisión porque recibe un número válido. Se propone exigir presencia explícita sin prohibir resultados contables reales iguales a cero o negativos.
+
+Se mantiene la protección de producción. Revisión estática del HTML, cliente y endpoint; sin cambios funcionales, pruebas de navegador, integración o despliegue.
