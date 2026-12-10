@@ -36,7 +36,11 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, age, firstHome, residenceCommitment,
   } = x;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < "2026-01-01" || date > "2026-12-10") throw new Error("Canarias: la normativa parametrizada está verificada para devengos entre 01/01/2026 y 10/12/2026. Las fechas anteriores o posteriores requieren revisar la versión normativa antes de calcular.");
+  const parsedAccrualDate = new Date(date + "T00:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedAccrualDate.getTime()) || parsedAccrualDate.toISOString().slice(0, 10) !== date) {
+    throw new Error("Canarias: introduce una fecha de devengo real y válida en formato AAAA-MM-DD.");
+  }
+  if (date < "2026-01-01" || date > "2026-12-10") throw new Error("Canarias: la normativa parametrizada está verificada para devengos entre 01/01/2026 y 10/12/2026. Las fechas anteriores o posteriores requieren revisar la versión normativa antes de calcular.");
   if (!Number.isFinite(base) || base <= 0) throw new Error("Canarias: base imponible inválida.");
   if (!Number.isFinite(eligibleBuyerShare) || eligibleBuyerShare < 0 || eligibleBuyerShare > 1) {
     throw new Error("Canarias: la participación elegible debe estar entre 0 y 100 %.");
