@@ -72,6 +72,32 @@ Hitos candidatos:
 
 Pendiente recuperar historial completo de administracion.js y admin-moderation Edge. La moderación es PLAT-ADMIN; MFA es PLAT-AUTH; gestión de expedientes/casos se propone como PLAT-CASE; custodia de archivos PLAT-DOC; telemetría PLAT-AUDIT.
 
+
+## 6 bis. Candidatos PLAT-CASE y PLAT-COMMS
+
+La revisión de migraciones y clientes demuestra dos servicios persistentes distintos que antes podían confundirse con documentos o notificaciones.
+
+### PLAT-CASE — Gestión de expedientes y casos
+
+**Evidencia:** `expedientes.js` (3 commits observados); migraciones `professional_case_workflow`, `professional_case_notifications`, `professional_case_assignment_guard`, `consolidate_case_staff_notifications_policy` y `professional_case_editable_fields`, incorporadas en la entrega `9dec5078cf4e`.
+
+Hitos candidatos:
+1. CASE-H01. Creación del flujo profesional, asignación de expedientes, mensajería privada y RLS de participantes: `9dec5078cf4e`.
+2. CASE-H02. Corrección de inicialización y paginación: `ec5bfc8f274b`.
+3. CASE-H03. Supervisión global, papelera, trazabilidad de eliminación/restauración: `c22272b921aa`.
+
+No se cuenta la incorporación de cinco migraciones como cinco versiones: forman parte de una misma entrega funcional inicial. La custodia y extracción de archivos siguen en PLAT-DOC.
+
+### PLAT-COMMS — Canal de comunicación prioritaria
+
+**Evidencia:** `comunicacion-prioritaria.js` y migración inicial del canal, incorporados en `4fcdfe3774e1`; migraciones de endurecimiento y optimización de helpers/RLS presentes en el árbol `main`.
+
+Hitos candidatos:
+1. COMMS-H01. Conversaciones privadas persistentes para Premium y profesionales, con asignación, mensajes y estados: `4fcdfe3774e1`.
+2. COMMS-H02. Endurecimiento de helpers, creación del solicitante y controles RLS: revisar diffs de las migraciones posteriores antes de separarlo en un hito adicional.
+
+La entrega de correo desde el formulario general permanece en PLAT-NOTIFY. Las notificaciones que se originen en un caso o conversación pueden cruzar propietarios: origen PLAT-CASE/PLAT-COMMS y transporte PLAT-NOTIFY.
+
 ## 7. PLAT-VEH-DATA — Catálogo y lookup de vehículos
 
 vehicles-catalog.json y premium-itp-vehicle-lookup Edge figuran en el mapa de propiedad. El historial de la Edge no se recuperó con la ruta alternativa consultada; se conserva provisionalmente el recuento previo de 3 commits.
