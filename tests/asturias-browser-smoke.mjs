@@ -15,7 +15,7 @@ try {
   await page.addInitScript(() => {
     window.ITPRF_AUTH_INITIALIZED = true;
     window.supabaseClient = { auth: { getSession: async () => ({ data: { session: { access_token: "test-access-token" } }, error: null }) } };
-    window.SUPABASE_URL = "https://example.test";
+    window.SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   });
   await page.route(/functions\/v1\/premium-itp-housing-calculate/, async route => {
