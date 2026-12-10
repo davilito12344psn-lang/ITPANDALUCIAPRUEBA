@@ -1,49 +1,53 @@
 # ENGINE REGISTRY & SECURITY CONTROL (ERSC)
 
-## Estado de implantación
-- Proyecto aislado: `ITP-ANDALUCIA-STAGING-ISD` (`yfshrpzfvmrrpwscjhjz`).
+## Estado real de implantación
 - Repositorio: `davilito12344psn-lang/ITPANDALUCIAPRUEBA`.
-- Rama de trabajo: `feature/engine-registry-security-20261210`.
-- Producción (`mlfdqdroqtzptfjbgbjt`) no se ha modificado.
-- La rama se creó desde `main`; no se ha desplegado ni fusionado a producción.
+- Rama aislada: `feature/engine-registry-security-20261210`.
+- Supabase STAGING: `ITP-ANDALUCIA-STAGING-ISD` (`yfshrpzfvmrrpwscjhjz`).
+- Supabase PRODUCCIÓN: `ITP ANDALUCIA` (`mlfdqdroqtzptfjbgbjt`).
+- Producción no ha recibido migraciones, funciones, cambios de interfaz ni despliegues de esta tarea.
+- La interfaz y los archivos SQL están en la rama de trabajo, no en `main`.
 
-## Modelo de seguridad aplicado en staging
-1. Esquema dedicado `engine_control`, fuera del esquema expuesto de la API.
-2. RLS habilitado en las tres tablas y sin políticas para usuarios finales.
-3. Privilegios revocados a `PUBLIC`, `anon` y `authenticated`; acceso de datos limitado a `service_role`.
-4. Lista de propietarios separada y no accesible desde el navegador.
-5. Registro de motores con versión semántica numérica, estado, commit y SHA-256 del artefacto.
-6. Número de release incrementado automáticamente cuando cambia la versión.
-7. Bloqueo de retrocesos de versión y de cambios de artefacto sin nueva versión.
-8. Historial append-only: bloquea UPDATE y DELETE.
-9. Cadena SHA-256 enlazada por hash previo, con bloqueo transaccional para serializar eventos.
-10. No se permite borrar motores: deben marcarse como deprecated/disabled.
-11. Funciones internas con `search_path = ''` y sin EXECUTE para roles cliente.
+## Componentes desplegados en STAGING
+1. Esquema dedicado `engine_control`, fuera de los esquemas expuestos de la API.
+2. Tablas `registry`, `release_history`, `owner_allowlist` y `request_events`.
+3. RLS habilitado en las cuatro tablas, sin políticas cliente.
+4. Privilegios revocados a `PUBLIC`, `anon` y `authenticated`; acceso operativo reservado a `service_role`.
+5. RPC públicas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida exclusivamente a `service_role`.
+6. Edge Function `engine-registry`, versión 3, activa en STAGING.
+7. La Edge Function valida explícitamente la sesión contra el Auth de PRODUCCIÓN, verifica MFA AAL2 y compara el UUID autenticado con la allowlist privada de STAGING. Se desactiva la verificación JWT del gateway STAGING únicamente porque el token pertenece al proyecto Auth de PRODUCCIÓN; la función realiza su propia validación criptográfica/servidor mediante `auth.getUser(token)` y comprueba AAL2 antes de cualquier operación.
+8. La allowlist de STAGING se ha inicializado a partir de la identidad protegida del propietario de PRODUCCIÓN. Ninguna otra cuenta queda autorizada.
+9. CORS limitado al origen GitHub Pages del sitio, respuestas `no-store`, límites de cuerpo, validación de entradas y respuestas de error sin detalles internos.
+10. Límite persistente de 30 operaciones por propietario en cinco minutos.
+11. La interfaz del panel de administración solo muestra ERSC al CREADOR con MFA verificado y llama exclusivamente a la Edge Function de STAGING.
 
-## Versionado
-Formato: MAJOR.MINOR.PATCH.
-- MAJOR: cambio incompatible.
-- MINOR: funcionalidad compatible nueva.
-- PATCH: corrección compatible.
-El registro inicial debe quedar en estado `inventory_pending` y versión `0.0.0` hasta que una auditoría de código determine una versión real. No se inventan versiones retrospectivas.
+## Integridad y versionado
+- Formato semántico MAJOR.MINOR.PATCH.
+- Los incrementos MAJOR, MINOR y PATCH se calculan en servidor.
+- El contador de release se incrementa automáticamente cuando cambia la versión.
+- Se rechazan retrocesos de versión.
+- Cambiar commit o SHA-256 sin incrementar versión es rechazado.
+- Cada alta, versión, cambio de estado o metadatos genera un evento de historial.
+- El historial es append-only: UPDATE y DELETE están bloqueados por trigger.
+- Cada evento contiene un SHA-256 y el hash del evento anterior; el bloqueo transaccional serializa el encadenamiento.
+- No se permite borrar motores: deben marcarse como obsoletos o deshabilitados.
+- El estado `stable` está bloqueado hasta disponer de un flujo de release verificable; no se puede declarar estable desde el panel actual.
+- Los motores nuevos comienzan en `0.0.0` y `inventory_pending`. No se inventan versiones históricas.
 
-## Tablas
-- `engine_control.registry`: catálogo y estado de los motores.
-- `engine_control.release_history`: historial encadenado e inmutable.
-- `engine_control.owner_allowlist`: identidad del propietario autorizada para operaciones del registro.
+## Pruebas ejecutadas
+- Inserción y actualización de prueba en una transacción revertida: creó versión `0.0.0`, la elevó a `0.0.1`, incrementó release de 1 a 2 y generó hashes SHA-256 de 64 caracteres enlazados correctamente. La transacción se revirtió: no quedaron registros ficticios.
+- Verificación de permisos: las cuatro tablas tienen RLS activo; `anon` y `authenticated` carecen de SELECT; `service_role` tiene los permisos de servidor necesarios.
+- Verificación de funciones: `anon` y `authenticated` no pueden ejecutar las RPC administrativas; `service_role` sí.
+- Supabase Security/Health/Performance checks completados. No hay hallazgos de severidad warning/critical en el último chequeo. Permanecen avisos informativos de RLS sin políticas (intencional: no hay acceso cliente) y algún índice sin uso inicial.
+- La Edge Function está activa en versión 3. No se ha realizado aún una prueba de navegador autenticada extremo a extremo.
 
-## Prueba realizada
-Inserción de prueba dentro de una transacción revertida: trigger generó release `1`, evento `created`, versión `0.1.0` de prueba y hash SHA-256 de 64 caracteres. La transacción se revirtió, por lo que no quedó ningún motor ficticio en el catálogo.
+## Pendiente antes de promocionar
+1. Probar el panel en navegador con la sesión real del propietario y MFA AAL2.
+2. Inventariar los motores reales del repositorio y asignarles rutas, commits y hashes SHA-256 comprobados. El catálogo sigue vacío hasta completar ese inventario.
+3. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
+4. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
+5. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
+6. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
 
-Comprobación de permisos: las tres tablas tienen RLS activo; `anon` y `authenticated` carecen de SELECT; `service_role` dispone de acceso de servidor.
-
-## Pendiente antes de habilitar el panel
-- Crear y probar una cuenta Auth de staging con MFA AAL2.
-- Incorporar su UUID verificado a `engine_control.owner_allowlist` desde un canal administrativo seguro.
-- Implementar Edge Function con JWT obligatorio, validación explícita de sesión, AAL2, comprobación de allowlist y validación de entradas.
-- Conectar la interfaz al proyecto staging y ejecutar pruebas autenticadas.
-- Inventariar cada motor real y calcular SHA-256 desde los artefactos revisados.
-- Ejecutar pruebas de regresión, auditoría de permisos y revisión independiente antes de cualquier PR de promoción.
-
-## Límites
-Una cadena hash dentro de la misma base de datos detecta alteraciones de filas y cambios de secuencia, pero no protege frente a un administrador de base de datos con privilegios suficientes que reescriba datos, funciones y hashes. Para resistencia superior se debe exportar periódicamente el último hash a un almacenamiento externo inmutable/WORM con credenciales separadas y alertas independientes.
+## Límites importantes
+La cadena SHA-256 dentro de la misma base de datos detecta alteraciones de filas y cambios de secuencia, pero no protege frente a un administrador de base de datos con privilegios suficientes que reescriba datos, funciones y hashes. El anclaje externo WORM es necesario para una evidencia resistente a un administrador comprometido.
