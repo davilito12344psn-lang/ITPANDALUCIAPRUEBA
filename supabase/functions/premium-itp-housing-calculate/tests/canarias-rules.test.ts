@@ -30,6 +30,7 @@ const defaults = {
   profile: "none",
   eligibleBuyerShare: 1,
   canariasTpoConfirmed: true,
+  canariasPropertyScopeConfirmed: true,
   canariasAllBuyers: true,
   canariasNoHome: true,
   canariasPriorHomeSold: false,
@@ -112,6 +113,18 @@ Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta prev
   assert(freeCalculator.includes("(canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000"), "El 5 % gratuito debe aceptar cualquiera de las dos vías legales de titularidad previa.");
   assert(freeCalculator.includes("no puedes declarar simultáneamente que no eres titular de otra vivienda"), "El motor debe bloquear declaraciones contradictorias.");
   assert(freeCalculator.includes('"house-canarias-free-prior-home-sold"'), "El botón de limpiar debe reiniciar el nuevo campo.");
+});
+
+Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos independientes fuera del alcance", () => {
+  throws(() => calculate({ canariasPropertyScopeConfirmed: false }), "plena propiedad de una vivienda usada");
+  near(calculate({ canariasPropertyScopeConfirmed: true }).tax, 9000, "La confirmación de plena propiedad mantiene el tipo del 5 % cuando concurren los requisitos");
+});
+
+Deno.test("Canarias: la confirmación de alcance está conectada y se valida estrictamente en servidor", () => {
+  assert(html.includes('id="house-premium-canarias-property-scope-confirmed" type="checkbox"'), "El formulario debe exigir confirmación expresa del alcance de la vivienda y anejos.");
+  assert(client.includes('canariasPropertyScopeConfirmed: $("house-premium-canarias-property-scope-confirmed")?.checked === true'), "El cliente debe enviar la confirmación de alcance.");
+  assert(engine.includes("canariasPropertyScopeConfirmed=x.canariasPropertyScopeConfirmed===true"), "La Edge Function debe interpretar la confirmación como booleano estricto.");
+  assert(engine.includes("if(!canariasPropertyScopeConfirmed)"), "La Edge Function debe bloquear operaciones fuera del alcance declarado.");
 });
 
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
