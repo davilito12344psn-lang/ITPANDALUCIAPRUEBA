@@ -182,6 +182,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   assert(html.includes("base total de la transmisión") && html.includes("bases imputables a todos los adquirentes"), "La interfaz debe aclarar el límite de 200.000 € sobre la base total de la transmisión.");
   assert(client.includes('canariasAllBuyers: $("house-premium-canarias-all-buyers").checked === true'), "El cliente debe enviar la confirmación de todos los adquirentes.");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
+  assert(html.includes("orden de protección en vigor o sentencia judicial firme"), "La vía de violencia de género debe exigir acreditación vigente o sentencia firme.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
 });
 
