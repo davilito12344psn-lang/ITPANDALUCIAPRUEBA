@@ -13,3 +13,25 @@
 .admin-activity-event .admin-data-main small{overflow-wrap:anywhere}
 @media(max-width:800px){.admin-activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.admin-activity-event{grid-template-columns:1fr;gap:4px}.admin-activity-toolbar{align-items:stretch;flex-direction:column}}
+
+/* Panel privado del creador: usuarios y sesiones diarias */
+.owner-dashboard-section{margin-top:30px}
+.creator-metrics{margin-bottom:20px}
+.creator-analytics-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:18px;margin:18px 0}
+.creator-chart-card,.creator-rank-card,.creator-users-card{padding:22px;border:1px solid var(--admin-border,#dce5e9);border-radius:18px;background:var(--admin-surface,#fff)}
+.creator-chart-card h3,.creator-rank-card h3,.creator-users-card h3{margin:0;color:var(--admin-text,#1d3745)}
+.creator-visitors-chart{height:210px;display:flex;align-items:flex-end;gap:4px;padding:18px 4px 0;overflow-x:auto;border-bottom:1px solid #dce5e9}
+.creator-chart-column{height:100%;min-width:16px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.creator-chart-bar{width:100%;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#2c8198,#315a78)}
+.creator-chart-column small{font-size:10px;color:#71818a;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg)}
+.creator-rank-breakdown{display:grid;gap:13px;margin-top:20px}
+.creator-rank-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e8eef0}
+.creator-rank-row strong{font-variant-numeric:tabular-nums}
+.creator-users-card{margin-top:18px}
+.creator-users-table-wrap{width:100%;overflow:auto}
+.creator-users-table{width:100%;border-collapse:collapse;min-width:760px;margin-top:14px}
+.creator-users-table th,.creator-users-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5ecef;font-size:.9rem}
+.creator-users-table th{color:#46616e;font-weight:750;background:#f4f7f8}
+.creator-users-table td{color:#263f4b}
+.creator-users-pagination{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+@media(max-width:850px){.creator-analytics-grid{grid-template-columns:1fr}.creator-chart-card,.creator-rank-card,.creator-users-card{padding:16px}}
