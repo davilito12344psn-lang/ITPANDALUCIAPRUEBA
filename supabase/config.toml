@@ -73,3 +73,6 @@ verify_jwt = false
 # limita cuerpo y peticiones en servidor. No debe recibir secretos desde el navegador.
 [functions.itprf-site-assistant]
 verify_jwt = false
+
+[functions.module-purchase-admin]
+verify_jwt = true
