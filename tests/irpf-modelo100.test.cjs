@@ -689,3 +689,8 @@ test("Aragón permite introducir descendientes tanto para la deducción 0880 com
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /community==="Aragón"&&\(\(aragonSmallTownBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\)>0\)\|\|\(aragonThirdChildBirthEligible&&aragonThirdChildBirthCount>0\)\)/);
 });
+
+test("Aragón impide duplicar hijos entre las deducciones 0880 y 0866", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /aragonSmallTownBirthEligible&&aragonThirdChildBirthEligible&&\(aragonSmallTownBirthFirstCount\+aragonSmallTownBirthSecondCount\+aragonThirdChildBirthCount\)>children/);
+});
