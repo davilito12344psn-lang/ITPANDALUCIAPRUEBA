@@ -31,7 +31,10 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const isHabitual = use === "habitual";
   const income = finite(x.cataloniaIncome,-1);
   const incomeExercise = finite(x.cataloniaIncomeExercise,0);
-  const incomeExerciseOk = Number.isInteger(incomeExercise) && incomeExercise >= Number(date.slice(0,4))-2 && incomeExercise <= Number(date.slice(0,4))-1 && yes(x.cataloniaIncomeExerciseConfirmed);
+  const accrualYear=Number(date.slice(0,4));
+  const incomeExerciseFiledBefore= date > date.slice(0,4)+"-06-30" || yes(x.cataloniaIncomeExerciseFiledBeforeDevengo);
+  const expectedIncomeExercise=incomeExerciseFiledBefore?accrualYear-1:accrualYear-2;
+  const incomeExerciseOk = Number.isInteger(incomeExercise) && incomeExercise === expectedIncomeExercise && yes(x.cataloniaIncomeExerciseConfirmed);
   const extraChildren = finite(x.cataloniaExtraChildren,0);
   if (!Number.isInteger(extraChildren)||extraChildren<0||extraChildren>20)
     throw new Error("Cataluña: número de hijos adicionales no válido.");
