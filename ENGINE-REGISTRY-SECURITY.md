@@ -24,7 +24,7 @@
 1. Esquema privado `engine_control`, fuera de los esquemas expuestos de la API.
 2. Existe además `premium-isd-calculate` en STAGING v5 con gateway JWT activo; su huella de artefacto está registrada, pero todavía no se ha vinculado a un commit de origen concreto.
 3. Registro, historial append-only, allowlist privada del propietario y eventos de límite de solicitudes.
-4. RLS habilitado; `anon` y `authenticated` sin acceso directo a las tablas privadas.
+4. RLS habilitado; `anon` y `authenticated` sin acceso directo a las tablas privadas. La cuota del asistente usa un esquema `private` separado, sin permisos directos ni siquiera para `service_role`; solo la RPC `SECURITY DEFINER` puede modificar sus contadores.
 5. RPC administrativas con `SECURITY DEFINER`, `search_path = ''` y ejecución concedida solo a `service_role`.
 6. Las RPC de servidor ya no dependen de la claim heredada `request.jwt.claim.role`: la autorización se basa en los privilegios EXECUTE exclusivos de `service_role`, y las operaciones del registro exigen además el UUID del propietario en la allowlist.
 7. Edge Function `engine-registry`: Supabase STAGING v4. Valida el JWT del proyecto Auth de PRODUCCIÓN, MFA AAL2 y allowlist privada de STAGING. El gateway JWT se desactiva en STAGING únicamente porque la función valida el token de PRODUCCIÓN internamente.
