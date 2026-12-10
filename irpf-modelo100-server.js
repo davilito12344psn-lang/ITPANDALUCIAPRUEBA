@@ -71,7 +71,7 @@
         andaluciaEcologicalDonations: num("andalucia-ecologico"), andaluciaEcologicalDonationEligible: $("andalucia-ecologico-ok")?.checked === true,
         andaluciaSportExpenses: num("andalucia-deporte"), andaluciaSportEligible: $("andalucia-deporte-ok")?.checked === true,
         andaluciaVeterinaryExpenses: num("andalucia-veterinario"), andaluciaVeterinaryEligible: $("andalucia-veterinario-ok")?.checked === true,
-        andaluciaCeliacMembers: num("andalucia-celiacos"), andaluciaCeliacEligible: $("andalucia-celiac-ok")?.checked === true, andaluciaCeliacMedicalId: $("andalucia-celiac-medical-id")?.value?.trim() || ""
+        andaluciaCeliacMembers: num("andalucia-celiacos"), andaluciaCeliacEligible: $("andalucia-celiac-ok")?.checked === true, andaluciaCeliacSpouseIncluded: $("andalucia-celiac-spouse")?.checked === true, andaluciaCeliacMedicalId: $("andalucia-celiac-medical-id")?.value?.trim() || ""
       };
       const response = await fetch(SUPABASE_URL + "/functions/v1/premium-irpf-calculate", {
         method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
