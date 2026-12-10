@@ -28,7 +28,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 - CSP: hashes inline verificados.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
-- Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003).
+- Correcciones funcionales preparadas en rama aislada: EMP-001, EMP-002, EMP-006, EMP-018, EMP-014 y EMP-015; también se mejora RETA (EMP-003).
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
 - Despliegue: ninguno.
