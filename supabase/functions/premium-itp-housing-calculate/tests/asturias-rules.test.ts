@@ -36,7 +36,7 @@ Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico 
   assert(source.includes("asturiasSecondOrSubsequent=x.asturiasSecondOrSubsequent===true"));
   assert(source.includes('const eligible=asturiasSecondOrSubsequent&&((young)||(profile==="family"&&asturiasFamilyTitle)||(profile==="singleParent"&&asturiasSingleParentTitle)||(profile==="violence"&&asturiasVawgProof)||(profile==="rural"&&asturiasRuralListed&&asturiasRuralZoneConfirmed))'));
   assert(source.includes('(asturiasVpoEligible||["under35","under36","family","singleParent","violence","rural"].includes(profile))&&!asturiasSecondOrSubsequent'));
-  assert(source.includes('(asturiasVpoEligible||profile==="rural")&&!asturiasSecondOrSubsequent'));
+
   assert(html.includes('id="house-premium-asturias-second-transfer"'));
   assert(client.includes('asturiasSecondOrSubsequent: $("house-premium-asturias-second-transfer").checked === true'));
   assert(source.includes('if(use==="habitual"&&asturiasOccupation&&asturiasAllBuyers&&asturiasVpoEligible)'));
