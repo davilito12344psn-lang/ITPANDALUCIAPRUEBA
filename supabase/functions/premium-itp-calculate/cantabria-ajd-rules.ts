@@ -36,7 +36,9 @@ export interface CantabriaAjdInput {
   protectedHousingNotExempt?: boolean;
   /** Confirms official evidence for the selected personal or municipal eligibility. */
   eligibilityCertified?: boolean;
-  /** Required when a benefit depends on joint acquisition. */
+  /** Whether the acquisition is made pro indiviso by several buyers. */
+  coOwnership?: boolean;
+  /** Confirms the statutory minimum share is met by the qualifying co-owner. */
   coOwnershipShareRuleSatisfied?: boolean;
   /** Confirms that the reduced rate was expressly requested in the public deed. */
   reducedRateRequestedInDeed?: boolean;
@@ -83,8 +85,9 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
       if (input.homeBenefit && input.homeBenefit !== "none") {
         if (!input.reducedRateRequestedInDeed) throw new Error("Debe quedar acreditada la solicitud expresa del tipo reducido en el documento notarial cuando sea exigible.");
         if (!input.eligibilityCertified) throw new Error("Debe acreditarse documentalmente la circunstancia personal o municipal que da derecho al tipo reducido.");
-        if ((input.homeBenefit === "disability_33_to_64" || input.homeBenefit === "disability_65_or_more") && input.coOwnershipShareRuleSatisfied !== true) {
-          throw new Error("Debe confirmarse el cumplimiento de la regla legal de participación mínima en copropiedad para el beneficio por discapacidad.");
+        if (input.homeBenefit === "disability_33_to_64" || input.homeBenefit === "disability_65_or_more") {
+          if (input.coOwnership === undefined) throw new Error("Debe indicarse si la adquisición es individual o en copropiedad.");
+          if (input.coOwnership && input.coOwnershipShareRuleSatisfied !== true) throw new Error("Debe confirmarse el cumplimiento de la regla legal de participación mínima en copropiedad para el beneficio por discapacidad.");
         }
         rate = input.homeBenefit === "disability_65_or_more" ? 0.0005 : 0.001;
         label = input.homeBenefit === "disability_65_or_more"
@@ -94,9 +97,9 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
         rate = 0.01;
         label = "Adquisición de vivienda habitual";
       }
-      capped = true;
-      if (!Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar correctamente el límite de 300.000 €.");
-      if (rate < 0.01 && Math.abs(input.taxableBase - input.propertyValue!) > 0.01) {
+      capped = Boolean(input.homeBenefit && input.homeBenefit !== "none");
+      if (capped && !Number.isFinite(input.propertyValue)) throw new Error("Se necesita el valor total del inmueble para aplicar correctamente el límite de 300.000 €.");
+      if (capped && Math.abs(input.taxableBase - input.propertyValue!) > 0.01) {
         throw new Error("Para el tipo reducido se requiere confirmar la base AJD y el valor total del inmueble; si difieren, debe revisarse manualmente el límite de 300.000 €.");
       }
       break;
