@@ -141,6 +141,28 @@
     const ageField=$("house-premium-age")?.closest(".house-field");
     if(ageField&&isAndalucia) ageField.hidden=profile!=="under35";
   }
+  function updateAragonControls(region) {
+    const isAragon=region==="aragon";
+    const profile=$("house-premium-profile")?.value||"none";
+    const family=profile==="family";
+    const disability=profile==="disability65";
+    const age=Number($("house-premium-age")?.value||0);
+    const vawg=$("house-premium-aragon-vawg")?.checked===true;
+    const set=(id,show)=>{const field=$(id)?.closest(".house-field");if(field)field.hidden=!(isAragon&&show);};
+    [
+      "house-premium-aragon-family-share","house-premium-aragon-family-title",
+      "house-premium-aragon-rural-special","house-premium-aragon-family-income",
+      "house-premium-aragon-family-extra","house-premium-aragon-family-first-home",
+      "house-premium-aragon-prior-home-sold","house-premium-aragon-new-useful-area",
+      "house-premium-aragon-prior-surface","house-premium-aragon-adjacent-union"
+    ].forEach(id=>set(id,family));
+    set("house-premium-aragon-disability-share",disability);
+    set("house-premium-aragon-disability-proof",disability);
+    set("house-premium-aragon-under35-share",age>0&&age<35);
+    set("house-premium-aragon-vawg-share",vawg);
+    set("house-premium-aragon-dacion-option",true);
+    set("house-premium-aragon-business-3percent",true);
+  }
   function buildBenefitsStep() {
     const grid=$("house-premium-content")?.querySelector(".house-grid");
     if(!grid || grid.querySelector(":scope > .house-benefit-step")) return;
@@ -187,13 +209,16 @@
     applyRegion(region,true);
     filterProfile(region);
     updateAndaluciaControls(region);
+    updateAragonControls(region);
   }
   function setup() {
     buildBenefitsStep();
     const free=$("house-region"), premium=$("house-premium-region");
     free?.addEventListener("change",()=>syncRegion(free));
     premium?.addEventListener("change",()=>syncRegion(premium));
-    $("house-premium-profile")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-profile")?.addEventListener("change",()=>{const region=$("house-premium-region")?.value||"andalucia";updateAndaluciaControls(region);updateAragonControls(region);});
+    $("house-premium-age")?.addEventListener("input",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
+    $("house-premium-aragon-vawg")?.addEventListener("change",()=>updateAragonControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-storm-replacement")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-andalucia-family-disability")?.addEventListener("change",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
     $("house-premium-eligible-share")?.addEventListener("input",()=>updateAndaluciaControls($("house-premium-region")?.value||"andalucia"));
