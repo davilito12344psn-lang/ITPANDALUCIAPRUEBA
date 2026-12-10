@@ -19,9 +19,38 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Test automatic semantic versioning
+        run: node scripts/auto-version.mjs --self-test
+      - name: Validate JavaScript syntax
+        run: |
+          node --check scripts/auto-version.mjs
+          node --check administracion.js
+          node --check app.js
+          node --check planes.js
+          node --check asistente-ia.js
+          node --check extranjeria-orientador.js
+          node --check legal-review.js
       - name: Run security audit
         run: node scripts/security-audit.mjs
       - name: Verify explicit Edge Function JWT policy
         run: node scripts/security-edge-config-audit.mjs
       - name: Verify unauthenticated Edge Function calls are rejected
         run: node scripts/security-runtime-smoke.mjs
+      - name: Verify ERSC staging auth and origin controls
+        run: node scripts/engine-registry-staging-smoke.mjs
+      - name: Verify site assistant staging origin and key controls
+        run: node scripts/site-assistant-staging-smoke.mjs
+      - name: Verify plan request staging abuse controls
+        run: node scripts/plan-requests-staging-smoke.mjs
+      - name: Verify monitor token gates and persistent brute-force limits
+        run: node scripts/monitor-staging-smoke.mjs
+      - name: Verify site activity requires a user JWT
+        run: node scripts/site-activity-staging-smoke.mjs
+      - name: Verify moderation requires a user JWT
+        run: node scripts/admin-moderation-staging-smoke.mjs
+      - name: Verify premium ISD requires a user JWT
+        run: node scripts/premium-isd-staging-smoke.mjs
+      - name: Verify site visitor origin, key and quota
+        run: node scripts/site-visitor-staging-smoke.mjs
+      - name: Verify owner dashboard requires internal JWT
+        run: node scripts/owner-dashboard-staging-smoke.mjs
