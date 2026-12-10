@@ -1433,3 +1433,19 @@ La ejecución **160** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499707380
 
 La CI cubre la función pura y no significa que la reducción esté integrada en Modelo 651. Se mantiene el bloqueo de aplicación automática descrito en el apartado 60.3.
+
+
+## 61. Base de reglas para donación de empresa individual o negocio profesional (art. 35)
+
+El artículo 35 de la Ley 5/2021 establece una mejora del 99% sobre el valor neto de los bienes y derechos necesarios para la actividad, calculado conforme al artículo 11 de la Ley 19/1991. Para donaciones inter vivos se han recogido estas condiciones:
+- Donante comprendido en grupos I, II o III respecto del donatario, o equiparación del artículo 26.
+- Ejercicio habitual, personal y directo de la actividad por el donante a la fecha de la donación y percepción de rendimientos.
+- Supuesto de jubilación o incapacidad permanente absoluta/gran invalidez: la continuidad debe quedar acreditada por persona habilitada legalmente conforme al precepto.
+- Mantenimiento por el donatario de los bienes y derechos adquiridos durante tres años, salvo fallecimiento.
+- Para grupo IV: contrato laboral o de servicios vigente y antigüedad mínima de cinco años; tareas de responsabilidad en gestión/dirección durante tres años ininterrumpidos, con evidencia legalmente admisible.
+
+Fuente: BOE, Ley 5/2021, artículo 35: https://www.boe.es/eli/es/an/l/2021/10/20/5/con/20251231
+
+Se ha añadido la función pura `calculateDonationOfIndividualBusiness`. Recibe como entrada el valor neto cualificado ya revisado conforme al artículo 11 de la Ley del Impuesto sobre el Patrimonio; no calcula por sí misma el inventario contable, los bienes afectos ni las deudas. Aplica el 99% al valor neto cualificado y exige las confirmaciones de actividad, rendimientos, mantenimiento y, en grupo IV, contrato, antigüedad y dirección.
+
+**Límite:** no está integrada en la interfaz ni en el cálculo de Modelo 651/Premium. La excepción de jubilación/incapacidad se mantiene como confirmación de revisión individual y no se presume automáticamente por una casilla genérica. Antes de integrar debe revisarse la evidencia de quién continúa la actividad y la regla de bienes comunes a cónyuges/parejas equiparadas. Sin despliegue ni fusión.
