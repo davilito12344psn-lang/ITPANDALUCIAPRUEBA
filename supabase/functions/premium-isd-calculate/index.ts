@@ -26,16 +26,16 @@ Deno.serve(async(req:Request)=>{
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))<2022||date>new Date().toISOString().slice(0,10)||Number.isNaN(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("Introduce una fecha válida entre el 1 de enero de 2022 y hoy.");
   const disability=x.disability===true;if(disability)throw new Error("El supuesto de discapacidad requiere aplicar reducciones específicas y queda fuera de este cálculo.");
-  const previous=n(x.previousDonations,"donaciones anteriores");if(operation==="donation"&&previous>0n)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
+  const previous=n(x.previousDonations,"donaciones anteriores");if(operation==="donation"&&Number(x.previousDonations)>0)throw new Error("Hay donaciones anteriores que pueden acumularse legalmente. Requiere cálculo específico.");
   let mass=0n,estateBeforeLegacies=0n,individual=0n,base=0n,reduction=0n,model="",reason="";
   if(operation==="inheritance"){
    const assets=n(x.assets,"bienes y derechos"),household=n(x.household,"ajuar"),added=n(x.added,"bienes adicionables"),charges=n(x.charges,"cargas"),debts=n(x.debts,"deudas"),expenses=n(x.expenses,"gastos deducibles"),exemptions=n(x.exemptions,"exenciones comunes"),legacies=n(x.legacies,"legados"),share=n(x.share,"participación",100),insurance=n(x.insurance,"seguros de vida");
    if(x.householdReviewed!==true)throw new Error("Confirma la revisión del ajuar doméstico. Si existe ajuar sujeto a presunción o cálculo, el supuesto queda fuera del simulador.");
-   if(household>0n)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
-   if(exemptions>0n)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
-   if(legacies>0n)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
-    if(insurance>0n)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
-   if(share>10000n)throw new Error("La participación no puede superar el 100%.");
+   if(Number(x.household)>0)throw new Error("El ajuar doméstico requiere análisis de titularidad, bienes incluidos y prueba en contrario. El simulador no lo calcula.");
+   if(Number(x.exemptions)>0)throw new Error("No se admiten exenciones globales del caudal. Identifica las reducciones por adquirente en un cálculo individual.");
+   if(Number(x.legacies)>0)throw new Error("Los legados requieren identificar legatario, bien adjudicado y cargas. No se admite una resta global.");
+    if(Number(x.insurance)>0)throw new Error("Los seguros de vida pueden tener reglas de acumulación, reducción y liquidación propias. No se integran en la adquisición hereditaria ordinaria.");
+   if(Number(x.share)>100)throw new Error("La participación no puede superar el 100%.");
    const estateRaw=assets+household+added-charges-debts-expenses-exemptions;
    estateBeforeLegacies=estateRaw>0n?estateRaw:0n;
    mass=estateBeforeLegacies>legacies?estateBeforeLegacies-legacies:0n;
