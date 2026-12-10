@@ -1,0 +1,676 @@
+{
+  "schemaVersion": "1.0.0",
+  "rulesetId": "ES-ITP-VEHICULOS-2026-12-10",
+  "tax": "ITP-TPO",
+  "scope": "Compraventas onerosas de vehículos usados entre particulares. El punto de conexión ordinario para persona física es la residencia habitual del adquirente; para persona jurídica, domicilio fiscal, sin perjuicio de reglas forales. Los adquirentes no residentes, operaciones sujetas a IVA, donaciones, herencias y categorías no clasificadas se derivan a revisión manual.",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": "2026-12-31",
+  "verifiedAt": "2026-12-10",
+  "currency": "EUR",
+  "safety": "No calcular cuando falte un dato determinante, el supuesto no esté cubierto por una regla verificada o la operación pueda estar sujeta a IVA/ISD. Las cuotas mínimas no deben confundirse con cuotas fijas excluyentes.",
+  "jurisdictions": [
+    {
+      "order": 1,
+      "code": "andalucia",
+      "name": "Andalucía",
+      "generalRate": 0.04,
+      "legalBasis": "Ley 5/2021, arts. 46 y 47",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",
+      "rules": [
+        {
+          "id": "AN-ZERO-EMISIONES",
+          "when": "turismo|motocicleta|ciclomotor y distintivo DGT 0 emisiones",
+          "rate": 0.01
+        },
+        {
+          "id": "AN-CVF-OVER-15",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-andalucia"
+    },
+    {
+      "order": 2,
+      "code": "aragon",
+      "name": "Aragón",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2005, art. 121-6",
+      "source": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006&p=20250707&tn=1",
+      "rules": [
+        {
+          "id": "AR-OLD-1000",
+          "when": "vehículo usado no histórico, más de 10 años y cilindrada <= 1000 cc",
+          "fixed": 0
+        },
+        {
+          "id": "AR-OLD-1500",
+          "when": "vehículo usado no histórico, más de 10 y <= 1500 cc",
+          "fixed": 20
+        },
+        {
+          "id": "AR-OLD-2000",
+          "when": "vehículo usado no histórico, más de 10 y <= 2000 cc",
+          "fixed": 30
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-aragon"
+    },
+    {
+      "order": 3,
+      "code": "asturias",
+      "name": "Principado de Asturias",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 2/2014, art. 32 (texto consolidado 2025)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1",
+      "rules": [
+        {
+          "id": "AS-CVF-OVER-15",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-asturias"
+    },
+    {
+      "order": 4,
+      "code": "baleares",
+      "name": "Illes Balears",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2014, art. 14 (texto consolidado a 13-06-2026)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925&p=20260613&tn=1",
+      "rules": [
+        {
+          "id": "IB-CICLOMOTOR-NO-RETURN",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "IB-ZERO-EMISSION",
+          "when": "vehículo con distintivo DGT 0 emisiones",
+          "rate": 0,
+          "filingExempt": false
+        },
+        {
+          "id": "IB-ECO-2",
+          "when": "vehículo con distintivo DGT ECO",
+          "rate": 0.02,
+          "filingExempt": false,
+          "conflict": "Si además es turismo/todoterreno >15 CVF, revisión manual por concurrencia con el 8 %"
+        },
+        {
+          "id": "IB-CVF-OVER-15",
+          "when": "turismo|todoterreno con CVF >15",
+          "rate": 0.08
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-baleares"
+    },
+    {
+      "order": 5,
+      "code": "canarias",
+      "name": "Canarias",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2009, arts. 10 y 38 ter; tipo general de bienes muebles 4 %",
+      "source": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0",
+      "rules": [
+        {
+          "id": "CN-OLD-1000",
+          "when": "turismo no histórico, más de 10 años, cilindrada <= 1000 cc",
+          "fixed": 40
+        },
+        {
+          "id": "CN-OLD-1500",
+          "when": "turismo no histórico, más de 10 años, cilindrada >1000 y <=1500 cc",
+          "fixed": 70
+        },
+        {
+          "id": "CN-OLD-2000",
+          "when": "turismo no histórico, más de 10 años, cilindrada >1500 y <=2000 cc",
+          "fixed": 115
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-canarias"
+    },
+    {
+      "order": 6,
+      "code": "cantabria",
+      "name": "Cantabria",
+      "generalRate": 0.06,
+      "legalBasis": "Decreto Legislativo 62/2008, art. 11, texto consolidado a 30-04-2026 (cuotas mínimas y tipos de transmisión de bienes muebles).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&lang=es&p=20260430&tn=0",
+      "rules": [
+        {
+          "id": "CB-CAR-MINIMUM",
+          "vehicleClasses": [
+            "turismo",
+            "todoterreno"
+          ],
+          "condition": "antigüedad >10 años y no histórico",
+          "minimumByCc": [
+            {
+              "maxCc": 999,
+              "eur": 45
+            },
+            {
+              "maxCc": 1499,
+              "eur": 60
+            },
+            {
+              "maxCc": 1999,
+              "eur": 90
+            }
+          ],
+          "application": "Aplicar el mayor entre el 6 % de la base y el mínimo legal."
+        },
+        {
+          "id": "CB-COMMERCIAL-MINIMUM",
+          "vehicleClasses": [
+            "comercial"
+          ],
+          "condition": "vehículo comercial/industrial, excepto camión, antigüedad >5 años",
+          "minimumByAgeAndCc": [
+            {
+              "age": "más de 12 años",
+              "maxCc": 1499,
+              "eur": 50
+            },
+            {
+              "age": "más de 12 años",
+              "maxCc": 1999,
+              "eur": 60
+            },
+            {
+              "age": "más de 12 años",
+              "maxCc": null,
+              "eur": 100
+            },
+            {
+              "age": "de 8 a 12 años",
+              "maxCc": 1499,
+              "eur": 95
+            },
+            {
+              "age": "de 8 a 12 años",
+              "maxCc": 1999,
+              "eur": 115
+            },
+            {
+              "age": "de 8 a 12 años",
+              "maxCc": null,
+              "eur": 265
+            },
+            {
+              "age": "de 5 a 8 años",
+              "maxCc": 1499,
+              "eur": 190
+            },
+            {
+              "age": "de 5 a 8 años",
+              "maxCc": 1999,
+              "eur": 265
+            },
+            {
+              "age": "de 5 a 8 años",
+              "maxCc": null,
+              "eur": 340
+            }
+          ],
+          "application": "Aplicar el mayor entre el 6 % de la base y el mínimo legal."
+        },
+        {
+          "id": "CB-MOTO-FIRST-YEAR",
+          "vehicleClasses": [
+            "motocicleta",
+            "ciclomotor"
+          ],
+          "condition": "durante el primer año posterior a matriculación",
+          "minimumByEngine": [
+            {
+              "engine": "gasolina",
+              "maxCc": 50,
+              "eur": 48
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 75,
+              "eur": 60
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 125,
+              "eur": 84
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 150,
+              "eur": 90
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 200,
+              "eur": 102
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 250,
+              "eur": 120
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 350,
+              "eur": 168
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 450,
+              "eur": 210
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 550,
+              "eur": 234
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 750,
+              "eur": 384
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 1000,
+              "eur": 576
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": 1200,
+              "eur": 726
+            },
+            {
+              "engine": "gasolina",
+              "maxCc": null,
+              "eur": 918
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 2,
+              "eur": 66
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 4,
+              "eur": 90
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 6,
+              "eur": 120
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 9,
+              "eur": 150
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 12,
+              "eur": 180
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 15,
+              "eur": 210
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 20,
+              "eur": 240
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 25,
+              "eur": 270
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 30,
+              "eur": 342
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 40,
+              "eur": 510
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 55,
+              "eur": 720
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 75,
+              "eur": 870
+            },
+            {
+              "engine": "electrico",
+              "maxKw": 90,
+              "eur": 1107
+            },
+            {
+              "engine": "electrico",
+              "maxKw": null,
+              "eur": 1200
+            }
+          ],
+          "application": "Aplicar el mayor entre el 6 % de la base y el mínimo legal."
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-cantabria"
+    },
+    {
+      "order": 7,
+      "code": "castilla-la-mancha",
+      "name": "Castilla-La Mancha",
+      "generalRate": 0.06,
+      "legalBasis": "Ley 8/2013, art. 20",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=0",
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-castilla-la-mancha"
+    },
+    {
+      "order": 8,
+      "code": "castilla-y-leon",
+      "name": "Castilla y León",
+      "generalRate": 0.05,
+      "legalBasis": "Decreto Legislativo 1/2013, arts. 24.1.b y 25.2",
+      "source": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",
+      "rules": [
+        {
+          "id": "CL-CVF-OVER-15",
+          "when": "turismo|todoterreno con CVF > 15",
+          "rate": 0.08
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-castilla-y-leon"
+    },
+    {
+      "order": 9,
+      "code": "cataluna",
+      "name": "Cataluña",
+      "generalRate": 0.05,
+      "legalBasis": "Decreto Legislativo 1/2024, arts. 641-1 y 683-6, modificado para el tipo 0 % cero emisiones por Decreto-ley 5/2025, art. 5.",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
+      "rules": [
+        {
+          "id": "CT-ZERO-EMISSION",
+          "when": "vehículo con distintivo DGT 0 emisiones",
+          "rate": 0,
+          "filingExempt": false
+        },
+        {
+          "id": "CT-MOPED-NO-RETURN",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "CT-10Y-NO-RETURN",
+          "when": "vehículo de 10 o más años, salvo histórico o valor sin depreciación >=40000",
+          "rate": 0,
+          "filingExempt": true
+        }
+      ],
+      "monitorSourceIds": [
+        "itp-vehiculos-cataluna",
+        "itp-vehiculos-cataluna-cero-emisiones"
+      ]
+    },
+    {
+      "order": 10,
+      "code": "extremadura",
+      "name": "Extremadura",
+      "generalRate": 0.06,
+      "legalBasis": "Decreto Legislativo 1/2018, art. 37 (tipo general 6 %) y art. 45 (tipo reducido 4 % para vehículos comerciales e industriales ligeros afectos a actividad).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159&p=20260804&tn=1",
+      "rules": [
+        {
+          "id": "EX-LIGHT-COMMERCIAL-ECONOMIC",
+          "when": "vehículo comercial/industrial ligero usado, MMA <=3500 kg, adquirido por contribuyente con actividad económica y afecto a ella",
+          "rate": 0.04
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-extremadura"
+    },
+    {
+      "order": 11,
+      "code": "galicia",
+      "name": "Galicia",
+      "generalRate": 0.08,
+      "legalBasis": "Decreto Legislativo 1/2011, art. 14 Uno.2 (tipo general 8 %) y apartado Seis (tipos específicos de transporte terrestre usado y cero emisiones).",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",
+      "rules": [
+        {
+          "id": "GA-ZERO-EMISSION",
+          "when": "vehículo usado con distintivo ambiental DGT 0 emisiones",
+          "rate": 0
+        },
+        {
+          "id": "GA-USED-LAND-TRANSPORT",
+          "when": "medio de transporte terrestre usado",
+          "rate": 0.03
+        },
+        {
+          "id": "GA-OLD-1199",
+          "when": "turismo|todoterreno con uso >=15 años y cc <=1199",
+          "fixed": 22
+        },
+        {
+          "id": "GA-OLD-1599",
+          "when": "turismo|todoterreno con uso >=15 años y cc 1200-1599",
+          "fixed": 38
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-galicia"
+    },
+    {
+      "order": 12,
+      "code": "la-rioja",
+      "name": "La Rioja",
+      "generalRate": 0.04,
+      "legalBasis": "Ley 10/2017, art. 44.2",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-la-rioja"
+    },
+    {
+      "order": 13,
+      "code": "madrid",
+      "name": "Comunidad de Madrid",
+      "generalRate": 0.04,
+      "legalBasis": "Tipo estatal supletorio para bienes muebles (RDL 1/1993, art. 11.1)",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "rules": [],
+      "monitorSourceId": "itp-vehiculos-madrid"
+    },
+    {
+      "order": 14,
+      "code": "murcia",
+      "name": "Región de Murcia",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2010, art. 6.10",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542&p=20250724&tn=1",
+      "rules": [
+        {
+          "id": "MU-OLD-1000-NO-RETURN",
+          "when": "vehículo no histórico con más de 12 años y cc <=1000",
+          "fixed": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "MU-OLD-1500",
+          "when": "vehículo no histórico con más de 12 años y cc 1001-1500",
+          "fixed": 30
+        },
+        {
+          "id": "MU-OLD-2000",
+          "when": "vehículo no histórico con más de 12 años y cc 1501-2000",
+          "fixed": 50
+        },
+        {
+          "id": "MU-OLD-OVER-2000",
+          "when": "vehículo no histórico con más de 12 años y cc >2000",
+          "fixed": 75
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-murcia"
+    },
+    {
+      "order": 15,
+      "code": "navarra",
+      "name": "Comunidad Foral de Navarra",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Foral Legislativo 129/1999, arts. 8 y exención 23",
+      "source": "https://www.boe.es/buscar/act.php?id=BON-n-1999-90001&p=20260420&tn=0",
+      "rules": [
+        {
+          "id": "NA-MOPED-EXEMPT",
+          "when": "ciclomotor",
+          "rate": 0,
+          "filingExempt": true
+        },
+        {
+          "id": "NA-10Y-EXEMPT",
+          "when": "motocicleta|turismo|todoterreno con antigüedad >=10 años, no histórico y base imponible <40000",
+          "rate": 0,
+          "filingExempt": true
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-navarra"
+    },
+    {
+      "order": 16,
+      "code": "pais-vasco",
+      "name": "País Vasco",
+      "generalRate": 0.04,
+      "legalBasis": "Normativa foral propia: tipo general 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; requiere identificar el territorio histórico.",
+      "source": "https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados",
+      "rules": [
+        {
+          "id": "FORAL-MOVABLE-GENERAL-4",
+          "when": "transmisión de bienes muebles entre particulares en Álava, Bizkaia o Gipuzkoa",
+          "rate": 0.04
+        }
+      ],
+      "manualReview": false,
+      "foralTerritories": [
+        {
+          "code": "alava",
+          "name": "Álava",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 11/2003; Hacienda de Álava confirma tipo 4 % para vehículos usados.",
+          "source": "https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados"
+        },
+        {
+          "code": "bizkaia",
+          "name": "Bizkaia",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 1/2011, art. 13.d; tipo general 4 %. Tipo 0 % condicionado para vehículos destinados al achatarramiento adquiridos por revendedores.",
+          "source": "https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf",
+          "rules": [
+            {
+              "id": "BI-VEHICLE-SCRAP-RESELLER-0",
+              "when": "transmisión de particular a empresario revendedor, adquisición en actividad, vehículo destinado a achatarramiento y sin aplicación de REBU",
+              "rate": 0
+            }
+          ]
+        },
+        {
+          "code": "gipuzkoa",
+          "name": "Gipuzkoa",
+          "rate": 0.04,
+          "legalBasis": "Norma Foral 18/1987, art. 11.1.d; tipo general 4 %.",
+          "source": "https://www.gipuzkoa.eus/es/web/ogasuna/impuestos/modelo/620"
+        }
+      ],
+      "monitorSourceIds": [
+        "itp-vehiculos-alava",
+        "itp-vehiculos-bizkaia",
+        "itp-vehiculos-gipuzkoa",
+        "itp-vehiculos-gipuzkoa-2025-amendment"
+      ]
+    },
+    {
+      "order": 17,
+      "code": "comunitat-valenciana",
+      "name": "Comunitat Valenciana",
+      "generalRate": 0.06,
+      "legalBasis": "Ley 13/1997, art. 13.Tres.3, redacción consolidada 10-08-2026",
+      "source": "https://www.boe.es/eli/es-vc/l/1997/12/23/13/con/20260810",
+      "rules": [
+        {
+          "id": "VC-HIGH-5Y-20K",
+          "when": "turismo|todoterreno|mixto|motocicleta|ciclomotor, antigüedad <=5 años y cc >2000 o valor >=20000",
+          "rate": 0.08
+        },
+        {
+          "id": "VC-FIXED-5-12",
+          "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >5 y <=12; cuota según cc",
+          "fixedSchedule": "valencia-5-12"
+        },
+        {
+          "id": "VC-FIXED-OVER-12",
+          "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >12; cuota según cc",
+          "fixedSchedule": "valencia-over-12"
+        },
+        {
+          "id": "VC-END-OF-LIFE",
+          "when": "vehículo adquirido al final de su vida útil para valorización y eliminación conforme normativa de residuos",
+          "rate": 0.02
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-comunitat-valenciana"
+    }
+  ],
+  "specialTerritories": [
+    {
+      "code": "ceuta",
+      "name": "Ceuta",
+      "generalRate": 0.04,
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
+      "monitorSourceId": "itp-vehiculos-madrid"
+    },
+    {
+      "code": "melilla",
+      "name": "Melilla",
+      "generalRate": 0.04,
+      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
+      "monitorSourceId": "itp-vehiculos-madrid"
+    }
+  ],
+  "foralWarning": "El País Vasco requiere identificar territorio histórico. Se aplica el tipo general del 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; Bizkaia contempla una regla del 0 % condicionada para vehículos destinados al achatarramiento adquiridos por revendedores, que exige comprobar todos los requisitos.",
+  "sourceMethodology": "Las reglas autonómicas se ordenan alfabéticamente. Las cuotas mínimas se aplican como mínimo frente a la cuota porcentual; las cuotas fijas sustituyen al porcentaje solo cuando la norma así lo establece. La exención de presentar autoliquidación se diferencia de un tipo cero. Las normas y tablas deben volver a verificarse antes de cualquier devengo posterior a 2026.",
+  "sharedMonitoredSources": [
+    {
+      "id": "itp-vehiculos-orden-precios-medios-2026",
+      "purpose": "Precios medios oficiales y depreciación 2026"
+    },
+    {
+      "id": "itp-vehiculos-ley-conexion-2009",
+      "purpose": "Puntos de conexión territorial y competencias autonómicas"
+    }
+  ],
+  "sourceMonitoring": {
+    "monitorFunction": "legal-normative-monitor",
+    "schedule": "Cada 4 horas (cron legal-normative-monitor-every-4h)",
+    "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado.",
+    "cronExpression": "0 */4 * * *"
+  },
+  "limitations": [
+    "Vigencia exclusiva para devengos de 2026.",
+    "Solo compraventas onerosas con vendedor particular.",
+    "No calcula adquisiciones de no residentes; exige revisar el punto de conexión internacional.",
+    "No calcula operaciones sujetas a IVA, donaciones, herencias ni clases de vehículo no identificadas.",
+    "No sustituye la consulta de la tabla oficial de valoración exacta ni el asesoramiento ante una comprobación de valores."
+  ]
+}
