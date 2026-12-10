@@ -589,3 +589,34 @@ No se han modificado cálculos, formularios ni funciones desplegadas. Revisión 
 La revisión del backend de `main` confirma tres límites adicionales: (i) la calificación patrimonial depende de una selección declarativa y no se calcula; (ii) el tipo manual admite un rango matemático sin validar su fundamento jurídico; y (iii) el servidor no recibe ejercicio ni fechas aunque aplica tipos anunciados para 2026. SOC-037 es especialmente relevante porque la validación del ejercicio debe residir en el servidor, no únicamente en el texto de la interfaz.
 
 No se han modificado el motor, la interfaz ni las funciones desplegadas. Se ha añadido documentación de auditoría a la rama aislada. No se han ejecutado pruebas Deno, integración Supabase ni navegador.
+
+
+## 35. Décima fase — correspondencia con casillas del Modelo 200 y bases imponibles negativas
+
+### SOC-038 — Resultado agregado no conciliable con las casillas oficiales de liquidación
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades-premium.js`, `calculadora-sociedades.html`, `premium-sociedades-calculate/index.ts).
+- Evidencia: el backend devuelve `gross`, `creditsApplied`, `liquid` y `balance`; el cliente presenta «Cuota íntegra», «Deducciones y bonificaciones», «Cuota líquida» y «Saldo final». No genera un cuadro de conciliación con las casillas oficiales ni diferencia la cuota íntegra ajustada positiva (00582), cuota líquida mínima (00619), cuota líquida (00592), cuota del ejercicio (00599), cuota diferencial (00611/00612) y resultado final (00621/00622). Tampoco desglosa las retenciones por clase y las imputadas por AIE/UTE ni los pagos fraccionados por períodos.
+- Norma y referencia oficial: el Manual práctico de Sociedades 2025 de AEAT estructura la liquidación en páginas 14 y 14 bis y distingue esas magnitudes/casillas; art. 30 bis regula la cuota líquida mínima y art. 41 la deducción de retenciones, ingresos a cuenta y pagos fraccionados.
+- Impacto: el saldo matemático de este simulador no se puede trasladar directamente a una casilla concreta ni cotejar de forma completa con la declaración oficial. El sistema advierte que es una simulación, pero su presentación como «liquidación estimada» puede inducir a confundir conceptos que legalmente son distintos.
+- Acción segura: añadir una hoja de conciliación que muestre por separado cada etapa, su fórmula, casilla de referencia y fuente del importe; identificar las partidas no calculadas y no asignar número de casilla cuando no exista información suficiente. Mantener el aviso de que no genera ni presenta un Modelo 200.
+- Pruebas: cuota íntegra con bonificaciones; cuota líquida mínima superior a cuota calculada; retenciones superiores a cuota líquida; tres pagos fraccionados; resultado a devolver; imputaciones AIE/UTE; incremento por pérdida de beneficios fiscales e intereses de demora.
+- Fuentes: Manual práctico Sociedades 2025, capítulos 5 y 6 y anexo Modelo 200: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025.html ; art. 41 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-039 — La base imponible negativa se convierte en cero y se pierde su importe fiscal
+- Severidad: ALTA para entidades con base imponible negativa.
+- Estado: DEFECTO DE CÁLCULO CONFIRMADO EN MAIN.
+- Componentes: `supabase/functions/premium-sociedades-calculate/index.ts`, `calculadora-sociedades-premium.js).
+- Evidencia: el backend calcula `afterReserve = Math.max(0, preBase - reserve)` y `taxableBase = Math.max(0, afterReserve - losses)`. Cuando `preBase` es negativa, el motor la sustituye por cero; no devuelve una base imponible negativa ni el saldo fiscal negativo del período. Si se introduce una BIN aplicada en un período con base negativa, el límite calculado también fuerza el resultado de compensación a cero, pero no conserva la base negativa del ejercicio.
+- Norma: la casilla [00550] del Modelo 200 recoge la base imponible previa a reserva y compensación incluso cuando sea cero o negativa; la casilla [00552] debe reflejar igualmente el importe negativo cuando proceda. La base imponible negativa podrá compensarse con rentas positivas de períodos siguientes conforme al art. 26 LIS.
+- Impacto: la salida no representa la liquidación fiscal de una entidad con pérdidas. Aunque la cuota resulte cero, omitir el importe negativo impide conciliar la declaración y llevar el control de BIN generada en el ejercicio.
+- Acción segura: conservar los importes con signo: base previa, reserva aplicable (cero si no hay base positiva), compensación de BIN (cero si la base previa es no positiva) y base imponible final negativa. Separar «BIN generada en el ejercicio» de «BIN de ejercicios anteriores aplicada» y mantener un registro por ejercicio de origen, importe pendiente y vencimiento/condiciones de disponibilidad. Nunca convertir una base negativa en cero para fines informativos o de trazabilidad.
+- Pruebas: base previa -100.000 €; base previa 0 €; base previa positiva consumida por ajustes; base positiva reducida por reserva; BIN anteriores en presencia de base negativa; base final negativa después de ajustes; ejercicio siguiente con compensación parcial.
+- Fuente: Manual práctico Sociedades 2025, cálculo de la base imponible después de reserva y compensación, que ordena [00550], [01032], [00547] y [00552] y exige conservar el signo negativo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-05-liquidacion-is-determinacion-imponible/bi-despues-reserva-capitalizac-compensac-00552/calculo-bi-despues-reserva-capitalizac-neg.html
+
+## 36. Estado de la décima fase
+
+Se identifica un defecto material adicional en `main`: las bases imponibles negativas del período se truncan a cero, por lo que el simulador no conserva la base negativa que debe figurar en Modelo 200 y servir de origen a BIN futuras. SOC-038 es una limitación de conciliación/presentación, mientras SOC-039 sí afecta al valor fiscal devuelto para casos con resultado negativo.
+
+No se ha aplicado todavía una corrección de código. Se ha actualizado únicamente el documento de auditoría en la rama aislada. No se ha desplegado ni modificado producción. Sin Deno check, integración Supabase ni pruebas de navegador en esta fase.
