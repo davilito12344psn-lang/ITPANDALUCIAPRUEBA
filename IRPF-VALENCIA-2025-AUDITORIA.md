@@ -160,5 +160,7 @@ El motor incorpora 6.105 € como mínimo personal general, pero no todos los in
 - Mínimo personal general 6.105 €: incorporado; los incrementos autonómicos familiares/discapacidad no están completos.
 - Deducciones autonómicas: 0 de 41 implementadas en Básica y Premium.
 - Las medidas COVID son históricas y las de DANA/inversión en entidades incluyen arrastres plurianuales; el motor debe distinguir generación, aplicación y saldo pendiente.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
