@@ -90,11 +90,11 @@ Cada endpoint exige autenticación y comprueba el permiso en backend. La interfa
 - Acceso directo de `anon` y `authenticated` a tablas privadas revocado.
 - RPC de solicitud solo ejecutable por usuarios autenticados.
 - RPC de autorización no ejecutable por `anon`.
-- Las nueve funciones de cálculo y la consulta auxiliar de vehículos fueron actualizadas para comprobar su módulo específico.
+- Los diez endpoints de cálculo (incluido el endpoint común de modelos complementarios) y la consulta auxiliar de vehículos fueron actualizados para comprobar su módulo específico.
 - La función de revisión exige JWT, MFA AAL2 y propietario registrado.
 
-## Herramientas complementarias que siguen siendo gratuitas
+## Modelos complementarios incorporados al catálogo individual
 
-Los modelos complementarios 111, 115, 180, 190, 390, 347, 720 y 349 se han trasladado a un endpoint de servidor común con una clave de módulo individual y comprobación de permisos antes del cálculo. El catálogo contiene ahora diecisiete módulos de cálculo protegidos.
+Los modelos 111, 115, 180, 190, 390, 347, 720 y 349 se procesan en un endpoint de servidor común, con clave individual y comprobación de permisos antes del cálculo. Están incluidos en los planes correspondientes o se pueden adquirir por separado con pago único. El catálogo contiene diecisiete módulos protegidos.
 
 Los formularios oficiales o checklists informativos de modelos como 600/621 y las gestiones no calculadoras no se cobran como si fueran un simulador independiente. Las herramientas de ITP de vehículos y vivienda y de Sucesiones/Donaciones son las unidades funcionales de compra existentes.
