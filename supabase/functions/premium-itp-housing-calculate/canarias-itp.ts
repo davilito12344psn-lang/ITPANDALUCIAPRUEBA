@@ -6,6 +6,9 @@ export interface CanariasHousingInput {
   eligibleBuyerShare: number;
   canariasTpoConfirmed: boolean;
   canariasPropertyScopeConfirmed: boolean;
+  canariasLaPalmaProperty: boolean;
+  canariasLaPalmaAffectedBuyer: boolean;
+  canariasLaPalmaZeroRequirements: boolean;
   canariasAllBuyers: boolean;
   canariasNoHome: boolean;
   canariasPriorHomeSold: boolean;
@@ -74,7 +77,7 @@ export interface CanariasHousingResult {
 
 export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHousingResult {
   const {
-    date, base, use, profile, eligibleBuyerShare, canariasTpoConfirmed, canariasPropertyScopeConfirmed, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
+    date, base, use, profile, eligibleBuyerShare, canariasTpoConfirmed, canariasPropertyScopeConfirmed, canariasLaPalmaProperty, canariasLaPalmaAffectedBuyer, canariasLaPalmaZeroRequirements, canariasAllBuyers, canariasNoHome, canariasPriorHomeSold,
     canariasMinimumFamily, canariasIncome, canariasArt35GeneralIncome, canariasSavingsIncome, canariasFamilyExtra, canariasFamilyTitle,
     canariasVpoCertificate, canariasVawg, canariasNoOtherProperty, canariasAuction,
     canariasDisabilityProof, canariasSingleParentTitle, canariasBonusAge, canariasFirstHome, residenceCommitment,
@@ -110,15 +113,27 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     throw new Error("Canarias: la edad debe ser un entero entre 0 y 120, o -1 si no se ha informado.");
   }
 
-  const source = "Real Decreto Legislativo 1/1993, arts. 7, 8, 10, 46 y 49; Decreto Legislativo 1/2009, arts. 17, 31 a 35, 38 y 39, redacción 2026; Ley 9/2025";
+  const source = "Real Decreto Legislativo 1/1993, arts. 7, 8, 10, 46 y 49; Decreto Legislativo 1/2009, arts. 17, 31 a 35, 38 y 39, redacción 2026; Ley 9/2025; Decreto-ley 12/2021, art. 6.1.b, modificado por Ley 6/2021";
   const generalRate = canariasAuction ? 0.07 : 0.065;
   const propertyRule = canariasNoHome || canariasPriorHomeSold || canariasNoOtherProperty;
   const share = eligibleBuyerShare;
-  // La participación restante no hereda automáticamente el beneficio personal
-  // del adquirente elegible. Se liquida al tipo general salvo que se simule
-  // separadamente al otro adquirente con sus propios requisitos acreditados.
+  // La participación restante no hereda automáticamente el beneficio personal.
+  // Este cálculo representa un solo perfil; no sumar resultados de simulaciones distintas.
   const mixedRate = (reducedRate: number, eligibleShare: number) =>
     base * (reducedRate * eligibleShare + generalRate * (1 - eligibleShare));
+  if (canariasLaPalmaProperty && canariasLaPalmaAffectedBuyer) {
+    if (canariasLaPalmaZeroRequirements !== true) {
+      throw new Error("La Palma: para aplicar el tipo cero del art. 6.1.b del Decreto-ley 12/2021 debes acreditar la titularidad como persona física de una vivienda destruida por la lava, que la vivienda adquirida está en La Palma, que es la única vivienda acogida por persona y que se entrega la declaración al transmitente antes o simultáneamente (incorporada a la escritura pública cuando proceda). Si no puedes confirmarlo, requiere revisión fiscal específica.");
+    }
+    if (date >= "2026-12-31") throw new Error("La Palma: el tipo cero del art. 6.1.b del Decreto-ley 12/2021 exige devengo anterior al 31/12/2026.");
+    if (share <= 0) throw new Error("La Palma: indica la participación de los adquirentes afectados que cumplen los requisitos del tipo cero.");
+    const tax = mixedRate(0, share);
+    return {
+      tax,
+      reason: "Tipo cero especial de La Palma (art. 6.1.b del Decreto-ley 12/2021) aplicado a la participación de los adquirentes personas físicas titulares de vivienda destruida por la lava, con vivienda adquirida situada en La Palma, límite de una vivienda por persona y declaración al transmitente. La participación restante se liquida al tipo general.",
+      source,
+    };
+  }
   const familyIncomeLimit = 46455 + 18200 * canariasFamilyExtra;
   const dependentIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
   const familyIncomeOk = canariasIncome >= 0 && canariasIncome <= familyIncomeLimit;
