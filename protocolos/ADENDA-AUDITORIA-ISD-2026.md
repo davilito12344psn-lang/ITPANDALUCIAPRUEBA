@@ -1420,3 +1420,16 @@ Pruebas: límite máximo, agregación de donaciones de varios donantes, grupos d
 La función es una base aislada. No se ha conectado al formulario, al resultado del Modelo 651 ni a Premium. La interfaz debe capturar importes y fechas verificables, identificar la actividad y su condición no patrimonial, documentar la relación donante-donatario y agregar las donaciones previas sin mezclar este límite con el de los artículos 32 y 33. No se debe aplicar la reducción en un cálculo real hasta completar dicha integración y validación.
 
 **Estado:** función y pruebas incorporadas a la rama de auditoría. Pendiente CI 160 e integración posterior. Sin despliegue ni fusión.
+
+
+## 60.4 CI satisfactoria de la base de reglas del artículo 34
+
+La ejecución **160** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48499707380`
+- Commit probado: `b5953295bce9f477b66834477257a6eec52b793b`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias, incluidas las pruebas del artículo 34.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48499707380
+
+La CI cubre la función pura y no significa que la reducción esté integrada en Modelo 651. Se mantiene el bloqueo de aplicación automática descrito en el apartado 60.3.
