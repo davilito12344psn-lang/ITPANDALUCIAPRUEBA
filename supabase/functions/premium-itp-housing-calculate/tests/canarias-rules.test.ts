@@ -55,8 +55,8 @@ function calculate(overrides: Partial<typeof defaults> = {}) {
 }
 
 Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tributa por TPO", () => {
-  throws(() => calculate({ canariasTpoConfirmed: false }), "segunda entrega de vivienda usada sujeta a TPO");
-  throws(() => calculate({ canariasTpoConfirmed: "true" as unknown as boolean }), "segunda entrega de vivienda usada sujeta a TPO");
+  throws(() => calculate({ canariasTpoConfirmed: false }), "segunda o ulterior entrega de vivienda usada sujeta a TPO");
+  throws(() => calculate({ canariasTpoConfirmed: "true" as unknown as boolean }), "segunda o ulterior entrega de vivienda usada sujeta a TPO");
   near(calculate({ canariasTpoConfirmed: true, use: "other" }).tax, 11700, "Con confirmación expresa mantiene el tipo general del 6,5 %");
 });
 
@@ -85,7 +85,7 @@ Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO"
   const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
   const end = html.indexOf("</div>", start);
   const freeBlock = html.slice(start, end);
-  assert(freeBlock.includes("segunda entrega") && freeBlock.includes("sujetas a TPO"), "El bloque gratuito debe limitar claramente su alcance a segundas entregas sujetas a TPO.");
+  assert(freeBlock.includes("segundas y ulteriores entregas") && freeBlock.includes("sujetas a TPO"), "El bloque gratuito debe limitar claramente su alcance a segundas entregas sujetas a TPO.");
   assert(freeBlock.includes("IGIC") && freeBlock.includes("renuncia a la exención") && freeBlock.includes("AJD"), "La interfaz gratuita debe advertir de los supuestos excluidos.");
   assert(html.includes('id="house-canarias-free-not-auction"') && html.includes("no se realiza mediante subasta"), "La versión gratuita debe excluir expresamente las subastas para no aplicar el 6,5 % general en lugar del 7 %.");
   assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-auction")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no cubre adquisiciones en subasta'), "El motor gratuito debe exigir la confirmación de que la operación no es una subasta.");
@@ -152,7 +152,7 @@ Deno.test("Canarias: la calculadora gratuita exige confirmar que la operación t
   const freeBlock = html.slice(start, end);
   assert(freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox"'), "La versión gratuita debe pedir confirmación expresa del hecho imponible TPO.");
   assert(!freeBlock.includes('id="house-canarias-free-tpo-confirmed" type="checkbox" checked'), "La confirmación TPO gratuita no debe aparecer premarcada.");
-  assert(freeBlock.includes("segunda entrega de vivienda usada sujeta a TPO"), "La interfaz debe distinguir las segundas entregas sujetas a TPO de IGIC/IVA y AJD.");
+  assert(freeBlock.includes("segunda o ulterior entrega de vivienda usada sujeta a TPO"), "La interfaz debe distinguir las segundas entregas sujetas a TPO de IGIC/IVA y AJD.");
   assert(freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error'), "El motor gratuito debe bloquear el cálculo cuando no se confirma TPO.");
   assert(freeCalculator.includes('"house-canarias-free-tpo-confirmed"'), "El botón de limpiar debe reiniciar la confirmación TPO.");
 });
@@ -523,7 +523,7 @@ Deno.test("Canarias: el resultado explica por qué no se aplica el 5 %", () => {
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
-  assert(html.includes("segundas entregas de viviendas usadas sujetas a TPO") && html.includes("segundas entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
+  assert(html.includes("segundas y ulteriores entregas de viviendas usadas sujetas a TPO") && html.includes("segundas o ulteriores entregas que tributen por IGIC") && html.includes("renuncia a la exención") && html.includes("AJD"), "La interfaz debe separar TPO de vivienda usada frente a IGIC y AJD.");
   assert(html.includes("BOE-A-1993-25359") && html.includes("BOE-A-2026-7560") && html.includes("boe.es/ccaa/boc/2026/163/j31708-31727.pdf"), "La interfaz debe enlazar la ley estatal de ITP, la Ley 9/2025 y el Decreto-ley 5/2026 oficiales.");
   assert(html.includes("las viviendas asequibles incentivadas de la Ley 7/2026 no son viviendas protegidas") && html.includes("el 0 % del art. 34 exige calificación de vivienda protegida"), "La interfaz debe impedir confundir vivienda asequible incentivada con VPO para el 0 % del art. 34.");
 });
