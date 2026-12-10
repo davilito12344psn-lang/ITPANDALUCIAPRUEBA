@@ -34,6 +34,13 @@ Deno.test("Canarias aplica el tipo general del 5,5 % a bienes muebles", () => {
   assert(!engine.includes('"canarias":0.04'), "El motor no debe conservar el tipo incorrecto del 4 % en Canarias.");
 });
 
+Deno.test("Cantabria aplica el 3 % y no el 0,05 % por discapacidad igual o superior al 65 %", () => {
+  assert(engine.includes("Math.min(base,300000)*.03+Math.max(0,base-300000)*.09"),
+    "El artículo 9.6 de Cantabria establece el 3 % hasta 300.000 € y tipo general sobre el exceso.");
+  assert(!engine.includes("Math.min(base,300000)*.0005"),
+    "No debe existir el error del 0,05 % para discapacidad igual o superior al 65 %.");
+});
+
 Deno.test("La exclusión de vehículos históricos se aplica a la cuota mínima de turismos de Cantabria", () => {
   assert(engine.includes('region === "cantabria") {\n      if (isCar && registration !== null && isOlderThanYears(registration, purchase, 10) && !isHistorical'),
     "Cantabria excluye los vehículos históricos de las cuotas mínimas para turismos/todoterrenos.");
