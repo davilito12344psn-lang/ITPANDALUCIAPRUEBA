@@ -163,6 +163,13 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
 });
 
 
+Deno.test("Asturias: la documentación refleja la revisión normativa de la zonificación", async () => {
+  const docs = await Deno.readTextFile(new URL("../../../../docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md", import.meta.url));
+  assert(docs.includes("Decreto 83/2025, BOPA de 27/06/2025"), "La ficha debe enlazar el decreto oficial de zonificación.");
+  assert(docs.includes("al menos anualmente (disposición final primera)"), "La ficha debe reflejar la habilitación de revisión anual del Decreto 83/2025.");
+  assert(docs.includes("relación oficial 2026"), "La lista aplicada debe quedar identificada por su año de vigencia.");
+});
+
 Deno.test("Asturias: la normalización del concejo evita fallos por tildes y mayúsculas", () => {
   const normalizerSource = source.slice(
     source.indexOf("function normalizeMunicipality(value:string)"),
