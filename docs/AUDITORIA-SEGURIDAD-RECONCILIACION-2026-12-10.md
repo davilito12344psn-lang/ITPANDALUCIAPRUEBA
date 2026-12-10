@@ -682,3 +682,50 @@ Se verificó en la base de datos STAGING:
 - PR #92 sigue abierta y draft, sin merge. No se declara terminada hasta completar smoke HTTP y CodeQL.
 
 No se leyó ni modificó ningún secreto, no se invocó OpenAI y no se tocó producción.
+
+
+
+### 11.31 Reconciliación posterior de asistente STAGING v8 y CI de PR #92
+
+Una nueva consulta de solo lectura al proyecto STAGING confirma que `itprf-site-assistant` está ACTIVE **v8**, SHA-256 `71e24b54be5e5c02982621d0d9061c6f5cc5216f8cb12f7a23ee1aa88febfaa5`. Se recuperaron los dos archivos desplegados y se compararon con la rama `security/assistant-hardening-20261210`: tanto `index.ts` (13.723 caracteres) como `security.ts` (1.582 caracteres) coinciden exactamente con Git. Por tanto, la v8 remota está conciliada con el código actual de PR #92; no se ha ejecutado un despliegue en esta intervención.
+
+La inspección de la v8 confirma:
+- Origin exacto y CORS restringido; `verify_jwt=false` se mantiene para el widget público.
+- HMAC-SHA256 del identificador de IP, usando actualmente `SUPABASE_SERVICE_ROLE_KEY` como secreto de derivación.
+- No se confía en `x-forwarded-for`; se usa `cf-connecting-ip`.
+- Cuotas compartidas vía `public.consume_itprf_assistant_quota`.
+- Cuerpo entrante limitado a 16 KiB, respuesta upstream a 64 KiB y timeout de 25 segundos.
+- Si no está disponible la clave del proveedor, se ofrece respuesta local/revisión humana; no se invocó el endpoint ni OpenAI durante esta comprobación.
+
+**CI real observado para el HEAD PR #92 `4d8d7e20e7daeffd0666cda4a33e5b096514665b`:**
+- Security audit: SUCCESS.
+- CodeQL: SUCCESS.
+- Deno type-check y pruebas unitarias: SUCCESS.
+- `staging-http-smoke`: FAILURE. El log de GitHub Actions muestra que el caso «reject foreign Origin» esperaba HTTP 403 y recibió HTTP 503 sin cuerpo. El job terminó con código 1. No se ha identificado de forma concluyente si el 503 procede de disponibilidad/plataforma, configuración runtime o despliegue; no se repitió la petición ni se invocó OpenAI.
+- La descripción actual de PR #92 afirma que el smoke HTTP final pasó. Esa afirmación no coincide con el resultado del workflow recuperado para el HEAD indicado. Puede referirse a una comprobación manual posterior no adjunta, pero no se dispone de evidencia verificable de ella. Hasta obtener una ejecución verde asociada al HEAD actual, el smoke no se considera superado.
+
+PR #92 continúa abierta y draft; no se ha fusionado ni rebasado. No se modificó el texto de la PR ni su rama.
+
+### 11.32 Reconciliación del flujo de solicitudes de plan entre STAGING y producción
+
+Se comparó el objeto de datos requerido por `plan-requests-submit` en ambos proyectos:
+- **STAGING** `yfshrpzfvmrrpwscjhjz`: no existe ninguna relación `plan_requests` en los esquemas inspeccionados; la función ACTIVE v4 consulta e inserta en `public.plan_requests`. La lista de migraciones de STAGING tampoco contiene una migración que cree esa tabla.
+- **Producción** `mlfdqdroqtzptfjbgbjt`: sí existe `public.plan_requests`, con columnas para identificador, nombre, usuario, correo, teléfono, plan, periodo, importe, mensaje, estado, aceptación/versión de privacidad, revisión y marcas temporales. La función de producción `plan-requests-submit` está ACTIVE v3 y utiliza esa misma tabla.
+
+En producción, la tabla tiene RLS activado, una política explícita `plan_requests_deny_client_access` que aplica `false` a todas las operaciones para `anon` y `authenticated`, y los privilegios de tabla observados se limitan a `postgres` y `service_role`. Este diseño es coherente con la escritura desde una Edge Function privilegiada, no desde el navegador.
+
+La ausencia de la tabla en STAGING explica por qué una solicitud que llegue a la consulta por correo de la función de STAGING puede fallar; no explica por sí sola el fallo HTTP del smoke del asistente, que es otra Edge Function. La falta de la tabla de pruebas debe tratarse como una diferencia de paridad entre entornos, no como una razón para crear una tabla improvisada. No se aplicó migración ni se modificó la función; queda pendiente definir si se replica en STAGING la migración exacta de producción y probar con datos sintéticos, con autorización específica.
+
+### 11.33 Inventario ampliado de STAGING y controles de roles
+
+La consulta actual de Edge Functions en STAGING devuelve **nueve** funciones ACTIVE, no siete como en la inspección 11.26: además de las funciones ya registradas aparecen `admin-moderation` y `site-activity`. El asistente está en v8; `plan-requests-submit` sigue en v4; `premium-isd-calculate` v5 y `engine-registry` v4 permanecen sin tocar. Las funciones adicionales/versiones y sus hashes se consideran cambios remotos no atribuidos hasta conciliar el historial de despliegues. No se desplegó, editó ni eliminó ninguna función.
+
+La inspección del catálogo de STAGING encontró siete tablas en `engine_control`, una tabla privada `private.itprf_assistant_rate_limits` y `public.perfiles`, además de la tabla interna `supabase_migrations.schema_migrations`. Todas las tablas de aplicación enumeradas en esos esquemas tienen RLS activado; el Advisor devuelve ocho avisos informativos de RLS sin políticas para tablas de control/limitación, no una prueba de exposición. Se mantiene la comprobación de ACL como control complementario.
+
+Los roles PostgreSQL consultados muestran:
+- `anon` y `authenticated`: no superusuario, sin BYPASSRLS y sin LOGIN.
+- `service_role`: BYPASSRLS, sin LOGIN, según el diseño habitual de rol de servicio.
+- `postgres`: BYPASSRLS y LOGIN.
+- `supabase_admin`: superusuario y BYPASSRLS.
+
+No se leyeron secretos ni datos personales, no se realizaron escrituras de esquema, no se ejecutaron peticiones HTTP ni se tocó producción.
