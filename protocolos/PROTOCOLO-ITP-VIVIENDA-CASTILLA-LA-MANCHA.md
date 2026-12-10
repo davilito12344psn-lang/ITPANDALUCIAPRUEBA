@@ -280,7 +280,7 @@ Se confirma la presencia de entradas de núcleo con INE repetido en Albacete (He
 
 ### 14.1 Hallazgo que corrige la revisión anterior
 
-La revisión de la página oficial de beneficios ITP/AJD confirma que la Junta enlaza el Decreto 108/2021 y publica expresamente los municipios **o núcleos de población** que integran el medio rural. La propia ficha identifica como normativa del beneficio ITP el artículo 21.2 de la Ley 8/2013 en la redacción dada por la Ley 1/2026, la Ley 2/2021 y el Decreto 108/2021. No basta, por tanto, con una lista genérica de municipios ni con un selector manual de zona. Fuente: página oficial de beneficios fiscales ITP/AJD, consultada el 10-12-2026.
+La revisión de la página oficial de beneficios ITP/AJD confirma que la Junta enlaza el Decreto 108/2021 y publica expresamente los municipios **o núcleos de población** que integran el medio rural. La propia ficha identifica como normativa del beneficio ITP el artículo 19.2 de la Ley 8/2013 en la redacción dada por la Ley 1/2026, la Ley 2/2021 y el Decreto 108/2021. No basta, por tanto, con una lista genérica de municipios ni con un selector manual de zona. Fuente: página oficial de beneficios fiscales ITP/AJD, consultada el 10-12-2026.
 
 ### 14.2 Fuente oficial posterior detectada
 
