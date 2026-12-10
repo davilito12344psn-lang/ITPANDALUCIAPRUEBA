@@ -804,3 +804,13 @@ test("Castilla y León 2025: escala autonómica y mínimo personal estatal coinc
   assert.match(edge, /"Castilla y León":5550/);
   assert.match(basic, /"Castilla y León":5550/);
 });
+
+test("Cataluña 2025: escala autonómica modificada por Decreto-ley 5/2025 y mínimo personal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Cataluña":[[12500,.095],[22000,.125],[33000,.16],[53000,.19],[90000,.215],[120000,.235],[175000,.245],[Infinity,.255]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Cataluña":5550/);
+  assert.match(basic, /"Cataluña":5550/);
+});
