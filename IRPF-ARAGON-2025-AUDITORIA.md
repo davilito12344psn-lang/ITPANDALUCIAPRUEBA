@@ -154,7 +154,7 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
 - Deducciones autonómicas: 4 de 19 implementadas: donaciones ecológicas e I+D (0870), inversión MAB (0872), alquiler vinculado a dación en pago (0876) y mayores de 70 años (75 € desde los 70 años si la base imponible general + ahorro no supera 23.000 €, 0878). Las otras 15 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
-- La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica las deducciones aragonesas de donaciones ecológicas/I+D (0870), inversión MAB (0872), alquiler por dación en pago (0876) y mayores de 70 años (0878), no las otras quince.
+- La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica las deducciones aragonesas de donaciones ecológicas/I+D (0870), inversión MAB (0872), vivienda en núcleo rural (0874), alquiler por dación en pago (0876) y mayores de 70 años (0878), no las otras catorce.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
 
 
@@ -198,7 +198,7 @@ La deducción de 75 € para mayores de 70 años se aplica desde los 70 años in
 
 ### Implementación verificada: arrendamiento por dación en pago
 
-Se incorpora la deducción del 10% de las cantidades satisfechas durante 2025 por el alquiler de la vivienda habitual adjudicada al acreedor en pago de la totalidad de la deuda hipotecaria, siempre que exista contrato de arrendamiento con opción de compra de esa misma vivienda y se haya depositado la fianza ante el órgano competente de Aragón en plazo. La base máxima anual es 4.800 € (deducción máxima 480 €); la suma de las bases imponibles general y del ahorro no puede superar 15.000 € en declaración individual. El motor admite un único contrato/arrendador, pide su NIF y confirmación de los requisitos, y lo traslada a la casilla 0876 y al Anexo B.12 (1155 NIF, 1159 importes satisfechos, 1170 deducción).
+Se incorpora la deducción del 10% de las cantidades satisfechas durante 2025 por el alquiler de la vivienda habitual adjudicada al acreedor en pago de la totalidad de la deuda hipotecaria, siempre que exista contrato de arrendamiento con opción de compra de esa misma vivienda y se haya depositado la fianza ante el órgano competente de Aragón en plazo. La base máxima anual es 4.800 € (deducción máxima 480 €); la suma de las bases imponibles general y del ahorro no puede superar 15.000 € en declaración individual. El motor admite un único contrato/arrendador, pide su NIF y confirmación de los requisitos, y lo traslada a la casilla 0876 y al Anexo B.12 (1155 identificación fiscal, 1156 indicador de identificación extranjera, 1159 importes satisfechos, 1170 deducción).
 
 Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por arrendamiento de vivienda habitual vinculado a determinadas operaciones de dación en pago»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/arrendamiento-vivienda-habitual-vinculado-operaciones-pago.html
 
@@ -211,3 +211,9 @@ Fuente: AEAT, modelo 100, información adicional del arrendamiento por dación e
 ### Pruebas automatizadas
 
 El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **32 pruebas superadas, 0 fallos**. Incluye regresiones de las cuatro deducciones aragonesas, los datos auxiliares del Anexo B.11/B.12 y la identificación fiscal extranjera del arrendador.
+
+### Implementación verificada: vivienda habitual en núcleos rurales
+
+Se incorpora el régimen general de la deducción del 5% de las cantidades satisfechas en 2025 por adquisición o rehabilitación de la primera vivienda habitual, con base máxima de 9.040 € (deducción máxima 452 €). Requiere residencia habitual en Aragón, edad inferior a 36 años, no haber sido propietario de ninguna otra vivienda, adquisición/rehabilitación desde 1-1-2012 y ubicación en municipio aragonés de menos de 3.000 habitantes o entidad local menor/singular separada de la capitalidad. También se exige cumplir el requisito patrimonial de la normativa estatal vigente a 31-12-2012 y que la suma de bases imponibles general y del ahorro menos el mínimo del contribuyente y el de descendientes no supere 21.000 € en individual. Como el motor bloquea descendientes en Aragón, el umbral se calcula como base general menos mínimo personal (5.550 €); no se admite fiscalidad diferenciada (7,5%), ni tributación conjunta. Casilla 0874.
+
+Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/adquisicion-rehabilitacion-vivienda-habitual-nucleos-analogos.html
