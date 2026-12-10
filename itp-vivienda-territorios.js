@@ -37,7 +37,7 @@
   };
   function normalizeMunicipality(value){let s=String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();for(const article of ["el","la","los","las"]){const suffix=" "+article;if(s.endsWith(suffix))s=article+" "+s.slice(0,-suffix.length).trim();}return s;}
   const ANDALUSIA_RURAL_2026=new Set(["Abla","Abrucena","Albanchez","Alboloduy","Alcolea","Alcóntar","Alcudia de Monteagud","Alhabia","Alicún","Almócita","Alsodux","Armuña de Almanzora","Bacares","Bayárcal","Bayarque","Bédar","Beires","Benitagla","Benizalón","Bentarique","Canjáyar","Castro de Filabres","Chercos","Chirivel","Cóbdar","Enix","Felix","Fines","Fiñana","Fondón","Gérgal","Huécija","Íllar","Instinción","Laroya","Láujar de Andarax","Líjar","Lubrín","Lucainena de las Torres","Lúcar","María","Nacimiento","Ohanes","Olula de Castro","Oria","Padules","Partaloa","Paterna del Río","Purchena","Rágol","Rioja","Santa Cruz de Marchena","Santa Fe de Mondújar","Senés","Serón","Sierro","Somontín","Sorbas","Suflí","Taberno","Tahal","Terque","Tres Villas, Las","Turrillas","Uleila del Campo","Urrácal","Velefique","Vélez-Blanco","Algar","Benaocaz","Bosque, El","Castellar de la Frontera","Gastor, El","Grazalema","San Martín del Tesorillo","Setenil de las Bodegas","Torre Alháquime","Villaluenga del Rosario","Zahara de la Sierra","Alcaracejos","Almedinilla","Añora","Belmez","Blázquez, Los","Cañete de las Torres","Carcabuey","Cardeña","Conquista","Dos Torres","Encinas Reales","Espiel","Fuente Carreteros","Fuente la Lancha","Fuente-Tójar","Granjuela, La","Guadalcázar","Guijarrosa, La","Guijo, El","Luque","Monturque","Obejo","Palenciana","Pedro Abad","Pedroche","San Sebastián de los Ballesteros","Santa Eufemia","Torrecampo","Valenzuela","Valsequillo","Victoria, La","Villaharta","Villanueva del Duque","Villanueva del Rey","Villaralto","Viso, El","Zuheros","Agrón","Alamedilla","Albondón","Albuñán","Albuñuelas","Aldeire","Algarinejo","Alicún de Ortega","Almegíjar","Alpujarra de la Sierra","Alquife","Arenas del Rey","Beas de Granada","Beas de Guadix","Benalúa de las Villas","Benamaurel","Bérchules","Bubión","Busquístar","Cacín","Cádiar","Calahorra, La","Calicasas","Campotéjar","Cáñar","Capileira","Carataunas","Cástaras","Castilléjar","Castril","Chimeneas","Cogollos de Guadix","Cogollos de la Vega","Colomera","Cortes de Baza","Cortes y Graena","Cuevas del Campo","Darro","Dehesas de Guadix","Dehesas Viejas","Deifontes","Diezma","Dílar","Dólar","Domingo Pérez de Granada","Dúdar","Escúzar","Ferreira","Fonelas","Fornes","Freila","Galera","Gobernador","Gor","Gorafe","Guadahortuna","Guájares, Los","Güéjar Sierra","Güevéjar","Huélago","Huéneja","Huétor de Santillán","Ítrabo","Játar","Jayena","Jérez del Marquesado","Jete","Juviles","Lanteira","Lecrín","Lentegí","Lobras","Lugros","Lújar","Malahá, La","Marchal","Molvízar","Montejícar","Montillana","Morelábor","Murtas","Nevada","Nigüelas","Nívar","Orce","Otívar","Pampaneira","Pedro Martínez","Peza, La","Pinar, El","Pinos Genil","Píñar","Polícar","Polopos","Pórtugos","Puebla de Don Fadrique","Purullena","Quéntar","Rubite","Salar","Santa Cruz del Comercio","Soportújar","Sorvilán","Taha, La","Torre-Cardela","Torvizcón","Trevélez","Turón","Ugíjar","Valderrubio","Valle del Zalabí","Valle, El","Válor","Ventas de Huelma","Villamena","Villanueva de las Torres","Villanueva Mesía","Víznar","Zafarraya","Zagra","Zújar","Alájar","Almendro, El","Almonaster la Real","Aroche","Arroyomolinos de León","Berrocal","Cabezas Rubias","Cala","Calañas","Campillo, El","Campofrío","Cañaveral de León","Castaño del Robledo","Cerro de Andévalo, El","Chucena","Corteconcepción","Cortelazor","Cumbres de Enmedio","Cumbres de San Bartolomé","Cumbres Mayores","Encinasola","Escacena del Campo","Fuenteheridos","Galaroza","Granada de Río-Tinto, La","Granado, El","Higuera de la Sierra","Hinojales","Jabugo","Linares de la Sierra","Manzanilla","Marines, Los","Nava, La","Paymogo","Puerto Moral","Rosal de la Frontera","San Silvestre de Guzmán","Sanlúcar de Guadiana","Santa Ana la Real","Santa Bárbara de Casa","Santa Olalla del Cala","Valdelarco","Villablanca","Villanueva de las Cruces","Villanueva de los Castillejos","Villarrasa","Zalamea la Real","Zarza-Perrunal, La","Zufre","Albanchez de Mágina","Aldeaquemada","Arquillos","Arroyo del Ojanco","Baños de la Encina","Bedmar y Garcíez","Begíjar","Bélmez de la Moraleda","Benatae","Cabra del Santo Cristo","Cambil","Campillo de Arenas","Canena","Carboneros","Cárcheles","Cazalilla","Chiclana de Segura","Chilluévar","Escañuela","Espeluy","Frailes","Fuerte del Rey","Génave","Guarromán","Higuera de Calatrava","Hinojares","Hornos","Huesa","Ibros","Iruela, La","Iznatoraf","Jabalquinto","Jimena","Lahiguera","Larva","Lupión","Montizón","Noalejo","Orcera","Pegalajar","Puente de Génave","Puerta de Segura, La","Santa Elena","Santiago de Calatrava","Santiago-Pontones","Santo Tomé","Segura de la Sierra","Siles","Sorihuela del Guadalimar","Torreblascopedro","Torres","Torres de Albánchez","Villanueva de la Reina","Villardompardo","Villarrodrigo","Alcaucín","Alfarnate","Alfarnatejo","Algatocín","Almáchar","Almargen","Alozaina","Alpandeire","Árchez","Ardales","Arenas","Atajate","Benadalid","Benalauría","Benamargosa","Benaoján","Benarrabá","Borge, El","Burgo, El","Canillas de Aceituno","Canillas de Albaida","Cañete la Real","Carratraca","Cartajima","Casarabonela","Comares","Cuevas Bajas","Cuevas del Becerro","Cútar","Faraján","Gaucín","Genalguacil","Guaro","Igualeja","Istán","Iznate","Jimera de Líbar","Jubrique","Júzcar","Macharaviaya","Moclinejo","Monda","Montecorto","Montejaque","Parauta","Pujerra","Riogordo","Salares","Sayalonga","Sedella","Serrato","Tolox","Totalán","Valle de Abdalajís","Villanueva de Tapia","Viñuela","Yunquera","Aguadulce","Alanís","Algámitas","Almadén de la Plata","Carrión de los Céspedes","Castilleja de Guzmán","Castilleja del Campo","Castillo de las Guardas, El","Coripe","Garrobo, El","Guadalcanal","Lora de Estepa","Madroño, El","Marinaleda","Martín de la Jara","Navas de la Concepción, Las","Palmar de Troya, El","Pedroso, El","Pruna","Puebla de los Infantes, La","Real de la Jara, El","Ronquillo, El","San Nicolás del Puerto","Villanueva de San Juan"].map(normalizeMunicipality));
-  const money = n => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
+  const parseEuro = value => { const raw=String(value??"").trim().replace(/[€\\s]/g,""); if(!raw)return 0; const normalized=raw.includes(",")?raw.replace(/\\./g,"").replace(",","."):raw; const n=Number(normalized); return Number.isFinite(n)?n:NaN; };\n  const money = n => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
   const progressive = (base, brackets) => {
     let previous=0,tax=0;
     for (const [limit,rate] of brackets) {
@@ -80,12 +80,12 @@
   function calculate() {
     const region=$("house-region")?.value||"andalucia";
     const baseInput=$("house-base");
-    let base=Number(baseInput?.value);
+    let base=parseEuro(baseInput?.value);
     if(region!=="navarra"&&region!=="pais-vasco") {
-      const declared=Number($("house-declared-value")?.value||0);
-      const price=Number($("m600-price")?.value||0);
-      const reference=Number($("m600-reference")?.value||0);
-      const market=Number($("house-market-value")?.value||0);
+      const declared=parseEuro($("house-declared-value")?.value);
+      const price=parseEuro($("m600-price")?.value);
+      const reference=parseEuro($("m600-reference")?.value);
+      const market=parseEuro($("house-market-value")?.value);
       for(const [name,value] of [["valor declarado",declared],["precio",price],["valor de referencia",reference],["valor de mercado",market]]) {
         if(!Number.isFinite(value)||value<0) throw new Error("Revisa el "+name+": no puede ser negativo.");
       }
@@ -98,7 +98,7 @@
     }
     const province=$("house-province")?.value||"";
     if(region==="andalucia"&&$("house-andalucia-storm-replacement-free")?.checked===true)throw new Error("Andalucía: has indicado una adquisición de sustitución por daños de las borrascas de 2026. No mostramos una cuota ordinaria porque puede corresponder un tipo extraordinario del 0 % o del 3,5 % sujeto a requisitos territoriales y documentales. Revisa la norma y solicita una comprobación documental antes de liquidar.");
-    const declaredPropertyValue=Number($("house-property-value")?.value||0);
+    const declaredPropertyValue=parseEuro($("house-property-value")?.value);
     if(!Number.isFinite(declaredPropertyValue)||declaredPropertyValue<0)throw new Error("El valor total del inmueble no puede ser negativo.");
     if(region==="andalucia"&&declaredPropertyValue<=0)throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente. Es necesario para comprobar correctamente los límites de 150.000 € y 250.000 €, aunque compres solo una parte.");
     const propertyValue=declaredPropertyValue>0?declaredPropertyValue:base;
@@ -111,7 +111,7 @@
     if(!date.startsWith("2026-")) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
     let result=standard(region,base,date,province,propertyValue);
     if(region==="asturias" && use==="habitual") {
-      const age=Number($("house-asturias-free-age")?.value||0);
+      const age=parseEuro($("house-asturias-free-age")?.value);
       const eligible=(profile==="under36"&&age>0&&age<=35)||(profile==="family"&&$("house-asturias-free-family-title")?.checked===true)||(profile==="singleParent"&&$("house-asturias-free-single-parent")?.checked===true)||(profile==="violence"&&$("house-asturias-free-vawg")?.checked===true)||(profile==="rural"&&$("house-asturias-free-rural")?.checked===true);
       if(eligible&&$("house-asturias-free-occupation")?.checked===true&&$("house-asturias-free-all-buyers")?.checked===true) {
         const rate=base<=150000?.04:.06;
@@ -125,8 +125,8 @@
     }
     if(region==="cantabria") { const source="D. Legislativo 62/2008, art. 9, apartados 2 a 7"; let tax=base*.09,label="Tipo general cántabro del 9 %"; if(use==="habitual"){tax=Math.min(base,300000)*.07+Math.max(0,base-300000)*.09;label="Vivienda habitual: 7 % hasta 300.000 € y 9 % sobre el exceso";} result={tax,rate:effective(tax,base),label,source,note:profile!=="none"?"La calculadora gratuita no aplica tipos especiales cántabros: requieren verificar edad, acreditaciones, límites y participación de cada adquirente en el simulador avanzado.":""}; }
     if(region==="andalucia" && use==="habitual") {
-      const declaredPrice=Number($("m600-price")?.value||0);
-      const cadastralReference=Number($("m600-reference")?.value||0);
+      const declaredPrice=parseEuro($("m600-price")?.value);
+      const cadastralReference=parseEuro($("m600-reference")?.value);
       const propertyValue=declaredPropertyValue>0?declaredPropertyValue:Math.max(base,Number.isFinite(declaredPrice)?declaredPrice:0,Number.isFinite(cadastralReference)?cadastralReference:0);
       const municipality=$("m600-municipality")?.value||"";
       const shareRaw=Number($("house-andalucia-eligible-share-free")?.value??100);
@@ -134,7 +134,7 @@
       const married=$("house-andalucia-married-free")?.checked===true;
       if(married&&shareRaw<=0)throw new Error("Andalucía: la regla especial de matrimonio o pareja inscrita exige que al menos uno de los adquirentes cumpla realmente el requisito del tipo reducido.");
       let reducedRate=0,reducedLabel="",reducedSource="Ley 5/2021, art. 43";
-      const andaluciaAge=Number($("house-andalucia-free-age")?.value||0);
+      const andaluciaAge=parseEuro($("house-andalucia-free-age")?.value);
       if(profile==="under35"&&andaluciaAge>0&&andaluciaAge<35&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por adquirente menor de 35 años y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="violence"&&propertyValue<=150000){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por víctima de violencia doméstica o terrorismo y vivienda habitual de valor ≤150.000 €.";}
       else if(profile==="rural"&&propertyValue<=150000&&/^2026-/.test(date)&&ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality))){reducedRate=.035;reducedLabel="Tipo reducido andaluz del 3,5 % por vivienda habitual en municipio incluido en el anexo oficial de despoblación 2026 y valor ≤150.000 €.";reducedSource="Ley 5/2021, arts. 8 y 43.g; Resolución BOJA de 15-12-2025";}
@@ -193,7 +193,7 @@
       if(baseHelp)baseHelp.textContent=isForal?"Territorio foral: introduce la base determinada conforme a la normativa de Navarra o del territorio histórico correspondiente.":"La base se calcula automáticamente: valor de referencia, salvo que el valor declarado o el precio sean superiores; si no existe referencia, se toma el mayor entre valor declarado, precio y valor de mercado.";
       const refreshBase=()=>{
         if(isForal)return;
-        const declared=Number($("house-declared-value")?.value||0),price=Number($("m600-price")?.value||0),reference=Number($("m600-reference")?.value||0),market=Number($("house-market-value")?.value||0);
+        const declared=parseEuro($("house-declared-value")?.value),price=parseEuro($("m600-price")?.value),reference=parseEuro($("m600-reference")?.value),market=parseEuro($("house-market-value")?.value);
         const vals=reference>0?[reference,declared,price]:[declared,price,market];
         const max=Math.max(...vals);
         if(baseInput)baseInput.value=max>0?max.toFixed(2):"";
