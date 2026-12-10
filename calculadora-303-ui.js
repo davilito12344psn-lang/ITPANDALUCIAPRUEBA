@@ -35,7 +35,7 @@ const map=[
 const updateForm=()=>{
  const put=(id,value)=>{if($(id))$(id).textContent=value;};
  for(const [target,source] of map){
-  const value=source.startsWith("q")?$(source)?.textContent:money(["modBase","recargoModBase","dedCorrectionBase"].includes(source)?(Number($(source)?.value)||0):num(source));
+  const value=source.startsWith("q")?$(source)?.textContent:money(["modBase","modQuota","recargoModBase","recargoModQuota","dedCorrectionBase","dedCorrectionQuota","investmentRegularization","prorataRegularization"].includes(source)?(Number($(source)?.value)||0):num(source));
   put(target,value||"—");
  }
  const round2=value=>Math.round((value+Number.EPSILON)*100)/100;
