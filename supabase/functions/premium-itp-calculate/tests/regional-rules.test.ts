@@ -68,7 +68,7 @@ Deno.test("El País Vasco separa los tres territorios históricos", () => {
 Deno.test("Cada comunidad está vinculada a fuentes oficiales monitorizadas", () => {
   for (const jurisdiction of rules.jurisdictions) {
     if (jurisdiction.code === "pais-vasco") {
-      assert(jurisdiction.monitorSourceIds?.length === 3, "País Vasco debe monitorizar Álava, Bizkaia y Gipuzkoa.");
+      assert(jurisdiction.monitorSourceIds?.length === 4, "País Vasco debe monitorizar Álava, Bizkaia y las dos fuentes oficiales de Gipuzkoa.");
     } else if (jurisdiction.code === "cataluna") {
       assert(jurisdiction.monitorSourceIds?.includes("itp-vehiculos-cataluna-cero-emisiones"),
         "Cataluña debe monitorizar también el Decreto-ley 5/2025.");
