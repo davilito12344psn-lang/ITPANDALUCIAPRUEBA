@@ -50,7 +50,7 @@
 ## Pendiente antes de promocionar
 1. Probar el panel en navegador con la sesión real del propietario y MFA AAL2.
 2. Reconciliar las 5 funciones desplegadas que no tienen carpeta fuente en el repositorio principal.
-3. Auditar el código de las 26 entradas, asignar versiones SemVer reales, commits verificables y resultados de pruebas. Hasta entonces permanecen en `0.0.0` y `inventory_pending`.
+3. Auditar el código de las 26 entradas y confirmar commits, huellas y resultados de pruebas. Las 25 funciones productivas parten de `0.0.0` y `inventory_pending`; la API ERSC de STAGING registra `0.0.1` tras su primer cambio comprobado. No se declaran estables hasta completar la auditoría.
 4. Revisar individualmente las 6 funciones que tienen `verify_jwt=false` y documentar su autenticación interna.
 5. Conectar el manifiesto automático de versiones con los releases reales de Supabase: el workflow registra cambios de código, pero no despliega funciones ni modifica por sí solo el inventario privado de la base de datos. Para sincronizarlo hace falta un secreto de despliegue limitado y un pipeline de release autenticado.
 6. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
