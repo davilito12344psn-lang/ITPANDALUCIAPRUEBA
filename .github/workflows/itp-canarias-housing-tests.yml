@@ -21,6 +21,7 @@ on:
       - "itp-vivienda-territorios.js"
       - ".github/workflows/itp-canarias-housing-tests.yml"
 
+# This workflow validates only the Canary housing module and its explicit UI/server wiring; it never deploys production.
 jobs:
   canarias-regression:
     runs-on: ubuntu-latest
