@@ -1,5 +1,6 @@
 name: ISD isolated tests
 # Accumulation helper is tested separately until the UI/server data contract is complete.
+# Test vectors use the tariff thresholds expressed in euro cents.
 # Keep the tax-engine regression suites isolated from unrelated modules.
 
 on:
