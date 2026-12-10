@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { moneyToCents,centsToMoney,percentOfCents,microCompanyQuotaCents,ratioOfCents } from "../supabase/functions/shared/sociedades-money.mjs";
 
 const root = process.cwd();
@@ -65,7 +66,7 @@ for (const path of htmlFiles) {
       }
     } else if (!src.startsWith("//")) {
       const localPath = src.split(/[?#]/)[0].replace(/^\/+/, "");
-      try { if (!localPath.endsWith(".mjs")) new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
+      try { if (localPath.endsWith(".mjs")) await import(pathToFileURL(join(root, localPath)).href); else new Function(read(localPath)); } catch (error) { fail(`${path}: external JavaScript syntax error in ${localPath}: ${error.message}`); }
     }
   }
 }
