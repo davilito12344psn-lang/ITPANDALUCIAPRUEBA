@@ -4,6 +4,7 @@ import { donationBonusEligible, calculateDonationForHabitualHomePurchase, calcul
 import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
 import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
 import { calculateAccumulatedTax } from "./accumulation.ts";
+import { calculateStandardConsolidation } from "./consolidation.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -27,6 +28,35 @@ Deno.serve(async(req:Request)=>{
  else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
  let x:Record<string,unknown>;try{x=await readBody(req)}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400)}
  try{
+  if(String(x.operation)==="consolidation"){
+   const consolidation=calculateStandardConsolidation({
+    initialTitle:String(x.initialTitle) as "inheritance"|"gift"|"onerous",
+    extinctionCause:String(x.extinctionCause) as "death"|"term_expiry"|"other",
+    originalUsufructValue:n(x.originalUsufructValue,"valor original del usufructo"),
+    unusedReduction:n(x.unusedReduction,"reducción pendiente de aplicar"),
+    effectiveAverageRateBasisPoints:BigInt(percentageBasisPoints(x.effectiveAverageRatePercent,"tipo medio efectivo")),
+    initialDeclarationReference:String(x.initialDeclarationReference??""),
+    initialDeclarationDate:String(x.initialDeclarationDate??""),
+    extinctionDate:String(x.extinctionDate??""),
+    firstBareOwner:x.firstBareOwner===true,
+    singleUsufruct:x.singleUsufruct===true,
+    bareOwnershipTransferred:x.bareOwnershipTransferred===true,
+    acceptedUsufructRenounced:x.acceptedUsufructRenounced===true,
+    legalPersonUsufruct:x.legalPersonUsufruct===true,
+    jointSpouseUsufruct:x.jointSpouseUsufruct===true,
+    lastSurvivingSpouseDied:x.lastSurvivingSpouseDied===true,
+   });
+   return reply({
+    operation:"consolidation",
+    originalUsufructValue:asEuros(consolidation.originalUsufructValue),
+    unusedReduction:asEuros(consolidation.unusedReduction),
+    consolidationTaxableAmount:asEuros(consolidation.consolidationTaxableAmount),
+    effectiveAverageRatePercent:Number(consolidation.effectiveAverageRateBasisPoints)/100,
+    estimatedQuota:asEuros(consolidation.estimatedQuota),
+    isFinalLiquidation:consolidation.isFinalLiquidation,
+    notes:consolidation.notes,
+   });
+  }
   const operation=String(x.operation),group=String(x.group),date=String(x.date??"");
   if(!["inheritance","donation"].includes(operation))throw new Error("Selecciona herencia o donación.");
   if(!["I","II","III","IV"].includes(group))throw new Error("Grupo de parentesco no válido.");
