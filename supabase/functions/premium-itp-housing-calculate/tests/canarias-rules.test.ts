@@ -21,6 +21,7 @@ function throws(fn: () => unknown, fragment: string): void {
   throw new Error(`Se esperaba un error que contuviera: ${fragment}`);
 }
 const defaults = {
+  date: "2026-12-10",
   base: 180000,
   use: "habitual",
   profile: "none",
@@ -45,6 +46,11 @@ const defaults = {
 function calculate(overrides: Partial<typeof defaults> = {}) {
   return calculateCanariasHousingITP({ ...defaults, ...overrides });
 }
+
+Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
+  throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
+  throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
+});
 
 Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
   const result = calculate({ base: 180000, use: "other" });
@@ -114,6 +120,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
 
 Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
   assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
+  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales deben bloquear el cálculo ordinario.");
   assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
   assert(html.includes('id="house-premium-canarias-option-purchase"'), "Falta el control de opción de compra.");
   assert(html.includes('id="house-premium-canarias-35bis"'), "Falta el control del art. 35 bis.");
@@ -128,6 +135,8 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
   assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
   assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
+  assert(!engine.includes('profile==="singleParent"&&canariasSingleParentTitle)&&!(canariasNoHome||canariasPriorHomeSold)'), "No debe exigir ausencia de otra vivienda a la familia monoparental, porque el art. 33 bis no lo prevé.");
   assert(engine.includes("canariasSavingsIncome"), "El motor debe recoger la base del ahorro separada de la base general.");
+  assert(engine.includes("date,base,use,profile,eligibleBuyerShare"), "El motor debe transmitir la fecha de devengo al módulo autonómico.");
   throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
 });
