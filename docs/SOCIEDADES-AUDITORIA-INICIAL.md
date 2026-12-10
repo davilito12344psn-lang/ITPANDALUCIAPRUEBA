@@ -1024,12 +1024,12 @@ Se incorpora `supabase/functions/shared/sociedades-money.mjs`, módulo común ba
 ### Pruebas de regresión integradas en CI
 Se han añadido trece casos a `scripts/security-audit.mjs`, ejecutados por el workflow Security audit. Incluyen los cinco casos de frontera del Modelo 202 (1,25 × 18 %; 1,50 × 19 %; 14,50 × 1 %; 7,25 × 2 %; 2,50 × 23 %), los cuatro casos detectados del Modelo 200 (0,58 × 25 %; 42,50 × 19 %; 1,50 × 15 %; 0,75 × 30 %), los valores inmediatamente inferiores/superiores a una frontera, y dos pruebas de tramo micro/prorrateo. Se comprueba también la conversión de céntimos a euros.
 
-**Resultado observado:** Security audit #2432 terminó con `SUCCESS`. Pasaron las pruebas monetarias añadidas, el análisis estático, la comprobación de `verify_jwt=true` y la prueba de rechazo de llamadas sin autenticar.
+**Resultado observado:** Security audit #2435 terminó con `SUCCESS`. Pasaron las pruebas monetarias añadidas, el análisis estático, la comprobación de `verify_jwt=true` y la prueba de rechazo de llamadas sin autenticar.
 
 ### Límites de la conclusión
 - **SOC-056 (Modelo 202):** corrección aritmética implementada en la rama y regla de medio céntimo hacia arriba contrastada con las instrucciones oficiales 2025 y siguientes. No se ha desplegado.
 - **SOC-057 (Modelo 200):** se elimina la imprecisión binaria y se aplica una política técnica explícita de redondeo decimal. La consulta del Manual práctico de Sociedades 2025 confirma la fórmula de cuota [00562] = base [00552] × tipo [00558]/100, pero no se ha localizado una regla general expresa de desempate al céntimo para todas las casillas. Por ello, la corrección técnica está probada; la certificación normativa del criterio de redondeo del Modelo 200 sigue pendiente de contraste por casilla/ejercicio. No se declara resuelto jurídicamente.
 - El CI de seguridad no sustituye Deno check, pruebas integrales de los Edge Functions, integración Supabase, prueba real de navegador ni validación de resultados contra Sociedades WEB de AEAT.
-- CodeQL del commit anterior permanecía pendiente en la última consulta; la actualización de versiones de caché ha generado otra ejecución que deberá revisarse.
+- CodeQL #2083 permanece pendiente en la última consulta; deberá revisarse cuando finalice.
 
 No se ha desplegado ninguna función ni cambiado producción, tablas, Auth, RLS, secretos, permisos o datos. La rama sigue siendo una propuesta aislada pendiente de reconciliación selectiva con `main`.
