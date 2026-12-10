@@ -132,3 +132,52 @@ test("el cliente transmite al servidor ejercicio y todas las casillas adicionale
 test("el cliente transmite el índice corrector de temporada", () => {
   assert.match(modulesClient, /seasonIndex: n\("s303season"\)/);
 });
+test("el clic del IVA simplificado envía el ejercicio, Z y las casillas 51–56", async () => {
+  const values = {
+    s303year: "2026", s303period: "4", s303annual: "6092.74", s303percent: "5",
+    s303season: "1.25", s303input: "2520", s303paid: "913.92", s303minimum: "609.27",
+    s303foreignRefund: "100", s303investment: "8400", s303intra: "30",
+    s303fixedAssetOutput: "40", s303reverse: "50", s303adjust: "25"
+  };
+  const elements = new Map([...modulesHtml.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, {
+    id, value: values[id] ?? "0", checked: false, hidden: false, textContent: "",
+    disabled: false, listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    checkValidity() { return true; }, reportValidity() {},
+    replaceChildren() {}, append() {}
+  }]));
+  let ready, sent;
+  const document = {
+    getElementById: id => elements.get(id) ?? null,
+    addEventListener: (name, fn) => { if (name === "DOMContentLoaded") ready = fn; },
+    createElement: () => ({ append() {}, textContent: "" })
+  };
+  const supabaseClient = { auth: { getSession: async () => ({ data: { session: { access_token: "test-session" } }, error: null }) } };
+  const fetch = async (_url, options) => {
+    sent = JSON.parse(options.body);
+    return { ok: true, json: async () => ({
+      status: "calculated", amount: -1, quarterlyAdvance: 0, difficultJustification: 60.93,
+      currentOperationsResult: 3511.81, derivedQuota: 4389.76, investmentInput: 8400,
+      regularization: 25, additionalOutputQuotas: 120, message: "OK", note: ""
+    }) };
+  };
+  vm.runInNewContext(modulesClient, {
+    document, window: {}, Intl, Number, Math, fetch, supabaseClient,
+    SUPABASE_URL: "https://example.invalid", SUPABASE_PUBLISHABLE_KEY: "test-key"
+  });
+  ready();
+  await elements.get("calcS303").listeners.click({ preventDefault() {}, stopImmediatePropagation() {} });
+  assert.equal(sent.year, 2026);
+  assert.equal(sent.period, 4);
+  assert.equal(sent.percent, 5);
+  assert.equal(sent.seasonIndex, 1.25);
+  assert.equal(sent.input, 2520);
+  assert.equal(sent.paid, 913.92);
+  assert.equal(sent.minimum, 609.27);
+  assert.equal(sent.foreignRefund, 100);
+  assert.equal(sent.investmentInput, 8400);
+  assert.equal(sent.intraCommunityQuota, 30);
+  assert.equal(sent.fixedAssetOutputQuota, 40);
+  assert.equal(sent.reverseChargeQuota, 50);
+  assert.equal(sent.adjust, 25);
+});
