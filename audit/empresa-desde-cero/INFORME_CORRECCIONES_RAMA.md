@@ -77,7 +77,7 @@
 | Seis variantes de operaciones internacionales | Se generan grupos específicos para bienes UE, servicios UE, importación, exportación, servicios con terceros países y operaciones mixtas; entre 3 y 4 tareas por grupo. |
 | Cambio de tipo internacional tras generar la lista | El manejador actualiza la lista existente; al cambiar la respuesta principal a «No», retira el bloque internacional. Validación estática de manejadores y lógica; navegador real pendiente. |
 | IDs HTML | 36 IDs; cero duplicados. |
-| Estructura HTML | 54 etiquetas `<li>` de apertura y 54 de cierre; sin desbalance. 22 enlaces externos verificados en el marcado. |
+| Estructura HTML | 56 etiquetas `<li>` de apertura y 56 de cierre; sin desbalance. 24 enlaces externos verificados en el marcado. |
 | CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
 | Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
 
@@ -90,6 +90,8 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, reglas de localización de servicios: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/prestaciones-servicios.html
 - AEAT, importaciones y exportaciones: https://sede.agenciatributaria.gob.es/Sede/iva/iva-operaciones-comercio-exterior/importaciones-exportaciones.html
 - AEAT, EORI: https://sede.agenciatributaria.gob.es/Sede/EORI.html
+- AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
+- AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
 - AEAT, modelo 347: umbral y obligados: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
 - AEAT, modelo 347: exclusiones: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
