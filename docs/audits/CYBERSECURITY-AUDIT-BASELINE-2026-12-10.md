@@ -38,7 +38,7 @@ El Security Advisor actual señala tres funciones públicas ejecutables por `aut
 - `has_plan_entitlement(text)`: exige `auth.uid()` no nulo y evalúa el entitlement del propio usuario.
 - `puede_usar_servicio(text,text)`: resuelve permisos del usuario autenticado; el permiso `anon` ya está revocado.
 
-Las funciones revisadas fijan `search_path` y usan `auth.uid()` para limitar la consulta al usuario actual. Son helpers de autorización previstos, no puertas traseras confirmadas; deben someterse a pruebas de rechazo con cuentas de roles distintos. Las funciones `priority_assign_professional`, `priority_set_status` y `restaurar_expediente` siguen existiendo y sus comprobaciones de MFA/rol se revisaron, pero ya no aparecen en el aviso actual del scanner.
+Las funciones revisadas fijan `search_path` y usan `auth.uid()` para limitar la consulta al usuario actual. Son helpers de autorización previstos, no puertas traseras confirmadas; deben someterse a pruebas de rechazo con cuentas de roles distintos. Las funciones `priority_assign_professional`, `priority_set_status` y `restaurar_expediente` siguen existiendo como `SECURITY DEFINER`, pero su ACL actual es solo `postgres`; las consultas de privilegios confirman que `anon`, `authenticated` y `service_role` no pueden ejecutarlas directamente. Si se necesitan desde la interfaz, deben exponerse mediante una Edge Function autenticada y con MFA, no reabrir el RPC.
 
 ## RLS sin políticas
 
@@ -57,7 +57,7 @@ La consulta de privilegios muestra que el acceso a estas tablas está limitado a
 
 ## Privilegios del esquema private
 
-La inspección detectó `USAGE` explícito de `private` para `anon` y `authenticated`, además de funciones auxiliares con ACL heredadas de `PUBLIC`. Se mapearon las dependencias:
+La inspección actual confirma que `USAGE` de `private` sigue concedido explícitamente a `anon` y `authenticated`, y que `private.modelo303_normative_status_data()` sigue siendo ejecutable por ambos roles. También hay funciones auxiliares con ACL heredadas de `PUBLIC`. Se mapearon las dependencias:
 - Las políticas RLS autenticadas necesitan helpers concretos de pertenencia/gestión de gestoría.
 - Los triggers de auditoría, borrado lógico y asientos de plazas no son RPC de cliente.
 - El endpoint público `public.modelo303_normative_status()` llama a un helper interno de estado normativo.
