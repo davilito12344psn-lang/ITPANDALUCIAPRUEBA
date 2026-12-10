@@ -6,7 +6,7 @@ Estado: revisión normativa y funcional en curso. No se considera implementada n
 
 - AEAT, Manual práctico de Renta 2025, Parte 2, sección «Comunidad Autónoma de Andalucía», páginas 37–60: https://www3.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025-Deducciones-autonomicas/ManualRenta2025Parte2_es_es.pdf
 - AEAT, Manual práctico de Renta 2025, Parte 1, mínimo personal y familiar autonómico y gravamen autonómico: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf
-- Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía (arts. 2–23 bis y disposiciones adicionales/transitorias aplicables). Debe comprobarse su redacción consolidada vigente a 31-12-2025 antes de activar cada fórmula.
+- Ley 5/2021, de 20 de octubre, de Tributos Cedidos de la Comunidad Autónoma de Andalucía (arts. 2–23 bis, 22 ter, 22 quater y 23 bis, además de disposiciones adicionales/transitorias aplicables). Debe comprobarse su redacción consolidada vigente a 31-12-2025 antes de activar cada fórmula.
 
 ## A. Parámetros autonómicos verificados
 
@@ -174,4 +174,4 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 
 La consulta publicada por la Junta de Andalucía confirma que la deducción autonómica de hasta 200 € es compatible con el gasto deducible estatal del art. 19 LIRPF de hasta 300 €, con el límite conjunto del importe facturado. En el motor Premium se solicitan el total facturado y la asignación expresa a cada concepto (gasto estatal hasta 300 € y deducción autonómica hasta 200 €); se valida que la suma no supere el total de la factura, sin imponer un orden de prioridad. Esto evita duplicar el mismo importe de factura.
 
-Fuentes: AEAT, gastos deducibles del art. 19 LIRPF; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html
+Fuentes: AEAT, gastos deducibles del art. 19 LIRPF: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimiento-neto-trabajo-integrar-base-imponible/fase-2-determinacion-rendimiento-neto/gastos-deducibles-articulo-19-ley-irpf.html; Junta de Andalucía, consulta sobre compatibilidad: https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/consultadeducciongastosdefensajuridica.html
