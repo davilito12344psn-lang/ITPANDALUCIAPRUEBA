@@ -56,6 +56,7 @@ Deno.serve(async(req:Request)=>{
   if(year!=="2025")unsupported="El ejercicio 2026 aún no dispone aquí de un módulo anual completo verificado por la AEAT. No se reutilizan automáticamente las reglas de 2025.";
   else if(!community||!regional[community])unsupported="Selecciona una comunidad autónoma válida.";
   else if(!Number.isInteger(age)||!Number.isInteger(children)||!Number.isInteger(ascendants)||children<0||children>10||ascendants<0||ascendants>10||!Number.isInteger(andaluciaCeliacMembers)||andaluciaCeliacMembers<0||andaluciaCeliacMembers>22||andaluciaCeliacMembers>1+children+ascendants+(andaluciaCeliacSpouseIncluded?1:0)||!["no","33-64","65+"].includes(disability))unsupported="La edad, los familiares y el número de personas con celiaquía deben ser números enteros dentro de los límites indicados.";
+  else if(aragonExtremeResidenceEligible&&community!=="Aragón")unsupported="La deducción por residencia en asentamiento de riesgo extremo solo corresponde a residentes en Aragón.";
   else if(aragonEcologicalDonations>0&&community!=="Aragón")unsupported="La deducción por donaciones ecológicas e I+D solo corresponde a contribuyentes residentes en Aragón.";
    else if(aragonEcologicalDonations>0&&!aragonEcologicalDonationEligible)unsupported="Confirma que las donaciones son dinerarias, puras y simples y que el destinatario es una entidad beneficiaria elegible en Aragón.";
    else if(aragonRuralHomeAmount>0&&community!=="Aragón")unsupported="La deducción por vivienda en núcleo rural solo corresponde a residentes en Aragón.";
