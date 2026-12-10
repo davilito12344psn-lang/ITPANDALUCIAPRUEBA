@@ -202,3 +202,93 @@ Deno.test("Cantabria ISD: bloquea deducción de tasa si la deuda bonificada es i
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la deducción superior a la cuota bonificada.");
 });
+
+Deno.test("Cantabria ISD: vivienda habitual mortis causa aplica 95 % con máximo de 125.000 €", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "II", taxableAcquisition: 200_000,
+    preExistingWealth: 0, habitualResidenceValue: 150_000,
+    habitualResidenceMaintainedFiveYears: true,
+  });
+  near(r.specialReduction, 125_000, "Límite máximo vivienda habitual");
+  near(r.reduction, 175_000, "Reducción familiar más vivienda");
+  near(r.taxableBase, 25_000, "Base liquidable");
+});
+
+Deno.test("Cantabria ISD: colateral grupo III debe ser mayor de 65 años y convivir dos años", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "III", taxableAcquisition: 200_000,
+    preExistingWealth: 0, habitualResidenceValue: 100_000,
+    habitualResidenceMaintainedFiveYears: true, collateralRelativeAgeAtDevengo: 66,
+    livedWithDeceasedTwoYears: true,
+  });
+  near(r.specialReduction, 95_000, "Reducción del 95 % de vivienda");
+  near(r.reduction, 103_000, "Reducción vivienda y parentesco");
+});
+
+Deno.test("Cantabria ISD: colateral de 65 años exactos no cumple el requisito de mayor de 65", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "III", taxableAcquisition: 200_000,
+      preExistingWealth: 0, habitualResidenceValue: 100_000,
+      habitualResidenceMaintainedFiveYears: true, collateralRelativeAgeAtDevengo: 65,
+      livedWithDeceasedTwoYears: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la edad de 65 años exactos.");
+});
+
+Deno.test("Cantabria ISD: patrimonio histórico mortis causa aplica 95 % a grupos I y II", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+    preExistingWealth: 0, historicHeritageValue: 50_000,
+    historicHeritageMaintainedFiveYears: true,
+  });
+  near(r.specialReduction, 47_500, "Reducción patrimonio histórico");
+  near(r.taxableBase, 2_500, "Base tras reducción de parentesco e histórica");
+});
+
+Deno.test("Cantabria ISD: reversión de patrimonio protegido por fallecimiento aplica 100 %", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "IV", taxableAcquisition: 100_000,
+    preExistingWealth: 0, protectedPatrimonyReversionValue: 100_000,
+    protectedPatrimonyReversionConfirmed: true,
+  });
+  near(r.specialReduction, 100_000, "Reversión 100 %");
+  near(r.taxableBase, 0, "Base liquidable nula");
+});
+
+Deno.test("Cantabria ISD: aportación a patrimonio protegido reduce al 100 % hasta 100.000 €", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "donation", group: "IV", taxableAcquisition: 150_000,
+    preExistingWealth: 0, protectedPatrimonyContributionExcessOfEmploymentIncome: 120_000,
+    protectedPatrimonyContributionFormalitiesConfirmed: true,
+  });
+  near(r.specialReduction, 100_000, "Límite de reducción");
+  near(r.taxableBase, 50_000, "Base liquidable");
+});
+
+Deno.test("Cantabria ISD: aportación a patrimonio protegido exige formalidades de la Ley 41/2003", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "donation", group: "IV", taxableAcquisition: 150_000,
+      preExistingWealth: 0, protectedPatrimonyContributionExcessOfEmploymentIncome: 50_000,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de formalidades.");
+});
