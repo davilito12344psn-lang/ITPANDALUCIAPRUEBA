@@ -86,7 +86,8 @@ Deno.serve(async(req:Request)=>{
   const andaluciaSportDeduction=community==="Andalucía"&&andaluciaSportEligible?round2(Math.min(andaluciaSportExpenses*.15,100)):0;
   const andaluciaVeterinaryDeduction=community==="Andalucía"&&andaluciaVeterinaryEligible&&taxable<=80000?round2(Math.min(andaluciaVeterinaryExpenses*.30,100)):0;
   const andaluciaDeductionsRequested=round2(andaluciaLegalDefenseDeduction+andaluciaEcologicalDonationDeduction+andaluciaSportDeduction+andaluciaVeterinaryDeduction);
-  const andaluciaDeductionsApplied=community==="Andalucía"?round2(Math.min(regionalQuota,andaluciaDeductionsRequested)):0;
+  if(community==="Andalucía"&&andaluciaDeductionsRequested>regionalQuota)return reply({status:"unsupported",message:"El total de las deducciones andaluzas introducidas supera la cuota íntegra autonómica disponible. No se asigna un orden de prioridad ni se inventa un reparto parcial."});
+  const andaluciaDeductionsApplied=community==="Andalucía"?andaluciaDeductionsRequested:0;
   const ceutaMelillaDeduction=(community==="Ceuta"||community==="Melilla")&&incomeCeutaMelilla?round2(grossQuota*.60):0;
   const quotaAfterDeductions=round2(grossQuota-andaluciaDeductionsApplied);
   const balance=round2(quotaAfterDeductions-ceutaMelillaDeduction-withheld);
