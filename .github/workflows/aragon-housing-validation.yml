@@ -32,5 +32,9 @@ jobs:
           deno-version: v2.x
       - name: Type-check Premium housing Edge Function
         run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Type-check Aragón document mapper
+        run: deno check supabase/functions/map-premium-document-fields/index.ts
+      - name: Check Premium document upload JavaScript syntax
+        run: node --check premium-document-upload.js
       - name: Run Aragón guard regression tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts
