@@ -606,3 +606,12 @@ Se inspeccionó el código v5 y se contrastó con `main`, la rama `security/assi
 ### 11.26 Revalidación del inventario de Edge Functions en STAGING
 
 La lista remota más reciente del mismo proyecto STAGING devuelve siete funciones ACTIVE, frente a las tres que figuraban en una inspección anterior. Además de `itprf-site-assistant` v5, aparecen `official-tax-pages-monitor`, `engine-registry` v4, `legal-normative-monitor`, `plan-requests-submit`, `boe-modelo303-monitor` y `premium-isd-calculate` v5. Las versiones y hashes actuales difieren de algunos inventarios previos. No se modificó ninguna de estas funciones ni se intentó reconciliar o desplegar las funciones ISD. Esta variación debe tratarse como cambio remoto no atribuido hasta contrastar con el responsable y el registro de despliegues.
+
+
+### 11.27 Prueba concurrente del limitador realmente usado por STAGING v5
+
+Se ejecutó una prueba SQL contra la RPC que invoca la Edge Function v5: `public.consume_site_assistant_rate_limit(text,integer,integer)`. Se utilizó un hash hexadecimal sintético, comprobado previamente como inexistente. Se lanzaron diez llamadas concurrentes independientes con límite de ocho por ventana de sesenta segundos.
+
+**Resultado individual capturado:** 8 llamadas devolvieron `true` y 2 devolvieron `false`. La fila sintética reflejó contador 10. Se eliminó después la fila de prueba y una consulta final confirmó cero filas residuales para ese hash.
+
+Esta prueba verifica el comportamiento concurrente del límite por identificador de la RPC actual de STAGING v5, sin invocar la Edge Function ni OpenAI. No prueba la resistencia de la cabecera `x-real-ip`, no valida cuotas globales (que no existen en esta RPC), no mide carga elevada sostenida y no equivale a una prueba HTTP end-to-end. No se modificaron límites, código, tablas, funciones ni secretos.
