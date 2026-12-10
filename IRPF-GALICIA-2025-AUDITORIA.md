@@ -113,5 +113,7 @@ Las deducciones por adecuación de inmueble vacío y arrendamiento de viviendas 
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con AEAT.
 - Mínimo personal general 5.789 €: incorporado en ambos motores; los incrementos de edad, descendientes, ascendientes y discapacidad siguen pendientes.
 - Deducciones autonómicas: 0 de 25 implementadas en Básica y Premium.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
