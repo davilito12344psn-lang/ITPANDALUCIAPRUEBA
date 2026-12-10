@@ -19,6 +19,8 @@
 
 1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 38 y modificaciones posteriores:  
    https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
+5. **BOE — Real Decreto Legislativo 1/1993**, arts. 8, 10, 46 y 49 (sujeto pasivo, base imponible, comprobación y devengo):  
+   https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359
 2. **BOE — Ley 9/2025, de 23 de diciembre, de Presupuestos Generales de Canarias para 2026**, modificaciones de los arts. 31, 32, 33, 33 bis, 35 y 38 del texto refundido; efectos tributarios desde 1-1-2026 según las disposiciones modificativas:  
    https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
 3. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
@@ -73,7 +75,11 @@ Se aplica sobre la cuota resultante del tipo del 5 % previsto en el art. 31.1.a)
 
 La bonificación no debe confundirse con un tipo reducido: se calcula después de determinar la cuota a la que legalmente se refiere. Debe comprobarse si concurre además otro tipo reducido y evitar acumulaciones no previstas.
 
-### 3.7 AJD — arts. 36, 37 y 38
+### 3.7 Operaciones especiales — art. 35 bis
+
+Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitual a entidad financiera acreedora o filial en ejecución de garantía, con permanencia del transmitente mediante arrendamiento con opción de compra de al menos cinco años, con límite de cuota sobre los primeros 100.000 € de base; y supuestos relacionados de arrendamiento/opción y recompra dentro de diez años. No se generaliza a compraventas ordinarias.
+
+### 3.8 AJD — arts. 36, 37 y 38
 
 - Tipo general de documentos notariales: 0,75 %; 1 % cuando se trate de documentos relativos a operaciones sujetas a IGIC o IVA.
 - Tipo reducido del **0,40 %** para primeras copias de escrituras de adquisición de vivienda habitual que cumplan los requisitos y beneficios referidos por el art. 37.
@@ -87,6 +93,9 @@ La bonificación no debe confundirse con un tipo reducido: se calcula después d
 - No copiar reglas de Andalucía ni de otras CCAA.
 - La guía ATC histórica puede contener umbrales anteriores; prevalece la norma vigente publicada oficialmente.
 - La bonificación del 20 % no es un tipo del 4 % automático. Es una bonificación de cuota con condiciones propias.
+- El art. 35 bis contempla supuestos muy específicos vinculados a dación en pago a entidad financiera, arrendamiento con opción de compra y posterior recompra; solo se implementarán si el caso se incorpora expresamente al alcance y se cumplen todos los requisitos legales.
+- Plazo general de presentación de la autoliquidación ITPAJD en Canarias: un mes desde que se cause el acto o contrato (art. 39). Debe mostrarse como plazo orientativo sujeto a la fecha y naturaleza exactas del hecho imponible.
+- Base imponible inmobiliaria (art. 10 del RDL 1/1993): valor de referencia catastral a la fecha de devengo, salvo que el valor declarado o el precio pactado sean superiores, en cuyo caso se toma la mayor magnitud. Si no existe valor de referencia o no puede certificarse, se toma la mayor entre valor declarado, precio pactado y valor de mercado. El valor de referencia puede impugnarse por los cauces legales al recurrir liquidación o solicitar rectificación de autoliquidación.
 - No convertir las islas en regímenes tributarios distintos sin una norma que lo justifique. La selección de isla/municipio puede servir para localizar datos del inmueble, pero los tipos autonómicos deben aplicarse por el punto de conexión legal, no por una diferencia insular inventada.
 - Separar operaciones sujetas a TPO de primeras entregas sujetas a IGIC y AJD, y revisar supuestos de renuncia a exención, promotor, empresario y operación mixta. No estimar ITP si la operación está sujeta a IGIC/IVA sin resolver previamente su calificación.
 
@@ -105,7 +114,14 @@ La bonificación no debe confundirse con un tipo reducido: se calcula después d
 - Calificación de vivienda protegida y acreditación de primera vivienda habitual.
 - Si procede AJD, información de la escritura y si la operación está sujeta a IGIC/IVA.
 
-## 6. Motor de cálculo — orden obligatorio
+## 6. Plazo, devengo y base imponible estatal
+
+- El impuesto se devenga, en TPO, el día en que se realiza el acto o contrato gravado (art. 49 RDL 1/1993).
+- El plazo general de presentación en Canarias es de un mes desde el acto o contrato (art. 39 del Decreto Legislativo 1/2009).
+- La base imponible de inmuebles se determina por el art. 10 RDL 1/1993: valor de referencia a fecha de devengo, salvo que valor declarado o precio pactado sea superior; si no existe valor de referencia certificado, mayor entre valor declarado, precio pactado y valor de mercado.
+- El valor de referencia no se sustituye automáticamente por una tasación privada; su impugnación sigue el procedimiento legal de rectificación o recurso.
+
+## 7. Motor de cálculo — orden obligatorio
 
 1. Determinar territorio de tributación por punto de conexión legal.
 2. Clasificar la operación: TPO, IGIC/IVA y AJD; bloquear el cálculo si falta información esencial.
@@ -118,7 +134,7 @@ La bonificación no debe confundirse con un tipo reducido: se calcula después d
 9. Mostrar desglose, norma, artículo, fecha de vigencia, datos usados, documentos pendientes y advertencias.
 10. No presentar el resultado como liquidación oficial ni presentar el modelo en nombre del usuario sin flujo autorizado.
 
-## 7. Casos mínimos de prueba
+## 8. Casos mínimos de prueba
 
 - Tipo general 6,5 %.
 - Vivienda habitual ≤ 200.000 € y todos los requisitos del 5 %.
@@ -137,7 +153,7 @@ La bonificación no debe confundirse con un tipo reducido: se calcula después d
 - Valor de referencia superior/inferior al precio, inexistente o impugnado.
 - Datos incompletos, valores nulos, importes negativos, redondeos y decimales.
 
-## 8. Criterios de aceptación antes de producción
+## 9. Criterios de aceptación antes de producción
 
 - Revisión jurídica completa de los arts. 10 y concordantes del TRLITPAJD y arts. 30–38 del texto canario, incluida normativa estatal de vivienda habitual.
 - Contraste de todas las modificaciones posteriores a la consolidación consultada.
