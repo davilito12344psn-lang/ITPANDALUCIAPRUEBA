@@ -347,7 +347,7 @@ Deno.serve(async (req: Request) => {
         else if (engineCc <= 1499) minimum = 60;
         else if (engineCc <= 1999) minimum = 90;
         if (minimum !== null) { ruleId = "CB-CAR-MINIMUM"; rateReason = "Cuota mínima autonómica de Cantabria para turismo/todoterreno de más de 10 años; se compara con el 6 % de la base y se aplica el mayor importe."; }
-      } else if (vehicleClass === "comercial" && registration !== null && isOlderThanYears(registration, purchase, 5)) {
+      } else if (vehicleClass === "comercial" && registration !== null && isAtLeastYears(registration, purchase, 5)) {
         const missing = requireCc("Cantabria aplica cuotas mínimas a vehículos comerciales/industriales por antigüedad y cilindrada. Introduce la cilindrada exacta.");
         if (missing) return missing;
         if (isOlderThanYears(registration!, purchase, 12)) minimum = engineCc <= 1499 ? 50 : engineCc <= 1999 ? 60 : 100;
