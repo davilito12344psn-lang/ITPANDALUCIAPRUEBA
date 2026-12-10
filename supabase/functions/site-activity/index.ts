@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { readLimitedJsonObject } from "../_shared/read-limited-json.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -45,11 +46,14 @@ function safePath(value: unknown): string {
 }
 
 async function readBody(req: Request): Promise<Record<string, unknown>> {
-  const raw = await req.text();
-  if (raw.length > 12000) throw new Error("Solicitud demasiado grande.");
-  const value = JSON.parse(raw);
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Solicitud no válida.");
-  return value as Record<string, unknown>;
+  try {
+    return await readLimitedJsonObject(req, 16 * 1024);
+  } catch (error) {
+    if (error instanceof Error && error.message === "Request too large") {
+      throw new Error("Solicitud demasiado grande.");
+    }
+    throw new Error("Solicitud no válida.");
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -80,7 +84,8 @@ Deno.serve(async (req: Request) => {
   });
   let input: Record<string, unknown>;
   try { input = await readBody(req); } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Solicitud no válida." }, 400);
+    const message = error instanceof Error ? error.message : "Solicitud no válida.";
+    return json({ error: message }, message === "Solicitud demasiado grande." ? 413 : 400);
   }
   const action = typeof input.action === "string" ? input.action : "";
 
