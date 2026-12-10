@@ -103,6 +103,7 @@ Deno.test("deferred cash donation rejects impossible or missing ISO dates",()=>{
 const homePurchase = {
   date: "2026-06-15",
   donationCents: 20000000n,
+  taxableBaseCents: 20000000n,
   priorQualifiedBaseCents: 0n,
   donorIsAscendantOrEquivalent: true,
   recipientCondition: "under35" as const,
@@ -134,6 +135,7 @@ Deno.test("article 32 disability increases the aggregate cap to 250,000 EUR", ()
   const result = calculateDonationForHabitualHomePurchase({
     ...homePurchase,
     donationCents:30000000n,
+    taxableBaseCents:30000000n,
     amountAppliedToPurchaseCents:30000000n,
     recipientCondition:"disability",
   });
@@ -146,6 +148,7 @@ Deno.test("article 32 cap aggregates qualifying gifts from any ascendant", () =>
   const result = calculateDonationForHabitualHomePurchase({
     ...homePurchase,
     donationCents:8000000n,
+    taxableBaseCents:8000000n,
     amountAppliedToPurchaseCents:8000000n,
     priorQualifiedBaseCents:12000000n,
   });
@@ -157,6 +160,7 @@ Deno.test("article 32 cap aggregates qualifying gifts from any ascendant", () =>
 const homeGift = {
   date: "2026-06-15",
   donatedPropertyValueCents:20000000n,
+  taxableBaseCents:20000000n,
   priorQualifiedBaseCents:0n,
   donorIsAscendantOrEquivalent:true,
   recipientCondition:"under35" as const,
@@ -196,6 +200,7 @@ Deno.test("donation habitual-home reductions reject dates before their effective
 const businessDonation = {
   date:"2026-07-01",
   donationCents:120000000n,
+  taxableBaseCents:120000000n,
   priorQualifiedBaseCents:0n,
   donorRelationshipGroup:"II" as const,
   amountAppliedExclusivelyToBusinessCents:120000000n,
@@ -223,6 +228,7 @@ Deno.test("article 34 business donation cap aggregates gifts from eligible donor
   const result=calculateDonationForBusinessCreationExpansion({
     ...businessDonation,
     donationCents:30000000n,
+    taxableBaseCents:30000000n,
     amountAppliedExclusivelyToBusinessCents:30000000n,
     priorQualifiedBaseCents:85000000n,
   });
