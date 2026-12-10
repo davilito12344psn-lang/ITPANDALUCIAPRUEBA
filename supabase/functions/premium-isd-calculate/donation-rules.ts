@@ -97,7 +97,9 @@ export interface DonationHousingGiftInput {
   recipientCondition: AndalusianDonationHousingCondition;
   preexistingWealthCents: bigint;
   recipientReceivesFullOwnership: boolean;
+  propertyInAndalusia: boolean;
   propertyBecomesRecipientHabitualResidence: boolean;
+  publicDeed: boolean;
   publicDeedStatesHabitualUseAndThreeYearCommitment: boolean;
   recipientMaintainsHabitualResidenceForThreeYears: boolean;
 }
@@ -216,7 +218,9 @@ export function calculateDonationOfHabitualHome(
     && x.recipientCondition !== "none"
     && x.preexistingWealthCents <= FIRST_PREEXISTING_WEALTH_BRACKET_CENTS
     && x.recipientReceivesFullOwnership
+    && x.propertyInAndalusia
     && x.propertyBecomesRecipientHabitualResidence
+    && x.publicDeed
     && x.publicDeedStatesHabitualUseAndThreeYearCommitment
     && x.recipientMaintainsHabitualResidenceForThreeYears;
   if (!eligible) {
