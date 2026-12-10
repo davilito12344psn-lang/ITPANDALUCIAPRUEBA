@@ -132,11 +132,12 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 3. Determinar devengo y versión normativa temporal.
 4. Determinar base imponible conforme a la normativa estatal vigente, incluidos valor de referencia y reglas especiales cuando proceda.
 5. Distribuir base y cuota por adquirente/porcentaje cuando existan varios.
-6. Comprobar cada beneficio por separado y guardar resultado de cada requisito.
-7. Resolver compatibilidades y evitar doble aplicación.
-8. Calcular cuota, bonificaciones y AJD cuando corresponda.
-9. Mostrar desglose, norma, artículo, fecha de vigencia, datos usados, documentos pendientes y advertencias.
-10. No presentar el resultado como liquidación oficial ni presentar el modelo en nombre del usuario sin flujo autorizado.
+6. La interfaz actual admite un único perfil de beneficio por simulación. Si los adquirentes tienen beneficios distintos (por ejemplo, familia numerosa, discapacidad o VPO), deben hacerse cálculos separados por la base/participación de cada adquirente y sumar las cuotas; no se deben mezclar perfiles distintos en una sola entrada.
+7. Comprobar cada beneficio por separado y guardar resultado de cada requisito.
+8. Resolver compatibilidades y evitar doble aplicación.
+9. Calcular cuota, bonificaciones y AJD cuando corresponda.
+10. Mostrar desglose, norma, artículo, fecha de vigencia, datos usados, documentos pendientes y advertencias.
+11. No presentar el resultado como liquidación oficial ni presentar el modelo en nombre del usuario sin flujo autorizado.
 
 ## 8. Casos mínimos de prueba
 
@@ -204,3 +205,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La Edge Function solo exige renta familiar, renta por discapacidad/monoparentalidad y datos de edad/renta del art. 35 cuando la operación es vivienda habitual, existe participación elegible y se cumplen las condiciones previas que permiten considerar el beneficio.
 - La bonificación del 20 % del art. 35 queda condicionada primero a la posibilidad real del tipo del 5 % del art. 31; se evitan errores de bloqueo por datos que no afectan al supuesto.
 - Se incorporan pruebas de regresión estáticas para las condiciones de validación.
+
+
+### Control adicional de adquirentes con perfiles diferentes — 10/12/2026
+- Se ha añadido una advertencia visible en el formulario Canarias: una simulación representa un único perfil de beneficio.
+- Cuando varios adquirentes tengan beneficios personales distintos, deben calcularse por separado sobre la base correspondiente a cada participación y sumarse las cuotas. La advertencia evita presentar como cálculo individualizado una operación agregada que el formulario actual no puede modelar con perfiles simultáneos.
+- No se ha modificado la lógica de otras comunidades ni el esquema de datos compartido.
