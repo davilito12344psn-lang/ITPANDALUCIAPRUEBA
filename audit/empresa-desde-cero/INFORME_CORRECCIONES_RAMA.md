@@ -83,7 +83,13 @@
 
 ### FIX-018 — Cookies en comercio electrónico
 
+### FIX-020 — Accesibilidad en servicios de comercio electrónico
+- Se incorpora a la ruta online la comprobación de aplicabilidad de los requisitos de accesibilidad de la Ley 11/2023 y de la posible exención para microempresas prestadoras de servicios.
+- La tarea evita una afirmación general: el ámbito depende del tipo de servicio y de la condición de la empresa; no se presume que toda tienda online esté incluida ni exenta.
+- Se añaden enlaces al BOE y a la guía del Real Patronato sobre Discapacidad para microempresas.
+
 ### FIX-019 — Navegación por teclado y semántica
+- Se configura la impresión para mostrar únicamente la hoja de ruta generada, ocultando navegación, formularios de selección y resto de bloques no necesarios.
 - Se incorpora un enlace «Saltar al contenido principal», situado antes de la navegación y visible al recibir foco.
 - El elemento principal recibe un identificador y `tabindex="-1"` para que el enlace de salto pueda dirigir el foco al contenido.
 - La navegación obtiene `aria-label="Navegación principal"` y un identificador; el botón de menú declara `aria-controls` y estado inicial `aria-expanded="false"`, que el script compartido actualiza al abrir/cerrar.
@@ -141,6 +147,8 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- BOE, Ley 11/2023, requisitos de accesibilidad de determinados productos y servicios (título I en vigor desde 28-06-2025; exención para microempresas prestadoras de servicios): https://www.boe.es/buscar/act.php?id=BOE-A-2023-11022
+- Real Patronato sobre Discapacidad, Guía de accesibilidad para microempresas: https://www.rpdiscapacidad.gob.es/estudios-publicaciones/2024_GuiaAccesibilidadMicroempresas.pdf
 - W3C, WCAG 2.2: https://www.w3.org/TR/WCAG22/
 - W3C WAI, etiquetado de controles y relaciones accesibles: https://www.w3.org/WAI/tutorials/forms/labels/
 - AEPD, Guía sobre el uso de cookies: https://www.aepd.es/guias/guia-cookies.pdf
