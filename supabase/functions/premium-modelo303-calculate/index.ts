@@ -77,29 +77,34 @@ Deno.serve(async (req: Request) => {
       const regime = String(x.regime);
       if (regime !== "general") return reply({ status: "unsupported_regime", message: "Esta función solo calcula el régimen general. Para módulos, REDA u otros regímenes utiliza su apartado específico." });
       if (flag(x.rectifying)) return reply({ status: "unsupported_rectification", message: "No se calcula una autoliquidación rectificativa o complementaria: requiere analizar el período, las casillas y el formulario oficial." });
-      const output21 = amount(x.output21, "base repercutida al 21 %") * 0.21;
-      const output10 = amount(x.output10, "base repercutida al 10 %") * 0.10;
-      const output4 = amount(x.output4, "base repercutida al 4 %") * 0.04;
+      const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+      const output21 = round2(amount(x.output21, "base repercutida al 21 %") * 0.21);
+      const output10 = round2(amount(x.output10, "base repercutida al 10 %") * 0.10);
+      const output4 = round2(amount(x.output4, "base repercutida al 4 %") * 0.04);
       const otherOutput = amount(x.otherOutput, "otras cuotas devengadas", -1000000000);
       const euOutput = amount(x.euOutput, "cuotas devengadas intracomunitarias");
-      const input21 = amount(x.input21, "base deducible al 21 %") * 0.21;
-      const input10 = amount(x.input10, "base deducible al 10 %") * 0.10;
-      const input4 = amount(x.input4, "base deducible al 4 %") * 0.04;
+      const input21 = round2(amount(x.input21, "base deducible al 21 %") * 0.21);
+      const input10 = round2(amount(x.input10, "base deducible al 10 %") * 0.10);
+      const input4 = round2(amount(x.input4, "base deducible al 4 %") * 0.04);
       const imports = amount(x.imports, "IVA deducible de importaciones");
       const euInput = amount(x.euInput, "IVA deducible intracomunitario");
       const otherInput = amount(x.otherInput, "otras cuotas deducibles", -1000000000);
       const regularization = amount(x.regularization, "regularización", -1000000000);
       const carry = amount(x.carry, "cuotas pendientes de compensar");
-      const settlement = amount(x.settlement, "otros ajustes de liquidación", -1000000000);
-      const outputTotal = output21 + output10 + output4 + otherOutput + euOutput;
-      const inputTotal = input21 + input10 + input4 + imports + euInput + otherInput + regularization;
-      const result = Math.round((outputTotal - inputTotal - carry + settlement) * 100) / 100;
+      const importPending = amount(x.importPending ?? 0, "IVA a la importación pendiente de ingreso");
+      const annualAdjustment = amount(x.annualAdjustment ?? 0, "regularización anual", -1000000000);
+      const outputTotal = round2(output21 + output10 + output4 + otherOutput + euOutput);
+      const inputTotal = round2(input21 + input10 + input4 + imports + euInput + otherInput + regularization);
+      const generalResult = round2(outputTotal - inputTotal);
+      const carryApplied = round2(Math.min(carry, Math.max(0, generalResult + importPending)));
+      const carryRemaining = round2(Math.max(0, carry - carryApplied));
+      const result = round2(generalResult + importPending - carryApplied + annualAdjustment);
       return reply({
         status: "calculated", mode,
-        output21: Math.round(output21 * 100) / 100, output10: Math.round(output10 * 100) / 100, output4: Math.round(output4 * 100) / 100,
-        input21: Math.round(input21 * 100) / 100, input10: Math.round(input10 * 100) / 100, input4: Math.round(input4 * 100) / 100,
-        outputTotal: Math.round(outputTotal * 100) / 100,
-        inputTotal: Math.round(inputTotal * 100) / 100, carry, settlement, result,
+        output21, output10, output4,
+        input21, input10, input4,
+        outputTotal, inputTotal, generalResult, carry, carryApplied, carryRemaining,
+        importPending, annualAdjustment, result,
         message: result > 0 ? "Resultado aritmético positivo: previsiblemente a ingresar, sujeto a las reglas del modelo y del período."
           : result < 0 ? "Resultado aritmético negativo: podría quedar a compensar o, si se cumplen los requisitos del período, a devolver."
           : "Resultado aritmético cero.",
