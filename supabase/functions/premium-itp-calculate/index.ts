@@ -464,7 +464,7 @@ Deno.serve(async (req: Request) => {
       rateReason = "Exención provisional de ITP para adquisición por revendedor habitual con destino efectivo a reventa. Debe acreditarse la venta del vehículo dentro del año siguiente; si no se cumple, habrá que presentar la autoliquidación e ingresar la cuota e intereses de demora.";
     }
     if (filingExempt) {
-      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base,...(ruleId === "USED-VEHICLE-RESELLER-RESALE-1Y" ? {provisionalExemption:true,resaleDeadlineDays:365} : {})});
+      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base,...(ruleId === "USED-VEHICLE-RESELLER-RESALE-1Y" ? {provisionalExemption:true,resaleDeadlineMonths:12} : {})});
     }
     const warnings: string[] = [];
     if (tableDirect > 0) warnings.push("El valor final de tablas oficiales se ha introducido manualmente. El servidor no consulta automáticamente el catálogo de valoración de cada administración ni verifica que el importe corresponda a la versión exacta del vehículo.");
