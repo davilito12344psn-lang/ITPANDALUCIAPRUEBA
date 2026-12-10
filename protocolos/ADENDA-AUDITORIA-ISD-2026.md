@@ -1655,3 +1655,26 @@ La ejecución **205** del workflow `ISD isolated tests` finalizó correctamente:
 Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48501528902
 
 **Estado:** artículos 32, 33 y 34 integrados en simulador gratuito y Premium. Pendiente prueba visual/DOM, prueba Premium autenticada y revisión documental de expedientes reales. Sin despliegue ni fusión.
+
+
+## 67. Salvaguarda de valor máximo en reducciones por empresa y participaciones
+
+En las funciones puras de los artículos 35 y 36 se ha añadido una comprobación adicional: el valor neto cualificado de los bienes empresariales o participaciones no puede superar la base imponible total de la donación. La función rechaza el supuesto en lugar de generar una reducción superior a la adquisición gravada.
+
+La valoración sigue siendo una entrada previamente revisada:
+- Artículo 35: valor neto de bienes y derechos necesarios para la actividad, conforme al artículo 11 de la Ley 19/1991.
+- Artículo 36: valor neto de participaciones atribuible a activos afectos, deudas y partidas expresamente admitidas por el precepto.
+
+No se automatiza la valoración contable ni se integran todavía estas dos reducciones en el formulario o en Premium.
+
+### CI 207
+
+La ejecución **207** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48501669589`
+- Commit probado: `cecede565312afbd3c7258d2271060cb17472bac`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente JavaScript, comprobación de tipos de Premium y todas las suites unitarias.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48501669589
+
+**Estado:** salvaguarda y pruebas superadas. Los artículos 35 y 36 continúan pendientes de integración funcional, mientras que los artículos 32, 33 y 34 ya están conectados al simulador y a Premium.
