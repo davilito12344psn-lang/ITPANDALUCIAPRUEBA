@@ -8,6 +8,34 @@ async function rest(path: string, init: RequestInit = {}) {
  try{return t?JSON.parse(t):null}catch{return t}
 }
 async function sha(s:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function readLimitedBytes(response: Response, maxBytes: number): Promise<Uint8Array> {
+ const reader=response.body?.getReader();
+ if(!reader) throw new Error("Respuesta sin cuerpo");
+ const chunks:Uint8Array[]=[];
+ let total=0;
+ try {
+  while(true){
+   const part=await reader.read();
+   if(part.done)break;
+   total+=part.value.byteLength;
+   if(total>maxBytes){
+    await reader.cancel();
+    throw new Error("Respuesta oficial supera el límite seguro de tamaño ("+maxBytes+" bytes)");
+   }
+   chunks.push(part.value);
+  }
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  return bytes;
+ } finally {
+  try{reader.releaseLock()}catch{}
+ }
+}
+async function shaBytes(bytes: Uint8Array) {
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return [...new Uint8Array(digest)].map((b)=>b.toString(16).padStart(2,"0")).join("");
+}
 async function readLimitedText(response: Response, maxBytes: number): Promise<string> {
  const reader=response.body?.getReader();
  if(!reader) throw new Error("Respuesta sin cuerpo");
@@ -58,15 +86,31 @@ Deno.serve(async(req)=>{
   try{
    const response=await fetch(s.source_url,{headers:{"User-Agent":"ITPRF-Andalucia-LegalMonitor/1.2","Accept":"application/xml,text/xml,text/html,application/xhtml+xml,*/*","Cache-Control":"no-cache"},signal:AbortSignal.timeout(12000)});
    if(!response.ok)throw new Error("HTTP "+response.status);
-   const raw=await readLimitedText(response,3*1024*1024); if(raw.length<200)throw new Error("Respuesta oficial demasiado corta");
-   const text=plain(raw); if(text.length<120)throw new Error("Contenido extraído insuficiente");
-   const hash=await sha(text);
+   const contentType=(response.headers.get("content-type")||"").toLowerCase();
+   const isPdf=contentType.includes("application/pdf")||/\.pdf(?:[?#]|$)/i.test(s.source_url);
+   let raw="";
+   let text="";
+   let hash="";
+   let bytes=0;
+   if(isPdf){
+    const binary=await readLimitedBytes(response,4*1024*1024);
+    bytes=binary.byteLength;
+    hash=await shaBytes(binary);
+    text="PDF oficial; bytes="+bytes+"; sha256="+hash+". Revisión del contenido mediante el enlace original.";
+   }else{
+    raw=await readLimitedText(response,3*1024*1024);
+    if(raw.length<200)throw new Error("Respuesta oficial demasiado corta");
+    text=plain(raw);
+    if(text.length<120)throw new Error("Contenido extraído insuficiente");
+    bytes=new TextEncoder().encode(raw).byteLength;
+    hash=await sha(text);
+   }
    const old=await rest("legal_normative_snapshots?source_id=eq."+encodeURIComponent(s.id)+"&select=content_hash");
    const previous=old?.[0]?.content_hash||null, isChanged=previous!==null&&previous!==hash;
    const version=response.headers.get("last-modified")||response.headers.get("etag")||null;
-   const fmt=(response.headers.get("content-type")||"").includes("xml")?"xml":"html_or_text";
+   const fmt=isPdf?"pdf_binary":contentType.includes("xml")?"xml":"html_or_text";
    await rest("legal_normative_versions?on_conflict=source_id,content_hash",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,content_hash:hash,content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,source_url:s.source_url})});
-   await rest("legal_normative_snapshots?on_conflict=source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,fetched_at:new Date().toISOString(),content_hash:hash,content_excerpt:text.slice(0,12000),content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,http_status:response.status,source_metadata:{content_type:response.headers.get("content-type"),bytes:raw.length,boe_id:s.boe_id}})});
+   await rest("legal_normative_snapshots?on_conflict=source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,fetched_at:new Date().toISOString(),content_hash:hash,content_excerpt:isPdf?"PDF oficial; "+bytes+" bytes. Revisión humana mediante el enlace original.":text.slice(0,12000),content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,http_status:response.status,source_metadata:{content_type:response.headers.get("content-type"),bytes,boe_id:s.boe_id}})});
    await rest("legal_normative_sources?id=eq."+encodeURIComponent(s.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({last_checked_at:new Date().toISOString(),last_changed_at:isChanged?new Date().toISOString():s.last_changed_at,last_hash:hash,last_http_status:response.status,last_error:null,updated_at:new Date().toISOString()})});
    checked.push(s.id);
    if(isChanged){

@@ -229,6 +229,12 @@ if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboa
 
 
 
+
+const legalMonitor = read("supabase/functions/legal-normative-monitor/index.ts");
+for (const required of ["readLimitedBytes", "shaBytes(binary)", 'fmt=isPdf?"pdf_binary"']) {
+  if (!legalMonitor.includes(required)) fail("legal-normative-monitor: PDF sources must be size-limited and hashed as binary");
+}
+
 const officialTaxMigration = read("supabase/migrations/20261210235418_official_tax_monitor_events_and_runs.sql");
 for (const required of ["private.official_tax_monitor_runs", "private.official_tax_page_events", "ENABLE ROW LEVEL SECURITY", "record_official_tax_pages_scan", "list_official_tax_page_events", "TO service_role"]) {
   if (!officialTaxMigration.includes(required)) fail(`Official tax monitor migration: missing ${required}`);
