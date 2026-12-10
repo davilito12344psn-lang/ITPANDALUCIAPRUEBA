@@ -210,7 +210,7 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
 test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y profesional identificable", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
-  assert.match(edge, /andaluciaCeliacMembers>1\+children\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
+  assert.match(edge, /andaluciaCeliacMembers>1\+children\+ascendants\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
   assert.match(edge, /!andaluciaCeliacEligible/);
   assert.match(edge, /andaluciaCeliacMedicalId\.length>30/);
   assert.match(edge, /\^\[A-Za-z0-9\.\/-\]\+\$/);
@@ -260,8 +260,8 @@ test("Premium: muestra los mínimos aplicados y limita la asistencia según el g
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
-  assert.match(edge, /stateMinimum=Math\.min\(5550\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum,taxable\)/);
-  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum,taxable\)/);
+  assert.match(edge, /stateMinimum=Math\.min\(5550\+aragonAgeMinimum\+stateDisabilityMinimum\+stateDisabilityAssistance\+stateDescendantMinimum\+stateAscendantMinimum,taxable\)/);
+  assert.match(edge, /regionMinimum=Math\.min\(regionalMinimum\[community\]\+aragonAgeMinimum\+regionalDisabilityMinimum\+regionalDisabilityAssistance\+regionalDescendantMinimum\+regionalAscendantMinimum,taxable\)/);
   assert.match(edge, /disability!==\"no\"\&\&community!==\"Andalucía\"/);
   assert.match(client, /disabilityWrap\.hidden=disabilitySelect\.value!==\"33-64\"/);
   assert.match(html, /id=\"disability-assistance-wrap\" hidden/);
@@ -340,7 +340,7 @@ test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /childrenAges=Array\.isArray\(x\.childrenAges\)/);
   assert.match(edge, /childrenEligible=x\.childrenEligible===true/);
-  assert.match(edge, /andaluciaCeliacMembers>1\+children\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
+  assert.match(edge, /andaluciaCeliacMembers>1\+children\+ascendants\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
   assert.match(client, /andaluciaCeliacSpouseIncluded: \$\("andalucia-celiac-spouse"\)\?\.checked === true/);
   assert.ok(html.includes('id="andalucia-celiac-spouse"'));
   assert.match(edge, /childrenAges\.length!==children/);
