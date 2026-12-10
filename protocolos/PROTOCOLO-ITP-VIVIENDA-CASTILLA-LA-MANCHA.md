@@ -70,7 +70,7 @@ La consulta 138/2026 aclara que la mera titularidad previa no basta: debe analiz
 
 El artículo 19.2 establece tipos del 5 %, 4 % y 3 % para primera vivienda habitual en municipios de zonas de riesgo, intensa y extrema despoblación, respectivamente, según los artículos 12 y 13 de la Ley 2/2021 y el Decreto 108/2021.
 
-**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo).
+**Estado de implementación:** pendiente de integrar y contrastar la clasificación municipal oficial vigente para las cinco provincias (Albacete, Ciudad Real, Cuenca, Guadalajara y Toledo). El formulario exige confirmar que el municipio no está incluido en esas zonas antes de aplicar un tipo reducido no rural; si el usuario indica que sí está incluido o no puede verificarlo, el servidor deriva el caso a revisión.
 
 Referencias de trabajo localizadas en el Portal Tributario JCCM:
 - Albacete, relación provincial 2025: https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20260331/ab-renta-2025_1.pdf
