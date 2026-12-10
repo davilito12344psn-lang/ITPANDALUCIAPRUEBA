@@ -83,7 +83,7 @@ Deno.test("Cantabria ISD: grupos IV no reciben bonificación autonómica", () =>
 
 Deno.test("Cantabria ISD: bloquea reducciones especiales y hechos complejos", () => {
   for (const flags of [
-    { hasSpecialReduction: true },
+    { hasUnsupportedSpecialReduction: true },
     { hasAccumulatedDonationOrInheritance: true },
     { hasUsufructOrBareOwnership: true },
     { nonResidentOrMultiRegion: true },
