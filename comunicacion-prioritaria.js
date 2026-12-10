@@ -142,14 +142,14 @@
     panel.hidden=!(isAdminAccount||isProfessional||isPremium);
     if(panel.hidden)return;
     $("#priority-new-panel").hidden=!(isAdmin||isProfessional||isPremium);
-    $("#priority-create-form").addEventListener("submit",createConversation);
-    $("#priority-refresh").addEventListener("click",refresh);
-    $("#priority-filter").addEventListener("change",refresh);
+    $("#priority-create-form").onsubmit=createConversation;
+    $("#priority-refresh").onclick=refresh;
+    $("#priority-filter").onchange=refresh;
     if(isAdmin)await loadProfessionals();
     await refresh();
   }
-  let started=false,initialized=false;
-  async function start(){if(started||initialized)return;started=true;try{await initialize();initialized=true;}catch(e){console.error("Canal prioritario:",e);}finally{started=false;}}
+  let started=false;
+  async function start(){if(started)return;started=true;try{await initialize();}catch(e){console.error("Canal prioritario:",e);}finally{started=false;}}
   window.addEventListener("itprf-auth-ready",start);
   window.addEventListener("itprf-auth-initialized",start);
   window.addEventListener("itprf-case-workspace-ready",start);
