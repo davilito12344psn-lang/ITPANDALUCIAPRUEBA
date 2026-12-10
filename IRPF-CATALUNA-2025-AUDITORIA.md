@@ -86,5 +86,7 @@ Los importes generados por cooperativas con derecho a ejercicios siguientes se i
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con la escala nueva del Decreto-ley 5/2025, vigente desde 1-1-2025.
 - Mínimo personal 5.550 €: correcto para el supuesto básico y coincide con el art. 611-2 del Código tributario de Cataluña.
 - Deducciones autonómicas: 0 de 13 implementadas en Básica y Premium.
-- No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+
+No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
