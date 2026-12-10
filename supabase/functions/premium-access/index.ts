@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
       p_service_key: serviceKey,
       p_action: action,
     });
-    return !error && data === true && !suspended;
+    return !error && data === true && !suspended && (!isAdminAccount || adminMfaVerified);
   };
   const [premium, autonomo, professional, gestoria, particular, immigration, inheritance, itp, agrarian, priority] = await Promise.all([
     checkService("advanced_irpf"),
@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
     professional,
     gestoria,
     particular,
-    services: { immigration, inheritance, itp, agrarian, priority },
+    services: { autonomo_tax_models: autonomo, corporate_tax_tools: professional, advanced_irpf: premium, agrarian_tools: agrarian, immigration_casework: immigration, inheritance_tools: inheritance, itp_tools: itp, priority_support: priority, client_case_management: gestoria },
     admin: isAdminAccount && adminMfaVerified && !suspended,
     creator: isCreator,
     suspended,
