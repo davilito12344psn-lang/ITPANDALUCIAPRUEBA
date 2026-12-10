@@ -465,3 +465,34 @@ No se han modificado motores, formularios, datos, configuración ni funciones de
 ## 26. Control adicional de tipos transitorios del ejercicio 2026
 
 La revisión normativa confirma que el 23 % para entidades que cumplen el artículo 101 y el 19/21 % de microempresas para períodos iniciados en 2026 tienen fundamento en las disposiciones transitorias aplicables. No se clasifica como defecto la cifra 23 % de la opción «reducida dimensión» para el ejercicio 2026 declarado por la página. La advertencia relevante es que estas cifras son específicas del ejercicio: no deben reutilizarse en ejercicios posteriores sin una versión normativa y un selector de ejercicio actualizado. La interfaz actual se presenta expresamente como «períodos iniciados en 2026».
+
+
+## 27. Sexta fase — exenciones y reglas de imputación temporal
+
+### SOC-030 — «Rentas exentas» se trata como disminución manual sin expediente de elegibilidad
+- Severidad: ALTA si se utiliza para dividendos, plusvalías de participaciones o rentas de establecimientos permanentes; MEDIA en los demás casos.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts).
+- Evidencia: el formulario permite introducir un único importe de «Rentas exentas / ajustes que disminuyen». El cliente lo envía como `exemptIncome` y el backend lo resta íntegramente de la base previa. No se solicita origen de la renta, porcentaje de participación, período de tenencia, residencia y tributación de la participada, naturaleza de la renta, gastos de gestión, pérdidas previas ni condición del establecimiento permanente.
+- Norma: arts. 21 y 22 LIS. La exención de dividendos y rentas por transmisión de participaciones requiere, entre otros requisitos, participación mínima del 5 % y período de tenencia de un año (con las reglas legales específicas); con carácter general la exención se reduce por el 5 % de gastos de gestión, salvo excepciones. El art. 22 establece requisitos propios para establecimientos permanentes en el extranjero y reglas específicas para rentas negativas y cese.
+- Impacto: una cifra introducida como «renta exenta» puede reducir la base sin acreditar que la renta esté comprendida en los artículos 21/22 ni calcular el ajuste correcto. El campo también puede incluir otros ajustes legales, por lo que su semántica actual es demasiado amplia.
+- Acción segura: renombrar a «Disminuciones extracontables previamente calculadas y justificadas» y advertir expresamente que no determina exenciones. Para automatizar, crear subtipos separados (dividendos, transmisión de participaciones, EP extranjero y otros), con datos de elegibilidad, cálculo del porcentaje exento, gastos asociados, límites, pérdidas y trazabilidad documental.
+- Pruebas: participación del 4,99 % y 5 %; tenencia inferior/igual/superior a un año; participada residente/no residente; requisito de tributación mínima extranjera y excepciones; gasto de gestión del 5 %; transmisión con pérdidas; EP extranjero con impuesto nominal inferior/igual/superior al 10 %; cese y recuperación de rentas negativas.
+- Fuente: arts. 21 y 22 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-031 — No hay control de imputación temporal, ingresos/gastos de ejercicios anteriores ni reversiones
+- Severidad: ALTA en contribuyentes con operaciones a plazo, errores de ejercicios anteriores, deterioros revertidos o cambios contables; MEDIA como limitación general.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: el motor parte del resultado contable y permite introducir «otros aumentos», «otras disminuciones» y ajustes agregados de amortización/provisiones. No recoge período de devengo, período contable, período fiscal correcto, fecha de exigibilidad de cobros, autorización administrativa para criterios alternativos, ajuste de reservas, reversiones ni trazabilidad del ajuste por ejercicio.
+- Norma: art. 11 LIS: regla general de devengo contable; reglas de imputación de ingresos/gastos contabilizados en período distinto; operaciones a plazo o precio aplazado; reversión de gastos no deducibles; reversión de deterioros fiscalmente deducibles y otras reglas específicas.
+- Impacto: no se puede comprobar que el ajuste se integre en el período correcto ni evitar duplicar una renta/gasto en el ejercicio original y en el de contabilización o reversión. Un importe agregado puede ser matemáticamente correcto pero fiscalmente imputado al ejercicio incorrecto.
+- Acción segura: mantener los ajustes agregados solo como datos previamente determinados; incorporar un registro por ajuste con ejercicio de devengo, ejercicio contable, ejercicio fiscal, importe, fundamento legal, saldo pendiente, reversión y referencia documental. Alertar sobre operaciones a plazo y errores de ejercicios anteriores, con derivación a revisión.
+- Pruebas: gasto contabilizado tardíamente sin menor tributación; ingreso contabilizado anticipadamente; cambio de criterio contable con reservas; operación a plazo superior a un año; cobro anticipado/endoso; reversión de gasto no deducible; reversión de deterioro deducido; ajustes temporarios con saldo pendiente y reversiones parciales.
+- Fuente: art. 11 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+## 28. Estado de la sexta fase
+
+Se confirma que el motor no determina por sí mismo la exención de rentas de los artículos 21 y 22 ni la imputación temporal del artículo 11. Los importes se aceptan como ajustes introducidos por el usuario y se incorporan aritméticamente. Esto debe presentarse como una limitación de alcance y no como una validación fiscal automática.
+
+No se han modificado los cálculos, formularios ni funciones desplegadas. Se ha realizado revisión estática de los archivos de `main` y contraste normativo. No se ha ejecutado compilación Deno, integración ni prueba de navegador.
