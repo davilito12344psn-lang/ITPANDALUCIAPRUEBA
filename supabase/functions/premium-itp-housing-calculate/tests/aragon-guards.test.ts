@@ -294,7 +294,7 @@ Deno.test("Aragón transmite al servidor todos los campos específicos del simul
     assert(ui.includes(`id="${elementId}"`), `La interfaz debe conservar el campo ${elementId}.`);
     assert(client.includes(`${payloadKey}:`) && client.includes(`"${elementId}"`),
       `El cliente debe enviar ${payloadKey} desde ${elementId} al servidor.`);
-    assert(source.includes(`${payloadKey}=x.${payloadKey}`),
-      `El servidor debe leer el campo ${payloadKey} recibido.`);
+    assert(source.includes(`${payloadKey}=`) && source.includes(`x.${payloadKey}`),
+      `El servidor debe leer el campo ${payloadKey} recibido, incluso cuando lo normaliza.`);
   }
 });
