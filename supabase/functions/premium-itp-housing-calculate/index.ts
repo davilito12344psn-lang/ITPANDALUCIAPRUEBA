@@ -108,6 +108,8 @@ function calc(x:Record<string,unknown>){
     const reduced=asturiasValue<=150000?.04:.06;
     tax=base*reduced;
     reason="Tipo reducido asturiano del "+(reduced*100)+" %: vivienda habitual, ocupación efectiva en seis meses y permanencia mínima de tres años; colectivo o concejo oficialmente acreditado conforme al art. 32 bis.";
+  }else if(asturiasVpoEligible){
+    reason+=". No se aplica el tipo del 3 % del artículo 27: debe tratarse de una segunda o ulterior transmisión de vivienda protegida que conserve su calificación y precio máximo, ser vivienda habitual, no superar el adquirente la titularidad de una vivienda y cumplirse los plazos legales de ocupación y permanencia.";
   }else if(use==="habitual"&&(young||["family","singleParent","violence","rural"].includes(profile))){
     reason+=". No se aplica el tipo reducido: falta acreditar la edad, el título/certificado del colectivo o la clasificación oficial del concejo, que todos los adquirentes cumplan el supuesto y el compromiso de ocupación en seis meses y permanencia de tres años.";
   }
