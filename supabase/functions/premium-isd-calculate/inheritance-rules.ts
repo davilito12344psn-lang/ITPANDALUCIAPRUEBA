@@ -1,4 +1,4 @@
-import { divRound } from "./money.ts";
+import { divRound, tariff } from "./money.ts";
 
 
 export interface EstateAssetInput {
@@ -122,4 +122,41 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
   // the beneficiary's individual acquisition.
   const reduction = individual < statutoryReduction ? individual : statutoryReduction;
   return { mass, individual, reduction };
+}
+
+
+export function calculateInheritanceDistribution(
+  input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[] },
+) {
+  const allocations = validateBeneficiaryAllocation(input.beneficiaries);
+  let individual = 0n, reduction = 0n, taxable = 0n, gross = 0n, preBonus = 0n, due = 0n;
+  const results = allocations.map((beneficiary) => {
+    const acquisition = calculateInheritance({
+      ...input,
+      share: beneficiary.share,
+      group: beneficiary.group,
+    });
+    const taxablePart = acquisition.individual > acquisition.reduction
+      ? acquisition.individual - acquisition.reduction : 0n;
+    const grossPart = tariff(taxablePart);
+    const coefficientTenths = beneficiary.group === "I" || beneficiary.group === "II"
+      ? 10n : beneficiary.group === "III" ? 15n : 19n;
+    const preBonusPart = divRound(grossPart * coefficientTenths, 10n);
+    const bonus = beneficiary.group === "I" || beneficiary.group === "II" ? 99 : 0;
+    const duePart = bonus === 99 ? divRound(preBonusPart, 100n) : preBonusPart;
+    individual += acquisition.individual;
+    reduction += acquisition.reduction;
+    taxable += taxablePart;
+    gross += grossPart;
+    preBonus += preBonusPart;
+    due += duePart;
+    return {
+      name: beneficiary.name, group: beneficiary.group, share: beneficiary.share,
+      individual: acquisition.individual, reduction: acquisition.reduction,
+      taxable: taxablePart, gross: grossPart,
+      coefficient: Number(coefficientTenths) / 10,
+      preBonus: preBonusPart, bonus, due: duePart,
+    };
+  });
+  return { mass: input.assets, individual, reduction, taxable, gross, preBonus, due, beneficiaries: results };
 }
