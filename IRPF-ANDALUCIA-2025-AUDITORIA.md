@@ -312,3 +312,8 @@ La casilla total 0564 continúa sin generarse automáticamente: el formulario of
 El supuesto general de la deducción por ayuda doméstica también comprende a la persona titular del hogar familiar que sea madre/padre de hijos con derecho al mínimo por descendientes y obtenga rendimientos del trabajo o actividades económicas, sin exigir cónyuge o pareja. La interfaz y el motor incorporan ahora una vía expresa para progenitores sin cónyuge/pareja inscrita; se mantiene la vía de pareja (ambos deben obtener rendimientos) y la vía por edad ≥75 años de cualquiera de los miembros inscritos. El motor sigue limitado a contribuyentes de 18–64 años, por lo que no cubre al titular de 75 años o más cuando no existe cónyuge/pareja mayor de 75.
 
 Fuente AEAT, Manual Renta 2025, «Por ayuda doméstica»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-andalucia/ayuda-domestica.html
+
+
+### Datos auxiliares y control de duplicados en anexos
+
+El resultado Premium muestra ahora el número total de personas celíacas del núcleo familiar como dato auxiliar para cumplimentar las casillas dinámicas A/B de Renta WEB, además del importe en la casilla 1476 y el identificador médico 2244. También informa del número de entidades de inversión andaluza y prestadores deportivos declarados. Para evitar filas duplicadas en los anexos, se exige un único registro por NIF: las inversiones de una misma entidad deben sumarse en una fila del Anexo B.11 y los pagos a un mismo prestador deben agregarse en una fila del Anexo B.14.
