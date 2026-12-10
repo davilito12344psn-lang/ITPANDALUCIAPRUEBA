@@ -115,8 +115,9 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
 
 
 Deno.test("Asturias: elegibilidad personal del artículo 32 bis se evalúa sin exigir segunda transmisión", () => {
-  const youngMatch = source.match(/const young=(.*);/);
-  const eligibleMatch = source.match(/const eligible=(.*);/);
+  const asturiasSource = source.slice(source.indexOf('case "asturias":'));
+  const youngMatch = asturiasSource.match(/const young=(.*);/);
+  const eligibleMatch = asturiasSource.match(/const eligible=(.*);/);
   assert(youngMatch, "Debe existir la comprobación de edad de jóvenes hasta 35 años.");
   assert(eligibleMatch, "Debe existir la expresión central de elegibilidad del artículo 32 bis.");
   const evaluate = new Function(
