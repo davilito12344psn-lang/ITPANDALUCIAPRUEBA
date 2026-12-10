@@ -149,7 +149,7 @@ La tabla actual del motor únicamente usa 5.790 € para el supuesto simple de e
 
 ## C. Riesgos de implementación detectados
 
-1. El motor actual rechaza descendientes, ascendientes y discapacidad; por ello no puede calcular con rigor deducciones familiares, educativas, discapacidad, monoparentalidad, familia numerosa o celiaquía.
+1. El motor Premium admite ahora descendientes simples en Andalucía 2025, sin discapacidad, con derecho íntegro al mínimo y sin prorrateo. Sigue bloqueando ascendientes y descendientes con discapacidad; las deducciones familiares se limitan a los supuestos expresamente capturados.
 2. El motor actual no solicita bases imponibles general/ahorro, importes de alquiler, inversión en vivienda, gastos educativos, cotizaciones de empleado de hogar, inversión societaria, honorarios jurídicos, donativos ecológicos, cuotas deportivas, gastos veterinarios ni certificados/requisitos. No puede calcular las 17 deducciones con los campos existentes.
 3. Los límites de base imponible general + ahorro deben contrastarse con las casillas oficiales 0435 + 0460 del ejercicio, no con el salario bruto. En el módulo restringido de nómina única, sin ahorro ni otras rentas, la base imponible general equivale al rendimiento neto reducido del trabajo (variable taxable), porque la reducción del artículo 20 LIRPF se aplica al rendimiento de trabajo antes de integrarlo en la base imponible (arts. 15 y 20 LIRPF).
 4. Deben programarse incompatibilidades y prorrateos explícitos; no basta con sumar importes.
@@ -218,7 +218,7 @@ Fuente de bases imponibles: Orden HAC/277/2026, Anexo I, sección H (casillas 04
 - Deducción autonómica: 150 € desde el 33% reconocido, con base imponible general + ahorro máxima de 25.000 € en individual; casilla 0856.
 - Mínimo estatal por discapacidad del contribuyente: 3.000 € entre 33% y menos del 65%; 9.000 € desde el 65%; incremento de 3.000 € por gastos de asistencia si hay ayuda de terceras personas, movilidad reducida o grado igual/superior al 65%.
 - Mínimo autonómico andaluz: 3.130 € entre 33% y menos del 65%; 9.390 € desde el 65%; incremento de 3.130 € por asistencia/movilidad o grado igual/superior al 65%.
-- En el motor Premium, el grado 65% o superior activa automáticamente el incremento por asistencia; para 33–64% se exige confirmación separada de ayuda/movilidad. Se bloquea el supuesto fuera de Andalucía y no se aplican mínimos familiares de descendientes/ascendientes.
+- En el motor Premium, el grado 65% o superior activa automáticamente el incremento por asistencia; para 33–64% se exige confirmación separada de ayuda/movilidad. Se bloquea el supuesto fuera de Andalucía. Los mínimos por descendientes simples se calculan en su módulo específico; no se aplican mínimos por ascendientes ni discapacidad de descendientes.
 - No se automatizan equivalencias especiales por incapacidades judiciales declaradas antes de 1-1-2022 ni otros supuestos de acreditación no cubiertos por el selector.
 
 Fuentes AEAT 2025:
@@ -254,3 +254,7 @@ Mínimos por descendientes soportados solo en Andalucía 2025:
 - Estatal: 2.400 € primer descendiente, 2.700 € segundo, 4.000 € tercero, 4.500 € cuarto y siguientes; incremento de 2.800 € por cada descendiente menor de 3 años.
 - Autonómico andaluz: 2.510 €, 2.820 €, 4.170 € y 4.700 € respectivamente; incremento de 2.920 € por cada descendiente menor de 3 años.
 - Alcance restringido: edades 0–24 a 31 de diciembre, ordenadas de mayor a menor; convivencia/dependencia y límites de rentas/declaración confirmados; ausencia de discapacidad; derecho íntegro al mínimo, sin prorrateo con otro contribuyente. No se admiten ascendientes ni descendientes con discapacidad en esta versión.
+
+### Celiaquía: captura y acreditación
+
+La rama Premium calcula 100 € por cada persona diagnosticada incluida entre el contribuyente, cónyuge/pareja de hecho inscrita y descendientes que generan mínimo. El usuario debe indicar si incluye al cónyuge en el recuento y confirmar que todos los diagnósticos son definitivos, están acreditados por informe médico oficial y corresponden al mismo profesional identificable. Se exige el CNP/número de colegiado del profesional (casilla adicional 2244); el importe se devuelve en la casilla 1476. El recuento no puede superar el contribuyente + cónyuge expresamente incluido + descendientes con derecho al mínimo. No se admiten ascendientes ni diagnósticos de otros familiares en esta versión.
