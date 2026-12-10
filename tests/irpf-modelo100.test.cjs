@@ -1105,3 +1105,13 @@ test("Andalucía: ayuda doméstica admite progenitor sin cónyuge con descendien
   assert.match(client, /andaluciaDomesticSingleParentWork: \$\("andalucia-domestic-single-parent-work"\)/);
   assert.match(html, /No tengo cónyuge ni pareja inscrita; soy progenitor/);
 });
+
+test("Aragón: el resultado incluye número de dependientes y titulares para la casilla 0869", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /aragon_0869_personas_dependientes_del_titular/);
+  assert.match(edge, /aragon_0869_contribuyentes_con_derecho/);
+  assert.match(edge, /modelo100Boxes,modelo100AdditionalData,modelo100AuxiliaryData/);
+  assert.match(client, /Datos adicionales de anexos del Modelo 100/);
+  assert.match(client, /Datos estructurados para Renta WEB/);
+});
