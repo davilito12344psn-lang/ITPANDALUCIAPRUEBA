@@ -150,7 +150,7 @@ Deno.test("Castilla-La Mancha: tipos reducidos 2026 y requisitos de cada supuest
 
 Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se exigen en el servidor", () => {
   assert(engine.includes("clmNoPriorHabitualHome") && engine.includes("clmResidenceCommitment"), "Deben confirmarse primera vivienda habitual y compromiso de ocupación/permanencia.");
-  assert(engine.includes("clmAnnexesIncluded") && client.includes("clmAnnexesIncluded:") && html.includes('id="house-premium-clm-annexes-included"'), "Las operaciones con anejos deben derivarse a revisión hasta separar correctamente sus bases y tipos.");
+  assert(engine.includes("clmAnnexesStatus") && client.includes("clmAnnexesStatus:") && html.includes('id="house-premium-clm-annexes-status"'), "Las operaciones con anejos o sin declaración expresa deben derivarse a revisión hasta separar correctamente sus bases y tipos.");
   assert(engine.includes("if(age>0&&age<36&&clmAllBuyersUnder36)"), "El 3 % debe aplicarse cuando todos los adquirentes sean menores de 36, aunque se haya seleccionado otra circunstancia personal.");
   assert(engine.includes('&&firstHome&&clmNoPriorHabitualHome&&clmResidenceCommitment&&'), "Los requisitos de primera vivienda y residencia deben cumplirse conjuntamente.");
   assert(engine.includes("clmAllBuyersPersonalBenefit") && engine.includes("clmAllBuyersUnder36"), "Los beneficios personales requieren confirmación para todos los compradores.");
