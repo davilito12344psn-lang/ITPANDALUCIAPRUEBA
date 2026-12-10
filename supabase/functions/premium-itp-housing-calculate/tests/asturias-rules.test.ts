@@ -113,6 +113,7 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
   assert(client.includes('asturiasAnnexes: $("house-premium-asturias-annexes").value || "unknown"'));
   assert(client.includes('asturiasSpecialOperation: $("house-premium-asturias-special-operation").checked === true'));
   assert(progressive.includes('asturias:["house-asturias-","house-premium-asturias-"]'));
+  assert(progressive.includes('asturias:["none","under36","family","singleParent","violence","rural"]'), "Asturias debe ofrecer una única opción de edad menor de 36 años, sin duplicarla con el perfil genérico menor de 35.");
 });
 
 
