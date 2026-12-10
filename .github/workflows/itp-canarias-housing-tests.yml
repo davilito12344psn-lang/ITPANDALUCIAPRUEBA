@@ -1,6 +1,7 @@
 name: ITP vivienda Canarias - pruebas autonómicas
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/canarias-itp-vivienda-protocol
