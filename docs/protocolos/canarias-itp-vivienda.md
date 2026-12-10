@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.28 — workflows migrados a CodeQL v4 y Node 24; 44 pruebas
+**Versión:** 1.29 — CI #257 verde tras optimizar la comprobación de edad del art. 35
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #250 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `9c0a36c726673d6f35b6ee5f0873bad76dca2469`. CodeQL v4 #60 está en curso. Se añadió después una aserción estática para fijar las versiones de las acciones, pendiente de nueva ejecución de pruebas. La validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 sigue en curso. La validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -537,3 +537,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - GitHub Actions run **#250**: TypeScript correcto y **44 pruebas superadas, 0 fallidas** en el commit `9c0a36c726673d6f35b6ee5f0873bad76dca2469`.
 - CodeQL run **#60** está analizando con v4; pendiente su conclusión.
 - Se añade una aserción estática para evitar volver a v3/checkout v4; requiere ejecución CI posterior.
+
+
+### Optimización de comprobación de edad para el art. 35 — 10/12/2026
+- Si el adquirente tiene más de 40 años, la bonificación del 20 % por la vía de edad ya no es posible; el simulador deja de exigir las bases general y del ahorro que no pueden cambiar ese resultado.
+- Con 40 años o menos, y si no prevalece otro beneficio o la base general ya supera el límite, se siguen exigiendo ambas bases de IRPF del conjunto de adquirentes.
+- Se pasa la edad al control previo y se añaden regresiones para 40 y 41 años.
+- GitHub Actions **#257**: TypeScript correcto y **44 pruebas superadas, 0 fallidas** en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48509208497
+- CodeQL v4 **#66** sigue en curso sobre el mismo commit.
