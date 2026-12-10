@@ -226,7 +226,7 @@ Fuente: AEAT, Manual práctico de Renta 2025, apartado «Por adquisición o reha
 
 ### Suite automatizada
 
-La suite CI de la rama contiene 50 pruebas y la última ejecución finalizó con 50 correctas y 0 fallos en Node 22, incluidas las regresiones de escala y mínimos de Asturias e Illes Balears. Incluye las once deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
+La suite CI de la rama contiene 51 pruebas; la última ejecución CI finalizó con 51 correctas y 0 fallos en Node 22.. Incluye las once deducciones aragonesas implementadas en Premium, los topes de vivienda rural, economía social, vivienda protegida y entidades nuevas, la permanencia en asentamientos Rango X, el cuidado de dependientes, el nacimiento en municipio pequeño y los datos de los anexos B.11/B.12.
 
 ### Sexta deducción implementada: inversión en entidades de economía social
 
