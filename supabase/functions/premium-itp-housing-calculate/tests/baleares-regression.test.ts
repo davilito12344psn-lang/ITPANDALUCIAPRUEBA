@@ -39,3 +39,7 @@ Deno.test("Baleares: VPL y VPO se distinguen y no se presume una exención TPO",
   assert(html.includes("VPL no es lo mismo que VPO"), "La interfaz debe distinguir vivienda de precio limitado y vivienda de protección oficial.");
   assert(html.includes("no acredita por sí solo una exención de TPO en una reventa"), "La interfaz no debe aplicar una exención automática de VPO a una reventa.");
 });
+Deno.test("Baleares: la categoría especial se aplica solo a familias monoparentales", () => {
+  assert(html.includes("familia monoparental de categoría especial"), "La casilla debe identificar únicamente la categoría monoparental especial.");
+  assert(html.includes("Las familias numerosas utilizan el límite específico del concepto TP7"), "La interfaz debe distinguir TP7 de TP8.");
+});
