@@ -594,3 +594,20 @@ La validación de la carga se ha separado en `premium-ajd-calculate/validation.t
 - No hay todavía formulario/pantalla Premium que recoja todos los datos y llame a este endpoint.
 - No se ha desplegado la función en Supabase.
 - Falta revisar jurídicamente el límite de 300.000 € en algunos regímenes empresariales y el tratamiento especial municipal.
+
+## 34. Corrección de la validación rural en ITP vivienda Premium (10/12/2026)
+
+La revisión de integración detectó que el protocolo describía la consulta del listado oficial, pero el código aún conservaba una casilla de autodeclaración del navegador y un bloqueo antiguo que impedía aplicar el tipo rural. Se ha corregido exclusivamente el flujo de Cantabria:
+
+- `premium-itp-housing-calculate/index.ts` importa `isCantabriaDepopulationMunicipality` desde `_shared/cantabria-depopulation.ts` y determina la elegibilidad con el municipio y la fecha de devengo recibidos.
+- Se elimina la confianza en `cantabriaRuralListed` enviado por el cliente y se retira la casilla de autodeclaración de la pantalla.
+- Se elimina el bloqueo heredado que rechazaba cualquier municipio rural antes de llegar al cálculo.
+- La nota de resultado solo advierte de falta de elegibilidad cuando el municipio no está incluido o la fecha no está cubierta.
+- El registro oficial rechaza fechas ISO inexistentes (por ejemplo, 31/02/2026), además de fechas anteriores a la vigencia de la Orden PRE/1/2025.
+- Se mantienen separados los 26 municipios de riesgo, los 13 de riesgo grave y los 2 de tratamiento especial. Tresviso y Valle de Villaverde no activan el beneficio automático hasta revisión jurídica.
+
+### Validación CI de la corrección
+- `Cantabria ITP vivienda Premium - validación`: **SUCCESS**, type-check y suite de regresión; ejecución `48484212342` (commit `530248d244920e24589e825d838c0e8527eda192`).
+- `Cantabria - listado oficial de despoblamiento`: **SUCCESS**, type-check y pruebas del registro, incluida la fecha de calendario inexistente; ejecución `48484218329` (commit `7a4ee925d97cbab471cdf3976fc1c570ea421302`).
+
+La PR **#62** permanece abierta y en borrador. GitHub informa actualmente de estado de integración `dirty` por cambios concurrentes en `main`; no se ha hecho rebase, merge ni despliegue. La Edge Function de producción no se ha modificado.
