@@ -1,32 +1,40 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co; img-src 'self' data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' https://cdn.jsdelivr.net 'sha256-cHl2XSuP5avozMUhhF8qRNyElqjaBldl+lWUKgCW2Qc='; connect-src 'self' https://mlfdqdroqtzptfjbgbjt.supabase.co wss://mlfdqdroqtzptfjbgbjt.supabase.co; upgrade-insecure-requests"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Calculadora orientativa del ITP de vivienda usada por comunidad autónoma y ciudad autónoma en España."><title>Calculadora ITP viviendas en España | ITPRF Andalucía</title><link rel="stylesheet" href="styles.css?v=20261210-guided-housing1"><style>
 .house-shell{max-width:920px;margin:28px auto 72px;color:#203746}
-.house-shell>h1{max-width:760px;font-size:clamp(2rem,4vw,2.7rem);line-height:1.12;letter-spacing:-.035em;margin:10px 0}
-.house-shell>p:not(.eyebrow){max-width:780px;color:#5a6c76;line-height:1.6}
-.house-steps{display:flex;align-items:center;gap:0;margin:26px 0 30px;padding:0;border-bottom:1px solid #dbe3e4}
-.house-step{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 12px 14px;color:#526773;text-decoration:none;font-size:.86rem;font-weight:700;border-bottom:3px solid transparent}
-.house-step b{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:#e8edf0;color:#365365}
-.house-step:first-child{border-color:#b88a43;color:#203746}.house-step:first-child b{background:#f1e4cb;color:#805b25}
-.house-panel{margin:18px 0;padding:clamp(20px,3vw,28px);border:1px solid transparent;border-radius:18px;box-shadow:none}
+.house-shell>h1{max-width:760px;font-size:clamp(2rem,4vw,2.7rem);line-height:1.12;letter-spacing:-.035em;margin:10px 0;color:#16384a}
+.house-shell>p:not(.eyebrow){max-width:780px;color:#526b78;line-height:1.6}
+.house-shell>.eyebrow{display:inline-flex;padding:7px 12px;border-radius:999px;background:#e4f4f3;color:#087e79;font-weight:800;letter-spacing:.07em}
+.house-steps{display:flex;align-items:center;gap:7px;margin:26px 0 30px;padding:8px;border:1px solid #dce8e9;border-radius:16px;background:linear-gradient(100deg,#edf7fa,#f3f0fc 55%,#fff5e8)}
+.house-step{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:9px 10px;color:#425c6b;text-decoration:none;font-size:.86rem;font-weight:750;border-radius:11px;transition:background .2s,color .2s}
+.house-step b{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:10px;background:#d7e9f1;color:#17627d}
+.house-step:nth-child(2) b{background:#ffead8;color:#a95320}.house-step:nth-child(3) b{background:#d9f1e8;color:#087a58}.house-step:nth-child(4) b{background:#e8e0f8;color:#6846a4}
+.house-step:first-child{background:#dff0f5;color:#164e66}
+.house-panel{margin:19px 0;padding:clamp(20px,3vw,28px);border:1px solid transparent;border-radius:18px;box-shadow:0 7px 22px #193c4b0d}
 .house-panel h2{margin:5px 0 10px;font-size:clamp(1.25rem,2.2vw,1.55rem);line-height:1.25;color:#1b394b}
 .house-panel>p{color:#566a75;line-height:1.55}
-#house-data{background:#f1f6f7;border-color:#dce7e9}#house-reduced{background:#faf6ee;border-color:#eadfc9}
-#house-free-result{background:#17394b;border-color:#17394b;color:#fff}#house-free-result h2,#house-free-result .house-section-kicker{color:#fff}#house-free-result p{color:#e1e9ec}#house-free-result strong{display:block;color:#f2d394;font-size:clamp(2.2rem,5vw,3rem);margin:12px 0}#house-free-result a{color:#f2d394}
-#modelo-600{background:#f5f6f4;border-color:#e1e6e2}#house-premium-panel{background:#fbf7ee;border-color:#dfc99e}
-.house-section-kicker{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:#986b2c;font-size:.73rem;font-weight:800;letter-spacing:.075em;text-transform:uppercase}
-.house-section-kicker b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eee1c8;color:#805b25;font-size:.85rem}
+#house-data{background:linear-gradient(135deg,#edf7fb 0%,#f7fbfc 75%);border-color:#c9e2ec;border-left:6px solid #2384a5}
+#house-reduced{background:linear-gradient(135deg,#fff3e7 0%,#fffaf4 78%);border-color:#f1d7bc;border-left:6px solid #e28a43}
+#house-free-result{background:linear-gradient(120deg,#123b50 0%,#145b62 100%);border-color:#176d70;color:#fff;box-shadow:0 12px 30px #123b5030}
+#house-free-result h2,#house-free-result .house-section-kicker{color:#fff}#house-free-result p{color:#e1f1ef}#house-free-result strong{display:block;color:#ffdc8a;font-size:clamp(2.2rem,5vw,3rem);margin:12px 0}#house-free-result a{color:#ffdc8a}
+#modelo-600{background:linear-gradient(135deg,#f1effb,#faf9ff);border-color:#ddd5f1;border-left:6px solid #8870c5}
+#house-premium-panel{background:linear-gradient(135deg,#fff4d8 0%,#fffaf0 55%,#f7efff 100%);border-color:#e8ce8e;border-left:6px solid #bd8a2c;box-shadow:0 9px 26px #8b682015}
+.house-section-kicker{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:#187c86;font-size:.73rem;font-weight:850;letter-spacing:.075em;text-transform:uppercase}
+#house-reduced .house-section-kicker{color:#b85f25}#house-free-result .house-section-kicker{color:#aee9d8}#modelo-600 .house-section-kicker{color:#7054aa}#house-premium-panel .house-section-kicker{color:#966719}
+.house-section-kicker b{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#d6edf2;color:#17627d;font-size:.85rem}
+#house-reduced .house-section-kicker b{background:#ffe0c5;color:#a95320}#house-free-result .house-section-kicker b{background:#d3f0e5;color:#087a58}#modelo-600 .house-section-kicker b{background:#e7e0f8;color:#6846a4}#house-premium-panel .house-section-kicker b{background:#f4dfaa;color:#805a17}
 .house-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
 .house-field{display:flex;flex-direction:column;gap:7px;min-width:0}.house-field label{font-size:.92rem;font-weight:700;line-height:1.35;color:#294351}
 .house-field small,.house-panel small{color:#637680;font-size:.81rem;line-height:1.45}
-.house-field input:not([type=checkbox]),.house-field select{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd7db;border-radius:9px;background:#fff;color:#203746;font:inherit}
-.house-field input:focus,.house-field select:focus{outline:3px solid #d8bd8b55;border-color:#b88a43}.house-field input[readonly]{background:#e8eff0;font-weight:700}
-.house-field label:has(input[type=checkbox]){display:block;padding:9px 11px;border:1px solid #d9e0df;border-radius:9px;background:#ffffffa8;font-weight:600}
-.house-field input[type=checkbox]{width:17px;height:17px;accent-color:#9c712f;vertical-align:middle;margin:0 7px 2px 0}
-#house-andalucia-free-fields{padding:14px;border:1px solid #e6d6b7;border-radius:12px;background:#fffaf0;gap:11px}
-.house-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.house-actions .btn{min-height:44px;padding:10px 18px;border-radius:9px}
-.house-note{padding:13px 16px;border-left:3px solid #b88a43;background:#fff8ec;border-radius:8px;color:#5c4b31;line-height:1.5}
-.house-shell [hidden]{display:none!important}#house-premium-panel .house-grid{margin-top:16px}#house-premium-content{padding-top:12px}#house-premium-toggle{margin:8px 0}#house-premium-panel .house-result{margin-top:18px}#house-premium-panel .house-result strong{color:#f2d394}#modelo-600 .house-grid{margin-top:16px}
-@media(max-width:680px){.house-grid{grid-template-columns:1fr}.house-steps{gap:0}.house-step{flex-direction:column;align-items:flex-start;gap:6px;padding:0 6px 12px;font-size:.74rem}.house-shell{margin-top:18px}}
+.house-field input:not([type=checkbox]),.house-field select{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid #c5d5dc;border-radius:10px;background:#fff;color:#203746;font:inherit;box-shadow:0 1px 2px #1c3b4b0a}
+.house-field input:focus,.house-field select:focus{outline:3px solid #53b8c533;border-color:#2384a5}.house-field input[readonly]{background:#e1eef2;font-weight:750;border-color:#b9d5df}
+.house-field label:has(input[type=checkbox]){display:block;padding:10px 12px;border:1px solid #d9e0df;border-radius:10px;background:#ffffffc9;font-weight:600}
+.house-field input[type=checkbox]{width:17px;height:17px;accent-color:#168b82;vertical-align:middle;margin:0 7px 2px 0}
+#house-andalucia-free-fields{padding:14px;border:1px solid #efcfaa;border-radius:13px;background:#fff8ee;gap:11px}
+.house-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.house-actions .btn{min-height:44px;padding:10px 18px;border-radius:10px}
+#house-premium-open-top{background:#7854a6;color:#fff;border-color:#7854a6}
+.house-note{padding:13px 16px;border-left:4px solid #d59a35;background:#fff6df;border-radius:8px;color:#5c4b31;line-height:1.5}
+.house-shell [hidden]{display:none!important}#house-premium-panel .house-grid{margin-top:16px}#house-premium-content{padding-top:12px}#house-premium-toggle{margin:8px 0}#house-premium-panel .house-result{margin-top:18px}#house-premium-panel .house-result strong{color:#a8791d}#modelo-600 .house-grid{margin-top:16px}
+@media(max-width:680px){.house-grid{grid-template-columns:1fr}.house-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.house-step{gap:7px;padding:8px;font-size:.78rem}.house-shell{margin-top:18px}}
 </style></head><body>
 <header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="index.html">Inicio</a><a href="modelos-online.html">Modelos online</a><a href="calculadora.html">ITP vehículos</a><a href="calculadora-itp-viviendas.html" aria-current="page">ITP vivienda</a><a href="irpf.html">IRPF · Modelo 100</a><a href="modelos-complementarios.html">Modelos complementarios</a><a href="servicios.html">Servicios</a><a href="tarifas.html">Tarifas</a><a href="cuenta.html">Mi cuenta</a></nav><button class="nav-menu-btn" type="button" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
 <main class="container house-shell"><p class="eyebrow">CATEGORÍA PROPIA · ITP VIVIENDA · ESPAÑA</p><h1>ITP de vivienda usada: calculadora gratuita y simulador Premium por territorio</h1><p>Elige la herramienta que necesitas. Puedes hacer una primera estimación gratis sin registrarte o acceder al simulador avanzado si tu cuenta tiene Premium activo.</p><div class="house-actions"><button class="btn btn-secondary" id="house-premium-open-top" type="button">Desplegar simulador Premium</button></div><p>Calcula el ITP de una vivienda usada. La estimación no incluye operaciones sujetas a IVA ni AJD.</p><nav class="house-steps" aria-label="Pasos de la calculadora"><a class="house-step" href="#house-data"><b>1</b><span>Datos de vivienda</span></a><a class="house-step" href="#house-reduced"><b>2</b><span>Comprador y beneficios</span></a><a class="house-step" href="#house-free-result"><b>3</b><span>Resultado</span></a><a class="house-step" href="#modelo-600"><b>4</b><span>Modelo 600 (opcional)</span></a></nav>
