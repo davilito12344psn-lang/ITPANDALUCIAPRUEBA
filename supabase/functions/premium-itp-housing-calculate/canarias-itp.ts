@@ -5,6 +5,7 @@ export interface CanariasHousingInput {
   profile: string;
   eligibleBuyerShare: number;
   canariasTpoConfirmed: boolean;
+  canariasPropertyScopeConfirmed: boolean;
   canariasAllBuyers: boolean;
   canariasNoHome: boolean;
   canariasPriorHomeSold: boolean;
