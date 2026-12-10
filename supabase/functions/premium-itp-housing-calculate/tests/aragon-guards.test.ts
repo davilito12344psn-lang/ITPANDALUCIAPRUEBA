@@ -259,6 +259,14 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
   assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
 });
 
+Deno.test("Aragón enlaza directamente la publicación oficial de la clasificación territorial 2025", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1465444240606"),
+    "La documentación territorial debe enlazar la Orden VFL/1310/2026 publicada en el BOA, no solo el portal general.");
+  assert(html.includes("clasificación oficial de asentamientos 2025"),
+    "El enlace debe identificar que la orden corresponde a la actualización 2025.");
+});
+
 Deno.test("Aragón ejecuta el bloqueo rural en servidor antes de calcular la bonificación", () => {
   const match = source.match(/if\(region==="aragon"&&aragonRuralSpecial\)throw new Error\((["'`])([\s\S]*?)\1\);/);
   assert(Boolean(match), "Debe existir una guarda ejecutable para el supuesto rural aragonés.");
