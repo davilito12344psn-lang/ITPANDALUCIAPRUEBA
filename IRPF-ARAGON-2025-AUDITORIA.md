@@ -33,7 +33,7 @@ Fuente AEAT, cuota íntegra autonómica y escala de Aragón: https://sede.agenci
 
 ### Mínimo personal y familiar
 
-Aragón no ha ejercido para 2025 competencias normativas para modificar las cuantías del mínimo personal y familiar. Se aplica el mínimo estatal tanto al gravamen estatal como al autonómico. Para el supuesto básico de 18–64 años, sin familiares ni discapacidad, son 5.550 €. La tabla común actual usa correctamente ese importe para Aragón. La implementación completa deberá añadir los incrementos estatales por edad, descendientes, ascendientes y discapacidad cuando se amplíe el motor.
+Aragón no ha ejercido para 2025 competencias normativas para modificar las cuantías del mínimo personal y familiar. Se aplica el mínimo estatal tanto al gravamen estatal como al autonómico. Para el supuesto básico de 18–64 años, sin familiares ni discapacidad, son 5.550 €. La tabla común usa correctamente ese importe para Aragón. El motor añade ya los incrementos estatales por edad en Aragón: 1.150 € cuando la edad es superior a 65 años y 1.400 € adicionales cuando es superior a 75 años. Los mínimos por descendientes, ascendientes y discapacidad siguen fuera del alcance aragonés; por eso el motor los bloquea en este territorio.
 
 Fuente AEAT, Manual Renta 2025, ejemplo de Aragón y mínimos: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf
 
