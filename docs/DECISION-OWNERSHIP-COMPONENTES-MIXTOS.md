@@ -122,6 +122,20 @@ Las funciones de renderizado pueden contener consultas y operaciones pertenecien
 - Modelos 111/115/180/190 son obligaciones de retenciones; 347 y 349 tienen obligaciones informativas distintas; 720 y 036 son procedimientos censales/informativos diferenciados.
 - `index.html` contiene un estimador gratuito de ITP de vehículos (`#home-itp-quick`, `#home-itp-calculate`) que pertenece a TAX-ITP-VEH. El slider, navegación, tarjetas y presentación general pertenecen al shell. No atribuir toda la página a ITP vehículos.
 
+
+## 3.11 Función Edge mixta admin-moderation
+
+La inspección de `supabase/functions/admin-moderation/index.ts` (290 líneas) muestra tres grupos de acciones bajo una misma puerta de autorización:
+
+| Acciones / bloque | Propietario funcional |
+|---|---|
+| Verificación de sesión, MFA AAL2, propietario/administrador y suspensión propia | PLAT-AUTH (control común de identidad/permiso) |
+| `list_users`, `suspend_user`, `lift_suspension`, `list_audit` | PLAT-ADMIN |
+| `get_storage_status`, `enable_versioning`, `list_versions`, `restore_file` | PLAT-DOC para el ciclo de vida y recuperación de archivos; PLAT-ADMIN para la interfaz/operación administrativa |
+| Escritura en `admin_moderation_audit` | PLAT-ADMIN como auditoría de moderación; no confundir con la telemetría general PLAT-AUDIT |
+
+La función no debe asignarse en bloque a PLAT-ADMIN. El futuro detector tendrá que reconocer los handlers por acción o clasificar el archivo como mixto y bloquearlo si no dispone de diffs/ownership suficientemente precisos.
+
 ## 4. Candidatos de código canónico
 
 | Código candidato | Dominio | Estado |
