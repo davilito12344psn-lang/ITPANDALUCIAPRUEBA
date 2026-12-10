@@ -22,14 +22,14 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 ## Estado a 10/12/2026
 
 - Protocolo: establecido.
-- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-031 (30 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
+- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-033 (31 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
 - Pruebas lógicas: 432 combinaciones del configurador ejecutadas sin excepciones.
 - Simulador: sumas base verificadas; defectos de validación confirmados.
 - CSP: hashes inline recalculados y sincronizados; script externo cubierto por `script-src 'self'`.
 - Accesibilidad: revisión estática realizada; pruebas reales pendientes.
 - Navegador/end-to-end: pendiente.
-- Correcciones funcionales y de precisión preparadas en rama aislada: EMP-001/006 (simulador), EMP-002/018 (matriz internacional y duplicidad), EMP-003 (RETA), EMP-014/015 (llamadas a la acción), EMP-019 (campos no aplicables), EMP-020/023 (apertura del centro e inscripción empresarial), EMP-024 (comunicación contractual), EMP-025 (desistimiento online), EMP-026 (consentimiento de cookies), EMP-028 (navegación accesible), EMP-029 (accesibilidad de comercio electrónico), EMP-030 (contraste visual), EMP-031 (foco visible), EMP-021 (excepciones fiscales), EMP-022 (recurso remoto) y EMP-032 (precisión IAE/036/840, plazo 347 y reglas de reserva/responsabilidad de SL con capital inferior a 3.000 €). La matriz internacional se actualiza al cambiar la selección e incluye Canarias, Ceuta y Melilla.
-- Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013, EMP-016 y EMP-032. La limitación EMP-017 se comunica en la interfaz; se retira la imagen remota del hero para reducir solicitudes a terceros, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027, la regla del 70 % al iniciar actividad, exclusiones de 347/390 y límites del modelo 131/método objetivo para 2026-2027, con fuentes AEAT y BOE.
+- Correcciones funcionales y de precisión preparadas en rama aislada: EMP-001/006 (simulador), EMP-002/018 (matriz internacional y duplicidad), EMP-003 (RETA), EMP-014/015 (llamadas a la acción), EMP-019 (campos no aplicables), EMP-020/023 (apertura del centro e inscripción empresarial), EMP-024 (comunicación contractual), EMP-025 (desistimiento online), EMP-026 (consentimiento de cookies), EMP-028 (navegación accesible), EMP-029 (accesibilidad de comercio electrónico), EMP-030 (contraste visual), EMP-031 (foco visible), EMP-021 (excepciones fiscales), EMP-022 (recurso remoto) y EMP-032 (precisión IAE/036/840, plazo 347 y reglas de reserva/responsabilidad de SL con capital inferior a 3.000 €) y EMP-033 (Ley 2/2026 de Gestión Ambiental de Andalucía: nueva licencia ambiental municipal). La matriz internacional se actualiza al cambiar la selección e incluye Canarias, Ceuta y Melilla.
+- Aclaraciones editoriales y nuevos ajustes funcionales en rama aislada: EMP-007 a EMP-013, EMP-016, EMP-032 y EMP-033. La limitación EMP-017 se comunica en la interfaz; se retira la imagen remota del hero para reducir solicitudes a terceros, sin fingir soporte para otras formas jurídicas. Se han afinado las novedades del modelo 130 de 2027, la regla del 70 % al iniciar actividad, exclusiones de 347/390 y límites del modelo 131/método objetivo para 2026-2027, con fuentes AEAT y BOE.
 - Pruebas lógicas de correcciones: ejecutadas con DOM simulado; pruebas de navegador pendientes.
 - Correcciones en `main`/producción: ninguna.
 - Dependencia externa alta EMP-027: política de privacidad y cookies globales incompletas mientras el formulario de contacto ya envía consultas; requiere auditoría global urgente.
@@ -37,7 +37,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 
 ## Siguiente fase
 
-1. Completar revisión jurídica de obligaciones locales y sectoriales según actividad y municipio, sin convertir la guía general en asesoramiento específico.
+1. Completar revisión jurídica de obligaciones locales y sectoriales según actividad y municipio, incluida la aplicación concreta de la Ley 2/2026 y su anexo I, sin convertir la guía general en asesoramiento específico.
 2. Ejecutar pruebas en navegador real: consola/red, teclado, lector de pantalla, móvil, zoom, impresión, validaciones y siete rutas internacionales.
 3. Revisar visualmente el diff y repetir regresión de scripts/CSP/IDs/enlaces tras los últimos cambios.
 4. Auditar globalmente la dependencia EMP-027 (privacidad/cookies y formulario de contacto) fuera de este alcance, antes de activar nuevas funciones de recogida de datos.
