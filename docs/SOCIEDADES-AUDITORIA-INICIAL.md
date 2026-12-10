@@ -360,3 +360,93 @@ Resultado: todos los casos locales anteriores pasaron. Esta ejecución no sustit
 3. El Modelo 202 40.3 depende de que el tipo de gravamen introducido sea el correcto para toda la base acumulada. En microempresas y situaciones con tipos múltiples, el campo plano es insuficiente.
 4. Antes de programar estas áreas se debe preparar un contrato de datos por concepto fiscal y una matriz de ejercicios; no se añadirán más campos genéricos que oculten la naturaleza legal de los importes.
 5. No se modifican funciones desplegadas ni se fusiona el PR. Los cambios futuros se harán en rama aislada y con pruebas Deno/Node, regresión y revisión de interfaz.
+
+
+## 22. Cuarta fase — amortizaciones, gastos, financiación y operaciones vinculadas
+
+### SOC-022 — Amortizaciones: el motor recibe ajustes agregados, no calcula la amortización fiscal
+- Severidad: ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: el formulario solo pide importes globales de diferencias de amortización positivas y negativas. No recoge ficha de cada elemento, coste amortizable, fecha de puesta en funcionamiento, vida útil, coeficiente de tablas, método, amortización contable acumulada, régimen de usado, intangible, leasing ni incentivos de libertad de amortización.
+- Norma: arts. 12 y 103 LIS; art. 102 para libertad de amortización de entidades de reducida dimensión; disposiciones adicionales 16.ª a 18.ª y transitorias que puedan resultar aplicables según inversión y ejercicio.
+- Impacto: el motor no puede determinar si la amortización contable es fiscalmente deducible ni calcular diferencias temporarias/reversiones. El usuario puede introducir una cifra incorrecta o duplicar ajustes sin que el sistema lo detecte.
+- Acción segura: conservar los campos como ajustes manuales ya calculados y etiquetarlos expresamente así; no presentarlos como cálculo de amortización. Para automatizar, crear un registro de inmovilizado por activo con trazabilidad de coste, fecha, afectación, categoría, método, coeficientes, incentivos y cuadro contable/fiscal anual.
+- Pruebas: alta/baja durante ejercicio; prorrateo temporal; activo no amortizable; amortización superior a tabla; libertad de amortización; ERD; elemento usado; leasing; reversión de diferencias temporarias.
+- Fuente: arts. 12, 102 y 103 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+### SOC-023 — Gastos no deducibles: campo único sin clasificación del artículo 15
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `premium-sociedades-calculate/index.ts`.
+- Evidencia: el formulario ofrece un importe global de «Gastos no deducibles / sanciones» que el servidor suma directamente a los aumentos extracontables. No se identifica clase de gasto ni se comprueba su tratamiento fiscal.
+- Norma: art. 15 LIS, además de reglas específicas como art. 15 bis y los requisitos de inscripción contable, justificación e imputación temporal del art. 11.
+- Impacto: no detecta gastos parcialmente deducibles, límites cuantitativos, gastos no deducibles específicos ni diferencias entre sanciones, donativos/liberalidades, retribución de fondos propios, impuesto sobre sociedades, atenciones a clientes u otros conceptos. Tampoco previene doble cómputo entre este campo y «otros aumentos».
+- Acción segura: indicar que el importe es un ajuste manual previamente calificado; añadir categorías y reglas solo tras construir un catálogo legal por ejercicio. Incorporar controles de duplicidad y soporte documental sin almacenar más datos personales de los necesarios.
+- Pruebas: cada letra del art. 15, atenciones a clientes con límite del 1 % INCN, sanciones, donativos, gastos contabilizados en ejercicios distintos y reversión de gastos no deducibles.
+- Fuente: art. 15 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+### SOC-024 — Deterioros y provisiones: tratamiento agregado insuficiente
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: existe un campo global «Provisiones y deterioros no deducibles» que se incorpora íntegramente como aumento. No hay clasificación por tipo de activo, crédito, riesgo, provisión o reversión, ni control de requisitos temporales y excepciones.
+- Norma: arts. 13 y 14 LIS; art. 104 para deterioro de créditos en entidades de reducida dimensión; art. 11.12 para determinadas dotaciones con reglas de integración temporal.
+- Impacto: el motor no distingue pérdidas por deterioro no deducibles de deterioros deducibles, provisiones deducibles, dotaciones pendientes de integración o reversiones de gastos que fueron fiscalmente no deducibles.
+- Acción segura: mantenerlo como dato manual ya calificado; separar deterioros de provisiones y dotaciones del art. 11.12; incorporar saldo pendiente por ejercicio de origen, integración y reversión. Bloquear conclusiones automáticas si faltan datos.
+- Pruebas: insolvencias con antigüedad y circunstancias del art. 13.1; créditos frente a vinculadas; deterioros de participaciones; provisiones de responsabilidades; garantías/reparaciones; reversión posterior; límite del 1 % del art. 104 y dotaciones del art. 11.12.
+- Fuente: arts. 11, 13, 14 y 104 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+### SOC-025 — Gastos financieros: no existe cálculo del límite del artículo 16
+- Severidad: ALTA.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: no existen entradas para gastos e ingresos financieros netos, beneficio operativo fiscal, gastos pendientes de deducir, capacidad no utilizada de los cinco ejercicios anteriores ni deuda de adquisición de participaciones. El motor tampoco practica el ajuste extracontable correspondiente.
+- Norma: art. 16 LIS: límite general del 30 % del beneficio operativo, deducibilidad mínima de 1 millón de euros, arrastre de gastos no deducidos y capacidad no utilizada durante los cinco ejercicios inmediatos y sucesivos; existen límites adicionales para deuda de adquisición de participaciones y reglas de grupo.
+- Impacto: si el contribuyente tiene gastos financieros netos sujetos a limitación, la base imponible calculada puede quedar reducida en exceso al no incorporar el ajuste positivo necesario. La ausencia puede ser material.
+- Acción segura: bloquear o derivar a revisión cuando se declaren gastos financieros netos relevantes y no se haya verificado el art. 16. Desarrollar un módulo separado con cálculo de beneficio operativo, umbral mínimo, arrastres por año, regla de adquisición y tratamiento de grupo.
+- Pruebas: beneficio operativo positivo/cero/negativo; gastos netos inferiores/superiores a 1 millón; límite 30 %; capacidad no usada; arrastres antiguos; adquisición de participaciones; grupo fiscal; período inferior al año y entidades excluidas.
+- Fuente: art. 16 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+### SOC-026 — Operaciones vinculadas: no se solicita ni se ajusta valor de mercado
+- Severidad: ALTA.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: no existe apartado para identificar partes vinculadas, tipo de relación, operaciones, contraprestación, método de valoración, comparables, ajuste secundario o documentación. El motor acepta los resultados contables y ajustes introducidos sin evaluar operaciones vinculadas.
+- Norma: art. 18 LIS y obligaciones de documentación y valoración a valor de mercado; deben revisarse las excepciones y simplificaciones reglamentarias aplicables a cada operación y contribuyente.
+- Impacto: rentas y gastos contabilizados a valores distintos del valor de mercado pueden distorsionar la base imponible; también existe riesgo de incumplimiento de obligaciones de documentación e información.
+- Acción segura: incorporar un cuestionario de detección de vinculación y operaciones, no una validación automática indiscriminada. Si hay operaciones vinculadas, solicitar revisión de valoración, método, documentación y obligaciones informativas; enlazar con el modelo 232 cuando proceda.
+- Pruebas: socio con participación relevante; administradores; familiares; entidades del mismo grupo; operaciones transfronterizas; servicios intragrupo; préstamos; alquileres; operaciones excluidas de documentación y umbrales.
+- Fuente: art. 18 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+### SOC-027 — Reserva de nivelación del artículo 105 no contemplada
+- Severidad: MEDIA-ALTA.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: formulario y backend Premium del Modelo 200.
+- Evidencia: el simulador recoge reserva de capitalización y BIN, pero no dispone de campo, saldo pendiente ni cálculo de reserva de nivelación.
+- Norma: art. 105 LIS: entidades que cumplan art. 101 y apliquen el tipo previsto en el primer párrafo del art. 29.1 pueden minorar hasta el 10 % de la base imponible positiva, con máximo de 1 millón de euros y prorrateo de ese máximo en períodos inferiores al año. La minoración se adiciona en los cinco ejercicios inmediatos y sucesivos conforme se generen bases negativas, y el resto al concluir el plazo; exige reserva indisponible y tiene reglas de incompatibilidad y regularización.
+- Impacto: las entidades de reducida dimensión que puedan aplicar el incentivo no pueden simular correctamente la base imponible ni controlar las adiciones futuras y posibles regularizaciones.
+- Acción segura: no confundirla con la reserva de capitalización ni con BIN. Crear un módulo separado de saldos por ejercicio, minoración aplicada, base negativa absorbida, adición obligatoria al quinto año, dotación y disponibilidad de la reserva. Aplicar las condiciones del art. 101, incluida la exclusión de entidades patrimoniales y las reglas de cifra de negocios de grupo.
+- Pruebas: 10 % de base positiva; máximo de 1 millón; período corto; generación de BIN en años 1–5; ausencia de BIN y adición al final del plazo; insuficiencia de resultados para dotar reserva; incompatibilidades y regularización por incumplimiento.
+- Fuente: arts. 101 y 105 LIS, BOE consolidado: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+## 23. Control de coherencia del Modelo 202 en la rama principal
+
+### SOC-028 — Modalidad 40.3: no se exige acreditar la opción voluntaria con INCN exactamente igual a 6 millones
+- Severidad: MEDIA.
+- Estado: CONFIRMADA en el código de `main` revisado en esta fase.
+- Componente: `supabase/functions/premium-modelo202-calculate/index.ts`.
+- Evidencia: el endpoint exige `opted403 === true` únicamente cuando `turnover < 6.000.000`. Con INCN exactamente igual a 6.000.000 €, permite la modalidad 40.3 sin comprobar la opción. La condición legal de obligatoriedad es que se haya superado el umbral; la igualdad no la convierte en obligatoria, por lo que, si se elige 40.3 voluntariamente, debe acreditarse la opción.
+- Norma: art. 40.3 LIS, que establece la obligación cuando el INCN haya superado 6 millones en los 12 meses anteriores al inicio del período.
+- Impacto: el motor puede aceptar la modalidad sin validar la elección voluntaria en el caso frontera de igualdad exacta.
+- Acción: aplicar la exigencia de opción acreditada cuando INCN sea menor o igual a 6 millones; mantener la obligatoriedad solo cuando sea estrictamente superior. Verificar que la interfaz y backend aplican el mismo criterio.
+- Pruebas: 5.999.999,99 € sin/con opción; 6.000.000,00 € sin/con opción; 6.000.000,01 € con modalidad 40.3 obligatoria.
+- Fuente: art. 40.3 LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328&p=20260902&tn=1
+
+## 24. Estado de esta fase
+
+La revisión de los archivos actuales de `main` confirma que el simulador Premium trabaja con importes globales introducidos por el usuario y no calcula de forma nativa amortizaciones, gastos no deducibles, provisiones/deterioros, gastos financieros, operaciones vinculadas ni reserva de nivelación. Los hallazgos SOC-022 a SOC-027 describen límites de cobertura y ausencias funcionales; no se atribuye al motor un cálculo que no existe.
+
+SOC-028 es un defecto concreto de validación en el caso frontera de INCN exactamente igual a 6 millones para la modalidad 40.3. La propuesta anterior de corrección de SOC-011 en la rama de auditoría ya contempla este borde; sin embargo, la versión actual de `main` revisada en esta fase conserva la condición incompleta.
+
+No se han modificado motores, formularios, datos, configuración ni funciones desplegadas en esta fase. No se ha ejecutado cálculo en producción. La rama de auditoría sigue divergida respecto de `main` (31 commits ahead y 42 behind en la comparación consultada); no debe fusionarse ni actualizarse automáticamente. Antes de integrar cualquier propuesta se requiere reconciliar cambios concurrentes, revisar el diff completo y ejecutar compilación, pruebas unitarias, integración y regresión en entorno no productivo.
