@@ -77,15 +77,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   btnS303.addEventListener("click", async event => {
     event.preventDefault(); event.stopImmediatePropagation();
-    const numeric = ["s303year","s303period","s303annual","s303percent","s303input","s303paid","s303minimum","s303adjust"];
+    const numeric = ["s303year","s303period","s303annual","s303percent","s303input","s303paid","s303minimum","s303investment","s303intra","s303fixedAssetOutput","s303reverse","s303adjust"];
     const invalid = numeric.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     setBusy(btnS303, true, "Verificando y calculando…");
     $("resultS303").hidden = false; $("totalS303").textContent = "—"; $("statusS303").textContent = "El servidor está verificando tu acceso Premium.";
     try {
-      const result = await post({ mode: "s303", period: n("s303period"), annual: n("s303annual"), percent: n("s303percent"), input: n("s303input"), paid: n("s303paid"), minimum: n("s303minimum"), adjust: n("s303adjust") });
+      const result = await post({ mode: "s303", year: n("s303year"), period: n("s303period"), annual: n("s303annual"), percent: n("s303percent"), input: n("s303input"), paid: n("s303paid"), minimum: n("s303minimum"), investmentInput: n("s303investment"), intraCommunityQuota: n("s303intra"), fixedAssetOutputQuota: n("s303fixedAssetOutput"), reverseChargeQuota: n("s303reverse"), adjust: n("s303adjust") });
       if (result.status !== "calculated") throw new Error(result.error || "Respuesta del IVA simplificado no válida.");
       $("totalS303").textContent = money(result.amount);
+      const box = $("breakS303"); box.replaceChildren();
+      row(box, "Ingreso a cuenta trimestral (casilla 47)", result.quarterlyAdvance);
+      row(box, "Cuotas de difícil justificación (1 %)", result.difficultJustification);
+      row(box, "Resultado de operaciones corrientes antes del mínimo", result.currentOperationsResult);
+      row(box, "Cuota derivada tras aplicar el mínimo (M)", result.derivedQuota);
+      row(box, "Cuotas deducibles de activos fijos (casilla 55)", result.investmentInput);
+      row(box, "Regularización de bienes de inversión (casilla 56)", result.regularization);
+      row(box, "Cuotas adicionales devengadas (casillas 51–53)", result.additionalOutputQuotas);
       $("statusS303").textContent = result.message + " " + result.note;
     } catch (error) {
       $("totalS303").textContent = "No calculado";
