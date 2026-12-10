@@ -44,17 +44,19 @@ const updateForm=()=>{
  const recargo05=round2(num("recargo05Base")*.005),recargo14=round2(num("recargo14Base")*.014),recargo52=round2(num("recargo52Base")*.052),recargo175=round2(num("recargo175Base")*.0175);
  const dev=round2(round2(num("out21")*.21)+round2(num("out10")*.10)+round2(num("out4")*.04)+num("euOutput")+num("reverseOutput")+Number($("modQuota")?.value||0)+Number($("otherOutput")?.value||0)+recargo05+recargo14+recargo52+recargo175+Number($("recargoModQuota")?.value||0));
  const general=round2(dev-dedQuotas);
- const carry=num("carry"),importPending=num("importPending"),annualAdjustment=Number($("annualAdjustment")?.value||0);
- const carryApplied=round2(Math.min(carry,Math.max(0,general+importPending)));
+ const carry=num("carry"),importPending=num("importPending"),annualAdjustment=Number($("annualAdjustment")?.value||0),territoryPercent=Math.min(100,num("territoryPercent"));
+ const attributed=round2(general*territoryPercent/100);
+ const carryApplied=round2(Math.min(carry,Math.max(0,attributed+importPending)));
  const carryRemaining=round2(Math.max(0,carry-carryApplied));
- const total=round2(general+importPending-carryApplied+annualAdjustment);
+ const total=round2(attributed+importPending-carryApplied+annualAdjustment);
  put("box303-28",money(dedBases));
  put("box303-29",money(dedQuotas));
  put("box303-27",money(dev));
  put("box303-45",money(dedQuotas));
  put("box303-46",money(general));
  put("box303-64",money(general));
- put("box303-66",money(general));
+ put("box303-65",territoryPercent.toFixed(2).replace(".",",")+" %");
+ put("box303-66",money(attributed));
  put("box303-77",money(importPending));
  put("box303-78",money(carryApplied));
  put("box303-87",money(carryRemaining));
@@ -66,6 +68,6 @@ const updateForm=()=>{
 };
 const result=$("result303");
 if(result&&window.MutationObserver){new MutationObserver(updateForm).observe(result,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]});}
-["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","annualAdjustment","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
+["out0","out21","out10","out4","euBase","euOutput","reverseBase","reverseOutput","modBase","modQuota","otherOutput","recargo05Base","recargo14Base","recargo52Base","recargo175Base","recargoModBase","recargoModQuota","in21","in10","in4","investmentInputBase","investmentInputQuota","importsBase","imports","importsInvestmentBase","importsInvestmentQuota","euInputBase","euInput","euInvestmentBase","euInvestmentQuota","dedCorrectionBase","dedCorrectionQuota","agriCompensation","investmentRegularization","prorataRegularization","otherInput","regularization","carry","importPending","territoryPercent","annualAdjustment","year","period"].forEach(id=>$(id)?.addEventListener("input",updateForm));
 updateForm();
 });
