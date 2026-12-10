@@ -26,7 +26,7 @@ const initHousingPremium = () => {
   const baseInput = $("house-premium-base");
   const regionInput = $("house-premium-region");
   const taxModeInput=$("house-premium-tax-mode");
-  const refreshAragonTaxMode=()=>{const show=regionInput?.value==="aragon";const modeWrap=$("house-premium-tax-mode-wrap");const vatWrap=$("house-premium-vat-first-delivery-wrap");if(modeWrap)modeWrap.hidden=!show;if(vatWrap)vatWrap.hidden=!(show&&taxModeInput?.value==="ajd");};
+  const refreshAragonTaxMode=()=>{const show=regionInput?.value==="aragon";const modeWrap=$("house-premium-tax-mode-wrap");const vatWrap=$("house-premium-vat-first-delivery-wrap");if(!show&&taxModeInput?.value==="ajd")taxModeInput.value="tpo";if(modeWrap)modeWrap.hidden=!show;if(vatWrap)vatWrap.hidden=!(show&&taxModeInput?.value==="ajd");};
   regionInput?.addEventListener("change",refreshAragonTaxMode);
   taxModeInput?.addEventListener("change",refreshAragonTaxMode);
   refreshAragonTaxMode();
