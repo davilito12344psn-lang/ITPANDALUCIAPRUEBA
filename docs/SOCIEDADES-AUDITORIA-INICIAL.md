@@ -807,3 +807,43 @@ Se detecta una contradicción adicional entre el formulario y las instrucciones 
 La revisión del código de la modalidad gratuita 40.2 ha confirmado un error de frontera: el cliente bloquea INCN exactamente igual a 6 millones aunque la obligatoriedad del art. 40.3 se activa por superar esa cifra. Se añade SOC-050. También se concreta el defecto de complementarias: el campo ausente corresponde a la clave [02] oficial del Modelo 202, no a una clave [31]; se corrige la referencia normativa de SOC-048 y se añade SOC-051 para separar esta carencia del simple descuento de pagos previos en modalidad 40.3.
 
 La revisión se mantiene documental. No se ha modificado el simulador ni se ha desplegado código.
+
+
+### SOC-052 — Retenciones, ingresos a cuenta y pagos fraccionados se agrupan sin conciliación por concepto
+- Severidad: MEDIA-ALTA.
+- Estado: LIMITACIÓN FUNCIONAL CONFIRMADA EN CLIENTE Y ENDPOINT.
+- Componentes: `calculadora-sociedades-premium.js`, `calculadora-sociedades.html`, `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: el formulario solo recoge dos importes agregados: `withheld` («Retenciones e ingresos a cuenta») e `installments` («Pagos fraccionados Modelo 202»). El servidor calcula `balance = liquid - withheld - installments`. No desglosa retenciones ordinarias, imputaciones de AIE/UTE, retenciones de premios de loterías y apuestas ni distribución entre Administración del Estado y Diputaciones Forales/Navarra. Tampoco muestra una secuencia verificable de cuota del ejercicio [00599], pagos fraccionados por Administración [00601]-[00606] y cuota diferencial [00611]/[00612].
+- Norma y referencia: Manual práctico Sociedades 2025, capítulo 6 (determinación de cuota líquida, cuota del ejercicio, cuota diferencial y resultado); el esquema AEAT separa las retenciones e ingresos a cuenta de los pagos fraccionados y calcula la cuota diferencial después de la cuota del ejercicio.
+- Impacto: una cifra global puede servir para una estimación aritmética si el usuario la ha conciliado previamente, pero no permite verificar que los importes corresponden al ejercicio, concepto y Administración correctos ni reproducir las casillas oficiales.
+- Acción segura: conservar los campos agregados solo como importes previamente conciliados y advertirlo junto a ellos; o desarrollar subregistros por concepto, ejercicio, entidad pagadora/imputadora y Administración, con conciliación explícita de [00599], [00601]-[00606] y [00611]/[00612]. Bloquear el resultado oficial cuando falten esos datos.
+- Pruebas: solo retenciones; solo pagos fraccionados; ambos; AIE/UTE; premios; distribución Estado/Forales; pagos de otro ejercicio; importe duplicado o no acreditado.
+- Fuente: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf (capítulo 6, esquema de liquidación y cuota diferencial).
+
+### SOC-053 — No existe fase de ajustes finales entre cuota diferencial y resultado de la autoliquidación
+- Severidad: MEDIA-ALTA para contribuyentes con regularizaciones o abonos; MEDIA en supuestos ordinarios sin ajustes.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA.
+- Componentes: `calculadora-sociedades-premium.js`, `calculadora-sociedades.html`, `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: el endpoint termina el cálculo en `liquid - withheld - installments`; no recibe ni calcula incrementos por pérdida de beneficios fiscales de ejercicios anteriores, incumplimientos SOCIMI, intereses de demora, importes vinculados a devoluciones/ingresos de declaraciones originarias ni abonos de deducciones I+D+i o producciones audiovisuales. El cliente presenta ese saldo como «Saldo orientativo a ingresar / devolver».
+- Norma y referencia: Manual práctico Sociedades 2025, esquema de liquidación del capítulo 6 y apartado de resultado de la autoliquidación; el esquema AEAT sitúa ajustes finales después de la cuota diferencial y antes del líquido a ingresar o devolver.
+- Impacto: el saldo puede no coincidir con el resultado de la autoliquidación cuando exista cualquiera de esos conceptos. La denominación «saldo final» puede inducir a pensar que ya incorpora todos los ajustes.
+- Acción segura: renombrar el resultado como «saldo parcial antes de ajustes finales no incluidos» y mostrar una advertencia junto al importe; alternativamente implementar campos separados con validación legal, límites y trazabilidad documental. No inferir que el importe negativo es una devolución definitiva ni que el positivo es la deuda final exigible.
+- Pruebas: ausencia de ajustes; pérdida de beneficios; regularización SOCIMI; intereses; devolución/ingreso originario; abono I+D+i; producciones audiovisuales; combinaciones y signos.
+- Fuente: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Sociedades/Manual_Sociedades_2025.pdf (página 57 y capítulo 6).
+
+### SOC-054 — No hay expediente de autoliquidación rectificativa del Modelo 200
+- Severidad: MEDIA-ALTA cuando se pretenda corregir una declaración presentada.
+- Estado: AUSENCIA FUNCIONAL CONFIRMADA EN EL SIMULADOR.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: no se recoge si el cálculo corresponde a una primera autoliquidación o a una rectificativa; tampoco número de justificante de la declaración anterior, motivo de rectificación, resultado anterior ni importes de ingreso/devolución previos. El endpoint calcula una liquidación ordinaria aislada y no dispone de las casillas [01578]-[01585] ni de la casilla de rectificación [00866].
+- Norma y referencia: Manual práctico Sociedades 2025, capítulo 6, apartado «Rectificativa»; AEAT exige marcar la autoliquidación rectificativa, identificar el justificante de la anterior e informar el motivo, y cumplimentar los importes que correspondan a los resultados previos.
+- Impacto: el simulador no puede determinar el resultado de una rectificativa ni conciliar lo ya ingresado o devuelto. Recalcular el impuesto sin incorporar la declaración anterior puede generar una diferencia errónea.
+- Acción segura: declarar expresamente que el simulador solo calcula escenarios de primera liquidación y bloquear/derivar las rectificativas; o implementar expediente específico con identificación de la declaración previa, motivo, importes anteriores por Administración y cálculo separado de la rectificación. No reutilizar el campo de pagos fraccionados para importes de la declaración originaria.
+- Pruebas: primera autoliquidación; rectificativa con ingreso anterior; con devolución anterior; menor ingreso; mayor ingreso; mayor devolución; rectificación por discrepancia de criterio; Administración estatal y foral.
+- Fuente: https://sede.agenciatributaria.gob.es/Sede/impuesto-sobre-sociedades/campana-sociedades/autoliquidacion-rectificativa.html y https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-sociedades-2025/capitulo-06-liquidacion-is-determinacion-tributaria/rectificativa/cumplimentacion-modelo-200-casillas-01578-01584.html
+
+## 17. Estado de la decimoséptima fase
+
+La revisión del tramo final del Modelo 200 confirma tres carencias adicionales: los pagos a cuenta se introducen como dos cifras globales sin conciliación por concepto/Administración (SOC-052); el motor no contempla los ajustes finales posteriores a la cuota diferencial (SOC-053); y no dispone de expediente para autoliquidaciones rectificativas (SOC-054). Los hallazgos se clasifican como limitaciones funcionales del simulador, no como prueba de que una liquidación oficial presentada sea incorrecta.
+
+La comprobación se ha realizado mediante lectura estática de los archivos de `main` y contraste con el Manual práctico Sociedades 2025 y la información oficial AEAT sobre autoliquidación rectificativa. No se han modificado los archivos funcionales, ni se ha ejecutado Deno check, integración, navegador o pruebas dinámicas. No se ha desplegado ni alterado producción.
