@@ -25,6 +25,10 @@ Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloque
     "La bonificación rural del 60 % debe permanecer bloqueada hasta validar asentamientos y consulta 14/2026.");
   assert(source.includes('if(region==="aragon"&&aragonComplexAnnexes)throw new Error('),
     "Los anejos complejos deben seguir derivados a revisión manual.");
-  assert(source.includes("const familyPartialBlocked=base+0.01<propertyValue||aragonFamilyShare<100;"),
+  assert(source.includes("let familyPartialBlocked=false;"),
+    "El indicador de cuota indivisa debe declararse fuera del bloque regional para que pueda usarse al construir la respuesta.");
+  assert(source.includes("familyPartialBlocked=base+0.01<propertyValue||aragonFamilyShare<100;"),
     "La bonificación familiar del 50 % debe seguir bloqueada para cuotas indivisas o participaciones familiares parciales.");
+  assert(source.includes("if(region===\"aragon\"&&use===\"habitual\"&&profile===\"family\"&&!reason.startsWith(\"Bonificación aragonesa del 50 %\"))note="),
+    "La respuesta final debe poder informar con seguridad sobre la bonificación familiar no aplicada.");
 });
