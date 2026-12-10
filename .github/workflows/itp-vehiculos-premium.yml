@@ -8,6 +8,8 @@ on:
       - 'calculadora-premium.js'
       - 'itp-vehiculos-premium-rules-2026.json'
       - 'supabase/functions/premium-itp-calculate/**'
+      - 'supabase/functions/premium-itp-vehicle-lookup/**'
+      - 'supabase/migrations/*vehicle_price_tables_2026.sql'
   pull_request:
     branches: [main]
     paths:
@@ -29,5 +31,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check the Premium Edge Function
         run: deno check supabase/functions/premium-itp-calculate/index.ts
+      - name: Type-check the Premium BOE lookup Edge Function
+        run: deno check supabase/functions/premium-itp-vehicle-lookup/index.ts
       - name: Run regional ruleset tests
         run: deno test --allow-read supabase/functions/premium-itp-calculate/tests/regional-rules.test.ts
