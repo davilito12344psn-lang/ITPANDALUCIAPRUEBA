@@ -55,3 +55,31 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
   assert(source.includes("[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]"),
     "Deben mantenerse los cinco tramos de la escala aragonesa vigente.");
 });
+
+Deno.test("Aragón calcula correctamente la ventana de venta anterior y los años bisiestos", () => {
+  const match = source.match(/function shiftIsoYear\(value:string,years:number\)\{[^}]+\}/);
+  assert(Boolean(match), "Debe existir la función de desplazamiento de años ISO.");
+  const executable = match![0].replace("(value:string,years:number)", "(value,years)");
+  const shiftIsoYear = new Function(`${executable}; return shiftIsoYear;`)() as (value: string, years: number) => string;
+
+  assert(shiftIsoYear("2024-02-29", 1) === "2025-02-28", "El 29 de febrero debe ajustarse al último día de febrero del año no bisiesto.");
+  assert(shiftIsoYear("2024-02-29", -2) === "2022-02-28", "El desplazamiento hacia atrás debe conservar una fecha válida.");
+  assert(shiftIsoYear("2026-03-31", 4) === "2030-03-31", "Debe conservarse el día en fechas ordinarias.");
+  assert(shiftIsoYear("2024-02-30", 1) === "", "Una fecha imposible debe rechazarse.");
+});
+
+Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente superior al 10 %", () => {
+  const match = source.match(/const familyPriorOk=([^;]+);familyPartialBlocked=/);
+  assert(Boolean(match), "Debe existir la condición legal completa de vivienda anterior y primera vivienda.");
+  const evaluate = new Function(
+    "aragonFamilyFirstHome", "aragonPriorHomeSold", "saleMin", "saleMax",
+    "aragonPriorHomeSaleDate", "aragonPriorSurface", "aragonNewUsefulArea",
+    `return ${match![1]};`
+  ) as (...args: unknown[]) => boolean;
+
+  assert(evaluate(true, false, "2024-01-01", "2030-01-01", "", 0, 0), "La primera vivienda habitual debe dispensar de venta y superficie anteriores.");
+  assert(evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110.01), "Debe admitir una venta dentro del plazo y más de un 10 % de superficie adicional.");
+  assert(!evaluate(false, true, "2024-01-01", "2030-01-01", "2026-01-01", 100, 110), "Un aumento exactamente del 10 % no supera el umbral estricto del texto legal.");
+  assert(!evaluate(false, false, "2024-01-01", "2030-01-01", "2026-01-01", 100, 120), "Sin venta de la vivienda anterior no debe cumplir la vía ordinaria.");
+  assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120), "Una venta fuera del plazo no debe cumplir.");
+});
