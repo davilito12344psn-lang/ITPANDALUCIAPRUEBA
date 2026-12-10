@@ -440,3 +440,15 @@ Deno.test("Canarias: la bonificación del art. 35 no se acumula sobre el tipo pe
   });
   near(result.tax, 1800, "El 20 % del art. 35 bonifica la cuota al 5 % del art. 31, no el tipo personal del 1 % del art. 32");
 });
+
+
+Deno.test("Canarias: el módulo fiscal valida por sí mismo rentas, mínimos familiares y edad", () => {
+  throws(() => calculate({ canariasIncome: -0.01 }), "valor inválido para renta");
+  throws(() => calculate({ canariasArt35GeneralIncome: 1e9 + 1 }), "valor inválido para base general");
+  throws(() => calculate({ canariasSavingsIncome: Number.NaN }), "valor inválido para base del ahorro");
+  throws(() => calculate({ canariasMinimumFamily: 1.5 }), "mínimo familiar debe ser un entero");
+  throws(() => calculate({ canariasFamilyExtra: -1 }), "hijos adicionales deben ser un entero");
+  throws(() => calculate({ canariasBonusAge: 40.5 }), "edad debe ser un entero");
+  throws(() => calculate({ canariasBonusAge: 121 }), "edad debe ser un entero");
+  near(calculate({ canariasBonusAge: 0, canariasFirstHome: true, canariasNoOtherProperty: true, canariasArt35GeneralIncome: 40000, canariasSavingsIncome: 0 }).tax, 7200, "La edad cero sigue siendo válida para el art. 35");
+});
