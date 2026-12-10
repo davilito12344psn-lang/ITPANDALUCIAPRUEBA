@@ -46,8 +46,15 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   const generalRate = canariasAuction ? 0.07 : 0.065;
   const propertyRule = canariasNoHome || canariasPriorHomeSold;
   const share = eligibleBuyerShare;
+  // La parte no beneficiaria conserva el 5 % ordinario de vivienda habitual
+  // cuando la adquisición cumple los requisitos generales; no debe volver al 6,5/7 %.
+  const standardHomeRate =
+    use === "habitual" && canariasAllBuyers && (propertyRule || firstHome) &&
+      residenceCommitment && base <= 200000
+      ? 0.05
+      : generalRate;
   const mixedRate = (reducedRate: number, eligibleShare: number) =>
-    base * (reducedRate * eligibleShare + generalRate * (1 - eligibleShare));
+    base * (reducedRate * eligibleShare + standardHomeRate * (1 - eligibleShare));
   const familyIncomeLimit = 46455 + 18200 * canariasFamilyExtra;
   const dependentIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
   const familyIncomeOk = canariasIncome >= 0 && canariasIncome <= familyIncomeLimit;
@@ -67,7 +74,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
       " %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1." +
       (canariasAuction ? "f" : "a") +
       "). La parte no elegible tributa al tipo general del " +
-      (generalRate * 100).toLocaleString("es-ES") + " %.";
+      (standardHomeRate * 100).toLocaleString("es-ES") + " %.";
 
     const bonusShare = share;
     const bonusIncomeLimit = 46455 + 6825 * canariasMinimumFamily;
