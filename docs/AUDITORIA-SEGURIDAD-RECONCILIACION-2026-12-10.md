@@ -259,3 +259,20 @@ No se ha hecho merge, rebase, reset ni actualización forzada. Antes de integrar
 Se inspeccionaron árboles Git de `main`, la rama de PR 16 y varias ramas relacionadas con seguridad/auditoría. En los árboles examinados no aparecieron las tres rutas fuente de monitores. La búsqueda cubrió una selección de ramas, no todas las ramas ni todos los repositorios del propietario; la procedencia de los despliegues sigue sin resolverse.
 
 El commit de actualización documental es `de7fdd03635d750c944fbd0355a113003ec95913`. La PR 75 continúa abierta, en borrador y sin fusionar. La consulta de ejecuciones asociadas a este commit no devolvió todavía runs; no se atribuye un resultado CI a esta última actualización hasta que exista una ejecución identificable.
+
+
+### 11.7 Nueva validación CI y situación de STAGING
+
+Tras el último commit documental `11ba3a78374f2beae095f65d932170f3a4c78038`, GitHub Actions devolvió dos ejecuciones asociadas al evento `pull_request`:
+- Security audit, run `48505501083`: `completed / success`.
+- CodeQL security analysis, run `48505501166`: `completed / success`.
+
+Ambas ejecuciones corresponden al commit documental consultado. El workflow de seguridad ejecuta auditoría estática, validación de configuración JWT y smoke tests de rechazo de llamadas no autenticadas. No valida aislamiento de datos, autorización completa ni lógica fiscal.
+
+La consulta de ramas de desarrollo de Supabase para el proyecto `mlfdqdroqtzptfjbgbjt` devolvió una lista vacía. Por tanto, en este proyecto no se ha identificado una rama de desarrollo de Supabase que pueda considerarse STAGING. No se crea ninguna rama ni proyecto nuevo porque puede generar costes y requiere decisión expresa.
+
+El repositorio confirma `has_pages=true`, rama por defecto `main`, sin URL de homepage configurada. Sin embargo, el endpoint de configuración de GitHub Pages y el historial de despliegues no estuvieron disponibles mediante el conector en esta consulta. No se puede afirmar qué SHA está publicado ni cuál es el origen de publicación. La inspección del árbol de `main` encontró workflows de CI, pero ninguno con nombre o contenido claramente identificable como despliegue de Pages. La lista consultada de ramas está limitada a 100 resultados y no incluye una rama `gh-pages` entre las devueltas; esto no acredita por sí solo el método de publicación.
+
+### 11.8 Estado de la PR de auditoría
+
+La PR 75 permanece abierta, en borrador y sin fusionar. Su último commit documental es `11ba3a78374f2beae095f65d932170f3a4c78038`. Los dos workflows anteriores finalizaron correctamente para ese commit.
