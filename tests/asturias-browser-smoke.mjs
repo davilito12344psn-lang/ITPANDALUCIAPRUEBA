@@ -5,12 +5,23 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [];
 const failedLocalRequests = [];
+let submittedPayload = null;
 page.on("pageerror", error => pageErrors.push(error.message));
 page.on("requestfailed", request => {
   if (request.url().startsWith("http://127.0.0.1:4173/")) failedLocalRequests.push(request.url());
 });
 
 try {
+  await page.addInitScript(() => {
+    window.ITPRF_AUTH_INITIALIZED = true;
+    window.supabaseClient = { auth: { getSession: async () => ({ data: { session: { access_token: "test-access-token" } }, error: null }) } };
+    window.SUPABASE_URL = "https://example.test";
+    window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
+  });
+  await page.route("https://example.test/functions/v1/premium-itp-housing-calculate", async route => {
+    submittedPayload = JSON.parse(route.request().postData() || "{}");
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "calculated", tax: 4000, base: 100000, rate: 0.04, reason: "Prueba de integración de interfaz", source: "Prueba local" }) });
+  });
   // Se aísla el script de autenticación Premium: el objetivo es probar el renderizado territorial, no conceder acceso ni simular una sesión real.
   await page.route(/app\.js/, route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const response = await page.goto("http://127.0.0.1:4173/calculadora-itp-viviendas.html", { waitUntil: "domcontentloaded" });
@@ -82,6 +93,31 @@ try {
   await region.selectOption("asturias");
   assert.equal(await page.locator("#house-premium-asturias-occupation").isVisible(), true,
     "Los controles asturianos deben restaurarse al volver a Asturias");
+
+  // Simula una sesión Premium y intercepta el endpoint: se verifica el JSON enviado sin tocar Supabase ni producción.
+  await page.locator("#house-premium-profile").selectOption("under36");
+  await page.locator("#house-premium-age").fill("35");
+  await page.locator("#house-premium-use").evaluate(el => { el.value = "habitual"; el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.locator("#house-premium-declared-value").fill("100000");
+  await page.locator("#house-premium-price").fill("100000");
+  await page.locator("#house-premium-property-value").fill("100000");
+  await page.locator("#house-premium-asturias-all-buyers").check();
+  await page.locator("#house-premium-asturias-occupation").check();
+  await page.locator("#house-premium-asturias-annexes").selectOption("none");
+  await page.locator("#house-premium-calc").click();
+  await page.waitForFunction(() => document.querySelector("#house-detail")?.textContent.includes("Prueba de integración de interfaz"));
+  assert(submittedPayload, "El cliente debe enviar la solicitud al endpoint configurado");
+  assert.equal(submittedPayload.region, "asturias");
+  assert.equal(submittedPayload.use, "habitual");
+  assert.equal(submittedPayload.profile, "under36");
+  assert.equal(submittedPayload.age, 35);
+  assert.equal(submittedPayload.asturiasAllBuyers, true);
+  assert.equal(submittedPayload.asturiasOccupation, true);
+  assert.equal(submittedPayload.asturiasAnnexes, "none");
+  assert.equal(submittedPayload.asturiasVpoEligible, false);
+  assert.equal(submittedPayload.asturiasSecondOrSubsequent, false);
+  assert.equal(submittedPayload.asturiasMunicipality, "");
+  assert.equal(submittedPayload.asturiasRuralZoneConfirmed, false);
 
   assert.deepEqual(pageErrors, [], "La página no debe producir excepciones JavaScript");
   assert.deepEqual(failedLocalRequests, [], "Los recursos locales de la calculadora deben cargar sin errores");
