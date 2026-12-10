@@ -777,3 +777,23 @@ Se revalidaron los privilegios de esquema: `anon`, `authenticated`, `service_rol
 La configuración consultada mediante `current_setting('pgrst.db_schemas', true)` y `current_setting('pgrst.db_extra_search_path', true)` devolvió NULL; por ello sigue sin poder confirmarse desde esta consulta qué esquemas están expuestos por PostgREST. No se afirma que `private` esté o no esté expuesto.
 
 No se cambió Auth, RLS, ACL, índices, funciones, secretos, Storage ni despliegues.
+
+
+
+### 11.37 Revisión de guardas MFA en calculadoras Premium y PR correctiva concurrente
+
+Se revisaron las guardas de autenticación/entitlement de las Edge Functions Premium recuperadas de producción. En la mayoría de las calculadoras examinadas, el endpoint valida sesión con `auth.getUser`, carga el perfil y exige Premium/Profesional a usuarios ordinarios; cuando el perfil es administrador, exige MFA AAL2.
+
+Se confirma una excepción importante en dos funciones actualmente desplegadas:
+- `premium-itp-housing-calculate` v206: la condición de acceso permite que un administrador con perfil Premium satisfaga la rama Premium sin demostrar AAL2.
+- `map-premium-document-fields` v8: se observa el mismo patrón lógico; la condición admite Premium por nivel/rango antes de aplicar la exigencia AAL2 específica del administrador.
+
+La revisión de `map-premium-document-fields` detecta además que la versión desplegada no implementa un límite de tamaño de cuerpo por streaming antes de parsear JSON. La función procesa datos extraídos de documentos y el cuerpo debe tener un límite explícito para evitar consumo de memoria desproporcionado.
+
+**Corrección concurrente existente:** la PR #115 abierta y en borrador, titulada «Enforce admin MFA and bounded Premium document requests», declara corregir ambos bypass de AAL2 mediante un helper común y añadir límite de cuerpo streaming de 128 KiB para `map-premium-document-fields`, con pruebas de regresión. La existencia de esa PR no significa que la corrección esté desplegada: la producción inspeccionada continúa en v206/v8 y no se modificó ni se desplegó ninguna función desde esta intervención. No se debe cerrar el hallazgo hasta que la PR se valide, integre con autorización y se despliegue en un cambio separado autorizado.
+
+Las funciones `premium-modelo303-calculate`, `premium-sociedades-calculate`, `premium-irpf-calculate`, `premium-modelo130-calculate`, `premium-modelo202-calculate`, `premium-modulos-calculate` y `premium-itp-calculate` muestran validación de sesión y control de entitlement; los bloques de administrador consultados requieren AAL2. `premium-itp-vehicle-lookup` y `premium-itp-housing-calculate` también verifican perfil y MFA, con la excepción de la lógica indicada para administradores con Premium.
+
+La recuperación del bundle de producción `extract-premium-document` falló con un error interno del proveedor de gestión de funciones. No se declara auditada esa función ni se infiere su comportamiento a partir de otras; queda pendiente recuperar la fuente mediante una ruta alternativa de solo lectura y compararla con Git.
+
+No se alteraron los endpoints, los roles, las políticas, las pruebas ni la PR #115.
