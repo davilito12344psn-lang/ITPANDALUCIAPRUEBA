@@ -988,3 +988,14 @@ Se ha completado una nueva lectura de los dos endpoints Premium y de `supabase/c
 No se registra un hallazgo nuevo de seguridad crítica o alta a partir de esta lectura estática. Esto no equivale a verificar RLS efectivo de la tabla de perfiles, comportamiento de los roles en Supabase desplegado, validez de MFA en tiempo real, CORS desde navegador, expiración de sesión, abuso de endpoints ni configuración productiva. Esos controles permanecen pendientes de pruebas dinámicas autorizadas en entorno no productivo. La configuración de `verify_jwt` del repositorio tampoco prueba por sí sola la configuración del proyecto desplegado.
 
 No se han modificado archivos funcionales, configuración Supabase, Auth, RLS, secretos, permisos, datos ni despliegues. No se ha ejecutado fuzzing ni prueba destructiva.
+
+
+## 27. Estado de la vigesimoséptima fase — fallo de CI y actualización de aserción
+
+Se ha consultado la ejecución de GitHub Actions asociada al PR #40. El workflow `Security audit` falló en el script `scripts/security-audit.mjs` porque la aserción del motor Premium de Sociedades exigía literalmente la fórmula antigua de microempresa con tramo fijo de 50.000 €. La rama contiene el cálculo actualizado con `microThreshold=Math.min(taxableBase,50000*periodDays/365)`, necesario para el prorrateo por días del período inferior al año. El fallo no demuestra un defecto del motor ni una vulnerabilidad: es una prueba estática desactualizada que rechazaba la implementación nueva.
+
+Se ha actualizado únicamente esa aserción del script para verificar tanto el cálculo del umbral prorrateado por días como la aplicación de los tramos del 19 % y 21 %. Se han conservado las demás comprobaciones del script, incluidas las verificaciones de autenticación, perfil, MFA, ausencia de fórmulas fiscales en cliente y escaneo de secretos. No se ha modificado ningún otro módulo ni regla fiscal.
+
+La ejecución previa fallida se produjo antes de las comprobaciones posteriores de política JWT explícita y rechazo de llamadas no autenticadas, por quedar omitidas tras el fallo del paso principal. La actualización del script queda pendiente de una nueva ejecución de CI para confirmar que el control completo supera el nuevo contrato. CodeQL permanecía pendiente en la consulta anterior.
+
+No se ha cambiado el motor fiscal ni se ha desplegado. La modificación se limita a la prueba automatizada en la rama de auditoría. La rama sigue divergente de `main`; no se ha fusionado ni rebaseado.
