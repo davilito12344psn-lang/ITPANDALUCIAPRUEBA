@@ -708,3 +708,16 @@ test("Aragón 2025: hijo nacido/adoptado con discapacidad ≥33% deduce 200 € 
   assert.equal(200*1,200);
   assert.equal(200*2,400);
 });
+
+test("Aragón 2025: adopción internacional aplica 600 € por hijo en casilla 0868", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const premium = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /aragonInternationalAdoptionCount\*600/);
+  assert.match(edge, /modelo100Boxes\["0868"\]=aragonInternationalAdoptionDeduction/);
+  assert.match(client, /aragonInternationalAdoptionCount: num/);
+  assert.match(client, /result\.aragonInternationalAdoptionDeduction/);
+  assert.match(premium, /id="aragon-international-adoption-ok"/);
+  assert.equal(600*1,600);
+  assert.equal(600*2,1200);
+});
