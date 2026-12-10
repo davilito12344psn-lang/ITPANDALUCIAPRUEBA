@@ -140,14 +140,12 @@ Deno.serve(async (req: Request) => {
         successful.push(page.page_key);
         if (changed === true) {
           events.push({
-            boe_id: "WEB-" + page.page_key.toUpperCase() + "-" + contentHash.slice(0, 24),
-            publication_date: checkedAt.toISOString().slice(0, 10),
+            page_key: page.page_key,
+            previous_hash: null,
+            current_hash: contentHash,
             title: "Cambio detectado en página oficial: " + (title || page.page_title),
-            section_name: page.page_title,
-            matched_terms: ["Cambio de contenido en página oficial", "Revisión humana necesaria"],
-            html_url: selectedUrl,
-            pdf_url: null,
-            xml_url: null,
+            page_url: selectedUrl,
+            summary: "Cambio de contenido detectado automáticamente. Requiere revisión humana antes de modificar cualquier criterio tributario.",
             excerpt,
           });
         }
@@ -159,12 +157,14 @@ Deno.serve(async (req: Request) => {
     }));
 
     const runStatus = failures.length === 0 ? "ok" : successful.length > 0 ? "partial" : "error";
-    await rpc("record_boe_modelo303_monitor_scan", {
+    await rpc("record_official_tax_pages_scan", {
       p_run: {
-        checked_dates: [checkedAt.toISOString().slice(0, 10)],
+        checked_at: checkedAt.toISOString(),
         status: runStatus,
-        documents_scanned: successful.length,
-        error_message: failures.length ? failures.join("; ").slice(0, 1500) : null,
+        pages_configured: pages.length,
+        pages_scanned: successful.length,
+        changed_pages_pending_review: events.length,
+        failures,
       },
       p_events: events,
     });

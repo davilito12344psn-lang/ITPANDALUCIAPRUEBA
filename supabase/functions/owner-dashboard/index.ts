@@ -89,6 +89,12 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "No se pudo consultar el registro de incidentes." }, 500);
     return reply({ success: true, incidents: incidents ?? [], count: incidents?.length ?? 0 });
   }
+  if (action === "official_tax_events") {
+    const limit = Math.max(1, Math.min(100, Number(body.limit) || 50));
+    const { data: events, error } = await admin.rpc("list_official_tax_page_events", { p_limit: limit });
+    if (error) return reply({ error: "No se pudieron consultar las novedades oficiales pendientes de revisión." }, 500);
+    return reply({ success: true, events: events ?? [], count: events?.length ?? 0 });
+  }
   if (action === "overview") {
     const [{ count: totalUsers, error: countError }, { data: visits, error: visitError }] = await Promise.all([
       admin.from("perfiles").select("id", { count: "exact", head: true }),

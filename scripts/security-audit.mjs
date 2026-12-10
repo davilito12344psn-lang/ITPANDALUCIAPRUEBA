@@ -223,10 +223,16 @@ for (const [path, required] of incidentFunctions) {
   if (!read(path).includes(required)) fail(`${path}: security incident logging integration missing`);
 }
 const ownerDashboard = read("supabase/functions/owner-dashboard/index.ts");
-if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboard.includes('admin.rpc("list_security_incidents"')) {
+if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboard.includes('admin.rpc("list_security_incidents"') || !ownerDashboard.includes('action === "official_tax_events"') || !ownerDashboard.includes('admin.rpc("list_official_tax_page_events"')) {
   fail("owner-dashboard: MFA-protected incident register action missing");
 }
 
+
+
+const officialTaxMigration = read("supabase/migrations/20261210235418_official_tax_monitor_events_and_runs.sql");
+for (const required of ["private.official_tax_monitor_runs", "private.official_tax_page_events", "ENABLE ROW LEVEL SECURITY", "record_official_tax_pages_scan", "list_official_tax_page_events", "TO service_role"]) {
+  if (!officialTaxMigration.includes(required)) fail(`Official tax monitor migration: missing ${required}`);
+}
 
 const mfaUi = read("admin-mfa-setup.js");
 if (!mfaUi.includes("auth.mfa.enroll") || !mfaUi.includes("auth.mfa.challenge") || !mfaUi.includes("auth.mfa.verify")) fail("admin-mfa-setup.js: administrator MFA enrollment and verification incomplete");

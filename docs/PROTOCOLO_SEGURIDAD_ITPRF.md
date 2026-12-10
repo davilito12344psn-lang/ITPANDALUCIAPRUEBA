@@ -34,7 +34,8 @@ Las IP utilizadas para los límites se transforman mediante SHA-256 con prefijos
 - Escritura y lectura reservadas a `service_role`.
 - Los RPC `record_security_incident` y `list_security_incidents` no son ejecutables por usuarios anónimos ni autenticados.
 - Los bloqueos por límite y los fallos del limitador quedan preparados para registrarse sin almacenar IP en claro.
-- El endpoint `owner-dashboard` incorpora la acción `security_incidents`, protegida por JWT, MFA AAL2 y registro de propietario.
+- El endpoint `owner-dashboard` incorpora las acciones `security_incidents` y `official_tax_events`, protegidas por JWT, MFA AAL2 y registro de propietario.
+- Las ejecuciones y cambios de páginas oficiales se guardan por separado en `private.official_tax_monitor_runs` y `private.official_tax_page_events`; no se mezclan con el registro de documentos BOE del Modelo 303.
 
 ## 2. Supervisión normativa
 
