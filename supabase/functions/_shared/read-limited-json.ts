@@ -5,7 +5,7 @@ export async function readLimitedJsonObject(
 ): Promise<Record<string, unknown>> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new Error("Invalid request size limit");
   const declaredLength = req.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) throw new Error("Request too large");
+  if (declaredLength !== null && declaredLength.trim() !== "" && Number.isFinite(Number(declaredLength)) && Number(declaredLength) > maxBytes) throw new Error("Request too large");
   const reader = req.body?.getReader();
   if (!reader) throw new Error("Request body required");
   const chunks: Uint8Array[] = [];
