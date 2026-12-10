@@ -18,12 +18,12 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915",
       "rules": [
         {
-          "id": "AN-ZERO",
+          "id": "AN-ZERO-EMISIONES",
           "when": "turismo|motocicleta|ciclomotor y distintivo DGT 0 emisiones",
           "rate": 0.01
         },
         {
-          "id": "AN-HIGH",
+          "id": "AN-CVF-OVER-15",
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
@@ -78,26 +78,26 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925&p=20260613&tn=1",
       "rules": [
         {
-          "id": "IB-MOPED",
+          "id": "IB-CICLOMOTOR-NO-RETURN",
           "when": "ciclomotor",
           "rate": 0,
           "filingExempt": true
         },
         {
-          "id": "IB-ZERO",
+          "id": "IB-ZERO-EMISSION",
           "when": "vehículo con distintivo DGT 0 emisiones",
           "rate": 0,
           "filingExempt": false
         },
         {
-          "id": "IB-ECO",
+          "id": "IB-ECO-2",
           "when": "vehículo con distintivo DGT ECO",
           "rate": 0.02,
           "filingExempt": false,
           "conflict": "Si además es turismo/todoterreno >15 CVF, revisión manual por concurrencia con el 8 %"
         },
         {
-          "id": "IB-HIGH",
+          "id": "IB-CVF-OVER-15",
           "when": "turismo|todoterreno con CVF >15",
           "rate": 0.08
         }
@@ -380,7 +380,7 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",
       "rules": [
         {
-          "id": "CL-HIGH",
+          "id": "CL-CVF-OVER-15",
           "when": "turismo|todoterreno con CVF > 15",
           "rate": 0.08
         }
@@ -395,19 +395,19 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",
       "rules": [
         {
-          "id": "CT-ZERO",
+          "id": "CT-ZERO-EMISSION",
           "when": "vehículo con distintivo DGT 0 emisiones",
           "rate": 0,
           "filingExempt": false
         },
         {
-          "id": "CT-MOPED",
+          "id": "CT-MOPED-NO-RETURN",
           "when": "ciclomotor",
           "rate": 0,
           "filingExempt": true
         },
         {
-          "id": "CT-10Y",
+          "id": "CT-10Y-NO-RETURN",
           "when": "vehículo de 10 o más años, salvo histórico o valor sin depreciación >=40000",
           "rate": 0,
           "filingExempt": true
@@ -423,7 +423,7 @@
       "source": "https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",
       "rules": [
         {
-          "id": "EX-COMMERCIAL-ECONOMIC",
+          "id": "EX-LIGHT-COMMERCIAL-ECONOMIC",
           "when": "vehículo comercial/industrial ligero usado, MMA <=3500 kg, adquirido por contribuyente con actividad económica y afecto a ella",
           "rate": 0.04
         }
@@ -438,12 +438,12 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",
       "rules": [
         {
-          "id": "GA-ZERO",
+          "id": "GA-ZERO-EMISSION",
           "when": "vehículo usado con distintivo ambiental DGT 0 emisiones",
           "rate": 0
         },
         {
-          "id": "GA-USED-TRANSPORT",
+          "id": "GA-USED-LAND-TRANSPORT",
           "when": "medio de transporte terrestre usado",
           "rate": 0.03
         },
@@ -486,7 +486,7 @@
       "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542&p=20250724&tn=1",
       "rules": [
         {
-          "id": "MU-OLD-1000",
+          "id": "MU-OLD-1000-NO-RETURN",
           "when": "vehículo no histórico con más de 12 años y cc <=1000",
           "fixed": 0,
           "filingExempt": true
@@ -502,7 +502,7 @@
           "fixed": 50
         },
         {
-          "id": "MU-OLD-OVER2000",
+          "id": "MU-OLD-OVER-2000",
           "when": "vehículo no histórico con más de 12 años y cc >2000",
           "fixed": 75
         }
@@ -517,13 +517,13 @@
       "source": "https://www.boe.es/buscar/act.php?id=BON-n-1999-90001&p=20260420&tn=0",
       "rules": [
         {
-          "id": "NA-MOPED",
+          "id": "NA-MOPED-EXEMPT",
           "when": "ciclomotor",
           "rate": 0,
           "filingExempt": true
         },
         {
-          "id": "NA-OLD-10",
+          "id": "NA-10Y-EXEMPT",
           "when": "motocicleta|turismo|todoterreno con antigüedad >=10 años, no histórico y base imponible <40000",
           "rate": 0,
           "filingExempt": true
@@ -579,17 +579,17 @@
       "source": "https://www.boe.es/eli/es-vc/l/1997/12/23/13/con/20260810",
       "rules": [
         {
-          "id": "VC-HIGH",
+          "id": "VC-HIGH-5Y-20K",
           "when": "turismo|todoterreno|mixto|motocicleta|ciclomotor, antigüedad <=5 años y cc >2000 o valor >=20000",
           "rate": 0.08
         },
         {
-          "id": "VC-OLD-5-12",
+          "id": "VC-FIXED-5-12",
           "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >5 y <=12; cuota según cc",
           "fixedSchedule": "valencia-5-12"
         },
         {
-          "id": "VC-OLD-12",
+          "id": "VC-FIXED-OVER-12",
           "when": "turismo|mixto|todoterreno|motocicleta|ciclomotor no histórico, valor <20000, antigüedad >12; cuota según cc",
           "fixedSchedule": "valencia-over-12"
         },
