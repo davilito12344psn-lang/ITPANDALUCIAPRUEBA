@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { BodyTooLargeError, hmacSha256Hex, readBodyWithinLimit } from "./security.ts";
-const PUBLISHABLE_KEY = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
+const PUBLISHABLE_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const ALLOWED_ORIGIN = "https://davilito12344psn-lang.github.io";
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_UPSTREAM_BYTES = 64 * 1024;
