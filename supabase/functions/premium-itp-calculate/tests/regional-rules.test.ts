@@ -413,3 +413,13 @@ Deno.test("La clase tributaria invalida la selección BOE del navegador", async 
   const ui = await Deno.readTextFile(uiUrl);
   assert(ui.includes("itp-clase-premium"), "Cambiar la clase tributaria debe invalidar la selección BOE.");
 });
+
+
+Deno.test("Comunitat Valenciana aplica el 8 % por valor de 20.000 € sin exigir antigüedad máxima de cinco años", () => {
+  assert(engine.includes('if (base >= 20000 || (ageAtMostFiveYears && engineCc > 2000))'),
+    "El umbral de valor igual o superior a 20.000 € debe activar el 8 % con independencia de la antigüedad.");
+  assert(engine.includes("valor igual o superior a 20.000 € con independencia de la antigüedad"),
+    "La explicación legal debe distinguir el umbral de valor del requisito de antigüedad aplicable a cilindrada.");
+  assert(engine.includes('VC-HIGH-20K-OR-5Y-2000CC'),
+    "La regla debe identificar separadamente los dos supuestos del tipo incrementado.");
+});
