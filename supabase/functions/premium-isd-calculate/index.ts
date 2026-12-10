@@ -45,6 +45,10 @@ Deno.serve(async(req:Request)=>{
     legalPersonUsufruct:x.legalPersonUsufruct===true,
     jointSpouseUsufruct:x.jointSpouseUsufruct===true,
     lastSurvivingSpouseDied:x.lastSurvivingSpouseDied===true,
+    originalUsufructValueReviewed:x.originalUsufructValueReviewed===true,
+    unusedReductionReviewed:x.unusedReductionReviewed===true,
+    effectiveAverageRateReviewed:x.effectiveAverageRateReviewed===true,
+    initialDeclarationReviewed:x.initialDeclarationReviewed===true,
    });
    return reply({
     operation:"consolidation",
