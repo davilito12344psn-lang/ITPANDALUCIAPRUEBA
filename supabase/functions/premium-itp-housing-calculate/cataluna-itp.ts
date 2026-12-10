@@ -98,7 +98,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.05,reason:"Tarifa TUF del 5 %: familia numerosa acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (isHabitual && occupancyOk && profile==="singleParent" && yes(x.cataloniaSingleParent) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
-  if (isHabitual && occupancyOk && profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
+  if (isHabitual && occupancyOk && profile==="disability65" && yes(x.cataloniaDisabilityProof) && finite(x.cataloniaDisabilityPercent,0)>=65 && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €.",source};
   if (date >= "2025-06-27" && isHabitual && occupancyOk && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && incomeExerciseOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
