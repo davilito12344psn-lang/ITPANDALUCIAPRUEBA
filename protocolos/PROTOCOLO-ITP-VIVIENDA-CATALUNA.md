@@ -197,6 +197,6 @@ Implementación adicional en la rama:
 - Tipos personales requieren ejercicio IRPF y confirmación de que corresponde a la última declaración aplicable antes del devengo.
 - TGT valida umbrales declarados, cambio de regla de zonas tensionadas del 14-07-2026 y exclusiones; los casos mixtos se desglosan.
 - TEH calcula el 20 % residencial y la tarifa general sobre otros usos, con bloqueo de edificios con varias personas adquirentes o viviendas habituales sin desglose individual.
-- 37 pruebas unitarias Deno y comprobaciones de conexión entre controles HTML y payload cliente-servidor; validación de sintaxis JavaScript y de tipos de la Edge Function integrada en workflow.
+- 39 pruebas unitarias Deno y comprobaciones de conexión entre controles HTML y payload cliente-servidor; validación de sintaxis JavaScript y de tipos de la Edge Function integrada en workflow.
 
 **Pendiente crítico:** catálogo rural completo y versionado (PRE/415/2026 + PRE/3375/2026) y automatización completa de TMR/TEA/TRR/TRA. Hasta entonces, el servidor rechaza esos supuestos. También falta la prueba visual de navegador, revisión global de regresión y autorización del coordinador para fusionar/publicar.
