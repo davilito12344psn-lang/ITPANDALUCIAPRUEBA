@@ -129,3 +129,42 @@ Deno.test("Cantabria ISD: reducción por discapacidad igual o superior al 65 %",
   near(r.reduction, 200_000, "Reducción por discapacidad severa");
   near(r.taxableBase, 50_000, "Base tras reducción");
 });
+
+Deno.test("Cantabria ISD: motor de donaciones aplica cuotas acumuladas correctas en todos los tramos", () => {
+  const cases: Array<[number, number]> = [[50_000, 500], [100_000, 5_500], [400_000, 65_500], [500_000, 95_500]];
+  for (const [amount, expectedGross] of cases) {
+    const r = calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "donation", group: "II", taxableAcquisition: amount,
+      preExistingWealth: 0,
+    });
+    near(r.gross, expectedGross, "Cuota donación " + amount);
+    near(r.estimatedDue, 0, "Bonificación inter vivos " + amount);
+  }
+});
+
+Deno.test("Cantabria ISD: reducción de seguro de vida para grupos I y II se limita a 50.000 €", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+    lifeInsuranceBenefit: 60_000, preExistingWealth: 0,
+  });
+  near(r.acquisition, 160_000, "Adquisición incluye seguro de vida");
+  near(r.reduction, 100_000, "Reducción familiar más límite del seguro");
+  near(r.taxableBase, 60_000, "Base tras ambas reducciones");
+});
+
+Deno.test("Cantabria ISD: bloquea si no se ha confirmado la conexión territorial", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      devengoDate: "2026-12-10", specialCasesChecked: true,
+      lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+      preExistingWealth: 0,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la falta de confirmación territorial.");
+});
