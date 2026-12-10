@@ -125,7 +125,7 @@ year_url = year_pages[0]
 year_links = links_from(year_url)
 pdf_candidates = [
     (label, url) for url, label in year_links
-    if "excluid" in label.casefold() and ("10.000" in label or "3.000" in label)
+    if "excluid" in label.casefold() and ("01.01.2025" in url or "01.01.2025" in urllib.parse.unquote(url))
 ]
 if not pdf_candidates:
     print("No se encontró el PDF oficial de entidades excluidas en la página 2026: " + year_url)
