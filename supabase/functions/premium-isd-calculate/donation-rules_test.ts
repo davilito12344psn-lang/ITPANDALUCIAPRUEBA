@@ -3,6 +3,7 @@ import {
   calculateDonationForHabitualHomePurchase,
   calculateDonationOfHabitualHome,
   calculateDonationForBusinessCreationExpansion,
+  calculateDonationOfIndividualBusiness,
 } from "./donation-rules.ts";
 
 const common = {
@@ -225,4 +226,40 @@ Deno.test("article 34 business donation cap aggregates gifts from eligible donor
     priorQualifiedBaseCents:85000000n,
   });
   if(result.eligibleBaseCents!==15000000n||result.reductionCents!==14850000n) throw new Error("Article 34 aggregate 1,000,000 EUR cap was not applied.");
+});
+
+
+const individualBusinessTransfer = {
+  date:"2026-07-01",
+  qualifyingNetValueCents:50000000n,
+  recipientGroup:"II" as const,
+  donorExercisedActivityHabituallyPersonallyAndDirectly:true,
+  donorReceivedActivityIncome:true,
+  donorRetiredOrAbsolutelyIncapacitated:false,
+  qualifyingRelativeContinuesActivityIfDonorRetired:false,
+  recipientMaintainsAcquiredAssetsForThreeYears:true,
+  valuationReviewedUnderArticle11WealthTaxLaw:true,
+  groupIVEmploymentOrServiceContractCurrent:false,
+  groupIVEmploymentOrServiceSeniorityYears:0,
+  groupIVManagementResponsibilityYears:0,
+  groupIVManagementEvidenceReviewed:false,
+};
+
+Deno.test("article 35 inter vivos business transfer applies 99% only to reviewed net necessary assets",()=>{
+  const result=calculateDonationOfIndividualBusiness(individualBusinessTransfer);
+  expect(result.eligible,true,"qualifying business transfer");
+  if(result.eligibleBaseCents!==50000000n||result.reductionCents!==49500000n) throw new Error("Article 35 99% reduction was not applied to reviewed net value.");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorExercisedActivityHabituallyPersonallyAndDirectly:false}).eligible,false,"donor did not personally operate business");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorReceivedActivityIncome:false}).eligible,false,"no activity income");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,recipientMaintainsAcquiredAssetsForThreeYears:false}).eligible,false,"assets not maintained three years");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,valuationReviewedUnderArticle11WealthTaxLaw:false}).eligible,false,"net valuation not reviewed");
+  expect(calculateDonationOfIndividualBusiness({...individualBusinessTransfer,donorRetiredOrAbsolutelyIncapacitated:true,qualifyingRelativeContinuesActivityIfDonorRetired:false}).eligible,false,"retired donor exception not evidenced");
+});
+
+Deno.test("article 35 group IV requires current contract, five years seniority and three years management",()=>{
+  const groupIV={...individualBusinessTransfer,recipientGroup:"IV" as const,groupIVEmploymentOrServiceContractCurrent:true,groupIVEmploymentOrServiceSeniorityYears:5,groupIVManagementResponsibilityYears:3,groupIVManagementEvidenceReviewed:true};
+  expect(calculateDonationOfIndividualBusiness(groupIV).eligible,true,"qualified group IV employee or manager");
+  expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVEmploymentOrServiceSeniorityYears:4}).eligible,false,"insufficient seniority");
+  expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVManagementResponsibilityYears:2}).eligible,false,"insufficient management tenure");
+  expect(calculateDonationOfIndividualBusiness({...groupIV,groupIVManagementEvidenceReviewed:false}).eligible,false,"management proof not reviewed");
 });
