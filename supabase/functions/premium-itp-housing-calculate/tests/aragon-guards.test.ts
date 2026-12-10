@@ -259,6 +259,14 @@ Deno.test("Aragón documenta las dos fuentes territoriales oficiales necesarias 
   assert(source.includes("consulta 14/2026"), "El bloqueo debe exigir revisión del criterio interpretativo oficial de 2026.");
 });
 
+Deno.test("Aragón documenta cómo se asigna la población diseminada en la clasificación 2025", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("asigna la población diseminada al asentamiento del núcleo más poblado de la entidad singular"),
+    "La UI debe reflejar la regla de asignación de diseminados de la Orden VFL/1310/2026.");
+  assert(html.includes("si solo existe diseminado o no hay núcleos habitados, se toma la entidad singular"),
+    "La UI debe cubrir las entidades con población exclusivamente diseminada.");
+});
+
 Deno.test("Aragón advierte que la clasificación rural debe comprobarse por asentamiento y no por municipio", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("la clasificación aplicable debe comprobarse por el asentamiento concreto, no por el municipio"),
