@@ -26,7 +26,7 @@
 4. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
    https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-600
 5. **BOC — Decreto-ley 5/2026, de 27 de julio**, art. 4, modificación del art. 37.2 del texto refundido (AJD de sociedades de garantía recíproca):  
-   https://www.gobiernodecanarias.org/boc/2026/163/2923.html
+   https://www.boe.es/ccaa/boc/2026/163/j31708-31727.pdf#page=1
 6. **Agencia Tributaria Canaria — guía ITPAJD**: material explicativo útil como apoyo, pero no se utilizará para fijar límites cuando esté desactualizado frente a la Ley 9/2025:  
    https://www3.gobiernodecanarias.org/tributos/atc/estatico/asistencia_contribuyente/guias/pdf/guia_completa_itp_y_ajd.pdf
 
