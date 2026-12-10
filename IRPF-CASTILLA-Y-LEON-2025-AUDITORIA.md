@@ -99,7 +99,7 @@ Los importes generados en 2022 pendientes se declaran en casilla 0983 y lo aplic
 - Escala autonómica 2025: incorporada en Básica y Premium; coincide con AEAT.
 - Mínimo general 5.550 €: correcto para el supuesto básico; Castilla y León aplica los mismos mínimos personales y familiares que el Estado.
 - Deducciones autonómicas: 0 de 17 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 54/54 pruebas correctas y 0 fallos en Node 22, incluida la prueba de escala y mínimo general de Castilla y León.
+- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
 - El orden de aplicación y el arrastre de saldos de 2022 requieren tratamiento específico; no basta con sumar las deducciones.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
