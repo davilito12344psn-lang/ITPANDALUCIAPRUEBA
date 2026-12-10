@@ -44,6 +44,14 @@ begin
         expires_at = excluded.expires_at
   returning request_count into v_ip_count;
 
+  -- A client already over its per-IP ceiling must not consume shared quotas.
+  -- This prevents one source from exhausting the global minute/day allowance.
+  if v_ip_count > 8 then
+    delete from private.itprf_assistant_rate_limits
+     where bucket_kind = 'ip_minute' and expires_at < v_now;
+    return false;
+  end if;
+
   insert into private.itprf_assistant_rate_limits
     (bucket_key, bucket_kind, window_started_at, request_count, expires_at)
   values ('global', 'global_minute', v_minute, 1, v_now + interval '2 days')
@@ -55,6 +63,13 @@ begin
         end,
         expires_at = excluded.expires_at
   returning request_count into v_global_minute_count;
+
+  -- Requests rejected by the global minute ceiling must not burn the daily quota.
+  if v_global_minute_count > 40 then
+    delete from private.itprf_assistant_rate_limits
+     where bucket_kind = 'ip_minute' and expires_at < v_now;
+    return false;
+  end if;
 
   insert into private.itprf_assistant_rate_limits
     (bucket_key, bucket_kind, window_started_at, request_count, expires_at)
@@ -72,9 +87,7 @@ begin
    where bucket_kind = 'ip_minute' and expires_at < v_now;
 
   -- Initial protective ceilings; adjust only after observing legitimate traffic and costs.
-  return v_ip_count <= 8
-     and v_global_minute_count <= 40
-     and v_global_day_count <= 500;
+  return v_global_day_count <= 500;
 end;
 $function$;
 
