@@ -52,6 +52,10 @@ Deno.serve(async(req:Request)=>{
     protectedPatrimonyContributionExcessOfEmploymentIncome:n(x.protectedPatrimonyContributionExcessOfEmploymentIncome??0,"aportación patrimonio protegido"),
     protectedPatrimonyContributionFormalitiesConfirmed:x.protectedPatrimonyContributionFormalitiesConfirmed===true,
     specialReductionsNonOverlappingConfirmed:x.specialReductionsNonOverlappingConfirmed===true,
+    priorValuationFeeAmount:n(x.priorValuationFeeAmount??0,"tasa de valoración previa"),priorValuationFeePaid:x.priorValuationFeePaid===true,
+    priorValuationFeeRefundDue:x.priorValuationFeeRefundDue===true,sameTaxpayerForFeeAndCurrentTax:x.sameTaxpayerForFeeAndCurrentTax===true,
+    declaredValueAtLeastAdminValuation:x.declaredValueAtLeastAdminValuation===true,cantabriaManagesAndReceivesCurrentTax:x.cantabriaManagesAndReceivesCurrentTax===true,
+    operationDeclaredAndPaidWithinValuationValidity:x.operationDeclaredAndPaidWithinValuationValidity===true,
     hasUnsupportedSpecialReduction:x.hasUnsupportedSpecialReduction===true,hasAccumulatedDonationOrInheritance:x.hasAccumulatedDonationOrInheritance===true,
     hasUsufructOrBareOwnership:x.hasUsufructOrBareOwnership===true,nonResidentOrMultiRegion:x.nonResidentOrMultiRegion===true,
     
