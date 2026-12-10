@@ -81,6 +81,11 @@
 - Modelo 390: se precisa que la exoneración trimestral puede mantenerse con otras actividades sin obligación de autoliquidación periódica y que no opera si no existe obligación de presentar el último 303.
 - Fuentes oficiales: AEAT, pagos fraccionados (modelo 130), modelo 347 y exoneración del modelo 390.
 
+### FIX-016 — Plazo de comunicación de contratos
+- Se concreta que el contenido de los contratos y sus prórrogas debe comunicarse al servicio público de empleo dentro de los diez días hábiles siguientes a su concertación.
+- Se recuerda la entrega de la copia básica a la representación legal cuando proceda.
+- Se añaden referencias al Real Decreto 1424/2002 y a la información del SEPE.
+
 ### FIX-015 — Minimización de solicitudes a terceros
 - Se sustituye la fotografía remota de Unsplash del hero por un fondo CSS degradado.
 - La página ya no necesita solicitar esa imagen a un dominio externo para representar su cabecera.
@@ -119,6 +124,8 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
+- BOE, Real Decreto 1424/2002, artículo 1: comunicación de contratos en diez días hábiles: https://www.boe.es/buscar/act.php?id=BOE-A-2003-3398
+- SEPE, características y obligaciones del contrato de trabajo: https://www.sepe.es/HomeSepe/es/empresas/Contratos-de-trabajo/caracteristicas-contrato.html
 - Seguridad Social, inscripción empresarial antes del inicio de actividad cuando se contrata por primera vez y altas previas de trabajadores: https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1230?changeLanguage=es
 - BOE, Orden TIN/1071/2010, comunicación de apertura o reanudación de centros de trabajo: https://boe.es/diario_boe/txt.php?id=BOE-A-2010-6871&lang=es
 - AEAT, modelo 347: umbral y obligados: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
