@@ -3,6 +3,7 @@ name: ITP vivienda Baleares - pruebas de regresión
 on:
   push:
     branches:
+      - main
       - feature/itp-vivienda-baleares-2026-final
     paths:
       - "supabase/functions/premium-itp-housing-calculate/**"
