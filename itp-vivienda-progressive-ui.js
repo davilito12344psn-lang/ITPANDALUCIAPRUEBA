@@ -22,13 +22,15 @@
     "pais-vasco":["house-foral-","house-premium-foral-"]
   };
   const shared = new Set([
-    "house-premium-base","house-premium-declared-value","house-premium-price",
-    "house-premium-market-value","house-premium-eligible-share","house-premium-date",
-    "house-premium-use","house-premium-region","house-premium-profile",
-    "house-premium-reference"
+    "house-premium-base","house-premium-date","house-premium-use","house-premium-region","house-premium-profile"
   ]);
   const sharedByRegion = {
     "house-premium-age":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia"],
+    "house-premium-declared-value":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
+    "house-premium-price":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
+    "house-premium-market-value":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
+    "house-premium-reference":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
+    "house-premium-eligible-share":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-children":["navarra"],
     "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","castilla-leon","murcia","rioja","valencia"],
     "house-premium-mortgage":["castilla-la-mancha"],
