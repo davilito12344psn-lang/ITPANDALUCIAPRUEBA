@@ -1026,5 +1026,11 @@ test("Andalucía: límites de deducciones contrastan base imponible y no base li
   assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)&&net>25000/);
   assert.match(edge, /andaluciaVeterinaryExpenses>0&&net>80000/);
   assert.match(edge, /andaluciaHousingDeduction=community==="Andalucía"&&net<=25000/);
-  assert.match(edge, /andaluciaDisabilityAssistanceGeneralDeduction=community==="Andalucía"&&net<=80000/);
+  assert.match(edge, /andaluciaDisabilityAssistanceGeneralDeduction=community==="Andalucía"&&andaluciaDisabilityAssistanceEligible&&net<=80000/);
+});
+
+
+test("Andalucía: la deducción general por asistencia exige confirmación expresa del derecho", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaDisabilityAssistanceGeneralDeduction=community==="Andalucía"&&andaluciaDisabilityAssistanceEligible&&net<=80000\?disabledDependentsCount\*100:0/);
 });
