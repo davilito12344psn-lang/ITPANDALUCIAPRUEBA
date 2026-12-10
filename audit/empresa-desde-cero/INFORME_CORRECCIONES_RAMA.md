@@ -71,7 +71,8 @@
 ### FIX-013 — Plazo de comunicación de apertura del centro de trabajo
 - Se incorpora en la hoja de ruta el plazo general: comunicación previa o dentro de los 30 días siguientes a la apertura/reanudación.
 - Se actualizan las tareas generadas para local y contratación; se mantiene la eliminación de la duplicidad cuando ambos bloques aparecen.
-- Se añaden enlaces a Seguridad Social para inscripción empresarial previa al inicio de actividad y al BOE para la comunicación de apertura.
+- Se aclara que, al contratar por primera vez, la inscripción empresarial y obtención del CCC se solicitan antes del inicio de actividad; las altas de cada trabajador deben ser previas al comienzo de sus servicios.
+- Se añaden enlaces a Seguridad Social para inscripción empresarial y al BOE para la comunicación de apertura.
 - Se advierte que las obras de construcción y ciertos supuestos tienen reglas específicas.
 
 ### FIX-014 — Precisión de excepciones fiscales (modelos 130, 347 y 390)
@@ -118,7 +119,7 @@ Las pruebas del script se han realizado con un DOM simulado/controlado y ejecuci
 - AEAT, territorio de aplicación del IVA: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/manual-iva-2024/capitulo-02-introduccion/territorio-que-se-aplica-impuesto.html
 - AEAT, Ceuta y Melilla: https://sede.agenciatributaria.gob.es/Sede/aduanas/islas-canarias-ciudades-ceuta-melilla/ceuta-melilla.html
 - AEAT, declaraciones aduaneras: https://sede.agenciatributaria.gob.es/Sede/aduanas/entrada-salida-mercancias/declaracion-aduana.html
-- Seguridad Social, inscripción empresarial antes de contratar: https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1230?changeLanguage=es
+- Seguridad Social, inscripción empresarial antes del inicio de actividad cuando se contrata por primera vez y altas previas de trabajadores: https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1230?changeLanguage=es
 - BOE, Orden TIN/1071/2010, comunicación de apertura o reanudación de centros de trabajo: https://boe.es/diario_boe/txt.php?id=BOE-A-2010-6871&lang=es
 - AEAT, modelo 347: umbral y obligados: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/obligados-presentar-modelo-347.html
 - AEAT, modelo 347: exclusiones: https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-347-decla_____racion-anual-operaciones-personas_/excluidos-obligacion-presentar-modelo-347.html
