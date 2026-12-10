@@ -84,7 +84,7 @@ Son etiquetas de recursos HTML. **No existe evidencia suficiente para afirmar qu
 
 Para identificar exactamente el estado del código, utilizar el commit de Git:
 
-`8bac705487c306963e87a1d4da9cd2301a9d0daa` (rama `main`, último commit observado el 10/12/2026).
+`e7e617093a3a43d2725d1e279ca645dd6c8cf6b2` (rama `main`, último commit observado el 10/12/2026 04:01:46 UTC).
 
 La versión publicada en GitHub Pages debe comprobarse por separado mediante el despliegue y el commit asociado. No se debe asumir que coincide con el último commit de `main`.
 
@@ -158,9 +158,9 @@ Esta diferencia requiere conciliación con el árbol actual de `supabase/functio
 
 ## 10. Verificación de GitHub Actions y GitHub Pages
 
-- Último commit observado en `main`: `8bac705487c306963e87a1d4da9cd2301a9d0daa`, mensaje `Add Premium BOE 2026 vehicle price lookup`.
-- En ese commit, los workflows `ITP Vehículos Premium` y `Security audit` finalizaron con resultado `success`.
-- `CodeQL security analysis` seguía `in_progress` en el momento de la consulta.
+- Último commit observado en `main`: `e7e617093a3a43d2725d1e279ca645dd6c8cf6b2`, mensaje `Validate full property value against acquired taxable base`.
+- En ese commit, `Security audit` finalizó con resultado `success`.
+- `CodeQL security analysis` figuraba `pending` en el momento de la consulta.
 - Para el commit del inventario `bb053265b2888ee8a1b8c0f3e5ead88d70fe6770`, los workflows `CodeQL security analysis` y `Security audit` asociados a `pull_request` finalizaron con `success`.
 - No se ha obtenido evidencia concluyente del deployment de GitHub Pages ni del SHA exacto publicado. El endpoint de la página pública no pudo recuperarse en esta comprobación y los workflows consultados no proporcionaron un despliegue Pages asociado. Por tanto, **versión/SHA publicado en Pages: pendiente de verificar**. No debe equipararse automáticamente con el último commit de `main`.
 
