@@ -36,10 +36,10 @@
 ### SOC-002 — Reserva de capitalización no validada jurídicamente
 - Severidad: MEDIA.
 - Estado: LIMITACIÓN CONFIRMADA; riesgo de uso incorrecto si el usuario interpreta el campo como validado.
-- Evidencia: el servidor únicamente comprueba que la reserva introducida no supere la base previa positiva. No verifica incremento de fondos propios, exclusiones, mantenimiento, indisponibilidad, límites porcentuales, plantilla ni requisitos del artículo 25 LIS.
+- Evidencia inicial: el servidor solo comprobaba que la reserva no superase la base previa positiva. No verificaba el incremento de fondos propios, exclusiones, mantenimiento, indisponibilidad, límites porcentuales, plantilla ni el resto de requisitos del artículo 25 LIS.
 - Contexto: la interfaz indica que la reserva debe estar previamente revisada y el motor la trata como dato introducido, no como cálculo propio.
 - Impacto: el resultado puede ser erróneo si se introduce una reserva que no cumple los requisitos o excede el límite legal.
-- Acción: mantener claramente la limitación visible; como mejora posterior, incorporar un asistente específico y validaciones del art. 25 antes de admitir el importe como aplicado.
+- Acción: mantener claramente la limitación visible; incorporar validaciones del art. 25 y un asistente específico. En la rama de auditoría ya se propone un control de techo cuantitativo del 25 % de la base previa si INCN < 1 millón y del 20 % en los demás casos. Este control no acredita por sí solo el incremento de fondos propios ni el resto de requisitos materiales.
 - Fuente: art. 25 LIS, BOE consolidado.
 
 ### SOC-003 — Compensación de BIN: excepciones no parametrizadas
@@ -200,3 +200,17 @@ Se han comprobado independientemente las fórmulas propuestas con cuatro escenar
 - Casos de frontera: 5.999.999,99 €; 6.000.000,00 €; 6.000.000,01 €.
 - Fuente: artículo 40.3 LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
 
+
+
+## 13. Hallazgo adicional — Reserva de capitalización
+
+### SOC-012 — Falta de control del límite cuantitativo de la reserva de capitalización
+- Severidad: MEDIA.
+- Estado: CONFIRMADA en `main`; control cuantitativo propuesto en rama.
+- Componente: `premium-sociedades-calculate/index.ts`.
+- Evidencia: la versión de `main` solo rechaza una reserva superior a la base previa positiva; no aplica el límite porcentual del artículo 25.1 LIS.
+- Norma: artículo 25.1 LIS: la reducción no puede superar el 20 % de la base imponible positiva previa a la reducción, integración del art. 11.12 y BIN; el límite es del 25 % cuando el INCN es inferior a 1 millón de euros durante los 12 meses anteriores al inicio del período.
+- Impacto: una reserva introducida manualmente podría superar el techo legal y reducir indebidamente la base imponible simulada.
+- Corrección propuesta en rama: rechazar importes superiores al 25 % si INCN < 1.000.000 €, y al 20 % en los demás casos. Se conserva la advertencia de que el usuario debe verificar el incremento de fondos propios, dotación y mantenimiento de la reserva, incrementos de plantilla y demás requisitos.
+- Pruebas de frontera propuestas: base previa 100.000 € e INCN 500.000 € (límite 25.000 €); base previa 100.000 € e INCN 1.000.000 € (límite 20.000 €); importe un céntimo superior a cada límite debe rechazarse.
+- Fuente: artículo 25 LIS, https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
