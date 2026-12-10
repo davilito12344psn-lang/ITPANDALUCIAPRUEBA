@@ -110,7 +110,19 @@ Las deducciones 2, 3, 5, 9, 10, 12 y 16 dependen del catálogo oficial de peque�
 - Deducciones autonómicas: 0 de 27 implementadas en Básica y Premium.
 - Las deducciones rurales requieren catálogo municipal, residencia, permanencia, fechas, edad, base liquidable general y ahorro, y prueba de gasto.
 - Las deducciones de vivienda transitorias solo cubren inversiones/gastos previos a 2013 o rehabilitaciones finalizadas antes de 2017; no deben activarse para nuevas inversiones 2025.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste oficial de escala y mínimos
+
+El inventario se ha contrastado con el Manual AEAT 2025 y comprende 27 deducciones autonómicas. La escala de ambos motores coincide con los ocho tramos oficiales: 8 % hasta 12.450 €, 10,6 % hasta 20.200 €, 13,6 % hasta 35.200 €, 17,8 % hasta 40.000 €, 18,3 % hasta 50.000 €, 19 % hasta 60.000 €, 24,5 % hasta 120.000 € y 27 % en adelante. El mínimo general de 5.550 € coincide con el estatal, pero La Rioja modifica ciertos mínimos familiares por discapacidad y asistencia; esos incrementos deben aplicarse antes de dar por definitiva la cuota autonómica.
+
+Las deducciones riojanas combinan regímenes transitorios anteriores a 2013, medidas de pequeños municipios con permanencia de tres años, ayudas a menores de 0–3 años, inversión rural, vehículos/bicicletas, mecenazgo, ELA, celiaquía y subida de intereses hipotecarios 2023–2025. El catálogo de municipios pequeños debe versionarse con código municipal; las bases liquidables general y del ahorro sometidas a tributación [0500]/[0510] son decisivas en varias deducciones.
+
+Fuentes:
+- Índice AEAT de deducciones La Rioja: https://www3.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-rioja.html
+- Escala oficial La Rioja 2025: https://www3.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-rioja.html
+- Manual AEAT Renta 2025, La Rioja, páginas 482–502: https://www3.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025-Deducciones-autonomicas/ManualRenta2025Parte2_es_es.pdf
+- Modelo 100 2025, Anexo B.7, casillas 0250–2248 y anexos B.11–B.14: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
