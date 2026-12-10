@@ -1,3 +1,5 @@
+import { calculateCanariasHousingITP } from "../canarias-itp.ts";
+
 const root = new URL("../../../../", import.meta.url);
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
@@ -9,80 +11,114 @@ function assert(condition: boolean, message: string): void {
 function near(actual: number, expected: number, message: string): void {
   assert(Math.abs(actual - expected) < 0.011, `${message}: esperado ${expected}, obtenido ${actual}`);
 }
-function mixedRate(base: number, reducedRate: number, eligibleShare: number): number {
-  return base * (reducedRate * eligibleShare + 0.065 * (1 - eligibleShare));
+function throws(fn: () => unknown, fragment: string): void {
+  try {
+    fn();
+  } catch (error) {
+    assert(String(error).includes(fragment), `Error inesperado: ${String(error)}`);
+    return;
+  }
+  throw new Error(`Se esperaba un error que contuviera: ${fragment}`);
+}
+const defaults = {
+  base: 180000,
+  use: "habitual",
+  profile: "none",
+  eligibleBuyerShare: 1,
+  canariasNoHome: true,
+  canariasPriorHomeSold: false,
+  canariasMinimumFamily: 0,
+  canariasIncome: -1,
+  canariasFamilyExtra: 0,
+  canariasFamilyTitle: false,
+  canariasVpoCertificate: false,
+  canariasVawg: false,
+  canariasNoOtherProperty: false,
+  canariasAuction: false,
+  canariasDisabilityProof: false,
+  canariasSingleParentTitle: false,
+  age: 0,
+  firstHome: false,
+  residenceCommitment: true,
+};
+function calculate(overrides: Partial<typeof defaults> = {}) {
+  return calculateCanariasHousingITP({ ...defaults, ...overrides });
 }
 
 Deno.test("Canarias: tipo general TPO del 6,5 %", () => {
-  near(180000 * .065, 11700, "Cuota general sobre 180.000 €");
-  assert(engine.includes("const generalRate=canariasAuction ? 0.07 : 0.065;") && engine.includes("tax=base*generalRate;"), "El motor debe partir del 6,5 % general y distinguir las subastas al 7 %.");
-  assert(engine.includes('source="Decreto Legislativo 1/2009, arts. 31 a 38'), "El resultado debe citar la norma canaria vigente.");
+  const result = calculate({ base: 180000, use: "other" });
+  near(result.tax, 11700, "Cuota general sobre 180.000 €");
+  assert(result.reason.includes("6,5 %"), "Debe explicar el tipo general del 6,5 %.");
+  assert(result.source.includes("Decreto Legislativo 1/2009, arts. 31 a 38"), "Debe citar la norma autonómica vigente.");
 });
 
-Deno.test("Canarias: el 5 % se limita a base imponible de la adquisición hasta 200.000 €", () => {
-  near(mixedRate(200000, .05, 1), 10000, "Tipo 5 % con todos los adquirentes elegibles");
-  near(mixedRate(200000, .05, .5), 11500, "Mitad de la base al 5 % y mitad al 6,5 %");
-  near(200001 * .065, 13000.065, "El exceso del límite no debe recibir el 5 %");
-  const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
-  assert(block.includes("base<=200000"), "El límite debe comprobar la base imponible de la transmisión.");
-  assert(!block.includes("propertyValue<=200000"), "No debe exigir que el valor íntegro del inmueble sea ≤200.000 € cuando se adquiere una participación.");
-  assert(block.includes("const rate5Share=share;"), "El 5 % debe calcularse sobre el porcentaje de adquirentes que cumple los requisitos.");
+Deno.test("Canarias: tipo general del 7 % para subastas", () => {
+  const result = calculate({ base: 180000, canariasAuction: true, use: "other" });
+  near(result.tax, 12600, "Cuota general en subasta");
+  assert(result.reason.includes("7 %") && result.reason.includes("31.1.f"), "Debe identificar el tipo de subasta.");
+  const mixed = calculate({ base: 180000, canariasAuction: true, eligibleBuyerShare: .5 });
+  near(mixed.tax, 10800, "50 % al 5 % y 50 % al 7 % en subasta");
 });
 
-Deno.test("Canarias: tipos del 1 % personales/familiares se prorratean por contribuyente", () => {
-  near(mixedRate(180000, .01, .5), 6750, "50 % elegible al 1 % y resto al 6,5 %");
-  const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
-  assert(block.includes('profile==="family"&&canariasFamilyTitle&&familyIncomeOk'), "Debe existir la comprobación de familia numerosa.");
-  assert(block.includes('profile==="disability65"&&canariasDisabilityProof&&dependentIncomeOk'), "Debe existir la comprobación de discapacidad ≥65 %.");
-  assert(block.includes('profile==="singleParent"&&canariasSingleParentTitle&&dependentIncomeOk'), "Debe existir la comprobación de familia monoparental.");
-  assert(!block.includes("canariasAllBuyers&&residenceCommitment"), "Los tipos personales del 1 % no deben exigir que todos los copropietarios tengan idéntica condición personal.");
+Deno.test("Canarias: tipo reducido del 5 % hasta 200.000 € y prorrateo de participación", () => {
+  near(calculate({ base: 200000 }).tax, 10000, "Tipo 5 % en el límite exacto");
+  near(calculate({ base: 200000, eligibleBuyerShare: .5 }).tax, 11500, "Mitad al 5 % y mitad al 6,5 %");
+  near(calculate({ base: 200001 }).tax, 13000.065, "Por encima del límite se aplica el tipo general");
+  const result = calculate({ base: 200000, eligibleBuyerShare: .5 });
+  assert(result.reason.includes("participación elegible (50"), "El desglose debe mostrar la participación elegible.");
+  assert(engine.includes("base<=200000"), "El motor de servidor debe validar el límite sobre la base de adquisición.");
+  assert(!engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":')).includes("propertyValue<=200000"), "No debe aplicar el límite al valor íntegro del inmueble cuando se adquiere una participación.");
 });
 
-Deno.test("Canarias: vivienda protegida al 0 % solo para primera vivienda habitual acreditada", () => {
-  near(mixedRate(100000, 0, .25), 4875, "25 % elegible al 0 % y resto al 6,5 %");
-  const block = engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":'));
-  assert(block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate'), "Debe exigir primera vivienda y certificado oficial de vivienda protegida.");
-  assert(!block.includes('profile==="vpo"&&firstHome&&canariasVpoCertificate&&canariasPropertyRule'), "El art. 34 no debe añadir una condición general de no titularidad ajena a su texto.");
+Deno.test("Canarias: familia numerosa al 1 % y umbral con hijos adicionales", () => {
+  const eligible = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasIncome: 46455 });
+  near(eligible.tax, 2500, "Familia numerosa con renta en el límite");
+  const extraChildren = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasFamilyExtra: 2, canariasIncome: 82855 });
+  near(extraChildren.tax, 2500, "Límite incrementado en 18.200 € por cada hijo adicional");
+  const above = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasIncome: 46455.01 });
+  near(above.tax, 16250, "Un céntimo por encima del límite no aplica el 1 %");
 });
 
-Deno.test("Canarias: límites de renta actualizados desde 2026", () => {
-  near(46455 + 18200 * 2, 82855, "Familia numerosa con dos hijos que exceden el mínimo");
-  near(46455 + 6825 * 2, 60105, "Discapacidad/familia monoparental con dos personas adicionales de mínimo familiar");
-  assert(engine.includes("46455+18200*canariasFamilyExtra"), "El límite de familia numerosa debe incluir 18.200 € por hijo adicional.");
-  assert(engine.includes("46455+6825*canariasMinimumFamily"), "El límite de discapacidad/monoparental debe incluir 6.825 € por persona adicional.");
-  assert(engine.includes("arts. 31 a 38"), "El motor debe identificar los artículos autonómicos aplicables.");
+Deno.test("Canarias: discapacidad ≥65 % y familia monoparental al 1 %", () => {
+  const disability = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "disability65", canariasDisabilityProof: true, canariasMinimumFamily: 2, canariasIncome: 60105 });
+  near(disability.tax, 9375, "Discapacidad con límite de renta incrementado");
+  const singleParent = calculate({ base: 250000, eligibleBuyerShare: .5, profile: "singleParent", canariasSingleParentTitle: true, canariasMinimumFamily: 2, canariasIncome: 60105 });
+  near(singleParent.tax, 9375, "Familia monoparental con límite de renta incrementado");
 });
 
-Deno.test("Canarias: bonificación del 20 % exige ausencia de cualquier otro bien inmueble", () => {
-  near(100000 * .05 * .20 * .5, 500, "Bonificación del 20 % sobre la mitad de la cuota al 5 %");
-  assert(engine.includes("canariasNoOtherProperty"), "El servidor debe leer la declaración específica de no titularidad de otro bien inmueble.");
-  assert(engine.includes("firstHome&&canariasNoOtherProperty"), "La bonificación del 20 % debe exigir primera vivienda y no titularidad de otro inmueble.");
-  assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
-  assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar esta declaración.");
+Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", () => {
+  const result = calculate({ base: 100000, eligibleBuyerShare: .25, profile: "vpo", canariasNoHome: false, firstHome: true, canariasVpoCertificate: true });
+  near(result.tax, 4875, "25 % al 0 % y 75 % al 6,5 %");
+  const noCertificate = calculate({ base: 100000, profile: "vpo", firstHome: true, canariasVpoCertificate: false });
+  near(noCertificate.tax, 5000, "Sin certificado no se aplica el 0 %; el 5 % general de vivienda habitual permanece");
+});
+
+Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de otro inmueble", () => {
+  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455 });
+  near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
+  const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, age: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 46455 });
+  near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
+  const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
+  near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
+  assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
 });
 
-Deno.test("Canarias: validaciones de los datos familiares y renta", () => {
-  assert(engine.includes("Number.isInteger(canariasMinimumFamily)"), "El número de mínimos familiares debe ser entero.");
-  assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
-  assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
-  assert(engine.includes('["disability65","singleParent"].includes(profile)&&canariasIncome<0'), "No debe calcular discapacidad/monoparental sin renta declarada.");
-});
-
-Deno.test("Canarias: subastas aplican el tipo general del 7 % y mantienen el 5 % reducido elegible", () => {
-  near(180000 * .07, 12600, "Tipo general de subasta");
-  near(180000 * (.05 * .5 + .07 * .5), 10800, "Mitad de la base al 5 % y mitad al 7 % en subasta");
-  assert(engine.includes("const generalRate=canariasAuction ? 0.07 : 0.065;"), "El motor debe distinguir el tipo general de las subastas.");
-  assert(engine.includes("art. 31.1.f"), "El resultado debe citar el supuesto de subasta.");
-  assert(html.includes('id="house-premium-canarias-auction"'), "La interfaz debe identificar las adquisiciones en subasta.");
-  assert(client.includes('canariasAuction: $("house-premium-canarias-auction").checked === true'), "El cliente debe enviar el indicador de subasta.");
-});
-
-Deno.test("Canarias: opciones de compra y operaciones especiales del art. 35 bis no se calculan como compraventa ordinaria", () => {
-  assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe derivarse a revisión específica.");
-  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben derivarse a revisión documental.");
+Deno.test("Canarias: opción de compra y art. 35 bis se derivan a revisión documental", () => {
+  assert(engine.includes("if(canariasOptionPurchase)throw new Error"), "La opción de compra debe bloquear el cálculo ordinario.");
+  assert(engine.includes("if(canarias35bis)throw new Error"), "Las operaciones especiales del art. 35 bis deben bloquear el cálculo ordinario.");
   assert(html.includes('id="house-premium-canarias-option-purchase"'), "Falta el control de opción de compra.");
   assert(html.includes('id="house-premium-canarias-35bis"'), "Falta el control del art. 35 bis.");
   assert(client.includes('canariasOptionPurchase: $("house-premium-canarias-option-purchase").checked === true'), "El cliente debe enviar el supuesto de opción.");
   assert(client.includes('canarias35bis: $("house-premium-canarias-35bis").checked === true'), "El cliente debe enviar el supuesto del art. 35 bis.");
+});
+
+Deno.test("Canarias: los campos de subasta se transmiten y el motor valida rentas y participaciones", () => {
+  assert(html.includes('id="house-premium-canarias-auction"'), "Falta el campo de subasta.");
+  assert(client.includes('canariasAuction: $("house-premium-canarias-auction").checked === true'), "El cliente debe enviar el indicador de subasta.");
+  assert(engine.includes("Number.isInteger(canariasMinimumFamily)"), "El número de mínimos familiares debe ser entero.");
+  assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
+  assert(engine.includes('profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "No debe calcular familia numerosa sin renta declarada.");
+  assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
+  throws(() => calculate({ eligibleBuyerShare: 1.1 }), "participación elegible");
 });
