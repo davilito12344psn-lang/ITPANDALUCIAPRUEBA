@@ -4,7 +4,7 @@
   if (!form) return;
   const $ = id => document.getElementById(id);
   const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions");
-  const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
+  const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=!(citySelect.value==="Ceuta"||citySelect.value==="Melilla");if(cityWrap&&cityWrap.hidden&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
   citySelect.addEventListener("change",syncTerritoryPanels);syncTerritoryPanels();
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const num = id => Number($(id)?.value ?? 0) || 0;
