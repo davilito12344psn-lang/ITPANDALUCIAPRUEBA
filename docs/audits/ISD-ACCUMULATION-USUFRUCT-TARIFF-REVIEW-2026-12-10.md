@@ -45,7 +45,24 @@ No se añadieron cambios de código en esta revisión porque no se encontró un 
 - Ley 5/2021, de Tributos Cedidos de Andalucía: artículos 37 y 38.
 - Junta de Andalucía, ayuda de autoliquidación del ISD: explicación de usufructo, nuda propiedad y tipo medio efectivo.
 
-### 5. Bloqueo preventivo de empresa/negocio y participaciones en herencias
-La revisión detectó que el inventario admitía activos de tipo empresa/negocio y acciones/participaciones, pero el cálculo hereditario no aplicaba las reducciones mortis causa específicas de los artículos 30 y 31 de la Ley 5/2021. Para evitar una liquidación automática incompleta, se añadió una validación de servidor que bloquea esos activos y una prueba de regresión para ambos tipos. La interfaz ahora avisa de que requieren revisión fiscal específica. No se calcula una cuota parcial ni se omite silenciosamente una posible reducción del 99%.
+### 6. Implementación de las reducciones hereditarias de empresa familiar (arts. 30 y 31)
+Se implementó en el motor Premium una validación y aplicación de la reducción del 99 % para:
+- Artículo 30: empresa individual o negocio profesional, valor neto cualificado conforme al artículo 11 de la Ley 19/1991, actividad habitual/personal/directa y rendimientos del causante; o vía de jubilación/incapacidad con continuidad de actividad y rendimientos por persona del grupo I–III/equiparada.
+- Artículo 31: participaciones en entidades, umbral del 5 % individual o 20 % del grupo familiar hasta sexto grado, funciones efectivas de dirección remuneradas, entidad no dedicada principalmente a gestión patrimonial y valor neto cualificado revisado, aplicando la proporción de activos necesarios menos deudas respecto del patrimonio neto y las reglas de beneficios no distribuidos de hasta diez ejercicios.
+- Grupo IV: se admite únicamente por activo cuando se identifican referencias internas de herederos y se confirma documentalmente contrato vigente con antigüedad mínima de cinco años, responsabilidades de gestión/dirección durante tres años ininterrumpidos y prueba de grupo 1/2 de cotización o apoderamiento especial.
+- Mantenimiento de los bienes o participaciones durante tres años, salvo fallecimiento; valoración fiscal revisada; adjudicación del activo en la misma proporción que el reparto hereditario general; validación de referencias de grupo IV contra los herederos reales.
+- Bienes comunes del matrimonio o pareja equiparada en el artículo 30: solo se incluyen si se usan en la actividad y se cumplen los requisitos legales.
 
-El bloqueo es deliberadamente conservador: también deriva a revisión los activos empresariales que finalmente no cumplan los requisitos. La funcionalidad correcta requerirá un formulario y motor específicos que calculen valor neto cualificado, proporción de activos afectos, deudas, parentesco, funciones de dirección y mantenimiento, además de reglas para el grupo IV.
+El usuario debe introducir el valor neto cualificado atribuible al causante, ya revisado fiscalmente. El motor no calcula por sí solo el valor de los activos necesarios, las deudas afectas, el patrimonio neto de sociedades participadas ni los beneficios retenidos. La UI solicita revisión explícita y bloquea la reducción si faltan requisitos. Los activos declarados no aptos pueden incluirse en la herencia ordinaria tras confirmar expresamente que no cumplen los requisitos, sin aplicar la reducción.
+
+### 7. Límites expresos de esta implementación
+- La adjudicación de empresa/participaciones se distribuye con el mismo porcentaje general de herencia. Si el activo se adjudica en una proporción distinta, el usuario no puede confirmar la condición y el cálculo se bloquea.
+- El grupo IV solo obtiene la reducción si su referencia interna se incluye en la lista específica de ese activo y se confirma la revisión de pruebas; no se presume la elegibilidad.
+- Los usufructos, nuda propiedad, derechos de uso/habitación y consolidaciones de dominio siguen bloqueados en el motor general, aunque los artículos 30 y 31 contemplen algunos derechos sobre usufructos. No se calcula automáticamente una reducción en esos supuestos.
+- La herramienta no verifica escrituras, contratos, libros contables, certificados de cotización, poderes, parentesco ni la realidad de la actividad. Las casillas de revisión son declaraciones del usuario, no comprobación documental automática.
+
+### 8. Verificación técnica de esta entrega
+- GitHub Actions run 48516013774: sintaxis de navegador, comprobación de tipos de la Edge Function y pruebas unitarias ISD completadas correctamente.
+- Supabase STAGING `premium-isd-calculate`: versión 5, activa, `verify_jwt=true`; se comprobó que el código desplegado contiene las validaciones de los artículos 30 y 31, adjudicación proporcional y vía de grupo IV.
+- No se ejecutó una invocación autenticada de Premium ni prueba E2E de navegador por falta de usuario de prueba STAGING.
+- Producción permanece intacta; no se fusionó la rama.
