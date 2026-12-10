@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { n, divRound, asEuros, tariff } from "./money.ts";
-import { donationBonusEligible, calculateDonationForHabitualHomePurchase } from "./donation-rules.ts";
+import { donationBonusEligible, calculateDonationForHabitualHomePurchase, calculateDonationOfHabitualHome } from "./donation-rules.ts";
 import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";
 import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";
 import { calculateAccumulatedTax } from "./accumulation.ts";
@@ -123,6 +123,30 @@ Deno.serve(async(req:Request)=>{
     if(!housing.eligible)throw new Error("No se cumplen todos los requisitos declarados del artículo 32 o se ha superado el límite agregado. Revisa los datos y la documentación de la reducción por vivienda habitual.");
     reduction=housing.reductionCents;
     reason="Reducción del 99% por donación de dinero para adquisición de vivienda habitual (artículo 32 Ley 5/2021), sujeta a comprobación documental.";
+   }
+   if(x.giftHousingProperty===true){
+    if(x.giftHousingPurchase===true)throw new Error("Selecciona solo una modalidad de reducción por vivienda: dinero para compra (art. 32) o donación del inmueble (art. 33).");
+    if(giftCash||giftArt12||!giftRequiresDeed||!publicDeed)throw new Error("La reducción del artículo 33 exige donación de inmueble formalizada en escritura pública.");
+    if(group!=="I"&&group!=="II")throw new Error("La reducción del artículo 33 exige parentesco de ascendiente a descendiente o equiparado (grupos I o II).");
+    const condition=x.housingPropertyRecipientQualifies!==true?"none":x.housingPropertyRecipientDisability===true?"disability":"other_qualifying_condition";
+    const housingProperty=calculateDonationOfHabitualHome({
+     date,
+     donatedPropertyValueCents:gift,
+     taxableBaseCents:base,
+     priorQualifiedBaseCents:n(x.housingPropertyPriorBase,"donaciones anteriores para el límite de vivienda"),
+     donorIsAscendantOrEquivalent:x.housingPropertyDonorAscendant===true,
+     recipientCondition:condition,
+     preexistingWealthCents:n(x.housingPropertyPreexistingWealth,"patrimonio preexistente"),
+     recipientReceivesFullOwnership:x.housingPropertyFullOwnership===true,
+     propertyInAndalusia:x.housingPropertyInAndalusia===true,
+     propertyBecomesRecipientHabitualResidence:x.housingPropertyHabitualUse===true,
+     publicDeed:publicDeed&&x.housingPropertyPublicDeed===true,
+     publicDeedStatesHabitualUseAndThreeYearCommitment:x.housingPropertyDeedCommitment===true,
+     recipientMaintainsHabitualResidenceForThreeYears:x.housingPropertyMaintenance===true,
+    });
+    if(!housingProperty.eligible)throw new Error("No se cumplen todos los requisitos declarados del artículo 33 o se ha superado el límite agregado. Revisa los datos y la documentación de la reducción por vivienda habitual.");
+    reduction=housingProperty.reductionCents;
+    reason="Reducción del 99% por donación de vivienda habitual a descendiente (artículo 33 Ley 5/2021), sujeta a comprobación documental.";
    }
   }
   const taxable=operation==="inheritance"?inheritanceTaxable:(base>reduction?base-reduction:0n),gross=operation==="inheritance"?inheritanceGross:tariff(taxable),coefficientTenths=group==="I"||group==="II"?10n:group==="III"?15n:19n,coefficient=operation==="inheritance"?null:Number(coefficientTenths)/10;
