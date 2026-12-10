@@ -41,3 +41,15 @@ export async function hmacSha256Hex(secret: string, value: string): Promise<stri
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
   return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
 }
+
+/**
+ * Uses only the trusted Cloudflare client-IP header. If it is absent or malformed,
+ * generate a per-request fallback so unrelated visitors never share one "unknown"
+ * bucket. Global quotas remain active in that case; per-IP limiting is unavailable.
+ */
+export function resolveRateLimitIdentity(cfConnectingIp: string | null, fallbackId: string): string {
+  const candidate = cfConnectingIp?.trim() ?? "";
+  return candidate && candidate.length <= 80 && /^[0-9a-fA-F:.]+$/.test(candidate)
+    ? candidate
+    : "unavailable:" + fallbackId;
+}
