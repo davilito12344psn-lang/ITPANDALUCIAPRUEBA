@@ -285,3 +285,14 @@ Deno.test("Murcia no excluye vehículos históricos de las cuotas por más de do
   assert(!branch.includes("!isHistorical"),
     "No debe añadirse una exclusión histórica que no figura en el precepto.");
 });
+
+
+Deno.test("Galicia usa el tipo específico del 3 % para vehículos terrestres usados", () => {
+  const galicia = rules.jurisdictions.find((j: any) => j.code === "galicia");
+  assert(galicia.generalRate === 0.03,
+    "El catálogo de vehículos usados debe mostrar el tipo específico del 3 % de Galicia.");
+  assert(engine.includes('"extremadura":0.06,"galicia":0.03'),
+    "El mapa de tipos generales del motor debe reflejar el 3 % gallego.");
+  assert(engine.includes('rate = 0.03; ruleId = "GA-USED-LAND-TRANSPORT"'),
+    "El motor debe aplicar el 3 % específico a medios de transporte terrestre usados.");
+});
