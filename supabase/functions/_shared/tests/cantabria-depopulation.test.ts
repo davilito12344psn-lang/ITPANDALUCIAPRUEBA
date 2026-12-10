@@ -37,3 +37,9 @@ Deno.test("Cantabria: el anexo contiene exactamente 26, 13 y 2 municipios por ca
   if (CANTABRIA_SEVERE_RISK_MUNICIPALITY_COUNT !== 13) throw new Error("Se esperaban 13 municipios de riesgo grave.");
   if (CANTABRIA_SPECIAL_TREATMENT_MUNICIPALITY_COUNT !== 2) throw new Error("Se esperaban 2 municipios de tratamiento especial.");
 });
+
+Deno.test("Cantabria: rechaza fechas ISO inexistentes en la delimitación rural", () => {
+  if (cantabriaMunicipalityClass("Villacarriedo", "2026-02-31") !== "date_not_covered") {
+    throw new Error("Una fecha de calendario inexistente no debe habilitar el beneficio.");
+  }
+});
