@@ -102,6 +102,18 @@ Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona e
   assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
 });
 
+Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta previa y muestra requisitos etiquetados", () => {
+  const start = html.indexOf('<div id="house-canarias-free-fields" hidden>');
+  const end = html.indexOf("</div>", html.indexOf('id="house-canarias-free-prior-home-sold"', start));
+  const freeBlock = html.slice(start, end);
+  assert(freeBlock.includes('id="house-canarias-free-all-buyers"') && freeBlock.includes("Todos los adquirentes somos personas físicas"), "La confirmación de todos los adquirentes debe tener una etiqueta visible.");
+  assert(freeBlock.includes('id="house-canarias-free-no-home"') && freeBlock.includes("No soy propietario"), "La declaración de ausencia de otra vivienda debe tener una etiqueta visible.");
+  assert(freeBlock.includes('id="house-canarias-free-prior-home-sold"') && freeBlock.includes("transmitirla en escritura pública dentro de los dos años"), "La interfaz gratuita debe ofrecer el compromiso legal de venta dentro de dos años.");
+  assert(freeCalculator.includes("(canariasFreeNoHome||canariasFreePriorHomeSold) && base<=200000"), "El 5 % gratuito debe aceptar cualquiera de las dos vías legales de titularidad previa.");
+  assert(freeCalculator.includes("no puedes declarar simultáneamente que no eres titular de otra vivienda"), "El motor debe bloquear declaraciones contradictorias.");
+  assert(freeCalculator.includes('"house-canarias-free-prior-home-sold"'), "El botón de limpiar debe reiniciar el nuevo campo.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
