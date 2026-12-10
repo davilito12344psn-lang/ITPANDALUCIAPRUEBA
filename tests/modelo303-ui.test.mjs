@@ -194,10 +194,10 @@ test("el formulario valida el índice Z con los días de temporada, sin prorrate
   assert.ok(modulesClient.includes('seasonDaysPrior: n("s303seasonDaysPrior")'));
   assert.ok(modulesClient.includes('seasonDaysAnnual: n("s303seasonDaysAnnual")'));
   assert.ok(!modulesClient.includes("seasonDaysCurrent"));
-  assert.match(modulesHtml, /F = \\(C − D\\) × Z × E/);
+  assert.match(modulesHtml, /F = \(C − D\) × Z × E/);
 });
 
 test("el HTML no conserva una segunda fórmula local para el IVA simplificado", () => {
   assert.doesNotMatch(modulesHtml, /calcS303.*addEventListener/);
-  assert.match(modulesHtml, /calculadora-modulos-server\\.js/);
+  assert.match(modulesHtml, /calculadora-modulos-server\.js/);
 });
