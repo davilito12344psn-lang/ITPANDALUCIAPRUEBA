@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { moneyToCents,centsToMoney,percentOfCents,microCompanyQuotaCents,ratioOfCents } from "../sociedades-money.mjs";
 
 const root = process.cwd();
 const errors = [];
@@ -13,6 +14,24 @@ const files = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).fla
 const htmlFiles = files(".").filter((path) => path.endsWith(".html") && !path.endsWith("google5ddf3f84245667d3.html"));
 const codeFiles = files(".").filter((path) => /\.(?:html|js|mjs|ts|json|ya?ml|toml|sql)$/i.test(path));
 const fail = (message) => errors.push(message);
+const moneyCases = [
+  ["Modelo 202 40.2: 1,25 × 18%", percentOfCents(moneyToCents(1.25),18), 23],
+  ["Modelo 202 40.3: 1,50 × 19%", percentOfCents(moneyToCents(1.5),19), 29],
+  ["Modelo 202 40.3: 14,50 × 1%", percentOfCents(moneyToCents(14.5),1), 15],
+  ["Modelo 202 40.3: 7,25 × 2%", percentOfCents(moneyToCents(7.25),2), 15],
+  ["Modelo 202 40.3: 2,50 × 23%", percentOfCents(moneyToCents(2.5),23), 58],
+  ["Modelo 200: 0,58 × 25%", percentOfCents(moneyToCents(0.58),25), 15],
+  ["Modelo 200: 42,50 × 19%", percentOfCents(moneyToCents(42.5),19), 808],
+  ["Modelo 200: 1,50 × 15%", percentOfCents(moneyToCents(1.5),15), 23],
+  ["Modelo 200: 0,75 × 30%", percentOfCents(moneyToCents(0.75),30), 23],
+  ["Empate inferior: 1,24 × 18%", percentOfCents(moneyToCents(1.24),18), 22],
+  ["Empate superior: 1,26 × 18%", percentOfCents(moneyToCents(1.26),18), 23],
+  ["Microempresa año completo, base 60.000 €", microCompanyQuotaCents(moneyToCents(60000),365), 1160000],
+  ["Umbral micro prorrateado 182 días", ratioOfCents(5000000,182,365), 2493151],
+];
+for (const [label,actual,expected] of moneyCases) if (actual !== expected) fail(`Aritmética monetaria: ${label}; esperado ${expected} céntimos y obtenido ${actual}`);
+if (centsToMoney(percentOfCents(moneyToCents(1.25),18)) !== 0.23) fail("Aritmética monetaria: conversión final a euros incorrecta");
+
 
 for (const path of htmlFiles) {
   const html = read(path);
