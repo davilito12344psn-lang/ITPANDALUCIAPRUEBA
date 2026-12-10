@@ -1,19 +1,20 @@
 import {
   readLimitedJson,
+  readLimitedJsonObject,
   RequestBodyTooLargeError,
 } from "./read-limited-json.ts";
 
-Deno.test("acepta objeto JSON dentro del límite", async () => {
+Deno.test("accepts a bounded JSON object", async () => {
   const request = new Request("https://example.test", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ message: "hola" }),
+    body: JSON.stringify({ action: "track", message: "hola" }),
   });
-  const result = await readLimitedJson(request, 100);
-  if (result.message !== "hola") throw new Error("No se conservó el JSON.");
+  const result = await readLimitedJson(request, 1024);
+  if (result.action !== "track" || result.message !== "hola") throw new Error("JSON object was not parsed");
 });
 
-Deno.test("rechaza Content-Length superior al límite", async () => {
+Deno.test("rejects Content-Length above the byte limit", async () => {
   const request = new Request("https://example.test", {
     method: "POST",
     headers: { "content-length": "101" },
@@ -22,10 +23,10 @@ Deno.test("rechaza Content-Length superior al límite", async () => {
   let rejected = false;
   try { await readLimitedJson(request, 100); }
   catch (error) { rejected = error instanceof RequestBodyTooLargeError; }
-  if (!rejected) throw new Error("Debió rechazar Content-Length.");
+  if (!rejected) throw new Error("Oversized Content-Length was accepted");
 });
 
-Deno.test("rechaza un stream grande sin Content-Length", async () => {
+Deno.test("rejects a streamed body above the byte limit without Content-Length", async () => {
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
       controller.enqueue(new TextEncoder().encode('{"x":"' + "a".repeat(120) + '"}'));
@@ -36,27 +37,27 @@ Deno.test("rechaza un stream grande sin Content-Length", async () => {
   let rejected = false;
   try { await readLimitedJson(request, 100); }
   catch (error) { rejected = error instanceof RequestBodyTooLargeError; }
-  if (!rejected) throw new Error("Debió limitar el tamaño real del stream.");
+  if (!rejected) throw new Error("Oversized stream was accepted");
 });
 
-Deno.test("rechaza arrays JSON", async () => {
-  const request = new Request("https://example.test", {
-    method: "POST",
-    body: "[]",
-  });
+Deno.test("rejects JSON arrays", async () => {
+  const request = new Request("https://example.test", { method: "POST", body: "[]" });
   let rejected = false;
   try { await readLimitedJson(request, 100); }
   catch (error) { rejected = error instanceof SyntaxError; }
-  if (!rejected) throw new Error("Debió rechazar arrays.");
+  if (!rejected) throw new Error("JSON array was accepted");
 });
 
-Deno.test("rechaza UTF-8 inválido", async () => {
-  const request = new Request("https://example.test", {
-    method: "POST",
-    body: new Uint8Array([0xff, 0xfe]),
-  });
+Deno.test("rejects invalid UTF-8", async () => {
+  const request = new Request("https://example.test", { method: "POST", body: new Uint8Array([0xff, 0xfe]) });
   let rejected = false;
   try { await readLimitedJson(request, 100); }
   catch (error) { rejected = error instanceof TypeError; }
-  if (!rejected) throw new Error("Debió rechazar UTF-8 inválido.");
+  if (!rejected) throw new Error("Invalid UTF-8 was accepted");
+});
+
+Deno.test("site activity object-reader alias uses the same bounded parser", async () => {
+  const request = new Request("https://example.test", { method: "POST", body: JSON.stringify({ action: "track" }) });
+  const result = await readLimitedJsonObject(request, 1024);
+  if (result.action !== "track") throw new Error("Site activity object reader failed");
 });
