@@ -614,3 +614,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - CodeQL **#72**: finalizado con éxito; escaneó 25/25 archivos JS, 24/24 TS, 14/14 HTML y 10/10 workflows; SARIF cargado y procesado correctamente. Esto confirma la ejecución del análisis, no equivale a afirmar que el panel no tenga alertas. La revisión manual del panel Code Scanning sigue pendiente.
 - Ejecuciones: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48512651540 (CI #263) y https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48512651879 (CodeQL #72).
 - Los commits posteriores `52cb1a621110e587d99b14616baf22d7ab829ab3` y `c09f84217df83aab7f74243d7080f759f8ffd803` solo actualizan documentación normativa; no alteran código ejecutable.
+
+### Distinción VPO y vivienda asequible incentivada — Ley 7/2026
+- La Ley 7/2026 añade el régimen de viviendas asequibles incentivadas y declara expresamente que no son viviendas protegidas ni se someten a su régimen jurídico (art. 33.4 incorporado). Por tanto, la mera calificación como vivienda asequible incentivada no habilita el tipo 0 % del art. 34 del Decreto Legislativo 1/2009.
+- Se añade una advertencia junto al control Premium de calificación VPO para que el usuario no marque ese requisito solo por disponer de una calificación de vivienda asequible incentivada. El motor mantiene el requisito de calificación oficial de vivienda protegida y no cambia su fórmula.
+- Fuente oficial: Ley 7/2026, BOC 163/14-08-2026, arts. 31 a 33 y especialmente art. 33.4 incorporado: https://www.boe.es/ccaa/boc/2026/163/j31643-31707.pdf .
