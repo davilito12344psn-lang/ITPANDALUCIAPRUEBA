@@ -223,3 +223,23 @@ Deno.test("estate inventory permits only one identified deceased habitual reside
   try{calculateEstateInventory([{description:"Cuenta",kind:"bank_account",grossValue:n(1000,"account"),ownership:10000n,isDeceasedPrincipalResidence:true}]);}catch{wrongType=true;}
   expect(wrongType,true,"non-real-estate residence rejected");
 });
+
+
+Deno.test("marked habitual residence inventory value flows to each eligible heir without losing cents",()=>{
+  const inventory=calculateEstateInventory([
+    {description:"Vivienda habitual",kind:"real_estate",grossValue:n(500000,"house"),ownership:5000n,isDeceasedPrincipalResidence:true},
+    {description:"Cuenta bancaria",kind:"bank_account",grossValue:n(500000,"account"),ownership:10000n},
+  ]);
+  const result=calculateInheritanceDistribution({
+    assets:inventory.total,household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,
+    householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
+    housingResidenceOwnedValue:inventory.assets.find(asset=>asset.isDeceasedPrincipalResidence)!.ownedValue,
+    beneficiaries:[
+      {name:"A",group:"IV",share:3333n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
+      {name:"B",group:"IV",share:3333n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
+      {name:"C",group:"IV",share:3334n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
+    ],
+  });
+  expect(result.beneficiaries.reduce((sum,item)=>sum+item.housingResidenceReduction,0n),7425000n,"99 percent of decedent-owned home value");
+  expect(result.individual,inventory.total,"individual acquisitions preserve estate total");
+});
