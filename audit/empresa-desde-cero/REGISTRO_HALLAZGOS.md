@@ -16,7 +16,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-006 | Baja | Importes negativos se convierten silenciosamente en cero. | Corregido en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-007 | Baja | Modelo 347 sin umbral general de 3.005,06 € por tercero. | Aclarado en rama aislada; pendiente de revisión en navegador y fusión. |
 | EMP-008 | Baja | Modelo 130/131 sin explicación de las principales excepciones. | Aclarado en rama aislada; se detallan el tipo 19 %, la opción de cálculo especial y la exoneración de 85.000 € con sus dos requisitos acumulativos; pendiente de revisión y fusión. |
-| EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Aclarado en rama aislada; pendiente de revisión y fusión. |
+| EMP-009 | Baja | Modelo 390 sin ejemplos de exoneraciones habituales. | Aclarado en rama aislada; se incorporan límites de exclusión del método objetivo IRPF para 2026-2027 y se advierte que no equivalen a los del IVA simplificado; pendiente de revisión y fusión. |
 | EMP-010 | Baja | IAE sin resumen de los principales supuestos de exención. | Aclarado en rama aislada; pendiente de revisión y fusión. |
 | EMP-011 | Baja | Socios/administradores sin umbrales orientativos de control efectivo. | Aclarado en rama aislada con referencia al art. 305.2.b LGSS; requiere revisión de caso y fusión. |
 | EMP-012 | Baja | No se informa de la vigencia de la certificación de denominación. | Aclarado en rama aislada: 3 meses para escritura y 6 meses de reserva; pendiente de revisión y fusión. |
