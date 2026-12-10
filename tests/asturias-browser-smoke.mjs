@@ -18,7 +18,7 @@ try {
     window.SUPABASE_URL = "https://example.test";
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   });
-  await page.route("https://example.test/functions/v1/premium-itp-housing-calculate", async route => {
+  await page.route(/functions\\/v1\\/premium-itp-housing-calculate/, async route => {
     if (route.request().method() === "OPTIONS") {
       await route.fulfill({ status: 204, headers: {
         "access-control-allow-origin": "http://127.0.0.1:4173",
@@ -113,7 +113,7 @@ try {
   await page.locator("#house-premium-asturias-occupation").check();
   await page.locator("#house-premium-asturias-annexes").selectOption("none");
   await page.locator("#house-premium-calc").click();
-  await page.waitForFunction(() => document.querySelector("#house-detail")?.textContent.includes("Prueba de integración de interfaz"));
+  await page.waitForFunction(() => document.querySelector("#house-detail")?.textContent.includes("Prueba de integración de interfaz"), { timeout: 10000 }).catch(async () => { throw new Error("No se recibió la respuesta simulada. Detalle: " + (await page.locator("#house-detail").textContent()) + " · Payload capturado: " + JSON.stringify(submittedPayload)); });
   assert(submittedPayload, "El cliente debe enviar la solicitud al endpoint configurado");
   assert.equal(submittedPayload.region, "asturias");
   assert.equal(submittedPayload.use, "habitual");
