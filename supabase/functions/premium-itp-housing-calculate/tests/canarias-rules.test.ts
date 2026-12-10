@@ -41,7 +41,7 @@ const defaults = {
   canariasDisabilityProof: false,
   canariasSingleParentTitle: false,
   canariasBonusAge: 0,
-  firstHome: false,
+  canariasFirstHome: false,
   residenceCommitment: true,
 };
 function calculate(overrides: Partial<typeof defaults> = {}) {
@@ -68,7 +68,7 @@ Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
 Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF general y del ahorro conforme al art. 17", () => {
   const result = calculate({
     base: 180000,
-    firstHome: true,
+    canariasFirstHome: true,
     canariasNoOtherProperty: true,
     canariasBonusAge: 35,
     canariasIncome: 40000,
@@ -77,7 +77,7 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
   near(result.tax, 7200, "Bonificación del 20 % con renta conjunta general + ahorro exactamente en 46.455 €");
   const overLimit = calculate({
     base: 180000,
-    firstHome: true,
+    canariasFirstHome: true,
     canariasNoOtherProperty: true,
     canariasBonusAge: 35,
     canariasIncome: 40000,
@@ -159,24 +159,24 @@ Deno.test("Canarias: discapacidad ≥65 % y familia monoparental al 1 %", () => 
 });
 
 Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", () => {
-  const result = calculate({ base: 100000, eligibleBuyerShare: .25, profile: "vpo", canariasNoHome: false, firstHome: true, canariasVpoCertificate: true });
+  const result = calculate({ base: 100000, eligibleBuyerShare: .25, profile: "vpo", canariasNoHome: false, canariasFirstHome: true, canariasVpoCertificate: true });
   near(result.tax, 4875, "25 % al 0 % y 75 % al 6,5 %");
-  const noCertificate = calculate({ base: 100000, profile: "vpo", firstHome: true, canariasVpoCertificate: false });
+  const noCertificate = calculate({ base: 100000, profile: "vpo", canariasFirstHome: true, canariasVpoCertificate: false });
   near(noCertificate.tax, 5000, "Sin certificado no se aplica el 0 %; el 5 % general de vivienda habitual permanece");
 });
 
 Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de otro inmueble", () => {
-  const noOtherPropertyImpliesNoOtherHome = calculate({ base: 180000, firstHome: true, canariasNoOtherProperty: true, canariasNoHome: false, canariasPriorHomeSold: false, canariasBonusAge: 35, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  const noOtherPropertyImpliesNoOtherHome = calculate({ base: 180000, canariasFirstHome: true, canariasNoOtherProperty: true, canariasNoHome: false, canariasPriorHomeSold: false, canariasBonusAge: 35, canariasIncome: 40000, canariasSavingsIncome: 0 });
   near(noOtherPropertyImpliesNoOtherHome.tax, 7200, "La ausencia de cualquier otro inmueble del art. 35 implica también ausencia de otra vivienda para el 5 % del art. 31");
-  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
   near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
-  const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 40000 });
+  const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: false, canariasIncome: 40000 });
   near(noOtherProperty.tax, 5750, "Sin declaración de no titularidad de otro inmueble no hay bonificación");
-  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 41, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000 });
+  const overAge = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 41, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000 });
   near(overAge.tax, 5750, "Con 41 años no se aplica la bonificación por edad");
-  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
+  const overIncome = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, canariasFirstHome: true, canariasNoOtherProperty: true, canariasIncome: 46455.01 });
   near(overIncome.tax, 5750, "Por encima del límite de renta no se aplica la bonificación por edad");
-  const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, firstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
+  const vawg = calculate({ base: 100000, eligibleBuyerShare: .5, canariasFirstHome: true, canariasNoOtherProperty: true, canariasVawg: true });
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-all-buyers"'), "La interfaz debe confirmar que todos los adquirentes son personas físicas y usarán la vivienda habitualmente.");
   assert(html.includes("base total de la transmisión") && html.includes("bases imputables a todos los adquirentes"), "La interfaz debe aclarar el límite de 200.000 € sobre la base total de la transmisión.");
@@ -191,7 +191,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
 Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el beneficio puede aplicarse", () => {
   assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);'), "Solo debe exigir renta personal cuando también se cumple la condición de vivienda previa.");
   assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
-  assert(engine.includes("if(canariasFivePercentPossible&&firstHome&&canariasBonusAge>0&&canariasBonusAge<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
+  assert(engine.includes("if(canariasFivePercentPossible&&canariasFirstHome&&canariasBonusAge>0&&canariasBonusAge<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
 });
 
 
@@ -216,7 +216,7 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(engine.includes("Number.isInteger(canariasMinimumFamily)"), "El número de mínimos familiares debe ser entero.");
   assert(engine.includes("Number.isInteger(canariasFamilyExtra)"), "Los hijos adicionales deben ser un entero.");
   assert(engine.includes('canariasPersonalBenefitPossible&&profile==="family"&&canariasFamilyTitle&&canariasIncome<0'), "Solo debe exigir renta familiar cuando la compra pueda acogerse al beneficio de familia numerosa.");
-  assert(engine.includes("canariasFivePercentPossible&&firstHome&&canariasNoOtherProperty"), "Solo debe exigir edad/rentas del art. 35 si la operación puede aplicar el 5 %.");
+  assert(engine.includes("canariasFivePercentPossible&&canariasFirstHome&&canariasNoOtherProperty"), "Solo debe exigir edad/rentas del art. 35 si la operación puede aplicar el 5 %.");
   assert(engine.includes('canariasPersonalBenefitPossible&&["disability65","singleParent"].includes(profile)'), "Solo debe exigir rentas de discapacidad/monoparentalidad cuando el uso habitual y la residencia estén comprometidos.");
   assert(engine.includes("para comprobar la bonificación del 20 % por edad debes indicar"), "El supuesto de edad no debe quedar sin comprobar por falta de renta.");
   assert(engine.includes('profile==="singleParent"&&canariasSingleParentTitle')&&engine.includes("canariasNoHome||canariasPriorHomeSold"), "El art. 33 bis exige ausencia de otra vivienda o transmisión en dos años.");
@@ -224,6 +224,8 @@ Deno.test("Canarias: los campos de subasta se transmiten y el motor valida renta
   assert(html.includes('id="house-premium-canarias-savings-income"'), "La interfaz debe solicitar la base del ahorro separada para el art. 35.");
   assert(html.includes("bases generales y del ahorro de todos los adquirentes"), "El formulario debe indicar que el art. 35 suma las bases de todos los compradores.");
   assert(html.includes('id="house-premium-canarias-bonus-age"') && html.includes('id="house-premium-age-wrap"'), "Canarias debe tener edad propia del contribuyente y ocultar la edad genérica.");
+  assert(html.includes('id="house-premium-canarias-first-home"') && html.includes('id="house-premium-first-home-wrap"'), "Canarias debe tener primera vivienda propia por contribuyente y ocultar la casilla genérica.");
+  assert(client.includes('canariasFirstHome: $("house-premium-canarias-first-home").checked === true') && client.includes('firstHomeWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la primera vivienda específica de Canarias y ocultar la casilla genérica.");
   assert(client.includes('canariasBonusAge: Number($("house-premium-canarias-bonus-age").value || 0)') && client.includes('ageWrap.hidden = regionInput?.value === "canarias"'), "El cliente debe enviar la edad específica de Canarias y ocultar el campo genérico.");
   assert(client.includes('canariasSavingsIncome: Number($("house-premium-canarias-savings-income").value || -1)'), "El cliente debe enviar la base del ahorro al servidor.");
   assert(engine.includes("date,base,use,profile,eligibleBuyerShare"), "El motor debe transmitir la fecha de devengo al módulo autonómico.");
@@ -251,7 +253,7 @@ Deno.test("Canarias: el beneficio personal no se extiende automáticamente a las
     base: 180000,
     eligibleBuyerShare: 0.25,
     profile: "vpo",
-    firstHome: true,
+    canariasFirstHome: true,
     canariasVpoCertificate: true,
     canariasAllBuyers: true,
   });
