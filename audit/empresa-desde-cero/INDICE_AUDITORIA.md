@@ -22,7 +22,7 @@ Revisión exclusiva de `empresa-desde-cero.html` y de sus dependencias directas 
 ## Estado a 10/12/2026
 
 - Protocolo: establecido.
-- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-022 (20 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
+- Hallazgos registrados: EMP-001 a EMP-003 y EMP-006 a EMP-023 (21 hallazgos únicos; EMP-004/005 fueron consolidaciones técnicas, no hallazgos adicionales).
 - Pruebas lógicas: 432 combinaciones del configurador ejecutadas sin excepciones.
 - Simulador: sumas base verificadas; defectos de validación confirmados.
 - CSP: hashes inline recalculados y sincronizados; script externo cubierto por `script-src 'self'`.
