@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.16 — confirmación de pleno dominio también en gratuita; 41 pruebas
+**Versión:** 1.17 — confirmación TPO obligatoria también en gratuita; 42 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 41 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 42 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -431,3 +431,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática de integración y bloqueo en la calculadora gratuita.
 - Suite definida: **41 pruebas**. La ejecución CI de esta revisión sigue pendiente.
 - Commits: `24f973736f29886f742230888b608f3723dcc370`, `3cf640be1b09a14163a713e5d307941a0cc350fb` y `56036310a8e6fc76e69706b56bc3418aa168b0ad`.
+
+
+### Confirmación TPO obligatoria en la calculadora gratuita — 10/12/2026
+- La calculadora gratuita de Canarias ya no permite obtener una estimación si el usuario no confirma expresamente que se trata de una segunda entrega de vivienda usada sujeta a TPO.
+- Se evita que una primera entrega sujeta a IGIC, una operación con renuncia a la exención o una escritura sujeta a AJD reciban por defecto una cuota TPO.
+- La casilla es exclusiva de Canarias, no está premarcada y se reinicia al limpiar el formulario.
+- Se incorpora una prueba estática de integración y bloqueo.
+- Suite definida: **42 pruebas**; pendiente ejecución CI verificable.
+- Commits: `b9cbc46576cef7d1689c1f4a674c285a5f7b2d31`, `3c21b4ae93c173e748627779f3f55678b7f36538` y `696595ad9fa673b95f96243d73ec02f451d2c7c2`.
