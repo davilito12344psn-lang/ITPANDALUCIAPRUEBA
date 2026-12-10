@@ -159,8 +159,16 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "calculateDifficultExpenses(preNet, year, quarter, ceuta)", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
+  }
+  const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/tax-rules.ts");
+  for (const required of ["if (year === 2026)", "ceuta ? 0.15 : 0.10", "3000", "0.05", "2000"]) {
+    if (!modelo130Rules.includes(required)) fail("Modelo 130 tax-rules.ts: missing verified 2026 deduction rule " + required);
+  }
+  const modelo130Tests = read("supabase/functions/premium-modelo130-calculate/tests/tax-rules.test.ts");
+  for (const required of ["[1, 2, 3, 4]", "Ceuta rate is 15%", "capped at 3,000 euros"]) {
+    if (!modelo130Tests.includes(required)) fail("Modelo 130 tax-rules tests: missing regression coverage " + required);
   }
   const modelo130Page = read("calculadora-130.html");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
