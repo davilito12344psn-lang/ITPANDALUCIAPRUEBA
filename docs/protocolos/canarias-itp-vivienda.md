@@ -398,8 +398,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Flujo gratuito: titularidad previa y compromiso de transmisión — 10/12/2026
 - Se han añadido etiquetas visibles a las casillas de Canarias que antes eran controles sin texto asociado.
-- El usuario puede declarar que no tiene otra vivienda o, alternativamente, comprometerse a transmitir en escritura pública la vivienda anterior dentro de los dos años siguientes al devengo, tal como contempla el artículo 31.1.a y f.
-- Se bloquea la selección simultánea de ambas declaraciones, por ser contradictorias.
+- La calculadora gratuita exige una declaración conjunta de que todos los adquirentes cumplen individualmente la regla del artículo 31: no ser titulares de otra vivienda o, si lo son, comprometerse a transmitir en escritura pública todas las viviendas o derechos incompatibles dentro de los dos años siguientes al devengo. Si solo algunos cumplen, el 5 % no se aplica automáticamente a toda la base y se deriva a Premium para prorratear participaciones.
+- Se evita mezclar declaraciones individuales distintas en una única casilla: la versión gratuita solo aplica el 5 % cuando todos los adquirentes cumplen; los casos mixtos requieren el simulador avanzado.
 - El botón de limpiar reinicia también la nueva casilla; los controles siguen dentro del bloque oculto para cualquier territorio distinto de Canarias.
 - El tipo del 5 % gratuito se activa con cualquiera de las dos vías de titularidad, siempre que todos los adquirentes sean personas físicas, la vivienda sea habitual para todos y la base total no supere 200.000 €.
 - Se añade una prueba estática de interfaz, lógica alternativa, contradicción y reinicio.
@@ -510,3 +510,12 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508386129
 - La prueba nueva verifica que el resultado gratuito explica expresamente qué tipos y bonificaciones quedan reservados al simulador Premium.
 - CodeQL run **#54** está en curso sobre el mismo commit; se mantiene pendiente su conclusión y revisión.
+
+
+### Requisito de titularidad previa individual para todos los compradores en Free — 10/12/2026
+- Se sustituye la antigua pareja de casillas individuales por una declaración única y explícita: **todos** los adquirentes cumplen el requisito de no ser titulares de otra vivienda o, si lo son, transmitir todas las viviendas/derechos incompatibles en escritura pública dentro de dos años.
+- La calculadora gratuita ya no puede aplicar el 5 % a toda la base cuando solo una parte de los adquirentes cumple. Si hay situaciones mixtas, deriva a Premium para calcular cada participación.
+- Se actualiza el texto del resultado, el reinicio del formulario y las pruebas estáticas; se eliminan referencias a las antiguas casillas.
+- GitHub Actions #248 ejecutó **44 pruebas, 44 superadas y 0 fallidas** en el commit `7447eece8cd6970e8a7511250b07c8dbf2d0cd29`: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508653277
+- Se añade una aserción adicional para impedir que vuelvan a aparecer referencias obsoletas; queda pendiente la ejecución CI de esa última aserción.
+- Commits: `e316071ed8ef6df243dbd66ab71c369ecd650dde`, `0eb134f59362d180c7cf709e5ab4009214d4db90`, `7447eece8cd6970e8a7511250b07c8dbf2d0cd29` y `1ac799a77e0f002b2039bb87cd8b760d6d2c14f9`.
