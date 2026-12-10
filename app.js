@@ -273,10 +273,10 @@ async function updateProtectedAreas() {
     }
   }
   if ((currentProfile?.id || null) !== (profile?.id || null)) return;
-  const allowed = !!verifiedAccess && (verifiedAccess.premium === true || verifiedAccess.admin === true);
+  const allowedFor = (area) => { const key = area.dataset.serviceKey; return !!verifiedAccess && (key ? verifiedAccess.services?.[key] === true || verifiedAccess.admin === true : verifiedAccess.premium === true || verifiedAccess.admin === true); };
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
-    if (allowed) {
+    if (allowedFor(area)) {
       if (area._premiumLocked === true) { area.innerHTML = area._premiumOriginalHTML; window.dispatchEvent(new Event("itprf-premium-area-restored")); }
       area._premiumLocked = false;
       area.hidden = false;
