@@ -28,6 +28,9 @@ function calc(x:Record<string,unknown>){
  if(region==="andalucia"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Andalucía: indica el valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, para comprobar los límites legales.");
  if(region==="aragon"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Aragón: indica el valor total del 100 % del inmueble para calcular la escala progresiva, aunque solo compres una participación.");
  if(region==="cantabria"&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Cantabria: indica el valor fiscal total del 100 % del inmueble para aplicar correctamente el límite de 300.000 €, aunque solo compres una participación.");
+ if(region==="castilla-la-mancha"&&clmOldestBuyerAge!==0&&(!Number.isInteger(clmOldestBuyerAge)||clmOldestBuyerAge<1||clmOldestBuyerAge>120))throw new Error("Castilla-La Mancha: indica una edad entera y válida para el adquirente de mayor edad.");
+ if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
+
  
  if(region==="castilla-la-mancha"&&date<"2026-03-31"&&use==="habitual"&&firstHome&&propertyValue>0&&propertyValue<=180000&&mortgagePercent>50&&qualifiedLender)throw new Error("Castilla-La Mancha: este devengo puede reunir requisitos de tipos reducidos históricos anteriores al 31-03-2026 (límite general de 180.000 € y condiciones de financiación/valoración anteriores). Esta versión no aplica retroactivamente la reforma de la Ley 1/2026; solicita revisión del régimen vigente en la fecha de devengo.");
 
