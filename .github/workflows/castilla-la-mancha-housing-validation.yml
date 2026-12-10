@@ -70,6 +70,45 @@ jobs:
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cu_itpajd.pdf" -o artifacts/provincial/municipios_cu_itpajd.pdf
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_gu_itpajd.pdf" -o artifacts/provincial/municipios_gu_itpajd.pdf
           curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_to_itpajd.pdf" -o artifacts/provincial/municipios_to_itpajd.pdf
+      - name: Retrieve official CV-217 and Consulta 173 PDFs
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          from urllib.parse import urljoin
+          from pathlib import Path
+          page = "https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias"
+          req = Request(page, headers={"User-Agent": "Mozilla/5.0"})
+          html = urlopen(req, timeout=30).read().decode("utf-8", "replace")
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.hrefs = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "a":
+                      href = dict(attrs).get("href", "")
+                      if href:
+                          self.hrefs.append(href)
+          parser = Links()
+          parser.feed(html)
+          wanted = ["cv-217-2026-itpajd-tpo.pdf", "173-2026-itpajd-tpo.pdf"]
+          Path("artifacts/consultas").mkdir(parents=True, exist_ok=True)
+          for filename in wanted:
+              matches = [href for href in parser.hrefs if filename.lower() in href.lower()]
+              if not matches:
+                  raise SystemExit("No se encontró el enlace oficial " + filename + " en la página de consultas.")
+              url = urljoin(page, matches[0])
+              req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              data = urlopen(req, timeout=30).read()
+              if not data.startswith(b"%PDF"):
+                  raise SystemExit("El enlace oficial no devolvió un PDF válido: " + url)
+              Path("artifacts/consultas/" + filename).write_bytes(data)
+              Path("artifacts/consultas/" + filename + ".url.txt").write_text(url + "\n")
+              print(filename + " " + url)
+          PY
+          for pdf in artifacts/consultas/*.pdf; do
+            pdftotext -layout "$pdf" "${pdf%.pdf}.txt"
+          done
       - name: Extract and compare all provincial lists with F10
         run: |
           for pdf in artifacts/provincial/*.pdf; do
