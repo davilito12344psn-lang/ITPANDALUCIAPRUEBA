@@ -57,12 +57,30 @@ jobs:
         with:
           deno-version: v2.x
       - name: Retrieve all ArcGIS records with pagination
-        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts,supabase/functions/premium-itp-housing-calculate/data,supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts scripts/clm/fetch-arcgis-itp-catalog.ts
+        run: deno run --allow-net=services-eu1.arcgis.com --allow-write=artifacts,supabase/functions/premium-itp-housing-calculate/data,supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts,scripts/clm/audit-provincial-itp-lists.ts scripts/clm/fetch-arcgis-itp-catalog.ts
+      - name: Install PDF text extraction utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Download the five official provincial ITP lists
+        run: |
+          mkdir -p artifacts/provincial
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_ab_itpajd.pdf" -o artifacts/provincial/municipios_ab_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cr_itpajd.pdf" -o artifacts/provincial/municipios_cr_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_cu_itpajd.pdf" -o artifacts/provincial/municipios_cu_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_gu_itpajd.pdf" -o artifacts/provincial/municipios_gu_itpajd.pdf
+          curl -fsSL --retry 3 "https://portaltributario.jccm.es/sites/default/files/documentos/pdf/20220223/municipios_to_itpajd.pdf" -o artifacts/provincial/municipios_to_itpajd.pdf
+      - name: Extract and compare all provincial lists with F10
+        run: |
+          for pdf in artifacts/provincial/*.pdf; do
+            pdftotext -layout "$pdf" "${pdf%.pdf}.txt"
+          done
+          deno run --allow-read=artifacts/provincial,supabase/functions/premium-itp-housing-calculate --allow-write=artifacts scripts/clm/audit-provincial-itp-lists.ts
       - name: Upload source snapshot for audit
         uses: actions/upload-artifact@v4
         with:
           name: clm-arcgis-itp-attributes
-          path: artifacts/clm-arcgis-itp-attributes.json
+          path: artifacts/
           if-no-files-found: error
           retention-days: 14
       - name: Commit the validated catalogue to the PR branch
@@ -74,6 +92,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add supabase/functions/premium-itp-housing-calculate/data/clm-rural-itp-catalog.json
           git add supabase/functions/premium-itp-housing-calculate/clm-rural-itp.ts
+          git add scripts/clm/audit-provincial-itp-lists.ts
           if git diff --cached --quiet; then
             echo "Catalogue unchanged; no commit needed."
             exit 0
