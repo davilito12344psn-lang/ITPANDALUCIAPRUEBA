@@ -399,10 +399,8 @@ Deno.serve(async (req: Request) => {
       rateReason = "Tipo estatal supletorio del 4 % para transmisión de bienes muebles; verifica además el punto de conexión territorial.";
     }
     if (filingExempt) {
-      return reply({status:"exempt",message:rateReason,legalBasis:legalInfo.basis,sourceUrl:legalInfo.url,ruleId,filingExempt:true,base});
+      return reply({status:"exempt",message:rateReason,legalBasis,sourceUrl,ruleId,jurisdiction:legalInfo.name,filingExempt:true,base});
     }
-    const warnings: string[] = [];
-
     const warnings: string[] = [];
     if (tableDirect > 0) warnings.push("El valor final de tablas/ATRIAN se ha introducido manualmente. El servidor no consulta ATRIAN ni verifica automáticamente que el importe corresponda a la versión exacta del vehículo.");
     else if (tableInitial > 0 && registration) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
