@@ -127,9 +127,15 @@
           body: JSON.stringify({
             purchaseDate: purchase, registrationDate: registration || null,
             seller: $('itp-vendedor').value, operation: $('itp-operacion').value,
-            region: $('itp-residencia').value, vehicleClass: $('itp-clase').value,
-            environmental: $('itp-etiqueta').value, price, declared, tableDirect,
-            tableInitial, adminValue, cvf: num('itp-potencia'),
+            region: $('itp-residencia').value, vehicleClass: $('itp-clase-premium').value,
+            foralTerritory: $('itp-territorio-foral').value || null,
+            environmental: $('itp-etiqueta').value, engineType: $('itp-motor').value,
+            engineCc: num('itp-cilindrada'), engineKw: num('itp-potencia-kw'),
+            grossWeightKg: num('itp-mma'), cvf: num('itp-potencia'),
+            isHistorical: $('itp-historico').checked,
+            economicActivity: $('itp-actividad-economica').checked,
+            endOfLife: $('itp-fin-vida-util').checked,
+            price, declared, tableDirect, tableInitial, adminValue,
             tableConsulted: $('itp-tabla-consultada').checked,
             previousUse: $('itp-uso').value, specialUseOver6Months: $('itp-uso-exclusivo').checked, vehicleCondition: $('itp-estado').value,
             hasCharges: $('itp-cargas').checked, relatedParties: $('itp-vinculadas').checked
@@ -137,6 +143,11 @@
         });
         const server = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(server.message || server.error || 'No se pudo completar el cálculo en el servidor.');
+        if (server.status === 'exempt') {
+          result.innerHTML = '<h2>Supuesto exento / sin obligación de autoliquidar</h2><p class="itp-total">0,00 €</p><p>' + String(server.message || 'La regla autonómica aplicable declara el supuesto exento o sin obligación de presentar autoliquidación.') + '</p><p><strong>Fundamento:</strong> ' + String(server.legalBasis || 'Normativa autonómica verificada') + '</p><p><a href="' + String(server.sourceUrl || '#') + '" target="_blank" rel="noopener">Consultar norma oficial</a></p><p class="itp-note">Comprueba que se cumplen todos los requisitos, especialmente antigüedad, valor, clasificación y condición de vehículo histórico. La exención de presentar autoliquidación no debe confundirse con una mera cuota cero.</p>';
+          result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
         if (server.status !== 'calculated') throw new Error(server.message || 'El supuesto requiere revisión y no admite cálculo automático.');
         const base = Number(server.base), tax = Number(server.tax), rate = Number(server.rate);
         if (!Number.isFinite(base) || !Number.isFinite(tax) || !Number.isFinite(rate)) throw new Error('El servidor devolvió un resultado no válido.');
@@ -161,7 +172,10 @@
         if ($('itp-vinculadas').checked) details.push('Se ha señalado la vinculación entre las partes para revisión.');
         if (!warnings.length && !details.length) details.push('El servidor ha aplicado las reglas generales configuradas para este supuesto. Contrasta los datos técnicos y la valoración en ATRIAN.');
         const level = warnings.length ? 'Revisión necesaria antes de presentar' : 'Estimación orientativa calculada en servidor';
-        result.innerHTML = '<h2>' + level + '</h2><p class="itp-total">' + money(tax) + '</p><p>Cuota estimada antes de posibles intereses, recargos o ajustes.</p><div class="itp-breakdown"><div><span>Base simulada</span><strong>' + money(base) + '</strong></div><div><span>Tipo aplicado</span><strong>' + (rate * 100).toLocaleString('es-ES') + ' %</strong></div><div><span>Valor determinante</span><strong>' + chosen + '</strong></div></div><p><strong>Motivo del tipo:</strong> ' + rateReason + '</p><p><strong>Operación:</strong> ' + (op === 'compraventa' ? 'Compraventa onerosa' : 'Supuesto distinto de compraventa') + ' · <strong>Antigüedad:</strong> ' + (age === null ? 'No indicada' : age + ' años completos') + '</p>' + (details.length ? '<h3>Cómo se ha calculado</h3><ul>' + details.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + (warnings.length ? '<div class="itp-alert"><strong>Advertencias y comprobaciones pendientes</strong><ul>' + warnings.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="itp-alert itp-ok">No se han detectado alertas automáticas. Aun así, contrasta la valoración y los datos en la sede oficial.</div>') + '<h3>Antes de presentar</h3><ul><li>Verifica la ficha técnica: categoría, potencia fiscal, combustible y fecha de primera matriculación.</li><li>Compara el precio del contrato con el valor fiscal oficial de tablas/ATRIAN o el valor individual comunicado por la Administración; si declaras una cifra aún superior, también debe tenerse en cuenta.</li><li>Revisa quién es el sujeto pasivo, la residencia habitual y el plazo.</li><li>Conserva contrato, justificante de pago, permiso de circulación, ficha técnica y valoración.</li></ul><div class="itp-links"><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Abrir valoración oficial</a><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/transmisiones-actos/transmision-medios-transporte.html" target="_blank" rel="noopener">Modelo 621 y plazos</a></div>';
+        const legalBasis = String(server.legalBasis || 'Normativa autonómica del ITP');
+        const sourceUrl = String(server.sourceUrl || '');
+        const ruleId = String(server.ruleId || 'regla-general');
+        result.innerHTML = '<h2>' + level + '</h2><p class="itp-total">' + money(tax) + '</p><p>Cuota estimada antes de posibles intereses, recargos o ajustes.</p><div class="itp-breakdown"><div><span>Base simulada</span><strong>' + money(base) + '</strong></div><div><span>Tipo aplicado</span><strong>' + (rate * 100).toLocaleString('es-ES') + ' %</strong></div><div><span>Valor determinante</span><strong>' + chosen + '</strong></div></div><p><strong>Motivo de la regla:</strong> ' + rateReason + '</p><p><strong>Regla aplicada:</strong> ' + ruleId + ' · <strong>Fundamento:</strong> ' + legalBasis + '</p>' + (sourceUrl ? '<p><a href="' + sourceUrl + '" target="_blank" rel="noopener">Consultar normativa oficial de esta comunidad</a></p>' : '')<p><strong>Operación:</strong> ' + (op === 'compraventa' ? 'Compraventa onerosa' : 'Supuesto distinto de compraventa') + ' · <strong>Antigüedad:</strong> ' + (age === null ? 'No indicada' : age + ' años completos') + '</p>' + (details.length ? '<h3>Cómo se ha calculado</h3><ul>' + details.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + (warnings.length ? '<div class="itp-alert"><strong>Advertencias y comprobaciones pendientes</strong><ul>' + warnings.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="itp-alert itp-ok">No se han detectado alertas automáticas. Aun así, contrasta la valoración y los datos en la sede oficial.</div>') + '<h3>Antes de presentar</h3><ul><li>Verifica la ficha técnica: categoría, potencia fiscal, combustible y fecha de primera matriculación.</li><li>Compara el precio del contrato con el valor fiscal oficial de tablas/ATRIAN o el valor individual comunicado por la Administración; si declaras una cifra aún superior, también debe tenerse en cuenta.</li><li>Revisa quién es el sujeto pasivo, la residencia habitual y el plazo.</li><li>Conserva contrato, justificante de pago, permiso de circulación, ficha técnica y valoración.</li></ul><div class="itp-links"><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/valoracion-bienes/medios-transporte.html" target="_blank" rel="noopener">Abrir valoración oficial</a><a href="https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/transmisiones-actos/transmision-medios-transporte.html" target="_blank" rel="noopener">Modelo 621 y plazos</a></div>';
         result.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (error) {
         result.textContent = error instanceof Error ? error.message : 'No se pudo calcular. Vuelve a iniciar sesión e inténtalo de nuevo.';
