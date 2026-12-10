@@ -116,7 +116,7 @@ Deno.test("Canarias: la calculadora gratuita permite el compromiso de venta prev
 });
 
 Deno.test("Canarias: bloquea usufructo, nuda propiedad y anejos independientes fuera del alcance", () => {
-  throws(() => calculate({ canariasPropertyScopeConfirmed: false }), "plena propiedad de una vivienda usada");
+  throws(() => calculate({ canariasPropertyScopeConfirmed: false }), "participación adquirida corresponde al pleno dominio");
   near(calculate({ canariasPropertyScopeConfirmed: true }).tax, 9000, "La confirmación de plena propiedad mantiene el tipo del 5 % cuando concurren los requisitos");
 });
 
