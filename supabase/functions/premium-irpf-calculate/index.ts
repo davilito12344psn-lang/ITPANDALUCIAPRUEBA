@@ -153,7 +153,7 @@ Deno.serve(async(req:Request)=>{
   const net=round2(Math.max(0,rnt-otherExpenses));
   const reduction=workReduction(rnt);
   const taxable=round2(Math.max(0,net-reduction));
-   if(community==="Aragón"&&aragonDaycareExpenses>0&&taxable>=35000)return reply({status:"unsupported",message:"La deducción de guardería exige que la base imponible general y del ahorro se sitúe por debajo de 35.000 € en tributación individual; no se admiten rentas del ahorro."});
+   if(community==="Aragón"&&aragonDaycareExpenses>0&&taxable>=35000)return reply({status:"unsupported",message:"La deducción de guardería exige que la suma de las bases liquidables general y del ahorro sea inferior a 35.000 € en tributación individual y que la base imponible del ahorro no supere 4.000 €; este módulo no admite rentas del ahorro."});
    if(community==="Aragón"&&aragonExtremeResidenceEligible&&taxable>=35000)return reply({status:"unsupported",message:"La deducción por residencia en asentamiento de riesgo extremo exige base liquidable general + ahorro inferior a 35.000 € en declaración individual; esta calculadora no admite tributación conjunta ni rentas del ahorro."});
   if(community==="Andalucía"&&(andaluciaHousingAmounts>0||andaluciaRentalAmounts>0)&&net>25000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 25.000 € para las deducciones andaluzas de vivienda/alquiler en tributación individual."});
   if(community==="Andalucía"&&andaluciaVeterinaryExpenses>0&&net>80000)return reply({status:"unsupported",message:"La suma de bases imponibles general y del ahorro supera el límite de 80.000 € para la deducción veterinaria andaluza en tributación individual."});
