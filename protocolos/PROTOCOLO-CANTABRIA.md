@@ -454,7 +454,8 @@ Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 - Exige confirmar que el documento es primera copia notarial valuable e inscribible, no sujeta a ISD, TPO ni Operaciones Societarias, antes de calcular cuota variable.
 - Exige base imponible AJD confirmada y, en beneficios inmobiliarios con límite, valor total del inmueble.
 - No calcula automáticamente el exceso de base reducida si la base AJD y el valor total del inmueble no coinciden: lo bloquea para revisión jurídica.
-- Exige acreditación de elegibilidad, solicitud expresa cuando corresponda y confirmación de las reglas de copropiedad por discapacidad.
+- Exige acreditación de elegibilidad y solicitud expresa en documento notarial cuando corresponda; para jóvenes menores de 40 prorratea el tipo reducido solo sobre la participación elegible, y para el beneficio familiar exige confirmar la elegibilidad de todos los sujetos pasivos.
+- Para polígonos/parques, el tipo del 0,1 % por más de 100 empleos también exige el requisito base de incremento de empleo del 10 % o aumento neto en empresa nueva, además de la declaración jurada.
 - En préstamos hipotecarios impide atribuir la cuota al prestatario.
 - En regímenes empresariales exige compromisos, documentación y parámetros de empleo; para el tipo del 0,1 % de polígonos exige declaración jurada de más de 100 empleos.
 - La deducción de la tasa de valoración previa del apartado 12 sigue bloqueada para revisión manual, hasta modelar identidad del sujeto pasivo, pago/no devolución de la tasa, coincidencia de valores, vigencia de valoración, competencia territorial y deuda mínima.
@@ -462,7 +463,7 @@ Se ha añadido en la rama `work/cantabria-ajd-engine-current`:
 **Criterio conservador pendiente de revisión jurídica:** el motor aplica el límite de 300.000 € de los tipos reducidos a los supuestos inmobiliarios reducidos que modela. El alcance del límite en los regímenes empresariales especiales de los apartados 8 y 10 debe ser confirmado por el coordinador antes de activar resultados definitivos.
 
 ### Validación
-Workflow `Cantabria AJD - pruebas de regresión`, PR run `48478764910`, commit `b90b9a028f4865d4cc08ae915f6d98b82850d366`: **type-check correcto; 23 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
+Workflow `Cantabria AJD - pruebas de regresión`, push run `48479216132`, commit `872ae0f329241d633ee895a9de90ce90bbb5f803`: **type-check correcto; 25 passed / 0 failed**. La suite cubre tipos ordinarios, vivienda habitual, reducidos 0,1 % y 0,05 %, VPP, préstamo hipotecario/sujeto pasivo, renuncia a exención IVA, lista municipal, sociedades jóvenes, polígonos/parques, empleo y entidades de garantía.
 
 **Alcance de esta evidencia:** valida exclusivamente el módulo AJD aislado. No acredita su integración con la interfaz ni con el Edge Function Premium, ni la validez integral de todas las operaciones AJD. No se ha desplegado en Supabase.
 
@@ -491,7 +492,7 @@ Se ha incorporado la lista oficial, con códigos/nombres normalizados, en `supab
 - AJD aislado: el beneficio de municipio en riesgo consulta el mismo registro oficial.
 - Listado: 6 pruebas superadas / 0 fallidas (incluye control de recuento 26 + 13 + 2).
 - ISD: type-check correcto y 13 pruebas superadas / 0 fallidas.
-- AJD: type-check correcto y 23 pruebas superadas / 0 fallidas.
+- AJD: type-check correcto y 25 pruebas superadas / 0 fallidas.
 - ITP vivienda Premium: type-check correcto y 38 pruebas superadas / 0 fallidas.
 - Security audit PR: SUCCESS. CodeQL PR se está ejecutando para la revisión final.
 
