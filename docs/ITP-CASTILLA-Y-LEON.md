@@ -1,0 +1,136 @@
+# ITP vivienda — Castilla y León
+## Expediente técnico y protocolo de implementación
+
+**Fecha de inicio:** 11-12-2026  
+**Rama aislada:** `feature/castilla-leon-itp-vivienda`  
+**Repositorio:** `davilito12344psn-lang/ITPANDALUCIAPRUEBA`  
+**Ámbito:** exclusivamente Castilla y León. No modificar reglas, catálogos, formularios ni resultados de otras comunidades autónomas.
+
+## 1. Reglas de trabajo
+
+1. Trabajar en esta rama; no escribir en `main` ni desplegar mientras no se complete la revisión.
+2. Mantener el motor autonómico modular: configuración, validación territorial, cálculo, desglose y textos legales propios de Castilla y León.
+3. No habilitar beneficios por mera declaración del usuario cuando dependan de un catálogo oficial. La elegibilidad territorial debe resolverse en servidor con catálogo versionado.
+4. Separar TPO (vivienda usada) de AJD (escritura sujeta a AJD); no sumar IVA ni AJD hipotecario al resultado TPO.
+5. Cada adquirente es sujeto pasivo por su adquisición. No extrapolar a Castilla y León reglas de prorrateo de otras CCAA: verificar el artículo 28 y el criterio administrativo aplicable antes de automatizar casos mixtos.
+6. Registrar fecha de devengo y versionar reglas por fecha. Una norma o proyecto posterior no se aplica retroactivamente ni se considera vigente hasta comprobar publicación y entrada en vigor.
+7. Si una situación no queda resuelta por norma o criterio oficial suficiente, bloquear el beneficio automático y mostrar revisión documental, no una estimación fiscal inventada.
+
+## 2. Fuentes normativas de partida (devengos 2026)
+
+- Decreto Legislativo 1/2013, de 12 de septiembre, texto refundido de tributos propios y cedidos, especialmente artículos 23 a 28: https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254
+- Ley 2/2022, de 1 de diciembre, de rebajas tributarias: https://www.boe.es/eli/es/cl/l/2022/12/01/2
+- Ley 4/2024, de 9 de mayo, de medidas tributarias, financieras y administrativas: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-14546
+- Ministerio de Hacienda, *Tributación autonómica. Medidas 2026*, capítulo IV, actualizado a 29-04-2026, apartado Castilla y León, págs. 438-443: https://www.hacienda.gob.es/sgfal/financiacionterritorial/autonomica/capitulo-iv-tributacion-autonomica-2026.pdf
+- Portal de las Cortes de Castilla y León: comprobar expediente y texto definitivo de cualquier proyecto de ley de medidas 2026 antes de actualizar el motor: https://www.ccyl.es/
+
+**Alerta legislativa a 11-12-2026:** se ha localizado tramitación parlamentaria de un proyecto de medidas tributarias de 2026 con propuestas de modificación de los artículos 25, 26 y 28. Los textos de proyecto/enmiendas no se tratarán como derecho vigente. Antes de cerrar reglas para devengos posteriores a su eventual entrada en vigor, cotejar ley aprobada, publicación en BOCYL y disposición de entrada en vigor. La fuente ministerial 2026 es una foto normativa actualizada el 29-04-2026 y no sustituye esta comprobación final.
+
+## 3. Matriz fiscal inicial (base de trabajo; sujeta a cotejo final por fecha)
+
+### TPO — vivienda usada
+- Tipo general: 8 % hasta 250.000 € de base imponible y 10 % sobre el exceso (art. 24.1.a y 25.1).
+- Tipo reducido del 4 % para vivienda habitual cuando concurra alguno de estos supuestos (art. 25.3):
+  - adquirente titular de familia numerosa;
+  - adquirente o miembro de su unidad familiar con discapacidad legal igual o superior al 65 %;
+  - todos los adquirentes menores de 36 años en la fecha de devengo;
+  - vivienda protegida/VPO no exenta.
+- Tipo superreducido del 0,01 % (art. 25.4): todos los adquirentes menores de 36 años; vivienda habitual situada en municipio o entidad local menor con población no superior a 10.000 habitantes, o no superior a 3.000 si está a menos de 30 km de la capital provincial; valor a efectos del impuesto inferior a 150.000 €.
+- Tipo del 4 % para determinadas transmisiones de inmuebles destinados a sede social/centro de trabajo (art. 25.5) y 2 % en municipios/entidades locales menores que cumplan los umbrales del art. 25.6, con requisitos de domicilio fiscal/social, actividad, mantenimiento e incremento de plantilla. No deben confundirse con beneficios de vivienda habitual; inicialmente derivar a revisión o módulo empresarial separado.
+- Tipo del 4 % para transmisiones comprendidas en los artículos 9, 10 y 11 de la Ley 19/1995 de Modernización de Explotaciones Agrarias, con mantenimiento de cinco años salvo fallecimiento (art. 25.7). Derivar a revisión agraria específica, no presentarlo como tipo de vivienda habitual.
+- La escala general es por tramos de base imponible: cuota = 8 % de los primeros 250.000 € + 10 % del exceso, no aplicar 10 % a toda la base cuando se supera el umbral.
+
+### Reglas comunes para los tipos reducidos (art. 28)
+- Suma de bases imponibles totales menos mínimo personal y familiar del IRPF de todos los adquirentes o miembros de la unidad familiar que vayan a ocupar la vivienda: máximo 31.500 €; para titular de familia numerosa, 37.800 € más 6.000 € por cada miembro por encima del mínimo exigido para obtener la condición.
+- Familia numerosa o discapacidad con titularidad previa de vivienda: venta de la vivienda anterior en el plazo máximo de un año desde la adquisición de la nueva, conforme al texto vigente aplicable.
+- Si el adquirente tiene menos de 36 años o se trata de vivienda protegida, la vivienda adquirida debe ser la primera vivienda de cada adquirente.
+- Los límites de IRPF se refieren al último periodo cuyo plazo reglamentario de declaración hubiera concluido en la fecha de devengo.
+- Verificar definición legal de vivienda habitual, primera vivienda, familia numerosa, discapacidad, unidad familiar y mínimos antes de construir validadores; no inferirlos desde etiquetas del formulario.
+- Si se incumple un requisito posterior al devengo, existe regularización mediante complementaria e intereses conforme a la norma aplicable; mostrar aviso de mantenimiento y no prometer el beneficio como definitivo.
+
+### AJD
+- Tipo general: 1,5 % (art. 24.2).
+- Tipo reducido del 0,5 % para escritura de adquisición de vivienda habitual en los supuestos de familia numerosa, discapacidad igual o superior al 65 % del adquirente o miembro de unidad familiar, vivienda protegida no exenta y todos los adquirentes menores de 36 años (art. 26.2).
+- Tipo del 0,01 % para vivienda habitual cuando todos los adquirentes sean menores de 36 años y la vivienda cumpla los mismos criterios territoriales y de valor del art. 25.4 (art. 26.3).
+- Tipo incrementado del 2 % cuando se renuncia a la exención de IVA en la transmisión inmobiliaria (art. 26.1). Separar esta operación de la compraventa ordinaria de vivienda usada.
+- Aplicar las reglas comunes del art. 28 y revisar si el supuesto está sujeto a AJD y no exento antes de calcular.
+
+## 4. Catálogo territorial y zonas rurales
+
+Crear catálogo versionado con:
+- las nueve provincias: Ávila, Burgos, León, Palencia, Salamanca, Segovia, Soria, Valladolid y Zamora;
+- municipios y entidades locales menores, con identificador estable y denominación oficial;
+- población oficial relevante para el año de devengo;
+- distancia a la capital provincial, calculada con metodología documentada y fuente oficial/geográfica verificable;
+- umbrales diferenciados: <=10.000 habitantes en general y <=3.000 si está a menos de 30 km de la capital provincial;
+- vigencia temporal, fuente, fecha de extracción, fecha de población de referencia y trazabilidad.
+
+No inferir elegibilidad rural por comarca, código postal, provincia, núcleo agregado o proximidad aproximada. No asumir que una entidad local menor hereda automáticamente población o condición del municipio matriz: estudiar el concepto normativo y el catálogo oficial. En caso de ambigüedad, revisión manual.
+
+## 5. Modelo de datos y formulario
+
+Campos a evaluar e implementar, solo cuando tengan efecto normativo:
+- fecha de devengo;
+- municipio y, si procede, entidad local menor del inmueble;
+- naturaleza de la operación: TPO vivienda usada / AJD sujeto / supuesto especial;
+- valor de referencia catastral, existencia o ausencia de valor de referencia, valor declarado y precio/contraprestación;
+- descripción de finca, vivienda, garajes, trasteros y otros anejos, adquisición conjunta o separada y desglose de valores;
+- destino habitual y compromisos de ocupación/mantenimiento;
+- número de adquirentes, identidad lógica por adquirente, porcentaje adquirido y porcentaje de pleno dominio/derecho transmitido;
+- edad de cada adquirente en devengo; primera vivienda por adquirente;
+- título de familia numerosa y composición relevante;
+- discapacidad, grado y relación/unidad familiar;
+- bases IRPF y mínimos personales/familiares necesarios para el límite conjunto;
+- titularidad previa de vivienda y, cuando proceda, venta en plazo;
+- VPO y documentación de calificación/exención.
+
+No basta un único campo agregado de “porcentaje elegible” si la ley exige requisitos individuales. El formulario deberá permitir evaluar cada sujeto pasivo y explicar qué parte de cuota puede acogerse al beneficio, solo después de confirmar el criterio jurídico.
+
+## 6. Base imponible, compras parciales y anejos
+
+- Implementar primero el marco estatal de base imponible: valor de referencia catastral cuando proceda, o mayor entre valor declarado/precio/contraprestación y valor de mercado en ausencia de valor de referencia, conforme a la normativa estatal vigente y las circunstancias concretas.
+- Para adquisición parcial, calcular y documentar la base de la participación transmitida, sin aplicar automáticamente a Castilla y León reglas de escala o prorrateo de otra comunidad.
+- Separar la base del inmueble completo, el porcentaje transmitido, la participación adquirida y la cuota individual de cada sujeto pasivo.
+- Garajes, trasteros y anejos: comprobar si son fincas independientes, si se transmiten conjuntamente, si tienen valores de referencia propios y si se integran en los límites/definiciones legales. No agruparlos ni aplicarles automáticamente el tipo de la vivienda sin fundamento normativo.
+- Crear casos de prueba para compra de 100 %, 50 %, porcentajes desiguales, varios compradores con edades/requisitos distintos, garaje y trastero anexos, y anexos con valores de referencia separados.
+- Los casos no resueltos por norma/criterio vinculante quedarán bloqueados para cálculo automático.
+
+## 7. Arquitectura de integración
+
+- Configuración propia `castilla-leon`, aislada de las demás comunidades.
+- Funciones puras para base, escala, tipo y bonificación; sin mutaciones globales ni cambios de valores compartidos.
+- Resolver catálogo territorial en servidor y devolver motivo, fuente y versión de catálogo.
+- El cliente solo presenta preguntas y resultados; no decide por sí mismo la elegibilidad rural ni el porcentaje fiscal.
+- Mantener la compatibilidad con el formulario general, pero mostrar campos específicos de Castilla y León solo al seleccionar esa comunidad.
+- Mantener la modalidad AJD separada de TPO y de la fiscalidad de préstamos hipotecarios.
+- Registrar versión de reglas y fecha de devengo en el resultado.
+
+## 8. Plan de pruebas y criterios de aceptación
+
+1. Pruebas normativas de frontera: 250.000 €, 250.000,01 €, 150.000 €, 10.000/10.001 habitantes, 3.000/3.001 habitantes, 30 km y edad 35/36.
+2. Casos tipo general y tipo 4 % por cada supuesto personal/objetivo, con validación de vivienda habitual.
+3. Tipo 0,01 % rural con todos los adquirentes menores de 36 años y todos los requisitos simultáneos; pruebas negativas por cada requisito.
+4. Límites de renta: 31.500 €, 37.800 € y suma familiar adicional; comprobar ejercicio fiscal aplicable.
+5. Primera vivienda y venta de vivienda previa; VPO exenta/no exenta.
+6. Varios adquirentes: todos cumplen, solo uno cumple, porcentajes 50/50 y 70/30; no fijar una regla de prorrateo sin respaldo jurídico.
+7. Compras parciales, usufructo/nuda propiedad si se incluye, garajes, trasteros y referencias catastrales separadas.
+8. AJD: 1,5 %, 0,5 %, 0,01 % y 2 % por renuncia a exención IVA, con pruebas de exclusión.
+9. Pruebas de fecha: devengos antes/después de cualquier reforma aprobada y publicada.
+10. Regresión de todas las comunidades restantes: mismos inputs y outputs anteriores; verificar que no cambia ningún tipo ni regla ajena a Castilla y León.
+11. Seguridad: entradas manipuladas, población/municipio falso, porcentajes negativos o >100, valores no numéricos, fechas imposibles, payload de cliente alterado y llamada directa al endpoint.
+12. CI, análisis estático, pruebas de servidor y revisión de diff antes de merge.
+
+## 9. Estado inicial verificable
+
+- [x] Rama aislada creada: `feature/castilla-leon-itp-vivienda`.
+- [x] Repositorio y calculadora general inspeccionados; la calculadora actual ya contiene el selector de Castilla y León, pero el código compartido y su motor aún deben auditarse antes de atribuirle reglas o cobertura efectiva.
+- [x] Fuentes oficiales de partida localizadas.
+- [ ] Cotejo de reformas posteriores al 29-04-2026 y determinación de texto vigente a la fecha de devengo.
+- [ ] Catálogo oficial completo de municipios/entidades locales menores y datos de población/distancia.
+- [ ] Dictamen de casuística de primera vivienda, cotitulares, compras parciales y anejos.
+- [ ] Implementación de motor aislado y validación server-side.
+- [ ] Formulario y desglose explicativo.
+- [ ] Pruebas unitarias, de integración, regresión y seguridad.
+- [ ] Revisión de PR, merge y despliegue verificado.
+
+**No declarar 95 % ni 100 % hasta que los bloques pendientes estén acreditados con cambios, evidencias y resultados de pruebas. No afirmar publicación antes de comprobar el despliegue real.**
