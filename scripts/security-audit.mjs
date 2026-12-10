@@ -144,7 +144,7 @@ for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel(t
   if (!moderation.includes(required)) fail("admin-moderation: missing owner session or MFA control: " + required);
 }
 const activity = read("supabase/functions/site-activity/index.ts");
-for (const required of ["caller.auth.getUser(jwt)", "actor.id", 'currentLevel !== "aal2"', "owner_registry", ">= 120"]) {
+for (const required of ["caller.auth.getUser(jwt)", "actor.id", 'currentLevel !== "aal2"', "owner_registry", ">= 120", "getReader()", "reader.cancel()", "12000"]) {
   if (!activity.includes(required)) fail("site-activity: missing identity binding, MFA, owner authorization or rate limit: " + required);
 }
 if (activity.includes("input.userId")) fail("site-activity: caller must not choose the user_id written to the activity log");
