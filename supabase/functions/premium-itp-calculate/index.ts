@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const MAX_BODY_BYTES = 8192;
 
 function reply(body: unknown, status = 200) {
@@ -183,7 +184,7 @@ Deno.serve(async (req: Request) => {
     const price = finiteAmount(input.price, "price");
     const declared = finiteAmount(input.declared, "declared");
     const tableDirect = finiteAmount(input.tableDirect, "tableDirect");
-    const tableInitial = finiteAmount(input.tableInitial, "tableInitial");
+    let tableInitial = finiteAmount(input.tableInitial, "tableInitial");
     const adminValue = finiteAmount(input.adminValue, "adminValue");
     const cvf = finiteAmount(input.cvf, "cvf");
     const engineCc = finiteAmount(input.engineCc ?? 0, "engineCc");
@@ -200,6 +201,30 @@ Deno.serve(async (req: Request) => {
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
     if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean" || typeof input.specialUseOver6Months !== "boolean") throw new Error("Invalid boolean input");
     if (!["sin", "b", "c", "eco", "cero"].includes(String(environmental))) throw new Error("Invalid environmental label");
+
+    let verifiedBoeSelection = false;
+    let verifiedBoeVehicle: Record<string, unknown> | null = null;
+    if (input.vehicleTableId !== undefined && input.vehicleTableId !== null && input.vehicleTableId !== "") {
+      const id = typeof input.vehicleTableId === "number" ? input.vehicleTableId : Number(input.vehicleTableId);
+      if (!Number.isSafeInteger(id) || id <= 0) throw new Error("La selección del vehículo del BOE no es válida. Vuelve a buscar el modelo.");
+      if (!SUPABASE_SERVICE_ROLE_KEY) return reply({status:"review_required",message:"La verificación segura de la selección BOE no está disponible. Introduce el valor fiscal manualmente o inténtalo más tarde."},503);
+      const service = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+      const {data: boeRow, error: boeError} = await service.from("vehicle_price_tables_2026")
+        .select("id,brand,model_type,commercial_start,commercial_end,engine_cc,cylinders,engine_type,power_kw,cvf,power_cv,value_eur,source_reference,source_annex")
+        .eq("id", id).maybeSingle();
+      if (boeError || !boeRow || boeRow.source_reference !== "BOE-A-2025-26357" || boeRow.source_annex !== "I") {
+        return reply({status:"review_required",message:"No se ha podido verificar la versión seleccionada contra el catálogo oficial del BOE. Vuelve a realizar la búsqueda."},422);
+      }
+      const mismatches = [
+        [engineCc, boeRow.engine_cc, "cilindrada"],
+        [engineKw, boeRow.power_kw === null ? 0 : Number(boeRow.power_kw), "potencia kW"],
+        [cvf, boeRow.cvf === null ? 0 : Number(boeRow.cvf), "potencia fiscal CVF"]
+      ].filter(([provided, official]) => Number(provided) > 0 && Number(official) > 0 && Number(provided) !== Number(official));
+      if (mismatches.length) return reply({status:"review_required",message:"Los datos técnicos introducidos no coinciden con la versión oficial seleccionada (" + mismatches.map(x => x[2]).join(", ") + "). Comprueba la ficha técnica y selecciona la versión correcta."},422);
+      verifiedBoeSelection = true;
+      verifiedBoeVehicle = {id:boeRow.id,brand:boeRow.brand,modelType:boeRow.model_type,value2026:boeRow.value_eur};
+      if (!tableDirect) tableInitial = Number(boeRow.value_eur);
+    }
 
     if (!tableDirect && tableInitial > 0 && !registration) {
       return reply({ status: "review_required", message: "La fecha de primera matriculación es obligatoria cuando utilizas el precio medio inicial del BOE, porque el Anexo IV exige aplicar la depreciación por años de uso. Introduce esa fecha o aporta un valor final ya depreciado." }, 422);
@@ -411,7 +436,7 @@ Deno.serve(async (req: Request) => {
     }
     const warnings: string[] = [];
     if (tableDirect > 0) warnings.push("El valor final de tablas oficiales se ha introducido manualmente. El servidor no consulta automáticamente el catálogo de valoración de cada administración ni verifica que el importe corresponda a la versión exacta del vehículo.");
-    else if (tableInitial > 0 && registration) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
+    else if (tableInitial > 0 && registration && !verifiedBoeSelection) warnings.push("El precio inicial de tablas se ha introducido manualmente. El servidor aplica la depreciación, pero no coteja automáticamente marca, modelo y versión con el anexo oficial.");
     if (adminValue > 0) warnings.push("La valoración administrativa individual se ha introducido manualmente; comprueba que corresponde a este vehículo y a la fecha de devengo.");
     if (!input.tableConsulted) warnings.push("No se ha confirmado la consulta de las tablas/valoración oficial. La base no queda validada.");
     if (!table && !adminValue) warnings.push("Falta el valor fiscal oficial de tablas o una valoración administrativa individual de la comunidad competente.");
@@ -442,6 +467,8 @@ Deno.serve(async (req: Request) => {
       jurisdiction: legalInfo.name,
       selected,
       tableValue: table,
+      boeSelectionVerified: verifiedBoeSelection,
+      boeVehicle: verifiedBoeVehicle,
       ageYears: age,
       depreciationFactor: appliedDepreciation,
       warnings,
