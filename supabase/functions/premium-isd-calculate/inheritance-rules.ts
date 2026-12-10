@@ -1,5 +1,39 @@
 import { divRound } from "./money.ts";
 
+
+export interface EstateAssetInput {
+  description: string;
+  kind: "real_estate" | "bank_account" | "vehicle" | "shares" | "business" | "other";
+  grossValue: bigint;
+  ownership: bigint;
+}
+
+export interface EstateAssetResult extends EstateAssetInput {
+  ownedValue: bigint;
+}
+
+export function calculateEstateInventory(items: EstateAssetInput[]) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
+    throw new Error("El inventario debe contener entre 1 y 100 bienes identificados.");
+  }
+  let total = 0n;
+  const assets = items.map((item, index) => {
+    if (!item.description.trim() || item.description.trim().length > 120) {
+      throw new Error("Identifica el bien número " + (index + 1) + " con una descripción de hasta 120 caracteres.");
+    }
+    if (!["real_estate", "bank_account", "vehicle", "shares", "business", "other"].includes(item.kind)) {
+      throw new Error("Tipo de bien no válido en la posición " + (index + 1) + ".");
+    }
+    if (item.grossValue < 0n || item.ownership <= 0n || item.ownership > 10000n) {
+      throw new Error("El valor debe ser no negativo y la titularidad del causante debe ser superior al 0 % y no superar el 100 %.");
+    }
+    const ownedValue = divRound(item.grossValue * item.ownership, 10000n);
+    total += ownedValue;
+    return { ...item, ownedValue };
+  });
+  return { total, assets };
+}
+
 export interface InheritanceInput {
   assets: bigint;
   household: bigint;
