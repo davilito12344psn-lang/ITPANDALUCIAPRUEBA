@@ -479,3 +479,30 @@ Se preparó la implementación en la rama `security/assistant-hardening-20261210
 - Deno no está instalado en el entorno de revisión y no hay una ejecución CI verificada para esta rama. La prueba equivalente ejecutada anteriormente en Node 22 no sustituye `deno test` ni el chequeo de tipos Deno.
 
 **Límites de esta intervención:** no se desplegó nada en producción, no se cambió el frontend, no se modificaron las funciones ISD, no se fusionaron PR #75/#92 y no se rebasó ninguna rama.
+
+
+### 11.20 Pruebas HTTP, límites y CI del asistente en STAGING
+
+**Ajuste detectado en la primera prueba:** la primera llamada HTTP desde CI fue rechazada por la pasarela Supabase con HTTP 401 porque la Edge Function de STAGING contenía la publishable key pública del proyecto de producción. No era una credencial secreta, pero sí pertenecía a otro proyecto. Se sustituyó únicamente en la copia desplegada en STAGING por la publishable key correspondiente a ese entorno. La rama de código destinada a producción conserva su propia clave pública; no se modificó producción.
+
+**Despliegue de STAGING:** Edge Function `itprf-site-assistant` versión 2, SHA-256 `aacfebff2e833dbbf4206b8a83fabca030bf092bf478f344923650d01f00d7b4`. La función mantiene `verify_jwt=false`, valida el origen y la clave pública de STAGING dentro del código y usa las variables de entorno de Supabase para el acceso server-side. No se leyó ningún valor secreto.
+
+**Pruebas HTTP reales ejecutadas desde GitHub Actions contra STAGING:**
+- Preflight OPTIONS: HTTP 200 y origen CORS esperado.
+- POST desde origen no autorizado: HTTP 403.
+- POST con clave pública incorrecta: HTTP 401 (en una primera ejecución, la pasarela rechazó una clave de otro proyecto; después se repitió correctamente con la clave específica de STAGING).
+- FAQ local `hola`: HTTP 200, respuesta `mode=local`; no se llamó a OpenAI.
+- Cuerpo de aproximadamente 17 KiB: HTTP 413.
+- Los logs de Supabase confirmaron que las siete peticiones de la ventana inspeccionada llegaron con `cf-connecting-ip`; no se copiaron ni se registraron aquí direcciones IP individuales. La muestra incluyó las respuestas esperadas de preflight, rechazo de origen, rechazo de clave, FAQ local y cuerpo sobredimensionado. La prueba confirma que el proxy proporciona la cabecera en estas llamadas, no que todos los caminos/redes futuros la garanticen.
+
+**Prueba de cuota por IP:** dentro de una transacción SQL que se revirtió al terminar, se invocó nueve veces la RPC con el mismo hash HMAC sintético. Resultado: ocho permitidas y la novena bloqueada. El rollback evitó conservar los incrementos de prueba. Esto verifica el umbral individual de 8/minuto; no equivale a una prueba de carga distribuida ni valida aún el comportamiento bajo concurrencia real.
+
+**CI en el commit `299ee3694de0367cfe72de84d90cbea788e1126a` de la rama de código:**
+- `Security audit`: SUCCESS; auditoría estática, política JWT explícita y smoke checks de rechazo no autenticado completados.
+- `Assistant security checks`: SUCCESS; `deno check`, `deno test` y pruebas HTTP de STAGING completados.
+- `CodeQL security analysis`: seguía `in_progress` en la última consulta; no se atribuye resultado hasta su finalización.
+- Se corrigió el script de auditoría estática para reconocer el formato real del código minificado y distinguir el nombre de una variable de entorno server-side de un valor secreto literal. Se añadieron comprobaciones explícitas para cuota compartida, límite de cuerpo, timeout y cabecera de IP confiable; no se eliminaron controles de seguridad.
+
+**Pendiente antes de considerar apto el cambio para producción:** esperar resultado CodeQL; revisar las alertas finales; probar concurrencia/limitación global y diaria con una estrategia aislada; confirmar configuración de secretos de OpenAI en STAGING sin leer sus valores; y realizar revisión funcional del frontend antes de conectarlo. No se ha modificado el frontend ni se ha conectado producción al endpoint de STAGING.
+
+**Estado de cambios:** PR #92 sigue abierta en borrador, sin fusionar ni rebasar. PR #75 sigue abierta en borrador. No se ha desplegado nada en producción y las dos funciones existentes de ISD continúan intactas.
