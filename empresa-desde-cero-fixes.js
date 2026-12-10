@@ -56,21 +56,151 @@
   if (reset) reset.addEventListener('click', validateSimulator);
   validateSimulator();
 
-  /* Quita la tarea repetida de apertura del centro si ya aparece en el bloque del local. */
+  /* Muestra opciones de operaciones internacionales según la respuesta del usuario. */
   const result = byId('wiz-result');
-  if (result && typeof MutationObserver !== 'undefined') {
-    const cleanDuplicate = () => {
-      const groups = [...result.querySelectorAll('.wizard-group')];
-      const premisesGroup = groups.find(group => /local o establecimiento/i.test(group.querySelector('h4')?.textContent || ''));
-      const hiringGroup = groups.find(group => /contratación de personal/i.test(group.querySelector('h4')?.textContent || ''));
-      if (!premisesGroup || !hiringGroup) return;
-      const hasPremisesTask = [...premisesGroup.querySelectorAll('.wizard-task')].some(task => /comunicación de apertura del centro de trabajo/i.test(task.textContent));
-      if (!hasPremisesTask) return;
-      [...hiringGroup.querySelectorAll('.wizard-task')].forEach(task => {
-        if (/comunicación de apertura del centro de trabajo/i.test(task.textContent)) task.remove();
-      });
+  const internationalToggle = byId('wiz-eu');
+  const internationalWrap = byId('wiz-intl-detail-wrap');
+  const internationalSelect = byId('wiz-intl-detail');
+  const updateInternationalVisibility = () => {
+    if (!internationalToggle || !internationalWrap) return;
+    internationalWrap.hidden = internationalToggle.value !== 'yes';
+  };
+  if (internationalToggle) internationalToggle.addEventListener('change', updateInternationalVisibility);
+  updateInternationalVisibility();
+
+  const internationalTasks = {
+    'ue-bienes': {
+      title: 'Operaciones intracomunitarias de bienes',
+      tasks: [
+        ['Comprobar si la compra o venta reúne los requisitos de una adquisición o entrega intracomunitaria de bienes.','La calificación depende, entre otros factores, del transporte, la condición de las partes y el territorio de llegada o salida.'],
+        ['Solicitar el alta en el ROI y comprobar el NIF-IVA de la contraparte en VIES cuando resulte exigible.','La exención de determinadas entregas intracomunitarias exige, entre otros requisitos, un NIF-IVA válido del cliente y la información correspondiente.'],
+        ['Conservar factura y pruebas del transporte de los bienes.','Guarda contratos, albaranes, documentos de transporte y justificantes relacionados con la operación.'],
+        ['Revisar la declaración en el modelo 303 y el modelo 349 cuando procedan.','El modelo 349 incluye determinadas entregas y adquisiciones intracomunitarias; verifica la clave y periodicidad aplicables.']
+      ]
+    },
+    'ue-servicios': {
+      title: 'Servicios prestados o recibidos dentro de la UE',
+      tasks: [
+        ['Determinar si el cliente o proveedor actúa como empresario o particular y localizar el servicio a efectos del IVA.','La regla general B2B atiende al establecimiento del destinatario y la B2C al del prestador, pero existen excepciones.'],
+        ['Comprobar si debes solicitar ROI/NIF-IVA y validar el número de la contraparte en VIES.','La obligación depende del tipo de servicio y de las reglas de localización; no todos los servicios exigen lo mismo.'],
+        ['Determinar quién es el sujeto pasivo y si procede inversión del sujeto pasivo.','Distingue servicios recibidos de proveedores de otros Estados miembros y servicios prestados a empresarios de la UE.'],
+        ['Revisar la inclusión en el modelo 349 y la declaración del IVA en el modelo 303 cuando proceda.','El modelo 349 solo recoge las operaciones que cumplen sus requisitos legales.']
+      ]
+    },
+    'third-import': {
+      title: 'Importación de bienes desde países no pertenecientes a la UE',
+      tasks: [
+        ['Comprobar si necesitas número EORI antes de presentar la declaración aduanera.','El EORI es una identificación aduanera y no sustituye al NIF-IVA/VIES.'],
+        ['Preparar la clasificación arancelaria, origen, valor en aduana y documentación comercial.','Comprueba derechos arancelarios, restricciones, licencias y si necesitas representante aduanero.'],
+        ['Organizar la declaración aduanera y la liquidación del IVA de importación.','El IVA de importación se liquida en Aduana, salvo regímenes o procedimientos específicos.'],
+        ['Conservar DUA/declaración, factura, justificante de pago y documentos de transporte.','Revisa su reflejo contable y, si procede, la deducción del IVA soportado.']
+      ]
+    },
+    'third-export': {
+      title: 'Exportación de bienes a países no pertenecientes a la UE',
+      tasks: [
+        ['Comprobar el EORI y preparar la declaración aduanera de exportación.','Revisa clasificación arancelaria, origen, valor, licencias y posibles restricciones a la exportación.'],
+        ['Conservar la prueba de salida efectiva de los bienes del territorio aduanero de la UE.','La exención de IVA de exportación exige acreditar los requisitos legales de la operación.'],
+        ['Revisar la factura, el tratamiento de IVA y la documentación de transporte y aduanas.','No apliques la exención sin disponer de pruebas y documentación suficientes.']
+      ]
+    },
+    'third-services': {
+      title: 'Servicios con países no pertenecientes a la UE',
+      tasks: [
+        ['Determinar si el destinatario es empresario o particular y aplicar las reglas de localización del servicio.','Revisa las reglas generales y las excepciones de los artículos 69 y 70 de la Ley del IVA.'],
+        ['Si recibes servicios de un proveedor no establecido, comprobar si el servicio se localiza en España y si procede inversión del sujeto pasivo.','El tratamiento depende del servicio concreto y de las reglas de localización.'],
+        ['Si prestas servicios fuera de España, comprobar las obligaciones fiscales y de registro en el país del cliente.','Puede haber impuestos indirectos o requisitos locales en destino.'],
+        ['Revisar factura, documentación contractual y declaración de IVA que corresponda.','No se presenta el modelo 349 por operaciones con países terceros.']
+      ]
+    },
+    'mixed': {
+      title: 'Operaciones internacionales mixtas o todavía no definidas',
+      tasks: [
+        ['Separar cada operación por país, tipo de operación, bienes o servicios, compra o venta y condición B2B/B2C.'],
+        ['Distinguir operaciones intracomunitarias de operaciones con terceros países.','ROI/VIES y EORI son registros distintos y no se sustituyen entre sí.'],
+        ['Determinar para cada operación la localización del IVA, el sujeto pasivo, las declaraciones y las pruebas documentales.'],
+        ['Solicitar revisión fiscal o aduanera antes de emitir la primera factura o despachar mercancía.']
+      ]
+    }
+  };
+
+  function renderInternationalGroup() {
+    if (!result || !internationalToggle) return;
+    const groups = [...result.querySelectorAll('.wizard-group')];
+    const generic = groups.find(group => /operaciones internacionales/i.test(group.querySelector('h4')?.textContent || ''));
+    if (!generic) return;
+    generic.remove();
+    if (internationalToggle.value !== 'yes') return;
+
+    const config = internationalTasks[internationalSelect?.value] || {
+      title: 'Operaciones internacionales: clasificación pendiente',
+      tasks: [
+        ['Antes de operar, identifica si se trata de bienes o servicios, compra o venta, país UE o tercero y cliente empresario o particular.'],
+        ['No confundas ROI/VIES (IVA intracomunitario) con EORI (formalidades aduaneras).'],
+        ['Comprueba localización del IVA, declaraciones, aduanas y documentación con AEAT o asesor especializado.']
+      ]
     };
-    new MutationObserver(cleanDuplicate).observe(result,{childList:true,subtree:true});
+    const section = document.createElement('section');
+    section.className = 'wizard-group';
+    const heading = document.createElement('h4');
+    heading.textContent = config.title;
+    section.appendChild(heading);
+    config.tasks.forEach((entry,index) => {
+      const label = document.createElement('label');
+      label.className = 'wizard-task';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'wiz-check';
+      checkbox.id = 'wiz-intl-task-' + index;
+      const textWrap = document.createElement('span');
+      const strong = document.createElement('b');
+      strong.textContent = entry[0];
+      textWrap.appendChild(strong);
+      if (entry[1]) {
+        const small = document.createElement('small');
+        small.textContent = entry[1];
+        textWrap.appendChild(small);
+      }
+      label.appendChild(checkbox);
+      label.appendChild(textWrap);
+      checkbox.addEventListener('change', updateProgress);
+      section.appendChild(label);
+    });
+    const progress = result.querySelector('#wiz-progress');
+    if (progress) result.insertBefore(section,progress);
+    else result.appendChild(section);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    if (!result) return;
+    const all = [...result.querySelectorAll('.wiz-check')];
+    const done = all.filter(item => item.checked).length;
+    const progress = result.querySelector('#wiz-progress');
+    if (progress) progress.textContent = done + ' de ' + all.length + ' tareas completadas';
+  }
+
+  /* Quita la tarea repetida de apertura del centro si ya aparece en el bloque del local. */
+  function cleanDuplicate() {
+    if (!result) return;
+    const groups = [...result.querySelectorAll('.wizard-group')];
+    const premisesGroup = groups.find(group => /local o establecimiento/i.test(group.querySelector('h4')?.textContent || ''));
+    const hiringGroup = groups.find(group => /contratación de personal/i.test(group.querySelector('h4')?.textContent || ''));
+    if (!premisesGroup || !hiringGroup) return;
+    const hasPremisesTask = [...premisesGroup.querySelectorAll('.wizard-task')].some(task => /comunicación de apertura del centro de trabajo/i.test(task.textContent));
+    if (!hasPremisesTask) return;
+    [...hiringGroup.querySelectorAll('.wizard-task')].forEach(task => {
+      if (/comunicación de apertura del centro de trabajo/i.test(task.textContent)) task.remove();
+    });
+  }
+
+  if (result && typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => {
+      renderInternationalGroup();
+      cleanDuplicate();
+    });
+    observer.observe(result,{childList:true,subtree:true});
+    renderInternationalGroup();
     cleanDuplicate();
   }
 })();
