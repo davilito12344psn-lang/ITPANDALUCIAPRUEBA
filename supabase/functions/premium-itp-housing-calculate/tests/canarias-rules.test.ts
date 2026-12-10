@@ -125,6 +125,37 @@ Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF ge
   near(auctionBonus.tax, 7200, "La bonificación del 20 % también se aplica a la cuota del 5 % en subasta conforme al art. 31.1.f y art. 35.");
 });
 
+Deno.test("Canarias: el art. 35 admite exactamente 40 años y la vía de violencia de género no exige renta ni edad", () => {
+  const age40 = calculate({
+    base: 180000,
+    canariasFirstHome: true,
+    canariasNoOtherProperty: true,
+    canariasBonusAge: 40,
+    canariasArt35GeneralIncome: 46455,
+    canariasSavingsIncome: 0,
+  });
+  near(age40.tax, 7200, "La edad de 40 años inclusive permite la bonificación con renta en el límite");
+  const age41 = calculate({
+    base: 180000,
+    canariasFirstHome: true,
+    canariasNoOtherProperty: true,
+    canariasBonusAge: 41,
+    canariasArt35GeneralIncome: 0,
+    canariasSavingsIncome: 0,
+  });
+  near(age41.tax, 9000, "Con 41 años no se aplica la vía de edad");
+  const vawg = calculate({
+    base: 180000,
+    canariasFirstHome: true,
+    canariasNoOtherProperty: true,
+    canariasVawg: true,
+    canariasBonusAge: -1,
+    canariasArt35GeneralIncome: -1,
+    canariasSavingsIncome: -1,
+  });
+  near(vawg.tax, 7200, "La vía de víctima de violencia de género no exige edad ni datos de renta");
+});
+
 Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
   const eligible = calculate({ base: 180000, canariasAuction: true, canariasAllBuyers: true });
   near(eligible.tax, 9000, "Subasta de vivienda habitual dentro del límite: 5 %");
