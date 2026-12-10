@@ -112,6 +112,7 @@ try {
   await page.locator("#house-premium-asturias-all-buyers").check();
   await page.locator("#house-premium-asturias-occupation").check();
   await page.locator("#house-premium-asturias-annexes").selectOption("none");
+  await page.locator("#house-premium-asturias-second-transfer").uncheck();
   await page.locator("#house-premium-calc").click();
   await page.waitForFunction(() => document.querySelector("#house-detail")?.textContent.includes("Prueba de integración de interfaz"), { timeout: 10000 }).catch(async () => { throw new Error("No se recibió la respuesta simulada. Detalle: " + (await page.locator("#house-detail").textContent()) + " · Payload capturado: " + JSON.stringify(submittedPayload)); });
   assert(submittedPayload, "El cliente debe enviar la solicitud al endpoint configurado");
