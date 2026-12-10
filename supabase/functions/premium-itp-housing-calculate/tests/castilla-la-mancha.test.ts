@@ -97,12 +97,18 @@ Deno.test("CLM: cotitularidad exige requisitos a todos y no permite mezclar tipo
 Deno.test("CLM: el límite de 240.000 € excluye impuestos y gastos accesorios", () => {
   assert(html.includes("límite de 240.000 €"), "La interfaz debe explicar el límite legal.");
   assert(html.includes("no se suman el ITP ni los gastos de notaría, registro o tasación"), "La interfaz debe excluir impuestos y gastos accesorios del límite.");
-  assert(engine.includes("propertyValue<=240000"), "El motor debe mantener el tope de valor total de vivienda.");
+  assert(engine.includes("clmFullPropertyValue<=240000"), "El motor debe mantener el tope de valor total de vivienda.");
 });
 
 Deno.test("CLM: referencia catastral y tasación sin referencia siguen ramas distintas", () => {
   assert(engine.includes("referenceValue>0?declaredValue>=referenceValue:(appraisalValue>0&&declaredValue>=appraisalValue)"), "Con valor de referencia se contrasta el declarado; sin él se exige tasación y valor íntegro suficiente.");
   assert(html.includes("valor declarado de la participación debe ser igual o superior a la tasación hipotecaria proporcional"), "La interfaz debe pedir la tasación total cuando proceda.");
+});
+
+Deno.test("CLM: la compra parcial recoge el porcentaje y eleva el límite al valor íntegro inferido", () => {
+  assert(engine.includes("clmAcquiredSharePercent") && engine.includes("base/(clmAcquiredSharePercent/100)"), "El servidor debe inferir el valor íntegro a partir de la base proporcional y el porcentaje transmitido.");
+  assert(html.includes('id="house-premium-clm-acquired-share"') && client.includes("clmAcquiredSharePercent:"), "El formulario debe recoger y transmitir el porcentaje total adquirido.");
+  assert(client.includes('house-premium-clm-acquired-share-wrap",show'), "El campo solo debe mostrarse en CLM.");
 });
 
 Deno.test("CLM: los campos autonómicos se limpian al cambiar de comunidad", () => {
