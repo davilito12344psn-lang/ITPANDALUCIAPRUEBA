@@ -49,7 +49,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   // La parte no beneficiaria conserva el 5 % ordinario de vivienda habitual
   // cuando la adquisición cumple los requisitos generales; no debe volver al 6,5/7 %.
   const standardHomeRate =
-    use === "habitual" && canariasAllBuyers && (propertyRule || firstHome) &&
+    use === "habitual" && canariasAllBuyers && propertyRule &&
       residenceCommitment && base <= 200000
       ? 0.05
       : generalRate;
