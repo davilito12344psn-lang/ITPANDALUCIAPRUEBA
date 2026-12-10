@@ -114,3 +114,20 @@ Deno.test("inheritance distribution calculates each heir separately and totals t
   expect(result.beneficiaries[1].due,42487800n,"group IV coefficient and liability");
   expect(result.due,42487800n,"total tax equals sum of individual liabilities");
 });
+
+
+Deno.test("inheritance allocation assigns every cent exactly once across fractional shares",()=>{
+  const result=calculateInheritanceDistribution({
+    assets:n(0.02,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,
+    exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,
+    beneficiaries:[
+      {name:"Heredera A",group:"IV",share:n(33.33,"share",100)},
+      {name:"Heredero B",group:"IV",share:n(33.33,"share",100)},
+      {name:"Heredera C",group:"IV",share:n(33.34,"share",100)},
+    ],
+  });
+  const sum=result.beneficiaries.reduce((total,item)=>total+item.individual,0n);
+  expect(sum,2n,"sum of individual acquisitions");
+  expect(result.individual,2n,"total individual allocation");
+  expect(result.mass,2n,"estate mass preserved");
+});
