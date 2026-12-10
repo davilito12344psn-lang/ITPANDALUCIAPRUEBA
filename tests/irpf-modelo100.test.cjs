@@ -143,8 +143,8 @@ test("Basic y Premium mantienen las mismas 17 escalas y mínimos territoriales",
   };
   const basicScales = getBody(basic, /const regional=\{([\s\S]*?)\n\};/);
   const edgeScales = getBody(edge, /const regional:Record<string,\[number,number\]\[\]>=\{([\s\S]*?)\n\};/);
-  const basicMinimums = getBody(basic, /const regionalMinimum=\{([\s\S]*?)\n\};/);
-  const edgeMinimums = getBody(edge, /const regionalMinimum:Record<string,number>=\{([\s\S]*?)\n\};/);
+  const basicMinimums = getBody(basic, /const regionalMinimum=\{([^}]*)\};/);
+  const edgeMinimums = getBody(edge, /const regionalMinimum:Record<string,number>=\{([^}]*)\};/);
   assert.deepEqual(Object.keys(basicScales).sort(), Object.keys(edgeScales).sort());
   assert.equal(Object.keys(basicScales).length, 17);
   assert.deepEqual(JSON.parse(JSON.stringify(basicScales)), JSON.parse(JSON.stringify(edgeScales)));
