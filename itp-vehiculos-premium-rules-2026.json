@@ -503,23 +503,23 @@
       "rules": [
         {
           "id": "MU-OLD-1000-NO-RETURN",
-          "when": "vehículo no histórico con más de 12 años y cc <=1000",
+          "when": "vehículo con más de 12 años y cc <=1000",
           "fixed": 0,
           "filingExempt": true
         },
         {
           "id": "MU-OLD-1500",
-          "when": "vehículo no histórico con más de 12 años y cc 1001-1500",
+          "when": "vehículo con más de 12 años y cc 1001-1500",
           "fixed": 30
         },
         {
           "id": "MU-OLD-2000",
-          "when": "vehículo no histórico con más de 12 años y cc 1501-2000",
+          "when": "vehículo con más de 12 años y cc 1501-2000",
           "fixed": 50
         },
         {
           "id": "MU-OLD-OVER-2000",
-          "when": "vehículo no histórico con más de 12 años y cc >2000",
+          "when": "vehículo con más de 12 años y cc >2000",
           "fixed": 75
         }
       ],
@@ -637,15 +637,33 @@
       "code": "ceuta",
       "name": "Ceuta",
       "generalRate": 0.04,
-      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
-      "monitorSourceId": "itp-vehiculos-madrid"
+      "legalBasis": "Real Decreto Legislativo 1/1993, arts. 11.1 y 57 bis.3.c",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "rules": [
+        {
+          "id": "CE-ME-50-RESIDENCY-BONUS",
+          "when": "transmisión de bienes muebles a persona física con residencia habitual o persona jurídica con domicilio fiscal en Ceuta",
+          "rate": 0.02,
+          "bonification": 0.5
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-ceuta-melilla"
     },
     {
       "code": "melilla",
-      "name": "Melilla",
+      "name": "Ceuta",
       "generalRate": 0.04,
-      "source": "RDL 1/1993, art. 11.1; revisar punto de conexión y normativa específica",
-      "monitorSourceId": "itp-vehiculos-madrid"
+      "legalBasis": "Real Decreto Legislativo 1/1993, arts. 11.1 y 57 bis.3.c",
+      "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "rules": [
+        {
+          "id": "CE-ME-50-RESIDENCY-BONUS",
+          "when": "transmisión de bienes muebles a persona física con residencia habitual o persona jurídica con domicilio fiscal en Melilla",
+          "rate": 0.02,
+          "bonification": 0.5
+        }
+      ],
+      "monitorSourceId": "itp-vehiculos-ceuta-melilla"
     }
   ],
   "foralWarning": "El País Vasco requiere identificar territorio histórico. Se aplica el tipo general del 4 % para bienes muebles en Álava, Bizkaia y Gipuzkoa; Bizkaia contempla una regla del 0 % condicionada para vehículos destinados al achatarramiento adquiridos por revendedores, que exige comprobar todos los requisitos.",
