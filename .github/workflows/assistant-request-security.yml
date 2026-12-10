@@ -15,6 +15,8 @@ on:
       - "supabase/functions/itprf-site-assistant/**"
       - "supabase/functions/_shared/read-limited-json.ts"
       - "supabase/functions/_shared/read-limited-json_test.ts"
+      - "supabase/functions/_shared/read-limited-response.ts"
+      - "supabase/functions/_shared/read-limited-response_test.ts"
       - ".github/workflows/assistant-request-security.yml"
 
 permissions:
