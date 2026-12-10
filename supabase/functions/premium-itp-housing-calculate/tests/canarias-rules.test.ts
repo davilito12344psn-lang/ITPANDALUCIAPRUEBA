@@ -1,4 +1,4 @@
-import { calculateCanariasHousingITP, validateCanariasSpecialOperation } from "../canarias-itp.ts";
+import { calculateCanariasHousingITP, validateCanariasSpecialOperation, shouldRequireCanariasArt35AgeInputs } from "../canarias-itp.ts";
 
 const root = new URL("../../../../", import.meta.url);
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
@@ -63,6 +63,27 @@ Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
   near(calculate({ base: 180000, eligibleBuyerShare: 0 }).tax, 11700, "Participación elegible cero conserva el tipo general");
   near(calculate({ base: 180000, eligibleBuyerShare: 1 }).tax, 9000, "Participación elegible completa aplica el 5 %");
   throws(() => calculate({ eligibleBuyerShare: -0.01 }), "participación elegible");
+});
+
+Deno.test("Canarias: no exige datos del art. 35 cuando ya se aplica otro beneficio personal", () => {
+  const common = {
+    fivePercentPossible: true,
+    canariasFirstHome: true,
+    canariasNoOtherProperty: true,
+    canariasVawg: false,
+    canariasFamilyTitle: true,
+    canariasFamilyExtra: 0,
+    canariasIncome: 40000,
+    canariasMinimumFamily: 0,
+    canariasDisabilityProof: true,
+    canariasSingleParentTitle: true,
+    canariasVpoCertificate: true,
+  };
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "family" }), "El 1 % de familia numerosa sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "disability65" }), "El 1 % por discapacidad sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "singleParent" }), "El 1 % monoparental sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
+  assert(!shouldRequireCanariasArt35AgeInputs({ ...common, profile: "vpo" }), "El 0 % VPO sustituye el 5 % y no debe exigir datos de edad/ahorro del art. 35.");
+  assert(shouldRequireCanariasArt35AgeInputs({ ...common, profile: "none" }), "Cuando no aplica otro beneficio, debe comprobarse la edad y, en su caso, la renta del art. 35.");
 });
 
 Deno.test("Canarias: la bonificación del 20 % del art. 35 computa renta IRPF general y del ahorro conforme al art. 17", () => {
@@ -203,7 +224,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
 Deno.test("Canarias: las validaciones de renta y edad solo se exigen cuando el beneficio puede aplicarse", () => {
   assert(engine.includes('const canariasPersonalBenefitPossible=use==="habitual"&&residenceCommitment&&eligibleBuyerShare>0&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty);'), "Solo debe exigir renta personal cuando también se cumple la condición de vivienda previa.");
   assert(engine.includes("canariasFivePercentPossible=canariasPersonalBenefitPossible&&canariasAllBuyers&&(canariasNoHome||canariasPriorHomeSold||canariasNoOtherProperty)&&base<=200000"), "El art. 35 debe depender primero de los requisitos del 5 %.");
-  assert(engine.includes("if(canariasFivePercentPossible&&canariasFirstHome&&canariasBonusAge>0&&canariasBonusAge<=40"), "No debe pedir bases de renta para la bonificación por edad cuando el 5 % no es posible.");
+  assert(engine.includes("shouldRequireCanariasArt35AgeInputs") && engine.includes("if(canariasArt35AgeInputsRequired&&canariasBonusAge>0"), "Solo debe pedir edad y bases de renta cuando el art. 35 sea el beneficio aplicable.");
 });
 
 
