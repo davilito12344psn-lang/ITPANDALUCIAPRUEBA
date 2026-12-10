@@ -241,7 +241,7 @@ export interface DonationBusinessCreationInput {
   donationCents: bigint;
   taxableBaseCents: bigint;
   priorQualifiedBaseCents: bigint;
-  donorRelationshipGroup: "I" | "II" | "III" | "IV";
+  recipientGroup: "I" | "II" | "III" | "IV";
   amountAppliedExclusivelyToBusinessCents: bigint;
   businessManagementAndDirectionInAndalusia: boolean;
   managementAndDirectionMaintainedForThreeYears: boolean;
@@ -270,7 +270,7 @@ export function calculateDonationForBusinessCreationExpansion(
   const eligible = valid
     && x.donationCents > 0n
     && x.taxableBaseCents <= x.donationCents
-    && ["I", "II", "III"].includes(x.donorRelationshipGroup)
+    && ["I", "II", "III"].includes(x.recipientGroup)
     && x.amountAppliedExclusivelyToBusinessCents === x.donationCents
     && x.businessManagementAndDirectionInAndalusia
     && x.managementAndDirectionMaintainedForThreeYears
