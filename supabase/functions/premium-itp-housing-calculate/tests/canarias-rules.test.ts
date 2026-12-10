@@ -84,6 +84,7 @@ Deno.test("Canarias: tipo reducido del 5 % hasta 200.000 € y prorrateo de part
   near(calculate({ base: 200000 }).tax, 10000, "Tipo 5 % en el límite exacto");
   near(calculate({ base: 200000, eligibleBuyerShare: .5 }).tax, 11500, "Mitad al 5 % y mitad al 6,5 %");
   near(calculate({ base: 200001 }).tax, 13000.065, "Por encima del límite se aplica el tipo general");
+  near(calculate({ base: 200001, eligibleBuyerShare: .5 }).tax, 13000.065, "El límite se comprueba sobre la transmisión completa, aunque la participación elegible sea del 50 %");
   const result = calculate({ base: 200000, eligibleBuyerShare: .5 });
   assert(result.reason.includes("participación elegible (50"), "El desglose debe mostrar la participación elegible.");
   assert(result.reason.includes("art. 39"), "Debe informar de la obligación de regularizar los beneficios incumplidos.");
