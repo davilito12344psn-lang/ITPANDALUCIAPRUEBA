@@ -925,15 +925,16 @@ test("Aragón 2025: guardería aplica el 15%, topes 250/125 y casilla 0881", () 
 });
 test("Aragón 2025: guardería rechaza descendiente sin mínimo, renta alta y edad incompatible", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /children!==1/);
   assert.match(edge, /childrenAges\[0\]>3/);
-  assert.match(edge, /net>=35000/);
+  assert.match(edge, /taxable>=35000/);
   assert.match(edge, /!childrenEligible/);
 });
 
 test("Aragón 2025: validación de renta de guardería se ejecuta después de declarar net", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   const netDeclaration = edge.indexOf("const net=round2(Math.max(0,rnt-otherExpenses))");
-  const daycareIncomeValidation = edge.indexOf("aragonDaycareExpenses>0&&net>=35000");
+  const daycareIncomeValidation = edge.indexOf("aragonDaycareExpenses>0&&taxable>=35000");
   assert.ok(netDeclaration >= 0);
   assert.ok(daycareIncomeValidation > netDeclaration);
 });
@@ -1033,4 +1034,12 @@ test("Andalucía: límites de deducciones contrastan base imponible y no base li
 test("Andalucía: la deducción general por asistencia exige confirmación expresa del derecho", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /andaluciaDisabilityAssistanceGeneralDeduction=community==="Andalucía"&&andaluciaDisabilityAssistanceEligible&&net<=80000\?disabledDependentsCount\*100:0/);
+});
+
+
+test("Aragón: guardería limita el cálculo a un descendiente y usa base liquidable general", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /aragonDaycareExpenses>0&&\(!aragonDaycareEligible\|\|children!==1/);
+  assert.match(edge, /aragonDaycareExpenses>0&&taxable>=35000/);
+  assert.match(edge, /aragonDaycareEligible&&aragonDaycareExpenses>0&&children===1&&childrenAges\[0\]<=3&&taxable<35000/);
 });
