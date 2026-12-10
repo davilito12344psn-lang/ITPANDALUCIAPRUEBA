@@ -58,7 +58,17 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     if (!(ownedHomes>10 || ownedSurface>1500 || tensionedThreshold)) throw new Error("Cataluña: los datos declarados no alcanzan los umbrales de gran tenedor (más de 10 viviendas, más de 1.500 m² residenciales o 5 viviendas equivalentes en zona tensionada según la fecha).");
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
     if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
-    if (yes(x.cataloniaWholeBuilding) && share < 1) throw new Error("Cataluña: varios adquirentes con condición distinta y edificio completo; separar las tarifas TGT/TEH por sujeto pasivo.");
+    if (yes(x.cataloniaWholeBuilding)) {
+      if (share<1 || !yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: edificio completo con varios adquirentes; separar la tarifa de cada sujeto pasivo antes de calcular.");
+      if (yes(x.cataloniaBuildingAnyHabitual)) throw new Error("Cataluña: alguna vivienda del edificio se destina a vivienda habitual; separar esa vivienda y comprobar la exclusión TGT correspondiente.");
+      if (!yes(x.cataloniaWholeBuildingExclusionsClear)) throw new Error("Cataluña: confirma que no concurre una exclusión legal de TGT para el edificio completo.");
+      const residentialValue=finite(x.cataloniaBuildingResidentialValue,-1);
+      const otherValue=finite(x.cataloniaBuildingOtherValue,-1);
+      if (!Number.isFinite(residentialValue)||!Number.isFinite(otherValue)||residentialValue<0||otherValue<0||Math.abs(residentialValue+otherValue-propertyValue)>.01||Math.abs(base-propertyValue)>.01)
+        throw new Error("Cataluña: para TGT sobre edificio completo, desglosa los valores residenciales y otros usos; deben sumar el valor fiscal total y representar el 100 % adquirido.");
+      if (yes(x.cataloniaMixedUse)!==(otherValue>0)) throw new Error("Cataluña: el indicador de usos mixtos no coincide con el desglose de valores.");
+      return {tax:residentialValue*.20+(otherValue>0?progressive(otherValue,date):0),reason:"Tarifa TGT del 20 % sobre las entidades residenciales y tarifa general sobre otros usos del edificio, con adquirente único, umbrales de gran tenedor y exclusiones declaradas.",source};
+    }
     return {tax:base*.20*share + ordinaryTax*(1-share),reason:"Tarifa TGT del 20 % sobre la participación del adquirente que ya era gran tenedor antes del devengo; el resto tributa por tarifa general. Se han contrastado los umbrales declarados de inmuebles, superficie residencial o viviendas en zona tensionada y las exclusiones marcadas.",source};
   }
   if (yes(x.cataloniaWholeBuilding)) {
