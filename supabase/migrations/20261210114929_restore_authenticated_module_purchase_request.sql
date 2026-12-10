@@ -1,0 +1,1 @@
+grant execute on function public.crear_solicitud_compra_modulo(text,text,text) to authenticated;
