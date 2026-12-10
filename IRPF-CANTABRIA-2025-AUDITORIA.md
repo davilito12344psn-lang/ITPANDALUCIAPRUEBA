@@ -92,7 +92,19 @@ La fórmula oficial del total 0564 incluye las casillas [0946] a [0948], [0951] 
 - Escala autonómica 2025: incorporada en Básica y Premium y coincide con AEAT.
 - Mínimo general de 5.550 €: correcto para el supuesto básico de 18–64 años; no hay mínimo autonómico distinto.
 - Deducciones autonómicas: 0 de 21 implementadas en Básica y Premium.
-- Suite de regresión: la ejecución CI actualizada completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión: la ejecución CI actualizada completó 69/69 pruebas correctas y 0 fallos en Node 22.
 - Las deducciones de Cantabria ligadas a riesgo de despoblamiento requieren catálogo municipal versionado, convivencia, residencia plurianual, gastos y controles de incompatibilidad; no se deben activar con un simple selector de provincia.
 - No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste de fuentes y controles de implementación
+
+El índice oficial AEAT 2025 confirma 21 deducciones. La escala autonómica contrastada es 8,5 % hasta 13.000 €, 11 % hasta 21.000 €, 14,5 % hasta 35.200 €, 18 % hasta 60.000 €, 22,5 % hasta 90.000 € y 24,5 % en adelante. La tabla codificada en ambos motores coincide tramo por tramo. Cantabria no modifica el mínimo personal/familiar estatal para 2025; el mínimo general de 5.550 € es correcto para el caso 18–64 sin circunstancias familiares/discapacidad.
+
+Las deducciones 11–15 dependen de la Orden PRE/1/2025 y de los municipios en riesgo de despoblamiento. La base de datos de municipios debe versionarse para el ejercicio 2025 y usarse por código INE. La deducción por nuevos residentes procedentes del extranjero tiene su propio anexo B.15 y arrastre plurianual; no debe confundirse con la compensación de gastos de desplazamiento de nuevos residentes dentro de España.
+
+Fuentes directas:
+- Índice AEAT de 21 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-cantabria.html
+- Escala oficial Cantabria 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-autonoma-cantabria.html
+- Modelo 100 2025, Anexo B.4, casillas 0946–1717: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
+- Orden PRE/1/2025, de 2 de enero, municipios afectados por riesgo de despoblamiento: consultar BOC Cantabria y catálogo oficial de municipios.
