@@ -589,3 +589,47 @@ La ejecución de GitHub Actions **48486020754 (run 55)** terminó correctamente:
 La suite cubre ahora el límite exacto de 5.000 €, el exceso de un céntimo, espontaneidad, origen de fondos, escritura en plazo, entrega simultánea, escritura legalmente necesaria y bloqueo de entregas aplazadas, para devengos anteriores y posteriores al 1/1/2026.
 
 **Alcance de la evidencia:** son pruebas unitarias de reglas y comprobaciones estáticas/tipado. No son pruebas de integración con Supabase real, navegador, autenticación, ni validación de documentos. La rama sigue sin desplegarse ni fusionarse.
+
+
+## 38. Historial estructurado de transmisiones gratuitas y acumulaciones
+
+**Hallazgo ISD-006: corrección de captura y bloqueo conservador.**
+
+Se sustituye el campo único de importe «donaciones anteriores» y la casilla genérica de inexistencia de donaciones por un historial estructurado de hasta 100 operaciones, con:
+- fecha de cada operación;
+- referencia interna anonimizada del donante o causante;
+- referencia interna anonimizada del adquirente;
+- valor/base de la operación;
+- naturaleza: donación, otro negocio gratuito inter vivos o pacto/contrato sucesorio;
+- indicación de si la transmisión requiere documento público para su eficacia.
+
+La operación actual identifica igualmente al donante/causante y al donatario. En herencias se exige una referencia por heredero, para comparar individualmente las adquisiciones previas de cada sucesor. La interfaz recomienda referencias internas como D1/H1 y no solicita DNI, NIE ni números de cuenta.
+
+### Reglas de ventana y coincidencia
+
+- Donación actual: se buscan operaciones del mismo donante y mismo adquirente dentro de los tres años anteriores al devengo.
+- Herencia actual: se buscan operaciones del causante al mismo heredero dentro de los cuatro años anteriores al fallecimiento.
+- Se valida que las fechas sean reales y anteriores al devengo, que las referencias estén completas, que los importes sean positivos y que la naturaleza esté dentro del catálogo admitido.
+- La evaluación distingue las operaciones que requieren documento público para el subtotal que interviene en el umbral del artículo 40 andaluz. No obstante, esa exclusión del umbral no implica que la operación quede automáticamente excluida de la acumulación del artículo 30 LISD.
+
+### Decisión de seguridad fiscal
+
+**No se liquida automáticamente una operación coincidente.** Cuando aparece una coincidencia en la ventana legal, cliente y servidor bloquean el cálculo y remiten a la determinación del tipo medio y de las cuotas acumuladas conforme al artículo 30 LISD, así como al cómputo específico del artículo 40 de la Ley 5/2021 para donaciones. No se descuentan cuotas previas ni se calcula tipo medio porque aún no existe un modelo completo de bases liquidables anteriores, cuotas ingresadas, pactos sucesorios y reparto de adquisiciones.
+
+La casilla de revisión del historial es una manifestación del usuario; no verifica por sí sola escrituras, declaraciones ni documentos. Las referencias internas tampoco prueban la identidad jurídica de las partes.
+
+### Cambios técnicos
+
+- Nuevo módulo `supabase/functions/premium-isd-calculate/transfer-history.ts`.
+- Nueva suite `transfer-history_test.ts`.
+- Integración de validación en Edge Function Premium.
+- Captura dinámica de operaciones anteriores y referencias de las partes en el simulador gratuito.
+- Referencia individual obligatoria para cada heredero.
+- Eliminación del importe libre «donaciones anteriores» y del checkbox que afirmaba de forma genérica que no existían operaciones.
+- Workflow ISD actualizado para ejecutar las pruebas de historial.
+
+### Límites pendientes
+
+No se ha implementado la liquidación acumulada del tipo medio ni la deducción de cuotas previamente satisfechas; los casos coincidentes permanecen bloqueados. La clasificación de qué transmisión exige documento público debe basarse en la naturaleza jurídica concreta y requiere validación documental. La captura del valor histórico no sustituye la base imponible/liquidable definitiva de la autoliquidación previa.
+
+**Fundamento normativo:** artículo 40.2.a de la Ley 5/2021, de Tributos Cedidos de Andalucía, y artículo 30 de la Ley 29/1987, del Impuesto sobre Sucesiones y Donaciones.
