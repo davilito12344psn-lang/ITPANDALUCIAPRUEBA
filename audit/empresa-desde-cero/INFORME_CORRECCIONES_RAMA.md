@@ -1,0 +1,68 @@
+# Informe de correcciones aisladas — Tu empresa desde 0
+
+**Fecha:** 10/12/2026  
+**Rama de trabajo:** `audit/empresa-desde-cero-fixes-v2`  
+**Base:** `main`  
+**Alcance:** exclusivamente `empresa-desde-cero.html` y un nuevo script específico `empresa-desde-cero-fixes.js`.  
+**Producción:** sin cambios; no se ha desplegado.
+
+## 1. Correcciones preparadas
+
+### FIX-001 — Validación del capital social de SL/SLU
+- El campo ahora permite céntimos y muestra mínimo dinámico de 1 € cuando se selecciona SL/SLU.
+- Si se introduce menos de 1 €, se marca el campo como inválido, se explica el mínimo y los resultados muestran «Revisar datos».
+- En modo autónomo, el mínimo vuelve a 0 y el capital no se suma al cálculo.
+
+### FIX-002 — Importes negativos y precisión monetaria
+- Los campos monetarios usan paso de 0,01 € para no rechazar céntimos.
+- Los importes negativos generan un mensaje visible y accesible; no se presentan resultados como si el dato negativo fuese cero.
+- Los importes vacíos siguen interpretándose como cero, comportamiento explícito de planificación del simulador.
+
+### FIX-003 — Tarea repetida de apertura de centro de trabajo
+- Se conserva la tarea en el grupo «Local o establecimiento».
+- Si también existe el grupo de contratación, se elimina de ese segundo grupo la tarea semánticamente duplicada.
+- La corrección solo actúa dentro del resultado del configurador de esta página.
+
+### FIX-004 — Llamadas a la acción honestas
+- El botón de valoración ahora informa de que el formulario está temporalmente desactivado.
+- El botón Premium indica que la contratación es próximamente y el texto deja claro que el pago aún no está disponible.
+- No se ha activado ni modificado el formulario compartido ni la pasarela Premium.
+
+### FIX-005 — Alta RETA
+- Se añade que el alta puede tramitarse con una antelación máxima de 60 días.
+- Se sustituye el enlace genérico de Importass por el enlace directo al trámite de alta en trabajo autónomo.
+
+## 2. Pruebas ejecutadas
+
+| Prueba | Resultado |
+|---|---|
+| 432 combinaciones del configurador | 432 ejecutadas; 0 excepciones. |
+| Capital SL de 0,50 € | Marcado inválido; mensaje «no puede ser inferior a 1 €»; resultados bloqueados como «Revisar datos». |
+| Capital SL de 1 € | Validación de capital superada. |
+| Cambio de SL a autónomo | El mínimo del campo capital vuelve a 0. |
+| Importe negativo | Marcado inválido; mensaje visible; resultados bloqueados. |
+| Duplicidad con local + contratación | Se conserva la tarea del local y se elimina la duplicada de contratación. |
+| IDs HTML | 33 IDs; cero duplicados. |
+| CSP | Se mantienen los dos scripts inline sin cambios y sus hashes existentes. El nuevo script externo está permitido por `script-src 'self'`. |
+| Referencia al nuevo script | Una referencia exacta; archivo presente en la rama. |
+
+Las pruebas del script se han realizado con un DOM simulado/controlado y ejecución de la lógica JavaScript. No equivalen a una prueba en navegador real.
+
+## 3. Aislamiento y seguridad
+
+- La página principal se modifica solo para corregir textos, validaciones, precisión monetaria, enlace RETA y cargar el nuevo script específico.
+- No se ha editado `app.js`, `styles.css`, `premium-document-upload.js`, `premium.html`, `presupuesto.html` ni otras secciones.
+- Los dos scripts inline permanecen intactos; no ha sido necesario cambiar los hashes CSP.
+- No se han tocado autenticación, Supabase, pagos, formularios compartidos ni permisos.
+- No se ha fusionado la rama con `main` ni se ha desplegado.
+
+## 4. Pendiente antes de integrar
+
+1. Abrir la página en navegador real y revisar consola y red.
+2. Probar teclado, lector de pantalla, móvil, zoom e impresión.
+3. Confirmar que el navegador anuncia los mensajes de validación correctamente.
+4. Comprobar el flujo de la hoja de ruta con y sin local/contratación.
+5. Revisar la matriz internacional UE/terceros países y bienes/servicios (EMP-002), que queda expresamente fuera de este parche por requerir rediseño de opciones y revisión de reglas.
+6. Revisión humana del diff y aprobación antes de fusionar.
+
+**Conclusión:** parche funcional aislado preparado y probado a nivel lógico. No debe considerarse desplegado ni plenamente validado en navegador hasta completar las pruebas pendientes.
