@@ -97,7 +97,7 @@ test("Premium: cliente, payload y Edge Function contienen el indicador de Ceuta/
   assert.match(edge, /incomeCeutaMelilla=x\.incomeCeutaMelilla===true/);
 });
 
-test("Andalucía 2025: motor Premium aplica las siete deducciones capturadas y sus topes", () => {
+test("Andalucía 2025: motor Premium aplica las ocho deducciones capturadas y sus topes", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /stateLegalDefenseExpenseInput>300/);
   assert.match(edge, /andaluciaLegalDefenseDeductionInput>200/);
@@ -187,6 +187,7 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["0921"\]=andaluciaSportDeduction/);
   assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
   assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
   assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
   assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
   assert.match(edge, /modelo100Boxes\["0414"\]=workIncomeDeduction/);
@@ -236,4 +237,15 @@ test("Básica reproduce el ejemplo AEAT 2025 de la DA 61 y aplica el límite de 
   assert.ok(taper.output.some(line => line.includes("DA 61 LIRPF): −155,20")));
   const cutoff = runBasicCase({ community: "Comunidad de Madrid", salary: "18276", socialSecurity: "0" });
   assert.ok(cutoff.output.some(line => line.includes("DA 61 LIRPF): −0,00")));
+});
+
+
+test("Andalucía: discapacidad propia ajusta mínimos estatal/autonómico y deducción 0856", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /stateDisabilityMinimum=disability==="33-64"\?3000:disability==="65\+"\?9000:0/);
+  assert.match(edge, /regionalDisabilityMinimum=community==="Andalucía"\?\(disability==="33-64"\?3130:disability==="65\+"\?9390:0\):0/);
+  assert.match(edge, /stateDisabilityAssistance/);
+  assert.match(edge, /regionalDisabilityAssistance/);
+  assert.match(edge, /andaluciaDisabilityDeduction=community==="Andalucía"&&disability!=="no"&&taxable<=25000\?150:0/);
+  assert.match(edge, /modelo100Boxes\["0856"\]=andaluciaDisabilityDeduction/);
 });
