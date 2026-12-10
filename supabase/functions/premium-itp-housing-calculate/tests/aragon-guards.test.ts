@@ -273,6 +273,12 @@ Deno.test("Aragón transmite al servidor todos los campos específicos del simul
   const client = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas-server.js", import.meta.url));
   const required = [
     ["aragonFamilyTitle", "house-premium-aragon-family-title"],
+    ["aragonVawg", "house-premium-aragon-vawg"],
+    ["aragonVawgShare", "house-premium-aragon-vawg-share"],
+    ["aragonDisabilityEligible", "house-premium-aragon-disability-eligible"],
+    ["aragonDisabilityProof", "house-premium-aragon-disability-proof"],
+    ["aragonDisabilityShare", "house-premium-aragon-disability-share"],
+    ["aragonUnder35Share", "house-premium-aragon-under35-share"],
     ["aragonFamilyShare", "house-premium-aragon-family-share"],
     ["aragonFamilyIncome", "house-premium-aragon-family-income"],
     ["aragonFamilyExtra", "house-premium-aragon-family-extra"],
