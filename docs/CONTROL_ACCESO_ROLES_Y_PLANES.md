@@ -39,7 +39,7 @@ Los planes superiores heredan las prestaciones de los anteriores. La matriz exac
 - private.mi_rol_plataforma() resuelve el nivel a partir de la suscripción activa, no de un rango Premium/Profesional aislado.
 - private.user_meets_service_access_class() exige la prestación correspondiente; Propietario y Administrador mantienen el acceso completo según sus permisos administrativos.
 - public.puede_usar_servicio() aplica el catálogo, las acciones permitidas y las excepciones individuales vigentes.
-- Las visitas anónimas pueden consultar únicamente los servicios clasificados como públicos y permitidos para no_registrado.
+- Las páginas públicas y calculadoras gratuitas están disponibles sin registro. La RPC detallada de comprobación de permisos no se expone a anon; solo la usan sesiones autenticadas y el servidor.
 - La asignación de rango/plan se ejecuta en owner-manage-member tras comprobar JWT, MFA AAL2, registro de propietario y cuenta de destino. La RPC de asignación solo admite ejecución de service_role.
 - Los motores fiscales y de expedientes mantienen sus propias comprobaciones server-side de prestaciones.
 
