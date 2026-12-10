@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.8 — confirmación TPO aislada y 33 pruebas de regresión
+**Versión:** 1.9 — alcance TPO visible en gratuita y 34 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico y suite de 33 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 34 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -361,3 +361,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Suite definida: **33 pruebas**. La nueva prueba está incorporada al archivo Deno, pero todavía no existe una ejecución CI verificable para este commit. No se afirma que la suite completa esté superada.
 - Commit de prueba: `e4373fe681eaee84c8e2466339124b3ae7895a75`.
 - Estado sin cambios: PR #28 en borrador, sin merge y sin despliegue. La función remota de Supabase continúa sin incorporar este módulo.
+
+
+### Aviso de clasificación fiscal en la calculadora gratuita — 10/12/2026
+- El bloque gratuito que aparece al seleccionar Canarias incluye ahora un aviso visible: la estimación solo contempla segundas entregas sujetas a TPO y excluye primeras entregas sujetas a IGIC, renuncia a la exención y AJD.
+- La advertencia no altera la tarifa gratuita ni las reglas de otras comunidades. La confirmación expresa y obligatoria del hecho imponible sigue en el formulario Premium y se valida también en servidor.
+- Se añade una prueba estática del aviso y de la separación respecto de la confirmación Premium.
+- Suite definida: **34 pruebas**. La prueba está añadida, pero sigue pendiente una ejecución CI verificable del último estado de la rama.
+- Commits: `7ccf85bde6cd75a27e3d6238b5a4a15ce68f4929` (interfaz) y `a2fdc1b29be8316e6f11a140ac79c968a4c64357` (prueba).
