@@ -46,7 +46,7 @@ Deno.test("use and habitation rights apply usufruct rules to 75 percent of asset
   expect(result.valuationBase,7500000n,"75 percent base");
   expect(result.usufructPercent,39,"age percentage");
   expect(result.usufructValue,2925000n,"right value");
-  expect(result.bareOwnershipValue,7075000n,"residual value");
+  expect(result.bareOwnershipValue,null,"use/habitation does not claim a bare-ownership valuation");
 });
 
 Deno.test("invalid values, durations and ages are rejected", () => {
