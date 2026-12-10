@@ -129,7 +129,7 @@
       }
     }
     const canariasFreeAllBuyersPropertyRule=$("house-canarias-free-all-buyers-property-rule")?.checked===true;
-    if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error("Canarias: confirma que la operación es una segunda entrega de vivienda usada sujeta a TPO. Si tributa por IGIC/IVA o AJD, esta calculadora no es aplicable.");
+    if(region==="canarias"&&$("house-canarias-free-tpo-confirmed")?.checked!==true)throw new Error("Canarias: confirma que la operación es una segunda o ulterior entrega de vivienda usada sujeta a TPO. Si tributa por IGIC/IVA o AJD, esta calculadora no es aplicable.");
     if(region==="canarias"&&$("house-canarias-free-not-auction")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no cubre adquisiciones en subasta, cuyo tipo general puede ser del 7 %. Confirma que no es una subasta o utiliza el simulador Premium.");
     if(region==="canarias"&&$("house-canarias-free-property-scope-confirmed")?.checked!==true)throw new Error("Canarias: confirma que la participación adquirida es de pleno dominio de una vivienda usada y que los anejos incluidos se transmiten conjuntamente en el mismo edificio. Usufructo, nuda propiedad y anejos independientes requieren cálculo separado.");
     if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && canariasFreeAllBuyersPropertyRule && base<=200000) {
