@@ -90,17 +90,6 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤36.000 €.",source};
   if (date >= "2025-06-27" && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
-  const rural = String(x.cataloniaRuralType??"");
-  if (["rural","special"].includes(rural) && yes(x.cataloniaRuralVerified) && yes(x.cataloniaRuralFamily) && income>=0 && income<=36_000 && yes(x.cataloniaRuralSchooling) && fullOwnership && residence) {
-    const rate = rural==="special"?.03:.04;
-    return {tax:base*rate,reason:"Tarifa "+(rural==="special"?"TEA 3 %":"TMR 4 %")+" para vivienda habitual en municipio/núcleo rural verificado en el catálogo oficial vigente, con unidad familiar, escolarización y renta ≤36.000 €.",source};
-  }
-  if (["rehab-rural","rehab-special"].includes(rural)) {
-    const rate = rural==="rehab-special"?.03:.04;
-    const builtYear = finite(x.cataloniaBuiltYear,0), rehabCost=finite(x.cataloniaRehabCost,-1), comparison=finite(x.cataloniaRehabComparisonValue,-1);
-    if (yes(x.cataloniaRuralVerified)&&builtYear>0&&builtYear<1970&&income>=0&&income<=36_000&&yes(x.cataloniaRehabQualifying)&&rehabCost>comparison*.25&&comparison>0&&residence&&fullOwnership)
-      return {tax:base*rate,reason:"Tarifa "+(rate===.03?"TRA 3 %":"TRR 4 %")+" para vivienda rural anterior a 1970 con rehabilitación cualificada superior al 25 % de la magnitud legal de comparación, renta y destino habitual acreditados.",source};
-  }
-  if (profile!=="none"||rural) return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."};
+  if (profile!=="none") return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."};
   return defaultResult;
 }
