@@ -83,6 +83,12 @@
 
 ### FIX-018 — Cookies en comercio electrónico
 
+### FIX-021 — Contraste de rótulos y foco
+- Se detectó el color dorado claro `#d9bd88` en los rótulos de tarjetas blancas (contraste calculado 1,81:1), y el contorno dorado `#c99d5d` del enlace de salto (2,48:1).
+- Los rótulos de tarjetas pasan a `#80612b` (5,73:1 sobre blanco); el dorado claro se conserva únicamente en el hero oscuro (8,08:1).
+- El foco del enlace de salto pasa a `#173f50` (11,27:1 sobre blanco).
+- Cálculos WCAG sobre valores CSS declarados; se requiere comprobación visual en navegador y en los estados/temas reales.
+
 ### FIX-020 — Accesibilidad en servicios de comercio electrónico
 - Se incorpora a la ruta online la comprobación de aplicabilidad de los requisitos de accesibilidad de la Ley 11/2023 y de la posible exención para microempresas prestadoras de servicios.
 - La tarea evita una afirmación general: el ámbito depende del tipo de servicio y de la condición de la empresa; no se presume que toda tienda online esté incluida ni exenta.
