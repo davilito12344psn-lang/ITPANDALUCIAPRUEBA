@@ -133,7 +133,9 @@ Deno.test("Canarias: tipo reducido del 5 % hasta 200.000 € y prorrateo de part
   near(calculate({ base: 200001, eligibleBuyerShare: .5 }).tax, 13000.065, "El límite se comprueba sobre la transmisión completa, aunque la participación elegible sea del 50 %");
   const result = calculate({ base: 200000, eligibleBuyerShare: .5 });
   assert(result.reason.includes("participación elegible (50"), "El desglose debe mostrar la participación elegible.");
-  assert(result.reason.includes("art. 39"), "Debe informar de la obligación de regularizar los beneficios incumplidos.");
+  assert(result.reason.includes("certificación acreditativa") && result.reason.includes("art. 38.1"), "Debe recordar la certificación documental exigida para el beneficio.");
+  assert(result.reason.includes("un mes desde el momento en que se cause el acto o contrato"), "Debe mostrar el plazo general del Modelo 600.");
+  assert(result.reason.includes("art. 39.2"), "Debe informar de la obligación de regularizar los beneficios incumplidos.");
   assert(engine.includes("base<=200000"), "El motor de servidor debe validar el límite sobre la base de adquisición.");
   assert(!engine.slice(engine.indexOf('case "canarias":'), engine.indexOf('case "cantabria":')).includes("propertyValue<=200000"), "No debe aplicar el límite al valor íntegro del inmueble cuando se adquiere una participación.");
 });
