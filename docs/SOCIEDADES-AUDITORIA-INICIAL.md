@@ -182,7 +182,7 @@ Estos importes son valores de prueba de las fórmulas, no liquidaciones fiscales
 
 ## 11. Verificación de la propuesta de prorrateo
 
-Se han comprobado independientemente las fórmulas propuestas con cuatro escenarios (1, 90, 181 y 365 días). Los importes calculados coinciden con la operación de prorrateo documentada en el apartado 10. También se han probado las reglas de rechazo para fecha inexistente, fecha final anterior al inicio y período superior a 12 meses.
+Se han comprobado independientemente las fórmulas propuestas con cuatro escenarios (1, 90, 181 y 365 días). Los importes calculados coinciden con la operación de prorrateo documentada en el apartado 10. También se han probado las reglas de rechazo para fecha inexistente, fecha final anterior al inicio y período superior a 12 meses. Se añadió un caso de borde de año bisiesto (29/02/2024–28/02/2025 aceptado; 29/02/2024–01/03/2025 rechazado como superior a 12 meses).
 
 **Límite de esta verificación:** son pruebas de fórmula/casos de aceptación; todavía no equivalen a compilación TypeScript, pruebas de integración de Supabase ni validación del formulario en navegador. No se ha desplegado el parche. La paridad confirmada anteriormente se refiere a la versión desplegada original, no a esta propuesta de auditoría.
 
