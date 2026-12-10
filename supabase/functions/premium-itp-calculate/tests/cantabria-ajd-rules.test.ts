@@ -131,3 +131,26 @@ Deno.test("Cantabria AJD: comprador único con discapacidad puede aplicar el tip
   });
   near(r.estimatedDue, 100, "Tipo 0,1 % para discapacidad 33-64");
 });
+
+Deno.test("Cantabria AJD: valida el municipio de riesgo en el anexo oficial", () => {
+  const r = calculateCantabriaAjd({
+    document: "habitual_home", taxableBase: 120_000, propertyValue: 120_000,
+    habitualResidence: true, homeBenefit: "depopulation_municipality",
+    municipality: "Villacarriedo", devengoDate: "2026-06-15",
+    reducedRateRequestedInDeed: true,
+  });
+  near(r.estimatedDue, 120, "Tipo rural 0,1 %");
+});
+
+Deno.test("Cantabria AJD: no concede automáticamente el tipo rural a la categoría especial", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaAjd({
+      document: "habitual_home", taxableBase: 120_000, propertyValue: 120_000,
+      habitualResidence: true, homeBenefit: "depopulation_municipality",
+      municipality: "Tresviso", devengoDate: "2026-06-15",
+      reducedRateRequestedInDeed: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Tresviso requiere interpretación jurídica expresa.");
+});
