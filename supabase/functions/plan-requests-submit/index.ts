@@ -34,6 +34,24 @@ Deno.serve(async(req:Request)=>{
  if(name.length<2||name.length>120||!/^\S+@\S+\.\S+$/.test(email)||email.length>254||phone.length<6||phone.length>30||!/^[-+()\d\s.]{6,30}$/.test(phone)||!(plan in PLANS)||!["monthly","yearly"].includes(period)||message.length>2000||input.privacyAccepted!==true|| (username && (username.length<2||username.length>40)))return reply({error:"Revisa los datos obligatorios y acepta la información de privacidad."},400);
  const price=period==="monthly"?PLANS[plan].monthly:PLANS[plan].yearly;
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const clientIp=req.headers.get("cf-connecting-ip")
+   ||req.headers.get("x-real-ip")
+   ||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
+ if(!clientIp||clientIp.length>100)return reply({error:"No se pudo validar el origen de la solicitud. Inténtalo más tarde."},503);
+ const ipDigest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("itprf-plan-request:"+clientIp));
+ const ipHash=[...new Uint8Array(ipDigest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+ const {data:ipAllowed,error:ipRateError}=await admin.rpc("consume_site_assistant_rate_limit",{p_ip_hash:ipHash,p_limit:5,p_window_seconds:300});
+ if(ipRateError||ipAllowed!==true){
+    await admin.rpc("record_security_incident",{
+      p_event_type:ipRateError?"monitor_failure":"rate_limit_block",
+      p_severity:ipRateError?"high":"medium",
+      p_source:"plan-requests-submit",
+      p_ip_hash:ipHash,
+      p_user_id:null,
+      p_details:{limit:5,window_seconds:300}
+    });
+    return reply({error:ipRateError?"No se pudo validar el límite de solicitudes. Inténtalo más tarde.":"Has alcanzado el límite temporal de solicitudes desde esta conexión. Espera cinco minutos."},ipRateError?503:429);
+  }
  const {count,error:rateError}=await admin.from("plan_requests").select("id",{count:"exact",head:true}).eq("email",email).gte("created_at",new Date(Date.now()-24*60*60*1000).toISOString());
  if(rateError)return reply({error:"No se pudo validar la solicitud. Inténtalo más tarde."},503);
  if((count??0)>=3)return reply({error:"Ya has enviado varias solicitudes con este correo. Inténtalo de nuevo más tarde."},429);

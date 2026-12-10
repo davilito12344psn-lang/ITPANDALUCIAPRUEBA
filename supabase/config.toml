@@ -79,3 +79,16 @@ verify_jwt = true
 
 [functions.premium-complementary-models-calculate]
 verify_jwt = true
+
+# Endpoints operativos adicionales: público limitado o JWT obligatorio.
+[functions.owner-dashboard]
+verify_jwt = true
+
+[functions.plan-requests-admin]
+verify_jwt = true
+
+[functions.plan-requests-submit]
+verify_jwt = false
+
+[functions.site-visitor]
+verify_jwt = false

@@ -83,6 +83,12 @@ Deno.serve(async (req: Request) => {
     body = parsed as Record<string, unknown>;
   } catch { return reply({ error: "Solicitud no válida." }, 400); }
   const action = body.action;
+  if (action === "security_incidents") {
+    const limit = Math.max(1, Math.min(100, Number(body.limit) || 50));
+    const { data: incidents, error } = await admin.rpc("list_security_incidents", { p_limit: limit });
+    if (error) return reply({ error: "No se pudo consultar el registro de incidentes." }, 500);
+    return reply({ success: true, incidents: incidents ?? [], count: incidents?.length ?? 0 });
+  }
   if (action === "overview") {
     const [{ count: totalUsers, error: countError }, { data: visits, error: visitError }] = await Promise.all([
       admin.from("perfiles").select("id", { count: "exact", head: true }),

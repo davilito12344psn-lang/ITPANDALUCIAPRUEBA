@@ -25,6 +25,12 @@ function json(body: unknown, status = 200) {
   });
 }
 
+async function sha256(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function cleanLabel(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const clean = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
@@ -78,6 +84,26 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+
+  // Límite persistente por IP seudonimizada; la IP original no se almacena.
+  const sourceIp = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "";
+  if (!sourceIp || sourceIp.length > 100) return json({ error: "No se pudo validar el origen de la solicitud." }, 503);
+  const sourceIpHash = await sha256("itprf-site-activity:" + sourceIp);
+  const { data: ipAllowed, error: ipRateError } = await admin.rpc("consume_site_assistant_rate_limit", {
+    p_ip_hash: sourceIpHash, p_limit: 30, p_window_seconds: 60,
+  });
+  if (ipRateError || ipAllowed !== true) {
+    console.error("site activity IP rate limiter unavailable or request limited.");
+    await admin.rpc("record_security_incident", {
+      p_event_type: ipRateError ? "monitor_failure" : "rate_limit_block",
+      p_severity: ipRateError ? "high" : "medium",
+      p_source: "site-activity",
+      p_ip_hash: sourceIpHash,
+      p_user_id: actor.id,
+      p_details: { limit: 30, window_seconds: 60 },
+    });
+    return json({ error: ipRateError ? "Servicio temporalmente no disponible." : "Límite temporal de actividad alcanzado." }, ipRateError ? 503 : 429);
+  }
   let input: Record<string, unknown>;
   try { input = await readBody(req); } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Solicitud no válida." }, 400);

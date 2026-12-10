@@ -4,7 +4,6 @@ const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ipWindows = new Map<string, { started: number; count: number }>();
 
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: {
@@ -43,13 +42,25 @@ Deno.serve(async (req: Request) => {
   if (!SUPABASE_URL || !PUBLIC_KEY || !SERVICE_KEY) return reply({ error: "Servicio no configurado." }, 503);
   if (!req.headers.get("apikey")) return reply({ error: "Clave pública requerida." }, 401);
 
-  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "unknown";
-  const now = Date.now();
-  if (ipWindows.size > 5000) { for (const [key, value] of ipWindows) if (now - value.started > 120000) ipWindows.delete(key); }
-  const window = ipWindows.get(ip);
-  if (!window || now - window.started >= 60000) ipWindows.set(ip, { started: now, count: 1 });
-  else if (window.count >= 120) return reply({ error: "Límite de visitas alcanzado." }, 429);
-  else window.count++;
+  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "";
+  if (!ip || ip.length > 100) return reply({ error: "No se pudo validar el origen de la visita." }, 503);
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const ipHash = await sha256("itprf-site-visitor:" + ip);
+  const { data: ipAllowed, error: ipRateError } = await admin.rpc("consume_site_assistant_rate_limit", {
+    p_ip_hash: ipHash, p_limit: 30, p_window_seconds: 30,
+  });
+  if (ipRateError || ipAllowed !== true) {
+    console.error("site visitor rate limiter unavailable or request limited.");
+    await admin.rpc("record_security_incident", {
+      p_event_type: ipRateError ? "monitor_failure" : "rate_limit_block",
+      p_severity: ipRateError ? "high" : "medium",
+      p_source: "site-visitor",
+      p_ip_hash: ipHash,
+      p_user_id: null,
+      p_details: { limit: 30, window_seconds: 30 },
+    });
+    return reply({ error: ipRateError ? "Servicio temporalmente no disponible." : "Límite temporal de visitas alcanzado." }, ipRateError ? 503 : 429);
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -65,7 +76,6 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Identificador de sesión no válido." }, 400);
   }
   const visitorHash = await sha256(visitorId);
-  const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error } = await admin.rpc("record_site_visitor", { p_visit_date: madridDate(), p_visitor_hash: visitorHash });
   if (error) {
     console.error("site visitor record failed:", error.message);

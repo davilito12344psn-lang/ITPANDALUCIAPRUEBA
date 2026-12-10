@@ -10,7 +10,7 @@ const expected = new Map([
   ["premium-irpf-calculate", true], ["premium-isd-calculate", true],
   ["premium-modelo202-calculate", true], ["extranjeria-premium", true],
   ["legal-review-admin", true], ["premium-itp-vehicle-lookup", true],
-  ["site-activity", true], ["admin-moderation", true],
+  ["site-activity", true], ["site-visitor", false], ["plan-requests-submit", false], ["plan-requests-admin", true], ["owner-dashboard", true], ["admin-moderation", true],
   ["map-premium-document-fields", true], ["module-purchase-admin", true], ["premium-complementary-models-calculate", true],
   ["legal-normative-monitor", false], ["boe-modelo303-monitor", false],
   ["official-tax-pages-monitor", false], ["itprf-site-assistant", false],
@@ -27,7 +27,7 @@ for (const [name, required] of expected) {
 }
 for (const name of found.keys()) if (!expected.has(name)) errors.push(`Unexpected/unreviewed Edge Function config: ${name}`);
 const exceptions = [...found].filter(([, enabled]) => !enabled).map(([name]) => name).sort();
-const allowed = ["boe-modelo303-monitor", "itprf-site-assistant", "legal-normative-monitor", "official-tax-pages-monitor"].sort();
+const allowed = ["boe-modelo303-monitor", "itprf-site-assistant", "legal-normative-monitor", "official-tax-pages-monitor", "plan-requests-submit", "site-visitor"].sort();
 if (JSON.stringify(exceptions) !== JSON.stringify(allowed)) errors.push("Only four reviewed custom-auth/public endpoints may disable gateway JWT verification");
 if (errors.length) {
   console.error("Edge Function security configuration FAILED:");

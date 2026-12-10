@@ -139,13 +139,17 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('assurance?.currentLevel'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "module-purchase-admin", "premium-complementary-models-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "module-purchase-admin", "premium-complementary-models-calculate", "owner-dashboard", "plan-requests-admin", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]
 verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
 
-const moduleKeys = {
+
+for (const name of ["site-visitor", "plan-requests-submit"]) {
+  if (!config.includes(`[functions.${name}]\nverify_jwt = false`)) fail(`supabase/config.toml: reviewed public endpoint JWT mode missing for ${name}`);
+}
+\nconst moduleKeys = {
   "premium-irpf-calculate": "modelo100",
   "premium-modelo130-calculate": "modelo130",
   "premium-modelo303-calculate": "modelo303",
@@ -197,13 +201,35 @@ for (const required of ["modelo111", "modelo115", "modelo180", "modelo190", "mod
   if (!complementaryMigration.includes(required)) fail(`Complementary models migration: missing catalog or plan entitlement ${required}`);
 }
 
-const mfaUi = read("admin-mfa-setup.js");
+
+const incidentMigration = read("supabase/migrations/20261210234500_security_incident_event_ledger.sql");
+for (const required of ["private.security_incident_events", "enable row level security", "REVOKE ALL ON TABLE", "record_security_incident", "GRANT EXECUTE ON FUNCTION public.record_security_incident", "p_ip_hash"]) {
+  if (!incidentMigration.includes(required)) fail(`Security incident migration: missing ${required}`);
+}
+const incidentReadMigration = read("supabase/migrations/20261210234812_owner_security_incident_read_rpc.sql");
+for (const required of ["public.list_security_incidents", "private.security_incident_events", "REVOKE ALL ON FUNCTION", "TO service_role"]) {
+  if (!incidentReadMigration.includes(required)) fail(`Security incident read migration: missing ${required}`);
+}
+const incidentFunctions = [
+  ["supabase/functions/itprf-site-assistant/index.ts", "recordSecurityIncident"],
+  ["supabase/functions/plan-requests-submit/index.ts", "record_security_incident"],
+  ["supabase/functions/site-visitor/index.ts", "record_security_incident"],
+  ["supabase/functions/site-activity/index.ts", "record_security_incident"]
+];
+for (const [path, required] of incidentFunctions) {
+  if (!read(path).includes(required)) fail(`${path}: security incident logging integration missing`);
+}
+const ownerDashboard = read("supabase/functions/owner-dashboard/index.ts");
+if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboard.includes('admin.rpc("list_security_incidents"')) {
+  fail("owner-dashboard: MFA-protected incident register action missing");
+}
+\nconst mfaUi = read("admin-mfa-setup.js");
 if (!mfaUi.includes("auth.mfa.enroll") || !mfaUi.includes("auth.mfa.challenge") || !mfaUi.includes("auth.mfa.verify")) fail("admin-mfa-setup.js: administrator MFA enrollment and verification incomplete");
 const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-complementary-models-calculate"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-complementary-models-calculate", "owner-dashboard", "plan-requests-admin", "site-activity", "site-visitor", "plan-requests-submit"]) {
   if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
 }
 

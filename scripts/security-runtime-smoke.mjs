@@ -24,11 +24,16 @@ const checks = [
   { name: "legal-normative-monitor", method: "POST", body: "{}" },
   { name: "boe-modelo303-monitor", method: "POST", body: "{}" },
   { name: "official-tax-pages-monitor", method: "POST", body: "{}" },
+  { name: "owner-dashboard", method: "POST", body: "{}" },
+  { name: "plan-requests-admin", method: "POST", body: "{}" },
+  { name: "site-activity", method: "POST", body: "{}" },
+  { name: "site-visitor", method: "POST", body: "{}" },
+  { name: "plan-requests-submit", method: "POST", body: "{}", origin: "https://invalid.example" },
 ];
 for (const check of checks) {
   const response = await fetch(`${base}/${check.name}`, {
     method: check.method,
-    headers: { Origin: origin, ...(check.body ? { "Content-Type": "application/json" } : {}) },
+    headers: { Origin: check.origin || origin, ...(check.body ? { "Content-Type": "application/json" } : {}) },
     body: check.body,
     signal: AbortSignal.timeout(20000),
   });
@@ -39,13 +44,15 @@ for (const check of checks) {
   console.log(`${check.name}: unauthenticated request rejected (HTTP ${response.status})`);
 }
 const assistantKey = "sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL";
-const assistantHeaders = { Origin: origin, "Content-Type": "application/json", apikey: assistantKey };
+const assistantHeaders = { Origin: origin, "Content-Type": "application/json", apikey: assistantKey, "cf-connecting-ip": "203.0.113.254" };
 const assistantConfigCheck = await fetch(`${base}/itprf-site-assistant`, {
   method: "POST", headers: assistantHeaders, body: "{}", signal: AbortSignal.timeout(20000),
 });
-if (assistantConfigCheck.status === 503) console.log("itprf-site-assistant: OPENAI_API_KEY is not configured in Supabase Edge Function Secrets.");
-else if (assistantConfigCheck.status === 400) console.log("itprf-site-assistant: OPENAI_API_KEY is present; empty test payload was rejected before model invocation.");
-else throw new Error(`itprf-site-assistant: unexpected configuration-check status HTTP ${assistantConfigCheck.status}`);
+if (assistantConfigCheck.status !== 400) {
+  const body = await assistantConfigCheck.text().catch(() => "");
+  throw new Error(`itprf-site-assistant: expected invalid empty payload rejection (400), received HTTP ${assistantConfigCheck.status}. ${body.slice(0, 300)}`);
+}
+console.log("itprf-site-assistant: empty payload rejected before any model invocation (HTTP 400)");
 const oversizedAssistantCheck = await fetch(`${base}/itprf-site-assistant`, {
   method: "POST", headers: assistantHeaders, body: JSON.stringify({ message: "x".repeat(20001) }),
   signal: AbortSignal.timeout(20000),
