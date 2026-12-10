@@ -1,6 +1,6 @@
 (()=> {
 "use strict";
-const BASIC_ENGINE_VERSION="1.0.136";
+const BASIC_ENGINE_VERSION="1.0.138";
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n);
 const calc=$("free-irpf-calc"); if(!calc)return;
