@@ -421,7 +421,6 @@
           "filingExempt": true
         }
       ],
-      "monitorSourceId": "itp-vehiculos-cataluna",
       "monitorSourceIds": [
         "itp-vehiculos-cataluna",
         "itp-vehiculos-cataluna-cero-emisiones"
@@ -663,6 +662,7 @@
   "sourceMonitoring": {
     "monitorFunction": "legal-normative-monitor",
     "schedule": "Cada 4 horas (cron legal-normative-monitor-every-4h)",
-    "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado."
+    "changeHandling": "Los cambios oficiales se detectan, almacenan y generan un evento de revisión jurídica. No se modifican automáticamente los tipos del motor sin validación; evita que una extracción incorrecta altere el impuesto calculado.",
+    "cronExpression": "0 */4 * * *"
   }
 }
