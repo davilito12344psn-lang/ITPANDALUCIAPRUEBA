@@ -329,3 +329,31 @@ La página de Campaña de Renta 2025 de la JCCM explica que la clasificación se
 **Consecuencia técnica:** el catálogo futuro debe ser de granularidad localidad/núcleo y conservar cada fila oficial; nunca debe colapsar filas de igual INE. Para el tipo rural ITP se exigirá correspondencia exacta con el ámbito territorial que establezca la fuente ITP/AJD y el Decreto 108/2021. Cuando la fuente ITP/AJD y el listado IRPF 2025 no coincidan, se conservará la discrepancia como incidencia y se bloqueará la asignación automática hasta resolverla con la norma/anexo competente.
 
 **Estado:** se han corregido rutas y documentado dos casos concretos que prueban la necesidad de granularidad por núcleo. No se ha generado todavía un catálogo exhaustivo ni se habilitan los tipos 5/4/3. Continúan pendientes la extracción completa de las cinco provincias, la comparación fila a fila con los anexos ITP/AJD y el Decreto 108/2021, y la validación jurídica/técnica antes de cambiar el motor.
+
+
+### 16. Fuente geoespacial oficial con campo específico de ITP — versión 1.5 (10-12-2026)
+
+Se ha localizado y abierto el servicio oficial ArcGIS **MedidasRetoDemografico2025**, capa 0:
+https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0
+
+La descripción oficial de la capa declara expresamente que:
+- F04_Código_Zona identifica la zona asignada al municipio o núcleo, en su caso, conforme al Decreto 108/2021.
+- F05_Clasificación_Zona contiene la clasificación territorial.
+- F10_ITP_AJD_red_adq_1VH es el tipo reducido en ITP/AJD por adquisición de primera vivienda habitual.
+- La capa es de geometría poligonal y permite consultas JSON/GeoJSON; el máximo declarado por respuesta es 2.000 registros.
+- Los atributos publicados incluyen provincia (F01_Provincia), código INE (F02_Código_INE), municipio (F03_Municipio), código y clasificación de zona, F10 y observaciones (F19_Observaciones).
+- Metadatos de la capa: última actualización de datos 15-05-2026; actualización del esquema 12-03-2026.
+
+Esta fuente es especialmente prometedora porque no solo contiene la zonificación sino que identifica un campo específico de tipo ITP. La propia página oficial de beneficios ITP/AJD mantiene la referencia a la Ley 8/2013 art. 19.2 (en la redacción vigente) y al Decreto 108/2021, y señala que la relación territorial comprende municipios o núcleos de población.
+
+**Límite detectado y no resuelto:** en el esquema visible de la capa no aparece un atributo textual independiente para el nombre del núcleo; sí aparecen el municipio y la geometría poligonal. Por tanto, no basta con consultar por código INE. Hay que comprobar los registros completos, el contenido de F19, la geometría de cada polígono y la relación entre polígonos y núcleos antes de utilizarla para asignación automática. La geometría puede servir para localizar una finca por coordenadas, pero no se presupone que el usuario o el expediente dispongan de coordenadas fiables ni que la cartografía sustituya a la identificación administrativa del núcleo.
+
+**Plan de validación técnica previo a producción:**
+1. Consultar el servicio completo por provincias y recuperar todos los atributos, sin geometría inicialmente; comprobar número total, paginación y valores reales de F10.
+2. Comparar F10 con los tipos de la Ley 1/2026 y con la página oficial ITP/AJD; confirmar que los valores 5/4/3 se corresponden con riesgo/intensa/extrema y no con otros beneficios.
+3. Inspeccionar todas las observaciones F19 y los registros con códigos INE repetidos; comprobar si la capa distingue núcleos mediante geometría o campos auxiliares.
+4. Descargar geometrías y contrastar casos de Hellín y Cuenca con los anexos provinciales y el Decreto 108/2021.
+5. Crear catálogo local versionado y auditable solo después de cotejar el 100 % de registros. Mantener bloqueo cuando no exista identificación unívoca.
+6. Implementar la resolución en servidor a partir de identificador territorial validado o localización contrastada; jamás aceptar del navegador un tipo, categoría o porcentaje.
+
+**Estado:** fuente oficial identificada y esquema documentado; todavía no se ha recuperado ni auditado el conjunto íntegro de entidades y valores F10. No se habilitan los tipos rurales en el motor hasta superar todas las comprobaciones anteriores.
