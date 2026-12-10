@@ -1022,7 +1022,7 @@ Se incorpora `supabase/functions/shared/sociedades-money.mjs`, módulo común ba
 - Los módulos compartidos se cargan como módulos ES en las páginas correspondientes; se han actualizado los parámetros de versión para evitar servir JavaScript antiguo desde caché.
 
 ### Pruebas de regresión integradas en CI
-Se han añadido trece casos a `scripts/security-audit.mjs`, ejecutados por el workflow Security audit. Incluyen los cinco casos de frontera del Modelo 202 (1,25 × 18 %; 1,50 × 19 %; 14,50 × 1 %; 7,25 × 2 %; 2,50 × 23 %), los cuatro casos detectados del Modelo 200 (0,58 × 25 %; 42,50 × 19 %; 1,50 × 15 %; 0,75 × 30 %), los valores inmediatamente inferiores/superiores a una frontera, y dos pruebas de tramo micro/prorrateo. Se comprueba también la conversión de céntimos a euros.
+Se han añadido quince casos a `scripts/security-audit.mjs`, ejecutados por el workflow Security audit. Incluyen los cinco casos de frontera del Modelo 202 (1,25 × 18 %; 1,50 × 19 %; 14,50 × 1 %; 7,25 × 2 %; 2,50 × 23 %), los cuatro casos detectados del Modelo 200 (0,58 × 25 %; 42,50 × 19 %; 1,50 × 15 %; 0,75 × 30 %), los valores inmediatamente inferiores/superiores a una frontera, y dos pruebas de tramo micro/prorrateo, una de período corto de 182 días y otra de redondeo de entrada de 1,005 €. Se comprueba también la conversión de céntimos a euros.
 
 **Resultado observado:** Security audit #2435 terminó con `SUCCESS`. Pasaron las pruebas monetarias añadidas, el análisis estático, la comprobación de `verify_jwt=true` y la prueba de rechazo de llamadas sin autenticar.
 
