@@ -571,3 +571,14 @@ input,select,textarea{accent-color:#087f83}
 :root[data-theme="dark"] .ui-choice-card{background:#22343e;color:#edf5f6;border-color:#49606b}
 
 .itprf-native-select:focus{position:static!important;width:100%!important;height:46px!important;clip:auto!important;clip-path:none!important;overflow:visible!important;margin:8px 0!important}
+
+
+/* Identidad visual diferenciada de los rangos de cuenta */
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:6px 11px;font-size:.82rem;font-weight:800;letter-spacing:.01em;border:1px solid transparent}
+.rank-visitante{background:#edf0f2;color:#59636b;border-color:#d7dde1}
+.rank-registrado{background:#e8eef8;color:#31527a;border-color:#cad8eb}
+.rank-cliente{background:#e4f1f5;color:#245b70;border-color:#c3dfe8}
+.rank-premium{background:#eee8fb;color:#5a3d8b;border-color:#d9c9f3}
+.rank-profesional{background:#dff3ed;color:#145b4b;border-color:#a9d9c9}
+.rank-administrador{background:#fff0d9;color:#80520d;border-color:#f0d39e}
+.rank-propietario{background:#f9e3e7;color:#842d43;border-color:#edbdc8}
