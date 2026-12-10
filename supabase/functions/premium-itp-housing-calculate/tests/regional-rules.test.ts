@@ -141,6 +141,7 @@ Deno.test("Castilla-La Mancha: tipos generales y reducidos vigentes desde el 31-
   assert(engine.includes("tax=base*.03") && engine.includes("Art. 19.9"), "La primera vivienda habitual de menor de 36 años puede aplicar el 3 % si reúne todos los requisitos.");
   assert(engine.includes("tax=base*.05") && engine.includes("Art. 19.6"), "Discapacidad >=65 %, familia numerosa y monoparental acreditadas pueden aplicar el 5 %.");
   assert(engine.includes("propertyValue<=240000") && engine.includes("mortgagePercent>50") && engine.includes("qualifiedLender"), "Deben validarse el límite de valor, hipoteca superior al 50 % y entidad habilitada.");
+  assert(engine.includes("indica el valor fiscal total del 100 % del inmueble"), "Debe exigirse el valor total del inmueble, aunque se compre una participación.");
   assert(engine.includes('date>="2026-03-31"'), "Los nuevos tipos solo se aplican a devengos desde el 31-03-2026.");
   assert(engine.includes('date&&date<"2026-03-31"'), "Los devengos anteriores a la reforma deben bloquearse para evitar aplicar tipos de 2026 retroactivamente.");
 });
