@@ -56,13 +56,13 @@ Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y
     "Deben mantenerse los cinco tramos de la escala aragonesa vigente.");
 });
 
-Deno.test("Aragón rechaza fechas imposibles de venta de la vivienda anterior", () => {
-  assert(source.includes("function validIsoDate(value:string)"), "Debe existir una validación estricta de fecha ISO antes de comprobar el plazo legal.");
-  const validIsoDate = (value: string) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const d = new Date(value + "T00:00:00Z");
-    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
-  };
+Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () => {
+  const marker = "function validIsoDate(value:string){";
+  const start = source.indexOf(marker);
+  const end = source.indexOf("function shiftIsoYear", start);
+  assert(start >= 0 && end > start, "Debe existir la función estricta de validación de fecha ISO.");
+  const executable = source.slice(start, end).replace("value:string", "value").trim();
+  const validIsoDate = new Function("return (" + executable + ")")() as (value: string) => boolean;
   assert(validIsoDate("2024-02-29"), "Debe admitir el 29 de febrero de un año bisiesto.");
   assert(validIsoDate("2026-12-10"), "Debe admitir una fecha ISO real.");
   assert(!validIsoDate("2026-02-29"), "Debe rechazar el 29 de febrero de un año no bisiesto.");
