@@ -1,7 +1,10 @@
 (() => {
   "use strict";
+  const EXPECTED_ENGINE_VERSION="1.0.0";
   const form = document.getElementById("modelo100-form");
   if (!form) return;
+  const versionLabel=document.getElementById("premium-irpf-version");
+  if(versionLabel)versionLabel.textContent="Motor IRPF Modelo 100 Premium v"+EXPECTED_ENGINE_VERSION;
   const $ = id => document.getElementById(id);
   const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions"),aragonPanel=$("aragon-deductions"),disabilitySelect=$("discapacidad"),disabilityWrap=$("disability-assistance-wrap"),disabilityFlag=$("discapacidad-asistencia");
   const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=!(citySelect.value==="Ceuta"||citySelect.value==="Melilla");if(cityWrap&&cityWrap.hidden&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(aragonPanel)aragonPanel.hidden=citySelect.value!=="Aragón";if(citySelect.value!=="Aragón"&&aragonPanel){aragonPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");aragonPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);aragonPanel.querySelectorAll("input[type=text]").forEach(input=>input.value="");}if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);andaluciaPanel.querySelectorAll("select").forEach(select=>select.selectedIndex=0);andaluciaPanel.querySelectorAll("input[type=text]").forEach(input=>input.value="");}if(!["Andalucía","Aragón"].includes(citySelect.value)){["hijos","ascendientes"].forEach(id=>{const el=$(id);if(el)el.value="0";});["edades-descendientes","discapacidad-descendientes","asistencia-descendientes","edades-ascendientes","discapacidad-ascendientes","asistencia-ascendientes"].forEach(id=>{const el=$(id);if(el)el.value="";});["descendientes-ok","ascendientes-ok"].forEach(id=>{const el=$(id);if(el)el.checked=false;});}if(disabilityWrap)disabilityWrap.hidden=disabilitySelect.value!=="33-64";if(disabilityWrap&&disabilityWrap.hidden&&disabilityFlag)disabilityFlag.checked=false;if(!["Andalucía","Aragón"].includes(citySelect.value)&&disabilitySelect.value!=="no"){disabilitySelect.value="no";if(disabilityFlag)disabilityFlag.checked=false;}};
@@ -62,6 +65,7 @@
       const ascendantsDisabilityLevels = parseLevels("discapacidad-ascendientes");
       const ascendantsNeedsAssistance = parseNeeds("asistencia-ascendientes");
       const payload = {
+        clientEngineVersion: EXPECTED_ENGINE_VERSION,
         year: $("ejercicio").value, community: $("comunidad").value, incomeCeutaMelilla: $("rentas-ceuta-melilla")?.checked === true,
         filing: $("situacion").value, age: num("edad"), children: num("hijos"), childrenAges, childrenDisabilityLevels, childrenNeedsAssistance, childrenEligible: $("descendientes-ok")?.checked === true, ascendants: num("ascendientes"), ascendantsAges, ascendantsDisabilityLevels, ascendantsNeedsAssistance, ascendantsEligible: $("ascendientes-ok")?.checked === true,
         disability: $("discapacidad").value, disabilityAssistance: $("discapacidad-asistencia")?.checked === true, andaluciaDisabledSpouse: $("andalucia-disability-spouse")?.checked === true, andaluciaSharesNif1: $("andalucia-shares-nif1")?.value?.trim().toUpperCase() || "", andaluciaSharesAmount1: num("andalucia-shares-amount1"), andaluciaSharesUniversity1: $("andalucia-shares-university1")?.checked === true, andaluciaSharesNif2: $("andalucia-shares-nif2")?.value?.trim().toUpperCase() || "", andaluciaSharesAmount2: num("andalucia-shares-amount2"), andaluciaSharesUniversity2: $("andalucia-shares-university2")?.checked === true, andaluciaSharesGeneralEligible: $("andalucia-shares-general-ok")?.checked === true, andaluciaSharesUniversityEligible: $("andalucia-shares-university-ok")?.checked === true,
@@ -88,6 +92,7 @@
         body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => ({}));
+      if (result.engineVersion !== EXPECTED_ENGINE_VERSION) throw new Error("Versión de motor desactualizada: cliente "+EXPECTED_ENGINE_VERSION+", servidor "+(result.engineVersion || "sin versión")+". No se muestra un resultado potencialmente incompleto.");
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status === "unsupported") { showUnsupported(result.message); return; }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
