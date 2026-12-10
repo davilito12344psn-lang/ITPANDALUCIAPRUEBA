@@ -354,7 +354,7 @@ test("Andalucía: ayuda doméstica calcula el 20%, limita a 500 € y devuelve C
   const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
   assert.match(edge, /Math\.min\(andaluciaDomesticContributions\*\.20,500\)/);
   assert.match(edge, /\^\[0-9\]\{11\}\$/);
-  assert.match(edge, /children>0&&andaluciaDomesticSpouseWork/);
+  assert.match(edge, /children>0&&salary>0&&andaluciaDomesticSpouseWork/);
   assert.match(edge, /andaluciaDomesticSpouseAge75/);
   assert.match(edge, /modelo100Boxes\["0862"\]=andaluciaDomesticDeduction/);
   assert.match(edge, /modelo100AdditionalData\["0861"\]=andaluciaDomesticCCC/);
