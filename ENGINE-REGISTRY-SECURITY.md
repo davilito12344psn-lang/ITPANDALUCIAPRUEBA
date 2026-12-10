@@ -23,7 +23,11 @@
 
 ## Integridad y versionado
 - Formato semántico MAJOR.MINOR.PATCH.
-- Los incrementos MAJOR, MINOR y PATCH se calculan en servidor.
+- El workflow `automatic-versioning.yml` incrementa automáticamente la versión del sitio y de cada Edge Function modificada al integrar cambios en `main`.
+- Clasificación automática: `fix` y cambios ordinarios incrementan PATCH; `feat` incrementa MINOR; `!` o `BREAKING CHANGE` incrementa MAJOR.
+- El workflow calcula SHA-256 determinista del conjunto de archivos del motor o del sitio, registra commit, fecha y contador de release, y actualiza `versions/manifest.json`.
+- El panel del propietario consulta ese manifiesto y muestra la versión de código; se han eliminado los prompts de incremento manual.
+- La versión SemVer del manifiesto es el registro de código. El número de despliegue de Supabase se conserva separado como `platform_version`.
 - El contador de release se incrementa automáticamente cuando cambia la versión.
 - Se rechazan retrocesos de versión.
 - Cada incremento de versión exige un commit nuevo y un SHA-256 de artefacto nuevo; se rechazan los valores ausentes, repetidos o mal formados.
@@ -40,17 +44,19 @@
 - Verificación de permisos: las cuatro tablas tienen RLS activo; `anon` y `authenticated` carecen de SELECT; `service_role` tiene los permisos de servidor necesarios.
 - Verificación de funciones: `anon` y `authenticated` no pueden ejecutar las RPC administrativas; `service_role` sí.
 - Supabase Security/Health/Performance checks completados. No hay hallazgos de severidad warning/critical en el último chequeo. Permanecen avisos informativos de RLS sin políticas (intencional: no hay acceso cliente) y algún índice sin uso inicial.
-- La Edge Function está activa en versión 3. No se ha realizado aún una prueba de navegador autenticada extremo a extremo.
+- La Edge Function `engine-registry` está activa en versión de despliegue 4 en STAGING. No se ha realizado aún una prueba de navegador autenticada extremo a extremo.
+- El generador de versiones incluye pruebas de SemVer y clasificación automática de cambios; se ejecuta en el workflow de auditoría.
 
 ## Pendiente antes de promocionar
 1. Probar el panel en navegador con la sesión real del propietario y MFA AAL2.
 2. Reconciliar las 5 funciones desplegadas que no tienen carpeta fuente en el repositorio principal.
 3. Auditar el código de las 26 entradas, asignar versiones SemVer reales, commits verificables y resultados de pruebas. Hasta entonces permanecen en `0.0.0` y `inventory_pending`.
 4. Revisar individualmente las 6 funciones que tienen `verify_jwt=false` y documentar su autenticación interna.
-5. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
-6. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
-7. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
-8. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
+5. Conectar el manifiesto automático de versiones con los releases reales de Supabase: el workflow registra cambios de código, pero no despliega funciones ni modifica por sí solo el inventario privado de la base de datos. Para sincronizarlo hace falta un secreto de despliegue limitado y un pipeline de release autenticado.
+6. Añadir un workflow de release que ejecute pruebas, calcule hashes desde artefactos reales y permita marcar `stable` solo tras aprobación.
+7. Anclar periódicamente el último hash en almacenamiento externo inmutable/WORM con credenciales separadas.
+8. Revisar las alertas de GitHub CodeQL y ejecutar pruebas autenticadas de autorización, CORS, abuso de límites y regresión.
+9. Preparar una promoción separada a producción, revisar el diff completo y no fusionar/desplegar sin una aprobación explícita posterior.
 
 ## Límites importantes
 La cadena SHA-256 dentro de la misma base de datos detecta alteraciones de filas y cambios de secuencia, pero no protege frente a un administrador de base de datos con privilegios suficientes que reescriba datos, funciones y hashes. El anclaje externo WORM es necesario para una evidencia resistente a un administrador comprometido.
