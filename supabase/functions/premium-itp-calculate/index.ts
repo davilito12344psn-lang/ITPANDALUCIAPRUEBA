@@ -235,8 +235,8 @@ Deno.serve(async (req: Request) => {
       "castilla-la-mancha":{basis:"Ley 8/2013, art. 20",url:"https://www.boe.es/eli/es-cm/l/2013/11/21/8/con/20210512",name:"Castilla-La Mancha"},
       "castilla-y-leon":{basis:"Decreto Legislativo 1/2013, arts. 24 y 25",url:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254",name:"Castilla y León"},
       "cataluna":{basis:"Decreto Legislativo 1/2024, arts. 641-1 y 683-6 (texto consolidado)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951",name:"Cataluña"},
-      "extremadura":{basis:"Decreto Legislativo 1/2018, art. 45",url:"https://www.hacienda.gob.es/DocLeyes/onlinelt/C13.18.tributos_cedidos_extremadura.htm",name:"Extremadura"},
-      "galicia":{basis:"Decreto Legislativo 1/2011, art. 14, apartado Seis",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1",name:"Galicia"},
+      "extremadura":{basis:"Decreto Legislativo 1/2018, arts. 37 y 45",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159&p=20260804&tn=1",name:"Extremadura"},
+      "galicia":{basis:"Decreto Legislativo 1/2011, art. 14, Uno.2 y Seis",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161",name:"Galicia"},
       "la-rioja":{basis:"Ley 10/2017, art. 44.2",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750&p=20261029&tn=1",name:"La Rioja"},
       "madrid":{basis:"Real Decreto Legislativo 1/1993, art. 11.1 (tipo estatal supletorio para bienes muebles)",url:"https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",name:"Comunidad de Madrid"},
       "murcia":{basis:"Decreto Legislativo 1/2010, art. 6.10",url:"https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542",name:"Región de Murcia"},
@@ -338,11 +338,11 @@ Deno.serve(async (req: Request) => {
       } else if (environmental === "cero") { rate = 0; ruleId = "CT-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo con distintivo DGT 0 emisiones; debe presentarse la autoliquidación."; }
     } else if (region === "extremadura" && vehicleClass === "comercial" && economicActivity) {
       if (grossWeightKg <= 0) return reply({status:"review_required",message:"Para aplicar el 4 % de Extremadura es imprescindible acreditar que el vehículo comercial/industrial ligero no supera 3.500 kg de MMA."},422);
-      if (grossWeightKg <= 3500) { rate = 0.04; ruleId = "EX-LIGHT-COMMERCIAL-ECONOMIC"; rateReason = "Tipo reducido del 4 % para vehículo comercial/industrial ligero usado de hasta 3.500 kg, adquirido por contribuyente con actividad económica y afecto a ella."; }
+      if (grossWeightKg <= 3500) { rate = 0.04; ruleId = "EX-LIGHT-COMMERCIAL-ECONOMIC"; legalBasis = "Decreto Legislativo 1/2018, art. 45: tipo reducido del 4 % para vehículos comerciales e industriales ligeros usados de hasta 3.500 kg afectos a actividad económica."; rateReason = "Tipo reducido del 4 % para vehículo comercial/industrial ligero usado de hasta 3.500 kg, adquirido por contribuyente con actividad económica y afecto a ella."; }
     } else if (region === "galicia") {
-      if (environmental === "cero") { rate = 0; ruleId = "GA-ZERO-EMISSION"; rateReason = "Tipo del 0 % para vehículo usado con categoría ambiental oficial 0 emisiones."; }
+      if (environmental === "cero") { rate = 0; ruleId = "GA-ZERO-EMISSION"; legalBasis = "Decreto Legislativo 1/2011, art. 14, apartado Seis: tipo 0 % para vehículos usados con distintivo ambiental 0 emisiones."; rateReason = "Tipo del 0 % para vehículo usado con categoría ambiental oficial 0 emisiones."; }
       else {
-        rate = 0.03; ruleId = "GA-USED-LAND-TRANSPORT"; rateReason = "Tipo específico del 3 % para medios de transporte terrestre usados en Galicia.";
+        rate = 0.03; ruleId = "GA-USED-LAND-TRANSPORT"; legalBasis = "Decreto Legislativo 1/2011, art. 14, apartado Seis: tipo específico del 3 % para medios de transporte terrestre usados."; rateReason = "Tipo específico del 3 % para medios de transporte terrestre usados en Galicia.";
         if (isCar && registration !== null && isAtLeastYears(registration, purchase, 15)) {
           const missing = requireCc("Galicia aplica cuota fija a turismos/todoterrenos con 15 o más años. Introduce la cilindrada exacta.");
           if (missing) return missing;
