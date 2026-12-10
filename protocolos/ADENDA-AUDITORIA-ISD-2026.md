@@ -1275,3 +1275,31 @@ Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/
 ### 56.5 Precisión adicional sobre el umbral de 5.000 euros
 
 La exigencia formal del artículo 40.2 se aplica cuando la base imponible, computada con los negocios anteriores que legalmente correspondan, supera 5.000 euros. Por ello, el motor no exige escritura pública para una donación dineraria aplazada que permanezca por debajo del umbral. Si existe escritura voluntaria, el simulador exige que incluya el calendario completo y valida sus fechas para no atribuirle efectos que no consten en el documento. Por encima del umbral, la escritura única, su contenido, el plazo y el origen de fondos son condiciones necesarias para la bonificación.
+
+
+## 57.1 CI final tras ajustar el umbral y los supuestos de escritura obligatoria
+
+La ejecución **156** del workflow `ISD isolated tests` finalizó correctamente:
+- Run ID: `48495464340`
+- Commit probado: `66b41d0123ec39539c4a357e764a3fee368ea4b1`
+- Job `Deno unit tests (ISD only)`: `success`
+- Pasos superados: sintaxis del cliente, `deno check` de Premium y todas las suites unitarias.
+
+La ejecución incorpora el ajuste final del artículo 40.2: por debajo de 5.000 euros no se exige escritura por este umbral; si existe una exigencia independiente de escritura, esta se respeta. Por encima del umbral se requieren escritura única completa, plazo, origen de fondos y coincidencia del devengo con la fecha de aceptación.
+
+Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48495464340
+
+## 58. Seguimiento legislativo del proyecto de Presupuestos de Andalucía para 2027
+
+Se ha localizado el Proyecto de Ley del Presupuesto de Andalucía para 2027 y enmiendas parlamentarias publicadas en diciembre de 2026 que contienen propuestas relacionadas con el ISD, entre ellas:
+- Modificaciones proyectadas del artículo 27 y un nuevo artículo 27 bis.
+- Enmiendas que proponen modificar las bonificaciones de los artículos 39 y 40.
+
+Estas publicaciones son un proyecto y enmiendas parlamentarias, no una norma vigente por el mero hecho de estar publicadas. El motor mantiene para devengos de 2026 la Ley 5/2021 en su redacción vigente, modificada por la Ley 8/2025, y no aplica anticipadamente propuestas de 2027.
+
+Fuentes de seguimiento:
+- Proyecto de Ley de Presupuestos de Andalucía para 2027, documento publicado por la Junta: https://www.juntadeandalucia.es/sites/default/files/2026-10/Proy_Ley_Presupuesto2027.pdf
+- BOPA núm. 90, 2/12/2026, enmiendas parlamentarias: https://www.parlamentodeandalucia.es/webdinamica/portal-web-parlamento/pdf.do?id=208014&tipodoc=bopa
+- Normativa vigente de referencia para 2026: Ley 8/2025, de 22 de diciembre: https://www.boe.es/buscar/act.php?id=BOE-A-2026-945
+
+**Control:** revisar la publicación definitiva en BOJA/BOE, fecha de entrada en vigor y disposiciones transitorias antes de incorporar cualquier cambio para devengos de 2027.
