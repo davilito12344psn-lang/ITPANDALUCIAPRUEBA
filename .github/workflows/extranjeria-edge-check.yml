@@ -13,6 +13,9 @@ on:
     paths:
       - "supabase/functions/extranjeria-premium/**"
       - "supabase/functions/legal-review-admin/**"
+      - "supabase/functions/legal-normative-monitor/**"
+      - "supabase/functions/boe-modelo303-monitor/**"
+      - "supabase/functions/official-tax-pages-monitor/**"
       - ".github/workflows/extranjeria-edge-check.yml"
 
 permissions:
