@@ -310,6 +310,19 @@
     return result;
   }
 
+  async function creatorAssignRank(userId, rank) {
+    const token = await getSessionToken();
+    const response = await fetch(URL + "/functions/v1/owner-manage-member", {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, rank }), cache: "no-store", credentials: "omit"
+    });
+    let result;
+    try { result = await response.json(); } catch (_) { throw new Error("Respuesta no válida al asignar el rango."); }
+    if (!response.ok || result.success !== true) throw new Error(result.error || "No se pudo asignar el rango.");
+    return result;
+  }
+
   let creatorUsers = [];
   let creatorUsersPage = 1;
   let creatorUsersNextPage = null;
