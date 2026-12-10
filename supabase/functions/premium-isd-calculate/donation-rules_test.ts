@@ -6,6 +6,7 @@ const common = {
   giftCash: false,
   giftArt12: false,
   giftDeferredInstallments: false,
+  giftDeedIncludesAllInstallments: false,
   giftRequiresDeed: false,
   publicDeed: false,
   giftDeliverySimultaneous: false,
@@ -47,12 +48,27 @@ Deno.test("assets whose transfer requires a public deed always require it", () =
   expect(donationBonusEligible({...common,giftCash:true,giftRequiresDeed:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "cash with deed and origin");
 });
 
-Deno.test("deferred instalments and conflicting asset categories are blocked", () => {
+Deno.test("deferred cash instalments before 2026 remain blocked and conflicting asset categories are rejected", () => {
   let deferred = false, conflict = false;
-  try { donationBonusEligible({...common,giftCash:true,giftDeferredInstallments:true}); } catch { deferred = true; }
+  try { donationBonusEligible({...common,date:"2025-12-31",giftCash:true,giftDeferredInstallments:true}); } catch { deferred = true; }
   try { donationBonusEligible({...common,giftCash:true,giftArt12:true}); } catch { conflict = true; }
-  expect(deferred, true, "deferred instalments");
+  expect(deferred, true, "pre-2026 deferred instalments");
   expect(conflict, true, "conflicting categories");
+});
+
+Deno.test("2026 deferred cash instalments qualify only with one complete timely deed",()=>{
+  const base={...common,date:"2026-01-01",base:600000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true};
+  expect(donationBonusEligible(base),true,"complete 2026 deed");
+  expect(donationBonusEligible({...base,giftDeedIncludesAllInstallments:false}),false,"deed omits later instalments");
+  expect(donationBonusEligible({...base,giftDeedTimely:false}),false,"first delivery not simultaneous or deed late");
+  expect(donationBonusEligible({...base,fundsOrigin:false}),false,"origin of funds missing above threshold");
+  let nonCash=false;
+  try{donationBonusEligible({...base,giftCash:false,giftArt12:true});}catch{nonCash=true;}
+  expect(nonCash,true,"deferred art 12 asset rejected");
+});
+
+Deno.test("2026 deferred cash deed rule is applied only from its effective date",()=>{
+  expect(donationBonusEligible({...common,date:"2026-01-01",base:400000n,giftCash:true,giftDeferredInstallments:true,giftDeedIncludesAllInstallments:true,publicDeed:true,giftDeedTimely:true}),true,"under-threshold deferred cash deed");
 });
 
 Deno.test("prior qualifying gifts count toward the separate Andalusian 5,000 EUR documentation threshold", () => {
