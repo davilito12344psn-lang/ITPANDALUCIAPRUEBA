@@ -105,9 +105,10 @@ Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no a
 
 
 Deno.test("Aragón verifica los importes exactos en los límites de la escala progresiva", () => {
-  const match = source.match(/function progressive\(base:number, brackets:\[number,number\]\[\]\) \{[^}]+\}/);
-  assert(Boolean(match), "Debe existir la función progresiva usada por el cálculo aragonés.");
-  const executable = match![0]
+  const start = source.indexOf("function progressive(");
+  const end = source.indexOf("\\nfunction balearicPropertyLimit", start);
+  assert(start >= 0 && end > start, "Debe existir la función progresiva usada por el cálculo aragonés.");
+  const executable = source.slice(start, end)
     .replace("function progressive(base:number, brackets:[number,number][])", "function progressive(base, brackets)");
   const progressive = new Function(`${executable}; return progressive;`)() as
     (base: number, brackets: [number, number][]) => number;
@@ -115,11 +116,8 @@ Deno.test("Aragón verifica los importes exactos en los límites de la escala pr
     [400000, .08], [450000, .085], [500000, .09], [750000, .095], [Infinity, .10],
   ];
   const cases: [number, number][] = [
-    [400000, 32000],
-    [450000, 36250],
-    [500000, 40750],
-    [750000, 64500],
-    [800000, 69500],
+    [400000, 32000], [450000, 36250], [500000, 40750],
+    [750000, 64500], [800000, 69500],
   ];
   for (const [base, expected] of cases) {
     assert(Math.abs(progressive(base, brackets) - expected) < 0.001,
