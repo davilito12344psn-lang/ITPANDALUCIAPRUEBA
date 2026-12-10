@@ -953,3 +953,17 @@ Se reconsultaron las PR y los workflows para evitar duplicar o sobrescribir trab
 - **PR #75** sigue abierta como draft y contiene solo este informe. Para el HEAD `968e1c8c99c0a00eef60d62de444bb7a06810a92`, Security audit está SUCCESS y CodeQL sigue IN_PROGRESS en la última consulta.
 
 Las PR antiguas #92, #108 y #115 están cerradas sin merge y declaradas sustituidas por #120 y #117. No se han fusionado, rebasado, cerrado ni modificado esas ramas desde esta intervención.
+
+
+
+### 11.46 Revisión de jerarquía de rangos y administración de cuentas
+
+Se revalidaron las funciones desplegadas relacionadas con los rangos:
+- `owner-manage-member` v8 verifica el JWT con `auth.getUser`, exige AAL2, consulta `owner_registry` con cliente de servicio y solo permite asignar `registrado`, `cliente`, `premium`, `profesional` o `administrador`. No permite asignar `propietario` desde el formulario de rangos y bloquea modificar una cuenta presente en `owner_registry`.
+- Al asignar `profesional`, establece también `nivel='premium'`; el rol profesional queda por encima de Premium en la clasificación y `premium-access` v11 reconoce `rango='profesional'` como entitlement Premium.
+- Las ACL por columna de `public.perfiles` confirman que `authenticated` solo tiene UPDATE sobre `nivel`; no tiene UPDATE sobre `es_admin` ni `rango`. Esto impide la escalada de privilegios mediante actualización directa desde el navegador.
+- `private.es_administrador()` exige AAL2 y las funciones `admin-moderation`, `owner-dashboard` y `plan-requests-admin` también comprueban AAL2 en sus rutas administrativas.
+- `plan-requests-admin` v1 exige pertenencia a `owner_registry`; `owner-manage-member` también es exclusivo del propietario. `admin-moderation` permite al propietario o administrador AAL2 operar sobre usuarios, pero protege la cuenta titular.
+- `owner-dashboard` v5 permite al propietario o a un administrador AAL2 consultar el panel y listados de cuentas. La asignación de rangos sigue siendo exclusiva del propietario. Debe confirmarse con el responsable si los administradores deben poder consultar el listado completo de correos y rangos o si esa vista debe ser solo del propietario.
+
+**Trazabilidad pendiente:** `owner-manage-member` actualiza `perfiles` con service_role, pero no inserta un evento de auditoría de cambio de rango en la función recuperada. La tabla `admin_moderation_audit` registra acciones de moderación, no se ha demostrado que registre cambios de rango. Se recomienda registrar cada cambio con actor, objetivo, rango anterior/nuevo, fecha y motivo, en tabla append-only protegida y accesible solo a propietario/servicio. No se modificaron rangos ni cuentas.
