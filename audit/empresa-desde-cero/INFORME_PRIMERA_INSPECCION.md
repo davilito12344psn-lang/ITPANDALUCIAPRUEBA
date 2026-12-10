@@ -41,10 +41,10 @@ Comprobaciones estáticas:
 ### EMP-003 — El alta RETA se explica sin indicar el margen temporal de solicitud
 - **Prioridad:** Baja.
 - **Ubicación:** `empresa-desde-cero.html`, hoja de ruta y bloque de Seguridad Social (aprox. líneas 29 y 41).
-- **Evidencia:** se indica que el alta debe tramitarse antes del inicio, pero no se ofrece el margen máximo de antelación ni se enlaza directamente al trámite específico de Importass en ese punto.
+- **Evidencia:** se indica que el alta debe tramitarse antes del inicio, pero no se ofrece el margen máximo de antelación ni se enlaza directamente al trámite específico de Importass en ese punto. Importass confirma que puede solicitarse con una antelación máxima de 60 días.
 - **Impacto:** información correcta pero incompleta para planificar la fecha de alta.
-- **Corrección propuesta:** incorporar el plazo oficial vigente y enlace directo a Importass, tras verificar la regla aplicable y posibles particularidades.
-- **Estado:** Abierto; pendiente de contraste con Seguridad Social.
+- **Corrección propuesta:** incorporar que el alta se solicita antes de comenzar y puede tramitarse hasta 60 días antes, con enlace directo a Importass.
+- **Estado:** Confirmado; corrección pendiente.
 
 ## 3. Aspectos comprobados sin error confirmado en esta primera lectura
 
@@ -61,6 +61,7 @@ Comprobaciones estáticas:
 - BOE, Ley de Sociedades de Capital: https://www.boe.es/buscar/act.php?id=BOE-A-2010-10544
 - Administración General del Estado, creación de empresas: https://administracion.gob.es/tu-espacio-europeo/derechos-obligaciones/empresas/inicio-gestion-cierre/registro-cambio-cierre/crear
 - Plataforma ONE/CIRCE: https://www.one.gob.es/es/tramites/creacion-de-empresas
+- Seguridad Social/Importass, alta de trabajo autónomo y antelación máxima de 60 días: https://portal.seg-social.gob.es/wps/wcm/connect/importass/importass_contenidos/categorias/altas%2C%2Bbajas%2By%2Bmodificaciones/altas%2By%2Bafiliacion%2Bde%2Btrabajadores/alta_trabajo_autonomo
 
 ## 5. Próxima secuencia
 
