@@ -24,3 +24,5 @@ Deno.test("Familia numerosa con un hijo adicional: límite 50.000 € desde 2023
 
 Deno.test("Gran tenedor no aplica 20 % si destina la compra a vivienda habitual",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",cataloniaLargeHolder:true,cataloniaLargeHolderShare:100}).tax,10000));
 Deno.test("Edificio entero destinado a vivienda habitual exige revisión de excepción",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"habitual",cataloniaWholeBuilding:true}));});
+
+Deno.test("Víctima de violencia machista con prueba, cambio causal y renta válida: 5 %",()=>assertEquals(calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"cataloniaVawg",cataloniaIncome:36000,cataloniaVawgChange:true,cataloniaVawgProof:true,cataloniaAllBuyers:true,cataloniaResidenceCommitment:true}).tax,5000));
