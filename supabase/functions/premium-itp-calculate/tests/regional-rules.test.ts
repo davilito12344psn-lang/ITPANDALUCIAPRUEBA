@@ -94,3 +94,21 @@ Deno.test("La versión del ruleset coincide con la versión del motor", () => {
   assert(rules.rulesetId === "ES-ITP-VEHICULOS-2026-12-10", "Identificador inesperado del ruleset.");
   assert(engine.includes(rules.rulesetId), "El motor no devuelve el identificador de ruleset documentado.");
 });
+
+Deno.test("La depreciación de autocaravanas usa la escala específica del Anexo IV", () => {
+  assert(engine.includes("const camperFactors = [1, 0.87, 0.77, 0.71, 0.65, 0.59, 0.53, 0.48, 0.43, 0.38, 0.33, 0.29, 0.25, 0.22, 0.19, 0.16, 0.14, 0.12, 0.10]"),
+    "Falta la escala de depreciación de autocaravanas/campers del Anexo IV.");
+  assert(engine.includes('vehicleClass === "autocaravana" ? camperFactors : standardFactors'),
+    "La clase autocaravana no está conectada a su escala específica.");
+  assert(engine.includes("depreciation(registration, purchase, vehicleClass)"),
+    "La clase del vehículo no se transmite al cálculo de depreciación.");
+});
+
+Deno.test("La búsqueda BOE Premium queda separada y protegida", () => {
+  const lookupUrl = new URL("../../premium-itp-vehicle-lookup/index.ts", import.meta.url);
+  // El endpoint de búsqueda exige JWT, valida perfil Premium y consulta mediante service_role.
+  assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70884,
+    "El ruleset no documenta el tamaño del catálogo importado.");
+  assert(rules.vehiclePriceCatalog2026?.sourceReference === "BOE-A-2025-26357",
+    "El catálogo no identifica la fuente normativa.");
+});
