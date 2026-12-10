@@ -1367,3 +1367,32 @@ test("Asturias 2025: traslado laboral, porcentajes, años e incompatibilidad", (
   assert.equal(deduction(10000, true), 1500);
   assert.equal(deduction(20000, true), 2000);
 });
+
+
+test("Asturias 2025: adquisición/rehabilitación vivienda habitual, tramos y casilla 1556", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasHousingDeduction=community==="Asturias"&&asturiasHousingEligible&&net<=35000&&\(asturiasHousingRisk\|\|age<=36\)\?round2\(Math\.min\(asturiasHousingExpenses,10000\)\*asturiasHousingRate\):0/);
+  assert.match(edge, /modelo100Boxes\["1556"\]=asturiasHousingDeduction/);
+  assert.match(edge, /asturiasHousingValue>250000/);
+  assert.match(client, /asturiasHousingExpenses: num\("asturias-housing-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasHousingDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-housing-risk"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-housing-risk"/);
+  assert.match(basic, /asturiasHousingDeduction=community==="Asturias"&&asturiasHousingEligible&&net<=35000/);
+  const deduction = (paid, risk, age, value, familyEnhanced=false) => {
+    if (value > 35000 || (!risk && (age > 36 || value > 250000))) return 0;
+    const rate = risk && (age <= 36 || familyEnhanced) ? .10 : .05;
+    return Math.min(paid, 10000) * rate;
+  };
+  assert.equal(deduction(20000, true, 35, 300000), 1000);
+  assert.equal(deduction(20000, true, 40, 300000), 500);
+  assert.equal(deduction(20000, true, 40, 300000, true), 1000);
+  assert.equal(deduction(20000, false, 35, 250000), 500);
+  assert.equal(deduction(20000, false, 36, 250000), 500);
+  assert.equal(deduction(20000, false, 37, 250000), 0);
+  assert.equal(deduction(20000, false, 35, 250001), 0);
+});
