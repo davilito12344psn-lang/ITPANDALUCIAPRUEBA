@@ -122,7 +122,7 @@ Deno.serve(async(req:Request)=>{
   const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
   const grossQuota=round2(stateQuota+regionalQuota);
   const andaluciaHousingDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaHousingHabitualEligible&&andaluciaHousingHistoryAdjusted&&(age<35||andaluciaHousingProtected)?round2(Math.min(andaluciaHousingAmounts,9040)*.06):0;
-  const andaluciaRentalDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaRentalHabitualEligible&&andaluciaRentalContractHolder&&andaluciaRentalLandlordNifAvailable&&(age<35||andaluciaRentalVictimEligible)?round2(Math.min(andaluciaRentalAmounts*.15,1200)):0;
+  const andaluciaRentalDeduction=community==="Andalucía"&&taxable<=25000&&andaluciaRentalHabitualEligible&&andaluciaRentalContractHolder&&andaluciaRentalLandlordNifAvailable&&(age<35||andaluciaRentalVictimEligible)?round2(Math.min(andaluciaRentalAmounts*.15,disability!=="no"?1500:1200)):0;
   const andaluciaLegalDefenseDeduction=community==="Andalucía"?round2(andaluciaLegalDefenseDeductionInput):0;
   const andaluciaEcologicalDonationDeduction=community==="Andalucía"&&andaluciaEcologicalDonationEligible?round2(Math.min(andaluciaEcologicalDonations*.10,150)):0;
   const andaluciaSportDeduction=community==="Andalucía"&&andaluciaSportEligible?round2(Math.min(andaluciaSportExpenses*.15,100)):0;
