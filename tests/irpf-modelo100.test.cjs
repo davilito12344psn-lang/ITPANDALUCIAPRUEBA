@@ -183,6 +183,8 @@ test("Premium: devuelve casillas individuales oficiales y no inventa el total 05
   assert.match(edge, /modelo100Boxes\["0851"\]=andaluciaEcologicalDonationDeduction/);
   assert.match(edge, /modelo100Boxes\["0921"\]=andaluciaSportDeduction/);
   assert.match(edge, /modelo100Boxes\["0995"\]=andaluciaVeterinaryDeduction/);
+  assert.match(edge, /modelo100Boxes\["1476"\]=andaluciaCeliacDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["2244"\]=andaluciaCeliacMedicalId/);
   assert.match(edge, /modelo100Boxes\["0727"\]=ceutaMelillaDeduction/);
   assert.match(edge, /no se genera la casilla total 0564/);
 });
@@ -191,4 +193,5 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)\&\&taxable>25000/);
   assert.match(edge, /andaluciaVeterinaryExpenses>0\&\&taxable>80000/);
+  assert.match(edge, /andaluciaCeliacMembers>0\&\&\(community!=="Andalucía"\|\|!andaluciaCeliacEligible\|\|!andaluciaCeliacMedicalId\)/);
 });
