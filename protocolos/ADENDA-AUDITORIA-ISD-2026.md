@@ -189,3 +189,18 @@ Commits:
 - `2cb16e3ecd2a04497aafb145bd08687f84c7d1e2` — validación equivalente en servidor.
 
 Esta corrección evita que campos no aplicables a una operación impidan calcular la otra. Sigue pendiente ejecutar pruebas de integración reales de la interfaz y la Edge Function en entorno de pruebas.
+
+
+## 13. Verificación lógica de reglas de bonificación
+
+Se ha ejecutado una matriz lógica de 12 escenarios que cubre:
+- Donaciones dinerarias en 2025 y 2026, por debajo/igual y por encima de 5.000 €.
+- Escritura fuera y dentro del mes.
+- Justificación del origen de fondos.
+- Donaciones no dinerarias con y sin exigencia de documento público.
+- Entrega simultánea.
+- Declaración no espontánea.
+
+**Resultado: 12/12 escenarios coinciden con el resultado esperado de la regla modelada.** También se ha comprobado por inspección estática que cliente y servidor incluyen la condición de declaración espontánea, el umbral, la justificación del origen de fondos, la entrega simultánea y los bloqueos específicos de cada operación.
+
+**Límite de esta prueba:** es una prueba lógica de las condiciones aisladas, no una prueba automatizada ejecutada contra el DOM real ni contra una Edge Function desplegada. Tampoco acredita por sí sola el historial trienal de donaciones, entregas aplazadas, veracidad de documentos o competencia territorial. Estos puntos siguen pendientes y el motor no se certifica.
