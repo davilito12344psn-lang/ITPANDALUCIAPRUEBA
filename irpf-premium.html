@@ -138,8 +138,21 @@
 <section class="irpf-section"><h2>5. Reducciones y deducciones</h2>
 <div class="irpf-grid">
 <div class="irpf-field"><label for="aportaciones">Aportaciones a sistemas de previsión social (€)</label><input id="aportaciones" type="number" min="0" step=".01" value="0"></div>
-<div class="irpf-field"><label for="donativos">Donativos con derecho a deducción (€)</label><input id="donativos" type="number" min="0" step=".01" value="0"></div>
-</div><p class="irpf-small">Las deducciones estatales y autonómicas aplicables se incorporarán con sus requisitos, límites e incompatibilidades verificados para cada ejercicio.</p></section>
+<div class="irpf-field"><label for="donativos">Donativos generales con derecho a deducción (€)</label><input id="donativos" type="number" min="0" step=".01" value="0"></div>
+</div>
+<div id="andalucia-deductions" hidden><h3>Deducciones autonómicas de Andalucía · ejercicio 2025</h3><p class="irpf-small">Solo se calculan estas cuatro deducciones en el supuesto limitado del motor. Introduce importes efectivamente satisfechos y marca la confirmación correspondiente. Los demás beneficios autonómicos siguen pendientes.</p>
+<div class="irpf-grid">
+<div class="irpf-field"><label for="andalucia-defensa">Gastos de defensa jurídica laboral en procedimientos judiciales de despido, extinción o reclamación de cantidades (€)</label><input id="andalucia-defensa" type="number" min="0" step=".01" value="0"></div>
+<div class="irpf-field"><label for="andalucia-ecologico">Donativos a entidades con finalidad ecológica que cumplen los requisitos legales (€)</label><input id="andalucia-ecologico" type="number" min="0" step=".01" value="0"></div>
+<div class="irpf-field"><label for="andalucia-deporte">Cuotas pagadas a gimnasios, centros, clubes o federaciones deportivas elegibles (€)</label><input id="andalucia-deporte" type="number" min="0" step=".01" value="0"></div>
+<div class="irpf-field"><label for="andalucia-veterinario">Gastos veterinarios elegibles de animales de compañía o perros de asistencia (€)</label><input id="andalucia-veterinario" type="number" min="0" step=".01" value="0"></div>
+</div>
+<div class="irpf-field"><label><input id="andalucia-defensa-ok" type="checkbox"> Confirmo que los gastos de defensa son por procedimientos judiciales de despido, extinción contractual o reclamación de cantidades.</label></div>
+<div class="irpf-field"><label><input id="andalucia-ecologico-ok" type="checkbox"> Confirmo que los donativos se han realizado a entidades beneficiarias que cumplen los requisitos de la deducción ecológica andaluza y dispongo del certificado.</label></div>
+<div class="irpf-field"><label><input id="andalucia-deporte-ok" type="checkbox"> Confirmo que son cuotas de pertenencia/adhesión a entidades deportivas admitidas y que he soportado efectivamente el gasto.</label></div>
+<div class="irpf-field"><label><input id="andalucia-veterinario-ok" type="checkbox"> Confirmo que son gastos veterinarios legalmente elegibles, dentro del plazo aplicable, satisfechos por mí y justificados con factura.</label></div>
+</div>
+<p class="irpf-small">Las restantes deducciones autonómicas y las reducciones estatales no se calculan todavía. Los importes no se aceptarán si no se cumplen los requisitos declarados y validados por el motor.</p></section>
 <section class="irpf-section"><h2>6. Cálculo y resultado fiscal</h2><p class="irpf-small">El motor calcula ya un supuesto concreto del ejercicio 2025 con las escalas estatal y autonómica oficiales. Si los datos no encajan en el alcance implementado, bloqueará el resultado en lugar de inventarlo.</p><p class="irpf-result" id="resumen-ingresos">0,00 €</p><p id="resumen-texto" class="irpf-small">Suma informativa de importes introducidos.</p>
 <div class="irpf-status"><strong>Alcance legal del motor actual</strong><p>Calcula IRPF 2025 para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con rendimientos dinerarios del trabajo como única renta. Aplica gastos y reducción del trabajo, mínimo estatal y autonómico, escalas estatal y de la comunidad y retenciones.</p><p>No cubre todavía los demás tipos de renta, deducciones, tributación conjunta ni el ejercicio 2026. Para esos casos no ofrecerá un resultado fiscal.</p></div>
 <div class="irpf-actions"><button class="btn btn-primary" type="submit" disabled>Preparando cálculo seguro…</button><button class="btn btn-secondary" type="reset">Limpiar formulario</button></div>
