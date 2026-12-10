@@ -4,7 +4,6 @@ export interface SimplifiedVatInput {
   percent: number;
   seasonIndex: number;
   seasonDaysPrior: number;
-  seasonDaysCurrent: number;
   seasonDaysAnnual: number;
   currentInput: number;
   paid: number;
@@ -22,7 +21,7 @@ const round2 = (value: number) =>
 
 export function calculateSimplifiedVat(input: SimplifiedVatInput) {
   const {
-    period, annual, percent, seasonIndex, seasonDaysPrior, seasonDaysCurrent, seasonDaysAnnual, currentInput, paid, minimum, foreignRefund, regularization,
+    period, annual, percent, seasonIndex, seasonDaysPrior, seasonDaysAnnual, currentInput, paid, minimum, foreignRefund, regularization,
     investmentInput, intraCommunityQuota, fixedAssetOutputQuota, reverseChargeQuota,
   } = input;
 
@@ -35,15 +34,15 @@ export function calculateSimplifiedVat(input: SimplifiedVatInput) {
       throw new Error("En 1T–3T no se deducen las cuotas corrientes ni se aplican mínimos, pagos previos o regularizaciones de cierre; esos datos corresponden al 4T.");
     }
     let quarterlyAdvance: number;
-    if (seasonDaysPrior === 0 && seasonDaysCurrent === 0) {
+    if (seasonDaysPrior === 0) {
       if (Math.abs(seasonIndex - 1) >= 0.000001) throw new Error("Sin actividad de temporada, el índice Z debe ser 1.");
       quarterlyAdvance = round2(annual * percent / 100);
     } else {
-      if (seasonDaysPrior <= 0 || seasonDaysPrior > 180 || seasonDaysCurrent <= 0 || seasonDaysCurrent > 92) {
-        throw new Error("Para actividades de temporada, indica los días de actividad del trimestre y los días de actividad del ejercicio anterior (máximo 180).");
+      if (seasonDaysPrior < 1 || seasonDaysPrior > 180) {
+        throw new Error("Para actividades de temporada, indica los días de actividad del ejercicio anterior (entre 1 y 180).");
       }
       if (!validIndex(seasonDaysPrior)) throw new Error("El índice Z no corresponde a la duración de temporada del ejercicio anterior.");
-      quarterlyAdvance = round2(annual / seasonDaysPrior * seasonDaysCurrent * percent / 100 * seasonIndex);
+      quarterlyAdvance = round2(annual * percent / 100 * seasonIndex);
     }
     const amount = round2(
       quarterlyAdvance + intraCommunityQuota + fixedAssetOutputQuota
@@ -56,7 +55,6 @@ export function calculateSimplifiedVat(input: SimplifiedVatInput) {
     };
   }
 
-  if (seasonDaysCurrent !== 0) throw new Error("Los días del trimestre se utilizan únicamente para los ingresos a cuenta de 1T–3T.");
   if (seasonDaysAnnual === 0) {
     if (Math.abs(seasonIndex - 1) >= 0.000001) throw new Error("En 4T, sin temporada declarada, el índice Z debe ser 1.");
   } else if (seasonDaysAnnual < 1 || seasonDaysAnnual > 180 || !validIndex(seasonDaysAnnual)) {
