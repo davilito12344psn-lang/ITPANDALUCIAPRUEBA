@@ -132,3 +132,32 @@ Deno.test("inheritance allocation assigns every cent exactly once across fractio
   expect(result.individual,2n,"total individual allocation");
   expect(result.mass,2n,"estate mass preserved");
 });
+
+
+Deno.test("Andalusian disability reductions are individual, additive to kinship and capped at acquisition",()=>{
+  const result=calculateInheritanceDistribution({
+    assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
+    beneficiaries:[
+      {name:"Grupo II 33%",group:"II",share:n(25,"share",100),disabilityGrade:33,disabilityEvidenceReviewed:true},
+      {name:"Grupo III 65%",group:"III",share:n(25,"share",100),disabilityGrade:65,disabilityEvidenceReviewed:true},
+      {name:"Grupo IV 65%",group:"IV",share:n(50,"share",100),disabilityGrade:65,disabilityEvidenceReviewed:true},
+    ],
+  });
+  expect(result.beneficiaries[0].kinshipReduction,100000000n,"group II kinship reduction");
+  expect(result.beneficiaries[0].disabilityReduction,25000000n,"group II 33 percent disability reduction");
+  expect(result.beneficiaries[1].kinshipReduction,1000000n,"group III kinship reduction");
+  expect(result.beneficiaries[1].disabilityReduction,50000000n,"group III 65 percent disability reduction");
+  expect(result.beneficiaries[2].kinshipReduction,0n,"group IV no kinship reduction");
+  expect(result.beneficiaries[2].disabilityReduction,50000000n,"group IV 65 percent disability reduction");
+  expect(result.beneficiaries[0].reduction,125000000n,"group II combined reduction");
+});
+
+Deno.test("disability reduction requires reviewed evidence and rejects unsupported grades",()=>{
+  const common={assets:n(1000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true};
+  let missingEvidence=false;
+  try{calculateInheritanceDistribution({...common,beneficiaries:[{name:"A",group:"IV",share:10000n,disabilityGrade:33,disabilityEvidenceReviewed:false}]});}catch{missingEvidence=true;}
+  expect(missingEvidence,true,"missing evidence acknowledgement rejected");
+  let invalidGrade=false;
+  try{validateBeneficiaryAllocation([{name:"A",group:"IV",share:10000n,disabilityGrade:50 as 0|33|65,disabilityEvidenceReviewed:true}]);}catch{invalidGrade=true;}
+  expect(invalidGrade,true,"unsupported disability grade rejected");
+});
