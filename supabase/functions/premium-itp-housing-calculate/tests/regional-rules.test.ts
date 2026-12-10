@@ -164,6 +164,7 @@ Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se e
 
 Deno.test("Castilla-La Mancha: no se aceptan zonas rurales elegidas manualmente ni devengos históricos con reglas nuevas", () => {
   assert(engine.includes('if(region==="castilla-la-mancha"&&ruralZone)throw new Error("Castilla-La Mancha: el tipo rural'), "No debe aplicarse un tipo rural sin verificar el municipio en la clasificación oficial.");
+  assert(engine.includes('if(region==="castilla-la-mancha"&&profile==="rural")throw new Error("Castilla-La Mancha: has seleccionado el supuesto rural'), "La selección genérica de supuesto rural no debe caer por defecto en el 6 % mientras no se verifique el municipio.");
   assert(engine.includes('clmRuralStatus!=="no"') && client.includes("clmRuralStatus:") && html.includes('id="house-premium-clm-rural-status"'), "No debe aplicarse un tipo reducido no rural sin confirmar que el municipio no está en las zonas oficiales.");
   assert(engine.includes('date<"2026-03-31"&&use==="habitual"&&firstHome'), "Los devengos anteriores a la reforma deben derivarse a revisión histórica.");
   assert(html.includes("No se aplicará un tipo rural hasta integrar la clasificación vigente"), "La interfaz debe explicar por qué no se aplica todavía el beneficio rural.");
