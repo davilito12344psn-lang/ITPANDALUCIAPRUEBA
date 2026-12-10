@@ -189,9 +189,9 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Bonificación del 20 % de cuota del art. 35, con control separado de la ausencia de titularidad sobre cualquier otro bien inmueble y suma de bases general + ahorro para el límite de renta (arts. 17 y 35).
 - Casos de opción de compra (art. 31.1.c) y operaciones del art. 35 bis derivados a revisión manual para impedir que se calculen como compraventas ordinarias.
 - Campos canarios nuevos en el formulario y transmisión de sus datos al servidor.
-- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #145 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta y la validación condicional de edad/renta.
+- Suite de pruebas específica de Canarias que ejecuta escenarios contra el módulo fiscal aislado (límites, prorrateos, VPO, subastas, bonificación del 20 % y validaciones de entrada); 21 pruebas superadas en la ejecución #155 del workflow propio, incluida la prioridad de beneficios personales frente al art. 35, la bonificación del 20 % en subasta, el límite exacto de renta y las referencias estatales/autonómicas.
 
-**Límites actuales:** GitHub Actions #145 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
+**Límites actuales:** GitHub Actions #155 completó correctamente la comprobación TypeScript y las 21 pruebas, con 0 fallos. Se validaron los campos específicos de edad y primera vivienda por contribuyente, la prioridad de los tipos del 1 %/0 % frente al art. 35, los avisos de titularidad y la transmisión de los datos al servidor. No consta una ejecución CodeQL asociada al head actual ni se ha validado en Supabase remoto. La versión parametrizada se limita a devengos del 01/01/2026 al 10/12/2026; las fechas fuera de ese intervalo se bloquean para revisión normativa. La PR sigue en borrador; la integración, el despliegue y la comprobación real del flujo Premium siguen pendientes.
 
 **Aislamiento:** los archivos comunes de formulario, cliente y Edge Function solo contienen modificaciones en los controles o bloque lógico de Canarias; no se han alterado reglas de las demás comunidades. No se han modificado la base de datos, roles, autenticación ni producción.
 
@@ -243,7 +243,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 ### Clasificación previa de la operación en Canarias
 - La interfaz aclara que esta calculadora se limita a segundas entregas de viviendas usadas sujetas a TPO.
-- Las primeras entregas sujetas a IGIC, las operaciones con AJD y los supuestos de renuncia a exención deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
+- Las primeras entregas sujetas a IGIC, las segundas entregas que tributen por IGIC (incluida la renuncia a la exención), las operaciones con AJD y los supuestos especiales deben clasificarse y calcularse por separado; no se debe devolver una estimación TPO por defecto.
 
 
 ### Individualización de requisitos personales — 10/12/2026
@@ -259,7 +259,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si la base general por sí sola ya supera el límite de renta del art. 35, no se piden edad ni base del ahorro porque el requisito económico no puede cumplirse.
 - Si la base general está dentro del límite, se solicita también la base del ahorro y se compara la suma de ambas.
 - La bonificación del 20 % se prueba también sobre la cuota al 5 % de una transmisión en subasta (art. 31.1.f en relación con el art. 35).
-- GitHub Actions #145: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #155: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Prioridad de beneficios y entradas condicionales — 10/12/2026
@@ -268,7 +268,7 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Si la base general por sí sola ya excede el límite de renta del art. 35, tampoco se solicitan esos datos; si el mínimo familiar eleva el límite, se solicita la base del ahorro para completar la suma.
 - Se ha probado la bonificación del 20 % en subasta y el bloqueo de supuestos especiales.
 - El enlace al Decreto-ley 5/2026 del formulario apunta al PDF oficial firmado, no a la transcripción HTML no oficial.
-- GitHub Actions #145: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
+- GitHub Actions #155: comprobación TypeScript correcta y 21 pruebas superadas, 0 fallidas.
 
 
 ### Auditoría jurídica y regresión vigente — 10/12/2026
