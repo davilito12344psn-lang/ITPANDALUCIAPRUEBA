@@ -19,8 +19,8 @@
 
 1. **BOE — Decreto Legislativo 1/2009**, texto refundido canario de tributos cedidos, especialmente arts. 30 a 39 y modificaciones posteriores:  
    https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0
-2. **BOE — Real Decreto Legislativo 1/1993**, arts. 8, 10, 46 y 49 (sujeto pasivo, base imponible, comprobación y devengo):  
-   https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359
+2. **BOE — Real Decreto Legislativo 1/1993**, arts. 7, 8, 10, 46 y 49 (hecho imponible, sujeto pasivo, base imponible, comprobación y devengo):  
+   https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359&p=20261125&tn=0
 3. **BOE — Ley 9/2025, de 23 de diciembre, de Presupuestos Generales de Canarias para 2026**, modificaciones de los arts. 31, 32, 33, 33 bis, 35 y 38 del texto refundido; efectos tributarios desde 1-1-2026 según las disposiciones modificativas:  
    https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7560
 4. **Agencia Tributaria Canaria — Modelo 600** (autoliquidación ITPAJD):  
@@ -281,3 +281,8 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - La revisión confirma que AJD, IGIC/IVA, opción de compra y operaciones del art. 35 bis no deben recibir una cuota TPO ordinaria por defecto; se clasifican o derivan a cálculo/revisión separada.
 - GitHub Actions #149: comprobación TypeScript correcta y **21 pruebas superadas, 0 fallidas**.
 - Estado: PR #28 sigue en borrador, sin merge y sin despliegue. Esta auditoría no autoriza cambios en otras CCAA ni en la calculadora de vehículos.
+
+
+### Base imponible estatal — referencia vigente
+- La parte autonómica recibe la base calculada por el motor compartido. Se documenta como marco estatal el Real Decreto Legislativo 1/1993, especialmente arts. 7, 8, 10, 46 y 49.
+- El enlace estatal del formulario apunta al texto consolidado actualizado a 25/11/2026. La modificación estatal de noviembre relativa a una exención específica de AJD no altera el cálculo de TPO de vivienda usada.
