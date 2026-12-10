@@ -92,6 +92,9 @@ export function calc(x:Record<string,unknown>){
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9))throw new Error("Castilla-La Mancha: indica el valor fiscal íntegro del 100 % del inmueble para comprobar el límite de 240.000 €, aunque solo adquieras una participación.");
  if(region==="castilla-la-mancha"&&use==="habitual"&&firstHome&&(!Number.isFinite(clmAcquiredSharePercent)||clmAcquiredSharePercent<=0||clmAcquiredSharePercent>100))throw new Error("Castilla-La Mancha: indica el porcentaje de propiedad transmitido en esta operación, entre más de 0 y 100 %.");
  const clmFullPropertyValue=region==="castilla-la-mancha"&&clmAcquiredSharePercent>0?Math.max(propertyValue,base/(clmAcquiredSharePercent/100)):propertyValue;
+ if(region==="castilla-leon"&&x.cylVpoCertificate===true&&x.cylVpoNotExempt!==true)throw new Error("Castilla y León: se ha indicado que la vivienda es protegida, pero no se ha confirmado si la transmisión está exenta del ITP. Comprueba el artículo 45 del texto refundido estatal antes de calcular TPO.");
+ if(region==="castilla-leon"&&cylFamilyTitle&&(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20))throw new Error("Castilla y León: indica un número entero válido de miembros que exceden el mínimo legal de familia numerosa.");
+ if(region==="castilla-leon"&&profile==="under36"&&(!Number.isInteger(age)||age<1||age>120))throw new Error("Castilla y León: indica una edad entera y válida para comprobar el requisito de menor de 36 años.");
  if(region==="castilla-la-mancha"&&!["none","disability65","family","singleParent"].includes(clmPersonalBenefitType))throw new Error("Castilla-La Mancha: selecciona un supuesto personal válido o indica que no procede.");
 
  
@@ -135,7 +138,7 @@ export function calc(x:Record<string,unknown>){
  if(region==="extremadura"&&use==="habitual"&&extremaduraRural)throw new Error("Extremadura: el tipo rural del 4 % exige que el municipio o entidad local menor tenga menos de 3.000 habitantes a 31 de diciembre, además del límite de valor y renta. La población oficial aplicable al devengo aún no está integrada y validada en el simulador; no se aplicará automáticamente.");
  if(region==="andalucia"&&use==="habitual"&&profile==="rural"){if(date<"2026-01-01"||date>"2026-12-31")throw new Error("Andalucía: el listado BOJA integrado solo es aplicable a devengos de 2026.");if(!municipality.trim()||!ANDALUSIA_RURAL_2026.has(normalizeMunicipality(municipality)))throw new Error("Andalucía: el municipio indicado no figura en el anexo oficial de municipios con problemas de despoblación para 2026. Comprueba el nombre oficial del municipio y la fecha de devengo.");}
  if(region==="cantabria"&&use==="habitual"&&profile==="rural"&&cantabriaRuralListed)throw new Error("Cantabria: el tipo reducido por riesgo de despoblamiento exige que el municipio figure en la Orden PRE/1/2025, de 2 de enero, vigente para el devengo. La lista municipal oficial aún no está integrada y validada en el simulador; no se aplicará automáticamente.");
- if(region==="castilla-leon"&&use==="habitual"&&age>0&&age<36&&allBuyersUnder36&&cylRuralEligible&&propertyValue>0&&propertyValue<150000)throw new Error("Castilla y León: el tipo del 0,01 % exige comprobar que el municipio cumple los umbrales legales de población y distancia a la capital provincial, además de que todos los adquirentes sean menores de 36 años, sea su primera vivienda y se cumpla el límite de renta de 31.500 €. La validación municipal oficial todavía no está integrada; no se aplicará automáticamente.");
+ if(region==="castilla-leon"&&cylRuralEligible)throw new Error("Castilla y León: no se admite una declaración manual de municipio rural. El tipo del 0,01 % solo se aplicará cuando el municipio o entidad local menor se resuelva contra el listado oficial vigente para la fecha de devengo.");
  if(region==="cataluna"&&use==="habitual"&&["rural","special"].includes(cataloniaRuralType)&&cataloniaRuralFamily)throw new Error("Cataluña: el tipo rural del 4 % o 3 % exige verificar que el municipio está incluido en la lista oficial de municipios rurales o rurales de atención especial vigente a la fecha de devengo. Esa validación municipal aún no está integrada; no se calculará automáticamente.");
  if(region==="asturias"&&profile==="rural"&&asturiasRuralListed)throw new Error("Asturias: el tipo reducido rural exige que el concejo esté oficialmente clasificado como zona rural en riesgo de despoblación o en crisis demográfica conforme al Decreto 83/2025. El listado oficial todavía no está validado dentro del simulador; no se calculará automáticamente este supuesto.");
  if(region==="asturias"&&use==="habitual"&&asturiasOccupationException)throw new Error("Asturias: los artículos 27 y 32 bis contemplan excepciones al plazo ordinario de ocupación y permanencia, entre ellas justa causa, obras previas y vivienda habitual por razón de cargo o empleo. La causa concreta y sus justificantes deben revisarse individualmente; el simulador no aplicará ni denegará automáticamente el tipo reducido.");
@@ -331,35 +334,59 @@ export function calc(x:Record<string,unknown>){
 }
 case "castilla-leon": {
   tax=Math.min(base,250000)*.08+Math.max(0,base-250000)*.10;
-  reason="8 % hasta 250.000 € y 10 % sobre el exceso";
-  source="D. Legislativo 1/2013, arts. 25 y 28";
-  const familyLimit=37800+6000*Math.max(0,cylFamilyExtra);
-  const familyIncomeOk=cylIncome>=0&&cylIncome<=familyLimit;
-  const generalIncomeOk=cylIncome>=0&&cylIncome<=31500;
-  const priorSaleOk=!cylPriorHomeOwned||cylPriorHomeSold;
-  const commonOk=use==="habitual"&&residenceCommitment;
-  const ruralYoungOk=commonOk&&age>0&&age<36&&allBuyersUnder36&&firstHome&&generalIncomeOk&&cylRuralEligible&&propertyValue>0&&propertyValue<150000;
-  if(ruralYoungOk){
-    tax=base*.0001;
-    reason="Tipo reducido de Castilla y León del 0,01 %: todos los adquirentes menores de 36 años, vivienda habitual, valor fiscal inferior a 150.000 € y municipio de hasta 10.000 habitantes, o hasta 3.000 si está a menos de 30 km de la capital provincial (art. 25.4 en relación con art. 7.1.c).";
-  }else if(commonOk&&profile==="family"&&cylFamilyTitle&&familyIncomeOk&&priorSaleOk){
+  reason="Tipo general de Castilla y León: 8 % sobre los primeros 250.000 € de base imponible y 10 % sobre el exceso (art. 25.1).";
+  source="Decreto Legislativo 1/2013, arts. 10, 25 y 28; Ley 4/2024 y normativa vigente a 11-12-2026";
+  const extraMembers=Number.isInteger(cylFamilyExtra)&&cylFamilyExtra>=0&&cylFamilyExtra<=20?cylFamilyExtra:-1;
+  const familyLimit=extraMembers>=0?37800+6000*extraMembers:0;
+  const familyTitleLimit=cylFamilyTitle&&familyLimit>0;
+  const incomeLimit=familyTitleLimit?familyLimit:31500;
+  const incomeOk=Number.isFinite(cylIncome)&&cylIncome>=0&&cylIncome<=incomeLimit;
+  const allAcquirersEligible=eligibleBuyerShare===1;
+  const priorSaleDate=String(x.cylPriorHomeSaleDate??"");
+  const saleDeadline=shiftIsoYear(date,1);
+  const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned;
+  const priorSaleOk=!priorSaleRequired||(cylPriorHomeSold&&!!saleDeadline&&validIsoDate(priorSaleDate)&&priorSaleDate>=date&&priorSaleDate<=saleDeadline);
+  const vpoCertificate=x.cylVpoCertificate===true;
+  const vpoNotExempt=x.cylVpoNotExempt===true;
+  const firstHomeRequired=(age>0&&age<36)||allBuyersUnder36||x.cylAnyBuyerUnder36===true||profile==="under36"||profile==="vpo"||(vpoCertificate&&vpoNotExempt);
+  const firstHomeOk=!firstHomeRequired||firstHome;
+  const commonOk=use==="habitual"&&residenceCommitment&&allAcquirersEligible&&priorSaleOk&&firstHomeOk;
+  const youngOk=commonOk&&profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&firstHome&&incomeOk;
+  const familyOk=commonOk&&profile==="family"&&cylFamilyTitle&&incomeOk&&priorSaleOk;
+  const disabilityOk=commonOk&&profile==="disability65"&&cylDisabilityProof&&incomeOk&&priorSaleOk;
+  const vpoOk=commonOk&&profile==="vpo"&&vpoCertificate&&vpoNotExempt&&firstHome&&incomeOk;
+  if(youngOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % para familia numerosa con título oficial, límite de renta de "+familyLimit.toLocaleString("es-ES")+" € y venta de vivienda anterior dentro de un año si existía titularidad.";
-  }else if(commonOk&&profile==="disability65"&&cylDisabilityProof&&generalIncomeOk&&priorSaleOk){
+    reason="Tipo reducido de Castilla y León del 4 % para vivienda habitual de todos los adquirentes menores de 36 años, primera vivienda de cada adquirente (sin haber dispuesto de un derecho de plena propiedad igual o superior al 50 % sobre otra vivienda) y renta computable de adquirentes y ocupantes dentro de "+incomeLimit.toLocaleString("es-ES")+" € (arts. 25.3.c, 28.2.a y 28.2.c).";
+  }else if(familyOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % por discapacidad legal ≥65 % del adquirente o miembro de la unidad familiar, límite de renta de 31.500 € y venta de vivienda anterior dentro de un año si existía titularidad.";
-  }else if(commonOk&&profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&firstHome&&generalIncomeOk){
+    reason="Tipo reducido de Castilla y León del 4 % por familia numerosa con título oficial vigente; renta computable de adquirentes y ocupantes ≤"+incomeLimit.toLocaleString("es-ES")+" €; si la persona que reúne el supuesto era titular de alguna vivienda, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.a y 28).";
+  }else if(disabilityOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % para vivienda habitual de todos los adquirentes menores de 36 años, primera vivienda de cada uno y renta conjunta dentro del límite de 31.500 €.";
-  }else if(commonOk&&profile==="vpo"&&firstHome&&generalIncomeOk){
+    reason="Tipo reducido de Castilla y León del 4 % por discapacidad legal ≥65 % del adquirente o miembro de su unidad familiar, acreditada oficialmente; renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €; si la persona que reúne el supuesto era titular de alguna vivienda, debe venderla dentro del año siguiente a la adquisición (arts. 25.3.b y 28).";
+  }else if(vpoOk){
     tax=base*.04;
-    reason="Tipo reducido de Castilla y León del 4 % para vivienda protegida que sea la primera vivienda de cada adquirente y cumpla el límite de renta de 31.500 €.";
-  }else if(commonOk&&["family","disability65","under36","vpo"].includes(profile)){
-    reason+=". No se aplica el tipo reducido: falta acreditar renta (31.500 €; familia numerosa 37.800 € más 6.000 € por miembro adicional), título/discapacidad, primera vivienda o venta de la anterior dentro de un año, según corresponda.";
+    reason="Tipo reducido de Castilla y León del 4 % para vivienda protegida no exenta de TPO, vivienda habitual, primera vivienda de cada adquirente y renta computable dentro de "+incomeLimit.toLocaleString("es-ES")+" € (arts. 25.3.d y 28).";
+  }else if(["family","disability65","under36","vpo"].includes(profile)&&use==="habitual"){
+    const reasons=[];
+    if(!incomeOk)reasons.push("falta la renta computable del último IRPF cuyo plazo de presentación había concluido en la fecha de devengo o se supera el límite de "+incomeLimit.toLocaleString("es-ES")+" €");
+    if(!allAcquirersEligible)reasons.push("no consta que todos los adquirentes cumplan el supuesto o no se ha verificado el reparto de participaciones");
+    if(profile==="family"&&!cylFamilyTitle)reasons.push("falta el título oficial de familia numerosa vigente");
+    if(profile==="disability65"&&!cylDisabilityProof)reasons.push("falta la acreditación oficial de discapacidad ≥65 % del adquirente o de un miembro de su unidad familiar");
+    if(priorSaleRequired&&!priorSaleOk)reasons.push("la vivienda de titularidad anterior no consta vendida dentro del año siguiente a la nueva adquisición");
+    if(firstHomeRequired&&!firstHome)reasons.push("la adquisición no consta como primera vivienda de cada adquirente conforme a la definición legal");
+    if(profile==="under36"&&(!allBuyersUnder36||age<=0||age>=36))reasons.push("no todos los adquirentes son menores de 36 años");
+    if(profile==="vpo"&&!vpoCertificate)reasons.push("falta la calificación o certificación oficial vigente de vivienda protegida");
+    if(profile==="vpo"&&!vpoNotExempt)reasons.push("no se ha confirmado que la transmisión de la vivienda protegida no esté exenta de TPO");
+    if(!residenceCommitment)reasons.push("no se ha confirmado la ocupación y permanencia como vivienda habitual");
+    reason+=" No se aplica el tipo reducido: "+reasons.join("; ")+".";
+  }
+  if(use==="habitual"&&profile==="under36"&&age>0&&age<36&&allBuyersUnder36&&!firstHome){
+    reason+=" La primera vivienda se define legalmente por no haber dispuesto de un derecho de plena propiedad igual o superior al 50 % sobre otra vivienda.";
   }
   break;
 }
- case "cataluna": {tax=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);reason="Tarifa general progresiva: 10 % hasta 600.000 €, 11 % entre 600.000 y 900.000 €, 12 % entre 900.000 y 1.500.000 € y 13 % sobre el exceso";source="D. Legislativo 1/2024, art. 641-1; Decreto-ley 5/2025; Ley 8/2025, arts. 62 y 63 (municipios rurales); normativa ATC vigente en 2026";const incomeLimit=(profile==="family"||profile==="singleParent")?36000+14000*Math.max(0,cataloniaExtraChildren):36000;const incomeOk=cataloniaIncome>=0&&cataloniaIncome<=incomeLimit&&cataloniaAllBuyers;
+case "cataluna": {tax=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);reason="Tarifa general progresiva: 10 % hasta 600.000 €, 11 % entre 600.000 y 900.000 €, 12 % entre 900.000 y 1.500.000 € y 13 % sobre el exceso";source="D. Legislativo 1/2024, art. 641-1; Decreto-ley 5/2025; Ley 8/2025, arts. 62 y 63 (municipios rurales); normativa ATC vigente en 2026";const incomeLimit=(profile==="family"||profile==="singleParent")?36000+14000*Math.max(0,cataloniaExtraChildren):36000;const incomeOk=cataloniaIncome>=0&&cataloniaIncome<=incomeLimit&&cataloniaAllBuyers;
  const cataloniaRuralOk=use==="habitual"&&["rural","special"].includes(cataloniaRuralType)&&cataloniaRuralFamily&&cataloniaIncome>=0&&cataloniaIncome<=36000;
  if(cataloniaLargeHolder&&use!=="habitual"){const largeHolderShare=eligibleBuyerShare;const generalTax=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);tax=(base*.20)*largeHolderShare+generalTax*(1-largeHolderShare);reason="Tipo específico catalán del 20 % aplicado únicamente a la participación de los adquirentes que tienen la condición de gran tenedor; la participación restante tributa por la tarifa general progresiva. Se ha declarado la condición: deben verificarse el número de inmuebles urbanos residenciales, superficie construida, municipios tensionados, titularidades y exclusión de vivienda habitual. La participación se ha ponderado con el porcentaje indicado.";}else if(cataloniaRuralOk){tax=base*(cataloniaRuralType==="special"?.03:.04);reason="Tipo reducido catalán del "+(cataloniaRuralType==="special"?"3 %":"4 %")+" por vivienda habitual en municipio rural oficialmente clasificado; unidad familiar con hijos de hasta 16 años escolarizados en el municipio o centro adscrito (exención de escolarización para menores de 3 años), y suma de bases general y del ahorro menos mínimos de la unidad familiar ≤36.000 €. La clasificación municipal debe verificarse en la lista oficial aplicable a la fecha de devengo.";}else if(profile==="vpo"){tax=base*.07;reason="Tipo del 7 % para transmisión de vivienda con protección oficial.";}else if(use==="habitual"&&incomeOk&&((profile==="family"&&cataloniaFamilyTitle)||(profile==="singleParent"&&cataloniaSingleParent)||profile==="disability65")){tax=base*.05;reason="Tipo reducido catalán del 5 % para vivienda habitual de "+(profile==="family"?"familia numerosa":profile==="singleParent"?"familia monoparental":"unidad familiar con discapacidad ≥65 %")+", con suma de bases general y del ahorro menos mínimos no superior a "+incomeLimit.toLocaleString("es-ES")+" € y restantes requisitos legales.";}else if(use==="habitual"&&age>0&&age<=35&&incomeOk){tax=base*.05;reason="Tipo reducido catalán del 5 % para joven de hasta 35 años, con suma de bases general y del ahorro menos mínimos no superior a 36.000 € y vivienda habitual.";}else if(use==="habitual"&&cataloniaVawgChange&&incomeOk){tax=base*.05;reason="Tipo reducido catalán del 5 % para víctima de violencia machista, con acreditación oficial, necesidad de cambio de domicilio por esa circunstancia y límite de renta de 36.000 €.";}else if(use==="habitual"&&(["family","singleParent","disability65"].includes(profile)||age>0&&age<=35||cataloniaVawgChange)){reason+="; no se aplica el tipo reducido del 5 % porque falta acreditar el límite de renta o las condiciones específicas del colectivo.";}break;}
  case "extremadura": {tax=progressive(base,[[360000,.08],[600000,.10],[Infinity,.11]]);reason="Escala general extremeña: 8 %, 10 % y 11 % por tramos";source="D. Legislativo 1/2018, arts. 36, 39, 40, 41 y 44 bis, redacción Ley 2/2026";const incomeOk=extremaduraIncome>=0&&extremaduraIncome<=(extremaduraJoint?55000:30000)&&base<=200000&&use==="habitual"&&residenceCommitment&&extremaduraTraceablePayment;const extremaduraCollectiveOk=extremaduraAllBuyers||(extremaduraSpousePartner&&((age>0&&age<36)||profile==="disability65"));if(incomeOk&&extremaduraAllBuyers&&profile==="vpo"){tax=base*.04;reason="Tipo reducido extremeño del 4 %: vivienda protegida con precio máximo legal, valor ≤200.000 € y bases IRPF ≤"+(extremaduraJoint?"55.000":"30.000")+" €, vivienda habitual y certificación oficial.";}else if(incomeOk&&extremaduraAllBuyers&&extremaduraRural){tax=base*.04;reason="Tipo reducido extremeño del 4 %: vivienda habitual en municipio o entidad local menor con menos de 3.000 habitantes, valor ≤200.000 € y bases IRPF ≤"+(extremaduraJoint?"55.000":"30.000")+" €.";}else if(incomeOk&&extremaduraCollectiveOk&&((age>0&&age<36)||(profile==="family"&&extremaduraFamilyTitle)||(profile==="singleParent"&&extremaduraSingleParent)||profile==="disability65")){tax=base*.04;reason="Tipo reducido extremeño del 4 % para vivienda habitual de menor de 36 años, familia numerosa con título oficial, ascendiente monoparental con dos hijos que cumplen los requisitos legales o persona con discapacidad ≥65 % (o movilidad/ayuda de terceros legalmente reconocida), siempre dentro de los límites de valor y renta de 200.000 € y 30.000/55.000 €.";}else if(incomeOk&&extremaduraAllBuyers){tax=base*.07;reason="Tipo reducido extremeño del 7 %: vivienda habitual, valor ≤200.000 € y bases IRPF ≤"+(extremaduraJoint?"55.000":"30.000")+" €.";}else if(use==="habitual"&&(profile==="vpo"||extremaduraRural||extremaduraIncome>=0||profile==="family"||profile==="singleParent"||profile==="disability65"||(age>0&&age<36))){reason+=". No se aplica el tipo reducido: falta acreditar conjuntamente valor ≤200.000 €, límite de bases IRPF, vivienda habitual y, en su caso, título o condición del colectivo.";}break;}
