@@ -251,3 +251,21 @@ Durante la revisión del código real de Cantabria en `supabase/functions/premiu
 - Se retiró el test de Cantabria de la suite de vehículos y quedó incorporado a `supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts`, que es la suite correspondiente.
 
 **Bloqueo de cierre:** la corrección del porcentaje del 3 % está confirmada en código y su prueba específica pasó; sin embargo, el bloque de Cantabria aún no está listo para activar. La lógica actual de copropiedad para discapacidad ≥65 % y 33–64 % usa una condición agregada de todos los adquirentes, mientras el artículo 9.3.b y 9.6 exige reglas de participación mínima ligadas al usufructo vitalicio. Es necesario implementar y probar el cálculo individual de esas participaciones antes de considerar completado ITP vivienda Cantabria.
+
+
+## 19. Regla de copropiedad por discapacidad — contraste literal con BOE y cambio de motor
+Se ha cotejado el texto consolidado más reciente del BOE, con actualización publicada el 30/04/2026, artículo 9.3.b y 9.6:
+- Para discapacidad igual o superior al 33 % e inferior al 65 %, el 4 % puede aplicarse a cada sujeto pasivo en proporción a su participación cuando al menos una persona adquirente cumple el grado y adquiere, como mínimo, la participación que represente el usufructo vitalicio calculado conforme al artículo 26 LISD; si ese usufructo supera el 50 %, basta con adquirir el 50 % para que el tipo reducido alcance a todos los sujetos pasivos.
+- Para discapacidad igual o superior al 65 %, el tipo de TPO es **3 %** y la misma regla de copropiedad se recoge expresamente en el artículo 9.6. No confundir este tipo de TPO con el 0,05 % que figura en la modalidad AJD del artículo 13.6 en la misma norma: son modalidades tributarias distintas.
+- Para menores de 40 años, el artículo 9.3.c establece una regla diferente: el 4 % solo se aplica a los adquirentes que cumplen la edad, en proporción a sus participaciones. No se debe extender automáticamente a ellos la regla especial de discapacidad.
+- La normativa del artículo 9.3.a (familia numerosa/monoparental) y 9.3.e (municipio en riesgo de despoblamiento) tiene que analizarse por su literal propio; no se debe trasladarles por analogía la cláusula de copropiedad expresamente incluida en las letras b) y c).
+
+**Implementación realizada:**
+- Se incorporó el campo independiente `cantabriaDisabilityShareOk` a la interfaz Premium, al payload cliente y al servidor.
+- El motor utiliza esta confirmación especial para el 4 % por discapacidad del 33–64 % y para el 3 % por discapacidad ≥65 %, en lugar de exigir que todos los adquirentes tengan discapacidad.
+- Se mantiene separado el control general de adquirentes para familia/monoparental y municipio rural, y el prorrateo de participación para menores de 40 años.
+- Se añadió prueba de regresión para la regla de copropiedad y se mantiene la prueba que impide regresar del 3 % de TPO al 0,05 %.
+
+**Límite importante:** el nuevo campo es una declaración de comprobación, no una verificación automática de la edad del usufructuario ni de la distribución de participaciones. Antes de activar la regla al público debe sustituirse o reforzarse con datos estructurados de cada adquirente (porcentaje, edad/condición, titularidad del usufructo y grado de discapacidad) o con revisión documental. Si no se acredita el umbral, el servidor conserva el tipo ordinario.
+
+Fuente primaria: BOE, texto consolidado del Decreto Legislativo 62/2008, última actualización 30/04/2026, artículo 9.3.b, 9.3.c y 9.6: https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028&p=20260430&tn=0#a9 (líneas 646–653 y 689–692 del texto consultado).
