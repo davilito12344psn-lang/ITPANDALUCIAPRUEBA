@@ -190,7 +190,7 @@ function calc(x:Record<string,unknown>){
   const rate5Share=share;
   if(use==="habitual"&&canariasPropertyRule&&residenceCommitment&&base<=200000&&rate5Share>0){
     tax=mixedRate(.05,rate5Share);
-    reason="Tipo canario del 5 % sobre la participación elegible ("+(rate5Share*100).toLocaleString("es-ES")+" %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1.a). La parte no elegible tributa al 6,5 %.";
+    reason="Tipo canario del 5 % sobre la participación elegible ("+(rate5Share*100).toLocaleString("es-ES")+" %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1."+(canariasAuction?"f":"a")+"). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
     const bonusShare=Math.min(rate5Share,share);
     const bonusIncomeLimit=46455+6825*canariasMinimumFamily;
     const bonusAgeOk=age>0&&age<=40&&canariasIncome>=0&&canariasIncome<=bonusIncomeLimit;
@@ -201,7 +201,7 @@ function calc(x:Record<string,unknown>){
   }
   if(use==="habitual"&&residenceCommitment&&share>0&&profile==="vpo"&&firstHome&&canariasVpoCertificate){
     tax=mixedRate(0,share);
-    reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al 6,5 %.";
+    reason="Tipo del 0 % para la participación elegible en vivienda protegida, pública o privada, que constituye la primera vivienda habitual del contribuyente (art. 34). La parte no elegible tributa al tipo general del "+(generalRate*100).toLocaleString("es-ES")+" %.";
   }else if(use==="habitual"&&residenceCommitment&&canariasPropertyRule&&share>0&&profile==="family"&&canariasFamilyTitle&&familyIncomeOk){
     tax=mixedRate(.01,share);
     reason="Tipo reducido canario del 1 % para la participación elegible de miembro de familia numerosa con título oficial y renta familiar dentro del límite de 46.455 € más 18.200 € por cada hijo que exceda del mínimo legal (art. 32). La parte no elegible tributa al 6,5 %.";
