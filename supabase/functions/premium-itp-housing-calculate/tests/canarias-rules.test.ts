@@ -375,6 +375,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   near(vawg.tax, 5250, "La vía de violencia de género no exige el límite de renta por edad");
   assert(html.includes('id="house-premium-canarias-all-buyers"'), "La interfaz debe confirmar que todos los adquirentes son personas físicas y usarán la vivienda habitualmente.");
   assert(html.includes("base total de la transmisión") && html.includes("bases imputables a todos los adquirentes"), "La interfaz debe aclarar el límite de 200.000 € sobre la base total de la transmisión.");
+  assert(html.includes("Consultar valoración oficial ATC 2026") && html.includes("valor de mercado con los criterios oficiales"), "El bloque Canarias debe enlazar la valoración oficial de inmuebles ATC 2026 cuando no exista valor de referencia.");
   assert(html.includes("tipos del 1 % de los arts. 32, 33 y 33 bis"), "La declaración de no otros inmuebles debe explicar que también acredita la ausencia de otra vivienda para los tipos personales del 1 %.");
   assert(client.includes('canariasAllBuyers: $("house-premium-canarias-all-buyers").checked === true'), "El cliente debe enviar la confirmación de todos los adquirentes.");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
