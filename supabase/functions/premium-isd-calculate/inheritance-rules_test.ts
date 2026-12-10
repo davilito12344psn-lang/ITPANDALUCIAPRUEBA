@@ -1,4 +1,4 @@
-import { calculateInheritance } from "./inheritance-rules.ts";
+import { calculateEstateInventory, calculateInheritance } from "./inheritance-rules.ts";
 import { n } from "./money.ts";
 
 function expect(actual: unknown, expected: unknown, label: string) {
@@ -44,4 +44,33 @@ Deno.test("unsupported ownership and deductions are blocked",()=>{
     let rejected=false;try{calculateInheritance(input(overrides as Partial<Parameters<typeof calculateInheritance>[0]>));}catch{rejected=true;}
     expect(rejected,true,label);
   }
+});
+
+
+Deno.test("estate inventory calculates only the decedent-owned portion of each asset",()=>{
+  const r=calculateEstateInventory([
+    {description:"Vivienda habitual",kind:"real_estate",grossValue:n(300000,"value"),ownership:n(50,"ownership",100)},
+    {description:"Cuenta bancaria",kind:"bank_account",grossValue:n(20000,"value"),ownership:n(100,"ownership",100)},
+    {description:"Vehículo",kind:"vehicle",grossValue:n(10000,"value"),ownership:n(25,"ownership",100)},
+  ]);
+  expect(r.assets[0].ownedValue,15000000n,"half-owned real estate");
+  expect(r.assets[1].ownedValue,2000000n,"fully owned bank account");
+  expect(r.assets[2].ownedValue,250000n,"quarter-owned vehicle");
+  expect(r.total,17250000n,"total attributable to decedent");
+});
+
+Deno.test("estate inventory rejects missing, excessive or invalid ownership data",()=>{
+  const invalid=[
+    [{description:"",kind:"other",grossValue:100n,ownership:10000n},"empty description"],
+    [{description:"Bien",kind:"unknown",grossValue:100n,ownership:10000n},"unknown asset kind"],
+    [{description:"Bien",kind:"other",grossValue:100n,ownership:0n},"zero ownership"],
+    [{description:"Bien",kind:"other",grossValue:100n,ownership:10001n},"ownership above 100 percent"],
+    [{description:"Bien",kind:"other",grossValue:-1n,ownership:10000n},"negative value"],
+  ] as const;
+  for(const [item,label] of invalid){
+    let rejected=false;try{calculateEstateInventory([item as Parameters<typeof calculateEstateInventory>[0][number]]);}catch{rejected=true;}
+    expect(rejected,true,label);
+  }
+  let emptyRejected=false;try{calculateEstateInventory([]);}catch{emptyRejected=true;}
+  expect(emptyRejected,true,"empty inventory");
 });
