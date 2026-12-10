@@ -247,8 +247,13 @@ export function calculateInheritanceDistribution(
   if (totalQualifiedBusinessValue > input.assets) throw new Error("El valor neto cualificado de empresas y participaciones no puede superar el caudal hereditario.");
   const housingAllocations = allocateAssetValueByBeneficiary(housingOwnedValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
   const businessValues = allocations.map(() => 0n);
+  const knownBeneficiaries = new Map(allocations.map((beneficiary, index) => [beneficiary.referenceId ?? String(index), beneficiary]));
   for (const asset of input.businessReliefAssets ?? []) {
     if (!asset.businessRelief?.qualifies) continue;
+    for (const reference of asset.businessRelief.groupIVQualifiedBeneficiaryReferences) {
+      const named = knownBeneficiaries.get(reference);
+      if (!named || named.group !== "IV") throw new Error("La lista de herederos del grupo IV aptos para la reducción contiene una referencia inexistente o que no pertenece al grupo IV: " + reference + ".");
+    }
     const split = allocateAssetValueByBeneficiary(asset.businessRelief.qualifyingNetValue, allocations.map((beneficiary, index) => ({ beneficiaryReference: String(index), share: beneficiary.share })));
     split.forEach((part, index) => {
       const beneficiary = allocations[index];
