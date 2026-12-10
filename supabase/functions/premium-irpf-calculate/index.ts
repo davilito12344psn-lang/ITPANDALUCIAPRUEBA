@@ -93,7 +93,7 @@ Deno.serve(async(req:Request)=>{
    else if(asturiasMoveExpenses>0&&(community!=="Asturias"||!asturiasMoveEligible||asturiasMoveYear<2022||asturiasMoveYear>2025||(asturiasMoveYear<2025&&!asturiasMoveQualified)))unsupported="La deducción por traslado laboral exige traslado a Asturias en 2022–2025, no residencia asturiana en los cuatro años anteriores, nueva residencia habitual mantenida tres años y contrato de trabajo; si se reclama en ejercicios posteriores al traslado, se exige trabajo especialmente cualificado.";
    else if(asturiasMoveEligible&&asturiasMoveExpenses<=0)unsupported="Introduce los gastos de traslado elegibles satisfechos en 2025.";
    else if(asturiasMoveExpenses>0&&asturiasMoveQualified&&asturiasTrainingExpenses>0)unsupported="Incompatibilidad: para trabajos especialmente cualificados no se pueden aplicar simultáneamente las deducciones de formación y traslado laboral de Asturias.";
-   else if(asturiasHousingExpenses>0&&(community!=="Asturias"||!asturiasHousingEligible||(!asturiasHousingRisk&&(age>36||asturiasHousingValue>250000))))unsupported="La deducción por adquisición/rehabilitación de vivienda exige vivienda habitual en Asturias, base imponible general + ahorro ≤35.000 €, un solo contribuyente con derecho y, fuera de concejos de riesgo, edad hasta 36 años y valor de vivienda ≤250.000 €.";
+   else if(asturiasHousingExpenses>0&&(community!=="Asturias"||!asturiasHousingEligible||(!asturiasHousingRisk&&(age>36||asturiasHousingValue<=0||asturiasHousingValue>250000))))unsupported="La deducción por adquisición/rehabilitación de vivienda exige vivienda habitual en Asturias, base imponible general + ahorro ≤35.000 €, un solo contribuyente con derecho y, fuera de concejos de riesgo, edad hasta 36 años y valor de vivienda ≤250.000 €.";
    else if(asturiasHousingEligible&&asturiasHousingExpenses<=0)unsupported="Introduce las cantidades satisfechas en 2025 por la adquisición o rehabilitación de la vivienda habitual.";
 
 
@@ -243,7 +243,7 @@ Deno.serve(async(req:Request)=>{
   const asturiasRentalDeduction=community==="Asturias"&&asturiasRentalEligible&&net<=35000?round2(Math.min((asturiasRentalAmount1+asturiasRentalAmount2)*(asturiasRentalEnhancedRate ? .30 : .10),asturiasRentalEnhancedRate?1500:500)):0;
   const asturiasTrainingDeduction=community==="Asturias"&&asturiasTrainingEligible?round2(Math.min(asturiasTrainingExpenses,2000)):0;
   const asturiasMoveDeduction=community==="Asturias"&&asturiasMoveEligible?round2(Math.min(asturiasMoveExpenses*.15,asturiasMoveQualified?2000:1000)):0;
-  const asturiasHousingRate=asturiasHousingRisk?(age<=36||asturiasHousingEnhanced?.10:.05):.05;
+  const asturiasHousingRate=asturiasHousingRisk?(age<=36||asturiasHousingEnhanced ? .10 : .05):.05;
   const asturiasHousingDeduction=community==="Asturias"&&asturiasHousingEligible&&net<=35000&&(asturiasHousingRisk||age<=36)?round2(Math.min(asturiasHousingExpenses,10000)*asturiasHousingRate):0;
   const asturiasDeductionsTotal=round2(asturiasCeliacDeduction+asturiasVitalDeduction+asturiasTransportDeduction+asturiasEmancipationDeduction+asturiasEvDeduction+asturiasRentalDeduction+asturiasTrainingDeduction+asturiasMoveDeduction+asturiasHousingDeduction);
   if(asturiasDeductionsTotal>regionalQuota)return reply({status:"unsupported",message:"Las deducciones asturianas introducidas superan la cuota íntegra autonómica disponible; no se aplica un reparto parcial."});
