@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
   });
   let query = service.from("vehicle_price_tables_2026")
     .select(SELECT_FIELDS, { count: "exact" })
-    .ilike("brand", brand)
+    .eq("brand", brand.toUpperCase())
     .ilike("model_type", "%" + model.replace(/[,%_]/g, " ").trim() + "%");
   if (engineCc !== null) query = query.eq("engine_cc", engineCc);
   if (engineKw !== null) query = query.eq("power_kw", engineKw);
