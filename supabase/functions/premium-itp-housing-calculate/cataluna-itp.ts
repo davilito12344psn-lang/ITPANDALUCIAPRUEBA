@@ -57,7 +57,7 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     const tensionedThreshold = date >= "2026-07-14" ? tensionedUnits >= 5 : sameZoneUnits >= 5;
     if (!(ownedHomes>10 || ownedSurface>1500 || tensionedThreshold)) throw new Error("Cataluña: los datos declarados no alcanzan los umbrales de gran tenedor (más de 10 viviendas, más de 1.500 m² residenciales o 5 viviendas equivalentes en zona tensionada según la fecha).");
     const share = finite(x.cataloniaLargeHolderShare,100)/100;
-    if (share<0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango.");
+    if (share<=0||share>1) throw new Error("Cataluña: participación del gran tenedor fuera de rango; debe ser mayor que 0 y no superar el 100 %.");
     if (yes(x.cataloniaWholeBuilding)) {
       if (share<1 || !yes(x.cataloniaWholeBuildingSingleBuyer)) throw new Error("Cataluña: edificio completo con varios adquirentes; separar la tarifa de cada sujeto pasivo antes de calcular.");
       if (yes(x.cataloniaBuildingAnyHabitual)) throw new Error("Cataluña: alguna vivienda del edificio se destina a vivienda habitual; separar esa vivienda y comprobar la exclusión TGT correspondiente.");
