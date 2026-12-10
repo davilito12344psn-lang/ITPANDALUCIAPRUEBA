@@ -914,3 +914,19 @@ Se ha ampliado SOC-056 para incluir también la modalidad gratuita 40.2: 1,25 �
 Se ha revisado además el redondeo de cuota del Modelo 200 en los dos motores (gratuito y Premium). Se reproduce el mismo riesgo de precisión binaria en cuotas porcentuales, y se registra SOC-057 como riesgo técnico separado. Antes de corregirlo debe verificarse la regla de redondeo concreta aplicable a cada casilla del Modelo 200 para el ejercicio, evitando trasladar automáticamente la regla del Modelo 202.
 
 La revisión ha sido estática y con pruebas locales de las expresiones JavaScript. No se ha modificado código funcional, no se ha desplegado y no se han ejecutado pruebas de integración Supabase ni de navegador.
+
+
+### SOC-058 — INCN del Modelo 202 no es un dato obligatorio ni se valida como no negativo en la modalidad gratuita 40.2
+- Severidad: MEDIA-ALTA por posible selección de modalidad incorrecta.
+- Estado: DEFECTO DE VALIDACIÓN CONFIRMADO POR INSPECCIÓN DEL CLIENTE.
+- Componente principal: `calculadora-202.html` y `calculadora-202.js`; el mismo formulario envía el dato a `premium-modelo202-calculate`.
+- Evidencia: el campo `m202-turnover` tiene `min="0"` y valor inicial 0, pero no tiene atributo `required`. En el cálculo gratuito, `t=Number(turnover.value)` se utiliza solo para comprobar `t>6000000`; no se valida que el valor sea finito, que no sea negativo ni que haya sido informado. Por tanto, un campo vacío se convierte en 0 y un valor negativo introducido manualmente también supera la validación. En ambos casos, la aplicación permite calcular 40.2 sin comprobar si el INCN real supera 6 millones y hace obligatoria la modalidad 40.3. El endpoint Premium también convierte el campo vacío del navegador en 0 antes de enviarlo y no puede distinguir ese cero imputado de un INCN real de cero.
+- Impacto: una entidad con INCN superior a 6 millones podría obtener una estimación 40.2 incorrecta si deja el dato sin completar y el formulario lo convierte en cero. Un INCN negativo carece de sentido como cifra anual y no debe aceptarse.
+- Acción segura: marcar INCN como obligatorio; no inicializarlo como cero cuando no se ha informado; validar en cliente y servidor que sea un número finito y no negativo; bloquear el cálculo si falta. En Premium, conservar la distinción entre dato ausente y valor cero real. Añadir prueba de frontera 6.000.000/6.000.000,01 y de campo vacío/negativo.
+- No se ha modificado código funcional ni desplegado.
+
+## 22. Estado de la vigesimosegunda fase
+
+Se ha comprobado el control de entrada del INCN en el Modelo 202. Se registra SOC-058 porque el dato que determina la obligatoriedad de la modalidad 40.3 no es obligatorio y la modalidad gratuita 40.2 no rechaza valores negativos ni el dato omitido convertido a cero. La limitación puede provocar una estimación de modalidad incorrecta. Se requiere validación doble en cliente y servidor antes de utilizar el resultado.
+
+La revisión ha sido estática. No se ha modificado código funcional, no se ha desplegado y no se han ejecutado pruebas de navegador ni integración. Producción permanece intacta.
