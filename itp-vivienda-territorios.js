@@ -116,6 +116,7 @@
     if(!date)throw new Error("Indica la fecha real de devengo de la compraventa.");
     if(!/^2026-\d{2}-\d{2}$/.test(date)||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date)throw new Error("La fecha de devengo no es válida.");
     if(!date.startsWith("2026-")) throw new Error("Esta versión de tarifas está contrastada para devengos de 2026. Para otra fecha no se activará una tarifa no verificada.");
+    if(region==="canarias"&&date>"2026-12-10")throw new Error("Canarias: esta versión está verificada para devengos hasta el 10/12/2026. Para fechas posteriores debe revisarse la normativa antes de calcular.");
     let result=standard(region,base,date,province,propertyValue);
     if(region==="asturias" && use==="habitual") {
       const age=parseEuro($("house-asturias-free-age")?.value);
