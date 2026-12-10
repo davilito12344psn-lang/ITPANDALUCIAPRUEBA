@@ -183,6 +183,7 @@ Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de
   assert(html.includes("tipos del 1 % de los arts. 32, 33 y 33 bis"), "La declaración de no otros inmuebles debe explicar que también acredita la ausencia de otra vivienda para los tipos personales del 1 %.");
   assert(client.includes('canariasAllBuyers: $("house-premium-canarias-all-buyers").checked === true'), "El cliente debe enviar la confirmación de todos los adquirentes.");
   assert(html.includes('id="house-premium-canarias-no-other-property"'), "La interfaz debe solicitar la declaración de no titularidad de otro inmueble.");
+  assert(html.includes("no he sido titular de ningún otro bien inmueble en pleno dominio, nuda propiedad o usufructo"), "La declaración de no titularidad debe cubrir pleno dominio, nuda propiedad y usufructo.");
   assert(html.includes("orden de protección en vigor o sentencia judicial firme"), "La vía de violencia de género debe exigir acreditación vigente o sentencia firme.");
   assert(client.includes('canariasNoOtherProperty: $("house-premium-canarias-no-other-property").checked === true'), "El cliente debe enviar la declaración al servidor.");
 });
