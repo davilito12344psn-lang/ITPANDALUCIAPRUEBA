@@ -49,4 +49,5 @@ jobs:
             supabase/functions/premium-isd-calculate/accumulation_test.ts \
             supabase/functions/premium-isd-calculate/donation-rules_test.ts \
             supabase/functions/premium-isd-calculate/inheritance-rules_test.ts \
+            supabase/functions/premium-isd-calculate/usufruct-valuation_test.ts \
             supabase/functions/premium-isd-calculate/transfer-history_test.ts
