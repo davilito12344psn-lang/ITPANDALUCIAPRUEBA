@@ -19,8 +19,16 @@ try {
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   });
   await page.route("https://example.test/functions/v1/premium-itp-housing-calculate", async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "http://127.0.0.1:4173",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "authorization, apikey, content-type"
+      } });
+      return;
+    }
     submittedPayload = JSON.parse(route.request().postData() || "{}");
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "calculated", tax: 4000, base: 100000, rate: 0.04, reason: "Prueba de integración de interfaz", source: "Prueba local" }) });
+    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "http://127.0.0.1:4173", "content-type": "application/json" }, body: JSON.stringify({ status: "calculated", tax: 4000, base: 100000, rate: 0.04, reason: "Prueba de integración de interfaz", source: "Prueba local" }) });
   });
   // Se aísla el script de autenticación Premium: el objetivo es probar el renderizado territorial, no conceder acceso ni simular una sesión real.
   await page.route(/app\.js/, route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
