@@ -4,8 +4,8 @@
   if (!form) return;
   const $ = id => document.getElementById(id);
   const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions");
-  const syncCityFlag=()=>{const enabled=["Ceuta","Melilla"].includes(citySelect.value);if(cityWrap)cityWrap.hidden=!enabled;if(!enabled&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
-  citySelect.addEventListener("change",syncCityFlag);syncCityFlag();
+  const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
+  citySelect.addEventListener("change",syncTerritoryPanels);syncTerritoryPanels();
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const num = id => Number($(id)?.value ?? 0) || 0;
   let panel = $("resultado-fiscal");
@@ -37,7 +37,7 @@
   }
   form.addEventListener("input", updateSummary);
   form.addEventListener("change", updateSummary);
-  form.addEventListener("reset", () => { if (cityFlag) cityFlag.checked = false; syncCityFlag(); queueMicrotask(updateSummary); });
+  form.addEventListener("reset", () => { if (cityFlag) cityFlag.checked = false; syncTerritoryPanels(); queueMicrotask(updateSummary); });
   form.addEventListener("submit", async event => {
     event.preventDefault();
     panel.replaceChildren();
