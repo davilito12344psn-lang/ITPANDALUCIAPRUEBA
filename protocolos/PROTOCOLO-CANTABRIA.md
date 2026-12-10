@@ -503,8 +503,8 @@ Evidencia GitHub Actions:
 - `Security audit`, run `48478765016`.
 
 Fuentes oficiales:
-- Orden PRE/1/2025 y anexo: BOC 03/01/2025, CVE-2025-29; copia de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
-- Convocatorias oficiales de 2026 siguen remitiendo a la Orden PRE/1/2025: BOC CVE-2026-1879 y CVE-2026-1887.
+- Orden PRE/1/2025, de 2 de enero, BOC núm. 2 de 03/01/2025, CVE-2025-29; transcripción de consulta: https://noticias.juridicas.com/base_datos/CCAA/942825-orden-pre-1-2025-de-2-ene-ca-cantabria-se-aprueba-la-delimitacion-de-municipios.html
+- Confirmación oficial de vigencia: BOC de 13/03/2026, CVE-2026-1879, remite expresamente a la Orden PRE/1/2025: https://boc.cantabria.es/boces/verAnuncioAction.do?idAnuBlob=432296#page=1
 - Cartografía oficial de Cantabria: servicio geográfico de población, capa «Municipios en Riesgo de Despoblamiento según la Orden PRE_1_2025»: https://geoservicios.cantabria.es/inspire/rest/services/Poblacion/MapServer
 
 **Límites:** la validación del motor Premium en CI no acredita que el nuevo código esté desplegado en Supabase ni que la interfaz ya capture/valide todos los datos. No se ha desplegado. Debe revisarse también la actualización bienal del anexo antes de devengos futuros posteriores a cualquier nueva orden.
