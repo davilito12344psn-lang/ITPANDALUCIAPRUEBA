@@ -126,3 +126,108 @@ Los grupos anteriores son categorías de trabajo, **no números de versión ni u
 - No se han modificado código funcional, contratos, datos, migraciones, permisos, RLS, secretos ni despliegues.
 - Los tres monitores desplegados sin fuente localizada siguen en estado de procedencia pendiente.
 - Las versiones funcionales permanecen sin asignar y la automatización continúa desactivada.
+
+
+## 6. Segunda tanda: motores fiscales restantes
+
+Esta tanda contrasta las rutas principales de los modelos 100, 303, 130, 202, módulos, Sociedades e ISD. Los SHA se han recogido por ruta y se agrupan por capacidad. El número de commits por ruta no se interpreta como número de hitos.
+
+### 6.1 `TAX-IRPF-100` — Modelo 100
+
+**Historial previo observado:** 11 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IRPF100-H01. Asistente multipágina del Modelo 100 | `065d817c1458`, `1ee4819dc5e8` | Hito de navegación guiada y estructura documental. |
+| IRPF100-H02. Referencias a casillas oficiales y validación de datos | `7a581dd6d850`, `ec7ffc3c34e2` | Capacidad de identificación y validación de campos; cotejar las casillas con el modelo oficial. |
+| IRPF100-H03. Cálculo gratuito de ingresos y retenciones | `f154f42d8dfa`, `6e42553591fa`, `42dd6ec5d9fb` | Agrupar creación, cálculo estatal/autonómico 2025 y confirmación de supuestos. |
+| IRPF100-H04. Cálculo Premium protegido en servidor | `b92cec22190e`, `0c0f033866c9`, `850c245ea418` | Hito de backend y control explícito de JWT. |
+
+**Límite:** el alcance documentado del cálculo servidor es acotado (ejercicio 2025 y supuestos personales concretos). No presentar el hito como cobertura completa de toda la declaración del Modelo 100.
+
+### 6.2 `TAX-IVA-303` — IVA general / Modelo 303
+
+**Historial previo observado:** 11 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IVA303-H01. Calculadora básica y vista Premium | `aa385709deef` | Hito fundacional de UI/preview. |
+| IVA303-H02. Cálculo Premium de servidor y desglose de cuotas | `74c1cffe1222`, `f38ae300cd9c` | Hito de cálculo de servidor con desglose. |
+| IVA303-H03. Integración de anualización REDA | `ad6c0d73ba97`, `7675bbdf6a46`, `85dac1801e7f` | Capacidad complementaria de anualización y evaluación REDA. |
+| IVA303-H04. Control de acceso y regresión | `3553a1766aba`, `13e6d3f04983` | JWT y auditoría/corrección del simulador. La auditoría no debe contarse automáticamente como nueva funcionalidad fiscal. |
+| IVA303-H05. Indicador de monitorización BOE en UI | `66f0aadd2fb1` | El indicador cliente no demuestra que la Edge monitor tenga su código fuente localizado. Propiedad separada de monitorización normativa. |
+
+**Límite:** no mezclar este motor con IVA simplificado/módulos. La presencia de REDA en los mensajes tampoco convierte el 303 en propietario de todos los flujos REDA sin revisar el contrato.
+
+### 6.3 `TAX-IRPF-130` — Modelo 130
+
+**Historial previo observado:** 7 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IRPF130-H01. Cálculo Premium protegido en servidor | `7160598f276b`, `a0274fceae2b` | Hito fundacional de backend y conexión del cliente. |
+| IRPF130-H02. Desglose de liquidación | `f1d16accc9b1` | Capacidad de desglose visible. |
+| IRPF130-H03. Anualización de cifra de negocios y umbrales 2027 | `18aa87c084ac`, `12841ad04772` | Hito de regla temporal y comprobación de límites; requiere pruebas por trimestre y ejercicio. |
+| IRPF130-H04. JWT y endurecimiento de acceso | `5b02de4c1958` | Evidencia de seguridad; PATCH/seguridad, no necesariamente MINOR funcional. |
+
+### 6.4 `TAX-IS-202` — Pagos fraccionados / Modelo 202
+
+**Historial previo observado:** 10 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IS202-H01. Cálculo gratuito 40.2 y Premium 40.3 | `bc809149475b`, `3ec4d8a3784e` | Hito fundacional con dos modalidades separadas. |
+| IS202-H02. Validación de período, opción y minoraciones | `718930a12561`, `e84be9a754e7`, `15d8182e7a9b`, `ad713ceeeace` | Agrupar como reglas de modalidad 40.3 y secuencia de minoraciones. |
+| IS202-H03. Bloqueo de supuestos forales conjuntos | `ac48d576bd99`, `c7a7e99739fb` | Restricción de seguridad/cobertura cuando no se soporta tributación conjunta foral. |
+| IS202-H04. Control de acceso servidor | `5accf136346c` | Endurecimiento JWT. |
+
+**Límite:** la modalidad gratuita 40.2 y la Premium 40.3 tienen contratos diferentes. No tratarlas como una sola modalidad implementada en servidor.
+
+### 6.5 `TAX-IVA-SIM` — IVA simplificado y módulos
+
+**Historial previo observado:** 7 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IVASIM-H01. Cálculo servidor de Modelo 131 y módulos | `755bba6b2f56`, `97ffcfc912e1` | Hito de conexión protegida al servidor. |
+| IVASIM-H02. Validación de campos activos y minoraciones | `d75069545aa4`, `e7b552126ca6`, `5edd551222b6` | Agrupar controles de campos, minoraciones y amortizaciones no aplicables. |
+| IVASIM-H03. Desglose de negativos/vivienda del Modelo 131 | `76104f14d470` | Evolución del desglose del módulo IRPF 131. |
+| IVASIM-H04. JWT | `13307ab6a9de` | Seguridad de acceso, sin asumir nueva funcionalidad de IVA. |
+
+**Límite:** Modelo 131 e IVA simplificado aparecen en rutas compartidas, pero sus contratos y responsabilidades deben seguir separados. No fusionar Modelo 131 con el motor IVA 303 general.
+
+### 6.6 `TAX-IS-200` — Impuesto sobre Sociedades / Modelo 200
+
+**Historial previo observado:** 17 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| IS200-H01. Calculadora gratuita básica | `2213fa269f81` | Hito fundacional gratuito. |
+| IS200-H02. Cálculo Premium autenticado en servidor | `706491946bd0`, `20efe3f06143`, `a3e180422be3` | Hito de cálculo completo y conexión servidor. |
+| IS200-H03. Ajustes fiscales y compensación de BIN | `04ea24cb036e`, `a194aeda470c`, `9f6d9537c8e0`, `39ade7cde4a7` | Agrupar desglose fiscal, límites y controles de regímenes. |
+| IS200-H04. Confirmación de régimen y tributación mínima | `7a90b3924872` | Guard/validación material del supuesto. |
+| IS200-H05. Informe imprimible e identificación de entidad | `ce501f0eb75b`, `f2c3b9bf5711` | Evolución de salida e informe; no necesariamente MINOR separada. |
+| IS200-H06. Escala microempresa 19/21 por tramos | `356656dd09f9` | Regla fiscal propia de la calculadora gratuita; exige vigencia por ejercicio. |
+| IS200-H07. Protección de datos identificativos y JWT | `70b8de62f023`, `94df05b1ebd4` | Separar controles de privacidad y autenticación de las reglas fiscales. |
+
+**Límite:** no fusionar este motor con Modelo 202. La identificación fiscal de entidad no debe enviarse al cálculo si no es necesaria; la ficha debe diferenciar dato de informe y dato de cálculo.
+
+### 6.7 `TAX-ISD` — Sucesiones y Donaciones
+
+**Historial previo observado:** 20 commits distintos en las rutas asignadas.
+
+| Hito candidato | Evidencia representativa | Tratamiento |
+|---|---|---|
+| ISD-H01. Cálculo inicial de modelos 650, 660 y 651 | `b3cff8a33683`, `fa678069394b` | Hito fundacional de cálculo Andalucía y backend Premium. |
+| ISD-H02. Tarifa progresiva, masa hereditaria y Modelo 660 | `5037945fdfc9`, `02ccd4aa1c0e`, `ddfb900f7c49` | Agrupar base, masa hereditaria, legados y tarifa. |
+| ISD-H03. Bonificación de donaciones y declaración espontánea | `77a99eade490`, `0606ee051fbc`, `8d6cb4798526` | Hito de requisitos materiales/documentales y exenciones. |
+| ISD-H04. Documento público y excepción de menor cuantía | `779c8bd0023a`, `298f1c2691cd` | Capacidad jurídica concreta que debe vincularse a su umbral y fecha. |
+| ISD-H05. Fechas de devengo y plazo de prórroga | `f1645b82c7cf`, `75d0538be21c`, `5dc4b31bc2aa` | Agrupar validación temporal, devengo y plazos de modelos. |
+| ISD-H06. Reglas temporales de bonificación 2026 | `4ddbe4039e87`, `53b00cfa993b` | Hito de vigencia temporal coordinado entre cliente y servidor. |
+| ISD-H07. Seguridad de acceso | `39eb044587b4` | Seguridad JWT; verificar que no se contabiliza dos veces con correcciones de fecha. |
+
+## 7. Estado de la segunda tanda
+
+Los motores fiscales anteriores ya tienen una primera agrupación por capacidades basada en mensajes de commits y rutas. No se declaran versiones iniciales porque todavía falta leer los diffs completos de cada frontera, revisar pruebas y comprobar el alcance normativo efectivo.
+
+La lista de hitos candidatos no debe sumarse directamente para producir un número `.N`: varios hitos pueden formar parte de una misma versión funcional aceptada, y un hito puede no superar revisión o pruebas.
