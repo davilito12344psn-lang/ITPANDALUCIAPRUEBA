@@ -73,3 +73,33 @@ Reconstruir cuántas revisiones del repositorio han afectado a cada motor antes 
 ## 7. Regla de seguridad
 
 Este informe no cambia código, contratos, nombres técnicos, base de datos, permisos, RLS, secretos ni despliegues. No activa todavía el incremento automático. El cambio automático solo se habilitará después de cerrar la propiedad de componentes y validar el mecanismo de clasificación e idempotencia.
+
+
+## 8. Segunda tanda: servicios transversales y gobierno jurídico
+
+Se amplió la consulta a rutas transversales y paneles de gobierno. Los recuentos siguen siendo commits distintos por conjunto de rutas conocido, no versiones funcionales.
+
+| Código | Servicio | Commits observados | Periodo UTC | Observaciones |
+|---|---|---:|---|---|
+| `PLAT-AUTH` | Identidad, cuenta, acceso Premium y MFA | 99 | 08/12/2026 06:20 – 10/12/2026 04:22 | Incluye rutas de cuenta y portal Premium; separación de propiedad pendiente. |
+| `PLAT-DOC` | Documentos, expedientes y extracción privada | 27 | 08/12/2026 05:42 – 10/12/2026 05:12 | Incluye cargador y dos Edge Functions documentales. |
+| `PLAT-AI` | Asistente IA | 14 | 08/12/2026 12:58 – 09/12/2026 01:02 | Cliente y Edge Function. |
+| `PLAT-AUDIT` | Auditoría y pruebas de seguridad | al menos 116 | 08/12/2026 10:24 – 10/12/2026 05:18 | La ruta `scripts/security-audit.mjs` alcanzó el límite de 100 registros en la consulta; el recuento es un límite inferior y requiere paginación. |
+| `PLAT-NOTIFY` | Notificaciones y canal prioritario | 7 | 08/12/2026 10:35 – 10/12/2026 04:22 | Cliente de canal prioritario y Edge de correo. |
+| `PLAT-ADMIN` | Administración y moderación | 2 | 10/12/2026 03:34 – 10/12/2026 04:02 | Recuento de las rutas concretas consultadas, cobertura estrecha. |
+| `PLAT-VEH-DATA` | Consulta y catálogo de vehículos | 3 | 08/12/2026 08:18 – 10/12/2026 04:08 | No equivale al motor de liquidación ITP vehículos. |
+| `LEGAL-REVIEW` | Panel de revisión jurídica | 41 | 09/12/2026 01:35 – 09/12/2026 04:41 | Panel, cliente y Edge administrativa. |
+| `LEGAL-NORM` | Estado normativo compartido en calculadoras | 3 | 08/12/2026 23:31 – 08/12/2026 23:35 | Corresponde a `normativa-calculadoras.js`; no acredita historial de monitores Edge desplegados. |
+
+## 9. Límites y componentes aún sin atribución completa
+
+- `PLAT-AUDIT` tiene recuento mínimo, no total, porque una ruta alcanzó 100 resultados. No se asignará una cifra final hasta completar la paginación.
+- `PLAT-ADMIN` está representado por dos rutas concretas; deben revisarse consumidores y funciones de administración para completar el mapa de propiedad.
+- `PLAT-AUTH` incluye páginas con responsabilidades mixtas (cuenta, catálogo Premium, navegación y acceso). Antes de automatizar versiones hay que separar los componentes por función, no asignar el archivo entero a un único propietario.
+- `normativa-calculadoras.js` muestra estado/avisos de vigilancia normativa en el cliente. No es fuente de código de las tres funciones Edge desplegadas cuya procedencia sigue pendiente: `boe-modelo303-monitor`, `official-tax-pages-monitor` y `legal-normative-monitor`.
+- El árbol de la rama principal consultado contiene también áreas que no tienen todavía código canónico independiente en el mapa actual, como orientación agraria, gestión de casos profesionales y partes generales de la aplicación. No se incorporan a un motor existente por semejanza: quedan para decidir su encaje y propietario.
+- Algunos commits/rutas aparecen en dominios cercanos; los recuentos pueden solaparse entre códigos y no deben sumarse como commits globales únicos.
+
+## 10. Resultado de esta fase
+
+Se han ampliado los recuentos preliminares y el manifiesto central con estos datos. No se han asignado sufijos funcionales definitivos ni activado automatizaciones. La siguiente tarea es cerrar el mapa de propiedad de componentes, resolver las áreas sin código canónico y clasificar los commits en hitos funcionales.
