@@ -49,6 +49,8 @@ Deno.test("Asturias: zona rural se valida contra los 53 concejos en riesgo o cri
   assert(names.includes("Yernes y Tameza"));
   assert(source.includes('asturiasMunicipality=String(x.asturiasMunicipality??"")'));
   assert(source.includes("ASTURIAS_RURAL_2026.has(normalizeMunicipality(asturiasMunicipality))"));
+  assert(source.includes("asturiasRuralZoneConfirmed=x.asturiasRuralZoneConfirmed===true"));
+  assert(source.includes("asturiasRuralListed&&asturiasRuralZoneConfirmed"));
   assert(source.includes('profile==="rural"&&!asturiasMunicipality'));
   assert(!source.includes("población de hasta 20.000 habitantes"));
 });
@@ -78,6 +80,7 @@ Deno.test("Asturias: supuestos del 20 % del artículo 31 bis no se calculan sin 
 
 Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al servidor", () => {
   assert(html.includes('id="house-premium-asturias-municipality"'));
+  assert(html.includes('id="house-premium-asturias-rural-zone"'));
   const municipalitySelect = html.match(/<select id="house-premium-asturias-municipality">([\s\S]*?)<\/select>/);
   assert(municipalitySelect);
   const uiMunicipalities = [...municipalitySelect[1].matchAll(/<option value="([^"]+)">/g)].map(item => item[1]).filter(Boolean);
@@ -89,6 +92,7 @@ Deno.test("Asturias Premium: controles visibles solo en Asturias y conectados al
   assert(html.includes('id="house-premium-asturias-special-operation"'));
   assert(client.includes('asturiasVpoEligible: $("house-premium-asturias-vpo-eligible").checked === true'));
   assert(client.includes('asturiasMunicipality: $("house-premium-asturias-municipality").value || ""'));
+  assert(client.includes('asturiasRuralZoneConfirmed: $("house-premium-asturias-rural-zone").checked === true'));
   assert(client.includes('asturiasAnnexes: $("house-premium-asturias-annexes").value || "unknown"'));
   assert(client.includes('asturiasSpecialOperation: $("house-premium-asturias-special-operation").checked === true'));
   assert(progressive.includes('asturias:["house-asturias-","house-premium-asturias-"]'));
