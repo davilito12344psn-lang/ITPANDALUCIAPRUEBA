@@ -307,3 +307,39 @@ test("Andalucía: mínimos por descendientes suman cuantías estatales y autonó
   assert.match(client, /childrenAges, childrenEligible:/);
   assert.match(html, /Edades a 31 de diciembre, ordenadas del mayor al menor/);
 });
+
+
+test("Andalucía: nacimiento, adopción internacional, monoparental, numerosa y educación", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  assert.match(edge, /\(andaluciaBirthChildren\*\(andaluciaBirthSmallTown\?400:200\)\+andaluciaBirthMultipleChildren\*200\)\*andaluciaBirthSharePct\/100/);
+  assert.match(edge, /600\*andaluciaInternationalAdoptionChildren\*andaluciaInternationalAdoptionSharePct\/100/);
+  assert.match(edge, /andaluciaMonoparentalEligible\?100:0/);
+  assert.match(edge, /andaluciaFamilyNumerosaCategory==="special"\?400:andaluciaFamilyNumerosaCategory==="general"\?200:0/);
+  assert.match(edge, /Math\.min\(andaluciaEducationExpenses\*\.15,andaluciaEducationChildrenCount\*150\)/);
+  assert.match(edge, /andaluciaBirthChildren>0&&andaluciaFamilyNumerosaCategory!=="no"/);
+  assert.match(edge, /andaluciaBirthChildren>0&&andaluciaInternationalAdoptionChildren>0/);
+  for (const box of ["0850","0855","0857","0816","0849"]) assert.match(edge, new RegExp(`modelo100Boxes\\["${box}"\\]`));
+  for (const field of ["andaluciaBirthDeduction","andaluciaInternationalAdoptionDeduction","andaluciaMonoparentalDeduction","andaluciaFamilyNumerosaDeduction","andaluciaEducationDeduction"]) assert.match(client, new RegExp(`result\\.${field}`));
+  for (const id of ["andalucia-nacimientos","andalucia-adopcion-internacional","andalucia-monoparental-ok","andalucia-familia-numerosa","andalucia-educacion"]) assert.ok(html.includes(`id="${id}"`));
+  const birth = (children, multiple, smallTown, share) => (children * (smallTown ? 400 : 200) + multiple * 200) * share / 100;
+  const international = (children, share) => 600 * children * share / 100;
+  const family = (category, share) => (category === "special" ? 400 : category === "general" ? 200 : 0) * share / 100;
+  const education = (amount, children) => Math.min(amount * .15, children * 150);
+  assert.equal(birth(2,2,true,50),600);
+  assert.equal(international(2,50),600);
+  assert.equal(family("special",50),200);
+  assert.equal(education(2000,2),300);
+  assert.equal(education(2000,1),150);
+});
+
+test("Andalucía: descendientes y celiaquía tienen límites coherentes y edades vacías se rechazan", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /childrenAges=Array\.isArray\(x\.childrenAges\)/);
+  assert.match(edge, /childrenEligible=x\.childrenEligible===true/);
+  assert.match(edge, /andaluciaCeliacMembers>2\+children/);
+  assert.match(edge, /childrenAges\.length!==children/);
+  assert.match(client, /value\.trim\(\) === "" \? NaN/);
+});
