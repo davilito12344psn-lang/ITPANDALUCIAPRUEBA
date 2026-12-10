@@ -12,6 +12,14 @@ Los importes son valores iniciales editables desde `private.module_catalog.price
 | `modelo100` | IRPF anual / Modelo 100 avanzado | 4,99 € |
 | `modelo130` | Modelo 130 | 3,99 € |
 | `modelo303` | Modelo 303 | 4,99 € |
+| `modelo111` | Modelo 111 · Retenciones | 2,99 € |
+| `modelo115` | Modelo 115 · Alquileres | 2,99 € |
+| `modelo180` | Modelo 180 · Resumen anual | 2,99 € |
+| `modelo190` | Modelo 190 · Resumen anual | 3,99 € |
+| `modelo390` | Modelo 390 · Resumen anual IVA | 3,99 € |
+| `modelo347` | Modelo 347 · Terceros | 3,99 € |
+| `modelo720` | Modelo 720 · Bienes en el extranjero | 4,99 € |
+| `modelo349` | Modelo 349 · Intracomunitarias | 3,99 € |
 | `modelo202` | Modelo 202 | 4,99 € |
 | `modulos131` | Estimación objetiva / Modelo 131 | 4,99 € |
 | `modelo200` | Impuesto sobre Sociedades / Modelo 200 | 9,99 € |
@@ -22,7 +30,8 @@ Los importes son valores iniciales editables desde `private.module_catalog.price
 ## Planes que ya incluyen cada módulo
 
 - Modelo 100: Premium, Autónomo, Profesional y Gestoría.
-- Modelo 130, Modelo 303 y Modelo 131: Autónomo, Profesional y Gestoría.
+- Modelo 130, Modelo 131, Modelo 303, 111, 115, 180, 190, 347, 349 y 390: Autónomo, Profesional y Gestoría.
+- Modelo 720: Premium, Autónomo, Profesional y Gestoría.
 - Modelo 202 y Modelo 200: Profesional y Gestoría.
 - ITP vehículos, ITP vivienda y Sucesiones/Donaciones: Premium, Autónomo, Profesional y Gestoría.
 
@@ -52,6 +61,7 @@ La compra individual solo es necesaria si el usuario no tiene un plan vigente co
 | `premium-itp-calculate` y `premium-itp-vehicle-lookup` | `itp_vehiculos` |
 | `premium-itp-housing-calculate` | `itp_vivienda` |
 | `premium-isd-calculate` | `isd_650_651` |
+| `premium-complementary-models-calculate` | `modelo111`, `modelo115`, `modelo180`, `modelo190`, `modelo390`, `modelo347`, `modelo720`, `modelo349` |
 
 Cada endpoint exige autenticación y comprueba el permiso en backend. La interfaz no es una frontera de seguridad.
 
@@ -85,6 +95,6 @@ Cada endpoint exige autenticación y comprueba el permiso en backend. La interfa
 
 ## Herramientas complementarias que siguen siendo gratuitas
 
-Los comprobadores públicos de los modelos 111, 115, 180, 190, 390, 347, 720 y 349 continúan disponibles en la sección de modelos complementarios. No se han convertido en productos de pago en esta fase: sus cálculos actuales se ejecutan en el navegador y no sería correcto venderlos como módulos protegidos hasta trasladar sus operaciones a un endpoint de servidor y asociar cada endpoint a su propio permiso. El catálogo de compra incluye únicamente los nueve motores de cálculo que ya comprueban el acceso en backend.
+Los modelos complementarios 111, 115, 180, 190, 390, 347, 720 y 349 se han trasladado a un endpoint de servidor común con una clave de módulo individual y comprobación de permisos antes del cálculo. El catálogo contiene ahora diecisiete módulos de cálculo protegidos.
 
 Los formularios oficiales o checklists informativos de modelos como 600/621 y las gestiones no calculadoras no se cobran como si fueran un simulador independiente. Las herramientas de ITP de vehículos y vivienda y de Sucesiones/Donaciones son las unidades funcionales de compra existentes.
