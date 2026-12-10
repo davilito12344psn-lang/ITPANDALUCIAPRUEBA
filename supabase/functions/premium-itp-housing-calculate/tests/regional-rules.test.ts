@@ -132,6 +132,7 @@ Deno.test("Baleares: Modelo 600 y pérdida sobrevenida se informan con plazo de 
 
 Deno.test("Cantabria: la calculadora gratuita determina el tramo por valor íntegro del inmueble", () => {
   assert(freeEngine.includes("const total=propertyValue>0?propertyValue:base;const totalTax=progressive(total,[[300000,.07],[Infinity,.09]]);tax=base*(totalTax/total)"), "La calculadora gratuita debe usar el valor total del inmueble y prorratear la cuota a la participación.");
+  assert(freeEngine.includes('if(region==="cantabria"&&declaredPropertyValue<=0&&$("house-free-full-ownership")?.checked!==true)'), "La calculadora gratuita debe exigir el valor íntegro del inmueble cuando no se compra el 100 %.");
 });
 
 Deno.test("Cantabria: la tarifa 7 %/9 % solo se usa para vivienda habitual", () => {
