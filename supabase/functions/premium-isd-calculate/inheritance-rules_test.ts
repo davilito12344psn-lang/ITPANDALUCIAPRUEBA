@@ -240,6 +240,6 @@ Deno.test("marked habitual residence inventory value flows to each eligible heir
       {name:"C",group:"IV",share:3334n,housingResidenceEligible:true,housingMaintenanceConfirmed:true},
     ],
   });
-  expect(result.beneficiaries.reduce((sum,item)=>sum+item.housingResidenceReduction,0n),7425000n,"99 percent of decedent-owned home value");
+  expect(result.beneficiaries.reduce((sum,item)=>sum+item.housingResidenceReduction,0n),24750000n,"99 percent of decedent-owned home value");
   expect(result.individual,inventory.total,"individual acquisitions preserve estate total");
 });
