@@ -26,6 +26,9 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
     if (!["real_estate", "bank_account", "vehicle", "shares", "business", "other"].includes(item.kind)) {
       throw new Error("Tipo de bien no válido en la posición " + (index + 1) + ".");
     }
+    if (item.kind === "business" || item.kind === "shares") {
+      throw new Error("El inventario incluye una empresa, negocio o participaciones en entidades. Los artículos 30 y 31 de la Ley 5/2021 pueden permitir una reducción mortis causa del 99 %, pero este simulador aún no calcula esos supuestos. No se emitirá una cuota automática para evitar una liquidación incompleta; requiere revisión fiscal individual.");
+    }
     if (item.isDeceasedPrincipalResidence === true) {
       principalResidenceCount++;
       if (item.kind !== "real_estate") throw new Error("La vivienda habitual del causante debe identificarse como inmueble.");
