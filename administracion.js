@@ -438,10 +438,22 @@
             button.textContent = bump.toUpperCase();
             button.disabled = ["deprecated", "disabled"].includes(engine.status);
             button.addEventListener("click", async () => {
-              if (!window.confirm("¿Registrar una actualización " + bump.toUpperCase() + " de " + engine.engine_key + "? La versión y el historial cambiarán.")) return;
+              if (!window.confirm("¿Registrar una actualización " + bump.toUpperCase() + " de " + engine.engine_key + "? Se exigirá un commit y un SHA-256 nuevos.")) return;
+              const sourceCommit = window.prompt("Introduce el SHA del nuevo commit (7-64 caracteres hexadecimales):");
+              if (!sourceCommit) return;
+              const artifactHash = window.prompt("Introduce el SHA-256 del artefacto desplegado (64 caracteres hexadecimales):");
+              if (!artifactHash) return;
+              if (!/^[0-9a-f]{7,64}$/.test(sourceCommit.trim()) || !/^[0-9a-f]{64}$/.test(artifactHash.trim())) {
+                status.textContent = "Commit o SHA-256 no válido. No se ha actualizado la versión.";
+                return;
+              }
               button.disabled = true;
               try {
-                await engineRegistryRequest("POST", "", { action: "bump", payload: { engine_key: engine.engine_key, bump } });
+                await engineRegistryRequest("POST", "", { action: "bump", payload: {
+                  engine_key: engine.engine_key, bump,
+                  source_commit: sourceCommit.trim(),
+                  artifact_sha256: artifactHash.trim()
+                } });
                 status.textContent = "Versión actualizada. El release ha quedado registrado.";
                 await loadEngineRegistry();
               } catch (error) {
