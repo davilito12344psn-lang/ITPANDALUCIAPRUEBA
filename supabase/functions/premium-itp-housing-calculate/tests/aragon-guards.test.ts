@@ -267,6 +267,14 @@ Deno.test("Aragón enlaza la ley rural y el texto refundido tributario oficiales
     "La documentación de familia numerosa debe enlazar el texto refundido tributario.");
 });
 
+Deno.test("Aragón documenta todos los supuestos legales de asignación de población diseminada", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  assert(html.includes("artículo 23.2 de la Ley 13/2023"), "Debe citarse el artículo 23.2 de la Ley 13/2023.");
+  assert(html.includes("si hay un solo núcleo y diseminado, se suma al asentamiento de ese núcleo"), "Debe cubrirse el supuesto de un núcleo con diseminado.");
+  assert(html.includes("si hay varios núcleos, se computa en el asentamiento del núcleo más poblado"), "Debe cubrirse el supuesto de varios núcleos.");
+  assert(html.includes("si solo figura diseminado o los núcleos están deshabitados, se asigna a la entidad singular"), "Debe cubrirse el supuesto de diseminado sin núcleos habitados.");
+});
+
 Deno.test("Aragón documenta cómo se asigna la población diseminada en la clasificación 2025", async () => {
   const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
   assert(html.includes("asigna la población diseminada al asentamiento del núcleo más poblado de la entidad singular"),
