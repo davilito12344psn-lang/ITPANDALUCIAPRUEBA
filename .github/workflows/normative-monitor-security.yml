@@ -33,4 +33,4 @@ jobs:
           deno check supabase/functions/boe-modelo303-monitor/index.ts
           deno check supabase/functions/official-tax-pages-monitor/index.ts
       - name: Test bounded official fetch
-        run: deno test --allow-net supabase/functions/_shared/official-fetch_test.ts
+        run: deno test supabase/functions/_shared/official-fetch_test.ts
