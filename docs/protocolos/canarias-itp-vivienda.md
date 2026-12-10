@@ -132,7 +132,7 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 3. Determinar devengo y versión normativa temporal.
 4. Determinar base imponible conforme a la normativa estatal vigente, incluidos valor de referencia y reglas especiales cuando proceda.
 5. Distribuir base y cuota por adquirente/porcentaje cuando existan varios.
-6. La interfaz actual admite un único perfil de beneficio por simulación. Si los adquirentes tienen beneficios distintos (por ejemplo, familia numerosa, discapacidad o VPO), deben hacerse cálculos separados por la base/participación de cada adquirente y sumar las cuotas; no se deben mezclar perfiles distintos en una sola entrada.
+6. La interfaz actual admite un único perfil de beneficio por simulación. Si los adquirentes tienen beneficios distintos (por ejemplo, familia numerosa, discapacidad o VPO), deben hacerse cálculos separados por la base/participación de cada adquirente y sumar las cuotas; no se deben mezclar perfiles distintos en una sola entrada. La participación no beneficiaria no hereda automáticamente el tipo personal del otro adquirente: se mantiene al tipo general hasta comprobar y calcular por separado si esa persona reúne los requisitos del 5 % del art. 31.1.a/f.
 7. Comprobar cada beneficio por separado y guardar resultado de cada requisito.
 8. Resolver compatibilidades y evitar doble aplicación.
 9. Calcular cuota, bonificaciones y AJD cuando corresponda.
