@@ -107,3 +107,11 @@ La migración `preserve_professional_member_rank` figura aplicada y el análisis
 
 
 Prueba adicional de jerarquía (tabla temporal y transacción revertida): se comprobaron seis escenarios —propietario, administrador, Profesional, Premium, cliente y usuario registrado—. El trigger conserva la jerarquía prevista en los seis casos; los datos de prueba se revirtieron y no se modificaron cuentas reales.
+
+
+### Protección del asistente público
+- Se añadió un limitador persistente para solicitudes de IA: máximo 8 consultas no-FAQ por IP hash en una ventana de 60 segundos, compartido entre instancias de Edge Functions.
+- La IP se transforma mediante SHA-256 antes de guardarse; no se almacena la IP en claro. Los registros caducados se purgan tras 24 horas.
+- La tabla vive en el esquema privado, con RLS y sin lectura para `anon` ni `authenticated`. La función RPC solo puede ejecutarse con `service_role`.
+- La Edge Function `itprf-site-assistant` v10 aplica el límite antes de llamar a la API de IA. Si el limitador no está disponible, bloquea la llamada de IA de pago y ofrece la respuesta alternativa sin coste.
+- Prueba del limitador en transacción revertida: las dos primeras peticiones de prueba se admiten y la tercera se rechaza; no quedan filas de prueba persistidas.
