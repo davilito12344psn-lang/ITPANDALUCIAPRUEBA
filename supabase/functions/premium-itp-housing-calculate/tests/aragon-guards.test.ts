@@ -304,3 +304,29 @@ Deno.test("Aragón transmite al servidor todos los campos específicos del simul
       `El servidor debe leer el campo ${payloadKey} recibido, incluso cuando lo normaliza.`);
   }
 });
+
+
+Deno.test("Aragón valida límites y finitud de todas las participaciones bonificables", () => {
+  const match = source.match(/if\\(region==="aragon"&&(\\[aragonFamilyShare,aragonUnder35Share,aragonDisabilityShare,aragonVawgShare\\]\\.some\\(v=>!Number\\.isFinite\\(v\\)\\|\\|v<0\\|\\|v>100\\))\\)throw/);
+  assert(Boolean(match), "El servidor debe validar conjuntamente los cuatro porcentajes de participación aragoneses.");
+  const evaluate = new Function("region", "aragonFamilyShare", "aragonUnder35Share", "aragonDisabilityShare", "aragonVawgShare", `return region==="aragon" && ${match![1]};`) as (...values: unknown[]) => boolean;
+  assert(!evaluate("aragon", 100, 100, 100, 100), "Debe aceptar participaciones del 100 %.");
+  assert(!evaluate("aragon", 0, 0, 0, 0), "Debe aceptar participaciones del 0 % cuando no se solicita el beneficio.");
+  assert(evaluate("aragon", -1, 100, 100, 100), "Debe rechazar porcentajes negativos.");
+  assert(evaluate("aragon", 100, 100.01, 100, 100), "Debe rechazar porcentajes superiores al 100 %.");
+  assert(evaluate("aragon", Number.NaN, 100, 100, 100), "Debe rechazar valores NaN.");
+  assert(evaluate("aragon", 100, 100, Number.POSITIVE_INFINITY, 100), "Debe rechazar valores infinitos.");
+  assert(!evaluate("asturias", -1, 100, 100, 100), "La guarda debe limitarse exclusivamente a Aragón.");
+});
+
+Deno.test("Aragón valida el número de hijos adicionales de familia numerosa", () => {
+  const match = source.match(/if\\(region==="aragon"&&(\\!Number\\.isInteger\\(aragonFamilyExtra\\)\\|\\|aragonFamilyExtra<0\\|\\|aragonFamilyExtra>20)\\)throw/);
+  assert(Boolean(match), "El servidor debe exigir un entero entre 0 y 20.");
+  const evaluate = new Function("region", "aragonFamilyExtra", `return region==="aragon" && ${match![1]};`) as (region: string, extra: number) => boolean;
+  assert(!evaluate("aragon", 0), "Debe admitir cero hijos adicionales.");
+  assert(!evaluate("aragon", 20), "Debe admitir el límite superior configurado.");
+  assert(evaluate("aragon", -1), "Debe rechazar valores negativos.");
+  assert(evaluate("aragon", 1.5), "Debe rechazar fracciones.");
+  assert(evaluate("aragon", 21), "Debe rechazar valores superiores al máximo.");
+  assert(!evaluate("asturias", 1.5), "La guarda debe limitarse exclusivamente a Aragón.");
+});
