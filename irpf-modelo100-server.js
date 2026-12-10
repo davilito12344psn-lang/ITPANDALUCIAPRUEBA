@@ -75,7 +75,7 @@
       if (!response.ok) throw new Error(result.error || "No se pudo completar el cálculo.");
       if (result.status === "unsupported") { showUnsupported(result.message); return; }
       if (result.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
-      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
+      if (typeof result.ceutaMelillaDeduction !== "number" || typeof result.andaluciaDeductionsApplied !== "number" || typeof result.stateLegalDefenseExpense !== "number" || typeof result.andaluciaLegalDefenseDeduction !== "number" || typeof result.andaluciaCeliacDeduction !== "number" || typeof result.workIncomeDeduction !== "number" || !result.modelo100Boxes || typeof result.modelo100Boxes !== "object" || !result.modelo100AdditionalData || typeof result.modelo100AdditionalData !== "object") throw new Error("La función de cálculo activa no corresponde a esta versión del cliente. No se muestra un resultado potencialmente incompleto; es necesario actualizar el motor Premium de Supabase.");
 
       panel.replaceChildren();
       const heading = document.createElement("strong");
@@ -101,6 +101,7 @@
         ["Deducción Andalucía · enfermedad celíaca", -result.andaluciaCeliacDeduction],
         ["Total deducciones autonómicas Andalucía aplicadas", -result.andaluciaDeductionsApplied],
         ["Deducción por rentas obtenidas en Ceuta/Melilla", -result.ceutaMelillaDeduction],
+        ["Deducción por obtención de rendimientos del trabajo (DA 61 LIRPF)", -result.workIncomeDeduction],
         ["Retenciones introducidas", -result.withheld]
       ];
       for (const [label,value] of lines) {
