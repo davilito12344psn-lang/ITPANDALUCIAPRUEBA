@@ -708,7 +708,9 @@ async function initAuth() {
       if (currentProfile) {
         const premium = verifiedAccess?.premium === true;
         const planNames = {free:"Gratuito",particular:"Particular",premium:"Premium",autonomo:"Autónomo",profesional:"Profesional",gestoria:"Gestoría"};
+        const planDescriptions = {free:"Solo contenido gratuito",particular:"Herramientas para asuntos propios",premium:"Herramientas avanzadas y atención prioritaria",autonomo:"Herramientas fiscales para actividad autónoma",profesional:"Herramientas profesionales, informes y Sociedades",gestoria:"Gestión de clientes, expedientes y equipo"};
         const membershipName = planNames[verifiedAccess?.plan] || "Gratuito";
+        const membershipDescription = planDescriptions[verifiedAccess?.plan] || "Solo contenido gratuito";
         const rankNames = {visitante:"No registrado",registrado:"Usuario",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
         const rankClass = ["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(currentProfile.rango) ? currentProfile.rango : "registrado";
         bar.innerHTML = `
@@ -718,7 +720,7 @@ async function initAuth() {
           </div>
           <div class="account-stat-grid">
             <article class="account-stat"><span>Estado de la cuenta</span><strong>Activa</strong><small>Sesión iniciada correctamente</small></article>
-            <article class="account-stat"><span>Tu membresía</span><strong>${membershipName}</strong><small>${premium ? "Herramientas Premium activas" : "Acceso limitado al contenido gratuito"}</small></article>
+            <article class="account-stat"><span>Tu membresía</span><strong>${membershipName}</strong><small>${membershipDescription}</small></article>
             <article class="account-stat"><span>Tipo de perfil</span><strong class="rank-badge rank-${rankClass}">${rankNames[currentProfile.rango] || "Usuario"}</strong><small>Rango asignado por la administración</small></article>
           </div>
           <div class="account-actions">
