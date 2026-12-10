@@ -107,7 +107,7 @@ No modelar bonificación sin comprobar beneficiario, destino, mantenimiento y pl
 - Vivienda habitual, fecha de ocupación prevista y compromiso de permanencia.
 - Edad de cada adquirente; número y situación de compradores.
 - Perfil familiar: familia numerosa/monoparental, discapacidad ≥65 %, víctima de violencia machista.
-- Renta computable correcta y ejercicio de la última declaración IRPF presentada o que se podía presentar antes del devengo; confirmación expresa de criterio DGTJ 1/2025 y 2/2025.
+- Renta computable correcta y ejercicio de la última declaración IRPF presentada o que se podía presentar antes del devengo; si se usa el ejercicio anterior, confirmación de que se presentó antes de la transmisión; confirmación expresa de criterio DGTJ 1/2025 y 2/2025.
 - Para rural: hijos, edades, escolarización/centro adscrito y categoría municipal.
 - Para rehabilitación: año de construcción, tipo de obra, coste y valor de referencia de comparación.
 - Para gran tenedor: inmuebles urbanos residenciales, superficie catastral residencial, titularidades, zonas tensionadas y vivienda habitual excluida.
