@@ -31,6 +31,9 @@ const defaults = {
   eligibleBuyerShare: 1,
   canariasTpoConfirmed: true,
   canariasPropertyScopeConfirmed: true,
+  canariasLaPalmaProperty: false,
+  canariasLaPalmaAffectedBuyer: false,
+  canariasLaPalmaZeroRequirements: false,
   canariasAllBuyers: true,
   canariasNoHome: true,
   canariasPriorHomeSold: false,
@@ -53,6 +56,36 @@ const defaults = {
 function calculate(overrides: Partial<typeof defaults> = {}) {
   return calculateCanariasHousingITP({ ...defaults, ...overrides });
 }
+
+Deno.test("Canarias: tipo cero TPO especial de La Palma se prorratea a los adquirentes afectados", () => {
+  const result = calculate({
+    canariasLaPalmaProperty: true,
+    canariasLaPalmaAffectedBuyer: true,
+    canariasLaPalmaZeroRequirements: true,
+    eligibleBuyerShare: 0.5,
+  });
+  near(result.tax, 5850, "La participación afectada tributa al 0 % y la restante al 6,5 %");
+  assert(result.reason.includes("tipo cero especial de La Palma") && result.source.includes("Decreto-ley 12/2021"), "El resultado debe identificar la norma especial de La Palma.");
+});
+
+Deno.test("Canarias: bloquea el supuesto especial de La Palma si faltan requisitos declarados", () => {
+  throws(() => calculate({
+    canariasLaPalmaProperty: true,
+    canariasLaPalmaAffectedBuyer: true,
+    canariasLaPalmaZeroRequirements: false,
+  }), "La Palma: para aplicar el tipo cero");
+  throws(() => calculate({
+    canariasLaPalmaProperty: true,
+    canariasLaPalmaAffectedBuyer: true,
+    canariasLaPalmaZeroRequirements: true,
+    eligibleBuyerShare: 0,
+  }), "La Palma: indica la participación");
+});
+
+Deno.test("Canarias: no aplica el tipo cero de La Palma si el inmueble no está allí o el adquirente no está afectado", () => {
+  near(calculate({ canariasLaPalmaProperty: false, canariasLaPalmaAffectedBuyer: true }).tax, 11700, "Vivienda fuera de La Palma");
+  near(calculate({ canariasLaPalmaProperty: true, canariasLaPalmaAffectedBuyer: false }).tax, 11700, "Adquirente no afectado");
+});
 
 Deno.test("Canarias: bloquea el cálculo si no se confirma que la operación tributa por TPO", () => {
   throws(() => calculate({ canariasTpoConfirmed: false }), "segunda o ulterior entrega de vivienda usada sujeta a TPO");
@@ -136,6 +169,10 @@ Deno.test("Canarias: la confirmación de alcance está conectada y se valida est
   assert(client.includes('canariasPropertyScopeConfirmed: $("house-premium-canarias-property-scope-confirmed")?.checked === true'), "El cliente debe enviar la confirmación de alcance.");
   assert(engine.includes("canariasPropertyScopeConfirmed=x.canariasPropertyScopeConfirmed===true"), "La Edge Function debe interpretar la confirmación como booleano estricto.");
   assert(engine.includes("if(!canariasPropertyScopeConfirmed)"), "La Edge Function debe bloquear operaciones fuera del alcance declarado.");
+  assert(html.includes('id="house-premium-canarias-la-palma-property"') && html.includes('id="house-premium-canarias-la-palma-affected-buyer"') && html.includes('id="house-premium-canarias-la-palma-zero-requirements"'), "Premium debe exponer las tres confirmaciones del tipo cero especial de La Palma.");
+  assert(client.includes("canariasLaPalmaProperty:") && client.includes("canariasLaPalmaAffectedBuyer:") && client.includes("canariasLaPalmaZeroRequirements:"), "El cliente debe enviar los flags especiales de La Palma.");
+  assert(engine.includes("canariasLaPalmaProperty=x.canariasLaPalmaProperty===true") && engine.includes("canariasLaPalmaZeroRequirements=x.canariasLaPalmaZeroRequirements===true"), "La Edge Function debe interpretar estrictamente las confirmaciones de La Palma.");
+  assert(freeBlock.includes('id="house-canarias-free-not-la-palma-affected"') && freeCalculator.includes('if(region==="canarias"&&$("house-canarias-free-not-la-palma-affected")?.checked!==true)'), "Free debe derivar a Premium los posibles supuestos del tipo cero de La Palma.");
 });
 
 Deno.test("Canarias: la calculadora gratuita exige pleno dominio de la participación y anejos incluidos", () => {
