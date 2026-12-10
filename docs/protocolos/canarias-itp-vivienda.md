@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.32 — estado final de rama y función remota verificados
+**Versión:** 1.33 — auditoría normativa y funcional de la rama; no integrada ni desplegada
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #257 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `76e9799e6d49a19a69de93257ae4d6ac64fc4e11`. CodeQL v4 #66 finalizó correctamente y subió el análisis SARIF. La revisión manual del panel de alertas, la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** Último commit de código `88826b1eb68f82e622f4879dab240d370f44f84d`: GitHub Actions #263 validó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas; CodeQL #72 completó el análisis y subió SARIF tras analizar 25 JS, 24 TS, 14 HTML y 10 workflows. La revisión manual del panel de alertas, la prueba real del endpoint Premium con cuenta autorizada y la aprobación/estrategia de integración del coordinador siguen pendientes. La función remota permanece en versión 200 sin módulo Canarias. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
