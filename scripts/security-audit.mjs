@@ -167,7 +167,7 @@ try {
     if (!modelo130Rules.includes(required)) fail("Modelo 130 tax-rules.ts: missing verified 2026 deduction rule " + required);
   }
   const modelo130Tests = read("supabase/functions/premium-modelo130-calculate/tests/tax-rules.test.ts");
-  for (const required of ["[1, 2, 3, 4]", "qualifying Ceuta/Melilla activity uses 15% Q1-Q3 and 10% Q4 2026", "capped at 3,000 euros"]) {
+  for (const required of ["[1, 2, 3, 4]", "qualifying Ceuta activity uses 15% Q1-Q3 and 10% Q4 2026", "capped at 3,000 euros"]) {
     if (!modelo130Tests.includes(required)) fail("Modelo 130 tax-rules tests: missing regression coverage " + required);
   }
   const modelo130Page = read("calculadora-130.html");
