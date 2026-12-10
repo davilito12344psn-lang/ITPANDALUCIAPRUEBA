@@ -2,7 +2,7 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.14 — alcance de plena propiedad y anejos confirmado en Premium; 40 pruebas
+**Versión:** 1.15 — alcance del derecho adquirido y anejos precisado; 40 pruebas
 **Fecha de revisión:** 10-12-2026  
 **Estado:** módulo autonómico y suite de 40 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
@@ -112,6 +112,8 @@ Bonificación del 100 % en supuestos tasados de transmisión de vivienda habitua
 - Operación entre particulares o intervención de empresario/promotor.
 - Precio pactado, valor de referencia catastral y demás datos relevantes para fijar la base imponible conforme al art. 10 TRLITPAJD.
 - Número de adquirentes, condición de persona física/jurídica y porcentaje de adquisición de cada uno.
+- Naturaleza del derecho adquirido: el flujo Premium de Canarias exige pleno dominio de la participación adquirida; usufructo y nuda propiedad se derivan a valoración separada.
+- Si se incluyen garajes o anejos en la base del tipo del 5 %, confirmar que se transmiten conjuntamente y están situados en el mismo edificio; los elementos independientes quedan fuera de este cálculo.
 - Si será vivienda habitual para cada adquirente y datos de ocupación.
 - Titularidad previa: pleno dominio, nuda propiedad o usufructo; y eventual transmisión en dos años.
 - Familia numerosa, discapacidad ≥65 %, familia monoparental, edad y supuesto de violencia de género cuando proceda.
@@ -406,10 +408,17 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 
 
 ### Confirmación del alcance jurídico de la adquisición Premium — 10/12/2026
-- Se incorpora una segunda confirmación expresa, no premarcada e independiente de la sujeción a TPO: la operación debe comprender la plena propiedad de una vivienda usada.
+- Se incorpora una segunda confirmación expresa, no premarcada e independiente de la sujeción a TPO: la participación adquirida debe corresponder al pleno dominio de la vivienda usada; esto permite adquisiciones de cuota indivisa en pleno dominio, pero deriva usufructos y nuda propiedad a cálculo separado.
 - Si se incluyen garajes o anejos en la base de la simulación, el usuario confirma que se transmiten conjuntamente y están situados en el mismo edificio, condición relevante para el límite de 200.000 € del artículo 31.
-- Se derivan a cálculo separado la nuda propiedad, el usufructo y los anejos independientes; el motor ya no los tratará como una compraventa ordinaria de plena propiedad.
+- Se derivan a cálculo separado la nuda propiedad, el usufructo y los anejos independientes; el motor ya no los tratará como una compraventa ordinaria de plena propiedad. La confirmación admite adquirir una cuota indivisa siempre que el derecho adquirido sobre esa cuota sea pleno dominio.
 - La validación se realiza en tres capas: formulario Canarias, payload del cliente y Edge Function, que exige el booleano literal `true`. El módulo fiscal independiente también falla de forma cerrada si no se confirma.
 - Se añaden dos pruebas Deno: bloqueo del supuesto fuera de alcance y comprobación de conexión estricta de la casilla.
 - Suite definida: **40 pruebas**; pendiente ejecución CI verificable sobre el último commit.
 - Commits: `de381a65e2f92c02533d143d789a8cd473bf377a`, `d9abbbad401953f7fc5562d353992bce163fe03e`, `4fb5cc79c0d88d4a8252d8968ff4e9ac6c430cef`, `d1c4f9f34511c4425cddb94e2c4329a9300acd27`, `bdd3f55a8e12715b118035db5cf70841a81a31b2`, `d6e58668f875c1e1eab81489db2e26bb2e28139e` y `08e7c67ffc59aab067202f75e4a1b984607ab0b7`.
+
+
+### Precisión de la confirmación de pleno dominio — 10/12/2026
+- Se aclara que la confirmación se refiere al derecho transmitido sobre la participación adquirida, no a que el comprador tenga que adquirir el 100 % del inmueble.
+- La adquisición de una cuota indivisa en pleno dominio sigue admitida; usufructo y nuda propiedad permanecen fuera del cálculo automático.
+- Se actualiza el texto del formulario, el error de validación del motor y la prueba estática correspondiente. La suite sigue en **40 pruebas**.
+- Commits: `d61f270df632a57e028032fb47a13c0d0bf947fd`, `0b942d4d09bb8df6d16d80c5d090056b99811e2e`, `b5a10cba2afb5aa66203aa60012a9de5765af48c` y `472b61d334ad7265cd1072b2e3099a68681f4465`.
