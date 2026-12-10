@@ -423,7 +423,7 @@ Los supuestos de no residentes, elementos internacionales, territorios forales y
 
 ## 27. Estado de integración y control de cambios
 
-En la última comparación con `main`, la rama de auditoría contiene 90 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
+En la última comparación con `main`, la rama de auditoría contiene 91 commits no presentes en `main` y está 42 commits por detrás. Los cambios exclusivos de `main` observados corresponden a otros módulos y trabajos paralelos; no se han incorporado automáticamente para evitar mezclar responsabilidades ni sobrescribir cambios de otros agentes. La configuración de `verify_jwt` de `premium-isd-calculate` coincide entre ambas referencias.
 
 Los cambios ISD de esta rama afectan a 11 archivos:
 - HTML y JavaScript del simulador.
@@ -433,3 +433,23 @@ Los cambios ISD de esta rama afectan a 11 archivos:
 - Esta adenda de auditoría.
 
 No se ha creado PR, no se ha hecho merge y no se ha desplegado ninguna función. La ejecución de GitHub Actions todavía no aparece asociada a los commits consultados. La integración con `main` queda pendiente de una reconciliación controlada cuando finalicen los cambios concurrentes.
+
+
+## 28. Corrección del importe de reducción hereditaria efectivamente aplicado
+
+**Hallazgo detectado en revisión de salida:** el motor limitaba la base liquidable a cero cuando la adquisición individual era inferior a la reducción máxima por parentesco, pero devolvía y mostraba el importe nominal completo de la reducción. Por ejemplo, una adquisición individual de 150.000 € en grupo II podía mostrar una reducción aplicada de 1.000.000 €, aunque el efecto sobre la base fuera solo de 150.000 €. La cuota resultante no se alteraba, pero el desglose era contablemente engañoso.
+
+**Corrección aplicada en la rama:**
+- El motor servidor calcula la reducción efectivamente aplicada como el menor importe entre la adquisición individual y la reducción estatutaria.
+- El simulador gratuito replica el mismo criterio.
+- Se rechaza una participación individual igual a cero; se mantiene el límite máximo del 100 %.
+- Se amplían las pruebas para cubrir adquisiciones por debajo y por encima del umbral de reducción y el rechazo de participación nula.
+
+**Commits:**
+- `ade537ee074f68878d69567727027da7e52307ce` — motor hereditario servidor.
+- `1870b765edd282c7f758360aa60a1671432a3c35` — pruebas de regresión.
+- `9d1b76368c7d16494ddded9c52640f4cefa303ac` — simulador gratuito.
+
+**Base normativa:** artículo 28 de la Ley 5/2021, de 20 de octubre, que fija la reducción por parentesco en 1.000.000 € para los grupos I y II y 10.000 € para el grupo III. La reducción aplicada no puede exceder de la adquisición individual sobre la que opera.
+
+**Verificación:** revisión de código y consistencia de los casos de prueba añadidos. No se afirma que la suite Deno ni GitHub Actions se hayan ejecutado. La integración completa y el despliegue siguen pendientes.
