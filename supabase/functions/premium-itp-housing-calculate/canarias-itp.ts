@@ -135,7 +135,7 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
     tax = mixedRate(0.05, share);
     reason = "Tipo canario del 5 % sobre la participación elegible (" +
       (share * 100).toLocaleString("es-ES") +
-      " %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitirla en escritura pública dentro de dos años (art. 31.1." +
+      " %) por vivienda habitual, base imponible de la adquisición ≤200.000 €, adquirente persona física y ausencia de otra vivienda o compromiso de transmitir en escritura pública todas las viviendas o derechos incompatibles dentro de dos años (art. 31.1." +
       (canariasAuction ? "f" : "a") +
       "). La parte no elegible tributa al tipo general del " +
       (generalRate * 100).toLocaleString("es-ES") + " %.";
