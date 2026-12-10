@@ -79,6 +79,7 @@ export interface InheritanceInput {
   insurance: bigint;
   householdReviewed: boolean;
   ownershipReviewed: boolean;
+  usufructReviewed: boolean;
   group: "I" | "II" | "III" | "IV";
 }
 
@@ -89,6 +90,9 @@ export interface InheritanceResult {
 }
 
 export function calculateInheritance(x: InheritanceInput): InheritanceResult {
+  if (!x.usufructReviewed) {
+    throw new Error("Confirma que la adquisición no incluye usufructo, nuda propiedad, derechos de uso o habitación ni consolidación de dominio. Estos supuestos requieren cálculo específico y quedan fuera del simulador.");
+  }
   if (!x.ownershipReviewed) {
     throw new Error("Confirma que los bienes introducidos son exclusivamente la parte que pertenecía al causante, una vez liquidado el régimen económico matrimonial y separada la titularidad de terceros.");
   }
