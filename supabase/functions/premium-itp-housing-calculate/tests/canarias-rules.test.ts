@@ -94,7 +94,7 @@ Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisito
 });
 
 Deno.test("Canarias: el servidor rechaza datos de edad y renta imposibles o contradictorios", () => {
-  assert(engine.includes('if(!Number.isInteger(age)||age<0||age>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
+  assert(engine.includes('if(!Number.isInteger(canariasBonusAge)||canariasBonusAge<0||canariasBonusAge>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
   assert(engine.includes("if(canariasNoHome&&canariasPriorHomeSold)"), "No debe aceptar declaraciones incompatibles sobre vivienda anterior.");
   assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La base general solo admite el marcador vacío -1 o importes no negativos.");
   assert(engine.includes('canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)'), "La base del ahorro solo admite el marcador vacío -1 o importes no negativos.");
@@ -145,7 +145,7 @@ Deno.test("Canarias: familia numerosa al 1 % y umbral con hijos adicionales", ()
   near(eligible.tax, 2500, "Familia numerosa con renta en el límite");
   const extraChildren = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasFamilyExtra: 2, canariasIncome: 82855 });
   near(extraChildren.tax, 2500, "Límite incrementado en 18.200 € por cada hijo adicional");
-  const above = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasIncome: 46455.01 });
+  const above = calculate({ base: 250000, profile: "family", canariasFamilyTitle: true, canariasIncome: 46455.01, canariasSavingsIncome: 0 });
   near(above.tax, 16250, "Un céntimo por encima del límite no aplica el 1 %");
 });
 
