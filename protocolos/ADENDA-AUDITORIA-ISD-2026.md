@@ -677,3 +677,10 @@ La casilla de entrega simultánea queda descrita para el supuesto correcto: otro
 
 GitHub Actions run 48487838622 completó correctamente: JavaScript sintáctico correcto, Edge Function tipada correctamente y **24 pruebas superadas, 0 fallidas**. Esta ejecución incorpora los ajustes de texto legal de las casillas de espontaneidad, escritura en plazo y entrega simultánea.
 
+
+
+## 42. Operaciones previas en la misma fecha
+
+Se adopta un criterio conservador para operaciones previas con la misma fecha natural que el devengo actual. Como la interfaz recoge fecha, pero no hora/minuto de entrega, no puede determinar con certeza el orden de dos operaciones realizadas el mismo día. Por ello, las operaciones con las mismas referencias y fecha igual al devengo se consideran potencialmente previas y bloquean el cálculo para revisión. Se rechazan únicamente las fechas posteriores.
+
+Se añade una prueba específica de coincidencia en el mismo día. La precisión temporal sigue siendo insuficiente para resolver la liquidación: el bloqueo evita asumir un orden que el formulario no puede demostrar.
