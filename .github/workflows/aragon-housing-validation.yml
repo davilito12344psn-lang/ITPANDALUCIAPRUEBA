@@ -1,4 +1,4 @@
-name: Aragón housing validation
+name: Regional housing validation
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - 'supabase/functions/premium-itp-housing-calculate/**'
       - 'calculadora-itp-viviendas.html'
+      - 'docs/ITP-VIVIENDA-ASTURIAS-NORMATIVA.md'
       - 'calculadora-itp-viviendas-server.js'
       - '.github/workflows/aragon-housing-validation.yml'
   pull_request:
@@ -21,7 +22,7 @@ permissions:
 
 jobs:
   aragon-housing:
-    name: Validate housing calculator guards
+    name: Validate regional housing calculator guards
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,3 +35,5 @@ jobs:
         run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Run Aragón guard regression tests
         run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/aragon-guards.test.ts
+      - name: Run Asturias Premium regression tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/asturias-rules.test.ts
