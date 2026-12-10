@@ -2,6 +2,7 @@ import {
   donationBonusEligible,
   calculateDonationForHabitualHomePurchase,
   calculateDonationOfHabitualHome,
+  calculateDonationForBusinessCreationExpansion,
 } from "./donation-rules.ts";
 
 const common = {
@@ -187,4 +188,41 @@ Deno.test("article 33 disability cap and aggregation across donor co-owners", ()
 Deno.test("donation habitual-home reductions reject dates before their effective period and negative values", () => {
   expect(calculateDonationForHabitualHomePurchase({...homePurchase,date:"2021-12-31"}).eligible,false,"pre-2022 purchase donation");
   expect(calculateDonationOfHabitualHome({...homeGift,donatedPropertyValueCents:-1n}).eligible,false,"negative property value");
+});
+
+
+const businessDonation = {
+  date:"2026-07-01",
+  donationCents:120000000n,
+  priorQualifiedBaseCents:0n,
+  donorRelationshipGroup:"II" as const,
+  amountAppliedExclusivelyToBusinessCents:120000000n,
+  businessManagementAndDirectionInAndalusia:true,
+  managementAndDirectionMaintainedForThreeYears:true,
+  businessEstablishedOrExpandedWithinSixMonths:true,
+  publicDeedExpresslyStatesExclusiveBusinessPurpose:true,
+  businessNotPrimarilyAssetManagement:true,
+};
+
+Deno.test("article 34 business creation or expansion donation requires all statutory conditions",()=>{
+  const result=calculateDonationForBusinessCreationExpansion(businessDonation);
+  expect(result.eligible,true,"qualifying business donation");
+  if(result.eligibleBaseCents!==100000000n||result.reductionCents!==99000000n) throw new Error("Article 34 1,000,000 EUR cap and 99% reduction were not applied.");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,donorRelationshipGroup:"IV"}).eligible,false,"donor outside groups I to III");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,amountAppliedExclusivelyToBusinessCents:119999999n}).eligible,false,"donation not fully applied");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessManagementAndDirectionInAndalusia:false}).eligible,false,"management outside Andalusia");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,managementAndDirectionMaintainedForThreeYears:false}).eligible,false,"management not maintained");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessEstablishedOrExpandedWithinSixMonths:false}).eligible,false,"business established after six months");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,publicDeedExpresslyStatesExclusiveBusinessPurpose:false}).eligible,false,"deed omits exclusive purpose");
+  expect(calculateDonationForBusinessCreationExpansion({...businessDonation,businessNotPrimarilyAssetManagement:false}).eligible,false,"asset-management entity");
+});
+
+Deno.test("article 34 business donation cap aggregates gifts from eligible donors",()=>{
+  const result=calculateDonationForBusinessCreationExpansion({
+    ...businessDonation,
+    donationCents:30000000n,
+    amountAppliedExclusivelyToBusinessCents:30000000n,
+    priorQualifiedBaseCents:85000000n,
+  });
+  if(result.eligibleBaseCents!==15000000n||result.reductionCents!==14850000n) throw new Error("Article 34 aggregate 1,000,000 EUR cap was not applied.");
 });
