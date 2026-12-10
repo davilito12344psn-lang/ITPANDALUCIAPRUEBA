@@ -794,3 +794,13 @@ test("Castilla-La Mancha 2025: escala autonómica y mínimo personal estatal coi
   assert.match(edge, /"Castilla-La Mancha":5550/);
   assert.match(basic, /"Castilla-La Mancha":5550/);
 });
+
+test("Castilla y León 2025: escala autonómica y mínimo personal estatal coinciden con AEAT", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const scale = String.raw`"Castilla y León":[[12450,.09],[20200,.12],[35200,.14],[53407.2,.185],[Infinity,.215]]`;
+  assert.ok(edge.includes(scale));
+  assert.ok(basic.includes(scale));
+  assert.match(edge, /"Castilla y León":5550/);
+  assert.match(basic, /"Castilla y León":5550/);
+});
