@@ -103,6 +103,9 @@ export function calculateCanariasHousingITP(x: CanariasHousingInput): CanariasHo
   if (use === "habitual" && profile === "singleParent" && canariasSingleParentTitle && !dependentIncomeOk) {
     reason += " No se aplica el 1 % de familia monoparental: falta acreditar la renta dentro del límite legal.";
   }
+  if (tax < base * generalRate) {
+    reason += " Si posteriormente se incumple un requisito del beneficio fiscal, debe presentarse la declaración correspondiente dentro de un mes desde el día siguiente al hecho determinante y una autoliquidación complementaria con los intereses de demora (art. 39).";
+  }
   if (use === "habitual" && canariasPriorHomeSold && !canariasNoHome) {
     reason += " Se ha declarado el compromiso de transmitir la vivienda anterior en escritura pública dentro de dos años desde el devengo. Si no se cumple, deberá regularizarse el beneficio fiscal con los intereses que procedan.";
   }
