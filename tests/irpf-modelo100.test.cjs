@@ -1249,3 +1249,26 @@ test("Asturias 2025: transporte público nominal en concejo de riesgo, casilla 0
   assert.equal(deduction(180, 35000.01, true), 0);
   assert.equal(deduction(180, 25000, false), 0);
 });
+
+
+test("Asturias 2025: emancipación de jóvenes, tope 1.000 €, renta y casilla 1849", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
+  assert.match(edge, /modelo100Boxes\["1849"\]=asturiasEmancipationDeduction/);
+  assert.match(edge, /asturiasEmancipationExpenses>0&&net>35000/);
+  assert.match(edge, /asturiasDeductionsTotal=round2\(asturiasCeliacDeduction\+asturiasVitalDeduction\+asturiasTransportDeduction\+asturiasEmancipationDeduction\)/);
+  assert.match(client, /asturiasEmancipationExpenses: num\("asturias-emancipation-expenses"\)/);
+  assert.match(client, /typeof result\.asturiasEmancipationDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-emancipation-expenses"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-emancipation-expenses"/);
+  assert.match(basic, /asturiasEmancipationDeduction=community==="Asturias"&&asturiasEmancipationEligible&&net<=35000\?round2\(Math\.min\(asturiasEmancipationExpenses,1000\)\):0/);
+  const deduction = (expenses, base, eligible) => eligible && base <= 35000 ? Math.min(expenses, 1000) : 0;
+  assert.equal(deduction(1400, 35000, true), 1000);
+  assert.equal(deduction(650, 35000, true), 650);
+  assert.equal(deduction(650, 35000.01, true), 0);
+  assert.equal(deduction(650, 20000, false), 0);
+});
