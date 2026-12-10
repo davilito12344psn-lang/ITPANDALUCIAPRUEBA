@@ -22,6 +22,9 @@ Esta ficha documenta los criterios normativos que debe aplicar el simulador Prem
    https://www.asturias.es/documents/4911212/4919217/Extracto%2BConsulta%2B8-2026.pdf/db9f4d4a-2d0f-045e-d382-a77e4f7909bf#page=4
 7. **Ley del Principado de Asturias 5/2025, de Presupuestos Generales para 2026**, artículos 39.18 a 39.20: modifica el artículo 32 bis para incluir concejos en riesgo o crisis demográfica conforme al Decreto 83/2025 y suprime el apartado 4; deroga el artículo 31. Entrada en vigor general: 1 de enero de 2026:
    https://www.boe.es/buscar/doc.php?id=BOE-A-2026-2888
+8. **Ley Orgánica 1/2004, artículo 23**, acreditación de la condición de víctima de violencia de género: sentencia, orden de protección u otra medida cautelar, informe del Ministerio Fiscal, servicios sociales/especializados/de acogida o título previsto en la normativa sectorial. En Asturias, la relación oficial incluye el Instituto Asturiano de la Mujer y los Centros Asesores de la Mujer:
+   https://www.boe.es/buscar/act.php?id=BOE-A-2004-21760
+   https://www.boe.es/boe/dias/2025/05/19/pdfs/BOE-A-2025-9910.pdf#page=6
 
 ## Reglas que deben reflejarse en el motor
 
