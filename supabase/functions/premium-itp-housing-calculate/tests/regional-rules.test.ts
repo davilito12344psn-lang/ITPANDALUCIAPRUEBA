@@ -100,8 +100,8 @@ Deno.test("Baleares: bonificación del 100 % exige todos los requisitos, incluid
   assert(engine.includes("balearicResident&&balearicNoHome"), "Debe comprobar residencia previa y ausencia de otra vivienda.");
   assert(engine.includes("balearicIncome<=(balearicJoint?84480:52800)"), "Debe comprobar el límite de base imponible IRPF.");
   assert(engine.includes("balearicMortgageOk&&balearicAllBuyers"), "Debe comprobar préstamo suficiente y requisitos de todos los adquirentes incluidos.");
-  assert(engine.includes("const mortgageReferenceBase=referenceValue>0?Math.max(totalPropertyValue,declaredFullPropertyPrice):appraisalValue;"),
-    "El umbral hipotecario debe usar el valor total de referencia/precio, o la tasación si no hay referencia.");
+  assert(engine.includes("const balearicMortgageOk=appraisalValue>0&&balearicMortgage+0.01>=appraisalValue*.60;"),
+    "La bonificación del 100 % exige un préstamo con garantía hipotecaria de al menos el 60 % del valor de tasación.");
   assert(engine.includes("balearicAge=age>0&&age<30"), "El colectivo joven de la bonificación del 100 % es menor de 30 años.");
 });
 
@@ -134,6 +134,7 @@ Deno.test("Baleares: el selector exige una isla válida y no asigna Mallorca por
 
 Deno.test("La interfaz balear envía importes en euros y el valor fiscal total del inmueble", () => {
   assert(html.includes("importe del préstamo con garantía hipotecaria (€)"), "El préstamo debe pedirse en euros, no como porcentaje difícil de interpretar.");
+  assert(html.includes("60 % del valor de tasación de la vivienda"), "La ayuda debe identificar la tasación como base del umbral hipotecario balear.");
   assert(html.includes("Valor fiscal total del 100 % del inmueble (€)"), "Debe distinguirse el valor íntegro del inmueble de la participación adquirida.");
   assert(client.includes('balearicMortgage: parseEuro'), "El importe hipotecario debe enviarse como cantidad monetaria.");
   assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
