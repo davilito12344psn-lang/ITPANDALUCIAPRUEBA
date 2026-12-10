@@ -9,7 +9,7 @@ function init(){
  plan.addEventListener("change",refresh);period.addEventListener("change",refresh);refresh();
  document.querySelectorAll(".plan-select").forEach(button=>button.addEventListener("click",()=>{plan.value=button.dataset.plan;period.value="monthly";refresh();document.getElementById("solicitud").scrollIntoView({behavior:"smooth",block:"start"});}));
  form.addEventListener("submit",async event=>{
-  event.preventDefault();status.className="request-status";status.textContent="";
+  event.preventDefault();status.className="status";status.textContent="";
   if(!form.reportValidity())return;
   const data=new FormData(form);const payload={plan:String(data.get("plan")),period:String(data.get("period")),fullName:String(data.get("fullName")||"").trim(),username:String(data.get("username")||"").trim(),email:String(data.get("email")||"").trim(),phone:String(data.get("phone")||"").trim(),message:String(data.get("message")||"").trim(),privacyAccepted:data.get("privacyAccepted")==="on",website:String(data.get("website")||"")};
   submit.disabled=true;submit.textContent="Enviando solicitud…";
@@ -17,10 +17,10 @@ function init(){
    const response=await fetch("https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/plan-requests-submit",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_FPdaQJWvAYb44BH5k3qYTg_8vBysciL"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.error||"No se pudo enviar la solicitud.");
-   status.className="request-status success";
+   status.className="status success";
    status.textContent=result.emailSent?"Solicitud registrada y notificación enviada al equipo. Recibirás respuesta en tu correo.":"Solicitud registrada correctamente. La notificación por correo está pendiente de configuración; el propietario puede consultar la solicitud en su panel.";
    form.reset();plan.value=payload.plan;period.value=payload.period;refresh();
-  }catch(error){status.className="request-status error";status.textContent=error.message||"No se pudo enviar la solicitud. Inténtalo más tarde.";}
+  }catch(error){status.className="status error";status.textContent=error.message||"No se pudo enviar la solicitud. Inténtalo más tarde.";}
   finally{submit.disabled=false;submit.textContent="Enviar solicitud";}
  });
 }
