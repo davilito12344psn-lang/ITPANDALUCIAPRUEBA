@@ -652,3 +652,15 @@ La revisión de interfaz ha detectado que el botón de reinicio debía incorpora
 - asignar referencias secuenciales por defecto al añadir herederos, manteniendo validación de unicidad.
 
 La referencia autogenerada es una ayuda de captura, no una identidad verificada. El usuario debe mantener la misma referencia para la misma persona en el historial y en la operación actual.
+
+
+### Verificación de la implementación del historial (run 67)
+
+GitHub Actions run 48487677522 finalizó correctamente:
+- node --check sucesiones-donaciones.js: correcto.
+- deno check de la Edge Function Premium: correcto.
+- 24 pruebas superadas, 0 fallidas, incluidas 8 pruebas del historial estructurado.
+
+La revisión del reinicio de la interfaz añadió la limpieza de operaciones previas y referencias actuales. Las referencias automáticas de herederos buscan el siguiente identificador libre para evitar duplicados al eliminar y volver a añadir filas. Se exige que la referencia del causante sea distinta de las referencias de los herederos tanto en cliente como en servidor.
+
+**Límite:** no se ha ejecutado una prueba real de navegador/DOM ni una integración autenticada contra Supabase. No se ha desplegado ni fusionado.
