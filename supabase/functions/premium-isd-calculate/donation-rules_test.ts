@@ -20,7 +20,7 @@ function expect(value: boolean, expected: boolean, label: string) {
 
 Deno.test("pre-2026 cash gifts require public deed within one month and origin", () => {
   expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true}), false, "no deed");
-  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true}), true, "timely deed and origin");
+  expect(donationBonusEligible({...common,date:"2025-12-31",giftCash:true,publicDeed:true,giftDeedTimely:true,fundsOrigin:true,voluntary:false}), true, "pre-2026 has no spontaneity requirement");
 });
 
 Deno.test("pre-2026 non-cash gifts require public deed and simultaneous delivery regardless of 5000 EUR", () => {
@@ -53,5 +53,6 @@ Deno.test("deferred instalments and conflicting asset categories are blocked", (
 });
 
 Deno.test("non-spontaneous donation is never bonified", () => {
-  expect(donationBonusEligible({...common,voluntary:false}), false, "not spontaneous");
+  expect(donationBonusEligible({...common,voluntary:false}), false, "2026 not spontaneous");
+  expect(donationBonusEligible({...common,date:"2025-12-31",base:100000n,publicDeed:true,giftDeliverySimultaneous:true,voluntary:false}), true, "pre-2026 no spontaneity requirement");
 });
