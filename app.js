@@ -26,7 +26,8 @@ async function recordSiteActivity(eventType, payload = {}) {
         targetUrl: payload.targetUrl || null
       }),
       cache: "no-store",
-      credentials: "omit"
+      credentials: "omit",
+      keepalive: true
     });
   } catch (_) {
     // La auditoría nunca debe interrumpir la navegación o una operación del usuario.
