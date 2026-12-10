@@ -225,7 +225,11 @@
       const label=$("house-scope-label");if(label)label.textContent=(regions.find(x=>x[0]===region.value)?.[1]||"Territorio")+" · tarifas generales 2026";
       const result=$("house-free-result");if(result)result.hidden=true;
     };
-    region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);sync();
+    region.addEventListener("change",sync);profile.addEventListener("change",sync);province?.addEventListener("change",sync);$("house-type")?.addEventListener("change",sync);
+    for(const id of ["m600-price","m600-reference","house-use","house-free-full-ownership"]) {
+      const field=$(id); field?.addEventListener("input",()=>{const result=$("house-free-result");if(result)result.hidden=true;}); field?.addEventListener("change",()=>{const result=$("house-free-result");if(result)result.hidden=true;});
+    }
+    sync();
     const button=$("house-free-calc");
     button?.addEventListener("click",e=>{
       e.preventDefault();e.stopImmediatePropagation();
@@ -237,7 +241,7 @@
         if(note)note.textContent="Estimación básica para una compra del 100 % de la vivienda. No comprueba automáticamente beneficios personales, familiares, rurales ni supuestos especiales. La fecha usada es "+r.date+". Consulta la norma oficial y revisa el simulador avanzado si crees que puedes tener derecho a una reducción.";
         const source=$("house-free-source");if(source)source.href=r.sourceUrl;
         $("house-free-result").hidden=false;
-      }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;}
+      }catch(err){$("house-free-result").hidden=false;$("house-free-total").textContent="No calculado";$("house-free-detail").textContent=err.message;const note=$("house-free-note");if(note)note.textContent="";}
     },true);
     $("house-clear")?.addEventListener("click",()=>{if(region)region.value="andalucia";if(province)province.value="";if($("house-free-full-ownership"))$("house-free-full-ownership").checked=true;if($("m600-price"))$("m600-price").value="";if($("m600-reference"))$("m600-reference").value="";if($("house-use"))$("house-use").value="habitual";if($("house-base"))$("house-base").value="";if(area)area.value="";if($("house-type"))$("house-type").value="";if($("house-plot"))$("house-plot").value="";if($("house-homes-count"))$("house-homes-count").value="";if($("house-foral-general-declaration"))$("house-foral-general-declaration").checked=false;if($("house-asturias-free-age"))$("house-asturias-free-age").value="";if($("house-andalucia-free-age"))$("house-andalucia-free-age").value="";if($("house-andalucia-eligible-share-free"))$("house-andalucia-eligible-share-free").value="100";for(const id of ["house-andalucia-family-disability","house-andalucia-family-title-free","house-andalucia-married-free","house-andalucia-storm-replacement-free","house-asturias-free-occupation","house-asturias-free-all-buyers","house-asturias-free-family-title","house-asturias-free-single-parent","house-asturias-free-vawg","house-asturias-free-rural","house-canarias-free-all-buyers","house-canarias-free-no-home"])if($(id))$(id).checked=false;if($("house-no-other-home"))$("house-no-other-home").checked=false;if($("house-deed-declaration"))$("house-deed-declaration").checked=false;sync();});
     window.ITPRFHouseTerritory={calculate,regions};
