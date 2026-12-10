@@ -47,7 +47,15 @@ function hashFiles(paths) {
 function isAppSource(path) {
   if (path.startsWith(".github/") || path.startsWith("scripts/") || path.startsWith("versions/") ||
       path.startsWith("supabase/") || path.startsWith("docs/")) return false;
-  return /\.(?:html|css|m?js|json|svg|webmanifest|png|jpe?g|webp|avif|woff2?)$/i.test(path);
+  return /\.(?:html|css|m?js|ts|json|svg|webmanifest|png|jpe?g|webp|avif|woff2?)$/i.test(path);
+}
+
+export function isDatabaseMigration(path) {
+  return path.startsWith("supabase/migrations/") && path.endsWith(".sql");
+}
+
+export function isPlatformConfig(path) {
+  return path === "supabase/config.toml";
 }
 
 function selfTest() {
@@ -63,9 +71,14 @@ function selfTest() {
   assert.equal(isBaselineRecovery({ version: "0.0.0", source_path: null }), true);
   assert.equal(isBaselineRecovery({ version: "0.0.0", source_path: "supabase/functions/x/index.ts" }), false);
   assert.equal(isAppSource("index.html"), true);
+  assert.equal(isAppSource("helper.ts"), true);
   assert.equal(isAppSource("versions/manifest.json"), false);
   assert.equal(isAppSource("supabase/functions/example/index.ts"), false);
-  console.log("Automatic versioning self-test: 14 checks passed.");
+  assert.equal(isDatabaseMigration("supabase/migrations/001_schema.sql"), true);
+  assert.equal(isDatabaseMigration("supabase/functions/example/index.ts"), false);
+  assert.equal(isPlatformConfig("supabase/config.toml"), true);
+  assert.equal(isPlatformConfig("supabase/functions/example/index.ts"), false);
+  console.log("Automatic versioning self-test: 18 checks passed.");
 }
 
 function main() {
@@ -89,7 +102,9 @@ function main() {
     if (match) changedEngines.add(match[1]);
   }
   const appChanged = changed.some(isAppSource);
-  if (!changedEngines.size && !appChanged) {
+  const databaseChanged = changed.some(isDatabaseMigration);
+  const platformChanged = changed.some(isPlatformConfig);
+  if (!changedEngines.size && !appChanged && !databaseChanged && !platformChanged) {
     console.log("No application or engine source changes detected. Versions remain unchanged.");
     return;
   }
@@ -120,6 +135,30 @@ function main() {
     previous.updated_at = timestamp;
     manifest.engines[key] = previous;
     console.log(key + ": " + previous.version + " (release #" + previous.release_number + ", " + (recoveredBaseline ? "source baseline recovered" : increment) + ")");
+  }
+
+  if (platformChanged) {
+    const previous = manifest.platform || { version: "0.0.0", release_number: 0, status: "inventory_pending" };
+    previous.version = bumpSemver(previous.version || "0.0.0", increment);
+    previous.release_number = Number(previous.release_number || 0) + 1;
+    previous.source_commit = head;
+    previous.artifact_sha256 = hashFiles(["supabase/config.toml"]);
+    previous.updated_at = timestamp;
+    previous.last_change = increment;
+    manifest.platform = previous;
+    console.log("PLATFORM: " + previous.version + " (release #" + previous.release_number + ", " + increment + ")");
+  }
+
+  if (databaseChanged) {
+    const previous = manifest.database || { version: "0.0.0", release_number: 0, status: "inventory_pending" };
+    previous.version = bumpSemver(previous.version || "0.0.0", increment);
+    previous.release_number = Number(previous.release_number || 0) + 1;
+    previous.source_commit = head;
+    previous.artifact_sha256 = hashFiles(runGit(["ls-tree", "-r", "--name-only", "HEAD", "--", "supabase/migrations"]).split("\n").filter((path) => path.endsWith(".sql")));
+    previous.updated_at = timestamp;
+    previous.last_change = increment;
+    manifest.database = previous;
+    console.log("DATABASE: " + previous.version + " (release #" + previous.release_number + ", " + increment + ")");
   }
 
   if (appChanged) {
