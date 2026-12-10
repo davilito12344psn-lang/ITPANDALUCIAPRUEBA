@@ -38,12 +38,18 @@ Deno.test("Asturias: vivienda protegida del artículo 27 tiene tipo específico 
   assert(source.includes("No se aplica el tipo del 3 % del artículo 27"));
 });
 
-Deno.test("Asturias: zona rural del artículo 32 bis no se confunde con el Decreto 83/2025", () => {
-  const guard = source.split("\n").find(line => line.includes('asturiasRuralListed)throw'));
-  assert(guard, "Debe existir una guarda para evitar aplicar automáticamente un beneficio rural no verificado.");
-  assertMatch(guard, /20\.000 habitantes/);
-  assertMatch(guard, /10 % desde 2000/);
-  assertMatch(guard, /no debe sustituirse por las categorías del Decreto 83\/2025/, "La clasificación demográfica del Decreto 83/2025 no sustituye al criterio fiscal expreso del artículo 32 bis.4.");
+Deno.test("Asturias: zona rural se valida contra los 53 concejos en riesgo o crisis del Decreto 83/2025", () => {
+  const match = source.match(/const ASTURIAS_RURAL_2026=new Set\(\[([\s\S]*?)\]\.map\(normalizeMunicipality\)\);/);
+  assert(match, "Debe existir la lista municipal oficial vigente para 2026.");
+  const names = [...match[1].matchAll(/"([^"]+)"/g)].map(item => item[1]);
+  assertEquals(names.length, 53);
+  assert(names.includes("Allande"));
+  assert(names.includes("Bimenes"));
+  assert(names.includes("Yernes y Tameza"));
+  assert(source.includes('asturiasMunicipality=String(x.asturiasMunicipality??"")'));
+  assert(source.includes("ASTURIAS_RURAL_2026.has(normalizeMunicipality(asturiasMunicipality))"));
+  assert(source.includes("perfil rural") || source.includes("concejo"));
+  assert(!source.includes("población de hasta 20.000 habitantes"));
 });
 
 Deno.test("Asturias: el tipo reducido controla los anexos del artículo 32 bis", () => {
