@@ -207,3 +207,7 @@ Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por arrendamiento de viv
 La cumplimentación oficial prevé tanto el NIF/NIE del arrendador (casilla 1155) como una marca específica (casilla 1156) cuando se consigna un identificador fiscal de otro país. La captura se ha ampliado en Básica y Premium para distinguir este supuesto, permitir identificadores extranjeros de hasta 30 caracteres y trasladar la marca 1156 al resultado Premium. Se mantiene la validación de nueve caracteres para un NIF español. El importe pagado se refleja en 1159 y la deducción en 1170.
 
 Fuente: AEAT, modelo 100, información adicional del arrendamiento por dación en pago (Anexo B.12): https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_11-arrendamiento-vivienda-habitual-vinculado.html
+
+### Pruebas automatizadas
+
+El flujo CI `.github/workflows/irpf-modelo100-tests.yml` ejecuta la suite con Node 22 en cada actualización de esta rama. Última ejecución comprobada: **32 pruebas superadas, 0 fallos**. Incluye regresiones de las cuatro deducciones aragonesas, los datos auxiliares del Anexo B.11/B.12 y la identificación fiscal extranjera del arrendador.
