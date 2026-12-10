@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.27 — CI #249 verde: 44 pruebas superadas con regla individual de todos los compradores
+**Versión:** 1.28 — workflows migrados a CodeQL v4 y Node 24; 44 pruebas
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #249 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `1ac799a77e0f002b2039bb87cd8b760d6d2c14f9`. CodeQL #59 está en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #250 comprobó TypeScript y ejecutó las 44 pruebas con 44 superadas y 0 fallidas en el commit `9c0a36c726673d6f35b6ee5f0873bad76dca2469`. CodeQL v4 #60 está en curso. Se añadió después una aserción estática para fijar las versiones de las acciones, pendiente de nueva ejecución de pruebas. La validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -527,3 +527,13 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48508668335
 - Se valida la regla de que Free solo aplica el 5 % si **todos** los adquirentes cumplen individualmente la condición de titularidad; los casos mixtos se derivan a Premium.
 - CodeQL run **#59** está en curso sobre el mismo commit.
+
+
+### Actualización de GitHub Actions a runtimes vigentes — 10/12/2026
+- Los logs de CodeQL v3 mostraban la advertencia de deprecación prevista para diciembre de 2026 y de ejecución forzada sobre Node.js 24.
+- Se actualiza el workflow canario de análisis a `github/codeql-action/init@v4` y `analyze@v4`, y ambos workflows canarios usan `actions/checkout@v7`.
+- Fuente oficial: https://github.blog/changelog/2025-10-28-upcoming-deprecation-of-codeql-action-v3/ (GitHub anuncia CodeQL Action v4 y la deprecación de v3 en diciembre de 2026).
+- Referencia oficial de checkout: https://github.com/actions/checkout (v7).
+- GitHub Actions run **#250**: TypeScript correcto y **44 pruebas superadas, 0 fallidas** en el commit `9c0a36c726673d6f35b6ee5f0873bad76dca2469`.
+- CodeQL run **#60** está analizando con v4; pendiente su conclusión.
+- Se añade una aserción estática para evitar volver a v3/checkout v4; requiere ejecución CI posterior.
