@@ -236,8 +236,8 @@ Deno.test("Valencia deriva a revisión los vehículos históricos por la regla d
 
 Deno.test("Valencia mantiene estrictos los umbrales de 5, 12 años y 20.000 euros", () => {
   const branch = engine.slice(engine.indexOf('} else if (region === "comunitat-valenciana")'), engine.indexOf('if (region === "pais-vasco")'));
-  assert(branch.includes('!isOlderThanYears(registration, purchase, 5) && (engineCc > 2000 || base >= 20000)'),
-    "El tipo del 8 % debe alcanzar vehículos de hasta cinco años con más de 2.000 cc o base desde 20.000 €.");
+  assert(branch.includes('if (base >= 20000 || (ageAtMostFiveYears && engineCc > 2000))'),
+    "El umbral de 20.000 € opera sin límite de antigüedad; el de cilindrada superior a 2.000 cc exige hasta cinco años.");
   assert(branch.includes("isOlderThanYears(registration!, purchase, 12)"),
     "La cuota de más de doce años debe reservarse a antigüedad estrictamente superior a doce años.");
 });
