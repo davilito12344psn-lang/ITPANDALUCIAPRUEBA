@@ -249,7 +249,7 @@ Deno.serve(async (req: Request) => {
     const foralLegal: Record<string, {basis:string; url:string; name:string}> = {
       "alava":{basis:"Norma Foral 11/2003, art. 43 y FAQ oficial de Hacienda de Álava (tipo 4 % para vehículos usados)",url:"https://web.araba.eus/es/hacienda/impuestos/preguntas-frecuentes-impuesto-transmisiones-y-actos-juridicos-documentados",name:"Álava"},
       "bizkaia":{basis:"Norma Foral 1/2011, art. 13.d (tipo general 4 % para bienes muebles)",url:"https://www.bizkaia.eus/documents/880307/15187815/ca_1_2011.pdf",name:"Bizkaia"},
-      "gipuzkoa":{basis:"Norma Foral 18/1987, art. 11.1.d (tipo general 4 % para bienes muebles)",url:"https://www.gipuzkoa.eus/documents/2456431/2854433/NF%2B18-1987%2B%282023-1%29.pdf",name:"Gipuzkoa"}
+      "gipuzkoa":{basis:"Norma Foral 18/1987, art. 11.1.d (tipo general 4 % para bienes muebles)",url:"https://www.gipuzkoa.eus/documents/2456431/14760869/620%2BTrasmisi%C3%B3n%2Bveh%C3%ADculos.pdf/233bf0e3-c1bd-89a9-6672-8ab0a10cfafc",name:"Gipuzkoa"}
     };
     const legalInfo = region === "pais-vasco" ? foralLegal[foralTerritory] : legal[region];
     let legalBasis = legalInfo.basis;
