@@ -416,13 +416,15 @@ if (import.meta.main) Deno.serve(async(req:Request)=>{
  const {data:userResult,error:authError}=await supabase.auth.getUser(auth.slice(7));if(authError||!userResult.user)return reply({error:"Invalid session"},401);
  const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
  if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
- const premiumActive=profile.nivel==="premium";
  let adminAllowed=false;
  if(profile.es_admin===true){
   const {data:assurance,error:assuranceError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
   adminAllowed=!assuranceError&&assurance?.currentLevel==="aal2";
+  if(!adminAllowed)return reply({error:"Administrator access requires verified MFA",mfa_required:true},403);
  }
- if(!premiumActive&&!adminAllowed)return reply({error:profile.es_admin===true?"Administrator access requires verified MFA":"Premium subscription required"},403);
+ const { data: moduleAllowed, error: moduleAccessError } = await supabase.rpc("puede_usar_modulo", { p_module_key: "itp_vivienda" });
+  if (moduleAccessError) return reply({ error: "Module authorization unavailable", code: "ACCESS_CHECK_FAILED" }, 503);
+  if (moduleAllowed !== true) return reply({ error: "This module requires an active plan or a verified one-time purchase.", code: "MODULE_ACCESS_REQUIRED", module: "itp_vivienda" }, 403);
  let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
  try{return reply(calc(x));}catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
 });
