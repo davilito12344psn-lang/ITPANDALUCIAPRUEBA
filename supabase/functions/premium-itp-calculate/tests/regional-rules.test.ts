@@ -372,3 +372,23 @@ Deno.test("Álava, Bizkaia y Gipuzkoa mantienen el 4 % general y la excepción v
     "La excepción de Bizkaia exige revendedor, fin de vida útil y afectación económica.");
   assert(branch.includes("buyerCannotApplyREBU"), "La regla debe comprobar además la imposibilidad de aplicar REBU.");
 });
+
+ 
+Deno.test("Exención provisional de revendedores exige destino real de reventa y plazo de un año", () => {
+  assert(engine.includes("const buyerForResale = input.buyerForResale === true"),
+    "El motor debe recibir una confirmación expresa del destino de reventa.");
+  assert(engine.includes("buyerForResale && (!buyerRevender || endOfLife || vehicleClass === \"otro\")"),
+    "La exención debe rechazar contradicciones, achatarramiento y clases no identificadas.");
+  assert(engine.includes('!filingExempt && buyerRevender && buyerForResale && !endOfLife'),
+    "La exención solo se aplica a revendedores habituales que compran para revender.");
+  assert(engine.includes('ruleId = "USED-VEHICLE-RESELLER-RESALE-1Y"'),
+    "Debe quedar identificado el beneficio fiscal provisional.");
+  assert(engine.includes("dentro del año siguiente a la adquisición"),
+    "Debe advertirse del plazo de un año para acreditar la reventa.");
+  assert(engine.includes("art. 69.Uno.B.18") && engine.includes("art. 58.B.21")
+    && engine.includes("art. 41.I.B.19") && engine.includes("art. 35.I.B.17")
+    && engine.includes("art. 45.I.B.17"),
+    "Deben documentarse las bases legales estatal, forales y navarra.");
+  assert(engine.includes("resaleDeadlineDays:365"),
+    "La respuesta debe identificar el plazo de 365 días.");
+});
