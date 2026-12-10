@@ -136,7 +136,7 @@ Deno.test("inheritance allocation assigns every cent exactly once across fractio
 
 Deno.test("Andalusian disability reductions are individual, additive to kinship and capped at acquisition",()=>{
   const result=calculateInheritanceDistribution({
-    assets:n(2000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
+    assets:n(8000000,"assets"),household:0n,added:0n,charges:0n,debts:0n,expenses:0n,exemptions:0n,legacies:0n,insurance:0n,householdReviewed:true,ownershipReviewed:true,usufructReviewed:true,
     beneficiaries:[
       {name:"Grupo II 33%",group:"II",share:n(25,"share",100),disabilityGrade:33,disabilityEvidenceReviewed:true},
       {name:"Grupo III 65%",group:"III",share:n(25,"share",100),disabilityGrade:65,disabilityEvidenceReviewed:true},
