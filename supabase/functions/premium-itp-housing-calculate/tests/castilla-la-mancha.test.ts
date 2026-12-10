@@ -1,4 +1,4 @@
-import { CLM_RURAL_CATALOGUE_FEATURE_COUNT, CLM_RURAL_CATALOGUE_VERSION, resolveClmRuralRate } from "../clm-rural-itp.ts";
+import { CLM_RURAL_CATALOGUE_FEATURE_COUNT, CLM_RURAL_CATALOGUE_RATE_COUNTS, CLM_RURAL_CATALOGUE_VERSION, resolveClmRuralRate } from "../clm-rural-itp.ts";
 
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
@@ -49,6 +49,8 @@ Deno.test("CLM: la zona se resuelve en servidor con el campo oficial F10", () =>
 
 Deno.test("CLM: el catálogo oficial cubre las 919 entidades y conserva los núcleos diferenciados", () => {
   assert(CLM_RURAL_CATALOGUE_FEATURE_COUNT === 919, "El catálogo extraído debe conservar las 919 entidades de la capa.");
+  assert(CLM_RURAL_CATALOGUE_RATE_COUNTS.rate3 === 523 && CLM_RURAL_CATALOGUE_RATE_COUNTS.rate4 === 173 && CLM_RURAL_CATALOGUE_RATE_COUNTS.rate5 === 25, "Los tipos F10 deben conservar el reparto oficial 3/4/5 %.");
+  assert(CLM_RURAL_CATALOGUE_RATE_COUNTS.noRuralRate === 196 && CLM_RURAL_CATALOGUE_RATE_COUNTS.localityBreakdowns === 2, "Los registros sin tipo y los dos municipios con núcleos diferenciados no deben perderse.");
   assert(/^\d{4}-\d{2}-\d{2}$/.test(CLM_RURAL_CATALOGUE_VERSION), "El catálogo debe tener una versión fechada.");
   assert(resolveClmRuralRate("CUENCA", "Reíllo").rate === 3, "Reíllo debe resolver el 3 % rural F10.");
   assert(resolveClmRuralRate("CUENCA", "Rozalén del Monte").rate === 4, "Rozalén del Monte debe resolver el 4 % rural F10.");
