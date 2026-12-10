@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
         admin.from("perfiles").select("id,es_admin,nivel,rango").in("id", ids),
         admin.from("owner_registry").select("user_id").in("user_id", ids),
         admin.from("admin_user_suspensions").select("user_id,suspension_type,reason,ends_at,created_at").in("user_id", ids).is("lifted_at", null),
-        admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at").in("user_id", ids).eq("status", "active").lte("starts_at", new Date().toISOString()),
+        admin.from("user_subscriptions").select("user_id,plan_code,status,billing_period,starts_at,ends_at").in("user_id", ids).eq("status", "active"),
         admin.from("business_accounts").select("id,owner_user_id,plan_code,account_type,legal_name,status").in("owner_user_id", ids).eq("status", "active"),
         admin.from("business_members").select("user_id,business_id,member_role,status").in("user_id", ids).eq("status", "active"),
       ]);
@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
       const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
       const ownerSet = new Set((owners ?? []).map((o) => o.user_id));
       const sMap = new Map((suspensions ?? []).map((s) => [s.user_id, s]));
-      const subscriptionMap = new Map((subscriptions ?? []).filter((s) => !s.ends_at || new Date(s.ends_at).getTime() > Date.now()).map((s) => [s.user_id, s]));
+      const subscriptionMap = new Map((subscriptions ?? []).filter((s) => (!s.starts_at || new Date(s.starts_at).getTime() <= Date.now()) && (!s.ends_at || new Date(s.ends_at).getTime() > Date.now())).map((s) => [s.user_id, s]));
       const businessMap = new Map((ownedBusinesses ?? []).map((b) => [b.owner_user_id, b]));
       const memberBusinessMap = new Map((memberships ?? []).map((m) => [m.user_id, memberBusinesses?.find((b) => b.id === m.business_id)]).filter((entry) => entry[1]));
       return json({ success: true, users: users.map((u) => {
