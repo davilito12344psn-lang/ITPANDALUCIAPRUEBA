@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 function response(body: unknown, status = 200, origin = SITE_ORIGIN) {
   return new Response(JSON.stringify(body), {
@@ -37,7 +38,7 @@ Deno.serve(async (req: Request) => {
     },
   });
   if (req.method !== "GET") return response({ error: "Method not allowed" }, 405);
-  if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY) return response({ error: "Backend configuration unavailable" }, 503);
+  if (!SUPABASE_URL || !SUPABASE_PUBLIC_KEY || !SUPABASE_SERVICE_KEY) return response({ error: "Backend configuration unavailable" }, 503);
   const authorization = req.headers.get("authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) return response({ error: "Authentication required" }, 401);
 
@@ -57,16 +58,32 @@ Deno.serve(async (req: Request) => {
     .maybeSingle();
 
   if (profileError || !profile) return response({ error: "Entitlement unavailable" }, 403);
+  const service = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { data: owner, error: ownerError } = await service.from("owner_registry")
+    .select("user_id").eq("user_id", userResult.user.id).maybeSingle();
+  if (ownerError) return response({ error: "Administrative entitlement unavailable" }, 503);
+  const isCreator = !!owner;
+  const isAdminAccount = isCreator || profile.es_admin === true;
   let adminMfaVerified = false;
-  if (profile.es_admin === true) {
+  if (isAdminAccount) {
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(authorization.slice(7));
     adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
   }
+  const { data: suspensions, error: suspensionError } = await service.from("admin_user_suspensions")
+    .select("suspension_type,ends_at").eq("user_id", userResult.user.id).is("lifted_at", null);
+  if (suspensionError) return response({ error: "Account status unavailable" }, 503);
+  const suspended = (suspensions ?? []).some((s) =>
+    s.suspension_type === "permanent" || (s.ends_at && new Date(s.ends_at).getTime() > Date.now())
+  );
   return response({
     authenticated: true,
     user_id: userResult.user.id,
-    premium: profile.nivel === "premium",
-    admin: profile.es_admin === true && adminMfaVerified,
-    admin_mfa_required: profile.es_admin === true && !adminMfaVerified,
+    premium: profile.nivel === "premium" && !suspended,
+    admin: isAdminAccount && adminMfaVerified && !suspended,
+    creator: isCreator,
+    suspended,
+    admin_mfa_required: isAdminAccount && !adminMfaVerified && !suspended,
   });
 });
