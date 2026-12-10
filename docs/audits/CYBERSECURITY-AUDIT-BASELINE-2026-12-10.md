@@ -21,7 +21,7 @@ Toda intervención debe seguir: inventario → modelo de amenazas → revisión 
 | API y Edge Functions | Se inventariaron 11 funciones STAGING. `legal-normative-monitor` v3, `boe-modelo303-monitor` v4 y `official-tax-pages-monitor` v4 se endurecieron en STAGING; las demás funciones con `verify_jwt=false` siguen pendientes de revisión y pruebas individuales. | Parcial |
 | PostgreSQL/RLS | Todas las tablas públicas revisadas tienen RLS habilitado. Tres tablas internas de servicio no tienen políticas y carecen de grants a clientes, situación coherente con acceso exclusivo de servicio. | Parcial |
 | Secretos y almacenamiento | Dos buckets privados, RLS y políticas por carpeta/entitlement verificados; claves de servicio observadas en variables de entorno. Falta escaneo integral de secretos, backups y revocación ACL de anon a nivel Storage. | Parcial |
-| Detección y recuperación | Existen registros/auditoría y controles de cuota; faltan ejercicios de restauración y respuesta a incidentes. | Parcial |
+| Detección y recuperación | Se revisaron logs de Edge Functions y Auth de las últimas 24 horas; las peticiones sin autenticación observadas recibieron 401 y no se identificó un login fallido en el agregado. Hay seis eventos 546 WORKER_RESOURCE_LIMIT en el monitor normativo. Faltan ejercicios de restauración y respuesta a incidentes. | Parcial |
 
 ## Función de permisos pública: revisión de compatibilidad
 
@@ -85,6 +85,10 @@ STAGING contiene las migraciones específicas de control de motores y pruebas IS
 
 Se verificaron los dos buckets de producción, ambos privados, con límite de 10 MiB y MIME types permitidos. Las políticas RLS restringen lectura/subida/borrado por carpeta propia y entitlement; una política restrictiva bloquea operaciones a cuentas suspendidas. No hay políticas anon y no hay buckets públicos. Los grants SQL de anon siguen existiendo a nivel tabla, pero RLS bloquea acceso efectivo. La revocación adicional requiere permisos del propietario `supabase_storage_admin`; está pendiente y documentada en `docs/audits/STORAGE-SECURITY-AUDIT-2026-12-10.md`.
 
+
+## Revisión de registros
+
+Se revisaron los registros de producción de las últimas 24 horas. Las rutas protegidas consultadas rechazaron las peticiones sin autenticación con 401; no se observó una respuesta 2xx en esos grupos. El monitor normativo tuvo seis errores 546 `WORKER_RESOURCE_LIMIT` asociados a cron/pg_net, pendiente de optimización. No se bloqueó ninguna red ni se alteraron sesiones. Evidencia: `docs/audits/SECURITY-LOG-REVIEW-2026-12-10.md`.
 
 ## Barrido estático de puertas traseras
 
