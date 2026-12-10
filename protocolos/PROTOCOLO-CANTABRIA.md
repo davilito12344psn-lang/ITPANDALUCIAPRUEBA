@@ -397,3 +397,20 @@ Fuentes oficiales:
 - **Comprobaciones manuales pendientes para el final:** validación documental de usufructo/participaciones; contraste del listado de municipios de despoblamiento; prueba de la Oficina Virtual ACAT y del Modelo 621/601; revisión colegiada de supuestos especiales; aprobación del coordinador y autorización de despliegue Supabase.
 
 **Conclusión:** el protocolo documental está elaborado y la parte automatizable de ITP vivienda/vehículos ha avanzado con pruebas verificadas. Cantabria todavía NO está terminada ni habilitada en producción; permanecen pendientes ISD, AJD, lista municipal rural, CodeQL/Pages y despliegue autorizado de la función Supabase.
+
+
+## 26. Motor ISD Cantabria — núcleo aislado inicial (10/12/2026)
+Se ha creado en la rama de trabajo `work/cantabria-isd-engine` el módulo `supabase/functions/premium-isd-calculate/cantabria-rules.ts`, separado del motor andaluz. Incluye:
+- Tarifa general por tramos del artículo 6.
+- Tarifa especial de donaciones para grupos I y II.
+- Reducciones ordinarias de parentesco mortis causa y reducción de seguro de vida para grupos I/II.
+- Coeficientes de patrimonio preexistente por grupo y cuatro tramos.
+- Ajuste de cuota por salto de tramo conforme a la regla del artículo 7.2.
+- Bonificación del 100 % mortis causa para grupos I/II, 50 % para grupo III de segundo grado por consanguinidad y 100 % inter vivos para grupos I/II.
+- Bloqueo explícito de supuestos especiales o complejos todavía no modelados (empresa familiar, vivienda habitual, discapacidad, patrimonio histórico/protegido, acumulaciones, usufructo/nuda propiedad, no residentes o bienes en varias comunidades).
+
+Se añadió una suite Deno independiente en `supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts` y un workflow específico en `.github/workflows/cantabria-isd-tests.yml`.
+
+**Estado de validación:** los ficheros están guardados en la rama de trabajo, pero no se ha obtenido todavía ejecución verde de Deno/CI. El workflow aún no ha generado una ejecución asociada. No se integra en `main`, no se conecta a la interfaz ni se despliega en Supabase. Es un núcleo de cálculo inicial, no una calculadora Cantabria utilizable ni una validación fiscal completa.
+
+**Pendiente antes de integrar:** ejecutar las pruebas en CI; cotejar todos los importes, redondeos y reglas de acumulación directamente con la publicación normativa oficial; ampliar pruebas de cada umbral; capturar datos completos en interfaz; integrar el servidor con selección territorial validada; cubrir todas las reducciones especiales y los supuestos bloqueados; y someterlo a revisión del coordinador.
