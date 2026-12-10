@@ -85,20 +85,17 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     const otherUseTax=otherValue>0?progressive(otherValue,date):0;
     return {tax:residentialValue*.20+otherUseTax,reason:"Tarifa TEH del 20 % únicamente sobre el valor de uso residencial; los locales y otros usos tributan por la tarifa general calculada sobre su propio valor, conforme a la Consulta DGTJ 21/2026. Se han verificado el desglose declarado, adquirente único y exclusiones.",source};
   }
-  if (!isHabitual) return defaultResult;
-  if (!fullOwnership && ["family","singleParent","under36","disability65","vpo","domesticViolence","cataloniaVawg"].includes(profile))
+  if (isHabitual && !fullOwnership && ["family","singleParent","under36","disability65","domesticViolence","cataloniaVawg"].includes(profile))
     throw new Error("Cataluña: el derecho adquirido no es pleno dominio; los tipos personales reducidos no se conceden automáticamente para nuda propiedad/usufructo.");
-  if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence","cataloniaVawg"].includes(profile))
-    return defaultResult;
-  if (profile==="under36" && age>=1 && age<=(date >= "2025-06-27" ? 35 : 32) && incomeOk && allBuyers)
+  if (isHabitual && occupancyOk && profile==="under36" && age>=1 && age<=(date >= "2025-06-27" ? 35 : 32) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de "+(date >= "2025-06-27" ? "35" : "32")+" años o menos, renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
-  if (profile==="family" && yes(x.cataloniaFamilyTitle) && incomeOk && allBuyers)
+  if (isHabitual && occupancyOk && profile==="family" && yes(x.cataloniaFamilyTitle) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUF del 5 %: familia numerosa acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
-  if (profile==="singleParent" && yes(x.cataloniaSingleParent) && incomeOk && allBuyers)
+  if (isHabitual && occupancyOk && profile==="singleParent" && yes(x.cataloniaSingleParent) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TMP del 5 %: familia monoparental acreditada y renta computable dentro del límite legal de "+incomeLimit.toLocaleString("es-ES")+" €.",source};
-  if (profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
+  if (isHabitual && occupancyOk && profile==="disability65" && yes(x.cataloniaDisabilityProof) && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUM del 5 %: discapacidad igual o superior al 65 % acreditada en la unidad familiar y renta computable ≤"+incomeLimit.toLocaleString("es-ES")+" €.",source};
-  if (date >= "2025-06-27" && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
+  if (date >= "2025-06-27" && isHabitual && occupancyOk && profile==="cataloniaVawg" && yes(x.cataloniaVawgChange) && yes(x.cataloniaVawgProof) && income>=0 && income<=36_000 && allBuyers)
     return {tax:base*.05,reason:"Tarifa TVV del 5 %: víctima de violencia machista acreditada, cambio de domicilio motivado por esa circunstancia y renta computable ≤36.000 €.",source};
   if (profile!=="none") return {...defaultResult,reason:defaultResult.reason+" No se concede el tipo reducido: faltan requisitos o acreditaciones; revisar documentación y compatibilidad."};
   return defaultResult;
