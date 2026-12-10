@@ -173,7 +173,7 @@ Deno.serve(async (req: Request) => {
     if (!allowedClasses.includes(vehicleClass)) return reply({ status: "review_required", message: "La clase tributaria del vehículo no está reconocida por el motor. No se generará una cuota automática." }, 422);
     if (!["persona-fisica","persona-juridica"].includes(acquirerType)) throw new Error("Invalid acquirerType");
     if (region === "pais-vasco" && !["alava","bizkaia","gipuzkoa"].includes(foralTerritory)) return reply({status:"review_required",message:"Selecciona el territorio histórico del País Vasco (Álava, Bizkaia o Gipuzkoa) para aplicar su norma foral."},422);
-    if (typeof input.buyerRevender !== "boolean" || typeof input.buyerCannotApplyREBU !== "boolean") throw new Error("Invalid purchaser status");
+    
 
     const price = finiteAmount(input.price, "price");
     const declared = finiteAmount(input.declared, "declared");
@@ -190,7 +190,7 @@ Deno.serve(async (req: Request) => {
     const endOfLife = input.endOfLife === true;
     const environmental = input.environmental;
     if (!["gasolina","diesel","hibrido","phev","electrico","glp","otro"].includes(engineType)) throw new Error("Invalid engineType");
-    if (typeof input.isHistorical !== "boolean" || typeof input.economicActivity !== "boolean" || typeof input.endOfLife !== "boolean") throw new Error("Invalid vehicle flags");
+    
     if (!["particular", "taxi", "alquiler", "autoescuela", "industrial", "desconocido"].includes(String(input.previousUse))) throw new Error("Invalid previousUse");
     if (!["normal", "danos", "siniestro", "baja", "sinmatricula"].includes(String(input.vehicleCondition))) throw new Error("Invalid vehicleCondition");
     if (typeof input.tableConsulted !== "boolean" || typeof input.hasCharges !== "boolean" || typeof input.relatedParties !== "boolean" || typeof input.specialUseOver6Months !== "boolean") throw new Error("Invalid boolean input");
