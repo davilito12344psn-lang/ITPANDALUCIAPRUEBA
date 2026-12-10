@@ -14,3 +14,5 @@ Deno.test("VPO acreditada 7 %",()=>assertEquals(calculateCataloniaITP({...base,b
 Deno.test("TGT 20 % solo participación declarada",()=>assertEquals(calculateCataloniaITP({...base,base:200000,propertyValue:200000,use:"other",cataloniaLargeHolder:true,cataloniaLargeHolderShare:50}).tax,30000));
 Deno.test("Edificio entero mixto requiere revisión",()=>{assertThrows(()=>calculateCataloniaITP({...base,cataloniaWholeBuilding:true,cataloniaMixedUse:true}));});
 Deno.test("Base superior al valor total se rechaza",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:800000,propertyValue:700000}));});
+
+Deno.test("Rural no se concede sin catálogo oficial integrado",()=>{assertThrows(()=>calculateCataloniaITP({...base,base:100000,propertyValue:100000,use:"habitual",profile:"none",cataloniaRuralType:"rural",cataloniaRuralVerified:true,cataloniaRuralFamily:true,cataloniaRuralSchooling:true,cataloniaIncome:30000,cataloniaResidenceCommitment:true}));});
