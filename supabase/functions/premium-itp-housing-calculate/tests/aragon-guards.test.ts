@@ -84,6 +84,13 @@ Deno.test("Aragón exige venta dentro del plazo y superficie útil estrictamente
   assert(!evaluate(false, true, "2024-01-01", "2025-12-31", "2026-01-01", 100, 120), "Una venta fuera del plazo no debe cumplir.");
 });
 
+Deno.test("Aragón exige superficies útiles finitas y positivas antes de validar el aumento del 10 %", () => {
+  assert(source.includes("!Number.isFinite(aragonPriorSurface)||aragonPriorSurface<=0"),
+    "La superficie útil anterior debe ser finita y positiva; NaN e Infinity no pueden superar la guarda.");
+  assert(source.includes("!Number.isFinite(aragonNewUsefulArea)||aragonNewUsefulArea<=aragonPriorSurface*1.10"),
+    "La superficie útil nueva debe ser finita y superar estrictamente el 10 % de la anterior.");
+});
+
 
 Deno.test("Aragón deriva a revisión manual todos los supuestos especiales no automatizados", () => {
   const manualGuards = [
