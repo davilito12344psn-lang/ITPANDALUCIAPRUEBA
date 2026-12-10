@@ -65,22 +65,14 @@ Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
 });
 
 Deno.test("Canarias: la bonificación del 20 % del art. 35 atiende a la base general, no a la del ahorro", () => {
-  const ordinarySavings = calculate({
+  const result = calculate({
     base: 180000,
     firstHome: true,
     canariasNoOtherProperty: true,
     age: 35,
     canariasIncome: 40000,
   });
-  const highSavings = calculate({
-    base: 180000,
-    firstHome: true,
-    canariasNoOtherProperty: true,
-    age: 35,
-    canariasIncome: 40000,
-  });
-  near(ordinarySavings.tax, 7200, "Bonificación del 20 % sobre la cuota al 5 % con base general dentro del límite");
-  near(highSavings.tax, 7200, "La base del ahorro no excluye la bonificación cuando el art. 38.2 ordena atender a la parte general");
+  near(result.tax, 7200, "Bonificación del 20 % sobre la cuota al 5 % con base general dentro del límite");
 });
 
 Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
@@ -94,7 +86,7 @@ Deno.test("Canarias: el servidor rechaza datos de edad y renta imposibles o cont
   assert(engine.includes('if(!Number.isInteger(age)||age<0||age>120)'), "La edad debe validarse en años completos y dentro de un rango razonable.");
   assert(engine.includes("if(canariasNoHome&&canariasPriorHomeSold)"), "No debe aceptar declaraciones incompatibles sobre vivienda anterior.");
   assert(engine.includes('canariasIncome!==-1&&(canariasIncome<0||canariasIncome>1e9)'), "La renta solo admite el marcador vacío -1 o importes no negativos.");
-  assert(engine.includes('canariasSavingsIncome!==-1&&(canariasSavingsIncome<0||canariasSavingsIncome>1e9)'), "La base del ahorro solo admite el marcador vacío -1 o importes no negativos.");
+  assert(!engine.includes("canariasSavingsIncome"), "El cálculo canario no debe exigir ni sumar la base del ahorro para el límite de renta del art. 35.");
 });
 
 Deno.test("Canarias: el 5 % exige que todos los adquirentes sean personas físicas y destinen la vivienda a habitual", () => {
