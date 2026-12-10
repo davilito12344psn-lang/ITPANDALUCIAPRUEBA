@@ -185,7 +185,7 @@ for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel",
   if (!moduleAdmin.includes(required)) fail(`module-purchase-admin: missing owner/MFA review control ${required}`);
 }
 const moduleMigration = read("supabase/migrations/20261210173000_one_time_module_access.sql");
-for (const required of ["private.module_catalog", "private.module_purchase_requests", "ENABLE ROW LEVEL SECURITY", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
+for (const required of ["private.module_catalog", "private.module_purchase_requests", "enable row level security", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
   if (!moduleMigration.includes(required)) fail(`One-time module migration: missing secure purchase control ${required}`);
 }
 
@@ -206,7 +206,7 @@ for (const required of ["modelo111", "modelo115", "modelo180", "modelo190", "mod
 
 
 const incidentMigration = read("supabase/migrations/20261210234500_security_incident_event_ledger.sql");
-for (const required of ["private.security_incident_events", "enable row level security", "REVOKE ALL ON TABLE", "record_security_incident", "GRANT EXECUTE ON FUNCTION public.record_security_incident", "p_ip_hash"]) {
+for (const required of ["private.security_incident_events", "ENABLE ROW LEVEL SECURITY", "REVOKE ALL ON TABLE", "record_security_incident", "GRANT EXECUTE ON FUNCTION public.record_security_incident", "p_ip_hash"]) {
   if (!incidentMigration.includes(required)) fail(`Security incident migration: missing ${required}`);
 }
 const incidentReadMigration = read("supabase/migrations/20261210234812_owner_security_incident_read_rpc.sql");
