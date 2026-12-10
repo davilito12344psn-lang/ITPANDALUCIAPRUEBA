@@ -93,3 +93,11 @@ La revisión de las fuentes y migraciones de `main` distingue responsabilidades 
 - Agraria y Empresa desde cero permanecen como dominios candidatos sin código canónico aprobado.
 
 Los códigos candidatos PLAT-CASE, PLAT-COMMS, PLAT-SHELL, LEGAL-AGR y BIZ-START no se añaden todavía al manifiesto como motores activos ni reciben versión. Su aprobación de alcance queda pendiente.
+
+
+## 10. Descomposición adicional de páginas mixtas
+
+- `cuenta.html` es un contenedor, no propiedad exclusiva de PLAT-AUTH: `#account-area`, gestión de rangos y MFA son PLAT-AUTH; expedientes y formularios `case-workflow` se proponen como PLAT-CASE; mensajería/alias y canal prioritario se proponen como PLAT-COMMS; avisos y notificaciones como PLAT-NOTIFY; herramientas de sanción/gestión como PLAT-ADMIN con autorización de PLAT-AUTH.
+- `premium.html` contiene presentación comercial y carrito local informativo. El botón de checkout solo informa de que el cobro no está habilitado; no hay pasarela activa ni motor de pagos que versionar. Acceso y membresía efectiva pertenecen a PLAT-AUTH/PLAT-ADMIN según la acción.
+- `calculadora-premium.js` se divide: selección de catálogo y lookup de vehículo en PLAT-VEH-DATA; cálculo fiscal ITP en TAX-ITP-VEH.
+- `administracion.html` muestra actividad dentro del panel, pero la captura y consulta de eventos pertenece a PLAT-AUDIT; moderación y sanciones pertenecen a PLAT-ADMIN.
