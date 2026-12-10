@@ -672,5 +672,18 @@
     "No calcula adquisiciones de no residentes; exige revisar el punto de conexión internacional.",
     "No calcula operaciones sujetas a IVA, donaciones, herencias ni clases de vehículo no identificadas.",
     "No sustituye la consulta de la tabla oficial de valoración exacta ni el asesoramiento ante una comprobación de valores."
-  ]
+  ],
+  "vehiclePriceCatalog2026": {
+    "sourceReference": "BOE-A-2025-26357",
+    "sourceUrl": "https://www.boe.es/eli/es/o/2025/12/17/hac1501/dof/spa/html",
+    "annex": "I",
+    "effectiveFrom": "2026-01-01",
+    "storageTable": "public.vehicle_price_tables_2026",
+    "importedDistinctRows": 70884,
+    "distinctBrands": 186,
+    "exactDuplicateRowsOmitted": 2,
+    "matching": "Brand and model search returns candidate variants; the user must select the exact version using commercial period and technical specifications. No first-result auto-selection.",
+    "valuation": "The selected amount is the BOE first-year average price. The calculation engine applies the Annex IV depreciation according to first-registration date; autocaravans/campers use their separate Annex IV scale.",
+    "limitations": "The BOE average price is not an individual appraisal and does not replace a regional administrative valuation when applicable."
+  }
 }
