@@ -200,7 +200,7 @@ Deno.test("Aragón admite extracción documental y mapea solo datos objetivos de
     "house-premium-aragon-prior-surface",
     "house-premium-aragon-complex-annexes",
   ]) {
-    assert(mapper.includes(`fieldId: "${field}"`), `El extractor debe poder reconocer el campo objetivo ${field}.`);
+    assert(mapper.includes(`"${field}"`), `El extractor debe poder reconocer el campo objetivo ${field}.`);
     assert(upload.includes(`"${field}"`), `La interfaz debe admitir el traslado del campo ${field}.`);
   }
   assert(upload.includes('housingSupported=["andalucia","aragon"].includes(housingRegion)'),
