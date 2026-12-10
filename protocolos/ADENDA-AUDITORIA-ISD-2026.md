@@ -671,3 +671,9 @@ La revisión del reinicio de la interfaz añadió la limpieza de operaciones pre
 Se corrigen las etiquetas del formulario que limitaban por error la declaración espontánea y el plazo de un mes a determinados devengos desde 2026. El requisito de declaración espontánea se presenta ahora como aplicable a todos los devengos incluidos en el ámbito temporal del motor. También se aclara que la escritura dentro del mes para metálico y bienes/derechos del artículo 12 cuando se supera el umbral no se debe confundir con la entrega simultánea exigida para otros bienes no dinerarios que no requieren escritura para su eficacia.
 
 La casilla de entrega simultánea queda descrita para el supuesto correcto: otros bienes no dinerarios, distintos del metálico y de los bienes/derechos del artículo 12, cuya transmisión no exige documento público para su eficacia. La corrección evita que el usuario marque un requisito documental equivocado por una etiqueta ambigua.
+
+
+### Verificación posterior a los ajustes de interfaz (run 69)
+
+GitHub Actions run 48487838622 completó correctamente: JavaScript sintáctico correcto, Edge Function tipada correctamente y **24 pruebas superadas, 0 fallidas**. Esta ejecución incorpora los ajustes de texto legal de las casillas de espontaneidad, escritura en plazo y entrega simultánea.
+
