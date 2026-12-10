@@ -166,6 +166,8 @@ Deno.test("Canarias: vivienda protegida al 0 % para primera vivienda habitual", 
 });
 
 Deno.test("Canarias: bonificación del 20 % exige primera vivienda y ausencia de otro inmueble", () => {
+  const noOtherPropertyImpliesNoOtherHome = calculate({ base: 180000, firstHome: true, canariasNoOtherProperty: true, canariasNoHome: false, canariasPriorHomeSold: false, canariasBonusAge: 35, canariasIncome: 40000, canariasSavingsIncome: 0 });
+  near(noOtherPropertyImpliesNoOtherHome.tax, 7200, "La ausencia de cualquier otro inmueble del art. 35 implica también ausencia de otra vivienda para el 5 % del art. 31");
   const ageEligible = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, firstHome: true, canariasNoOtherProperty: true, canariasIncome: 40000, canariasSavingsIncome: 0 });
   near(ageEligible.tax, 5250, "Bonificación del 20 % solo sobre la cuota al 5 % de la participación elegible");
   const noOtherProperty = calculate({ base: 100000, eligibleBuyerShare: .5, canariasBonusAge: 40, firstHome: true, canariasNoOtherProperty: false, canariasIncome: 40000 });
