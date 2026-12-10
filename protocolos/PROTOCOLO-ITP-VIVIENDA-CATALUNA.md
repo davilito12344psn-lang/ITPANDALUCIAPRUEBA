@@ -15,7 +15,7 @@ No modificar el cálculo de otras comunidades. No desplegar ni fusionar en `main
 - ATC — bonificaciones: https://atc.gencat.cat/es/tributs/itpajd/tpo/bonificacions
 - ATC — compraventa de inmuebles, distinción TPO/IVA/AJD y modelo 600: https://atc.gencat.cat/es/tributs/itpajd/operacions/immobles/compravenda-immobles/
 - Decreto legislativo 1/2024, de 12 de marzo, libro sexto del Código tributario de Cataluña: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-6951
-- DOGC / Resolución PRE/415/2026, de 18 de febrero: lista inicial de municipios rurales publicada el 24-02-2026.
+- DOGC / Resolución PRE/415/2026, de 18 de febrero: lista inicial de municipios rurales publicada el 24-02-2026.\n- DOGC / Resolución PRE/3375/2026, de 18 de septiembre: municipios incorporados al régimen especial, publicada el 29-09-2026. La ATC actualizó su página de tarifas para reflejar ambos listados; el motor debe versionar ambos catálogos y fechas.\n- ATC: https://atc.gencat.cat/ca/tributs/itpajd/tpo/tarifes-tipus/ (versión catalana actualizada, incluye detalle de TGT/TEH y Resolución PRE/3375/2026).
 - Resoluciones de la DGTJ 1/2025 y 2/2025 sobre la determinación de la última declaración IRPF.
 - Resolución 3/2025, modificada por Resolución 2/2026, y Resolución 5/2026 DGTJ para gran tenedor/edificios completos.
 
@@ -175,7 +175,7 @@ Hecho en esta rama:
 - Protocolo y workflow de regresión propios añadidos.
 
 Pendiente antes del 95 %:
-1. Completar e integrar el catálogo oficial versionado de municipios rurales y núcleos parciales (Artesa de Segre/Tremp); hasta entonces TMR/TEA/TRR/TRA se bloquean deliberadamente.
+1. Completar e integrar el catálogo oficial versionado de municipios rurales: Resolución PRE/415/2026 (24-02-2026) y Resolución PRE/3375/2026 (29-09-2026), más núcleos parciales de Artesa de Segre/Tremp; hasta entonces TMR/TEA/TRR/TRA se bloquean deliberadamente.
 2. Cerrar todos los casos de rehabilitación rural, antigüedad, definición de obra, base de comparación y plazos de ejecución.
 3. Ampliar verificación de gran tenedor con datos estructurados, zonas tensionadas y regla temporal de 14-07-2026; revisar el cálculo por participaciones.
 4. Resolver y documentar excepciones de TEH, edificios mixtos, adquisición progresiva y supuestos de promotores públicos/sociales.
