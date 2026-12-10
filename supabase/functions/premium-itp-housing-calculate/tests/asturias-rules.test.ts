@@ -148,3 +148,15 @@ Deno.test("Asturias: el servidor exige la confirmación de todos los adquirentes
   assert(html.includes('id="house-premium-asturias-all-buyers"'));
   assert(client.includes('asturiasAllBuyers: $("house-premium-asturias-all-buyers").checked === true'));
 });
+
+
+Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo a la base de la participación", () => {
+  const match = source.match(/const rate=asturiasValue<=300000\?\.08:asturiasValue<=500000\?\.09:\.10;/);
+  assert(match, "Debe localizarse la escala por valor íntegro.");
+  const rateFor = new Function("asturiasValue", `return ${match[0].replace("const rate=", "").replace(/;$/, "")};`) as (value: number) => number;
+  const calculate = (fullValue: number, acquiredShareBase: number) => acquiredShareBase * rateFor(fullValue);
+  assertEquals(calculate(300000, 50000), 4000);
+  assertEquals(calculate(300000.01, 50000), 4500);
+  assertEquals(calculate(500000.01, 50000), 5000);
+  assert(source.includes("propertyValue<base)throw new Error(\"Asturias: el valor íntegro declarado del inmueble no puede ser inferior a la base imponible de la participación adquirida."));
+});
