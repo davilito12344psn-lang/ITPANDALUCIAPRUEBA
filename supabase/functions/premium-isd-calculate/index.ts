@@ -126,7 +126,7 @@ Deno.serve(async(req:Request)=>{
    }
    if(x.giftHousingProperty===true){
     if(x.giftHousingPurchase===true)throw new Error("Selecciona solo una modalidad de reducción por vivienda: dinero para compra (art. 32) o donación del inmueble (art. 33).");
-    if(giftCash||giftArt12||!giftRequiresDeed||!publicDeed)throw new Error("La reducción del artículo 33 exige donación de inmueble formalizada en escritura pública.");
+    if(x.giftCash===true||x.giftArt12===true||x.giftRequiresDeed!==true||x.publicDeed!==true)throw new Error("La reducción del artículo 33 exige donación de inmueble formalizada en escritura pública.");
     if(group!=="I"&&group!=="II")throw new Error("La reducción del artículo 33 exige parentesco de ascendiente a descendiente o equiparado (grupos I o II).");
     const condition=x.housingPropertyRecipientQualifies!==true?"none":x.housingPropertyRecipientDisability===true?"disability":"other_qualifying_condition";
     const housingProperty=calculateDonationOfHabitualHome({
