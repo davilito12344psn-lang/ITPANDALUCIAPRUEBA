@@ -184,7 +184,7 @@ for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel",
   if (!moduleAdmin.includes(required)) fail(`module-purchase-admin: missing owner/MFA review control ${required}`);
 }
 const moduleMigration = read("supabase/migrations/20261210173000_one_time_module_access.sql");
-for (const required of ["private.module_catalog", "private.module_purchase_requests", "enable row level security", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
+for (const required of ["private.module_catalog", "private.module_purchase_requests", "ENABLE ROW LEVEL SECURITY", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
   if (!moduleMigration.includes(required)) fail(`One-time module migration: missing secure purchase control ${required}`);
 }
 
