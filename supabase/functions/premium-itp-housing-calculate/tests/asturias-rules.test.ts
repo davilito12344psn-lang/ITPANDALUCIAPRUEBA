@@ -163,6 +163,41 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
 });
 
 
+Deno.test("Asturias: ejecuta la lógica real de tipos generales, personales, VPO y rural", () => {
+  const start = source.indexOf('case "asturias": {');
+  const end = source.indexOf('case "baleares": {', start);
+  assert(start >= 0 && end > start, "Debe localizarse el bloque real de cálculo asturiano.");
+  const asturiasCase = source.slice(start, end);
+  const calculate = new Function(
+    "propertyValue", "base", "profile", "age", "asturiasFamilyTitle",
+    "asturiasSingleParentTitle", "asturiasVawgProof", "asturiasSecondOrSubsequent",
+    "asturiasRuralListed", "asturiasRuralZoneConfirmed", "use", "asturiasOccupation",
+    "asturiasAllBuyers", "asturiasVpoEligible",
+    "let tax=0, reason='', source=''; switch('asturias'){" + asturiasCase + "} return {tax,reason,source};"
+  ) as (...args: [number, number, string, number, boolean, boolean, boolean, boolean, boolean, boolean, string, boolean, boolean, boolean]) => { tax: number; reason: string; source: string };
+
+  const run = (options: {
+    value: number; base: number; profile?: string; age?: number;
+    family?: boolean; singleParent?: boolean; violence?: boolean;
+    second?: boolean; ruralListed?: boolean; ruralZone?: boolean;
+    habitual?: boolean; occupation?: boolean; allBuyers?: boolean; vpo?: boolean;
+  }) => calculate(
+    options.value, options.base, options.profile ?? "none", options.age ?? 0,
+    options.family ?? false, options.singleParent ?? false, options.violence ?? false,
+    options.second ?? false, options.ruralListed ?? false, options.ruralZone ?? false,
+    options.habitual === false ? "other" : "habitual", options.occupation ?? false,
+    options.allBuyers ?? false, options.vpo ?? false
+  );
+
+  assertEquals(run({ value: 300000, base: 50000 }).tax, 4000);
+  assertEquals(run({ value: 300000.01, base: 50000 }).tax, 4500);
+  assertEquals(run({ value: 500000.01, base: 50000 }).tax, 5000);
+  assertEquals(run({ value: 150000, base: 50000, profile: "under36", age: 35, occupation: true, allBuyers: true }).tax, 2000);
+  assertEquals(run({ value: 150000, base: 50000, profile: "family", family: true, second: false, occupation: true, allBuyers: true }).tax, 2000);
+  assertEquals(run({ value: 250000, base: 50000, vpo: true, second: true, occupation: true, allBuyers: true }).tax, 1500);
+  assertEquals(run({ value: 200000, base: 50000, profile: "rural", second: true, ruralListed: true, ruralZone: true, occupation: true, allBuyers: true }).tax, 3000);
+});
+
 Deno.test("Asturias: el resultado enlaza la versión consolidada vigente del texto refundido", () => {
   assert(source.includes("https://www.boe.es/buscar/act.php?id=BOE-A-2015-945&p=20251231&tn=1"), "El enlace de fuente del resultado debe incorporar la consolidación que incluye la Ley 5/2025.");
   assert(!source.includes("BOE-A-2015-945&p=20251202"), "No debe mantenerse el enlace a la versión anterior a la actualización de 31/12/2025.");
