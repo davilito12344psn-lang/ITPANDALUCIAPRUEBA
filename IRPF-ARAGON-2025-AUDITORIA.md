@@ -396,3 +396,8 @@ Fuente AEAT, Manual Renta 2025, «Por residencia en determinados municipios»: h
 ### Ajuste de confirmación en Calculadora Básica: ISDT
 
 La casilla 1850 exige simultáneamente asentamiento de rango X e Índice Sintético de Desarrollo Territorial inferior a 100. Se ha actualizado la confirmación de la Calculadora Básica para incluir ambos requisitos, igual que en Premium. El motor no consulta automáticamente el padrón/listado de asentamientos ni verifica el índice; la confirmación corresponde al contribuyente.
+
+
+### Control adicional de incompatibilidad entre inversiones
+
+Las deducciones aragonesas por MAB (0872), entidades nuevas (0873) y economía social (0879) son incompatibles respecto de una misma inversión. Para evitar una doble deducción accidental, Básica y Premium bloquean ahora que se repita el mismo NIF de entidad en más de una de estas tres categorías. Es una restricción conservadora: esta versión no puede distinguir operaciones de inversión diferentes realizadas en una misma entidad; esos casos quedan fuera del cálculo automático y deben revisarse manualmente.
