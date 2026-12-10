@@ -80,7 +80,13 @@ export interface CantabriaAjdInput {
   guaranteeEntityType?: "mutual_guarantee_company" | "public_sector_company";
   cantabriaPublicOwnershipPercent?: number;
   qualifyingGuaranteeRightOperation?: boolean;
-  priorValuationFeeDeduction?: number;
+  priorValuationFeeAmount?: number;
+  priorValuationFeePaid?: boolean;
+  priorValuationFeeRefundDue?: boolean;
+  sameTaxpayerForFeeAndCurrentTax?: boolean;
+  declaredValueAtLeastAdminValuation?: boolean;
+  cantabriaManagesAndReceivesCurrentTax?: boolean;
+  operationDeclaredAndPaidWithinValuationValidity?: boolean;
   specialOrExemptOperation?: boolean;
 }
 
@@ -94,10 +100,18 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
   assertMoney("Base imponible", input.taxableBase);
   if (input.qualifiesForVariableNotarialAjd !== true) throw new Error("Debe confirmarse que es primera copia de documento notarial evaluable e inscribible, no sujeta a ISD, TPO ni Operaciones Societarias.");
   if (input.propertyValue !== undefined) assertMoney("Valor total del inmueble", input.propertyValue);
-  if (input.priorValuationFeeDeduction !== undefined) assertMoney("Deducción de tasa de valoración", input.priorValuationFeeDeduction);
+  const valuationFee = input.priorValuationFeeAmount ?? 0;
+  assertMoney("Tasa de valoración previa", valuationFee);
   if (input.specialOrExemptOperation) throw new Error("Operación exenta o especial no cubierta: no se calcula una cuota automática.");
-  if (input.priorValuationFeeDeduction && input.priorValuationFeeDeduction > 0) {
-    throw new Error("La deducción de tasa de valoración previa requiere verificar expediente, identidad del sujeto pasivo, vigencia y límites; debe revisarse manualmente.");
+  if (valuationFee > 0 && (
+    input.priorValuationFeePaid !== true
+    || input.priorValuationFeeRefundDue !== false
+    || input.sameTaxpayerForFeeAndCurrentTax !== true
+    || input.declaredValueAtLeastAdminValuation !== true
+    || input.cantabriaManagesAndReceivesCurrentTax !== true
+    || input.operationDeclaredAndPaidWithinValuationValidity !== true
+  )) {
+    throw new Error("No se acreditan todos los requisitos del artículo 13.12 para deducir la tasa de valoración previa.");
   }
 
   let rate: number;
@@ -251,6 +265,11 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
   }
   const reducedQuota = money(taxableAtReducedRate * rate);
   const generalQuota = money(taxableAtGeneralRate * 0.015);
+  const quotaBeforeValuationDeduction = money(reducedQuota + generalQuota);
+  if (valuationFee > quotaBeforeValuationDeduction) {
+    throw new Error("La deuda tributaria debe ser igual o superior a la tasa de valoración previa para aplicar la deducción del artículo 13.12.");
+  }
+  const valuationFeeDeduction = valuationFee > 0 ? money(valuationFee) : 0;
   return {
     jurisdiction: "Cantabria",
     tax: "AJD",
@@ -262,7 +281,9 @@ export function calculateCantabriaAjd(input: CantabriaAjdInput) {
     taxableAtGeneralRate: money(taxableAtGeneralRate),
     reducedQuota,
     generalQuota,
-    estimatedDue: money(reducedQuota + generalQuota),
+    quotaBeforeValuationDeduction,
+    priorValuationFeeDeduction: valuationFeeDeduction,
+    estimatedDue: money(quotaBeforeValuationDeduction - valuationFeeDeduction),
     cappedAt300000: capped,
     note: taxpayer === "lender"
       ? "La cuota corresponde al prestamista, no al prestatario, conforme al artículo 29 del RDL 1/1993."
