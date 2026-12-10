@@ -172,7 +172,8 @@ Deno.serve(async (req: Request) => {
     if (!allowedRegions.includes(region)) return reply({ status: "review_required", message: "No se ha identificado una jurisdicción fiscal válida. Selecciona la residencia habitual o domicilio fiscal correcto del adquirente." }, 422);
     if (!allowedClasses.includes(vehicleClass)) return reply({ status: "review_required", message: "La clase tributaria del vehículo no está reconocida por el motor. No se generará una cuota automática." }, 422);
     if (vehicleClass === "otro") return reply({status:"review_required",message:"La clase seleccionada es demasiado genérica para aplicar una regla autonómica segura. Identifica la categoría exacta del vehículo en la ficha técnica o solicita revisión."},422);
-    if (!["persona-fisica","persona-juridica"].includes(acquirerType)) throw new Error("Invalid acquirerType");
+    if (!["persona-fisica","persona-juridica","no-residente"].includes(acquirerType)) throw new Error("Invalid acquirerType");
+    if (acquirerType === "no-residente") return reply({status:"review_required",message:"Los adquirentes no residentes pueden quedar sujetos a reglas de competencia y presentación distintas. Este motor no aplicará automáticamente una comunidad autónoma sin verificar el punto de conexión internacional."},422);
     if (region === "pais-vasco" && !["alava","bizkaia","gipuzkoa"].includes(foralTerritory)) return reply({status:"review_required",message:"Selecciona el territorio histórico del País Vasco (Álava, Bizkaia o Gipuzkoa) para aplicar su norma foral."},422);
     
 
