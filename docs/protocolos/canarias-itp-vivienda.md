@@ -2,9 +2,9 @@
 
 **Proyecto:** ITPRF Andalucía  
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
-**Versión:** 1.21 — límite temporal gratuito alineado con Premium; 43 pruebas
+**Versión:** 1.22 — CI #240 verde: 43 pruebas superadas y TypeScript correcto
 **Fecha de revisión:** 10-12-2026  
-**Estado:** GitHub Actions #238 comprobó TypeScript y ejecutó 42 pruebas con 42 superadas y 0 fallidas en el commit `a2f28d5f64ced0e64394407088f63dacdaf231b5`. Después se añadió una prueba y un bloqueo temporal Canary-only en la calculadora gratuita; la suite actual contiene 43 pruebas y requiere una nueva ejecución CI. CodeQL #48 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
+**Estado:** GitHub Actions #240 comprobó TypeScript y ejecutó las 43 pruebas con 43 superadas y 0 fallidas en el commit `153f60d8c9923e42c872f6a0b889235f5b13e382`. CodeQL #50 sigue en curso; la validación real del endpoint Premium y la aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
@@ -471,3 +471,11 @@ Se ha trabajado únicamente en las reglas y controles identificados como Canaria
 - Se añade una prueba estática de regresión para impedir que Free vuelva a admitir fechas que Premium rechaza por falta de verificación.
 - Suite definida: **43 pruebas**. El último CI #238 validó las 42 pruebas anteriores; la nueva prueba queda pendiente de ejecución CI.
 - Commits: `b1efefbcf2c74a628212de7bb5c1fda55d5b4e12` y `153f60d8c9923e42c872f6a0b889235f5b13e382`.
+
+
+### CI de la revisión actual — 43 pruebas verdes — 10/12/2026
+- GitHub Actions run **#240**: TypeScript correcto y **43 pruebas superadas, 0 fallidas**.
+- Commit validado: `153f60d8c9923e42c872f6a0b889235f5b13e382`.
+- Ejecución: https://github.com/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/48507969716
+- La prueba adicional confirma que la calculadora gratuita bloquea devengos canarios posteriores al 10/12/2026, igual que Premium.
+- CodeQL run **#50** está en curso sobre esta revisión; no se declara aprobado hasta que termine y se revisen los resultados.
