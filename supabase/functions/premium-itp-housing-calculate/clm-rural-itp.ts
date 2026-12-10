@@ -83,7 +83,7 @@ export function resolveClmRuralRate(
   }
   return {
     rate,
-    classification: record.classification,
+    classification: rate===5 ? 'EN RIESGO' : rate===4 ? 'INTENSA DESPOBLACIÓN' : rate===3 ? 'EXTREMA DESPOBLACIÓN' : record.classification,
     zoneCode: record.zoneCode,
     ine: record.ine,
     catalogueVersion: data.catalogueVersion,
