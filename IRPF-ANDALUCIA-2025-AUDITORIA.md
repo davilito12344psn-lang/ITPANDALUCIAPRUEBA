@@ -283,4 +283,4 @@ La fórmula del backend ya contemplaba la deducción de 100 € por cada ascendi
 
 Referencia oficial: AEAT, Modelo 100 2025, apartado 10.1.8, casillas 0858, 0859 y 0860: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_1-andalucia/10_1_8-asistencia-personas-discapacidad.html
 
-Suite de regresión común: GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+Suite de regresión común: GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
