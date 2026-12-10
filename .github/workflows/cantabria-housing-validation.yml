@@ -5,6 +5,7 @@ on:
     branches:
       - work/cantabria-ajd-engine
       - work/cantabria-final-current
+      - work/cantabria-95-current-main
     paths:
       - "supabase/functions/premium-itp-housing-calculate/**"
       - "supabase/functions/_shared/cantabria-depopulation.ts"
