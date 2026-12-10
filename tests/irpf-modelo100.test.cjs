@@ -210,6 +210,7 @@ test("Premium: rechaza deducciones andaluzas fuera de los umbrales de base impon
 test("Andalucía: la deducción por celiaquía exige diagnóstico acreditado y profesional identificable", () => {
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
   assert.match(edge, /round2\(andaluciaCeliacMembers\*100\)/);
+  assert.match(edge, /const andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
   assert.match(edge, /andaluciaCeliacMembers>1\+children\+ascendants\+\(andaluciaCeliacSpouseIncluded\?1:0\)/);
   assert.match(edge, /andaluciaCeliacSpouseIncluded=x\.andaluciaCeliacSpouseIncluded===true/);
   assert.match(edge, /!andaluciaCeliacEligible/);
@@ -1012,4 +1013,18 @@ test("Aragón: cuidado de dependientes contempla descendientes con discapacidad 
   assert.match(edge, /aragonDependentCareHasQualifiedPerson=ascendantsAges\.some\(\(a,i\)=>a>75\|\|ascendantsDisabilityLevels\[i\]==="65\+"\)\|\|childrenDisabilityLevels\.some\(v=>v==="65\+"\)/);
   assert.match(edge, /aragonDependentCareEligible&&aragonDependentCareHasQualifiedPerson&&net-5550-aragonAgeMinimum-stateDescendantMinimum<=21000\?150:0/);
   assert.match(edge, /aragonDependentCareEligible&&community==="Aragón"&&!ascendantsAges\.some[\s\S]*?childrenDisabilityLevels\.some\(v=>v==="65\+"\)/);
+});
+
+
+test("Andalucía: monoparental añade 100 € por cada ascendiente mayor de 75 años", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaMonoparentalDeduction=community==="Andalucía"&&andaluciaMonoparentalEligible\?round2\(100\+ascendantsAges\.filter\(a=>a>75\)\.length\*100\):0/);
+});
+
+test("Andalucía: límites de deducciones contrastan base imponible y no base liquidable", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  assert.match(edge, /andaluciaHousingAmounts>0\|\|andaluciaRentalAmounts>0\)&&net>25000/);
+  assert.match(edge, /andaluciaVeterinaryExpenses>0&&net>80000/);
+  assert.match(edge, /andaluciaHousingDeduction=community==="Andalucía"&&net<=25000/);
+  assert.match(edge, /andaluciaDisabilityAssistanceGeneralDeduction=community==="Andalucía"&&net<=80000/);
 });
