@@ -1,6 +1,6 @@
 # Protocolo autonómico — ITP vivienda usada · Castilla-La Mancha
 
-**Estado:** desarrollo en curso · **Versión:** 1.8 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
+**Estado:** desarrollo en curso · **Versión:** 1.9 · **Revisión:** 10-12-2026 · **Rama:** `work/castilla-la-mancha-itp-housing-v2`
 
 ## 1. Alcance y límites
 
@@ -427,3 +427,21 @@ La resolución territorial está implementada en la rama de trabajo, pero no se 
 **Pruebas añadidas:** cobertura de las 919 entidades, ejemplos positivos de tipos 3 %, 4 % y 5 %, zonas sin tipo rural, Hellín/Agra frente a Hellín/Isso, Cuenca/Tondos frente a Cuenca/Nohales, municipio desconocido y exigencia de núcleo. La suite sigue siendo principalmente estática y de unidad del resolvedor; aún faltan peticiones completas de la Edge Function con fixtures de valoración, cotitularidad y manipulación del payload.
 
 **Pendiente antes de cierre:** cotejar la totalidad del snapshot con los cinco listados provinciales específicos de ITP/AJD y el Anexo vigente del Decreto 108/2021; cerrar la lectura íntegra de las consultas 217/2026, 158/2026 y 173/2026; probar compras parciales y el valor proporcional frente al valor íntegro del inmueble; ampliar pruebas de extremo a extremo; obtener revisión del coordinador. El PR sigue sin merge ni despliegue. El catálogo habilita la resolución territorial en esta rama, no la autorización para producción.
+
+### 20. Valoración, cotitularidad y anejos — versión 1.9 (10-12-2026)
+
+**Consulta vinculante 217/2026:** todos los adquirentes deben cumplir los requisitos del tipo reducido. No se puede aplicar el 3 % a la cuota de un comprador y el 6 % a la de otro que no cumple. El motor exige que el porcentaje declarado de adquirentes que cumplen sea el 100 % para cualquier beneficio CLM. Si es inferior, calcula el tipo general del 9 % y explica el motivo; no prorratea el beneficio.
+
+**Consulta 158/2026 (respuesta oficial expresamente informativa/no vinculante por no acreditarse los requisitos formales de consulta):**
+- Con valor de referencia, el valor declarado por el adquirente debe ser igual o superior al valor de referencia. La base imponible es el mayor entre valor de referencia, valor declarado y precio pactado.
+- Sin valor de referencia, el valor declarado debe ser igual o superior al valor de tasación hipotecaria. La base imponible se determina por el mayor entre valor declarado, precio pactado y valor de mercado.
+- Los dos requisitos de referencia/tasación son alternativos, no acumulativos.
+- Para compras de cuota indivisa, la interfaz identifica valor declarado, referencia y tasación como importes proporcionales a la participación adquirida; el límite de 240.000 € se contrasta aparte con el valor fiscal íntegro del 100 % del inmueble.
+- Se corrigió el motor: sin valor de referencia, compara el valor declarado de la participación con la tasación proporcional, no el valor íntegro del inmueble con una tasación proporcional.
+
+**Criterio administrativo sobre anejos transcrito en la Consulta 158/2026:** puede extenderse el tipo reducido a un máximo de dos plazas de garaje y un trastero cuando la adquisición forme una unidad de operación en el mismo acto, aunque se presenten autoliquidaciones separadas; los anejos deben estar en el mismo edificio o complejo y destinarse al uso privativo del adquirente. El valor conjunto no puede superar 240.000 €. La existencia de referencias catastrales/registrales separadas no excluye por sí sola el beneficio. La consulta 158/2026 es informativa/no vinculante en su respuesta concreta. El motor mantiene el supuesto en revisión manual hasta implementar bases individualizadas por elemento y cerrar la Consulta 173/2026, que plantea contratos independientes y préstamo único.
+
+Fuentes oficiales:
+- Consulta 158/2026, PDF: https://portaltributario.jccm.es/sites/default/files/2026-11/C-158-2026-%20itpajd-tpo.pdf
+- Portal oficial de consultas tributarias (incluye CV-217/2026 y Consulta 173/2026): https://portaltributario.jccm.es/informacion-tributaria/consultas-tributarias
+
