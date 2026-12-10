@@ -97,6 +97,8 @@ Deno.test("Canarias: la calculadora gratuita deriva las adquisiciones parciales 
 Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado", () => {
   assert(testWorkflow.includes('"itp-vivienda-territorios.js"'), "El workflow de regresión debe ejecutarse cuando cambie el motor gratuito.");
   assert(codeqlWorkflow.includes('"itp-vivienda-territorios.js"'), "CodeQL debe analizar el motor gratuito que contiene la lógica de Canarias.");
+  assert(testWorkflow.includes("actions/checkout@v7"), "El workflow de regresión debe utilizar una acción compatible con Node.js 24.");
+  assert(codeqlWorkflow.includes("actions/checkout@v7") && codeqlWorkflow.includes("github/codeql-action/init@v4") && codeqlWorkflow.includes("github/codeql-action/analyze@v4"), "CodeQL debe usar las versiones compatibles con Node.js 24 y no las acciones v3 obsoletas.");
 });
 
 Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona el 5 %", () => {
