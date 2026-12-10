@@ -6,6 +6,8 @@ on:
       - "supabase/functions/itprf-site-assistant/**"
       - "supabase/functions/_shared/read-limited-json.ts"
       - "supabase/functions/_shared/read-limited-json_test.ts"
+      - "supabase/functions/_shared/read-limited-response.ts"
+      - "supabase/functions/_shared/read-limited-response_test.ts"
       - ".github/workflows/assistant-request-security.yml"
   push:
     branches: [main]
@@ -29,4 +31,4 @@ jobs:
       - name: Check assistant function
         run: deno check supabase/functions/itprf-site-assistant/index.ts
       - name: Test streaming JSON body limits
-        run: deno test supabase/functions/_shared/read-limited-json_test.ts
+        run: deno test supabase/functions/_shared/read-limited-json_test.ts supabase/functions/_shared/read-limited-response_test.ts
