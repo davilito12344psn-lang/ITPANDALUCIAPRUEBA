@@ -120,7 +120,7 @@ Deno.serve(async (req: Request) => {
       throw error;
     }
     if (!upstream.ok) {
-      console.error("OpenAI assistant error:", upstream.status, JSON.stringify(result).slice(0,1000));
+      console.error("OpenAI assistant request failed with HTTP status:", upstream.status);
       return json({ error: upstream.status === 401 ? "La clave de IA del servidor no es válida." : "No se ha podido generar la respuesta. Inténtalo de nuevo más tarde." }, 502);
     }
     const answer = result?.choices?.[0]?.message?.content;
