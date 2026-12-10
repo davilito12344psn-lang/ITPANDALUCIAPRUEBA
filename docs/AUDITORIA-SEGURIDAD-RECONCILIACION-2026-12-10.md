@@ -362,3 +362,25 @@ La existencia de esas entradas demuestra que las migraciones se aplicaron en la 
 **Estado cron confirmado:** se verificó de nuevo que `boe-modelo303-daily-check` (cada cuatro horas) está inactivo, mientras `official-tax-pages-check` y `legal-normative-monitor-every-4h` están activos. La base registra 19 fuentes comprobadas y 1 cambio en la ejecución jurídica 31, completada correctamente el 10-12-2026 a las 08:00 UTC. El catálogo incluye fuentes oficiales de BOE, AEAT, Hacienda, Migraciones y normativa autonómica para ITP de vehículos; las fuentes con límites de recursos o timeouts permanecen desactivadas con motivo registrado.
 
 **Pendientes de esta fase:** recuperar los cinco SQL de migración desde el repositorio/artefactos originales o reconstruirlos solo como migraciones nuevas y revisadas, no como sustitutos silenciosos; verificar la exposición real de `private`; decidir si el estado agregado del monitor debe ser público; y obtener confirmación funcional sobre el cron BOE inactivo. Ninguna de estas acciones se ha ejecutado sobre producción.
+
+
+### 11.14 Revisión de red, consumo de memoria y concurrencia de los monitores
+
+Se inspeccionó el código exacto recuperado de las versiones desplegadas (sin ejecutarlo ni enviar solicitudes a los monitores):
+
+**Monitor jurídico v12**
+- Obtiene `source_url` desde `public.legal_normative_sources` y realiza `fetch(source_url)` con timeout de 12 segundos.
+- No se observa validación explícita de protocolo/hostname, lista permitida de dominios, bloqueo de IP privadas/loopback, ni control explícito de redirecciones antes de la descarga. Las fuentes actuales son URLs institucionales registradas y las tablas no conceden escritura directa a anon/authenticated; por ello no se ha demostrado una vía SSRF explotable por un usuario normal. Aun así, una fila manipulada por un rol privilegiado o una futura vía de edición podría convertir el monitor en un vector SSRF. Recomendación: allowlist estricta de hosts oficiales, solo HTTPS, validación de destino tras cada redirección y bloqueo de rangos privados/link-local.
+- Lee el cuerpo completo con `response.text()` antes de comprobar longitud; no se observa límite de bytes descargados. Una respuesta muy grande puede agotar memoria/CPU y es coherente con la clase de fallos de recursos ya observada, aunque no prueba la causa de cada HTTP 546. Recomendación: lectura streaming con límite de bytes y corte temprano.
+- La exclusión de ejecuciones concurrentes se basa en consultar `running` reciente y luego insertar una nueva ejecución; son operaciones separadas. Dos solicitudes simultáneas pueden superar el control. Recomendación: lock advisory transaccional o tabla/registro de lock con restricción única y expiración atómica.
+- La función procesa fuentes secuencialmente; el timeout de 12 segundos por fuente y el número de fuentes activas determinan la duración total. Conviene imponer presupuesto total de ejecución y límites de tamaño por fuente.
+
+**Monitor de páginas tributarias v2**
+- Las URLs están codificadas en el propio código y corresponden a portales institucionales conocidos, lo que reduce el riesgo de SSRF por configuración externa.
+- Descarga las páginas con timeout de 60 segundos y procesa varias mediante `Promise.all`; no se observa límite explícito de tamaño del cuerpo antes de `response.text()`. Una respuesta grande o varias respuestas simultáneas pueden aumentar el consumo de memoria. Recomendación: límite de bytes, timeout global, concurrencia acotada y allowlist de hosts.
+
+**Monitor BOE Modelo 303 v5**
+- Consulta la API oficial BOE usando una URL fija y timeout de 20 segundos; el descubrimiento de documentos y el procesamiento utilizan trabajadores concurrentes limitados, no un `Promise.all` sin límite para todos los documentos.
+- Mantiene la descarga restringida al dominio oficial configurado en el código para los sumarios. Debe conservarse la validación del host también para cualquier URL de documento derivada de la respuesta del BOE, y establecer límite de bytes para evitar documentos anómalos.
+
+**Valoración global:** no se ha encontrado una entrada pública directa para editar las URLs de las fuentes jurídicas, pero el monitor jurídico necesita defensa en profundidad frente a SSRF y respuestas excesivas. El monitor de páginas tributarias necesita límites de cuerpo y concurrencia. No se realizaron cambios ni pruebas activas de red.
