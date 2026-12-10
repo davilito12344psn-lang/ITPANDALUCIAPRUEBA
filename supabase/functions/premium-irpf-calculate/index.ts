@@ -39,10 +39,10 @@ Deno.serve(async(req:Request)=>{
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer "))return reply({error:"Authentication required"},401);
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
  const {data:userResult,error:authError}=await supabase.auth.getUser(auth.slice(7));if(authError||!userResult.user)return reply({error:"Invalid session"},401);
- const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",userResult.user.id).maybeSingle();
+ const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin,rango").eq("id",userResult.user.id).maybeSingle();
  if(profileError||!profile)return reply({error:"Entitlement unavailable"},403);
  if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"Administrator MFA required",mfa_required:true},403);}
- else if(profile.nivel!=="premium")return reply({error:"Premium subscription required"},403);
+ else if(profile.nivel!=="premium"&&profile.rango!=="profesional")return reply({error:"Premium subscription required"},403);
  let x:Record<string,unknown>;try{x=await readBody(req);}catch(e){const msg=e instanceof Error?e.message:"Invalid request";return reply({error:msg},msg==="Request too large"?413:400);}
  try{
   const year=String(x.year),community=String(x.community),filing=String(x.filing),disability=String(x.disability),disabilityAssistance=x.disabilityAssistance===true,andaluciaDisabledSpouse=x.andaluciaDisabledSpouse===true,incomeCeutaMelilla=x.incomeCeutaMelilla===true;
