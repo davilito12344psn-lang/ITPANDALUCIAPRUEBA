@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/cantabria-ajd-engine
+      - work/cantabria-ajd-engine-current
     paths:
       - "supabase/functions/premium-itp-calculate/cantabria-ajd-rules.ts"
       - "supabase/functions/premium-itp-calculate/tests/cantabria-ajd-rules.test.ts"
