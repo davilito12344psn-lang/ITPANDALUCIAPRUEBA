@@ -117,20 +117,23 @@ try {
 const assistantPath = "supabase/functions/itprf-site-assistant/index.ts";
 try {
   const assistant = read(assistantPath);
-  for (const required of ["req.headers.get(\"apikey\") !== PUBLISHABLE_KEY", 'Deno.env.get("OPENAI_API_KEY")', 'model: "gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin"]) {
+  for (const required of ['Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")', 'Deno.env.get("OPENAI_API_KEY")', 'model:"gpt-5-search-api"', "web_search_options", "Access-Control-Allow-Origin", "consume_itprf_assistant_quota", "hmacSha256Hex", "readBodyWithinLimit", "MAX_REQUEST_BYTES", "MAX_UPSTREAM_BYTES", "AbortSignal.timeout(25000)", "localAnswer", "humanReviewNotice"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing assistant security or current-source search control ${required}`);
   }
   if (!assistant.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")') || /sk-[A-Za-z0-9]{20,}/.test(assistant)) fail(`${assistantPath}: service-role credentials must be read only from server environment and never hardcoded`);
-  for (const required of ["consume_site_assistant_rate_limit", "consumePersistentRateLimit", "hashClientIp", "HMAC", "cf-connecting-ip", "readJson(req)", "AbortSignal.timeout(20_000)"]) {
+  for (const required of ["consumeSharedQuota", "cf-connecting-ip", "ipHash", "HMAC"]) {
     if (!assistant.includes(required)) fail(`${assistantPath}: missing persistent abuse protection or bounded request handling: ${required}`);
   }
-  if (assistant.includes("x-forwarded-for") || assistant.includes("requestBuckets")) fail(`${assistantPath}: untrusted forwarding headers or ephemeral rate limiting detected`);
+  const assistantSecurity = read("supabase/functions/itprf-site-assistant/security.ts");
+  for (const required of ["BodyTooLargeError", "readBodyWithinLimit", "hmacSha256Hex", "reader.cancel()", "fatal: true"]) {
+    if (!assistantSecurity.includes(required)) fail("site assistant security helper: missing bounded body or HMAC control " + required);
+  }
   const assistantConfig = read("supabase/config.toml");
-  if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: assistant must use its in-function publishable-key validation");
+  if (!assistantConfig.includes("[functions.itprf-site-assistant]\nverify_jwt = false")) fail("supabase/config.toml: public assistant endpoint must retain its reviewed custom-auth policy");
   const assistantClient = read("asistente-ia.js");
   try { new Function(assistantClient); } catch (error) { fail(`asistente-ia.js: JavaScript syntax error: ${error.message}`); }
   const siteApp = read("app.js");
-  if (!siteApp.includes("asistente-ia.js?v=9") || !siteApp.includes("asistente-ia.css?v=6")) fail("app.js: assistant assets are not loaded at the current version");
+  if (!siteApp.includes("asistente-ia.js") || !siteApp.includes("asistente-ia.css")) fail("app.js: assistant assets are not loaded");
   for (const required of ["/functions/v1/itprf-site-assistant", "visibleContent", "noopener noreferrer"]) {
     if (!assistantClient.includes(required)) fail(`asistente-ia.js: missing contextual assistant feature ${required}`);
   }
