@@ -124,3 +124,15 @@ Andalucía: escala autonómica y mínimo general contrastados con AEAT 2025; inv
 - No se modelan rentas mixtas ni el prorrateo de base liquidable general obtenida en la ciudad; por ello, el indicador solo admite la situación de salario íntegramente obtenido allí.
 
 Fuente primaria del formulario: Orden HAC/277/2026, anexo A.2, casilla 0727 y casillas 0560/0561: https://www.boe.es/eli/es/o/2026/03/25/hac277
+
+## Deducción estatal nueva de 2025 por obtención de rendimientos del trabajo
+
+Se ha incorporado a Básica y Premium la deducción de la disposición adicional 61.ª LIRPF, vigente desde 1-1-2025:
+- Rendimientos íntegros del trabajo por servicios laborales inferiores a 18.276 €.
+- Rentas no exentas distintas de esos rendimientos del trabajo no superiores a 6.500 €.
+- Importe bruto: 340 € si el rendimiento íntegro no supera 16.576 €; entre 16.576 € y 18.276 €, 340 € menos el 20% del exceso sobre 16.576 €.
+- Límite: parte de la suma de cuotas íntegras estatal y autonómica proporcional a los rendimientos netos del trabajo que integran las bases liquidables. En este simulador de salario como única renta, el límite se aproxima a la cuota líquida restante atribuible a ese salario, después de las deducciones anteriores.
+- Casilla del Modelo 100: **0414**. Se devuelve como dato individual y se resta de la cuota antes de retenciones.
+- En el alcance actual no existen otras rentas no exentas, porque el motor bloquea cualquier renta distinta del salario; por tanto, el umbral de 6.500 € queda satisfecho en los casos aceptados.
+
+Fuente oficial: Manual práctico de Renta 2025, capítulo 18, «Deducción por obtención de rendimientos del trabajo»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo.html
