@@ -158,5 +158,5 @@ Deno.test("Asturias: selecciona el tramo por el valor íntegro y aplica el tipo 
   assertEquals(calculate(300000, 50000), 4000);
   assertEquals(calculate(300000.01, 50000), 4500);
   assertEquals(calculate(500000.01, 50000), 5000);
-  assert(source.includes("propertyValue<base)throw new Error(\"Asturias: el valor íntegro declarado del inmueble no puede ser inferior a la base imponible de la participación adquirida."));
+  assert(source.includes('propertyValue+0.01<base)throw new Error("El valor fiscal total del 100 % del inmueble, incluidos los anejos adquiridos conjuntamente, no puede ser inferior a la base imponible de la participación que estás adquiriendo.'), "El servidor debe bloquear incoherencias entre el valor íntegro y la base de la participación.");
 });
