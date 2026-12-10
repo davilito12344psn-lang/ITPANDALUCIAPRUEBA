@@ -61,7 +61,7 @@ Deno.test("Aragón ejecuta la validación real de fechas ISO del servidor", () =
   const start = source.indexOf(marker);
   const end = source.indexOf("function shiftIsoYear", start);
   assert(start >= 0 && end > start, "Debe existir la función estricta de validación de fecha ISO.");
-  const executable = source.slice(start, end).replace("function ", "").replace("value:string", "value");
+  const executable = source.slice(start, end).replace("value:string", "value").trim();
   const validIsoDate = new Function("return (" + executable + ")")() as (value: string) => boolean;
   assert(validIsoDate("2024-02-29"), "Debe admitir el 29 de febrero de un año bisiesto.");
   assert(validIsoDate("2026-12-10"), "Debe admitir una fecha ISO real.");
