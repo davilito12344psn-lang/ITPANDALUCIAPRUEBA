@@ -3,9 +3,9 @@
   const form = document.getElementById("modelo100-form");
   if (!form) return;
   const $ = id => document.getElementById(id);
-  const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions");
-  const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=!(citySelect.value==="Ceuta"||citySelect.value==="Melilla");if(cityWrap&&cityWrap.hidden&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}};
-  citySelect.addEventListener("change",syncTerritoryPanels);syncTerritoryPanels();
+  const citySelect=$("comunidad"),cityFlag=$("rentas-ceuta-melilla"),cityWrap=$("rentas-ceuta-melilla-wrap"),andaluciaPanel=$("andalucia-deductions"),disabilitySelect=$("discapacidad"),disabilityWrap=$("disability-assistance-wrap"),disabilityFlag=$("discapacidad-asistencia");
+  const syncTerritoryPanels=()=>{if(cityWrap)cityWrap.hidden=!(citySelect.value==="Ceuta"||citySelect.value==="Melilla");if(cityWrap&&cityWrap.hidden&&cityFlag)cityFlag.checked=false;if(andaluciaPanel)andaluciaPanel.hidden=citySelect.value!=="Andalucía";if(citySelect.value!=="Andalucía"&&andaluciaPanel){andaluciaPanel.querySelectorAll("input[type=number]").forEach(input=>input.value="0");andaluciaPanel.querySelectorAll("input[type=checkbox]").forEach(input=>input.checked=false);}if(disabilityWrap)disabilityWrap.hidden=disabilitySelect.value!=="33-64";if(disabilityWrap&&disabilityWrap.hidden&&disabilityFlag)disabilityFlag.checked=false;if(citySelect.value!=="Andalucía"&&disabilitySelect.value!=="no"){disabilitySelect.value="no";if(disabilityFlag)disabilityFlag.checked=false;}};
+  citySelect.addEventListener("change",syncTerritoryPanels);disabilitySelect.addEventListener("change",syncTerritoryPanels);syncTerritoryPanels();
   const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const num = id => Number($(id)?.value ?? 0) || 0;
   let panel = $("resultado-fiscal");
