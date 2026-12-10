@@ -22,7 +22,7 @@ Deno.serve(async(req:Request)=>{
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario designado puede asignar rangos."},403);
- const {data:assignment,error:assignmentError}=await caller.rpc("owner_assign_platform_rank",{p_target_user_id:target,p_rank:rank});
+ const {data:assignment,error:assignmentError}=await admin.rpc("owner_assign_platform_rank",{p_actor_user_id:user.id,p_target_user_id:target,p_rank:rank});
  if(assignmentError)return reply({error:assignmentError.message||"No se pudo asignar el rango."},assignmentError.code==="42501"?403:assignmentError.code==="P0002"?409:400);
  return reply({success:true,rank,assignment});
 });
