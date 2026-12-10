@@ -1,6 +1,7 @@
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
 const root = new URL("../../../../", import.meta.url);
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
+const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -45,4 +46,20 @@ Deno.test("Baleares: la categoría especial se aplica solo a familias monoparent
 });
 Deno.test("Baleares: la superficie de la vivienda agraria accesoria se limita en la interfaz", () => {
   assert(html.includes('id="house-premium-balearic-agricultural-home-area" type="number" min="0" max="130"'), "La interfaz debe limitar la vivienda accesoria a 130 m², además de validarlo en el servidor.");
+});
+Deno.test("Baleares: los tipos reducidos exigen mantener la vivienda habitual durante el plazo legal", () => {
+  assert(html.includes('id="house-premium-balearic-habitual-three-years"'), "La interfaz debe pedir el compromiso de vivienda habitual.");
+  assert(client.includes("balearicHabitualThreeYears:"), "El compromiso debe enviarse al servidor.");
+  assert(engine.includes('const balearicOk=use==="habitual"&&balearicHabitualThreeYears'), "La bonificación del 100 % debe exigir el compromiso de tres años.");
+  assert(engine.includes('const ownershipAndNoHome=use==="habitual"&&balearicHabitualThreeYears'), "Los tipos reducidos generales y familiares deben exigirlo.");
+  assert(engine.includes('balearicHabitualThreeYears&&firstHome'), "El tipo reducido para menores de 36 años debe exigirlo.");
+  assert(engine.includes('balearicHabitualThreeYears&&totalPropertyValue<=islandLimit'), "El tipo reducido por discapacidad debe exigirlo.");
+  assert(engine.includes("no transmitirse la vivienda en ese plazo"), "El 100 % debe advertir la prohibición de transmitir durante tres años, salvo excepciones.");
+});
+
+Deno.test("Baleares: la bonificación del 100 % exige préstamo de entidad financiera por el 60 % de la tasación", () => {
+  assert(html.includes('id="house-premium-balearic-mortgage-financial-entity"'), "La interfaz debe confirmar que el préstamo procede de una entidad financiera.");
+  assert(client.includes("balearicMortgageFinancialEntity:"), "La confirmación de entidad financiera debe enviarse al servidor.");
+  assert(engine.includes("balearicMortgageFinancialEntity=x.balearicMortgageFinancialEntity===true"), "El servidor debe leer la confirmación de entidad financiera.");
+  assert(engine.includes("appraisalValue>0&&balearicMortgageFinancialEntity&&balearicMortgage+0.01>=appraisalValue*.60"), "El préstamo debe alcanzar el 60 % del valor de tasación y proceder de una entidad financiera.");
 });
