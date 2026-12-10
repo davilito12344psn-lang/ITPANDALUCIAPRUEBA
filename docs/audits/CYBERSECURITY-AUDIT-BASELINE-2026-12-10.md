@@ -20,7 +20,7 @@ Toda intervención debe seguir: inventario → modelo de amenazas → revisión 
 | Roles y privilegios | Se revisaron las funciones privilegiadas del canal prioritario, restauración de expedientes y permisos de servicios. | Parcial; falta prueba de aislamiento con cuentas |
 | API y Edge Functions | Se inventariaron 10 funciones STAGING. `legal-normative-monitor` v2, `boe-modelo303-monitor` v4 y `official-tax-pages-monitor` v4 se endurecieron en STAGING; las demás funciones con `verify_jwt=false` siguen pendientes de revisión y pruebas individuales. | Parcial |
 | PostgreSQL/RLS | Todas las tablas públicas revisadas tienen RLS habilitado. Tres tablas internas de servicio no tienen políticas y carecen de grants a clientes, situación coherente con acceso exclusivo de servicio. | Parcial |
-| Secretos y almacenamiento | Se observó uso de variables de entorno para claves de servicio en funciones revisadas; no se ha completado un escaneo integral de secretos ni auditoría de buckets/backups. | Pendiente |
+| Secretos y almacenamiento | Dos buckets privados, RLS y políticas por carpeta/entitlement verificados; claves de servicio observadas en variables de entorno. Falta escaneo integral de secretos, backups y revocación ACL de anon a nivel Storage. | Parcial |
 | Detección y recuperación | Existen registros/auditoría y controles de cuota; faltan ejercicios de restauración y respuesta a incidentes. | Parcial |
 
 ## Función de permisos pública: revisión de compatibilidad
@@ -81,6 +81,10 @@ Riesgos/pendientes concretos:
 ## Separación de entornos
 
 STAGING contiene las migraciones específicas de control de motores y pruebas ISD, pero no replica el esquema funcional completo de producción (por ejemplo, no contiene el catálogo `role_permissions` ni las tablas de expedientes y normativa). Por tanto, no es todavía un clon de integración apto para probar todas las funciones. No se copiarán datos personales de producción; se debe preparar un despliegue de esquema y datos ficticios/anónimos revisando migración por migración.
+
+## Storage y documentos
+
+Se verificaron los dos buckets de producción, ambos privados, con límite de 10 MiB y MIME types permitidos. Las políticas RLS restringen lectura/subida/borrado por carpeta propia y entitlement; una política restrictiva bloquea operaciones a cuentas suspendidas. No hay políticas anon y no hay buckets públicos. Los grants SQL de anon siguen existiendo a nivel tabla, pero RLS bloquea acceso efectivo. La revocación adicional requiere permisos del propietario `supabase_storage_admin`; está pendiente y documentada en `docs/audits/STORAGE-SECURITY-AUDIT-2026-12-10.md`.
 
 ## Configuración de Auth pendiente
 
