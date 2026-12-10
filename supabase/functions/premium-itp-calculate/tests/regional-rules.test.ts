@@ -110,8 +110,14 @@ Deno.test("La búsqueda BOE Premium queda separada y protegida", async () => {
   assert(lookup.includes('profile.nivel !== "premium"'), "La búsqueda no exige una suscripción Premium.");
   assert(lookup.includes("SUPABASE_SERVICE_ROLE_KEY"), "La búsqueda no utiliza acceso servidor para la tabla privada.");
   assert(lookup.includes("auth.getUser(token)"), "La búsqueda no valida el token de sesión.");
-  assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70884,
+  assert(rules.vehiclePriceCatalog2026?.importedDistinctRows === 70852,
     "El ruleset no documenta el tamaño del catálogo importado.");
   assert(rules.vehiclePriceCatalog2026?.sourceReference === "BOE-A-2025-26357",
     "El catálogo no identifica la fuente normativa.");
+});
+
+Deno.test("La migración evita duplicados aunque falten datos técnicos", async () => {
+  const migrationUrl = new URL("../../../../migrations/20261210000000_create_vehicle_price_tables_2026.sql", import.meta.url);
+  const migration = await Deno.readTextFile(migrationUrl);
+  assert(migration.includes("nulls not distinct"), "La tabla debe impedir duplicados exactos con campos técnicos nulos.");
 });
