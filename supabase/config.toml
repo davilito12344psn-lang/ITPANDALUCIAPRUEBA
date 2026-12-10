@@ -47,3 +47,6 @@ verify_jwt = true
 
 [functions.legal-review-admin]
 verify_jwt = true
+
+[functions.site-activity]
+verify_jwt = true
