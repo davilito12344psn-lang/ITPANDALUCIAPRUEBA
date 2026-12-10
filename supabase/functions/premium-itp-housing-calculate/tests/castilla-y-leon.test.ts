@@ -45,7 +45,9 @@ Deno.test("CYL: venta de vivienda anterior se controla por fecha dentro de un a�
   assert(block.includes('priorSaleDate>=date&&priorSaleDate<=saleDeadline'), "La fecha efectiva debe estar dentro del año siguiente al devengo.");
   assert(block.includes('cylPriorHomeOwned'), "La regla debe controlar la titularidad de alguna vivienda, no solo una vivienda habitual.");
   assert(block.includes('const priorSaleRequired=(cylFamilyTitle||cylDisabilityProof)&&cylPriorHomeOwned'), "La obligación de venta debe aplicarse a cualquier tipo reducido si concurre familia numerosa o discapacidad y titularidad previa.");
-  assert(block.includes('allAcquirersEligible&&priorSaleOk'), "La venta previa debe ser una condición común incluso si se aplica otro perfil reducido.");
+  assert(block.includes('allAcquirersEligible&&priorSaleOk&&firstHomeOk'), "La venta previa y la primera vivienda deben aplicarse como condiciones comunes.");
+  assert(block.includes('firstHomeRequired=(age>0&&age<36)||allBuyersUnder36||x.cylAnyBuyerUnder36===true'), "La primera vivienda también se exige si cualquier adquirente tiene menos de 36 años, aunque se elija otro perfil.");
+  assert(engine.includes('x.cylVpoCertificate===true&&x.cylVpoNotExempt!==true'), "Una VPO sin aclarar la exención debe bloquear el cálculo TPO.");
   assert(html.includes('house-premium-cyl-prior-home-sale-date'), "La interfaz debe solicitar fecha de venta.");
   assert(client.includes('cylPriorHomeSaleDate:'), "El cliente debe enviar la fecha de venta.");
 });
@@ -53,9 +55,11 @@ Deno.test("CYL: venta de vivienda anterior se controla por fecha dentro de un a�
 Deno.test("CYL: VPO no exenta y primera vivienda", () => {
   assert(block.includes('profile==="vpo"&&vpoCertificate&&vpoNotExempt&&firstHome&&incomeOk'), "El 4 % VPO exige certificación, ausencia de exención, primera vivienda y renta.");
   assert(html.includes('house-premium-cyl-vpo-certificate'), "El formulario debe recoger la calificación oficial VPO.");
+  assert(html.includes('house-premium-cyl-any-buyer-under36'), "El formulario debe detectar si algún adquirente es menor de 36 años.");
   assert(html.includes('house-premium-cyl-vpo-not-exempt'), "El formulario debe confirmar que la operación no está exenta.");
   assert(client.includes('cylVpoNotExempt:'), "El cliente debe enviar la confirmación de no exención.");
   assert(client.includes('cylVpoCertificate:'), "El cliente debe enviar la certificación oficial VPO.");
+  assert(client.includes('cylAnyBuyerUnder36:'), "El cliente debe enviar la condición de que algún adquirente sea menor de 36 años.");
 });
 
 Deno.test("CYL: el 0,01 % rural no puede depender de una casilla del navegador", () => {
