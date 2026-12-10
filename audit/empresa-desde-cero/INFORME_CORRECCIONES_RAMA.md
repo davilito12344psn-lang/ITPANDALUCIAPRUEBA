@@ -273,5 +273,5 @@ La guía distingue el NIF-IVA/ROI/VIES del EORI. La obligación de cada registro
 ### FIX-030 — Información de precios y facturación para comercio (EMP-039)
 - La ruta de ventas añade una comprobación específica de precios y facturación: precio final claro y visible (incluido escaparate cuando proceda), precio por unidad de medida cuando resulte obligatorio y con sus excepciones, tarifas de servicios y prohibición de cobrar por encima del precio anunciado.
 - Se aclara que la factura simplificada solo puede utilizarse cuando concurran sus supuestos y límites reglamentarios; se destaca la obligación de factura completa cuando el destinatario actúe como empresario/profesional o la solicite para ejercer un derecho tributario, junto con la conservación de justificantes.
-- Se incorporan referencias oficiales: Ley andaluza 7/1994 de Actividad Comercial, Real Decreto 3423/2000 y Reglamento de facturación (Real Decreto 1619/2012).
+- Se incorporan referencias oficiales: Decreto Legislativo 1/2012, texto refundido de la Ley del Comercio Interior de Andalucía, Real Decreto 3423/2000 y Reglamento de facturación (Real Decreto 1619/2012).
 - El cambio afecta al segundo script inline; el hash CSP se ha recalculado y sincronizado. El primer script inline conserva su hash. La verificación en navegador real sigue pendiente.
