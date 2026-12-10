@@ -175,3 +175,11 @@ Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por inversión en accion
 Se incorpora la deducción de 75 € para contribuyentes de edad superior a 70 años que obtengan rendimientos integrables en la base imponible general que no procedan exclusivamente del capital y cuya suma de bases imponibles general y del ahorro no supere 23.000 € en tributación individual. En el motor limitado a rendimientos del trabajo, el salario positivo satisface el requisito de renta general; se usa la base general calculada antes de reducciones y no se admiten otras rentas. También se han añadido los incrementos estatales del mínimo personal por edad en Aragón: 1.150 € cuando la edad es superior a 65 años y 1.400 € adicionales cuando es superior a 75 años; Aragón aplica el mínimo estatal. Se refleja en la casilla 0878. La edad superior a 64 años solo se admite para residentes en Aragón; los demás territorios siguen bloqueados para evitar mínimos autonómicos por edad no auditados.
 
 Fuente oficial: AEAT, Manual práctico de Renta 2025, «Para mayores de 70 años» y «Mínimo del contribuyente»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/mayores-70-anos.html ; https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf
+
+### Corrección normativa: edad mínima en la deducción por mayores de 70 años
+
+La revisión del Manual AEAT 2025 y del apartado de cumplimentación 10.2.13 confirma que el requisito es tener **70 o más años**, no más de 70. Se ha corregido la condición en Básica y Premium de `age > 70` a `age >= 70`, y se han ajustado las pruebas de regresión para verificar los límites de 69 y 70 años. El límite de base imponible general + ahorro de 23.000 € en individual se mantiene.
+
+Fuentes:
+- AEAT, «Para mayores de 70 años»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/mayores-70-anos.html
+- AEAT, cumplimentación Modelo 100, apartado 10.2.13: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_13-mayores-70-anos.html
