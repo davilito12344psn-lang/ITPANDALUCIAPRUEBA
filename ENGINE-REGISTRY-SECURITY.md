@@ -70,12 +70,15 @@ Se han identificado siete endpoints productivos con `verify_jwt=false`, además 
 - Formulario: prueba SQL transaccional, 5 solicitudes permitidas y la 6.ª bloqueada; RLS y permisos verificados.
 - Monitores: prueba SQL transaccional, 30 solicitudes permitidas y las siguientes bloqueadas, por separado para cada monitor.
 - Moderación: prueba SQL transaccional, 60 operaciones permitidas y las siguientes bloqueadas; RLS activo y RPC solo ejecutable por `service_role`.
+- Site visitor: prueba SQL transaccional, 60 solicitudes permitidas y la 61.ª bloqueada; límites globales de 1.000/minuto y 20.000/día.
+- Owner dashboard: prueba SQL transaccional, 30 operaciones permitidas y la 31.ª bloqueada; RLS y RPC solo ejecutable por `service_role`.
 - La primera prueba HTTP de los monitores detectó una incompatibilidad entre la claim JWT heredada y las nuevas claves secretas de Supabase. Se corrigieron las RPC para depender de los privilegios EXECUTE exclusivos de `service_role`. La prueba HTTP posterior pasó: 30 solicitudes sin token recibieron 401 y la número 31 recibió 429, para cada monitor.
 - Las pruebas HTTP del asistente han confirmado rechazo de origen no autorizado (403) y clave de aplicación incorrecta (401).
 - Las pruebas HTTP del formulario han confirmado rechazo de origen no autorizado (403) y fallo cerrado sin crear solicitudes (503 cuando el servicio permanece deshabilitado).
 - La auditoría estática de seguridad y todas las pruebas HTTP de STAGING pasaron en CI en la revisión `0fe32b74e3b742812802b80fa0105b9b8f23ffdf`.
 - CodeQL JavaScript/TypeScript también terminó correctamente en esa revisión.
 - La vista previa del versionado automático pasó en CI: predice PATCH para los motores modificados y la web; `plan-requests-admin` se registra como línea base recuperada sin incremento ficticio. La vista previa no publica el manifiesto porque la PR aún no está fusionada.
+- Las nuevas pruebas HTTP de site-visitor y owner-dashboard están añadidas al workflow de CI; queda pendiente la ejecución de la última revisión.
 - La prueba de navegador con la sesión real del propietario y MFA AAL2 aún no se ha completado.
 - La PR #100 sigue en borrador y GitHub informa conflictos de integración (`mergeable_state=dirty`); hay que reconciliar la rama con `main` antes de fusionar.
 
