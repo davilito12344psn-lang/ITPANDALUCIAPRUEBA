@@ -60,7 +60,7 @@ test("Andalucía 2025: aplica escala autonómica y mínimo general oficiales", (
   assert.ok(result.output.some(line => line.includes("Cuota íntegra estatal: 2455,50")));
   assert.ok(result.output.some(line => line.includes("Cuota íntegra autonómica: 2391,95")));
   assert.ok(result.output.some(line => line.includes("Cuota íntegra general estimada: 4847,45")));
-  assert.equal(result.cityWrapHidden, false);
+  assert.equal(result.cityWrapHidden, true);
 });
 
 test("Ceuta: aplica escala especial y deducción del 60% si el salario se obtuvo allí", () => {
