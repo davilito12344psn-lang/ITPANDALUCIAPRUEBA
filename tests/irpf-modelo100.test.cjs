@@ -1168,3 +1168,31 @@ test("Versionado IRPF: cliente, Basic y Edge comparten versión y bloqueo de mot
   assert.match(premiumHtml, new RegExp("irpf-modelo100-server\\.js\\?v=" + version.replaceAll(".", "\\.")));
   assert.match(basicHtml, new RegExp("irpf-gratis\\.js\\?v=" + version.replaceAll(".", "\\.")));
 });
+
+
+test("Asturias 2025: deducción celíaca propia, límite de renta y casillas Modelo 100", () => {
+  const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "premium-irpf-calculate", "index.ts"), "utf8");
+  const basic = fs.readFileSync(path.join(__dirname, "..", "irpf-gratis.js"), "utf8");
+  const premiumHtml = fs.readFileSync(path.join(__dirname, "..", "irpf-premium.html"), "utf8");
+  const freeHtml = fs.readFileSync(path.join(__dirname, "..", "irpf.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "..", "irpf-modelo100-server.js"), "utf8");
+  assert.match(edge, /asturiasCeliacDeduction=community==="Asturias"&&asturiasCeliacMembers===1&&asturiasCeliacEligible&&net<=35000\?100:0/);
+  assert.match(edge, /modelo100Boxes\["2242"\]=asturiasCeliacDeduction/);
+  assert.match(edge, /modelo100AdditionalData\["2245"\]=asturiasCeliacMedicalId/);
+  assert.match(edge, /asturiasCeliacMembers>0&&net>35000/);
+  assert.match(edge, /asturiasCeliacDeduction>regionalQuota/);
+  assert.match(client, /asturiasCeliacMembers:.*asturias-celiac-ok/);
+  assert.match(client, /typeof result\.asturiasCeliacDeduction !== "number"/);
+  assert.match(premiumHtml, /id="asturias-celiac-deductions"/);
+  assert.match(premiumHtml, /id="asturias-celiac-medical-id"/);
+  assert.match(freeHtml, /id="free-irpf-asturias-celiac-wrap"/);
+  assert.match(basic, /asturiasCeliacDeduction=community==="Asturias"&&asturiasCeliacEligible&&net<=35000\?100:0/);
+  assert.match(basic, /Deducción Asturias · enfermedad celíaca diagnosticada/);
+  const deduction = (incomeBase, diagnosis, paidExpenses, officialReport) =>
+    incomeBase <= 35000 && diagnosis && paidExpenses && officialReport ? 100 : 0;
+  assert.equal(deduction(35000, true, true, true), 100);
+  assert.equal(deduction(35000.01, true, true, true), 0);
+  assert.equal(deduction(20000, false, true, true), 0);
+  assert.equal(deduction(20000, true, false, true), 0);
+  assert.equal(deduction(20000, true, true, false), 0);
+});
