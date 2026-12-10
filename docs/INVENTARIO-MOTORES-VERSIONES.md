@@ -463,3 +463,10 @@ Se crea `docs/MAPA-PROPIEDAD-COMPONENTES-MOTORES.md` (código `ARC-OWN-001`) a p
 La propiedad es preliminar y se debe resolver a nivel de componente/función cuando una página o archivo contenga varias responsabilidades. No se han cambiado nombres técnicos ni código funcional.
 
 La reconstrucción histórica ampliada está en `docs/RECONSTRUCCION-HISTORIAL-ACTUALIZACIONES-MOTORES.md`; el manifiesto estructurado está en `docs/MANIFIESTO-VERSIONES-MOTORES.json`.
+
+
+## 29. Clasificación de hitos funcionales
+
+Se ha incorporado la primera clasificación histórica preliminar para preparar la línea base de versiones funcionales: [`docs/CLASIFICACION-HITOS-FUNCIONALES-VERSIONES.md`](CLASIFICACION-HITOS-FUNCIONALES-VERSIONES.md). Cubre ITP vivienda, Extranjería, ITP vehículos, Revisión jurídica y Auditoría/Pruebas. Los grupos identificados son candidatos a hitos, no versiones aprobadas. No se asignan todavía sufijos `.N` y la automatización permanece desactivada.
+
+La ruta `scripts/security-audit.mjs` se ha paginado: 110 commits (100 en página 1 y 10 en página 2). El agregado previo de `PLAT-AUDIT` se conserva como mínimo de 116 hasta reconstruir y deduplicar todas sus rutas; no se sustituye por el recuento de una sola ruta.
