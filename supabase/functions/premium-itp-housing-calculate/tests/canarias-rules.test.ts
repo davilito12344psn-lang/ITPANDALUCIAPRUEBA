@@ -155,6 +155,12 @@ Deno.test("Canarias: la calculadora gratuita no calcula fechas posteriores a la 
   assert(freeCalculator.includes('if(region==="canarias"&&date>"2026-12-10")throw new Error'), "La versión gratuita debe bloquear devengos canarios posteriores al 10/12/2026, igual que Premium.");
 });
 
+Deno.test("Canarias: la estimación gratuita identifica los beneficios que solo calcula Premium", () => {
+  assert(freeCalculator.includes('if(region==="canarias")result.note=(result.note?result.note+" ":"")+"Esta estimación gratuita solo calcula el tipo general del 6,5 %'), "El resultado gratuito debe aclarar su alcance limitado.");
+  assert(freeCalculator.includes("tipos personales del 1 % (familia numerosa, discapacidad igual o superior al 65 % y familia monoparental)"), "Debe advertir que los tipos personales del 1 % no se calculan gratis.");
+  assert(freeCalculator.includes("el 0 % de vivienda protegida ni la bonificación del 20 % del artículo 35"), "Debe advertir que el 0 % de VPO y la bonificación del 20 % requieren Premium.");
+});
+
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
   throws(() => calculate({ date: "2025-12-31" }), "fechas anteriores o posteriores");
   throws(() => calculate({ date: "2026-12-11" }), "fechas anteriores o posteriores");
