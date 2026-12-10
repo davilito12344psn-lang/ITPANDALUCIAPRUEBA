@@ -41,6 +41,8 @@ export function calculateCataloniaITP(x: CataloniaInput) {
   const occupancyOk = residence;
   const ordinaryTax = progressive(propertyValue,date) * (base/propertyValue);
   const defaultResult = {tax:ordinaryTax,reason:"Tipo general progresivo catalán aplicado al valor total del inmueble y prorrateado a la participación adquirida.",source};
+  if (profile==="vpo" && yes(x.cataloniaVpoProof)) return {tax:base*.07,reason:"Tarifa THP del 7 % para vivienda de protección oficial acreditada.",source};
+  if (["rural","special","rehab-rural","rehab-special"].includes(String(x.cataloniaRuralType??""))) throw new Error("Cataluña: el catálogo municipal/núcleo rural y los requisitos de rehabilitación todavía no están integrados como validación oficial de servidor. No se concede automáticamente el 3 % o 4 %; requiere revisión documental.");
   if (!isHabitual) {
     if (yes(x.cataloniaLargeHolder)) {
       const share = finite(x.cataloniaLargeHolderShare,100)/100;
@@ -58,8 +60,6 @@ export function calculateCataloniaITP(x: CataloniaInput) {
     throw new Error("Cataluña: el derecho adquirido no es pleno dominio; los tipos personales reducidos no se conceden automáticamente para nuda propiedad/usufructo.");
   if (!occupancyOk && ["family","singleParent","under36","disability65","domesticViolence"].includes(profile))
     return defaultResult;
-  if (profile==="vpo" && yes(x.cataloniaVpoProof))
-    return {tax:base*.07,reason:"Tarifa THP del 7 % para vivienda de protección oficial acreditada.",source};
   if (profile==="under36" && age>=1 && age<=35 && incomeOk && allBuyers)
     return {tax:base*.05,reason:"Tarifa TUJ del 5 %: adquirente de 35 años o menos, renta computable ≤36.000 € y requisitos de vivienda habitual acreditados para todos los adquirentes.",source};
   if (profile==="family" && yes(x.cataloniaFamilyTitle) && incomeOk && allBuyers)
