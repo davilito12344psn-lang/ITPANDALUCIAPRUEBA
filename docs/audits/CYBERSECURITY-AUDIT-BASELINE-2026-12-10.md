@@ -25,25 +25,24 @@ Toda intervención debe seguir: inventario → modelo de amenazas → revisión 
 
 ## Función de permisos pública: revisión de compatibilidad
 
-El Security Advisor de producción detecta que `public.puede_usar_servicio(text,text)` es `SECURITY DEFINER` y permite `EXECUTE` a `anon` y `authenticated`.
+El Security Advisor actual detecta que `public.puede_usar_servicio(text,text)` es `SECURITY DEFINER` y permite `EXECUTE` a `authenticated`. La lectura más reciente de ACL confirma que `anon` ya no tiene permiso de ejecución; el historial de migraciones de producción incluye endurecimientos de permisos de servicio con fecha 10-12-2026.
 
-La inspección de la matriz `role_permissions` confirma que `no_registrado` tiene permisos limitados para consultar guías/catálogos y usar ciertas calculadoras públicas. Por ello, no se revoca el permiso anónimo: podría romper el control de acceso de la interfaz pública. La función devuelve un booleano de autorización y no concede por sí misma acceso a tablas o expedientes. Sigue siendo un aviso del scanner y debe revisarse su uso en el cliente y reforzarse la comprobación de permisos en cada recurso protegido. No se clasifica como puerta trasera confirmada.
+La inspección de la matriz `role_permissions` confirma que `no_registrado` tiene permisos limitados para consultar guías/catálogos y usar ciertas calculadoras públicas. La matriz mantiene un rol `no_registrado` con acceso limitado a algunas calculadoras/guías, pero el RPC ya no es invocable por `anon`. La función devuelve un booleano y no concede por sí misma acceso a tablas o expedientes. La retirada del permiso anónimo está confirmada por ACL; el uso del RPC por `authenticated` sigue siendo un aviso del scanner y debe probarse con usuarios de roles distintos.
 
 La migración inicial que revocaba anon fue retirada de la rama antes de desplegarse, al detectar este posible impacto de compatibilidad. No se aplicó en ningún entorno.
 
 ## Funciones SECURITY DEFINER de usuarios autenticados
 
-El scanner señala cuatro funciones públicas ejecutables por `authenticated`:
-- `priority_assign_professional`: exige el helper administrativo con MFA AAL2 y valida que el destino tenga rango Profesional.
-- `priority_set_status`: restringe el cambio al administrador o profesional asignado y valida estados permitidos.
-- `restaurar_expediente`: exige usuario autenticado y administrador con MFA AAL2.
-- `puede_usar_servicio`: es una función de autorización; su exposición anónima requiere revisión de compatibilidad, no revocación automática.
+El Security Advisor actual señala tres funciones públicas ejecutables por `authenticated`:
+- `get_my_plan_access()`: devuelve exclusivamente el plan/estado/features asociados a `auth.uid()`.
+- `has_plan_entitlement(text)`: exige `auth.uid()` no nulo y evalúa el entitlement del propio usuario.
+- `puede_usar_servicio(text,text)`: resuelve permisos del usuario autenticado; el permiso `anon` ya está revocado.
 
-Las tres primeras no se clasifican automáticamente como puertas traseras: tienen comprobaciones de autorización en el cuerpo. Deben someterse a pruebas de rechazo con cuentas de roles distintos antes de cerrar esta capa.
+Las funciones revisadas fijan `search_path` y usan `auth.uid()` para limitar la consulta al usuario actual. Son helpers de autorización previstos, no puertas traseras confirmadas; deben someterse a pruebas de rechazo con cuentas de roles distintos. Las funciones `priority_assign_professional`, `priority_set_status` y `restaurar_expediente` siguen existiendo y sus comprobaciones de MFA/rol se revisaron, pero ya no aparecen en el aviso actual del scanner.
 
 ## RLS sin políticas
 
-En producción aparecen nueve tablas con RLS habilitado y cero políticas:
+En la lectura más reciente del Security Advisor aparecen once tablas con RLS habilitado y cero políticas:
 - `private.boe_modelo303_monitor_runs`
 - `private.boe_modelo303_normative_events`
 - `private.extranjeria_rate_limits`
@@ -54,7 +53,7 @@ En producción aparecen nueve tablas con RLS habilitado y cero políticas:
 - `public.site_visitor_sessions`
 - `public.vehicle_price_tables_2026`
 
-La consulta de privilegios muestra que el acceso a estas tablas está limitado a `postgres` y/o `service_role`; no se concedió SELECT/INSERT/UPDATE/DELETE a `anon` o `authenticated`. Por ello, el aviso de RLS sin políticas no prueba por sí solo una exposición. Se mantiene la comprobación de privilegios y API para confirmar que ningún rol de cliente puede acceder.
+La consulta de privilegios muestra que el acceso a estas tablas está limitado a `postgres` y/o `service_role`; no se concedió SELECT/INSERT/UPDATE/DELETE a `anon` o `authenticated`. En particular, `private.plan_entitlements` y `private.user_plan_assignments` solo conceden acceso de tabla a `service_role` y `postgres`. Por ello, el aviso de RLS sin políticas no prueba por sí solo una exposición.
 
 ## Privilegios del esquema private
 
