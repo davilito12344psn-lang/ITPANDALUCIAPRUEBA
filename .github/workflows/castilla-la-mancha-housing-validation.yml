@@ -1,5 +1,9 @@
 name: Castilla-La Mancha housing validation
 
+concurrency:
+  group: clm-housing-validation-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches: [main]
@@ -23,6 +27,7 @@ permissions:
 
 jobs:
   castilla-la-mancha-housing:
+    needs: extract-official-territorial-catalog
     name: Validate Castilla-La Mancha housing safeguards
     runs-on: ubuntu-latest
     steps:
