@@ -4,7 +4,7 @@
 **Ámbito:** transmisiones patrimoniales onerosas de inmuebles usados situados en Canarias  
 **Versión:** 1.7 — matriz canaria implementada, prorrateos y 30 pruebas de regresión
 **Fecha de revisión:** 10-12-2026  
-**Estado:** módulo autonómico implementado y probado en rama aislada; pendiente CodeQL específico, validación real del endpoint Premium y aprobación del coordinador. NO autoriza activar cálculos en producción.
+**Estado:** módulo autonómico y suite de 30 pruebas preparados en rama aislada; el CI de los últimos cambios no ha devuelto ejecuciones verificables. CodeQL específico, validación real del endpoint Premium y aprobación del coordinador siguen pendientes. NO autoriza activar cálculos en producción.
 
 ## 1. Reglas de coordinación y dependencias
 
