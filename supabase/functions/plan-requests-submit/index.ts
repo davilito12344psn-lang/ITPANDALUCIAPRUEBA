@@ -15,7 +15,7 @@ const PLANS: Record<string, { monthly: number; yearly: number }> = {
 };
 const LABELS: Record<string,string> = { particular:"Particular", premium:"Premium", autonomo:"Autónomo", profesional:"Profesional", gestoria:"Gestoría" };
 const esc = (s:string) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c] ?? c));
-async function sha256(value:string){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function hashClientIp(value:string){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(SERVICE),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 async function consumePersistentIpLimit(ipHash:string){
  const response=await fetch(URL+"/rest/v1/rpc/consume_plan_request_ip_rate_limit",{method:"POST",headers:{"apikey":SERVICE,"Authorization":"Bearer "+SERVICE,"Content-Type":"application/json"},body:JSON.stringify({p_ip_hash:ipHash,p_limit:5,p_window_seconds:3600}),signal:AbortSignal.timeout(5000)});
  if(!response.ok)throw new Error("Rate-limit service unavailable.");
@@ -31,7 +31,7 @@ Deno.serve(async(req:Request)=>{
  if(!URL||!SERVICE)return reply({error:"Servicio de solicitudes no configurado."},503);
  const clientIp=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||"").trim();
  if(!clientIp||clientIp.length>80)return reply({error:"No se pudo verificar el origen de la solicitud."},503);
- try{if(!await consumePersistentIpLimit(await sha256(clientIp)))return reply({error:"Se ha alcanzado el límite de solicitudes desde esta conexión. Inténtalo más tarde."},429);}
+ try{if(!await consumePersistentIpLimit(await hashClientIp(clientIp)))return reply({error:"Se ha alcanzado el límite de solicitudes desde esta conexión. Inténtalo más tarde."},429);}
  catch{return reply({error:"No se pudo verificar el límite de seguridad. Inténtalo más tarde."},503);}
  if(Number(req.headers.get("content-length")??"0")>10000)return reply({error:"Solicitud demasiado grande."},413);
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(e){const msg=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:msg},msg==="Request too large"?413:400);}
