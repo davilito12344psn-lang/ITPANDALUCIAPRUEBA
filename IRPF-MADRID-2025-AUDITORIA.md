@@ -110,7 +110,19 @@ El motor incorpora el mínimo general 5.956,65 €, pero no todos los incremento
 - Mínimo personal general 5.956,65 €: incorporado; los incrementos familiares/discapacidad no están completos.
 - Deducciones autonómicas: 0 de 23 implementadas en Básica y Premium.
 - Las deducciones madrileñas de nuevos residentes, familias numerosas y dos descendientes exigen cálculos de cuota y agregación familiar; no pueden implementarse como simple porcentaje sobre salario.
-- Suite de regresión común: la última ejecución de GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
+- Suite de regresión común: la última ejecución de GitHub Actions completó 69/69 pruebas correctas y 0 fallos en Node 22.
 
 No se ha desplegado ningún cambio en producción ni se ha actualizado la función activa de Supabase. Todo el trabajo queda en la rama aislada.
 
+
+## 7. Contraste oficial de escala y mínimos
+
+El índice AEAT confirma 23 deducciones autonómicas. La escala de 2025 codificada en ambos motores coincide con los cinco tramos oficiales: 8,5 % hasta 13.362,22 €, 10,7 % hasta 19.004,63 €, 12,8 % hasta 35.425,68 €, 17,4 % hasta 57.320,40 € y 20,5 % en adelante. El mínimo personal general propio de Madrid es 5.956,65 €; existen incrementos autonómicos propios por edad y mínimos familiares/discapacidad que el motor no incorpora completos.
+
+Las deducciones por cambio de residencia, adquisición en municipios de riesgo, financiación de vivienda, familias con dos o más descendientes y nuevos contribuyentes procedentes del extranjero requieren datos de hogar, residencia, fechas, composición familiar, cuota íntegra y arrastres. La deducción por nuevos contribuyentes extranjeros se aplica después del resto y mantiene saldos pendientes, por lo que no se debe sumar sin respetar el orden legal.
+
+Fuentes:
+- Índice AEAT de 23 deducciones: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-madrid.html
+- Escala oficial Madrid 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/gravamen-base-liquidable-general/gravamen-autonomico/comunidad-madrid.html
+- Mínimos autonómicos Madrid 2025: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/comunidad-madrid.html
+- Modelo 100 2025, Anexos B.6–B.7, casillas 1039–2032: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
