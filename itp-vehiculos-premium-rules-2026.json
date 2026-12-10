@@ -107,9 +107,9 @@
       "order": 5,
       "code": "canarias",
       "name": "Canarias",
-      "generalRate": 0.055,
-      "legalBasis": "Decreto Legislativo 1/2009, art. 38-ter",
-      "source": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1",
+      "generalRate": 0.04,
+      "legalBasis": "Decreto Legislativo 1/2009, arts. 10 y 38 ter; tipo general de bienes muebles 4 %",
+      "source": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=0",
       "rules": [
         {
           "id": "CN-OLD-1000",
