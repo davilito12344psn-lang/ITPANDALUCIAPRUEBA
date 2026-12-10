@@ -4,6 +4,8 @@ const root = new URL("../../../../", import.meta.url);
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
 const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
+const testWorkflow = await Deno.readTextFile(new URL(".github/workflows/itp-canarias-housing-tests.yml", root));
+const codeqlWorkflow = await Deno.readTextFile(new URL(".github/workflows/codeql-canarias.yml", root));
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -87,6 +89,11 @@ Deno.test("Canarias: la calculadora gratuita advierte del alcance exclusivo TPO"
 Deno.test("Canarias: la calculadora gratuita deriva las adquisiciones parciales a Premium", () => {
   assert(client.includes('if(region==="canarias"&&$("house-free-full-ownership")?.checked!==true)throw new Error("Canarias: la calculadora gratuita no puede prorratear el límite de 200.000 €'), "La versión gratuita debe bloquear una adquisición parcial porque no puede calcular el límite total ni prorratear perfiles.");
   assert(html.includes('id="house-free-full-ownership" type="checkbox" checked'), "La interfaz debe mantener la declaración de adquisición del 100 % activada por defecto.");
+});
+
+Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado", () => {
+  assert(testWorkflow.includes('"itp-vivienda-territorios.js"'), "El workflow de regresión debe ejecutarse cuando cambie el motor gratuito.");
+  assert(codeqlWorkflow.includes('"itp-vivienda-territorios.js"'), "CodeQL debe analizar el motor gratuito que contiene la lógica de Canarias.");
 });
 
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
