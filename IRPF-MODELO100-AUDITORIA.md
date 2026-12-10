@@ -48,7 +48,7 @@ La guía web actual agrupa varias de estas materias y no calcula automáticament
 
 ## 3. Territorios y límites
 
-Auditorías específicas: `IRPF-ANDALUCIA-2025-AUDITORIA.md` (17 deducciones con fórmula/captura Premium bajo alcance limitado) y `IRPF-ARAGON-2025-AUDITORIA.md` (19 deducciones inventariadas; 4 implementadas en Básica y Premium).
+Auditorías específicas: `IRPF-ANDALUCIA-2025-AUDITORIA.md` (17 deducciones con fórmula/captura Premium bajo alcance limitado) y `IRPF-ARAGON-2025-AUDITORIA.md` (19 deducciones inventariadas; 5 implementadas en Básica y Premium).
 
 - Se incluyen 15 comunidades autónomas de régimen común: Andalucía, Aragón, Asturias, Illes Balears, Canarias, Cantabria, Castilla-La Mancha, Castilla y León, Cataluña, Extremadura, Galicia, Comunidad de Madrid, Región de Murcia, La Rioja y Comunitat Valenciana.
 - País Vasco y Navarra tienen regímenes forales propios y no deben calcularse con las escalas comunes.
