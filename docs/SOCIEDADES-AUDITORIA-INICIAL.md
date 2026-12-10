@@ -317,3 +317,46 @@ Resultado: todos los casos locales anteriores pasaron. Esta ejecución no sustit
 3. La tributación mínima del art. 30 bis continúa fuera del cálculo. El bloqueo actual depende de una afirmación del usuario y no es una verificación jurídica independiente.
 4. El mínimo del Modelo 202 40.3 es una estimación incompleta mientras el endpoint no capture las exclusiones de la DA 14.ª, el supuesto del 25 % y las entidades excluidas.
 5. No se modifican funciones desplegadas ni se fusiona el PR. Las próximas modificaciones de código deben ser pequeñas, con pruebas unitarias y de integración en entorno no productivo. El objetivo inmediato es mejorar los bloqueos y mensajes de alcance, no simular una cobertura legal que el motor no tiene.
+
+
+## 20. Tercera fase — deducciones, bonificaciones y orden de aplicación
+
+### SOC-019 — Campo único de deducciones y bonificaciones sin límites ni arrastres del artículo 39
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación funcional del simulador.
+- Componentes: `calculadora-sociedades.html`, `calculadora-sociedades-premium.js`, `supabase/functions/premium-sociedades-calculate/index.ts`.
+- Evidencia: el formulario solo recoge un importe agregado `credits` bajo la etiqueta «Deducciones y bonificaciones aplicables». El servidor lo limita a la cuota íntegra disponible mediante `Math.min(gross, credits)`, sin identificar la naturaleza de cada incentivo ni calcular sus límites propios o conjuntos.
+- Norma: art. 39.1 LIS: las deducciones del Capítulo IV se aplican después de las deducciones por doble imposición de los arts. 31 y 32 y de las bonificaciones de los arts. 33 y 34. El límite conjunto ordinario de las deducciones del Capítulo IV es el 25 % de la cuota íntegra minorada por doble imposición y bonificaciones, elevado al 50 % en el supuesto legal de I+D+i / producciones audiovisuales. El art. 39.1 establece plazos de arrastre de 15 años, y de 18 años para I+D; el art. 39.2 prevé, bajo condiciones, la opción de exclusión del límite y abono de determinadas deducciones de I+D+i, con límite anual y requisitos específicos.
+- Impacto: una cantidad agregada puede reducir la cuota más allá del límite legal; no se controla el orden de aplicación ni la antigüedad de saldos pendientes, caducidad, grupos o requisitos de monetización. La simple limitación al importe de la cuota íntegra no sustituye los límites legales.
+- Acción segura: conservar el campo solo como entrada agregada expresamente declarada por el usuario como «importe ya calculado y limitado» y cambiar el resultado/aviso para no afirmar que el motor calcula deducciones. Para un cálculo fiscal automatizado, separar: doble imposición arts. 31/32, bonificaciones arts. 33/34, incentivos arts. 35–39 por clase y período de generación, límite aplicable, saldo pendiente, grupo y, cuando proceda, régimen de abono. Hasta entonces, bloquear la etiqueta de liquidación completa.
+- Pruebas necesarias: cuota ajustada 100.000 €; deducciones Cap. IV 25.000 € y 25.000,01 €; supuesto 50 %; I+D 18 años frente a resto 15; arrastre con años de generación distintos; deducción por doble imposición y bonificación antes de incentivo; art. 39.2 y límite anual; pertenencia a grupo.
+- Fuente: art. 39 LIS, texto consolidado vigente a 21/11/2026, especialmente apartados 1 y 2: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-020 — No se desglosa la doble imposición internacional ni las bonificaciones
+- Severidad: ALTA.
+- Estado: CONFIRMADA como limitación funcional.
+- Componentes: formulario y backend del Modelo 200 Premium.
+- Evidencia: no existen campos específicos para deducción jurídica del impuesto extranjero (art. 31), deducción económica por dividendos extranjeros (art. 32), bonificación por rentas de Ceuta/Melilla (art. 33) ni bonificación por determinados servicios públicos locales (art. 34). Todo se mezcla en un solo importe de `credits`.
+- Norma: arts. 31 y 32 establecen límites propios y requisitos diferentes, incluido el límite de cuota española correspondiente a las rentas; arts. 33 y 34 exigen identificar y atribuir rentas elegibles. El art. 39.1 ordena aplicar estas deducciones y bonificaciones antes de las deducciones del Capítulo IV.
+- Impacto: el simulador no puede comprobar el derecho, el límite por país/establecimiento permanente o dividendo, la atribución de rentas bonificadas, ni el orden de aplicación frente a incentivos. Una cifra global puede ocultar un exceso.
+- Acción segura: separar estos conceptos y exigir desglose por país/establecimiento permanente, renta, impuesto extranjero efectivamente pagado, límite de convenio, participación y período de tenencia en dividendos, y rentas elegibles de bonificación. No convertir una cifra global en una deducción validada.
+- Pruebas: impuesto extranjero superior/inferior a cuota española; varios países; establecimiento permanente separado; dividendos con participación del 5 % y plazo de tenencia; rentas Ceuta/Melilla con y sin cierre de ciclo mercantil; bonificación de servicios públicos locales; combinación con incentivos del Capítulo IV.
+- Fuente: arts. 31–34 y 39 LIS, texto consolidado BOE: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+### SOC-021 — Modelo 202: modalidad 40.3 no anualiza ni calcula el tipo efectivo por tramos
+- Severidad: MEDIA-ALTA.
+- Estado: CONFIRMADA como limitación de alcance y de interfaz.
+- Componentes: `calculadora-202.html`, `calculadora-202.js`, `premium-modelo202-calculate/index.ts`.
+- Evidencia: el formulario solicita un único tipo de gravamen plano y la base imponible acumulada. El endpoint aplica `5/7` del tipo redondeado por defecto para INCN inferior a 10 millones, o `19/20` del tipo redondeado por exceso para INCN igual o superior a 10 millones; no calcula automáticamente el tipo efectivo cuando la base acumulada combina tramos de microempresa ni identifica el tipo aplicable a cada parte.
+- Norma: art. 40.3 LIS determina el porcentaje sobre el tipo de gravamen aplicable y la DA 14.ª introduce la regla especial de 19/20 para INCN de al menos 10 millones, además del mínimo de pago. La escala de gravamen de microempresa y sus disposiciones transitorias deben integrarse con la base acumulada del período.
+- Impacto: si se introduce un tipo plano sin calcular el gravamen efectivo correcto de una base acumulada que atraviesa tramos, el pago fraccionado puede desviarse. El texto informativo de la interfaz advierte que en microempresas el tipo efectivo debe calcularse por tramos, pero el motor no lo hace.
+- Acción segura: mantener el campo como tipo ya determinado y validado externamente, con advertencia expresa; o desarrollar un motor de tipos por tramos que calcule la cuota acumulada aplicable y derive el porcentaje de pago fraccionado de forma trazable. No inferir el tipo desde el selector general sin controlar INCN, grupo, ejercicio y período.
+- Pruebas: microempresa con base acumulada por debajo, exactamente en y por encima del umbral; períodos 1/P, 2/P y 3/P; INCN justo por debajo/igual/encima de 10 millones; tipos ordinarios y especiales; redondeo del tipo y porcentaje conforme a instrucciones AEAT del ejercicio.
+- Fuente: art. 40.3 y DA 14.ª LIS: https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328
+
+## 21. Decisiones de diseño derivadas
+1. El importe agregado de deducciones no debe convertirse en una liquidación fiscal validada. Se mantiene como entrada de importes ya calculados por el usuario, con límites y orden externos al motor.
+2. El Modelo 200 Premium no es todavía un motor integral de cuota líquida: no calcula por separado arts. 31–39 ni la tributación mínima del art. 30 bis.
+3. El Modelo 202 40.3 depende de que el tipo de gravamen introducido sea el correcto para toda la base acumulada. En microempresas y situaciones con tipos múltiples, el campo plano es insuficiente.
+4. Antes de programar estas áreas se debe preparar un contrato de datos por concepto fiscal y una matriz de ejercicios; no se añadirán más campos genéricos que oculten la naturaleza legal de los importes.
+5. No se modifican funciones desplegadas ni se fusiona el PR. Los cambios futuros se harán en rama aislada y con pruebas Deno/Node, regresión y revisión de interfaz.
