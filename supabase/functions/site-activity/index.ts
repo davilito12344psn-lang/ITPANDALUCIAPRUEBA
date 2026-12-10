@@ -4,7 +4,7 @@ const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const PUBLIC_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const TRACKABLE_EVENTS = new Set(["page_view", "login_success", "signup_success", "logout", "interaction", "form_submit"]);
+const TRACKABLE_EVENTS = new Set(["page_view", "login_success", "signup_success", "logout", "interaction", "form_submit", "data_change"]);
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
