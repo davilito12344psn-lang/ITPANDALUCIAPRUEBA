@@ -370,3 +370,10 @@ Ambas capturas quedan restringidas a un descendiente (el primero introducido), d
 Fuentes AEAT:
 - Clases de apoyo/refuerzo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-clases-apoyo-refuerzo.html
 - Formación para autonomía/vida independiente: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/gastos-formacion-autonomia-vida-independiente.html
+
+
+### Revisión normativa: cuidado de personas dependientes
+
+Se corrige el alcance del motor Premium para que la deducción 0869 no se limite indebidamente a un único ascendiente. La norma incluye también ascendientes y descendientes con discapacidad ≥65%, cualquiera que sea su edad. El cálculo sigue siendo una deducción única de 150 € por contribuyente (no 150 € por persona), condicionada a convivencia al menos medio año, rentas anuales no exentas ≤8.000 €, límite de base y derecho no prorrateado. La interfaz ahora describe correctamente los dos supuestos y el motor valida que exista al menos una persona que cumpla la definición. No se ha añadido el régimen de fiscalidad diferenciada ni el reparto entre varios contribuyentes.
+
+Fuente AEAT: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/cuidado-personas-dependientes.html
