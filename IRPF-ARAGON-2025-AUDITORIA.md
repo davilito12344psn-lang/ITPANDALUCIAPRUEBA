@@ -1,0 +1,90 @@
+# Auditoría autonómica IRPF 2025 — Aragón
+
+Estado: auditoría normativa inicial en curso. No se considera implementada ninguna deducción por el mero hecho de estar inventariada. La calculadora Básica y el motor Premium tienen la escala autonómica de Aragón y el mínimo general común, pero no calculan todavía deducciones autonómicas aragonesas.
+
+## 1. Fuentes oficiales y marco normativo
+
+- AEAT, Manual práctico de Renta 2025, Parte 2, capítulo «Comunidad Autónoma de Aragón»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon.html
+- AEAT, cumplimentación Modelo 100 2025, apartado 10.2 Aragón: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/
+- Decreto Legislativo 1/2005, de 26 de septiembre, texto refundido aragonés de tributos cedidos, texto consolidado: https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006&p=20250707&tn=0
+- Gobierno de Aragón, IRPF en Aragón: https://www.aragon.es/administracion-tributaria-de-aragon/impuestos/irpf-en-aragon
+
+La normativa aplicable debe fijarse a 31-12-2025, distinguiendo régimen general y régimen de fiscalidad diferenciada. La fiscalidad diferenciada exige residencia en determinados asentamientos rurales (rangos VIII, IX o X, según la deducción y el índice territorial) y, para varias medidas, mantener la residencia durante el ejercicio y los cuatro siguientes. No debe inferirse solo por el municipio o por una etiqueta genérica de «zona rural».
+
+## 2. Parámetros autonómicos verificados
+
+### Escala autonómica 2025
+
+La escala codificada en Básica y Premium coincide con la publicada por la AEAT:
+
+| Base liquidable hasta | Tipo marginal |
+|---:|---:|
+| 13.072,50 € | 9,50 % |
+| 21.210,00 € | 12,00 % |
+| 36.960,00 € | 15,00 % |
+| 52.500,00 € | 18,50 % |
+| 60.000,00 € | 20,50 % |
+| 80.000,00 € | 23,00 % |
+| 90.000,00 € | 24,00 % |
+| 130.000,00 € | 25,00 % |
+| En adelante | 25,50 % |
+
+Fuente AEAT, cuota íntegra autonómica y escala de Aragón: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html
+
+### Mínimo personal y familiar
+
+Aragón no ha ejercido para 2025 competencias normativas para modificar las cuantías del mínimo personal y familiar. Se aplica el mínimo estatal tanto al gravamen estatal como al autonómico. Para el supuesto básico de 18–64 años, sin familiares ni discapacidad, son 5.550 €. La tabla común actual usa correctamente ese importe para Aragón. La implementación completa deberá añadir los incrementos estatales por edad, descendientes, ascendientes y discapacidad cuando se amplíe el motor.
+
+Fuente AEAT, Manual Renta 2025, ejemplo de Aragón y mínimos: https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf
+
+### Prueba de cálculo reproducible
+
+Para una base liquidable general de 23.900 € y un mínimo de 5.550 €, el motor reproduce el ejemplo AEAT:
+- Cuota íntegra estatal general: 2.140,50 €.
+- Cuota íntegra autonómica de Aragón: 2.094,64 €.
+
+La comprobación confirma la escala y el método de minorar la cuota calculada sobre el mínimo. No sustituye una batería completa de casos.
+
+## 3. Inventario de las 19 deducciones autonómicas
+
+El Manual AEAT 2025 identifica diecinueve deducciones para Aragón:
+
+1. **Nacimiento o adopción del tercer hijo o sucesivos.** En régimen general: 500 € por cada hijo tercero o sucesivo nacido/adoptado en el ejercicio; 600 € si la suma de bases imponibles general y del ahorro menos mínimo del contribuyente y mínimo por descendientes no supera 21.000 € individual / 35.000 € conjunta. En fiscalidad diferenciada: 600 € o 720 € según el mismo umbral. Solo en el ejercicio del nacimiento/adopción; corresponde al contribuyente con quien conviva el hijo al devengo y se prorratea si convive con más de uno. Compatible con nacimiento de hijo con discapacidad y adopción internacional.
+2. **Nacimiento o adopción de hijo con discapacidad igual o superior al 33 %.** 200 € por hijo nacido/adoptado en el ejercicio; 240 € en fiscalidad diferenciada. Discapacidad reconocida a 31 de diciembre; prorrateo si convive con más de un contribuyente. Compatible con la deducción por tercer hijo y adopción internacional; incompatible con la deducción por primer/segundo hijo en municipio pequeño para el mismo hijo.
+3. **Adopción internacional.** 600 € por hijo adoptado internacionalmente en el ejercicio; 720 € en fiscalidad diferenciada. El hecho imponible se entiende producido en el año de la resolución judicial constitutiva. Si convive con ambos padres adoptivos, prorrateo por partes iguales. Compatible con las deducciones por nacimiento/adopción tercera y por hijo con discapacidad, así como con la de primer/segundo hijo en municipio pequeño.
+4. **Cuidado de personas dependientes.** 150 € en régimen general o 300 € en fiscalidad diferenciada. Se consideran dependientes los ascendientes mayores de 75 años y ascendientes/descendientes con discapacidad ≥65 %, cualquiera que sea su edad; convivencia al menos durante la mitad del ejercicio; rentas anuales del dependiente ≤8.000 €; base imponible general + ahorro menos mínimo del contribuyente y mínimo por descendientes ≤21.000 € individual / 35.000 € conjunta. Prorrateo y preferencia por el pariente de grado más cercano.
+5. **Donaciones ecológicas y de I+D científica/técnica.** 20 % de donaciones dinerarias puras y simples a la Comunidad Autónoma/entidades públicas aragonesas o entidades sin fines lucrativos elegibles inscritas en Aragón. Límite: 10 % de la cuota íntegra autonómica. Exige certificación y verificación del destino.
+6. **Adquisición de vivienda habitual por víctimas del terrorismo.** 3 % de cantidades satisfechas por adquisición de vivienda nueva en Aragón, protegida y primera residencia habitual. Beneficiario: víctima del terrorismo o, subsidiariamente y por orden, cónyuge/pareja o hijos convivientes. Base máxima 9.040 € y restantes condiciones del régimen estatal transitorio vigente a 31-12-2012.
+7. **Inversión en acciones de entidades cotizadas en el segmento de empresas en expansión del MAB.** 20 % de cantidades invertidas en suscripción de acciones por ampliación de capital; máximo 10.000 €. Participación no superior al 10 %, mantenimiento mínimo dos años y entidad con domicilio social y fiscal en Aragón y actividad real. Incompatible, para la misma inversión, con las deducciones por entidades nuevas y economía social.
+8. **Inversión en acciones/participaciones de entidades nuevas o de reciente creación.** 20 %, máximo 4.000 €. Solo sobre la parte de inversión que exceda la base máxima de la deducción estatal del art. 68.1 LIRPF; se aplican los requisitos estatales y requisitos autonómicos adicionales, incluido domicilio social y fiscal en Aragón y prohibición de funciones ejecutivas/de dirección o relación laboral. Incompatible con MAB y economía social para la misma inversión.
+9. **Adquisición o rehabilitación de vivienda habitual en núcleos rurales o análogos.** 5 % de cantidades satisfechas. En régimen general exige residencia habitual en Aragón, edad inferior a 36 años, primera vivienda y localización en municipio de menos de 3.000 habitantes o entidad local menor/singular separada de la capitalidad; base imponible general + ahorro menos mínimos personales/descendientes ≤21.000 € individual / 35.000 € conjunta. La fiscalidad diferenciada introduce requisitos de asentamiento, residencia continuada y condiciones específicas.
+10. **Libros de texto y material escolar.** 100 % del gasto elegible de libros de Primaria/ESO y material escolar admitido; excluye dispositivos informáticos salvo currículo exclusivamente digital. Límites por descendiente según base imponible y familia numerosa: en individual, hasta 50/37,50/25 € por descendiente en los tramos generales y 75 € en familia numerosa; en conjunta, 100/50/37,50 € y 150 € respectivamente. Los umbrales generales son 12.500 € individual / 25.000 € conjunta; familia numerosa 30.000 € / 40.000 €. Se descuentan becas y ayudas. Solo descendientes con derecho al mínimo; exige factura y pago bancario/medio admitido. Hay límites aumentados en fiscalidad diferenciada.
+11. **Arrendamiento de vivienda habitual vinculado a dación en pago.** 10 % de cantidades satisfechas, base máxima 4.800 €. Requiere adjudicación de la vivienda habitual al acreedor en pago de toda la deuda hipotecaria y contrato de arrendamiento con opción de compra de esa misma vivienda; base imponible general + ahorro ≤15.000 € individual / 25.000 € conjunta y depósito de fianza conforme a la normativa aragonesa.
+12. **Arrendamiento de vivienda social (deducción del arrendador).** 30 % de la parte de cuota íntegra autonómica correspondiente a los rendimientos netos reducidos de capital inmobiliario de las viviendas puestas a disposición del Gobierno de Aragón o entidad gestora del Plan de Vivienda Social. No es un porcentaje directo sobre la renta cobrada; exige calcular correctamente el rendimiento inmobiliario y su cuota atribuible.
+13. **Mayores de 70 años.** 75 € por contribuyente de 70 años o más que obtenga rendimientos integrables en base general y no procedan exclusivamente del capital; base imponible general + ahorro ≤23.000 € individual / 35.000 € conjunta.
+14. **Nacimiento/adopción del primer o segundo hijo en municipios de menos de 10.000 habitantes.** 100 € por primer hijo y 150 € por segundo; 200/300 € si la suma de bases imponibles general y ahorro no supera 23.000 € individual / 35.000 € conjunta. El contribuyente debe residir en el municipio en el año del nacimiento y en el anterior; aplica solo en el ejercicio del nacimiento/adopción; prorrateo si convive con más de un contribuyente.
+15. **Gastos de guardería de menores de 3 años.** 15 % de gastos de custodia en centros autorizados; máximo 250 € por hijo inscrito antes de cumplir 3 años y 125 € en el ejercicio en que cumple 3. Descendiente con derecho al mínimo; base imponible general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €. Pago por medios admitidos y prorrateo por convivencia. Límites aumentados un 20 % en fiscalidad diferenciada.
+16. **Inversión en entidades de economía social.** 20 % de aportaciones para adquirir condición de socio; máximo 4.000 €. Entidad de economía social con domicilio social y fiscal en Aragón, empleo a jornada completa y demás requisitos de plantilla/mantenimiento durante cinco años; participación conjunta familiar ≤40 %; aportación mantenida al menos cinco años y formalizada en escritura pública. Incompatible con MAB y entidades nuevas para la misma inversión.
+17. **Clases de apoyo o refuerzo.** 25 % de pagos por clases extraescolares de materias de Educación Infantil, Educación Básica Obligatoria o Formación Profesional Básica, en centros o por personas físicas dadas de alta en el IAE. Se limita por descendiente y por tramos de base imponible: general ≤12.500 € individual / 25.000 € conjunta; familia numerosa ≤30.000 € / 40.000 €. Se descuentan ayudas públicas, solo descendientes con mínimo y pagos por medios admitidos.
+18. **Formación para autonomía y vida independiente de menores con discapacidad.** 25 % de cantidades pagadas por actividades de formación de descendientes menores con discapacidad ≥65 %. Límites por descendiente según renta: individual, 100/80/50 € por tramos hasta 12.500 €; familia numerosa, 300 € hasta base imponible 30.000 €. Conjunta: 200/100/80 € hasta 25.000 €; familia numerosa, 300 € hasta 40.000 €. Se minoran ayudas públicas.
+19. **Residencia en determinados municipios.** 600 € si el contribuyente mantiene residencia habitual durante el ejercicio y los cuatro siguientes en asentamiento rural de riesgo extremo (rango X) con ISDT inferior a 100; base liquidable general + ahorro <35.000 € individual / 50.000 € conjunta y base imponible del ahorro ≤4.000 €.
+
+## 4. Reglas comunes y riesgos
+
+- La normativa aragonesa condiciona determinadas deducciones por gastos al pago mediante tarjeta, transferencia, cheque nominativo o ingreso en cuenta; no se debe admitir efectivo cuando la regla lo excluya.
+- Las deducciones de gasto escolar, clases de apoyo y formación por discapacidad exigen identificar descendientes, derecho al mínimo, reparto entre contribuyentes, ayudas públicas recibidas y justificantes.
+- La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico, ISDT y residencia plurianual. Debe validarse contra los listados oficiales de asentamientos por rangos.
+- Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
+- No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
+- No se ha asignado aún ninguna casilla del Modelo 100 a una fórmula de Aragón en el motor. Cada casilla y sus datos adicionales deben mapearse desde el anexo oficial 2025 antes de activar la implementación.
+
+## 5. Estado de implementación
+
+- Escala de Aragón: incorporada en Básica y Premium y contrastada con la escala oficial AEAT 2025.
+- Mínimo general: 5.550 € en ambos motores para el supuesto básico; coincide con el mínimo estatal aplicable en Aragón.
+- Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
+- Deducciones autonómicas: 0 de 19 implementadas. El inventario normativo anterior es documental; no debe interpretarse como capacidad de cálculo.
+- Pendiente antes de programar: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
+- La Calculadora Básica sigue siendo una estimación salarial simplificada y no aplica deducciones autonómicas aragonesas.
+- La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
+
