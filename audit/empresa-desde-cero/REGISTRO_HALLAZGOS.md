@@ -32,6 +32,7 @@ Los hallazgos EMP-004 y EMP-005 de la primera numeración se consolidaron como a
 | EMP-022 | Baja | La cabecera de la página cargaba una fotografía de un proveedor externo sin necesidad funcional. | Corregido en rama aislada: sustituida por un fondo CSS degradado para evitar la petición a Unsplash desde esta página. Las dependencias compartidas permanecen fuera de alcance. |
 | EMP-023 | Baja | La hoja de ruta no indicaba que la primera inscripción empresarial y obtención del CCC debe solicitarse antes del inicio de actividad cuando se contrata por primera vez. | Corregido en rama aislada con referencia a Seguridad Social; pendiente de revisión de la casuística concreta. |
 | EMP-024 | Baja | La guía no concretaba el plazo para comunicar al servicio público de empleo el contenido de los contratos. | Corregido en rama aislada: diez días hábiles siguientes a la concertación y referencia a la copia básica cuando proceda; pendiente de revisión jurídica final. |
+| EMP-025 | Media | La ruta de comercio electrónico no explicitaba el derecho de desistimiento en ventas a distancia ni sus excepciones. | Corregido en rama aislada: información general de 14 días naturales y excepciones legales, con referencia a BOE y Centro Europeo del Consumidor; pendiente de revisión por tipo de producto/servicio. |
 
 ## Comprobaciones satisfactorias
 
