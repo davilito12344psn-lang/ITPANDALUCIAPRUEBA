@@ -4,6 +4,7 @@ const root = new URL("../../../../", import.meta.url);
 const engine = await Deno.readTextFile(new URL("../index.ts", import.meta.url));
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
 const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
+const freeCalculator = await Deno.readTextFile(new URL("itp-vivienda-territorios.js", root));
 const testWorkflow = await Deno.readTextFile(new URL(".github/workflows/itp-canarias-housing-tests.yml", root));
 const codeqlWorkflow = await Deno.readTextFile(new URL(".github/workflows/codeql-canarias.yml", root));
 
@@ -94,6 +95,11 @@ Deno.test("Canarias: la calculadora gratuita deriva las adquisiciones parciales 
 Deno.test("Canarias: CI y CodeQL analizan también el motor gratuito modificado", () => {
   assert(testWorkflow.includes('"itp-vivienda-territorios.js"'), "El workflow de regresión debe ejecutarse cuando cambie el motor gratuito.");
   assert(codeqlWorkflow.includes('"itp-vivienda-territorios.js"'), "CodeQL debe analizar el motor gratuito que contiene la lógica de Canarias.");
+});
+
+Deno.test("Canarias: la tarifa gratuita conserva el 6,5 % general y condiciona el 5 %", () => {
+  assert(freeCalculator.includes('case "canarias": return {tax:base*.065,rate:.065'), "La tarifa gratuita debe partir del tipo general canario del 6,5 %.");
+  assert(freeCalculator.includes('if(region==="canarias" && use==="habitual" && $("house-canarias-free-all-buyers")?.checked===true && $("house-canarias-free-no-home")?.checked===true && base<=200000)'), "El 5 % gratuito solo debe activarse con vivienda habitual, confirmación de todos los adquirentes, ausencia de otra vivienda y base total dentro del límite.");
 });
 
 Deno.test("Canarias: bloquea devengos fuera de la versión normativa verificada", () => {
