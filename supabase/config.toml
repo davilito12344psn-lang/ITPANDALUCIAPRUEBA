@@ -82,3 +82,9 @@ verify_jwt = false
 # Owner-only plan-request administration: gateway JWT plus in-function AAL2 and owner_registry checks.
 [functions.plan-requests-admin]
 verify_jwt = true
+
+[functions.owner-dashboard]
+verify_jwt = false
+
+[functions.site-visitor]
+verify_jwt = false
