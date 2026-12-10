@@ -6,6 +6,7 @@ export interface EstateAssetInput {
   kind: "real_estate" | "bank_account" | "vehicle" | "shares" | "business" | "other";
   grossValue: bigint;
   ownership: bigint;
+  isDeceasedPrincipalResidence?: boolean;
 }
 
 export interface EstateAssetResult extends EstateAssetInput {
@@ -17,6 +18,7 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
     throw new Error("El inventario debe contener entre 1 y 100 bienes identificados.");
   }
   let total = 0n;
+  let principalResidenceCount = 0;
   const assets = items.map((item, index) => {
     if (!item.description.trim() || item.description.trim().length > 120) {
       throw new Error("Identifica el bien número " + (index + 1) + " con una descripción de hasta 120 caracteres.");
@@ -24,13 +26,18 @@ export function calculateEstateInventory(items: EstateAssetInput[]) {
     if (!["real_estate", "bank_account", "vehicle", "shares", "business", "other"].includes(item.kind)) {
       throw new Error("Tipo de bien no válido en la posición " + (index + 1) + ".");
     }
+    if (item.isDeceasedPrincipalResidence === true) {
+      principalResidenceCount++;
+      if (item.kind !== "real_estate") throw new Error("La vivienda habitual del causante debe identificarse como inmueble.");
+    }
     if (item.grossValue < 0n || item.ownership <= 0n || item.ownership > 10000n) {
       throw new Error("El valor debe ser no negativo y la titularidad del causante debe ser superior al 0 % y no superar el 100 %.");
     }
     const ownedValue = divRound(item.grossValue * item.ownership, 10000n);
     total += ownedValue;
-    return { ...item, ownedValue };
+    return { ...item, isDeceasedPrincipalResidence: item.isDeceasedPrincipalResidence === true, ownedValue };
   });
+  if (principalResidenceCount > 1) throw new Error("Solo puede identificarse un inmueble como vivienda habitual del causante.");
   return { total, assets };
 }
 
@@ -41,6 +48,8 @@ export interface InheritanceBeneficiaryInput {
   share: bigint;
   disabilityGrade?: 0 | 33 | 65;
   disabilityEvidenceReviewed?: boolean;
+  housingResidenceEligible?: boolean;
+  housingMaintenanceConfirmed?: boolean;
 }
 
 export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput[]) {
@@ -61,10 +70,13 @@ export function validateBeneficiaryAllocation(items: InheritanceBeneficiaryInput
     }
     const disabilityGrade = item.disabilityGrade ?? 0;
     const disabilityEvidenceReviewed = item.disabilityEvidenceReviewed ?? false;
+    const housingResidenceEligible = item.housingResidenceEligible ?? false;
+    const housingMaintenanceConfirmed = item.housingMaintenanceConfirmed ?? false;
     if (![0, 33, 65].includes(disabilityGrade)) throw new Error("El grado de discapacidad de " + name + " debe ser 0, 33 o 65.");
     if (disabilityGrade > 0 && disabilityEvidenceReviewed !== true) throw new Error("Para aplicar la reducción por discapacidad de " + name + " debes confirmar que dispones de acreditación válida a la fecha del fallecimiento.");
+    if (typeof housingResidenceEligible !== "boolean" || typeof housingMaintenanceConfirmed !== "boolean") throw new Error("Las confirmaciones de vivienda habitual de " + name + " no son válidas.");
     totalShare += item.share;
-    return { name, group: item.group, share: item.share, disabilityGrade, disabilityEvidenceReviewed };
+    return { name, group: item.group, share: item.share, disabilityGrade, disabilityEvidenceReviewed, housingResidenceEligible, housingMaintenanceConfirmed };
   });
   if (totalShare !== 10000n) {
     throw new Error("El reparto de participaciones debe sumar exactamente el 100 %. Actualmente suma " + (Number(totalShare) / 100).toLocaleString("es-ES") + " %.");
@@ -89,6 +101,9 @@ export interface InheritanceInput {
   group: "I" | "II" | "III" | "IV";
   disabilityGrade?: 0 | 33 | 65;
   disabilityEvidenceReviewed?: boolean;
+  housingResidenceValue?: bigint;
+  housingResidenceEligible?: boolean;
+  housingMaintenanceConfirmed?: boolean;
 }
 
 export interface InheritanceResult {
@@ -97,6 +112,7 @@ export interface InheritanceResult {
   reduction: bigint;
   kinshipReduction: bigint;
   disabilityReduction: bigint;
+  housingResidenceReduction: bigint;
 }
 
 export function calculateInheritance(x: InheritanceInput): InheritanceResult {
@@ -139,8 +155,18 @@ export function calculateInheritance(x: InheritanceInput): InheritanceResult {
   const kinshipReduction = individual < statutoryReduction ? individual : statutoryReduction;
   const remainingAfterKinship = individual > kinshipReduction ? individual - kinshipReduction : 0n;
   const disabilityReduction = remainingAfterKinship < disabilityLimit ? remainingAfterKinship : disabilityLimit;
-  const reduction = kinshipReduction + disabilityReduction;
-  return { mass, individual, reduction, kinshipReduction, disabilityReduction };
+  const remainingAfterPersonal = individual > kinshipReduction + disabilityReduction
+    ? individual - kinshipReduction - disabilityReduction : 0n;
+  const housingValue = x.housingResidenceValue ?? 0n;
+  if (housingValue < 0n || housingValue > individual) throw new Error("El valor de vivienda habitual asignado no puede superar la adquisición individual.");
+  const housingEligible = x.housingResidenceEligible === true && x.housingMaintenanceConfirmed === true;
+  const housingPotential = housingEligible ? divRound(housingValue * 99n, 100n) : 0n;
+  const housingCap = 12260647n;
+  const housingResidenceReduction = housingPotential < housingCap
+    ? (housingPotential < remainingAfterPersonal ? housingPotential : remainingAfterPersonal)
+    : (housingCap < remainingAfterPersonal ? housingCap : remainingAfterPersonal);
+  const reduction = kinshipReduction + disabilityReduction + housingResidenceReduction;
+  return { mass, individual, reduction, kinshipReduction, disabilityReduction, housingResidenceReduction };
 }
 
 
@@ -193,7 +219,7 @@ export function allocateAssetValueByBeneficiary(
 }
 
 export function calculateInheritanceDistribution(
-  input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[] },
+  input: Omit<InheritanceInput, "share" | "group"> & { beneficiaries: InheritanceBeneficiaryInput[]; housingResidenceOwnedValue?: bigint },
 ) {
   const allocations = validateBeneficiaryAllocation(input.beneficiaries);
   let individual = 0n, reduction = 0n, taxable = 0n, gross = 0n, preBonus = 0n, due = 0n;
@@ -216,6 +242,9 @@ export function calculateInheritanceDistribution(
       group: beneficiary.group,
       disabilityGrade: beneficiary.disabilityGrade,
       disabilityEvidenceReviewed: beneficiary.disabilityEvidenceReviewed,
+      housingResidenceValue: input.housingResidenceOwnedValue === undefined ? 0n : divRound(input.housingResidenceOwnedValue * beneficiary.share, 10000n),
+      housingResidenceEligible: beneficiary.housingResidenceEligible,
+      housingMaintenanceConfirmed: beneficiary.housingMaintenanceConfirmed,
     });
     const taxablePart = acquisition.individual > acquisition.reduction
       ? acquisition.individual - acquisition.reduction : 0n;
@@ -235,6 +264,7 @@ export function calculateInheritanceDistribution(
       name: beneficiary.name, group: beneficiary.group, share: beneficiary.share,
       individual: acquisition.individual, reduction: acquisition.reduction,
       kinshipReduction: acquisition.kinshipReduction, disabilityReduction: acquisition.disabilityReduction,
+      housingResidenceReduction: acquisition.housingResidenceReduction,
       taxable: taxablePart, gross: grossPart,
       coefficient: Number(coefficientTenths) / 10,
       preBonus: preBonusPart, bonus, due: duePart,
