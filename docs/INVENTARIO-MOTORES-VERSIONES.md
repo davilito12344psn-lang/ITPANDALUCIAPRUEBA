@@ -498,3 +498,16 @@ Códigos candidatos sujetos a aprobación: `PLAT-CASE` (casos y expedientes), `P
 La comprobación del árbol recursivo de `main` (220 rutas, sin truncamiento) no localiza fuente para `boe-modelo303-monitor`, `official-tax-pages-monitor` ni `legal-normative-monitor`. La búsqueda exacta de código tampoco devolvió coincidencias. Esto acredita que no se han localizado en el repositorio examinado, no que se haya comprobado su estado actual en Supabase.
 
 El detalle, las evidencias necesarias y la regla de exclusión del detector quedan en [PROCEDENCIA-MONITORES-DESPLEGADOS.md](PROCEDENCIA-MONITORES-DESPLEGADOS.md). Se mantiene `SOURCE_PROVENANCE_PENDING`: no modificar, borrar, reconstruir ni redeplegar esos monitores sin recuperar fuente y evidencia de origen.
+
+
+## 34. Descomposición de páginas y archivos compartidos
+
+Se ha ampliado el mapa de propiedad a nivel de función:
+- `cuenta.html`: identidad/MFA, casos, mensajería, canal prioritario, avisos y administración quedan separados por bloque.
+- `app.js`: `recordSiteActivity` es auditoría; autenticación y permisos son Auth; seguimiento de casos, avisos y mensajes pertenecen a los servicios correspondientes; navegación global queda pendiente como shell.
+- `premium.html`: carrito informativo sin pasarela ni cobro real; no existe un motor de pagos activo en el código examinado.
+- `calculadora-premium.js`: lookup/catálogo de vehículos separado del cálculo tributario.
+- `index.html`: estimador ITP vehículos separado de slider, navegación y shell.
+- `modelos-complementarios.js`: modelos 111, 115, 180, 190, 390, 347, 349, 720 y 036 son bloques distintos; no atribuir todo el archivo a un único motor.
+
+Detalle y reglas en [DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md](DECISION-OWNERSHIP-COMPONENTES-MIXTOS.md). Los componentes ambiguos siguen bloqueando cualquier automatización de versiones.
