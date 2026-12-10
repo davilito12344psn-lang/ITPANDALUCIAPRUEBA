@@ -32,4 +32,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run Baleares ITP housing regression tests
-        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/
