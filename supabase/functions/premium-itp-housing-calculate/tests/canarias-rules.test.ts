@@ -65,6 +65,27 @@ Deno.test("Canarias: límites exactos de fechas, participación y base", () => {
   throws(() => calculate({ eligibleBuyerShare: -0.01 }), "participación elegible");
 });
 
+Deno.test("Canarias: la bonificación del 20 % del art. 35 atiende a la base general, no a la del ahorro", () => {
+  const ordinarySavings = calculate({
+    base: 180000,
+    firstHome: true,
+    canariasNoOtherProperty: true,
+    age: 35,
+    canariasIncome: 40000,
+    canariasSavingsIncome: 0,
+  });
+  const highSavings = calculate({
+    base: 180000,
+    firstHome: true,
+    canariasNoOtherProperty: true,
+    age: 35,
+    canariasIncome: 40000,
+    canariasSavingsIncome: 250000,
+  });
+  near(ordinarySavings.tax, 7200, "Bonificación del 20 % sobre la cuota al 5 % con base general dentro del límite");
+  near(highSavings.tax, 7200, "La base del ahorro no excluye la bonificación cuando el art. 38.2 ordena atender a la parte general");
+});
+
 Deno.test("Canarias: el 5 % también se aplica a subasta si cumple los requisitos", () => {
   const eligible = calculate({ base: 180000, canariasAuction: true, canariasAllBuyers: true });
   near(eligible.tax, 9000, "Subasta de vivienda habitual dentro del límite: 5 %");
