@@ -427,3 +427,14 @@ Deno.test("Aragón exige una renta familiar finita y no negativa y respeta el l�
   assert(source.includes("if(aragonFamilyIncome<=aragonFamilyIncomeLimit)"),
     "El límite de renta debe ser inclusivo: una renta exactamente igual al máximo legal puede acceder a la bonificación.");
 });
+
+
+Deno.test("Aragón enlaza expresamente las consultas tributarias oficiales 11/2026 y 14/2026", async () => {
+  const html = await Deno.readTextFile(new URL("../../../../calculadora-itp-viviendas.html", import.meta.url));
+  const consultationUrl = "https://www.aragon.es/-/consultas-tributarias-sobre-el-impuesto-sobre-transmisiones-patrimoniales-y-actos-jur%C3%ADdicos-documentados-en-arag%C3%B3n";
+  assert(html.includes(consultationUrl), "Debe enlazar la página oficial de consultas tributarias TPO/AJD.");
+  assert(html.includes("consulta 11/2026 sobre la bonificación de familia numerosa"),
+    "Debe identificar la consulta 11/2026 como criterio específico de la bonificación familiar del artículo 121-5.");
+  assert(html.includes("consulta 14/2026 sobre familia numerosa y fiscalidad rural"),
+    "Debe identificar la consulta 14/2026 como criterio específico de la fiscalidad rural para familias numerosas.");
+});
