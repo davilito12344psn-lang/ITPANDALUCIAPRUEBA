@@ -32,3 +32,26 @@ Deno.test("Los supuestos aragoneses que requieren revisión manual siguen bloque
   assert(source.includes("if(region===\"aragon\"&&use===\"habitual\"&&profile===\"family\"&&!reason.startsWith(\"Bonificación aragonesa del 50 %\"))note="),
     "La respuesta final debe poder informar con seguridad sobre la bonificación familiar no aplicada.");
 });
+
+Deno.test("Aragón bloquea la bonificación familiar cuando solo parte de la compra cumple los requisitos", () => {
+  const match = source.match(/familyPartialBlocked=([^;]+);/);
+  assert(Boolean(match), "Debe existir una condición explícita para las adquisiciones parciales.");
+  const evaluate = new Function(
+    "base", "propertyValue", "aragonFamilyShare",
+    `return ${match![1]};`
+  ) as (base: number, propertyValue: number, share: number) => boolean;
+
+  assert(!evaluate(200000, 200000, 100), "No debe bloquear cuando la familia elegible adquiere el 100 %.");
+  assert(evaluate(100000, 200000, 100), "Debe bloquear cuando solo se adquiere la mitad del inmueble.");
+  assert(evaluate(200000, 200000, 50), "Debe bloquear cuando la familia elegible solo tiene el 50 % aunque se compre el inmueble completo.");
+  assert(evaluate(100000, 200000, 50), "Debe bloquear cuando coinciden compra parcial y participación familiar parcial.");
+});
+
+Deno.test("La escala aragonesa se calcula sobre el valor íntegro del inmueble y se prorratea", () => {
+  assert(source.includes("const totalPropertyValue=Math.max(propertyValue,base);"),
+    "La escala debe tomar el mayor valor íntegro disponible del inmueble.");
+  assert(source.includes("tax=base*(totalScaleTax/totalPropertyValue);"),
+    "La cuota debe prorratearse según la base de la participación adquirida.");
+  assert(source.includes("[[400000,.08],[450000,.085],[500000,.09],[750000,.095],[Infinity,.10]]"),
+    "Deben mantenerse los cinco tramos de la escala aragonesa vigente.");
+});
