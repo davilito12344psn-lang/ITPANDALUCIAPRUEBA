@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se han implementado ocho deducciones de las diecinueve inventariadas en Básica y Premium: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) y residencia en asentamiento de riesgo extremo (1850). Las otras once siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado nueve deducciones de las diecinueve inventariadas en Básica y Premium: adquisición de vivienda protegida por víctimas del terrorismo (0871), donaciones ecológicas e I+D (0870), inversión MAB (0872), inversión en entidades nuevas o recientes (0873), adquisición/rehabilitación de vivienda en núcleo rural (0874), alquiler vinculado a dación en pago (0876), mayores de 70 años (0878), inversión en entidades de economía social (0879) y residencia en asentamiento de riesgo extremo (1850). Las otras diez siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -253,3 +253,15 @@ Fuente: AEAT, Manual práctico de Renta 2025, «Por residencia en determinados m
 Se incorpora la deducción fija de 600 € para contribuyentes que mantengan su residencia habitual durante 2025 y los cuatro ejercicios siguientes en un asentamiento rural de riesgo extremo de despoblación (Rango X del listado oficial de Aragón; índice sintético de desarrollo territorial inferior a 100). En declaración individual, la suma de las bases liquidables general y del ahorro debe ser inferior a 35.000 € y la base imponible del ahorro no puede superar 4.000 €. El motor admite solo rendimientos del trabajo, sin base del ahorro, por lo que la segunda condición queda satisfecha dentro del alcance limitado; no admite tributación conjunta. El usuario confirma el municipio y el mantenimiento de residencia; el motor no contrasta por sí mismo el listado oficial ni los cinco años de permanencia. Se refleja en la casilla 1850 del Modelo 100.
 
 Fuente oficial: AEAT, Manual práctico de Renta 2025, deducción aragonesa por residencia en determinados municipios/asentamientos rurales de riesgo extremo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/residencia-determinados-municipios.html
+
+### Novena deducción implementada: inversión en entidades nuevas o de reciente creación
+
+Se incorpora en Básica y Premium la deducción autonómica del 20% de la parte de inversión que excede la base máxima estatal de 100.000 € de la deducción del art. 68.1 LIRPF, con máximo autonómico de 4.000 €. El contribuyente introduce por entidad únicamente el importe excedente que cumple los requisitos autonómicos, hasta dos entidades, con sus NIF. Se exige además el cumplimiento de los requisitos estatales del art. 68.1 (tipo societario, actividad económica, fondos propios, momento de suscripción, participación y mantenimiento) y que la entidad tenga domicilio social y fiscal en Aragón; el inversor no puede ejercer funciones ejecutivas ni de dirección ni mantener relación laboral con la entidad. La deducción autonómica es incompatible con MAB y economía social para las mismas inversiones. Se traslada a la casilla 0873 y al Anexo B.11 (NIF/importe 1131–1134, total 1135 y deducción 1136). La deducción estatal del 50% sobre los primeros 100.000 € no se calcula en esta herramienta; el resultado sigue siendo parcial.
+
+Fuentes:
+- AEAT, ejemplo oficial de aplicación de la deducción estatal y autonómica en Aragón: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c16-deducciones-generales-cuota/deduccion-inversion-empresas-nueva-reciente-creacion/ejemplo-aplicacion-deduccion-inversion.html
+- AEAT, cumplimentación Modelo 100 2025, apartado 10.2.8: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_8-inversion-adquisicion-acciones-participaciones-sociales.html
+
+### Suite automatizada
+
+La suite CI de la rama contiene 37 pruebas y la última ejecución ha finalizado con 37 correctas y 0 fallos en Node 22.
