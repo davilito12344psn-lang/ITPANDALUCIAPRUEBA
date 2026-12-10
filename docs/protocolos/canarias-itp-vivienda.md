@@ -38,7 +38,7 @@
   - todos los adquirentes contribuyentes son personas físicas y la vivienda será habitual para todos;
   - base imponible de la vivienda, incluidos garajes y anexos transmitidos conjuntamente en el mismo edificio, ≤ 200.000 €; si hay varios contribuyentes, suma de bases imputables ≤ 200.000 €;
   - el adquirente no es propietario, nudo propietario ni usufructuario de otra vivienda al devengo, salvo que transmita esos bienes/derechos en escritura pública en el plazo de dos años.
-- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos; el resto conserva el tipo general aplicable (6,5 % o 7 % en subasta). El límite de 200.000 € se comprueba sobre la base imponible de la adquisición, no sobre el valor íntegro del inmueble cuando se adquiere una participación.
+- En solidaridad tributaria, el 5 % se aplica solo a la parte proporcional correspondiente a quien cumpla los requisitos; el resto conserva el tipo general aplicable (6,5 % o 7 % en subasta). El límite de 200.000 € se comprueba sobre la base imponible de la transmisión de la vivienda completa, incluidos los garajes y anejos transmitidos conjuntamente; si hay varios contribuyentes, la suma de las bases imponibles imputables a todos ellos no puede superar 200.000 €.
 
 ### 3.2 Familia numerosa — art. 32
 
