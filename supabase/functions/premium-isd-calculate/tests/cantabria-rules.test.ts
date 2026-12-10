@@ -168,3 +168,37 @@ Deno.test("Cantabria ISD: bloquea si no se ha confirmado la conexión territoria
   } catch { blocked = true; }
   if (!blocked) throw new Error("Debió bloquearse la falta de confirmación territorial.");
 });
+
+Deno.test("Cantabria ISD: deduce tasa de valoración previa con todos los requisitos del artículo 8.4", () => {
+  const r = calculateCantabriaIsd({
+    territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+    specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+    operation: "inheritance", group: "III", taxableAcquisition: 100_000,
+    preExistingWealth: 0,
+    priorValuationFeeAmount: 200, priorValuationFeePaid: true,
+    priorValuationFeeRefundDue: false, sameTaxpayerForFeeAndCurrentTax: true,
+    declaredValueAtLeastAdminValuation: true,
+    cantabriaManagesAndReceivesCurrentTax: true,
+    operationDeclaredAndPaidWithinValuationValidity: true,
+  });
+  near(r.priorValuationFeeDeduction, 200, "Deducción de tasa");
+  near(r.estimatedDue, r.quotaBeforeValuationDeduction - 200, "Cuota neta tras deducción");
+});
+
+Deno.test("Cantabria ISD: bloquea deducción de tasa si la deuda bonificada es inferior", () => {
+  let blocked = false;
+  try {
+    calculateCantabriaIsd({
+      territorialJurisdictionConfirmed: true, devengoDate: "2026-12-10",
+      specialCasesChecked: true, lifeInsuranceChecked: true, disabilityChecked: true,
+      operation: "inheritance", group: "II", taxableAcquisition: 100_000,
+      preExistingWealth: 0,
+      priorValuationFeeAmount: 1, priorValuationFeePaid: true,
+      priorValuationFeeRefundDue: false, sameTaxpayerForFeeAndCurrentTax: true,
+      declaredValueAtLeastAdminValuation: true,
+      cantabriaManagesAndReceivesCurrentTax: true,
+      operationDeclaredAndPaidWithinValuationValidity: true,
+    });
+  } catch { blocked = true; }
+  if (!blocked) throw new Error("Debió bloquearse la deducción superior a la cuota bonificada.");
+});
