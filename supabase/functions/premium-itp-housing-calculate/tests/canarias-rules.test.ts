@@ -353,6 +353,21 @@ Deno.test("Canarias: los beneficios personales exigen vivienda habitual y condic
   near(vpoWithoutResidence.tax, 6500, "El 0 % VPO no se aplica si no se destina a vivienda habitual");
 });
 
+Deno.test("Canarias: el resultado explica por qué no se aplica el 5 %", () => {
+  const overLimit = calculate({ base: 200000.01, canariasAllBuyers: true });
+  assert(overLimit.reason.includes("supera los 200.000 €"), "Debe explicar la exclusión del 5 % por superar el límite de base.");
+  const noOwnershipDeclaration = calculate({
+    base: 180000,
+    canariasAllBuyers: true,
+    canariasNoHome: false,
+    canariasPriorHomeSold: false,
+    canariasNoOtherProperty: false,
+  });
+  assert(noOwnershipDeclaration.reason.includes("ausencia de otra vivienda"), "Debe explicar que falta acreditar la ausencia o transmisión de vivienda anterior.");
+  const noHabitualCommitment = calculate({ base: 180000, residenceCommitment: false });
+  assert(noHabitualCommitment.reason.includes("vivienda habitual"), "Debe explicar que no se ha confirmado el destino habitual.");
+});
+
 Deno.test("Canarias: sus controles solo aparecen al seleccionar Canarias", () => {
   assert(html.includes('id="house-premium-canarias-fields" hidden'), "Los controles de Canarias deben estar ocultos por defecto.");
   assert(client.includes('fields.hidden = regionInput?.value !== "canarias"'), "El selector debe mostrar los controles únicamente al elegir Canarias.");
