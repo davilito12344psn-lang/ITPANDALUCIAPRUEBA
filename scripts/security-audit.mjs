@@ -77,7 +77,7 @@ try {
 const premiumCalcPath = "supabase/functions/premium-itp-calculate/index.ts";
 try {
   const premiumCalc = read(premiumCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id", userResult.user.id)', 'profile.nivel !== "premium"', "reader.cancel()", "const proportionalTax = base * rate", "const tax = Math.round((fixed !== null ? fixed : minimum !== null ? Math.max(proportionalTax, minimum) : proportionalTax) * 100) / 100"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id", userResult.user.id)', 'p_module_key: "itp_vehiculos"', 'MODULE_ACCESS_REQUIRED', "reader.cancel()", "const proportionalTax = base * rate", "const tax = Math.round((fixed !== null ? fixed : minimum !== null ? Math.max(proportionalTax, minimum) : proportionalTax) * 100) / 100"]) {
     if (!premiumCalc.includes(required)) fail(`${premiumCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(premiumCalc)) fail(`${premiumCalcPath}: administrators must always enter the AAL2 MFA branch, even when they also have Premium level`);
@@ -139,9 +139,41 @@ for (const path of ["supabase/functions/premium-access/index.ts", premiumCalcPat
   if (!source.includes("getAuthenticatorAssuranceLevel") || !(source.includes('currentLevel === "aal2"') || source.includes('currentLevel==="aal2"') || source.includes('currentLevel !== "aal2"') || source.includes('currentLevel!=="aal2"'))) fail(`${path}: administrator MFA verification missing`);
 }
 const config = read("supabase/config.toml");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
+for (const name of ["premium-access", "premium-itp-calculate", "premium-itp-vehicle-lookup", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate", "premium-isd-calculate", "premium-modelo202-calculate", "module-purchase-admin", "notify-owner", "extract-premium-document", "owner-manage-member"]) {
   if (!config.includes(`[functions.${name}]
 verify_jwt = true`)) fail(`supabase/config.toml: JWT verification missing for ${name}`);
+}
+
+
+const moduleKeys = {
+  "premium-irpf-calculate": "modelo100",
+  "premium-modelo130-calculate": "modelo130",
+  "premium-modelo303-calculate": "modelo303",
+  "premium-modelo202-calculate": "modelo202",
+  "premium-modulos-calculate": "modulos131",
+  "premium-sociedades-calculate": "modelo200",
+  "premium-itp-calculate": "itp_vehiculos",
+  "premium-itp-housing-calculate": "itp_vivienda",
+  "premium-isd-calculate": "isd_650_651"
+};
+for (const [slug, key] of Object.entries(moduleKeys)) {
+  const path = `supabase/functions/${slug}/index.ts`;
+  const source = read(path);
+  if (!source.includes("puede_usar_modulo") || !source.includes(`p_module_key: "${key}"`) || !source.includes("MODULE_ACCESS_REQUIRED")) {
+    fail(`${path}: missing module-specific server-side entitlement ${key}`);
+  }
+}
+const moduleStore = read("module-store.js");
+for (const required of ["listar_modulos_compra", "crear_solicitud_compra_modulo", "mis_compras_modulos", "/functions/v1/module-purchase-admin", "MODULE_ALREADY_UNLOCKED"]) {
+  if (!moduleStore.includes(required)) fail(`module-store.js: missing one-time purchase workflow ${required}`);
+}
+const moduleAdmin = read("supabase/functions/module-purchase-admin/index.ts");
+for (const required of ["auth.getUser(token)", "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "owner_registry", "revisar_compra_modulo"]) {
+  if (!moduleAdmin.includes(required)) fail(`module-purchase-admin: missing owner/MFA review control ${required}`);
+}
+const moduleMigration = read("supabase/migrations/20261210173000_one_time_module_access.sql");
+for (const required of ["private.module_catalog", "private.module_purchase_requests", "enable row level security", "public.puede_usar_modulo", "access_term='lifetime'", "status='paid'"]) {
+  if (!moduleMigration.includes(required)) fail(`One-time module migration: missing secure purchase control ${required}`);
 }
 
 const mfaUi = read("admin-mfa-setup.js");
@@ -159,7 +191,7 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", "Premium subscription required", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', "year === 2026 && quarter === 4", 'p_module_key: "modelo130"', "MODULE_ACCESS_REQUIRED", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
   const modelo130Page = read("calculadora-130.html");
