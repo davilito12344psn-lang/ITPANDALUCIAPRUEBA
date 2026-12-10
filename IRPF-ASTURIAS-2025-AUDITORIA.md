@@ -157,3 +157,5 @@ Fuentes:
 - AEAT, adquisición de vehículos eléctricos: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/adquisicion-vehiculos-electricos.html
 - AEAT, cuidado de descendientes/adoptados hasta 25 años: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/cuidado-descendientes-adoptados-hasta-25-edad.html
 - AEAT, transporte público en concejos en riesgo: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-principado-asturias/gastos-transporte-publico-residentes-concejos-despoblamiento.html
+
+Suite de regresión común: GitHub Actions completó 62/62 pruebas correctas y 0 fallos en Node 22.
