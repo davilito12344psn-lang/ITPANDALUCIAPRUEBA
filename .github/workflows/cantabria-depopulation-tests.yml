@@ -1,0 +1,32 @@
+name: Cantabria - listado oficial de despoblamiento
+
+on:
+  push:
+    branches:
+      - work/cantabria-ajd-engine
+    paths:
+      - "supabase/functions/_shared/cantabria-depopulation.ts"
+      - "supabase/functions/_shared/tests/cantabria-depopulation.test.ts"
+      - ".github/workflows/cantabria-depopulation-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/_shared/cantabria-depopulation.ts"
+      - "supabase/functions/_shared/tests/cantabria-depopulation.test.ts"
+      - ".github/workflows/cantabria-depopulation-tests.yml"
+
+jobs:
+  cantabria-depopulation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check municipality registry
+        run: deno check supabase/functions/_shared/cantabria-depopulation.ts
+      - name: Test official municipality classes
+        run: deno test supabase/functions/_shared/tests/cantabria-depopulation.test.ts
