@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateDifficultExpenses } from "./tax-rules.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -117,6 +118,7 @@ Deno.serve(async (req: Request) => {
 
     const professional = flag(x.professional);
     const ceuta = flag(x.ceuta);
+    const melilla = flag(x.melilla);
     const palma = flag(x.palma);
     const priorPaymentsRefunded = flag(x.priorPaymentsRefunded);
     const priorDiffNegative = flag(x.priorDiffNegative);
@@ -158,10 +160,7 @@ Deno.serve(async (req: Request) => {
       gross = income;
       const preNet = Math.max(0, gross - expenses - extra);
       if (method === "simplified") {
-        const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
-        const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
-        const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
-        difficult = Math.min(preNet * percentage, cap);
+        difficult = calculateDifficultExpenses(preNet, year, quarter, ceuta);
       }
       net = Math.max(0, preNet - difficult);
       rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
@@ -169,7 +168,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const palmaEligible = year === 2026 && quarter >= 3 && palma;
-    if (ceuta || palmaEligible) installment *= 0.4;
+    if (ceuta || melilla || palmaEligible) installment *= 0.4;
     const lowIncomeReduction = prevNetProvided
       ? prevNet <= 9000 ? 100 : prevNet <= 10000 ? 75 : prevNet <= 11000 ? 50 : prevNet <= 12000 ? 25 : 0
       : 0;
