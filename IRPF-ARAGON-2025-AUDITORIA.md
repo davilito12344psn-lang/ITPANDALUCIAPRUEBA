@@ -1,6 +1,6 @@
 # Auditoría autonómica IRPF 2025 — Aragón
 
-Estado: auditoría normativa inicial en curso. Se ha implementado una deducción de las diecinueve inventariadas (donaciones ecológicas e I+D, casilla 0870) en Básica y Premium. Las otras dieciocho siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
+Estado: auditoría normativa inicial en curso. Se han implementado dos deducciones de las diecinueve inventariadas (donaciones ecológicas e I+D, casilla 0870; inversión MAB, casilla 0872) en Básica y Premium. Las otras diecisiete siguen pendientes; la mera inclusión en el inventario no implica capacidad de cálculo.
 
 ## 1. Fuentes oficiales y marco normativo
 
@@ -145,16 +145,16 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 - La fiscalidad diferenciada no es una opción libre: requiere asentamiento específico, ISDT y residencia plurianual. Debe validarse contra los listados oficiales de asentamientos por rangos.
 - Algunas deducciones dependen de otras rentas y cálculos no presentes en el motor actual: arrendamiento social del arrendador, inversión empresarial, vivienda, ayudas y becas, o base liquidable/ahorro.
 - No se puede limitar la cuota autonómica mediante una simple suma sin comprobar los límites y el orden aplicable. La AEAT indica que las deducciones autonómicas minoran la cuota íntegra autonómica y no pueden generar cuota líquida autonómica negativa.
-- Las diecinueve deducciones se han asociado a sus casillas oficiales del anexo B.1; solo la casilla 0870 tiene fórmula activa. Los anexos auxiliares B.8, B.11 y B.12 se identifican en la tabla de trazabilidad y deben incorporarse junto con las fórmulas restantes.
+- Las diecinueve deducciones se han asociado a sus casillas oficiales del anexo B.1; las casillas 0870 y 0872 tienen fórmula activa. Los anexos auxiliares B.8, B.11 y B.12 se identifican en la tabla de trazabilidad y deben incorporarse junto con las fórmulas restantes.
 
 ## 6. Estado de implementación
 
 - Escala de Aragón: incorporada en Básica y Premium y contrastada con la escala oficial AEAT 2025.
 - Mínimo general: 5.550 € en ambos motores para el supuesto básico; coincide con el mínimo estatal aplicable en Aragón.
 - Ejemplo AEAT de 23.900 € de base liquidable general y mínimo 5.550 € reproducido: cuota estatal 2.140,50 € y cuota autonómica 2.094,64 €.
-- Deducciones autonómicas: 1 de 19 implementada: donaciones ecológicas e I+D (20% de donaciones dinerarias puras y simples, límite 10% de la cuota íntegra autonómica), casilla 0870. Las otras 18 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
+- Deducciones autonómicas: 2 de 19 implementadas: donaciones ecológicas e I+D (20% de donaciones dinerarias puras y simples, límite 10% de la cuota íntegra autonómica), casilla 0870; e inversión MAB (20% de cantidades invertidas, máximo 10.000 €), casilla 0872. Las otras 17 siguen pendientes; el inventario normativo anterior no debe interpretarse como capacidad de cálculo para ellas.
 - Pendiente antes de ampliar el resto del motor: contraste íntegro de cada deducción con el texto consolidado y el Manual AEAT 2025, reglas de fiscalidad diferenciada, incompatibilidades, prorrateos, documentación, casillas/anexos y pruebas contra Renta WEB.
-- La Calculadora Básica sigue siendo una estimación salarial simplificada; solo aplica la deducción aragonesa de donaciones ecológicas/I+D (0870), no las otras dieciocho.
+- La Calculadora Básica sigue siendo una estimación salarial simplificada; aplica las deducciones aragonesas de donaciones ecológicas/I+D (0870) e inversión MAB (0872), no las otras diecisiete.
 - La Edge Function Premium no se ha desplegado en producción; esta auditoría y sus cambios siguen en la rama aislada.
 
 
@@ -163,3 +163,9 @@ Fuentes oficiales de cumplimentación: AEAT, https://sede.agenciatributaria.gob.
 La deducción se ha incorporado a Básica y Premium para Aragón 2025: 20% de las donaciones dinerarias puras y simples a la Comunidad Autónoma/entidades públicas dependientes con fines de defensa medioambiental o I+D, o a entidades sin fines lucrativos de los arts. 2 y 3 de la Ley 49/2002 con fin exclusivo o principal medioambiental/I+D inscritas en los registros de Aragón. La cuantía queda limitada al 10% de la cuota íntegra autonómica (antes de deducciones), con cálculo en céntimos y bloqueo si se introduce para otro territorio o no se confirma la elegibilidad. Se refleja en la casilla 0870 del Modelo 100.
 
 Fuentes: AEAT, Modelo 100 2025, apartado 10.2.5: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/10-cumplimentacion-irpf-deducciones-autonomicas/10_2-aragon/10_2_5-donaciones-finalidad-ecologica.html ; Orden HAC/277/2026, anexo de casillas del Modelo 100 2025: https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7041-consolidado.pdf
+
+### Implementación verificada: inversión MAB
+
+Se ha incorporado a Básica y Premium la deducción por suscripción de acciones como consecuencia de ampliaciones de capital en el segmento de empresas en expansión del MAB: 20% de la inversión, máximo 10.000 € por contribuyente. La captura admite hasta dos entidades, NIF y cuantía por cada una, y exige confirmación de participación no superior al 10%, mantenimiento de las acciones durante al menos dos años, domicilio social y fiscal en Aragón, actividad real y ausencia de actividad principal de gestión patrimonial. Se bloquea la aplicación si la misma inversión se usa en deducciones incompatibles. La casilla de resultado es 0872 y el Anexo B.11 recoge NIF/importe en 1137–1140, total de inversión en 1141 y deducción en 1142.
+
+Fuente oficial: AEAT, Manual práctico de Renta 2025, «Por inversión en acciones de entidades que cotizan en el segmento de empresas en expansión del Mercado Alternativo Bursátil»: https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025-deducciones-autonomicas/comunidad-autonoma-aragon/inversion-acciones-entidades-cotizan-mercado-bursatil.html
