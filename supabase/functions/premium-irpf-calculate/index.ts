@@ -25,8 +25,9 @@ const regional:Record<string,[number,number][]>={
 "Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.265],[100000,.275],[150000,.285],[200000,.295],[Infinity,.295]]
 };
 const regionalMinimum:Record<string,number>={"Andalucía":5790,"Aragón":5550,"Asturias":6105,"Illes Balears":5550,"Canarias":5606,"Cantabria":5550,"Castilla-La Mancha":5550,"Castilla y León":5550,"Cataluña":5550,"Extremadura":5550,"Galicia":5789,"Comunidad de Madrid":5956.65,"Región de Murcia":5550,"La Rioja":5550,"Comunitat Valenciana":6105};
+function round2(value:number){return Math.sign(value)*Math.round((Math.abs(value)+Number.EPSILON)*100)/100;}
 function progressive(base:number,scale:[number,number][]){let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;}
-function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return 7302-1.75*(rnt-14852);if(rnt<19747.5)return 2364.34-1.14*(rnt-17673.52);return 0;}
+function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return round2(7302-1.75*(rnt-14852));if(rnt<19747.5)return round2(2364.34-1.14*(rnt-17673.52));return 0;}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
@@ -60,18 +61,18 @@ Deno.serve(async(req:Request)=>{
   else if(ss>salary)unsupported="Las cotizaciones a la Seguridad Social no pueden superar las retribuciones íntegras introducidas.";
   else if(salary===0)unsupported="Introduce rendimientos dinerarios del trabajo para calcular."
   if(unsupported)return reply({status:"unsupported",message:unsupported});
-  const rnt=Math.max(0,salary-ss);
-  const otherExpenses=Math.min(2000,rnt);
-  const net=Math.max(0,rnt-otherExpenses);
+  const rnt=round2(Math.max(0,salary-ss));
+  const otherExpenses=round2(Math.min(2000,rnt));
+  const net=round2(Math.max(0,rnt-otherExpenses));
   const reduction=workReduction(rnt);
-  const taxable=Math.max(0,net-reduction);
+  const taxable=round2(Math.max(0,net-reduction));
   const stateMinimum=Math.min(5550,taxable);
   const regionMinimum=Math.min(regionalMinimum[community],taxable);
-  const stateQuota=Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale));
-  const regionalQuota=Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community]));
-  const grossQuota=stateQuota+regionalQuota;
-  const balance=grossQuota-withheld;
-  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,withheld,balance:Math.round(balance*100)/100,
+  const stateQuota=round2(Math.max(0,progressive(taxable,stateScale)-progressive(stateMinimum,stateScale)));
+  const regionalQuota=round2(Math.max(0,progressive(taxable,regional[community])-progressive(regionMinimum,regional[community])));
+  const grossQuota=round2(stateQuota+regionalQuota);
+  const balance=round2(grossQuota-withheld);
+  return reply({status:"calculated",year,community,salary,socialSecurity:ss,otherExpenses,rnt,net,reduction,taxable,stateQuota,regionalQuota,grossQuota,withheld,balance,
    message:"Cálculo de cuota íntegra general para contribuyente individual de 18 a 64 años, sin descendientes, ascendientes ni discapacidad, con salario dinerario como única renta. No incluye deducciones estatales/autonómicas, cuota del ahorro, pagos fraccionados, tributación conjunta ni otras especialidades. No es una declaración Modelo 100 completa."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}
 });
