@@ -138,27 +138,27 @@ test("familia numerosa con un miembro adicional supera el límite a 43.800,01 �
 });
 
 
-Deno.test("TPO habitual sin renta acreditada mantiene tipo general sin conceder reducciones", () => {
+test("TPO habitual sin renta acreditada mantiene tipo general sin conceder reducciones", () => {
   const result = calculateCylTpo2026({
-    ...baseInput, incomeAfterMinimums: Number.NaN, familyNumerosa: false,
+    ...base, incomeAfterMinimums: Number.NaN, familyNumerosa: false,
     buyers: [{ age: 30, firstHome: true }],
   });
   assert.equal(result.rate, .08);
   assert.equal(result.benefit, "general");
 });
 
-Deno.test("AJD habitual sin renta acreditada mantiene tipo general", () => {
+test("AJD habitual sin renta acreditada mantiene tipo general", () => {
   const result = calculateCylAjd2026({
-    ...baseInput, subjectToAjd: true, incomeAfterMinimums: Number.NaN,
+    ...base, subjectToAjd: true, incomeAfterMinimums: Number.NaN,
     buyers: [{ age: 30, firstHome: true }],
   });
   assert.equal(result.rate, .015);
   assert.equal(result.benefit, "general");
 });
 
-Deno.test("AJD habitual con renta superior al límite mantiene tipo general", () => {
+test("AJD habitual con renta superior al límite mantiene tipo general", () => {
   const result = calculateCylAjd2026({
-    ...baseInput, subjectToAjd: true, incomeAfterMinimums: 50000,
+    ...base, subjectToAjd: true, incomeAfterMinimums: 50000,
     buyers: [{ age: 30, firstHome: true }],
   });
   assert.equal(result.rate, .015);
