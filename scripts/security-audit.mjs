@@ -532,6 +532,7 @@ const ownerDashboardForRoleAudit = read("supabase/functions/owner-dashboard/inde
 if (!ownerDashboardForRoleAudit.includes('action === "role_audit"') || !ownerDashboardForRoleAudit.includes('admin.rpc("owner_list_role_change_audit"')) {
   fail("owner-dashboard: owner-only role audit action missing");
 }
+// Check both the owner-only audit view and the cache-busted client script reference.
 const accountRoleAudit = read("cuenta.html");
 const appRoleAudit = read("app.js");
 if (!accountRoleAudit.includes('id="owner-role-audit-dropdown"') || !accountRoleAudit.includes('app.js?v=owner-role-audit-20261211-1') || !appRoleAudit.includes('request("role_audit")')) {
