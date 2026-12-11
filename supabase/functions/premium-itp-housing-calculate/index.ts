@@ -43,6 +43,7 @@ export function calc(x:Record<string,unknown>){
    if(!validIsoDate(date))throw new Error("Castilla y León AJD: introduce una fecha de devengo válida.");
    if(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9||propertyValue+0.01<base)throw new Error("Castilla y León AJD: indica el valor fiscal total del inmueble, no inferior a la base de la participación adquirida.");
    if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León AJD: indica una participación adquirida entre 0 y 100 %.");
+   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León AJD: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
    if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León AJD: indica si existen anejos y si se transmiten conjuntamente.");
    if(cylAnnexesStatus==="separate")throw new Error("Castilla y León AJD: separa las bases de los anejos transmitidos como fincas o negocios independientes.");
    if(profile==="rural"||cylRuralEligible)throw new Error("Castilla y León AJD rural del 0,01 % pendiente de validar mediante catálogo territorial oficial; no se aplica por declaración del usuario.");
@@ -369,6 +370,7 @@ export function calc(x:Record<string,unknown>){
 case "castilla-leon": {
   if(!validIsoDate(date))throw new Error("Castilla y León: introduce una fecha de devengo válida.");
   if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León: indica una participación adquirida superior a 0 y no superior al 100 %.");
+  if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
   if(cylAnnexesStatus==="separate")throw new Error("Castilla y León: los anejos como fincas o transmisiones separadas requieren separar sus bases imponibles y revisar el tipo aplicable; no se calcularán unidos automáticamente.");
   if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León: indica si la operación incluye anejos y si se transmiten conjuntamente en la misma escritura. El valor íntegro debe incluirlos cuando formen parte de la misma transmisión.");
   outputBase=base*cylAcquiredSharePercent/100;
