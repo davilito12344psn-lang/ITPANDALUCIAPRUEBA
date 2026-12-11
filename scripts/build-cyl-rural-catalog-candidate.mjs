@@ -53,7 +53,8 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
   const provinceCodes = new Set((options.provinceCodes ?? CYL_PROVINCE_CODES).map(v => String(v).padStart(2, "0")));
   const municipalities = parseCsv(municipalitiesCsv);
   const provinces = parseCsv(provincesCsv);
-  const entities = auxiliary.entitiesCsv ? parseCsv(auxiliary.entitiesCsv) : [];\n  const eatims = auxiliary.eatimsCsv ? parseCsv(auxiliary.eatimsCsv) : [];
+  const entities = auxiliary.entitiesCsv ? parseCsv(auxiliary.entitiesCsv) : [];
+  const eatims = auxiliary.eatimsCsv ? parseCsv(auxiliary.eatimsCsv) : [];
   const provinceMap = new Map();
   for (const province of provinces) {
     const code = String(pick(province, ["COD_PROV", "CODIGO_PROVINCIA"])).padStart(2, "0");
