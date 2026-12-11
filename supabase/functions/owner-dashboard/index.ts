@@ -95,6 +95,42 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "No se pudieron consultar las novedades oficiales pendientes de revisión." }, 500);
     return reply({ success: true, events: events ?? [], count: events?.length ?? 0 });
   }
+  if (action === "website_changes") {
+    const limit = Math.max(1, Math.min(50, Number(body.limit) || 30));
+    const [{ data: activity, error: activityError }, githubResponse] = await Promise.all([
+      admin.from("site_activity_events").select("id,event_type,page_path,action_label,target_path,created_at").order("created_at", { ascending: false }).limit(100),
+      fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/commits?per_page=" + limit, {
+        headers: { "Accept": "application/vnd.github+json", "User-Agent": "ITPRF-Owner-Dashboard" },
+      }).catch(() => null),
+    ]);
+    if (activityError) return reply({ error: "No se pudo consultar la actividad de la web." }, 500);
+    let commits: any[] = [];
+    let github_warning: string | null = null;
+    if (githubResponse?.ok) {
+      const rows = await githubResponse.json().catch(() => []);
+      commits = Array.isArray(rows) ? rows.map((row: any) => ({
+        sha: String(row.sha ?? "").slice(0, 7),
+        message: String(row.commit?.message ?? "").split("\n")[0].slice(0, 240),
+        author: row.commit?.author?.name ?? row.author?.login ?? "Colaborador",
+        date: row.commit?.author?.date ?? row.commit?.committer?.date ?? null,
+        url: row.html_url ?? null,
+      })) : [];
+    } else {
+      github_warning = "GitHub no ha facilitado ahora el historial de publicaciones. Puedes volver a actualizarlo más tarde.";
+    }
+    return reply({
+      success: true,
+      commits,
+      activity: (activity ?? []).map((row: any) => ({
+        event_type: row.event_type,
+        page_path: row.page_path,
+        action_label: row.action_label,
+        target_path: row.target_path,
+        created_at: row.created_at,
+      })),
+      github_warning,
+    });
+  }
   if (action === "overview") {
     const [{ count: totalUsers, error: countError }, { data: visits, error: visitError }] = await Promise.all([
       admin.from("perfiles").select("id", { count: "exact", head: true }),
@@ -122,12 +158,42 @@ Deno.serve(async (req: Request) => {
     }
     const daily = new Map<string, number>();
     for (const row of visits ?? []) daily.set(row.visit_date, Number(row.visitors) || 0);
+    const visitorSince = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const visitorHashes = new Set<string>();
+    const visitorHashes30d = new Set<string>();
+    const todayKey = madridDate(new Date());
+    const todayHashes = new Set<string>();
+    let visitSessions30d = 0;
+    for (let offset = 0; offset < 100000; offset += 1000) {
+      const { data: visitorBatch, error: visitorError } = await admin.from("site_visitor_sessions")
+        .select("visitor_hash,visit_date").range(offset, offset + 999);
+      if (visitorError) return reply({ error: "No se pudieron calcular las visitas de la web." }, 500);
+      for (const row of visitorBatch ?? []) {
+        const hash = String(row.visitor_hash ?? "");
+        if (hash) visitorHashes.add(hash);
+        if (row.visit_date >= visitorSince) {
+          visitSessions30d++;
+          if (hash) visitorHashes30d.add(hash);
+        }
+        if (row.visit_date === todayKey && hash) todayHashes.add(hash);
+      }
+      if ((visitorBatch ?? []).length < 1000) break;
+    }
     const series = Array.from({ length: 30 }, (_, index) => {
       const d = new Date(Date.now() - (29 - index) * 86400000);
       const key = madridDate(d);
       return { date: key, visitors: daily.get(key) ?? 0 };
     });
-    return reply({ success: true, total_users: totalUsers ?? 0, rank_counts: counts, visitors_today: series[series.length - 1]?.visitors ?? 0, visitor_series: series });
+    return reply({
+      success: true,
+      total_users: totalUsers ?? 0,
+      rank_counts: counts,
+      visitors_today: todayHashes.size,
+      unique_visitors_total: visitorHashes.size,
+      unique_visitors_30d: visitorHashes30d.size,
+      visit_sessions_30d: visitSessions30d,
+      visitor_series: series,
+    });
   }
   if (action === "users") {
     const page = validPage(body.page);
