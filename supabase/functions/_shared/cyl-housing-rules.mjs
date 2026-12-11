@@ -73,6 +73,12 @@ function allBuyersFirstHome(buyers) {
   return Array.isArray(buyers) && buyers.length > 0 &&
     buyers.every(b => b.firstHome === true);
 }
+function firstHomeRuleApplies(input, buyers) {
+  return input.vpo === true || buyers.some(b => b.age < 36);
+}
+function firstHomeRuleSatisfied(input, buyers) {
+  return !firstHomeRuleApplies(input, buyers) || allBuyersFirstHome(buyers);
+}
 function allBuyersVpoFirstHome(buyers) {
   return Array.isArray(buyers) && buyers.length > 0 &&
     buyers.every(b => b.firstHome === true);
@@ -185,7 +191,7 @@ export function calculateCylAjd2026(input) {
   }
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
-  const eligible = incomeOk && input.residenceCommitment === true && (
+  const eligible = incomeOk && input.residenceCommitment === true && firstHomeRuleSatisfied(input, buyers) && (
     input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
     input.disability65 === true && input.disabilityProofVerified === true && priorSaleOk ||
     input.vpo === true && input.vpoCertificateVerified === true && allBuyersFirstHome(buyers) ||
