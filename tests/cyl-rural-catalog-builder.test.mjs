@@ -30,6 +30,6 @@ test("builder creates candidate municipal catalogue with transparent unverified 
 });
 
 test("builder refuses missing provincial capital instead of inventing a distance", () => {
-  const broken = provinces.replace("Burgos;07", "Capital inexistente;07");
+  const broken = provinces.replace("Castilla y León;Burgos", "Castilla y León;Capital inexistente");
   assert.throws(() => buildCandidateCatalog(municipalities, broken, { provinceCodes: ["09"] }), /No se localiza el municipio capital/);
 });
