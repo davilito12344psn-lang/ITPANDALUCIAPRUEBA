@@ -47,7 +47,14 @@ Implementar como reglas separadas y con requisitos verificables:
 - TRR / TRA: 4 % / 3 % para vivienda destinada a rehabilitación en municipio rural / rural de atención especial, con condiciones de antigüedad, renta, obras, plazos y justificación.
 - No mezclar los requisitos de las tarifas de vivienda habitual con los de rehabilitación rural. Mostrar el código de tarifa aplicado y su fundamento.
 
-#### 3.5 Vigencia de beneficios rurales
+#### 3.5 Gran tenedor: corte normativo 14.07.2026
+- La Ley 11/2026 entra en vigor en esta materia el 14.07.2026. Para devengos desde esa fecha, la definición TGT se calcula con inmuebles urbanos de uso residencial situados en Cataluña: más de diez viviendas urbanas residenciales; o superficie construida residencial urbana ponderada superior a 1.500 m²; o cinco o más viviendas urbanas residenciales situadas en municipios declarados de mercado residencial tensionado, aunque pertenezcan a zonas distintas.
+- Excluir la vivienda habitual propia del cómputo; excluir garajes y trasteros del recuento residencial; ponderar participaciones en cotitularidad y excluir elementos comunes del cómputo de superficie.
+- Para devengos anteriores al 14.07.2026 se mantiene el criterio anterior, incluida la regla de zona tensionada única y la consideración de inmuebles residenciales rústicos fuera de zonas tensionadas. Si no se capturan esos datos históricos, bloquear el cálculo TGT automático.
+- El 20 % TGT no se aplica cuando el adquirente destina el inmueble a su vivienda habitual. Verificar también las exclusiones de promotor social, entidad no lucrativa de vivienda vulnerable y sede/centro de trabajo.
+- La condición de gran tenedor se determina antes de la adquisición; no se puede computar la vivienda que se está comprando para alcanzar el umbral.
+
+### 3.6 Vigencia de beneficios rurales
 - Para devengos desde el 24.02.2026, usar la lista publicada por Resolución PRE/415/2026; para los municipios incorporados al régimen especial desde el 29.09.2026, incorporar la Resolución PRE/3375/2026.
 - Artesa de Segre y Tremp son supuestos de aplicación parcial: solo núcleos agregados, nunca la capital municipal.
 - Las tarifas TMR/TEA/TRR/TRA se publican con vigencia del 20.08.2025 al 16.07.2029 según la ATC consultada; la fecha de devengo determina la lista aplicable.
@@ -85,6 +92,10 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 3. 1.500.000 €: cuota general 165.000 €.
 4. 1.800.000 €: cuota general 204.000 €.
 5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 105.000 €, tipo medio 10,5 %, cuota individual 52.500 € sobre base de 500.000 €.
+6. Compra del 50 % de inmueble de 700.000 €: cuota íntegra total de escala 71.000 €, tipo medio aproximado 10,142857 %, cuota individual antes del redondeo final 35.500 €; contrastar presentación de redondeos con el ejemplo ATC de 35.500,50 €.
+7. Ley 11/2026: fecha 13.07.2026 y 14.07.2026 para validar el corte de definición de gran tenedor.
+8. Gran tenedor: 10 viviendas, 11 viviendas, 1.500 m², 1.500,01 m², 4,99 y 5 viviendas equivalentes en municipios tensionados; exclusión de vivienda habitual propia.
+9. TEH: edificio con una vivienda (no aplica), dos viviendas, edificio mixto residencial/locales, uno y varios adquirentes, excepción de máximo cuatro viviendas destinadas a habitual del comprador y familiares.
 6. Dos adquirentes con participaciones y circunstancias personales diferentes: evaluar cada uno de forma independiente.
 7. Tarifa TUJ: límites de edad y renta justo por debajo, en el límite y por encima.
 8. TUF/TMP: título vigente/ausente, renta y aumento por hijos adicionales.
@@ -104,10 +115,12 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Enlace de referencia de Cataluña actualizado a la página oficial de tarifas de la ATC.
 - [x] Corregida la escala general para adquisiciones parciales: tipo medio calculado sobre el valor total y aplicado a la base individual.
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
-- [ ] Implementar y probar reglas de reducciones TUJ/TUF/TMP/TUM/TVV/THP.
-- [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA.
-- [ ] Implementar cálculo específico y desglose TGT/TEH con exclusiones y usos mixtos.
-- [ ] Integrar la lógica Premium en servidor y verificar el bloqueo de supuestos no soportados.
+- [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos y acreditación de discapacidad; pendiente validar la carga documental real y la casuística de adquirentes mixtos.
+- [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA. El servidor bloquea de momento el tipo rural cuando se selecciona, hasta disponer de un catálogo municipal y de núcleos verificado.
+- [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
+- [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
+- [ ] Completar TEH para varios compradores, anexos de grandes tenedores, vivienda habitual dentro del edificio, promotores sociales y otras exclusiones.
+- [x] Integrar reglas catalanas en la Edge Function Premium con JWT obligatorio y validación en servidor; los supuestos no soportados se bloquean en vez de calcularse por aproximación.
 - [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los cuatro hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
 - [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
 
