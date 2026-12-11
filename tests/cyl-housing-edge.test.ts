@@ -157,7 +157,7 @@ Deno.test("Edge Function: no presupone primera vivienda para todos los cotitular
   assertThrows(() => calc({
     ...common, profile: "under36", firstHome: true,
     cylBuyerAges: "32,34",
-  }), "respuesta sí/no de primera vivienda por cada adquirente");
+  }), "primera vivienda por cada adquirente");
 });
 
 
