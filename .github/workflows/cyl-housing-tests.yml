@@ -2,8 +2,13 @@ name: Castilla y León housing tax tests
 on:
   pull_request:
     paths:
-      - "src/tax/cyl-housing-rules.mjs"
+      - "supabase/functions/_shared/cyl-housing-rules.mjs"
+      - "supabase/functions/premium-itp-housing-calculate/index.ts"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - "scripts/build-cyl-rural-catalog-candidate.mjs"
       - "tests/cyl-housing-rules.test.mjs"
+      - "tests/cyl-rural-catalog-builder.test.mjs"
       - ".github/workflows/cyl-housing-tests.yml"
   push:
     branches:
