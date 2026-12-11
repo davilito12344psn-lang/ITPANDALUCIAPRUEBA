@@ -144,7 +144,7 @@ export function calculateCylAjd2026(input) {
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Identifica a todos los adquirentes.");
   const incomeOk = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0 &&
     input.incomeAfterMinimums <= incomeLimit(input);
-  if (allBuyersUnder36(buyers) && incomeOk && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
+  if (allBuyersUnder36(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
