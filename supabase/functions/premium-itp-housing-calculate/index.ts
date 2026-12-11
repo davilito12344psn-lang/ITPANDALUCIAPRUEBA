@@ -365,6 +365,7 @@ export function calc(x:Record<string,unknown>){
   break;
 }
 case "castilla-leon": {
+  if(!validIsoDate(date))throw new Error("Castilla y León: introduce una fecha de devengo válida.");
   if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León: indica una participación adquirida superior a 0 y no superior al 100 %.");
   if(cylAnnexesStatus==="separate")throw new Error("Castilla y León: los anejos como fincas o transmisiones separadas requieren separar sus bases imponibles y revisar el tipo aplicable; no se calcularán unidos automáticamente.");
   if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León: indica si la operación incluye anejos y si se transmiten conjuntamente en la misma escritura. El valor íntegro debe incluirlos cuando formen parte de la misma transmisión.");
@@ -382,6 +383,7 @@ case "castilla-leon": {
     const sale=cylPriorHomeSaleDate;
     const maxSale=shiftIsoYear(date,1);
     if(!cylPriorHomeSold||!validIsoDate(sale)||sale<date||!maxSale||sale>maxSale)priorSaleOk=false;
+    if(!priorSaleOk)throw new Error("Castilla y León: si la familia numerosa o la unidad familiar con discapacidad era titular de otra vivienda, debe venderse como máximo dentro del año siguiente a la adquisición. Introduce una fecha de venta válida.");
   }
   const commonOk=use==="habitual"&&residenceCommitment;
   if(profile==="under36"){
