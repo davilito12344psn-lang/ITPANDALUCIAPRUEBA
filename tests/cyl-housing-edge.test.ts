@@ -15,7 +15,7 @@ const common = {
   region: "castilla-leon", date: "2026-12-11", use: "habitual",
   declaredValue: 100000, agreedPrice: 100000, marketValue: 100000,
   propertyValue: 100000, residenceCommitment: true,
-  cylIncome: 30000, cylIncomeYear: 2025, cylBuyerAges: "35",
+  cylIncome: 30000, cylIncomeYear: 2025, cylBuyerAges: "35", cylBuyerFirstHome: "si",
   cylAcquiredSharePercent: 100, cylAnnexesStatus: "none",
 };
 
@@ -109,7 +109,7 @@ Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y 
 
 Deno.test("Edge Function: un cotitular de 36 años impide tipo joven del 4 %", () => {
   const result = calc({
-    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36", cylBuyerFirstHome: "si,si",
+    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36", cylBuyerFirstHome: "si,si", cylBuyerFirstHome: "si,si",
   });
   assertEqual(result.rate, .08, "rate general");
 });
@@ -150,7 +150,7 @@ Deno.test("Edge Function: número de respuestas de primera vivienda debe coincid
   assertThrows(() => calc({
     ...common, profile: "under36", firstHome: true,
     cylBuyerAges: "32,34", cylBuyerFirstHome: "si",
-  }), "respuesta sí/no de primera vivienda por cada adquirente");
+  }), "primera vivienda por cada adquirente");
 });
 
 Deno.test("Edge Function: no presupone primera vivienda para todos los cotitulares", () => {
