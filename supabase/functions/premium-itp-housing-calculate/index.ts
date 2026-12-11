@@ -47,7 +47,7 @@ export function calc(x:Record<string,unknown>){
    if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León AJD: indica si existen anejos y si se transmiten conjuntamente.");
    if(cylAnnexesStatus==="separate")throw new Error("Castilla y León AJD: separa las bases de los anejos transmitidos como fincas o negocios independientes.");
    if(profile==="rural"||cylRuralEligible)throw new Error("Castilla y León AJD rural del 0,01 % pendiente de validar mediante catálogo territorial oficial; no se aplica por declaración del usuario.");
-   const ajdBase=base*cylAcquiredSharePercent/100;
+   const ajdBase=base;
    if(waiverOfVatExemption){const waiverTax=ajdBase*.02;return {status:"calculated",taxMode:"ajd",base:ajdBase,rate:.02,tax:Math.round(waiverTax*100)/100,reason:"Tipo incrementado de AJD del 2 % por renuncia válida a la exención del IVA (art. 26.1).",note:"La renuncia a la exención exige verificar los requisitos de la Ley del IVA y la condición del adquirente. No incluye IVA ni AJD del préstamo.",region,province,date,source:"Decreto Legislativo 1/2013, art. 26.1",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};}
    let ajdRate=.015;
    let ajdReason="Tipo general de AJD del 1,5 % en primera copia de escritura sujeta a IVA (art. 24.2).";
@@ -373,9 +373,9 @@ case "castilla-leon": {
   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
   if(cylAnnexesStatus==="separate")throw new Error("Castilla y León: los anejos como fincas o transmisiones separadas requieren separar sus bases imponibles y revisar el tipo aplicable; no se calcularán unidos automáticamente.");
   if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León: indica si la operación incluye anejos y si se transmiten conjuntamente en la misma escritura. El valor íntegro debe incluirlos cuando formen parte de la misma transmisión.");
-  outputBase=base*cylAcquiredSharePercent/100;
+  outputBase=base;
   tax=Math.min(outputBase,250000)*.08+Math.max(0,outputBase-250000)*.10;
-  reason="8 % hasta 250.000 € y 10 % sobre el exceso, aplicado a la participación adquirida del "+cylAcquiredSharePercent+" %.";
+  reason="8 % hasta 250.000 € y 10 % sobre el exceso. La base declarada corresponde al valor de la participación adquirida ("+cylAcquiredSharePercent+" % del inmueble).";
   source="D. Legislativo 1/2013, arts. 25 y 28";
   if(use==="habitual"&&["family","disability65","under36","vpo"].includes(profile)&&!residenceCommitment)throw new Error("Castilla y León: confirma que la vivienda constituirá residencia habitual y que cumplirás los requisitos de ocupación y permanencia.");
   if(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20)throw new Error("Castilla y León: el número de miembros que exceden el mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
