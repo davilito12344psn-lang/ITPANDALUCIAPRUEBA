@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogueVersion": "2026-12-10",
+  "catalogueVersion": "2026-12-11",
   "sourceLayer": "MedidasRetoDemografico2025 / FeatureServer/0",
   "sourceLayerLastEdited": "2026-05-15",
   "sourceUrl": "https://services-eu1.arcgis.com/LVA9E9zjh6QfM7Mo/ArcGIS/rest/services/MedidasRetoDemografico2025_gdb/FeatureServer/0",
   "sourceField": "F10_ITP_AJD_red_adq_1VH",
-  "retrievedAt": "2026-12-10",
+  "retrievedAt": "2026-12-11",
   "featureCount": 919,
   "records": [
     {
