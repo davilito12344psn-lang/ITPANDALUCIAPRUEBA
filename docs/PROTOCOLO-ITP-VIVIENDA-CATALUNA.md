@@ -139,7 +139,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 ## Actualización territorial y controles de formulario (11.12.2026)
 
 - La ATC confirma que, desde el 29.09.2026, se incorporan al régimen especial rural los municipios publicados por Resolución PRE/3375/2026.
-- La resolución incorpora once municipios: Alguaire, Arbeca, Avià, Bagà, Bellvís, Falset, el Perelló, el Pont de Suert, Prats de Lluçanès, Santa Coloma de Queralt y Sort. La publicación identifica su inclusión en el régimen especial; no se presume aquí que sean municipios rurales de atención especial (MRAE).
+- La resolución incorpora municipios al régimen especial; la relación consultada incluye Alguaire, Arbeca, Avià, Bagà, Bellvís, Falset, el Perelló, el Pont de Suert, Prats de Lluçanès, Santa Coloma de Queralt, Sort y Torregrossa. La cifra y la relación definitiva deben contrastarse con el anexo íntegro del DOGC antes de cargarla al motor. La publicación identifica su inclusión en el régimen especial; no se presume aquí que sean municipios rurales de atención especial (MRAE).
 - Fuente normativa de lista inicial: Resolución PRE/415/2026, DOGC núm. 9611, 24.02.2026. La lista clasifica cada municipio como MR o MRAE y contiene los supuestos de aplicación parcial.
 - Fuente de ampliación: Resolución PRE/3375/2026, DOGC núm. 9760, 29.09.2026.
 - Se corrige el formulario: el contador de viviendas para el umbral de más de diez debe ser entero, y el número de adquirentes de TEH se limita a 100, coherente con la validación del servidor.
@@ -147,7 +147,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 
 ### Pendiente crítico
 
-La lista PRE/415/2026 tiene 590 entradas y la ampliación PRE/3375/2026 añade once municipios. No se activa la aplicación automática TMR/TEA/TRR/TRA hasta disponer de una tabla completa, normalizada y versionada por fechas, incluidos los núcleos agregados de Artesa de Segre y Tremp y la lista anterior aplicable a devengos 20.08.2025–23.02.2026. No se infiere la tarifa MRAE a partir de la mera pertenencia al régimen especial.
+La lista PRE/415/2026 tiene 590 entradas y la ampliación PRE/3375/2026 incorpora municipios adicionales al régimen especial. No se activa la aplicación automática TMR/TEA/TRR/TRA hasta disponer de una tabla completa, normalizada y versionada por fechas, incluidos los núcleos agregados de Artesa de Segre y Tremp y la lista anterior aplicable a devengos 20.08.2025–23.02.2026. No se infiere la tarifa MRAE a partir de la mera pertenencia al régimen especial.
 
 
 ### Desglose de los umbrales de gran tenedor
