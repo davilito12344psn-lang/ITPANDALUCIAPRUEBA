@@ -288,3 +288,14 @@ Deno.test("Edge Function: familia sin título no amplía el límite para el tipo
   });
   assertEqual(result.rate, .08, "rate general por superar el límite general de renta");
 });
+
+
+Deno.test("Edge Function: familia sin venta previa dentro de plazo conserva tipo general", () => {
+  const result = calc({
+    ...common, profile: "family", cylFamilyTitle: true,
+    cylAllBuyersEligible: true, cylPriorHomeOwned: true,
+    cylPriorHomeSold: false, cylPriorHomeSaleDate: "",
+    cylBuyerAges: "40", cylBuyerFirstHome: "no",
+  });
+  assertEqual(result.rate, .08, "rate general");
+});
