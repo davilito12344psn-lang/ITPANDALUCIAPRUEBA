@@ -278,3 +278,13 @@ Deno.test("Edge Function: AJD exento por VPO no exige primera vivienda individua
     vatFirstDelivery: true, waiverOfVatExemption: false,
   }), "No se ha acreditado");
 });
+
+
+Deno.test("Edge Function: familia sin título no amplía el límite para el tipo joven", () => {
+  const result = calc({
+    ...common, profile: "family", cylFamilyTitle: false,
+    cylAllBuyersEligible: false, cylBuyerAges: "35",
+    cylBuyerFirstHome: "si", cylIncome: 35000,
+  });
+  assertEqual(result.rate, .08, "rate general por superar el límite general de renta");
+});
