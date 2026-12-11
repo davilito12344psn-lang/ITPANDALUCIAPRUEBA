@@ -23,6 +23,29 @@ function respond(body: unknown, status = 200) {
   });
 }
 
+async function readBoundedJson(req: Request, maxBytes = 40000): Promise<Record<string, unknown>> {
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Invalid JSON");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("Request too large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid JSON");
+  return parsed as Record<string, unknown>;
+}
+
 function normalizeText(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -156,20 +179,20 @@ Deno.serve(async (req: Request) => {
   const { data: userResult, error: authError } = await supabase.auth.getUser(token);
   if (authError || !userResult.user) return respond({ error: "Invalid session" }, 401);
 
-  const { data: profile, error: profileError } = await supabase
-    .from("perfiles").select("nivel, es_admin, rango").eq("id", userResult.user.id).maybeSingle();
-  if (profileError || !profile) return respond({ error: "Entitlement unavailable" }, 403);
-  let adminMfaVerified = false;
-  if (profile.es_admin === true) {
-    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);
-    adminMfaVerified = !assuranceError && assurance?.currentLevel === "aal2";
-  }
-  if (!(profile.nivel === "premium" || (profile.es_admin === true && adminMfaVerified))) {
-    return respond({ error: profile.es_admin === true ? "Admin MFA required" : "Premium access required" }, 403);
+  // Authorize with the server-side module entitlement, not editable profile labels.
+  // This check also denies suspended accounts and requires AAL2 for admin/owner access.
+  const { data: moduleAllowed, error: moduleAccessError } = await supabase.rpc("puede_usar_modulo", {
+    p_module_key: "itp_vivienda",
+  });
+  if (moduleAccessError || moduleAllowed !== true) {
+    return respond({ error: "Se requiere acceso vigente a ITP vivienda o autorización administrativa reforzada." }, 403);
   }
 
-  let body: { form?: string; text?: string };
-  try { body = await req.json(); } catch { return respond({ error: "Invalid JSON" }, 400); }
+  let body: Record<string, unknown>;
+  try { body = await readBoundedJson(req); } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON";
+    return respond({ error: message }, message === "Request too large" ? 413 : 400);
+  }
   if (body.form !== "itp-vivienda-andalucia" && body.form !== "itp-vivienda-aragon") return respond({ error: "Unsupported document form" }, 400);
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > 30000) return respond({ error: "Document text is empty or exceeds 30,000 characters" }, 400);
