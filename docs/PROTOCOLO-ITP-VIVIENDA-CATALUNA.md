@@ -148,3 +148,10 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 ### Pendiente crítico
 
 La lista PRE/415/2026 tiene 590 entradas y la ampliación PRE/3375/2026 añade once municipios. No se activa la aplicación automática TMR/TEA/TRR/TRA hasta disponer de una tabla completa, normalizada y versionada por fechas, incluidos los núcleos agregados de Artesa de Segre y Tremp y la lista anterior aplicable a devengos 20.08.2025–23.02.2026. No se infiere la tarifa MRAE a partir de la mera pertenencia al régimen especial.
+
+
+### Desglose de los umbrales de gran tenedor
+
+Se precisa la captura separada de los tres umbrales de la ATC: (1) más de diez inmuebles urbanos residenciales en propiedad plena o nuda al 100 %, excluida la vivienda habitual propia; (2) más de 1.500 m² de superficie residencial construida computable, ponderada por titularidad y excluidos elementos comunes, garajes y trasteros; (3) cinco o más viviendas equivalentes en municipios de mercado residencial tensionado, sumando porcentajes de cotitularidad aunque estén en distintas zonas tensionadas para devengos desde 14.07.2026. No se debe mezclar el contador entero del primer umbral con los porcentajes del tercero.
+
+Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propiedad y cómputo, y Ley 11/2026 / Resolución DGTJ 5/2026.
