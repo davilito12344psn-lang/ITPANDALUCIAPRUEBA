@@ -150,7 +150,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - `tests/cyl-rural-catalog-builder.test.mjs`: pruebas del generador, umbrales de población/distancia y rechazo de capitales ausentes.
 - `data/cyl-rural-source/README.md`: instrucciones de descarga, atribución IGN y vigencia temporal de población.
 - `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo compartido situado dentro del bundle de Supabase como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
-- `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO y venta previa; el bloque y el selector AJD solo aparecen al elegir Castilla y León.
+- `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO, venta previa y ejercicio IRPF ajustado a la fecha de devengo; el bloque y el selector AJD solo aparecen al elegir Castilla y León.
 - La versión desplegada de Supabase no se ha modificado. Estos cambios siguen en la rama y requieren pruebas y revisión antes de cualquier despliegue.
 
 ## 11. Estado real tras esta fase
@@ -159,7 +159,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Expediente normativo y técnico añadido.
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [x] CI confirmado en el commit `f267f8de`: 38/38 pruebas unitarias superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
+- [x] CI confirmado en el commit `f267f8de`: 41/41 pruebas unitarias superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
 - [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
