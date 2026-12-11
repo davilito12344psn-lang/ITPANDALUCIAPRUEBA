@@ -96,6 +96,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 105.000 €, tipo medio 10,5 %, cuota individual 52.500 € sobre base de 500.000 €.
 6. Compra del 50 % de inmueble de 700.000 €: cuota íntegra total de escala 71.000 €, tipo medio aproximado 10,142857 %, cuota individual 35.500,50 €, aplicando el tipo medio publicado por la ATC (10,143 %).
 7. Ley 11/2026: fecha 13.07.2026 y 14.07.2026 para validar el corte de definición de gran tenedor.
+10. Derechos adquiridos: pleno dominio, parte indivisa, usufructo/uso/superficie y nuda propiedad, comprobando la elegibilidad de cada tarifa.
 8. Gran tenedor: 10 viviendas, 11 viviendas, 1.500 m², 1.500,01 m², 4,99 y 5 viviendas equivalentes en municipios tensionados; exclusión de vivienda habitual propia.
 9. TEH: edificio con una vivienda (no aplica), dos viviendas, edificio mixto residencial/locales, uno y varios adquirentes, excepción de máximo cuatro viviendas destinadas a habitual del comprador y familiares.
 6. Dos adquirentes con participaciones y circunstancias personales diferentes: evaluar cada uno de forma independiente.
@@ -117,7 +118,8 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Enlace de referencia de Cataluña actualizado a la página oficial de tarifas de la ATC.
 - [x] Corregida la escala general para adquisiciones parciales: tipo medio calculado sobre el valor total y aplicado a la base individual.
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
-- [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos y acreditación de discapacidad; pendiente validar la carga documental real y la casuística de adquirentes mixtos.
+- [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos, acreditación de discapacidad/VPO y compromiso de vivienda habitual; distinguir derechos adquiridos y excluir nuda propiedad en los tipos reducidos que no la admiten.
+- [ ] Completar acreditación documental efectiva, cálculo individual de compradores con circunstancias distintas y validación de la última declaración IRPF aplicable al devengo.
 - [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA. El servidor bloquea de momento el tipo rural cuando se selecciona, hasta disponer de un catálogo municipal y de núcleos verificado.
 - [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
 - [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
