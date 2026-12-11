@@ -20,6 +20,7 @@ function parseRows(text) {
     ["Rural", "rural"],
   ];
   const rows = [];
+  const skippedCandidates = [];
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
