@@ -24,7 +24,10 @@ function parseRows(text) {
     const line = rawLine.trim().replace(/\s+\d+$/, "");
     if (!line) continue;
     const match = categories.find(([suffix]) => line.endsWith(suffix));
-    if (!match) continue;
+    if (!match) {
+      if (line.includes("Rural EA") || line.includes("Incorporat") || line.includes("Rural Assimilat")) unmatchedCategoryLines.push(line);
+      continue;
+    }
     const [suffix, category] = match;
     const columns = line.slice(0, -suffix.length).trim().split(/\s{2,}/).filter(Boolean);
     candidates.push({ line, category, columns });
@@ -71,7 +74,7 @@ function parseRows(text) {
     }
     rows.push({ name: municipality, comarca, vegueria, category: candidate.category });
   }
-  return { rows, skippedCandidates };
+  return { rows, skippedCandidates, unmatchedCategoryLines };
 }
 
 const headers = {
@@ -105,7 +108,7 @@ for (const row of rows) {
   unique.set(key, row);
 }
 const counts = Object.fromEntries(Object.keys(expected).map((category) => [category, rows.filter((row) => row.category === category).length]));
-console.log(JSON.stringify({ extractedRows: rows.length, counts, skippedCandidates: parsed.skippedCandidates }, null, 2));
+console.log(JSON.stringify({ extractedRows: rows.length, counts, skippedCandidates: parsed.skippedCandidates, unmatchedCategoryLines: parsed.unmatchedCategoryLines }, null, 2));
 for (const [category, count] of Object.entries(expected)) {
   if (counts[category] !== count) fail(`recuento ${category}: esperado ${count}, extraído ${counts[category] ?? 0}. No se publicará un catálogo incompleto.`);
 }
