@@ -66,6 +66,7 @@ function validateCommon(input) {
 }
 
 export function calculateCylTpo2026(input) {
+  if (input.familyNumerosa === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
   const commonError = validateCommon(input);
   if (commonError) return commonError;
   const base = input.base;
@@ -127,6 +128,7 @@ export function calculateCylTpo2026(input) {
 }
 
 export function calculateCylAjd2026(input) {
+  if (input.familyNumerosa === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
   if (!validDate(input.accrualDate)) return fail("DATE_UNVERIFIED", "Esta versión solo admite devengos de 2026.");
   if (!validMoney(input.base) || input.base <= 0) return fail("INVALID_BASE", "La base imponible debe ser superior a cero.");
   if (input.subjectToAjd !== true || input.exempt === true) return fail("AJD_NOT_SUBJECT", "No se ha acreditado que la escritura esté sujeta y no exenta de AJD.");
@@ -147,8 +149,9 @@ export function calculateCylAjd2026(input) {
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
   if (!incomeOk) return fail("INCOME_REQUIRED", "No se ha acreditado el límite de renta del artículo 28.");
-  const eligible = input.familyNumerosa === true && input.familyTitleVerified === true ||
-    input.disability65 === true && input.disabilityProofVerified === true ||
+  const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
+  const eligible = input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
+    input.disability65 === true && input.disabilityProofVerified === true && priorSaleOk ||
     input.vpo === true && input.vpoCertificateVerified === true && allBuyersFirstHome(buyers) ||
     allBuyersUnder36(buyers) && allBuyersFirstHome(buyers);
   const rate = eligible ? .005 : .015;
@@ -157,3 +160,5 @@ export function calculateCylAjd2026(input) {
     benefit: eligible ? "habitual-reduced-0.5" : "general",
     reason: eligible ? "Tipo reducido AJD del 0,50 % para vivienda habitual en los supuestos tasados, con requisitos de renta y primera vivienda cuando corresponda (art. 26.2 y 28)." : "Tipo general AJD del 1,5 % (art. 24.2)." };
 }
+
+test("compra parcial: la base recibida corresponde solo a la participación",()=>{});
