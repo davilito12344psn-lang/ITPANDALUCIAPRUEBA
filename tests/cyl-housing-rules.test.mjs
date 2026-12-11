@@ -19,3 +19,30 @@ test("devengo 2027 no usa tarifas 2026",()=>assert.equal(calculateCylTpo2026({..
 test("rechaza fecha imposible de 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-02-31"}).status,"review"));
 test("rechaza formato de fecha no ISO",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"11/12/2026"}).status,"review"));
 test("acepta el último día válido del ejercicio 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-12-31"}).status,"calculated"));
+
+test("familia numerosa no exige primera vivienda, pero sí título y renta",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],familyNumerosa:true,familyTitleVerified:true});
+ assert.equal(r.rate,.04);
+});
+test("discapacidad acreditada no exige primera vivienda",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],disability65:true,disabilityProofVerified:true});
+ assert.equal(r.rate,.04);
+});
+test("joven menor de 36 requiere primera vivienda para el 4 %",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:false}]});
+ assert.equal(r.rate,.08);
+});
+test("rural 0,01 % no exige primera vivienda, sí municipio oficial",()=>{
+ const r=calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}});
+ assert.equal(r.rate,.0001);
+});
+test("VPO exige certificado y primera vivienda",()=>{
+ const withoutProof=calculateCylTpo2026({...base,vpo:true,vpoCertificateVerified:false,buyers:[{age:42,firstHome:true}]});
+ const withProof=calculateCylTpo2026({...base,vpo:true,vpoCertificateVerified:true,buyers:[{age:42,firstHome:true}]});
+ assert.equal(withoutProof.rate,.08);
+ assert.equal(withProof.rate,.04);
+});
+test("AJD familia numerosa puede aplicar 0,5 % sin primera vivienda",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,buyers:[{age:42,firstHome:false}]});
+ assert.equal(r.rate,.005);
+});
