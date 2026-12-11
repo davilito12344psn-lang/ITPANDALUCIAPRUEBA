@@ -140,9 +140,9 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 
 ## 10. Implementación técnica en la rama de trabajo (sin despliegue)
 
-- `src/tax/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
+- `supabase/functions/_shared/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
 - `tests/cyl-housing-rules.test.mjs`: pruebas de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares y validación territorial.
-- `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo puro como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
+- `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo compartido situado dentro del bundle de Supabase como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
 - `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO y venta previa.
 - La versión desplegada de Supabase no se ha modificado. Estos cambios siguen en la rama y requieren pruebas y revisión antes de cualquier despliegue.
 
