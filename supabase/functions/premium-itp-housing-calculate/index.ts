@@ -38,7 +38,8 @@ export function calc(x:Record<string,unknown>){
  if(taxMode!=="tpo"&&taxMode!=="ajd")throw new Error("Selecciona una modalidad tributaria válida.");
  if(taxMode==="ajd"){
   if(region==="castilla-leon"){
-   if(x.vatFirstDelivery!==true)throw new Error("Castilla y León AJD: confirma primera entrega sujeta a IVA; si es vivienda usada sujeta a TPO, selecciona ITP/TPO.");
+   const waiverOfVatExemption=x.waiverOfVatExemption===true;
+   if(!waiverOfVatExemption&&x.vatFirstDelivery!==true)throw new Error("Castilla y León AJD: confirma primera entrega sujeta a IVA o una renuncia válida a la exención del IVA; si es vivienda usada sujeta a TPO, selecciona ITP/TPO.");
    if(!validIsoDate(date))throw new Error("Castilla y León AJD: introduce una fecha de devengo válida.");
    if(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9||propertyValue+0.01<base)throw new Error("Castilla y León AJD: indica el valor fiscal total del inmueble, no inferior a la base de la participación adquirida.");
    if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León AJD: indica una participación adquirida entre 0 y 100 %.");
@@ -46,6 +47,7 @@ export function calc(x:Record<string,unknown>){
    if(cylAnnexesStatus==="separate")throw new Error("Castilla y León AJD: separa las bases de los anejos transmitidos como fincas o negocios independientes.");
    if(profile==="rural"||cylRuralEligible)throw new Error("Castilla y León AJD rural del 0,01 % pendiente de validar mediante catálogo territorial oficial; no se aplica por declaración del usuario.");
    const ajdBase=base*cylAcquiredSharePercent/100;
+   if(waiverOfVatExemption){const waiverTax=ajdBase*.02;return {status:"calculated",taxMode:"ajd",base:ajdBase,rate:.02,tax:Math.round(waiverTax*100)/100,reason:"Tipo incrementado de AJD del 2 % por renuncia válida a la exención del IVA (art. 26.1).",note:"La renuncia a la exención exige verificar los requisitos de la Ley del IVA y la condición del adquirente. No incluye IVA ni AJD del préstamo.",region,province,date,source:"Decreto Legislativo 1/2013, art. 26.1",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};}
    let ajdRate=.015;
    let ajdReason="Tipo general de AJD del 1,5 % en primera copia de escritura sujeta a IVA (art. 24.2).";
    if(use==="habitual"){
