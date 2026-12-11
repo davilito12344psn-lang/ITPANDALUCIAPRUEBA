@@ -56,7 +56,7 @@ El versionado de Storage protege cambios posteriores a su activación; no recupe
 ## 5. Centro de Mando
 
 ### Propietario
-`owner-dashboard` exige sesión válida, MFA AAL2, registro de propietario y ausencia de suspensión. Las consultas privilegiadas se realizan en servidor con la clave de servicio, nunca desde el navegador. El historial de roles usa RPC restringida al propietario y las respuestas sensibles usan `Cache-Control: no-store`.
+`owner-dashboard` exige sesión válida, MFA AAL2, registro de propietario y ausencia de suspensión. Las consultas privilegiadas se realizan en servidor con la clave de servicio, nunca desde el navegador. Se concedió a `service_role` SELECT por columnas concretas sobre perfiles, planes, gestorías, catálogo de servicios, expedientes y monitorización; no se otorgó SELECT de tabla completa ni permisos de escritura. El historial de roles usa RPC restringida al propietario y las respuestas sensibles usan `Cache-Control: no-store`.
 
 ### Administración
 `admin-moderation` verifica JWT con `auth.getUser`, exige MFA AAL2, comprueba CREADOR/ADMINISTRADOR y que el actor no esté suspendido. Valida UUID, duración, motivo, bucket y ruta de archivo. Protege la cuenta CREADOR y registra las operaciones de moderación/recuperación.
