@@ -260,3 +260,21 @@ Deno.test("Edge Function: renuncia IVA AJD no exige datos personales de primera 
   });
   assertEqual(result.rate, .02, "rate AJD por renuncia");
 });
+
+
+Deno.test("Edge Function: AJD no sujeto no exige datos personales de los compradores", () => {
+  assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "under36",
+    cylBuyerAges: "", cylBuyerFirstHome: "",
+    vatFirstDelivery: false, waiverOfVatExemption: false,
+  }), "no se ha acreditado");
+});
+
+Deno.test("Edge Function: AJD exento por VPO no exige primera vivienda individual", () => {
+  assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: true, cylVpoNotExempt: false,
+    cylBuyerAges: "", cylBuyerFirstHome: "",
+    vatFirstDelivery: true, waiverOfVatExemption: false,
+  }), "no se ha acreditado");
+});
