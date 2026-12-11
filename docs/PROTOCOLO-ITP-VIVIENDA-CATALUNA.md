@@ -127,7 +127,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
 - [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
 - [x] Añadir confirmación explícita de exclusiones TGT/TEH (promotor social, entidad no lucrativa de vivienda vulnerable y destino a sede/centro de trabajo); no se aplica el tipo especial cuando se declara una exclusión.
-- [ ] Completar TEH para varios compradores, anexos de grandes tenedores, vivienda habitual dentro del edificio, promotores sociales y otras exclusiones.
+- [ ] Completar TEH para varios compradores, viviendas habituales dentro del edificio con reparto individual, promotores sociales y otras exclusiones complejas. El formulario ya recoge exclusiones, número de viviendas, adquirentes y desglose de usos.
 - [x] Integrar reglas catalanas en la Edge Function Premium con JWT obligatorio y validación en servidor; los supuestos no soportados se bloquean en vez de calcularse por aproximación.
 - [x] Comprobación automática de sintaxis de los diez scripts inline de la página y del archivo JS cliente; todos pasan.
 - [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
