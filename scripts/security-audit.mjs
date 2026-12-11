@@ -551,6 +551,16 @@ try {
 } catch {
   fail("Role escalation migration: versioned profile/permission hardening missing");
 }
+for (const path of [
+  "supabase/functions/owner-manage-member/index.ts",
+  "supabase/functions/module-purchase-admin/index.ts",
+  "supabase/functions/plan-requests-admin/index.ts"
+]) {
+  const source = read(path);
+  for (const required of ['.from("admin_user_suspensions")', "suspension_type", "starts_at", "ends_at", "if(suspended)"]) {
+    if (!source.includes(required)) fail(path + ": missing active-owner suspension gate " + required);
+  }
+}
 const ownerDashboardSecurity = read("supabase/functions/owner-dashboard/index.ts");
 for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', 'Cache-Control": "no-store']) {
   if (!ownerDashboardSecurity.includes(required)) fail("owner-dashboard: missing owner/MFA/suspension protection " + required);
