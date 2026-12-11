@@ -85,6 +85,14 @@ Deno.serve(async (req: Request) => {
     if (featuresError) return response({ error: "Administrative feature access unavailable" }, 503);
     features = [...new Set((allFeatures ?? []).map((item) => item.feature_code).filter((value): value is string => typeof value === "string"))];
   }
+  const moduleKeys = ["itp_vehiculos","itp_vivienda","modelo100","modelo130","modelo303","modulos131","modelo200","modelo202","isd_650_651","modelo111","modelo115","modelo180","modelo190","modelo347","modelo390"];
+  const moduleChecks = await Promise.all(moduleKeys.map(async (moduleKey) => {
+    const { data, error } = await supabase.rpc("puede_usar_modulo", { p_module_key: moduleKey });
+    return { moduleKey, allowed: !error && data === true, failed: !!error };
+  }));
+  if (moduleChecks.some((item) => item.failed)) return response({ error: "Module access unavailable" }, 503);
+  const moduleAccess = Object.fromEntries(moduleChecks.map((item) => [item.moduleKey, item.allowed]));
+
   const checkService = async (serviceKey: string, action = "view") => {
     const { data, error } = await supabase.rpc("puede_usar_servicio", {
       p_service_key: serviceKey,
@@ -110,6 +118,7 @@ Deno.serve(async (req: Request) => {
     plan: suspended ? "free" : String(planAccess.plan || "free"),
     plan_status: suspended ? "suspended" : String(planAccess.status || "free"),
     features,
+    module_access: moduleAccess,
     premium,
     autonomo,
     professional,
