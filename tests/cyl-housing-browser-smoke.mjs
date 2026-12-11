@@ -109,7 +109,6 @@ try {
   await profile.selectOption("under36");
   await taxMode.selectOption("tpo");
   await page.locator("#house-premium-date").fill("2026-12-11");
-  await page.locator("#house-premium-age").fill("35");
   await page.locator("#house-premium-use").selectOption("habitual");
   await page.locator("#house-premium-declared-value").fill("100000");
   await page.locator("#house-premium-price").fill("100000");
