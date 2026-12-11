@@ -44,6 +44,7 @@ El versionado de Storage protege cambios posteriores a su activación; no recupe
 ## 4. Roles y permisos
 
 - `owner-manage-member` valida JWT, MFA AAL2, propietario registrado, suspensión, cuenta destino y reglas de asignación.
+- Los flujos privilegiados de gestión de roles, compras de módulos y solicitudes de planes verifican también que el propietario no tenga una suspensión activa antes de operar.
 - `owner_assign_member_access` solo es ejecutable por `service_role`; no por `anon` ni `authenticated`.
 - El propietario no puede asignarse un rol a sí mismo desde el flujo normal ni modificar la cuenta propietaria de destino.
 - La activación de un plan de pago requiere verificación explícita del pago.
