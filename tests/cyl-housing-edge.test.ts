@@ -1,0 +1,71 @@
+import { calc } from "../supabase/functions/premium-itp-housing-calculate/index.ts";
+
+function assertEqual(actual: unknown, expected: unknown, label: string) {
+  if (actual !== expected) throw new Error(`${label}: esperado ${String(expected)}, recibido ${String(actual)}`);
+}
+function assertThrows(run: () => unknown, messagePart: string) {
+  try { run(); } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes(messagePart)) throw new Error(`Error inesperado: ${message}`);
+    return;
+  }
+  throw new Error(`Se esperaba un error que contuviera: ${messagePart}`);
+}
+const common = {
+  region: "castilla-leon", date: "2026-12-11", use: "habitual",
+  declaredValue: 100000, agreedPrice: 100000, marketValue: 100000,
+  propertyValue: 100000, residenceCommitment: true,
+  cylIncome: 30000, cylIncomeYear: 2025, cylBuyerAges: "35",
+  cylAcquiredSharePercent: 100, cylAnnexesStatus: "none",
+};
+
+Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", () => {
+  const result = calc({ ...common, profile: "under36", firstHome: true });
+  assertEqual(result.status, "calculated", "status");
+  assertEqual(result.base, 100000, "base");
+  assertEqual(result.rate, .04, "rate");
+  assertEqual(result.tax, 4000, "tax");
+});
+
+Deno.test("Edge Function: AJD joven y primera vivienda aplica 0,5 %", () => {
+  const result = calc({ ...common, taxMode: "ajd", profile: "under36", firstHome: true, vatFirstDelivery: true });
+  assertEqual(result.status, "calculated", "status");
+  assertEqual(result.rate, .005, "rate");
+  assertEqual(result.tax, 500, "tax");
+});
+
+Deno.test("Edge Function: la compra del 50 % no vuelve a multiplicar la base", () => {
+  const result = calc({
+    ...common, profile: "none", firstHome: false,
+    declaredValue: 50000, agreedPrice: 50000, marketValue: 50000,
+    propertyValue: 100000, cylAcquiredSharePercent: 50, cylBuyerAges: "40",
+  });
+  assertEqual(result.status, "calculated", "status");
+  assertEqual(result.base, 50000, "base de la participación");
+  assertEqual(result.tax, 4000, "cuota sobre la participación");
+});
+
+Deno.test("Edge Function: bloquea tipo rural aunque el cliente falsifique el indicador", () => {
+  assertThrows(() => calc({ ...common, profile: "rural", cylRuralEligible: true, firstHome: false }), "catálogo oficial");
+});
+
+Deno.test("Edge Function: no extiende beneficio personal a cotitulares no elegibles", () => {
+  assertThrows(() => calc({
+    ...common, profile: "family", firstHome: false, cylBuyerAges: "40,42",
+    cylFamilyTitle: true, cylAllBuyersEligible: false,
+  }), "circunstancias diferentes");
+});
+
+Deno.test("Edge Function: bloquea anejos sin clasificar", () => {
+  assertThrows(() => calc({ ...common, profile: "none", cylAnnexesStatus: "unknown" }), "Indica si no hay anejos");
+});
+
+Deno.test("Edge Function: AJD por renuncia válida a exención IVA aplica 2 %", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", use: "other", profile: "none",
+    waiverOfVatExemption: true, vatFirstDelivery: false,
+  });
+  assertEqual(result.status, "calculated", "status");
+  assertEqual(result.rate, .02, "rate");
+  assertEqual(result.tax, 2000, "tax");
+});
