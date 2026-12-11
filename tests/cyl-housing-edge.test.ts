@@ -267,7 +267,7 @@ Deno.test("Edge Function: AJD no sujeto no exige datos personales de los comprad
     ...common, taxMode: "ajd", profile: "under36",
     cylBuyerAges: "", cylBuyerFirstHome: "",
     vatFirstDelivery: false, waiverOfVatExemption: false,
-  }), "no se ha acreditado");
+  }), "No se ha acreditado");
 });
 
 Deno.test("Edge Function: AJD exento por VPO no exige primera vivienda individual", () => {
@@ -276,5 +276,5 @@ Deno.test("Edge Function: AJD exento por VPO no exige primera vivienda individua
     cylVpoCertificate: true, cylVpoNotExempt: false,
     cylBuyerAges: "", cylBuyerFirstHome: "",
     vatFirstDelivery: true, waiverOfVatExemption: false,
-  }), "no se ha acreditado");
+  }), "No se ha acreditado");
 });
