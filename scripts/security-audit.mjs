@@ -468,6 +468,16 @@ for (const name of ["extranjeria-premium", "legal-review-admin"]) {
   if (!block.trimStart().startsWith("verify_jwt = true")) fail(`supabase/config.toml: JWT verification missing for ${name}`);
 }
 
+const privateMonitorMigration = "supabase/migrations/20261211030000_restrict_private_modelo303_monitor_status_function.sql";
+try {
+  const migration = read(privateMonitorMigration);
+  if (!migration.includes("REVOKE EXECUTE ON FUNCTION private.modelo303_normative_status_data() FROM PUBLIC, anon, authenticated")) {
+    fail("Private Modelo 303 monitor migration: client EXECUTE revocation missing");
+  }
+} catch {
+  fail("Private Modelo 303 monitor migration: versioned hardening migration missing");
+}
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
