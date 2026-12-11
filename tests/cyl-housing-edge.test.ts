@@ -177,3 +177,11 @@ Deno.test("Edge Function: rechaza una lista de edades con elementos vacíos", ()
     cylBuyerAges: "35, ", cylBuyerFirstHome: "si,si",
   }), "introduce las edades de todos los adquirentes");
 });
+
+
+Deno.test("Edge Function: una renta vacía no se interpreta como cero euros", () => {
+  assertThrows(() => calc({
+    ...common, profile: "under36", firstHome: true,
+    cylIncome: "", cylBuyerFirstHome: "si",
+  }), "suma de bases imponibles");
+});
