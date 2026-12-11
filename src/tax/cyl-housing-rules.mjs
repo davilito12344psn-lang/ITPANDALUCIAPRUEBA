@@ -87,14 +87,14 @@ export function calculateCylTpo2026(input) {
   const priorSaleOk = !priorHomeRuleApplies || input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
 
   // Rural super-reduced type is evaluated first and only with a trusted, server-resolved catalog result.
-  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
+  if (allBuyersUnder36(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
       input.incomeAfterMinimums <= CYL_RULES_2026.ruralIncomeLimit &&
       ruralEligible(input.ruralLocation)) {
     const tax = base * CYL_RULES_2026.tpoRuralYoung;
     return { status: "calculated", modality: "TPO", base, rate: CYL_RULES_2026.tpoRuralYoung,
       tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01",
-      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, primera vivienda de cada uno, límite de renta de 31.500 €, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
+      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, límite de renta de 31.500 €, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
   }
 
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) {
@@ -118,7 +118,7 @@ export function calculateCylTpo2026(input) {
     return { status: "calculated", modality: "TPO", base, rate: .04, tax: Math.round(tax * 100) / 100,
       benefit: "young-first-home-4", reason: "Tipo reducido del 4 % para vivienda habitual cuando todos los adquirentes son menores de 36 años y se trata de la primera vivienda de cada uno, con límite de renta (arts. 25.3.c y 28)." };
   }
-  if (input.vpo === true && allBuyersVpoFirstHome(buyers)) {
+  if (input.vpo === true && input.vpoCertificateVerified === true && allBuyersVpoFirstHome(buyers)) {
     const tax = base * .04;
     return { status: "calculated", modality: "TPO", base, rate: .04, tax: Math.round(tax * 100) / 100,
       benefit: "vpo-4", reason: "Tipo reducido del 4 % para vivienda protegida que sea primera vivienda de cada adquirente y cumpla el límite de renta (arts. 25.3.d y 28)." };
@@ -142,14 +142,14 @@ export function calculateCylAjd2026(input) {
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Identifica a todos los adquirentes.");
   const incomeOk = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0 &&
     input.incomeAfterMinimums <= incomeLimit(input);
-  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
+  if (allBuyersUnder36(buyers) && incomeOk && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
   if (!incomeOk) return fail("INCOME_REQUIRED", "No se ha acreditado el límite de renta del artículo 28.");
   const eligible = input.familyNumerosa === true && input.familyTitleVerified === true ||
     input.disability65 === true && input.disabilityProofVerified === true ||
-    input.vpo === true ||
+    input.vpo === true && input.vpoCertificateVerified === true && allBuyersFirstHome(buyers) ||
     allBuyersUnder36(buyers) && allBuyersFirstHome(buyers);
   const rate = eligible ? .005 : .015;
   const tax = input.base * rate;
