@@ -32,7 +32,7 @@
     "house-premium-reference":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-eligible-share":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-children":["navarra"],
-    "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","castilla-leon","murcia","rioja","valencia"],
+    "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","murcia","rioja","valencia"],
     "house-premium-mortgage":["castilla-la-mancha"],
     "house-premium-qualified-lender":["castilla-la-mancha"],
     "house-premium-full-ownership":["navarra"],
@@ -43,7 +43,6 @@
   const exactRules = {
     "house-premium-andalucia-municipality-wrap":["andalucia","navarra"],
     "house-premium-small-municipality":["madrid"],
-    "house-premium-all-buyers-under36":["castilla-leon"],
     "house-premium-prior-home-sold":["madrid"],
     "house-premium-no-other-home":["pais-vasco"],
     "house-premium-deed":["galicia","murcia","pais-vasco","valencia"],
