@@ -535,7 +535,7 @@ try {
   fail("Role escalation migration: versioned profile/permission hardening missing");
 }
 const ownerDashboardSecurity = read("supabase/functions/owner-dashboard/index.ts");
-for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', 'Cache-Control: no-store']) {
+for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', 'Cache-Control": "no-store']) {
   if (!ownerDashboardSecurity.includes(required)) fail("owner-dashboard: missing owner/MFA/suspension protection " + required);
 }
 const moderationSecurity = read("supabase/functions/admin-moderation/index.ts");
