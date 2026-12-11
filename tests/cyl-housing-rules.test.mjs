@@ -21,7 +21,7 @@ test("rechaza formato de fecha no ISO",()=>assert.equal(calculateCylTpo2026({...
 test("acepta el último día válido del ejercicio 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-12-31"}).status,"calculated"));
 
 test("familia numerosa no exige primera vivienda, pero sí título y renta",()=>{
- const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],familyNumerosa:true,familyTitleVerified:true});
+ const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0});
  assert.equal(r.rate,.04);
 });
 test("discapacidad acreditada no exige primera vivienda",()=>{
@@ -54,7 +54,8 @@ test("compra parcial: calcula sobre la base de la participación adquirida",()=>
 });
 test("familia numerosa con titularidad previa sin venta dentro de un año no obtiene 4 %",()=>{
  const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,priorHomeOwned:true,priorHomeSoldWithinOneYear:false});
- assert.equal(r.rate,.08);
+ assert.equal(r.status,"review");
+ assert.equal(r.code,"PRIOR_HOME_NOT_SOLD");
 });
 test("familia numerosa rechaza contador de miembros adicional no entero",()=>{
  const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1.5});
