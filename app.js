@@ -689,7 +689,7 @@ async function renderOwnerCommandCenter(profile) {
   const status = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   const dateLabel = (value) => value ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) : "Sin datos";
   const request = async (action) => {
-    if (verifiedAccess?.admin !== true) throw new Error("Necesitas completar la verificación MFA de propietario para consultar esta información.");
+    if (!supabaseClient) throw new Error("El cliente de Supabase todavía no está inicializado.");
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const token = sessionData?.session?.access_token;
     if (!token) throw new Error("La sesión ha caducado. Vuelve a iniciar sesión.");
@@ -829,14 +829,6 @@ async function renderOwnerSiteControl(profile) {
   const visitorsMetrics = ids("owner-visitors-metrics");
   const visitorsDays = ids("owner-visitors-days");
   const moreUsers = ids("owner-users-more");
-
-  if (verifiedAccess?.admin !== true) {
-    const message = "Solo el propietario puede consultar estos datos. Activa y completa la verificación MFA para continuar.";
-    if (changesStatus) changesStatus.textContent = message;
-    if (usersStatus) usersStatus.textContent = message;
-    if (visitorsStatus) visitorsStatus.textContent = message;
-    return;
-  }
 
   const dateLabel = (value) => value ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) : "Sin datos";
   const request = async (action, payload = {}) => {
