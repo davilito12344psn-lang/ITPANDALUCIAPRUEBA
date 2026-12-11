@@ -195,7 +195,7 @@ async function expectClmError(input: Record<string, unknown>, expectedText: stri
 }
 
 Deno.test("CLM E2E: tipo general 9 % cuando no se declara primera vivienda habitual", async () => {
-  const result = await calc(clmCase({ firstHome: false, use: "other" }));
+  const result = (await calc(clmCase({ firstHome: false, use: "other" }));
   assert(result.tax === 18000 && result.rate === 0.09, "La cuota general debe ser el 9 % de 200.000 €.");
 });
 
@@ -226,23 +226,23 @@ Deno.test("CLM E2E: tope de 240.000 € se comprueba sobre el inmueble íntegro"
 });
 
 Deno.test("CLM E2E: la financiación debe ser estrictamente superior al 50 %", async () => {
-  assert(await calc(clmCase({ mortgagePercent: 50 })).rate === 0.09, "El 50 % exacto no supera el umbral.");
-  assert(await calc(clmCase({ mortgagePercent: 50.01 })).rate === 0.06, "Un porcentaje superior al 50 % puede cumplir el umbral.");
+  assert(await calc(clmCase({ mortgagePercent: 50 }))).rate === 0.09, "El 50 % exacto no supera el umbral.");
+  assert((await calc(clmCase({ mortgagePercent: 50.01 }))).rate === 0.06, "Un porcentaje superior al 50 % puede cumplir el umbral.");
 });
 
 Deno.test("CLM E2E: el valor declarado debe alcanzar la referencia o tasación según exista referencia", async () => {
-  assert(await calc(clmCase({ declaredValue: 194999, referenceValue: 195000 })).rate === 0.09, "Con referencia, un declarado inferior no debe obtener reducción.");
-  assert(await calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 194999 })).rate === 0.09, "Sin referencia, un declarado inferior a tasación no debe obtener reducción.");
-  assert(await calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 195000 })).rate === 0.06, "Sin referencia, declarado igual a tasación puede cumplir.");
+  assert((await calc(clmCase({ declaredValue: 194999, referenceValue: 195000 }))).rate === 0.09, "Con referencia, un declarado inferior no debe obtener reducción.");
+  assert((await calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 194999 }))).rate === 0.09, "Sin referencia, un declarado inferior a tasación no debe obtener reducción.");
+  assert((await calc(clmCase({ referenceValue: 0, appraisalValue: 195000, declaredValue: 195000 }))).rate === 0.06, "Sin referencia, declarado igual a tasación puede cumplir.");
 });
 
 Deno.test("CLM E2E: todos los compradores deben cumplir y no se prorratea", async () => {
-  assert(await calc(clmCase({ eligibleBuyerShare: 50 })).rate === 0.09, "Un adquirente no elegible impide el tipo reducido a toda la operación.");
+  assert((await calc(clmCase({ eligibleBuyerShare: 50 }))).rate === 0.09, "Un adquirente no elegible impide el tipo reducido a toda la operación.");
 });
 
 Deno.test("CLM E2E: antecedente de vivienda habitual y falta de compromiso impiden reducción", async () => {
-  assert(await calc(clmCase({ clmNoPriorHabitualHome: false })).rate === 0.09, "Un antecedente de vivienda habitual impide el beneficio.");
-  assert(await calc(clmCase({ clmResidenceCommitment: false })).rate === 0.09, "Sin compromiso de ocupación y permanencia no hay reducción.");
+  assert((await calc(clmCase({ clmNoPriorHabitualHome: false }))).rate === 0.09, "Un antecedente de vivienda habitual impide el beneficio.");
+  assert((await calc(clmCase({ clmResidenceCommitment: false }))).rate === 0.09, "Sin compromiso de ocupación y permanencia no hay reducción.");
 });
 
 Deno.test("CLM E2E: beneficios personales y jóvenes se aplican cuando son compatibles", async () => {
