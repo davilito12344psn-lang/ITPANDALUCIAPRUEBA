@@ -161,4 +161,3 @@ export function calculateCylAjd2026(input) {
     reason: eligible ? "Tipo reducido AJD del 0,50 % para vivienda habitual en los supuestos tasados, con requisitos de renta y primera vivienda cuando corresponda (art. 26.2 y 28)." : "Tipo general AJD del 1,5 % (art. 24.2)." };
 }
 
-test("compra parcial: la base recibida corresponde solo a la participación",()=>{});
