@@ -1,0 +1,45 @@
+name: Catalonia historical rural ITP catalogue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-catalonia-historical-rural.mjs"
+      - ".github/workflows/catalonia-historical-rural-catalog.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "31 5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalonia-historical-rural-catalog
+  cancel-in-progress: false
+
+jobs:
+  extract-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+      - name: Install PDF text extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+      - name: Extract and validate official 2025 municipal table
+        run: node scripts/build-catalonia-historical-rural.mjs
+      - name: Commit catalogue only when the official source changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions/premium-itp-housing-calculate/data/catalonia-historical-rural-2025.json
+          if git diff --cached --quiet; then
+            echo "El catálogo histórico coincide con el documento oficial; no hay cambios."
+          else
+            git commit -m "Update verified Catalonia historical rural ITP catalogue"
+            git push
+          fi
