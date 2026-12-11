@@ -1,0 +1,38 @@
+name: Catalonia housing rules validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-territorios.js'
+      - '.github/workflows/catalonia-housing-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-itp-housing-calculate/**'
+      - 'calculadora-itp-viviendas.html'
+      - 'calculadora-itp-viviendas-server.js'
+      - 'itp-vivienda-territorios.js'
+      - '.github/workflows/catalonia-housing-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  catalonia-housing:
+    name: Validate Catalonia ITP rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Premium housing Edge Function
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run regional and Catalonia historical regression tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts
