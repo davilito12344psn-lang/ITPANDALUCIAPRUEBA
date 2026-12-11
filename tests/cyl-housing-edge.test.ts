@@ -20,7 +20,7 @@ const common = {
 };
 
 Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", () => {
-  const result = calc({ ...common, profile: "under36", firstHome: true });
+  const result = calc({ ...common, profile: "under36", firstHome: true, cylBuyerFirstHome: "si" });
   assertEqual(result.status, "calculated", "status");
   assertEqual(result.base, 100000, "base");
   assertEqual(result.rate, .04, "rate");
@@ -28,7 +28,7 @@ Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", () => {
 });
 
 Deno.test("Edge Function: AJD joven y primera vivienda aplica 0,5 %", () => {
-  const result = calc({ ...common, taxMode: "ajd", profile: "under36", firstHome: true, vatFirstDelivery: true });
+  const result = calc({ ...common, taxMode: "ajd", profile: "under36", firstHome: true, cylBuyerFirstHome: "si", vatFirstDelivery: true });
   assertEqual(result.status, "calculated", "status");
   assertEqual(result.rate, .005, "rate");
   assertEqual(result.tax, 500, "tax");
@@ -101,7 +101,7 @@ Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y 
   const result = calc({
     ...common, taxMode: "ajd", profile: "vpo", firstHome: true,
     cylVpoCertificate: true, cylVpoNotExempt: true, cylAllBuyersEligible: true,
-    cylBuyerAges: "40", vatFirstDelivery: true,
+    cylBuyerAges: "40", cylBuyerFirstHome: "si", vatFirstDelivery: true,
   });
   assertEqual(result.rate, .005, "rate");
   assertEqual(result.tax, 500, "tax");
@@ -109,7 +109,7 @@ Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y 
 
 Deno.test("Edge Function: un cotitular de 36 años impide tipo joven del 4 %", () => {
   const result = calc({
-    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36", cylBuyerFirstHome: "si,si", cylBuyerFirstHome: "si,si",
+    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36", cylBuyerFirstHome: "si,si",
   });
   assertEqual(result.rate, .08, "rate general");
 });
