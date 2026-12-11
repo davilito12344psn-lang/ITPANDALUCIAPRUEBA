@@ -40,6 +40,12 @@ try {
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
     "La confirmación de todos los cotitulares debe mostrarse para familia numerosa");
+  await profile.selectOption("rural");
+  assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), false,
+    "El perfil rural debe advertir que la verificación oficial sigue pendiente");
+  await profile.selectOption("family");
+  assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), true,
+    "La advertencia rural debe ocultarse al elegir otro perfil");
   await taxMode.selectOption("ajd");
   assert.equal(await page.locator("#house-premium-vat-first-delivery-wrap").evaluate(el => el.hidden), false);
   assert.equal(await page.locator("#house-premium-cyl-vat-waiver-wrap").evaluate(el => el.hidden), false);
@@ -72,7 +78,7 @@ try {
 
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 17 assertions passed.");
+  console.log("Castilla y León browser smoke: 19 assertions passed.");
 } finally {
   await browser.close();
 }
