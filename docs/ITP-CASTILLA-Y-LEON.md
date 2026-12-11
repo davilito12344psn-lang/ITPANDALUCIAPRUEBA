@@ -21,7 +21,8 @@
 - Decreto Legislativo 1/2013, de 12 de septiembre, texto refundido de tributos propios y cedidos, especialmente artículos 23 a 28: https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254
 - Ley 2/2022, de 1 de diciembre, de rebajas tributarias: https://www.boe.es/eli/es/cl/l/2022/12/01/2
 - Ley 4/2024, de 9 de mayo, de medidas tributarias, financieras y administrativas: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-14546
-- Ministerio de Hacienda, *Tributación autonómica. Medidas 2026*, capítulo IV, actualizado a 29-04-2026, apartado Castilla y León, págs. 438-443: https://www.hacienda.gob.es/sgfal/financiacionterritorial/autonomica/capitulo-iv-tributacion-autonomica-2026.pdf\n- AEAT, Campaña Renta 2025: plazo de presentación del 08-04-2026 al 30-06-2026: https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html
+- Ministerio de Hacienda, *Tributación autonómica. Medidas 2026*, capítulo IV, actualizado a 29-04-2026, apartado Castilla y León, págs. 438-443: https://www.hacienda.gob.es/sgfal/financiacionterritorial/autonomica/capitulo-iv-tributacion-autonomica-2026.pdf
+- AEAT, Campaña Renta 2025: plazo de presentación del 08-04-2026 al 30-06-2026: https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html
 - Real Decreto 1117/2025, cifras oficiales de población a 1-1-2025, con efectos desde 31-12-2025: https://www.boe.es/eli/es/rd/2025/12/03/1117
 - Real Decreto 1089/2026, cifras oficiales de población a 1-1-2026, con efectos desde 31-12-2026: https://www.boe.es/eli/es/rd/2026/12/02/1089
 - INE, Cifras oficiales de población de los municipios españoles: https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177011&idp=1254734710990
