@@ -211,3 +211,13 @@ Deno.test("Edge Function: perfil familiar sin título acreditado no bloquea el t
   });
   assertEqual(result.rate, .08, "rate general");
 });
+
+
+Deno.test("Edge Function: una lista opcional incompleta no bloquea el beneficio familiar acreditado", () => {
+  const result = calc({
+    ...common, profile: "family", cylFamilyTitle: true,
+    cylAllBuyersEligible: true, cylBuyerAges: "40,42",
+    cylBuyerFirstHome: "si",
+  });
+  assertEqual(result.rate, .04, "rate familia numerosa");
+});
