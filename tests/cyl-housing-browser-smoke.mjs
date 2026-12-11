@@ -36,6 +36,8 @@ try {
     "Los campos de Castilla y León deben mostrarse al seleccionar la comunidad");
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
     "El selector TPO/AJD debe mostrarse para Castilla y León");
+  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home").count(), 1,
+    "Debe existir un único campo para primera vivienda por adquirente");
 
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
