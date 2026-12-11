@@ -101,7 +101,7 @@ Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y 
   const result = calc({
     ...common, taxMode: "ajd", profile: "vpo", firstHome: true,
     cylVpoCertificate: true, cylVpoNotExempt: true, cylAllBuyersEligible: true,
-    vatFirstDelivery: true,
+    cylBuyerAges: "40", vatFirstDelivery: true,
   });
   assertEqual(result.rate, .005, "rate");
   assertEqual(result.tax, 500, "tax");
