@@ -150,5 +150,5 @@ Deno.test("Edge Function: número de respuestas de primera vivienda debe coincid
   assertThrows(() => calc({
     ...common, profile: "under36", firstHome: true,
     cylBuyerAges: "32,34", cylBuyerFirstHome: "si",
-  }), "una respuesta sí/no por cada adquirente");
+  }), "respuesta sí/no de primera vivienda por cada adquirente");
 });
