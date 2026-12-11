@@ -89,6 +89,15 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "No se pudo consultar el registro de incidentes." }, 500);
     return reply({ success: true, incidents: incidents ?? [], count: incidents?.length ?? 0 });
   }
+  if (action === "role_audit") {
+    const limit = Math.max(1, Math.min(100, Number(body.limit) || 50));
+    const { data: events, error } = await admin.rpc("owner_list_role_change_audit", {
+      p_actor_user_id: actor.id,
+      p_limit: limit,
+    });
+    if (error) return reply({ error: "No se pudo consultar el historial de cambios de roles." }, 500);
+    return reply({ success: true, events: events ?? [], count: events?.length ?? 0 });
+  }
   if (action === "official_tax_events") {
     const limit = Math.max(1, Math.min(100, Number(body.limit) || 50));
     const { data: events, error } = await admin.rpc("list_official_tax_page_events", { p_limit: limit });
