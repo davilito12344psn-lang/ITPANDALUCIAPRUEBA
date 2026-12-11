@@ -159,3 +159,13 @@ Deno.test("Edge Function: no presupone primera vivienda para todos los cotitular
     cylBuyerAges: "32,34",
   }), "respuesta sí/no de primera vivienda por cada adquirente");
 });
+
+
+Deno.test("Edge Function: AJD familia numerosa no exige primera vivienda ni respuestas individuales irrelevantes", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "family", firstHome: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: true,
+    cylBuyerFirstHome: "dato-antiguo-no-aplicable", vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .005, "rate");
+});
