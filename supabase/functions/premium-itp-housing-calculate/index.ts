@@ -32,12 +32,21 @@ async function cataloniaRuralClassification(municipality:string,date:string,nucl
   if(!response.ok)throw new Error("Cataluña rural: no se ha podido consultar el catálogo oficial de Datos Abiertos de la Generalitat. No se aplica el tipo reducido sin validar la lista.");
   const rows=await response.json();
   if(!Array.isArray(rows)||rows.length<590)throw new Error("Cataluña rural: el catálogo oficial recibido está incompleto. No se aplica el tipo reducido.");
+  const seen=new Set<string>();
+  for(const item of rows){
+   const name=normalizeMunicipality(String(item?.municipi??""));
+   const category=String(item?.classificacio??"").trim().toLowerCase();
+   if(!name||!category||seen.has(name))throw new Error("Cataluña rural: el catálogo oficial contiene municipios vacíos, categorías ausentes o registros duplicados. No se aplica el tipo reducido.");
+   if(!category.includes("rural"))throw new Error("Cataluña rural: el catálogo oficial contiene una clasificación territorial desconocida. No se aplica el tipo reducido.");
+   seen.add(name);
+  }
   cataloniaRuralCache={loadedAt:now,rows};
  }
  const row=cataloniaRuralCache.rows.find(r=>normalizeMunicipality(String(r.municipi??""))===normalized);
  const specialRegime=CATALONIA_SPECIAL_REGIME_2026.has(normalized);
  if(!row&&!specialRegime)throw new Error("Cataluña rural: el municipio no figura en el catálogo oficial vigente PRE/415/2026 ni en la lista especial PRE/3375/2026.");
- const classification=String(row?.classificacio??"").toLowerCase();
+ const classification=String(row?.classificacio??"").trim().toLowerCase();
+ if(row&&!classification.includes("rural"))throw new Error("Cataluña rural: la clasificación oficial del municipio no es reconocible. No se aplica el tipo reducido.");
  const isSpecial=classification.includes("atenció especial")||classification.includes("atencion especial")||classification.includes("mrae");
  return isSpecial?"special":"rural";
 }
