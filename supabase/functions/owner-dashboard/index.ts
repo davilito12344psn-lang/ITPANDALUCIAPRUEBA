@@ -95,6 +95,65 @@ Deno.serve(async (req: Request) => {
     if (error) return reply({ error: "No se pudieron consultar las novedades oficiales pendientes de revisión." }, 500);
     return reply({ success: true, events: events ?? [], count: events?.length ?? 0 });
   }
+  if (action === "business_overview") {
+    const [
+      { count: totalRequests, error: requestsError },
+      { count: pendingRequests, error: pendingError },
+      { count: activeSubscriptions, error: subscriptionsError },
+      { count: openCases, error: casesError },
+      { count: totalCases, error: totalCasesError },
+      { count: unreadMessages, error: messagesError },
+      { count: activeServices, error: servicesError },
+      { data: recentRequests, error: recentRequestsError },
+      { data: recentCases, error: recentCasesError },
+      { data: services, error: servicesListError },
+    ] = await Promise.all([
+      admin.from("plan_requests").select("id", { count: "exact", head: true }),
+      admin.from("plan_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      admin.from("user_subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
+      admin.from("expedientes").select("id", { count: "exact", head: true }).is("deleted_at", null).not("estado", "in", '("cerrado","finalizado","archivado")'),
+      admin.from("expedientes").select("id", { count: "exact", head: true }).is("deleted_at", null),
+      admin.from("expediente_mensajes").select("id", { count: "exact", head: true }).is("leido_en", null),
+      admin.from("service_catalog").select("service_key", { count: "exact", head: true }).eq("is_active", true),
+      admin.from("plan_requests").select("id,full_name,plan,billing_period,amount_eur,status,created_at").order("created_at", { ascending: false }).limit(10),
+      admin.from("expedientes").select("id,codigo,titulo,area,estado,fecha_apertura,fecha_actualizacion").is("deleted_at", null).order("fecha_actualizacion", { ascending: false }).limit(12),
+      admin.from("service_catalog").select("service_key,service_name,area,description,access_class,is_active,updated_at").order("area", { ascending: true }).order("service_name", { ascending: true }).limit(200),
+    ]);
+    if (requestsError || pendingError || subscriptionsError || casesError || totalCasesError || messagesError || servicesError || recentRequestsError || recentCasesError || servicesListError) {
+      return reply({ error: "No se pudo cargar el resumen empresarial." }, 500);
+    }
+    return reply({
+      success: true,
+      metrics: {
+        total_requests: totalRequests ?? 0,
+        pending_requests: pendingRequests ?? 0,
+        active_subscriptions: activeSubscriptions ?? 0,
+        open_cases: openCases ?? 0,
+        total_cases: totalCases ?? 0,
+        unread_case_messages: unreadMessages ?? 0,
+        active_services: activeServices ?? 0,
+      },
+      recent_requests: recentRequests ?? [],
+      recent_cases: recentCases ?? [],
+      services: services ?? [],
+      finance_note: "No existe todavía un libro de transacciones confirmadas conectado al panel. Las solicitudes y sus importes son peticiones comerciales, no ingresos cobrados.",
+    });
+  }
+  if (action === "monitoring") {
+    const [
+      { data: legalRuns, error: legalError },
+      { data: extensionRuns, error: extensionError },
+      { data: taxEvents, error: taxEventsError },
+      { data: incidents, error: incidentsError },
+    ] = await Promise.all([
+      admin.from("legal_normative_monitor_runs").select("started_at,finished_at,status,sources_checked,sources_changed,errors").order("started_at", { ascending: false }).limit(5),
+      admin.from("ext_monitor_runs").select("started_at,finished_at,status,sources_checked,sources_changed,errors").order("started_at", { ascending: false }).limit(5),
+      admin.rpc("list_official_tax_page_events", { p_limit: 20 }),
+      admin.rpc("list_security_incidents", { p_limit: 20 }),
+    ]);
+    if (legalError || extensionError || taxEventsError || incidentsError) return reply({ error: "No se pudo consultar la supervisión técnica." }, 500);
+    return reply({ success: true, legal_runs: legalRuns ?? [], extension_runs: extensionRuns ?? [], tax_events: taxEvents ?? [], incidents: incidents ?? [] });
+  }
   if (action === "website_changes") {
     const limit = Math.max(1, Math.min(50, Number(body.limit) || 30));
     const [{ data: activity, error: activityError }, githubResponse] = await Promise.all([
