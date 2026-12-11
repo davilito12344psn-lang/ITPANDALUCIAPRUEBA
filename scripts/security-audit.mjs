@@ -478,6 +478,37 @@ try {
   fail("Private Modelo 303 monitor migration: versioned hardening migration missing");
 }
 
+
+const roleMessageMigration = "supabase/migrations/20261211040000_harden_role_audit_and_message_immutability.sql";
+try {
+  const migration = read(roleMessageMigration);
+  for (const required of [
+    "private.role_change_audit",
+    "ALTER TABLE private.role_change_audit ENABLE ROW LEVEL SECURITY",
+    "REVOKE ALL ON TABLE private.role_change_audit FROM PUBLIC, anon, authenticated",
+    "REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE private.role_change_audit FROM service_role",
+    "REVOKE ALL ON FUNCTION public.owner_assign_member_access",
+    "TO service_role",
+    "private.protect_message_integrity()",
+    "protect_mensajes_cliente_integrity",
+    "protect_notificaciones_cliente_integrity",
+    "protect_expediente_mensajes_integrity",
+    "protect_priority_messages_integrity"
+  ]) {
+    if (!migration.includes(required)) fail(`Role/message security migration: missing control ${required}`);
+  }
+} catch {
+  fail(`Role/message security migration: versioned hardening migration missing`);
+}
+try {
+  const ownerMember = read("supabase/functions/owner-manage-member/index.ts");
+  for (const required of ['getAuthenticatorAssuranceLevel', '.from("owner_registry")', '.from("admin_user_suspensions")', 'suspensionError', '.rpc("owner_assign_member_access"']) {
+    if (!ownerMember.includes(required)) fail(`owner-manage-member: missing owner/MFA/suspension guard ${required}`);
+  }
+} catch {
+  fail("owner-manage-member: missing role-management endpoint");
+}
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
