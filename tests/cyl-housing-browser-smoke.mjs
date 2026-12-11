@@ -62,7 +62,6 @@ try {
   await region.selectOption("aragon");
   await region.dispatchEvent("change");
   await page.waitForTimeout(100);
-  console.log("Aragon debug", await page.evaluate(() => ({ region: document.getElementById("house-premium-region")?.value, taxModeHidden: document.getElementById("house-premium-tax-mode-wrap")?.hidden })));
   assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
     "El selector AJD de Aragón debe conservarse");
