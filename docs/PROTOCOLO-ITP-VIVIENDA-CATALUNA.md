@@ -117,7 +117,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Cataluña está incluida en el selector territorial.
 - [x] Enlace de referencia de Cataluña actualizado a la página oficial de tarifas de la ATC.
 - [x] Corregida la escala general para adquisiciones parciales: tipo medio calculado sobre el valor total y aplicado a la base individual.
-- [x] Incorporada la vigencia histórica de la escala general: 8 % (01.07.2010–31.07.2013), 10 % hasta 1.000.000 € y 11 % sobre el exceso (01.08.2013–26.06.2025), y escala progresiva 10/11/12/13 % desde 27.06.2025.
+- [x] Incorporada la vigencia histórica de la escala general: 8 % (01.07.2010–31.07.2013), 10 % plano (01.08.2013–30.03.2017), 10 % hasta 1.000.000 € y 11 % sobre el exceso (31.03.2017–26.06.2025), y escala progresiva 10/11/12/13 % desde 27.06.2025 en motores gratuito y Premium.
 - [x] Ajustados los límites históricos de renta (30.000 € y 12.000 € por hijo adicional antes de 18.03.2023; 36.000 € y 14.000 € desde esa fecha) y la edad joven (32 años hasta 26.06.2025; 35 desde 27.06.2025).
 - [x] Replicado el redondeo del tipo medio del ejemplo ATC en el motor gratuito y Premium.
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
