@@ -15,6 +15,7 @@
 #owner-visitors-metrics .account-stat{min-width:0}
 @media(max-width:640px){.owner-audit-dropdown>summary{padding:15px}.owner-audit-content{padding:4px 12px 14px}}
 
+.owner-command-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}.owner-command-actions button{min-height:42px}#owner-command-global-status{padding:10px 12px;border:1px solid #686960;border-radius:9px;background:rgba(255,255,255,.07);color:inherit;font-size:.9rem;min-height:40px}
 /* Centro de mando · acabado uniforme en grafito cálido */
 .owner-command-center,
 .owner-command-center .owner-command-section,
@@ -65,7 +66,7 @@
 <body>
 <header class="navbar"><a class="nav-logo" href="index.html">ITPRF ANDALUCÍA</a><nav class="nav-links"><a href="servicios.html">Servicios</a><a href="premium.html">Premium</a><a href="agraria.html">Agraria</a><a href="extranjeria.html">Extranjería</a><a href="tarifas.html">Tarifas</a><a class="active" href="cuenta.html">Mi cuenta</a></nav><button class="nav-menu-btn" aria-label="Abrir menú">☰</button><button class="btn btn-secondary login-open" type="button">Iniciar sesión</button></header>
 <main class="account-shell"><p class="eyebrow">ITPRF ANDALUCÍA · ÁREA DE CLIENTE</p><h1>Mi cuenta</h1><p class="lead">Tu espacio privado para comunicarte con la gestoría, consultar avisos y revisar tu cuenta.</p><section id="account-area" class="account-panel" aria-live="polite"><div class="account-empty"><p>Comprobando tu sesión…</p></div></section><section id="owner-command-center" class="profile-preferences owner-command-center" hidden>
-  <div class="owner-command-heading"><p class="eyebrow">ACCESO EXCLUSIVO · PROPIETARIO</p><h2>Centro de mando de ITPRF ANDALUCÍA</h2><p>Supervisa el negocio, clientes, ventas, web, servicios, seguridad y normativa desde un único panel. Los apartados se cargan al desplegarlos.</p></div>
+  <div class="owner-command-heading"><p class="eyebrow">ACCESO EXCLUSIVO · PROPIETARIO</p><h2>Centro de mando de ITPRF ANDALUCÍA</h2><p>Supervisa el negocio, clientes, ventas, web, servicios, seguridad y normativa desde un único panel. Los apartados se cargan al desplegarlos.</p><div class="owner-command-actions"><button class="btn btn-primary" type="button" id="owner-command-refresh-all">Actualizar todo el centro de mando</button><button class="btn btn-secondary" type="button" id="owner-command-mfa-link">Verificar acceso seguro (MFA)</button></div><p id="owner-command-global-status" role="status" aria-live="polite">Conectando con el servidor y verificando los permisos del propietario…</p></div>
   <div id="owner-business-kpis" class="account-stat-grid owner-kpi-grid"><article class="account-stat"><span>Panel empresarial</span><strong>—</strong><small>Abre el resumen para actualizar los indicadores</small></article></div>
   <details class="owner-command-section" id="owner-business-dropdown" open>
     <summary><strong>Resumen general del negocio</strong><span>Solicitudes, suscripciones, expedientes y servicios activos</span></summary>
