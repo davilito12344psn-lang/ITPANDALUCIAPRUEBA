@@ -53,6 +53,10 @@ No revocar su ejecución de forma indiscriminada: forman parte de flujos de comp
 
 El asesor informa de tablas privadas sin políticas RLS y de algunas tablas públicas auxiliares. La ausencia de políticas es de denegación por defecto; además, las tablas privadas revisadas no conceden DML directo a roles cliente. Las tablas públicas auxiliares revisadas tampoco conceden DML directo a esos roles. Mantener esta situación como control deliberado y revisar cada concesión antes de crear políticas.
 
+### Función interna del monitor Modelo 303
+
+Se detectó que `private.modelo303_normative_status_data()` heredaba ejecución para `anon` y `authenticated`. Se revocó `EXECUTE` a ambos roles y a `PUBLIC`, y se verificó que los tres quedan sin permiso. La función mantiene `search_path` vacío. La migración está versionada en `supabase/migrations/20261211030000_restrict_private_modelo303_monitor_status_function.sql`.
+
 ## 4. Pendientes que requieren acceso o decisión manual
 
 1. **Protección contra contraseñas filtradas:** Supabase Auth informa que Have I Been Pwned está desactivado. Habilitarlo desde la configuración Auth cuando el plan del proyecto lo permita.
