@@ -1009,7 +1009,7 @@ async function renderOwnerSiteControl(profile) {
 async function renderOwnerMemberManagement(profile) {
   const panel = document.getElementById("owner-member-management");
   if (!panel) return;
-  if (profile?.rango !== "propietario") { panel.hidden = true; return; }
+  if (profile?.rango !== "propietario" && verifiedAccess?.creator !== true) { panel.hidden = true; return; }
   panel.hidden = false;
   if (verifiedAccess?.admin !== true) {
     const status = document.getElementById("owner-rank-status");
@@ -1029,26 +1029,40 @@ async function renderOwnerMemberManagement(profile) {
   const save = document.getElementById("owner-rank-save");
   if (!userSelect || !rankSelect || !planSelect || !planStatusSelect || !save) return;
 
-  const { data, error } = await supabaseClient
-    .from("perfiles")
-    .select("id,email,rango,es_admin")
-    .order("email", { ascending: true })
-    .limit(500);
-
   userSelect.replaceChildren();
-  if (error || !data?.length) {
-    status.textContent = "No se han podido cargar los miembros.";
+  status.textContent = "Consultando cuentas desde el servidor…";
+  try {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/owner-dashboard`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify({ action: "users", page: 1, perPage: 100 }),
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "No se pudieron cargar las cuentas.");
+    const rows = result.users || [];
+    rows.filter(user => user.rank_key !== "propietario").forEach(user => {
+      const option = document.createElement("option");
+      option.value = user.id;
+      option.dataset.rank = user.rank_key || "registrado";
+      option.textContent = (user.email || "Cuenta") + " · " + (user.rank || "Registrado") + " · " + (user.plan || "Gratuito");
+      userSelect.append(option);
+    });
+    if (!rows.length) {
+      status.textContent = "No hay usuarios registrados que gestionar.";
+      save.disabled = true;
+      return;
+    }
+  } catch (error) {
+    status.textContent = error.message || "No se han podido cargar los miembros.";
+    save.disabled = true;
+    await renderPlanRequests(profile);
     return;
   }
-
-  data.filter(user => user.rango !== "propietario").forEach(user => {
-    const option = document.createElement("option");
-    option.value = user.id;
-    const currentRank = user.es_admin === true ? "administrador" : (user.rango || "registrado");
-    option.dataset.rank = currentRank;
-    option.textContent = (user.email || "Cuenta") + " · " + currentRank;
-    userSelect.append(option);
-  });
+  save.disabled = false;
 
   const defaultPlanForRank = {
     cliente: "particular",
@@ -1076,6 +1090,7 @@ async function renderOwnerMemberManagement(profile) {
   };
 
   if (userSelect.options.length) userSelect.onchange();
+  else { status.textContent = "No hay cuentas disponibles para gestionar."; save.disabled = true; }
 
   save.onclick = async () => {
     if (!userSelect.value) return;
