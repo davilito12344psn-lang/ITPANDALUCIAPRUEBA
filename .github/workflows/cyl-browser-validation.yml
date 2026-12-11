@@ -4,6 +4,7 @@ on:
     paths:
       - "calculadora-itp-viviendas.html"
       - "calculadora-itp-viviendas-server.js"
+      - "itp-vivienda-progressive-ui.js"
       - "tests/cyl-housing-browser-smoke.mjs"
       - ".github/workflows/cyl-browser-validation.yml"
   push:
