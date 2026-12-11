@@ -136,3 +136,19 @@ Deno.test("Edge Function: rechaza el ejercicio IRPF que no corresponde a la fech
     cylFamilyTitle: true, cylAllBuyersEligible: true, cylIncomeYear: 2024,
   }), "ejercicio 2025");
 });
+
+
+Deno.test("Edge Function: primera vivienda se valida individualmente para cada comprador", () => {
+  const result = calc({
+    ...common, profile: "under36", firstHome: true,
+    cylBuyerAges: "32,34", cylBuyerFirstHome: "si,no",
+  });
+  assertEqual(result.rate, .08, "rate general: el segundo adquirente no cumple primera vivienda");
+});
+
+Deno.test("Edge Function: número de respuestas de primera vivienda debe coincidir con adquirentes", () => {
+  assertThrows(() => calc({
+    ...common, profile: "under36", firstHome: true,
+    cylBuyerAges: "32,34", cylBuyerFirstHome: "si",
+  }), "una respuesta sí/no por cada adquirente");
+});
