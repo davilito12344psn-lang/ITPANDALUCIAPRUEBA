@@ -634,7 +634,7 @@ function initBudgetRequestForm(profile) {
 async function renderPlanRequests(profile) {
   const panel=document.getElementById("owner-plan-requests");
   if(!panel)return;
-  if(profile?.rango!=="propietario"){panel.hidden=true;const requests=document.getElementById("owner-plan-requests");if(requests)requests.hidden=true;return;}
+  if(profile?.rango!=="propietario" && verifiedAccess?.creator !== true){panel.hidden=true;const requests=document.getElementById("owner-plan-requests");if(requests)requests.hidden=true;return;}
   panel.hidden=false;
   const list=document.getElementById("owner-plan-request-list");
   const status=document.getElementById("owner-plan-request-status");
@@ -681,7 +681,7 @@ async function renderPlanRequests(profile) {
 async function renderOwnerCommandCenter(profile) {
   const panel = document.getElementById("owner-command-center");
   if (!panel) return;
-  const isOwner = profile?.rango === "propietario";
+  const isOwner = profile?.rango === "propietario" || verifiedAccess?.creator === true;
   panel.hidden = !isOwner;
   if (!isOwner || panel.dataset.initialized === "true") return;
   panel.dataset.initialized = "true";
@@ -809,6 +809,17 @@ async function renderOwnerCommandCenter(profile) {
   bindButton("owner-business-refresh", loadOverview);
   bindButton("owner-services-refresh", loadOverview);
   bindButton("owner-monitoring-refresh", loadMonitoring);
+  const globalStatus = (message) => { const el = document.getElementById("owner-command-global-status"); if (el) el.textContent = message; };
+  const refreshAll = async () => {
+    globalStatus("Consultando datos reales de Supabase, registros de actividad y monitores…");
+    const jobs = [loadOverview(), loadMonitoring()];
+    ["owner-changes-refresh","owner-users-refresh","owner-visitors-refresh","owner-plan-request-refresh"].forEach(id => document.getElementById(id)?.click());
+    await Promise.allSettled(jobs);
+    globalStatus(verifiedAccess?.admin === true ? "Conexión realizada. Revisa el estado de cada apartado para ver si alguna fuente concreta ha devuelto un error." : "El panel está conectado, pero las operaciones administrativas requieren MFA (AAL2). Usa «Verificar acceso seguro (MFA)» para completar la verificación.");
+  };
+  bindButton("owner-command-refresh-all", refreshAll);
+  bindButton("owner-command-mfa-link", () => { const target = document.getElementById("admin-mfa-setup"); target?.scrollIntoView({behavior:"smooth",block:"center"}); target?.removeAttribute("hidden"); document.getElementById("admin-mfa-start")?.focus({preventScroll:true}); globalStatus("La administración está protegida con MFA. Configura o verifica tu aplicación autenticadora y vuelve a actualizar el centro."); });
+  globalStatus(verifiedAccess?.admin === true ? "Propietario verificado. Los apartados se conectarán a las fuentes de datos al abrirlos." : "Propietario detectado. Para consultar o modificar datos administrativos es obligatorio completar MFA (AAL2).");
   if (document.getElementById("owner-business-dropdown")?.open) void loadOverview();
   if (document.getElementById("owner-security-dropdown")?.open) void loadMonitoring();
 }
@@ -816,7 +827,7 @@ async function renderOwnerCommandCenter(profile) {
 async function renderOwnerSiteControl(profile) {
   const panel = document.getElementById("owner-site-control");
   if (!panel) return;
-  if (profile?.rango !== "propietario") { panel.hidden = true; return; }
+  if (profile?.rango !== "propietario" && verifiedAccess?.creator !== true) { panel.hidden = true; return; }
   panel.hidden = false;
 
   const ids = (id) => document.getElementById(id);
