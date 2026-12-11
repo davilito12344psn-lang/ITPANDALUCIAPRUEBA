@@ -785,6 +785,37 @@ async function renderOwnerCommandCenter(profile) {
     }
   };
 
+  let roleAuditLoaded = false;
+  const loadRoleAudit = async () => {
+    status("owner-role-audit-status", "Consultando el registro privado de cambios de roles…");
+    try {
+      const data = await request("role_audit");
+      setItems("owner-role-audit-list", data.events, "No hay cambios de roles registrados.", row => {
+        const previous = (row.old_rank || "sin rango") + (row.old_is_admin ? " · admin" : "");
+        const next = (row.new_rank || "sin rango") + (row.new_is_admin ? " · admin" : "");
+        const plan = "Plan solicitado: " + (row.requested_plan_code || "no modificado") +
+          " · Estado: " + (row.requested_plan_status || "no indicado") +
+          " · Pago verificado: " + (row.payment_verified ? "sí" : "no");
+        return item("Cambio de rango · " + previous + " → " + next,
+          "Actor: " + row.actor_user_id + " · Cuenta afectada: " + row.target_user_id,
+          dateLabel(row.created_at) + " · " + plan);
+      });
+      status("owner-role-audit-status", (data.events || []).length + " registros consultados. El historial es privado y de solo anexado.");
+      roleAuditLoaded = true;
+    } catch (error) {
+      status("owner-role-audit-status", error.message || "No se pudo consultar el historial.");
+    }
+  };
+  const roleAuditDropdown = document.getElementById("owner-role-audit-dropdown");
+  if (roleAuditDropdown && roleAuditDropdown.dataset.bound !== "true") {
+    roleAuditDropdown.dataset.bound = "true";
+    roleAuditDropdown.addEventListener("toggle", () => {
+      if (roleAuditDropdown.open && !roleAuditLoaded) void loadRoleAudit();
+    });
+  }
+  const roleAuditRefresh = document.getElementById("owner-role-audit-refresh");
+  if (roleAuditRefresh) roleAuditRefresh.addEventListener("click", () => void loadRoleAudit());
+
   const bindDropdown = (id, loader, once = true) => {
     const dropdown = document.getElementById(id);
     if (!dropdown || dropdown.dataset.bound === "true") return;
