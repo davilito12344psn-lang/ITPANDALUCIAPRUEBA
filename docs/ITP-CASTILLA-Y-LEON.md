@@ -158,16 +158,20 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 
 ## 11. Estado real tras esta fase
 
-- [x] Rama aislada creada.
-- [x] Expediente normativo y técnico añadido.
-- [x] Módulo de reglas puro añadido a la rama.
-- [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [x] CI confirmado en el commit `f267f8de`: 49/49 pruebas Node, 13/13 pruebas de integración Deno y 17/17 aserciones de navegador superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
-- [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
-- [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
-- [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
-- [ ] Regresión de todas las demás CCAA.
-- [ ] Pull request revisada y merge.
-- [ ] Despliegue real y comprobación HTTP/funcional.
+- [x] Rama aislada: `feature/castilla-leon-itp-vivienda`.
+- [x] Expediente normativo y técnico con separación expresa entre norma vigente y propuesta legislativa no aprobada.
+- [x] Motor puro de reglas 2026 para TPO y AJD.
+- [x] Integración del motor en la Edge Function `premium-itp-housing-calculate` dentro de la rama.
+- [x] Formulario conectado: adquirentes/cotitulares, edades individuales, primera vivienda individual, renta y ejercicio IRPF, familia numerosa, discapacidad, VPO, vivienda anterior, compra parcial, anejos y selector TPO/AJD.
+- [x] Validación fail-closed del beneficio rural: no se concede por declaración del usuario ni por un nombre de municipio sin catálogo oficial verificado.
+- [x] Generador de candidatos territoriales que admite tablas oficiales de municipios/provincias y tablas auxiliares EATIM/entidades.
+- [x] CI confirmado en el commit `5af101095f2d24133b800607659fc0dc28549689`: 46 pruebas Node del motor, 7 del generador territorial, 33 pruebas Deno contra la Edge Function y 49 aserciones Playwright. También finalizaron correctamente `node --check` del frontend y del generador, y `deno check` de la Edge Function.
+- [x] Smoke test visual con cambio entre Castilla y León, Aragón y Andalucía; se comprueba que los controles específicos de Castilla y León no se filtran a las demás CCAA.
+- [ ] Catálogo oficial completo de municipios y entidades locales menores incorporado, contrastado y versionado. El generador está preparado; falta procesar los ficheros oficiales completos, la población aplicable a cada fecha de devengo y validar jurídicamente el método de distancia a capital provincial.
+- [ ] Pruebas de integración contra un proyecto Supabase de desarrollo real y revisión de seguridad.
+- [ ] Regresión funcional completa de las demás CCAA.
+- [ ] Revisión del pull request `#124` y merge.
+- [ ] Despliegue de la Edge Function y publicación web, seguidos de comprobación real en producción.
+- [ ] Pruebas manuales finales, reservadas para el cierre.
 
-**Estado de esta fase:** motor y formulario conectados en la rama; 29/29 pruebas unitarias y chequeos de sintaxis/tipos superados en el último commit verificado. El catálogo rural sigue deliberadamente desactivado; ya existe un generador de candidatos basado en el NGMEP 2026, pero falta incorporar el dataset municipal completo, añadir las EATIM, construir la versión poblacional efectiva desde 31-12-2026 y resolver jurídicamente el método de distancia. Siguen pendientes las pruebas de integración/regresión y revisión manual final. No se ha desplegado en Supabase ni publicado en la web. No declarar 95 % ni 100 % hasta cerrar esos bloques.
+**Estado de esta fase:** motor, Edge Function y formulario están conectados en la rama y superan las pruebas automatizadas indicadas. El catálogo rural sigue deliberadamente desactivado; no se aplica el 0,01 % hasta disponer de una relación oficial verificable y cerrar el criterio de distancia. La propuesta legislativa publicada en diciembre de 2026 no se trata como derecho vigente. El PR `#124` permanece abierto en borrador. No se ha desplegado nada en Supabase ni publicado en la web.
