@@ -509,6 +509,26 @@ try {
   fail("owner-manage-member: missing role-management endpoint");
 }
 
+
+const roleAuditMigration = "supabase/migrations/20261211041000_owner_only_role_change_audit_read.sql";
+try {
+  const migration = read(roleAuditMigration);
+  for (const required of ["public.owner_list_role_change_audit", "private.role_change_audit", "REVOKE ALL ON FUNCTION", "TO service_role"]) {
+    if (!migration.includes(required)) fail(`Owner role audit migration: missing control ${required}`);
+  }
+} catch {
+  fail("Owner role audit migration: versioned owner-only read function missing");
+}
+const ownerDashboardForRoleAudit = read("supabase/functions/owner-dashboard/index.ts");
+if (!ownerDashboardForRoleAudit.includes('action === "role_audit"') || !ownerDashboardForRoleAudit.includes('admin.rpc("owner_list_role_change_audit"')) {
+  fail("owner-dashboard: owner-only role audit action missing");
+}
+const accountRoleAudit = read("cuenta.html");
+const appRoleAudit = read("app.js");
+if (!accountRoleAudit.includes('id="owner-role-audit-dropdown"') || !accountRoleAudit.includes('app.js?v=owner-role-audit-20261211-1') || !appRoleAudit.includes('request("role_audit")')) {
+  fail("Owner role audit UI: secure audit panel or versioned script missing");
+}
+
 if (errors.length) {
   console.error("SECURITY AUDIT FAILED");
   for (const error of errors) console.error(`- ${error}`);
