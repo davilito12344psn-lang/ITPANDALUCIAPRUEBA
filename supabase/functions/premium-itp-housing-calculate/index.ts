@@ -47,7 +47,7 @@ export function calc(x:Record<string,unknown>){
    if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León AJD: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
    if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León AJD: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
    const cylAjd=calculateCylAjd2026({accrualDate:date,base,subjectToAjd:x.vatFirstDelivery===true||x.waiverOfVatExemption===true,exempt:profile==="vpo"&&x.cylVpoNotExempt!==true,waiverOfVatExemption:x.waiverOfVatExemption===true,use,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,buyers:cylBuyers,totalPropertyValue:propertyValue,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"},residenceCommitment});
-   if(cylAjd.status!=="calculated"||!("tax" in cylAjd))throw new Error("message" in cylAjd?cylAjd.message:"Castilla y León AJD: requisitos no verificados.");
+   if("message" in cylAjd)throw new Error(cylAjd.message);
    return {...cylAjd,taxMode:"ajd",region,province,date,source:"Decreto Legislativo 1/2013, arts. 24.2, 26 y 28",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};
   }
   if(region!=="aragon")throw new Error("El cálculo AJD incorporado en esta versión está disponible únicamente para Aragón y Castilla y León.");
@@ -353,7 +353,7 @@ case "castilla-leon": {
   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
   if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
   const cylTpo=calculateCylTpo2026({accrualDate:date,base,totalPropertyValue:propertyValue,use,residenceCommitment,buyers:cylBuyers,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"}});
-  if(cylTpo.status!=="calculated"||!("tax" in cylTpo)||!("base" in cylTpo)||!("reason" in cylTpo))throw new Error("message" in cylTpo?cylTpo.message:"Castilla y León: requisitos no verificados.");
+  if("message" in cylTpo)throw new Error(cylTpo.message);
   tax=cylTpo.tax;outputBase=cylTpo.base;reason=cylTpo.reason;source="Decreto Legislativo 1/2013, arts. 24, 25 y 28";
   break;
 }
