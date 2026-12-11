@@ -117,6 +117,9 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Cataluña está incluida en el selector territorial.
 - [x] Enlace de referencia de Cataluña actualizado a la página oficial de tarifas de la ATC.
 - [x] Corregida la escala general para adquisiciones parciales: tipo medio calculado sobre el valor total y aplicado a la base individual.
+- [x] Incorporada la vigencia histórica de la escala general: 8 % (01.07.2010–31.07.2013), 10 % hasta 1.000.000 € y 11 % sobre el exceso (01.08.2013–26.06.2025), y escala progresiva 10/11/12/13 % desde 27.06.2025.
+- [x] Ajustados los límites históricos de renta (30.000 € y 12.000 € por hijo adicional antes de 18.03.2023; 36.000 € y 14.000 € desde esa fecha) y la edad joven (32 años hasta 26.06.2025; 35 desde 27.06.2025).
+- [x] Replicado el redondeo del tipo medio del ejemplo ATC en el motor gratuito y Premium.
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
 - [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos, acreditación de discapacidad/VPO y compromiso de vivienda habitual; distinguir derechos adquiridos y excluir nuda propiedad en los tipos reducidos que no la admiten.
 - [ ] Completar acreditación documental efectiva, cálculo individual de compradores con circunstancias distintas y validación de la última declaración IRPF aplicable al devengo.
@@ -126,7 +129,8 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Añadir confirmación explícita de exclusiones TGT/TEH (promotor social, entidad no lucrativa de vivienda vulnerable y destino a sede/centro de trabajo); no se aplica el tipo especial cuando se declara una exclusión.
 - [ ] Completar TEH para varios compradores, anexos de grandes tenedores, vivienda habitual dentro del edificio, promotores sociales y otras exclusiones.
 - [x] Integrar reglas catalanas en la Edge Function Premium con JWT obligatorio y validación en servidor; los supuestos no soportados se bloquean en vez de calcularse por aproximación.
-- [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los cuatro hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
+- [x] Comprobación automática de sintaxis de los diez scripts inline de la página y del archivo JS cliente; todos pasan.
+- [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
 - [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
 
 **Progreso técnico acreditado en esta entrega: 30 % del módulo catalán completo.** La corrección de tarifa general está aplicada en el repositorio; la tarifa general queda corregida para adquisiciones parciales; se han documentado además los cortes temporales de los municipios rurales. El resto de reglas no se considerará terminado hasta implementar y probar cada bloque anterior. El objetivo de trabajo sigue siendo 95 %, sin declarar alcanzado ese porcentaje antes de las pruebas.
