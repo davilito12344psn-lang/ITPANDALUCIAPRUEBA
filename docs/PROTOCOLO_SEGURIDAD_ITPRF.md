@@ -1,6 +1,6 @@
 # Protocolo operativo de seguridad — ITPRF Andalucía
 
-**Estado:** endurecimiento técnico aproximado del 95 %.  
+**Estado:** endurecimiento técnico avanzado; controles automáticos reforzados y pendientes externos identificados.  
 **Última revisión:** 11-12-2026 (UTC).  
 **Ámbito:** Supabase de producción, Edge Functions, almacenamiento privado y repositorio GitHub Pages.
 
@@ -52,7 +52,7 @@ En el repositorio están versionados los fuentes desplegados, las migraciones y 
 - **Security audit:** análisis estático, CSP, configuración JWT y pruebas HTTP negativas.
 - **Secret scanning:** Gitleaks revisa todo el historial y todas las referencias.
 - **CodeQL:** análisis JavaScript/TypeScript.
-- **Security alert email:** preparado para avisar cuando fallen Security audit, Secret scanning o CodeQL.
+- **Security alert email:** ante un fallo crea una incidencia en GitHub con el enlace a la ejecución sin depender de secretos externos; el correo por Resend queda como canal adicional opcional.
 
 La ejecución de CI del commit `07dec20f019920ce239486b656491a87b41e0360` confirmó:
 - Security audit: correcto, incluidas las pruebas HTTP negativas.
@@ -73,16 +73,16 @@ La ejecución de CI del commit `07dec20f019920ce239486b656491a87b41e0360` confir
 5. **Evaluar impacto:** identificar usuarios, datos y sistemas afectados. Valorar las obligaciones RGPD y de notificación con el responsable de protección de datos.
 6. **Recuperar y verificar:** corregir la causa, ejecutar pruebas negativas y positivas, revisar logs posteriores y documentar el cierre.
 
-## 5. Pendientes que impiden declarar el 100 %
+## 5. Revisión individual de avisos SECURITY DEFINER\n\nSe revisaron las siete funciones públicas señaladas por el linter. No se retiraron permisos en bloque porque son puntos de entrada RPC utilizados por la aplicación y su ejecución está limitada a `authenticated` (no a `anon`); todas fijan `search_path` y las comprobaciones sensibles se apoyan en `auth.uid()` y/o funciones internas del esquema `private`, que no está expuesto por la API.\n\n- `crear_solicitud_compra_modulo`: exige usuario autenticado, limita métodos de pago y referencia, consulta catálogo activo y crea la solicitud a nombre de `auth.uid()`.\n- `get_my_plan_access`: filtra planes por `auth.uid()` y pertenencia activa a gestoría.\n- `has_plan_entitlement`: exige `auth.uid()` y consulta derechos para ese usuario.\n- `listar_modulos_compra`: solo devuelve el catálogo público de módulos activos; no expone solicitudes ni datos personales.\n- `mis_compras_modulos`: filtra todas las compras por `auth.uid()`.\n- `puede_usar_modulo`: exige usuario autenticado, comprueba suspensión, MFA AAL2 para propietario/admin y derechos/compra del usuario.\n- `puede_usar_servicio`: evalúa el catálogo y permisos mediante helpers internos; las excepciones de usuario se filtran por `auth.uid()`.\n\n**Conclusión:** avisos revisados y justificados por diseño; se mantienen como advertencias del linter, no como hallazgos críticos. No se declara que estén eliminados. Conviene migrar estos RPC a wrappers `SECURITY INVOKER`/helpers privados en una refactorización con pruebas de regresión, sin romper las llamadas del frontend.\n\n## 6. Pendientes que impiden declarar el 100 %
 
 1. **Protección de contraseñas filtradas:** activar en Supabase Dashboard → Authentication → Security. El linter de producción sigue mostrando este aviso.
-2. **Correo de alertas:** añadir los secretos de GitHub Actions `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Los registros actuales confirman que faltan; por tanto, el workflow está preparado pero todavía no envía correos.
+2. **Correo de alertas:** añadir los secretos de GitHub Actions `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. El workflow ya crea una incidencia de GitHub ante un fallo sin necesitar secretos externos; el correo directo sigue pendiente de esas credenciales.
 3. **Pruebas con dos usuarios reales:** completar pruebas cruzadas de RLS y Storage con dos cuentas de prueba distintas, incluyendo expedientes, mensajes, documentos y planes.
 4. **Pruebas autenticadas de extremo a extremo:** verificar operaciones legítimas Premium/Administrador, MFA y recuperación de sesión. El smoke test actual demuestra rechazos sin autenticar, no sustituye estas pruebas.
 5. **Fuente del Ministerio de Hacienda:** corregir el acceso al RSS oficial para que el monitor pueda leerlo; no marcar esa fuente como correcta mientras devuelva contenido insuficiente.
 6. **Retención del registro de incidentes:** definir y aprobar un plazo de conservación antes de programar borrados automáticos.
 7. **Funciones SECURITY DEFINER:** revisar individualmente los siete avisos restantes. No retirar permisos en bloque: las funciones están ligadas a comprobaciones de identidad y acceso a módulos.
 
-## 6. Regla de cierre
+## 7. Regla de cierre
 
 Una tarea solo se marca como completada cuando existe evidencia verificable: migración aplicada, función activa, política revisada o prueba ejecutada. Los puntos anteriores permanecen abiertos hasta que se cumplan sus criterios. El objetivo del 95 % describe el grado de implementación técnica alcanzado, no una certificación de ausencia de vulnerabilidades.
