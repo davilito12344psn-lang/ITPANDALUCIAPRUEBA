@@ -1,0 +1,30 @@
+const endpoint = new URL("https://analisi.transparenciacatalunya.cat/resource/7gqm-722r.json");
+endpoint.searchParams.set("$limit", "1000");
+endpoint.searchParams.set("$select", "municipi,classificacio,codi");
+const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+if (!response.ok) throw new Error(`Dades Obertes Catalunya respondió HTTP ${response.status}`);
+const rows = await response.json();
+if (!Array.isArray(rows) || rows.length < 590) {
+  throw new Error(`Catálogo PRE/415/2026 incompleto: ${rows?.length ?? "respuesta no válida"} registros`);
+}
+const normalize = (value) => String(value ?? "").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const seen = new Set();
+const categories = new Map();
+for (const row of rows) {
+  const name = normalize(row.municipi);
+  const classification = String(row.classificacio ?? "").trim().toLowerCase();
+  if (!name || !classification || seen.has(name)) {
+    throw new Error("Catálogo oficial con municipio vacío, clasificación ausente o duplicado.");
+  }
+  if (!classification.includes("rural")) {
+    throw new Error(`Clasificación oficial desconocida para ${row.municipi}: ${classification}`);
+  }
+  seen.add(name);
+  categories.set(classification, (categories.get(classification) ?? 0) + 1);
+}
+for (const name of ["Artesa de Segre", "Tremp"]) {
+  if (!seen.has(normalize(name))) throw new Error(`Falta el municipio de aplicación parcial: ${name}`);
+}
+console.log(JSON.stringify({ records: rows.length, categories: Object.fromEntries(categories), partialMunicipalities: ["Artesa de Segre", "Tremp"], status: "valid" }, null, 2));
