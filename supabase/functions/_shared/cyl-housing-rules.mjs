@@ -49,6 +49,14 @@ const validDate = s => {
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
 
+export function expectedCylIncomeTaxYear(accrualDate) {
+  if (!validDate(accrualDate)) return null;
+  // Article 28.2.c: use the last IRPF year whose filing deadline had ended
+  // on the acquisition date. For 2026, 2024 applies through 30 June;
+  // 2025 applies from 1 July 2026.
+  return accrualDate < "2026-07-01" ? 2024 : 2025;
+}
+
 function ruralEligible(rural) {
   if (!rural || rural.verified !== true || rural.source !== "official-catalog") return false;
   const population = Number(rural.population);
@@ -83,6 +91,8 @@ function validateCommon(input) {
   if (input.use !== "habitual") return null;
   if (input.residenceCommitment !== true) return fail("NO_RESIDENCE_COMMITMENT", "Falta el compromiso de ocupación y permanencia como vivienda habitual.");
   if (!Number.isFinite(input.incomeAfterMinimums) || input.incomeAfterMinimums < 0) return fail("INCOME_REQUIRED", "Falta la suma de bases imponibles totales menos mínimos personales y familiares exigida por el artículo 28.");
+  const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
+  if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
   return null;
 }
 
@@ -163,6 +173,8 @@ export function calculateCylAjd2026(input) {
   }
   const buyers = input.buyers;
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Identifica a todos los adquirentes.");
+  const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
+  if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
   const incomeOk = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0 &&
     input.incomeAfterMinimums <= incomeLimit(input);
   if (allBuyersUnder36(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
