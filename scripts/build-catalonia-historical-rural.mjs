@@ -24,6 +24,14 @@ function parseRows(text) {
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.replace(/[\u00a0\u202f]/g, " ").trim().replace(/\s+\d+$/, "");
     if (!line) continue;
+    const splitColumns = line.split(/\s{2,}/).filter(Boolean);
+    const categoryColumn = splitColumns.findIndex((column) => categories.some(([name]) => column.trim() === name));
+    if (categoryColumn >= 0) {
+      const categoryName = splitColumns[categoryColumn].trim();
+      const category = categories.find(([name]) => name === categoryName)[1];
+      candidates.push({ line, category, columns: splitColumns.slice(0, categoryColumn) });
+      continue;
+    }
     const match = categories.find(([suffix]) => line.endsWith(suffix));
     if (!match) {
       if (line.includes("Rural EA") || line.includes("Incorporat") || line.includes("Rural Assimilat")) unmatchedCategoryLines.push(line);
