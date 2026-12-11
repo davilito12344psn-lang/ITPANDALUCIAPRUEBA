@@ -62,6 +62,13 @@ try {
   assert.equal(await page.locator("#house-premium-cyl-disability-proof-wrap").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-cyl-vpo-certificate-wrap").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-cyl-prior-home-owned-wrap").evaluate(el => el.hidden), false);
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-sold-wrap").evaluate(el => el.hidden), true);
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-sale-date-wrap").evaluate(el => el.hidden), true);
+  await page.locator("#house-premium-cyl-prior-home-owned").check();
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-sold-wrap").evaluate(el => el.hidden), false);
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-sale-date-wrap").evaluate(el => el.hidden), false);
+  await page.locator("#house-premium-cyl-prior-home-owned").uncheck();
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-sale-date-wrap").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
     "La casilla genérica de primera vivienda debe ocultarse en Castilla y León");
   assert.equal(await page.locator("#house-premium-all-buyers-under36").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
@@ -84,6 +91,8 @@ try {
     "La casilla VPO no exenta no debe aparecer para familia numerosa");
 
   await profile.selectOption("vpo");
+  assert.equal(await page.locator("#house-premium-cyl-vpo-certificate-wrap").evaluate(el => el.hidden), false);
+  assert.equal(await page.locator("#house-premium-cyl-family-title-wrap").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-cyl-vpo-not-exempt-wrap").evaluate(el => el.hidden), false,
     "La confirmación VPO no exenta debe mostrarse solo en perfil VPO y AJD");
   assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
