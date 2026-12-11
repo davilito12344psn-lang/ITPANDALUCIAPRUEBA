@@ -60,6 +60,8 @@ El versionado de Storage protege cambios posteriores a su activación; no recupe
 
 ### Administración
 `admin-moderation` verifica JWT con `auth.getUser`, exige MFA AAL2, comprueba CREADOR/ADMINISTRADOR y que el actor no esté suspendido. Valida UUID, duración, motivo, bucket y ruta de archivo. Protege la cuenta CREADOR y registra las operaciones de moderación/recuperación.
+- Un ADMINISTRADOR solo ve sus propias entradas de auditoría y no puede enumerar cuentas CREADOR ni otras cuentas administrativas.
+- Solo CREADOR puede activar versionado, listar versiones o restaurar archivos de cualquier usuario; un administrador no puede suspender ni reactivar otra cuenta administrativa.
 
 La gestión de roles y la titularidad siguen reservadas al flujo del propietario.
 
