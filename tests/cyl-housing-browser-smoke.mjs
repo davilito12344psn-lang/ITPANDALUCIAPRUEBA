@@ -109,6 +109,12 @@ try {
 
   await region.selectOption("aragon");
   await region.dispatchEvent("change");
+  assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
+    "El selector AJD debe seguir disponible en Aragón");
+  await page.locator("#house-premium-tax-mode").selectOption("ajd");
+  assert.equal(await page.locator("#house-premium-vat-first-delivery-wrap").evaluate(el => el.hidden), false,
+    "La confirmación de primera entrega debe seguir disponible en Aragón");
+  await page.locator("#house-premium-tax-mode").selectOption("tpo");
   assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field").hidden), false,
     "La casilla general debe conservarse en territorios que la utilizan");
   await page.waitForTimeout(100);
