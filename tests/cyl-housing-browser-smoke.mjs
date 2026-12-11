@@ -72,7 +72,7 @@ try {
 
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 12 assertions passed.");
+  console.log("Castilla y León browser smoke: 17 assertions passed.");
 } finally {
   await browser.close();
 }
