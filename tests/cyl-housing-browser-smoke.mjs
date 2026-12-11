@@ -63,8 +63,8 @@ try {
   assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
     "El tipo joven debe mostrar la primera vivienda individual por comprador");
   await profile.selectOption("family");
-  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), true,
-    "Familia numerosa no debe exigir primera vivienda");
+  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
+    "La pregunta opcional permite evaluar también el tipo joven sin exigirla a familia numerosa");
 
   assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), false,
     "La advertencia de catálogo rural debe mostrarse en Castilla y León");
