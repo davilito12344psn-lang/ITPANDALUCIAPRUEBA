@@ -246,3 +246,33 @@ Deno.test("Andalucía gratuita: no aplicar el 3,5 % por discapacidad o violencia
   assert(freeEngine.includes('reducedRate=.06;reducedLabel="Tipo reducido andaluz general del 6 % para vivienda habitual de valor ≤150.000 €; no se aplica el 3,5 % por violencia doméstica o terrorismo sin comprobación documental."'), "La violencia doméstica o terrorismo sin acreditación no debe activar automáticamente el 3,5 %.");
   assert(freeEngine.includes("La calculadora gratuita no verifica esos documentos y no lo aplica automáticamente"), "Debe informarse de que la calculadora gratuita no verifica la documentación.");
 });
+
+
+Deno.test("Cataluña: el documento histórico de 2025 distingue el periodo previo a PRE/415/2026", () => {
+  const historical = engine.indexOf('if(date<"2026-02-24")');
+  const currentCatalog = engine.indexOf("const now=Date.now();", historical);
+  assert(historical >= 0 && currentCatalog > historical,
+    "La lista histórica debe resolverse antes de consultar el catálogo vigente de 2026.");
+  assert(engine.includes('CATALONIA_HISTORICAL_INCORPORATED_2025=new Set('),
+    "Debe existir una lista histórica específica de municipios Incorporat.");
+  for (const municipality of [
+    "Bordils", "Cervià de Ter", "Flaçà", "Maspujols", "Nou de Gaià", "Òrrius",
+    "Perafort", "Riera de Gaià", "Sant Iscle de Vallalta",
+    "Santa Maria de Martorelles", "la Secuita", "Vilalba Sasserra",
+  ]) {
+    assert(engine.includes(municipality), `Falta el municipio histórico Incorporat: ${municipality}`);
+  }
+  assert(engine.includes('normalized==="artesa de segre"||normalized==="tremp"'),
+    "Artesa de Segre y Tremp deben conservar su tratamiento histórico asimilado.");
+  assert(engine.includes("núcleos agregados oficiales"),
+    "Los municipios asimilados deben exigir núcleo agregado y excluir la capital.");
+  assert(engine.includes("clasificación histórica de este municipio aún no está incorporada"),
+    "Los municipios históricos no verificados deben bloquear el tipo reducido, no inferirlo del catálogo 2026.");
+});
+
+Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
+  const historical = engine.indexOf('if(date<"2026-02-24")');
+  const specialRegime = engine.indexOf('if(date<"2026-09-29"&&CATALONIA_SPECIAL_REGIME_2026.has(normalized))');
+  assert(historical >= 0 && specialRegime > historical,
+    "La regla histórica debe evaluarse separadamente y PRE/3375/2026 debe respetar su fecha de efectos.");
+});
