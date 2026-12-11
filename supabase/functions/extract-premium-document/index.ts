@@ -25,10 +25,12 @@ Deno.serve(async(req:Request)=>{
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
  const {data:userData,error:userError}=await supabase.auth.getUser(auth.slice(7));const user=userData?.user;
  if(userError||!user)return reply({error:"Sesión no válida."},401);
- // The storage policy independently enforces the active entitlement, ownership and suspension gate.
- // Do not trust the editable perfiles.nivel label as proof of a paid plan.
- const {data:documentEntitled,error:entitlementError}=await supabase.rpc("has_plan_entitlement",{p_feature:"premium_calculators"});
- if(entitlementError||documentEntitled!==true)return reply({error:"Se requiere una prestación Premium activa para procesar documentos."},403);
+ // Use the exposed service authorization RPC: it verifies the current plan,
+ // suspension state and role matrix. Storage RLS independently checks ownership.
+ const {data:documentAllowed,error:documentAccessError}=await supabase.rpc("puede_usar_servicio",{
+  p_service_key:"regional_simulators",p_action:"view",
+ });
+ if(documentAccessError||documentAllowed!==true)return reply({error:"Se requiere acceso Premium vigente para procesar documentos."},403);
  let input:Record<string,unknown>;try{input=await readSmallJson(req,2048);}catch(e){const message=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:message},message==="Request too large"?413:400);}
  const path=typeof input.path==="string"?input.path:"";
  if(!path.startsWith(user.id+"/")||path.length>500||path.includes("..")||path.includes("\\"))return reply({error:"Ruta de documento no válida."},400);
