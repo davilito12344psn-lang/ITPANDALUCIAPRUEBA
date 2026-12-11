@@ -52,10 +52,12 @@ test("compra parcial: calcula sobre la base de la participación adquirida",()=>
  assert.equal(r.tax,4000);
  assert.equal(r.base,50000);
 });
-test("familia numerosa con titularidad previa sin venta dentro de un año no obtiene 4 %",()=>{
+test("familia numerosa con titularidad previa sin venta dentro de un año aplica tipo general",()=>{
  const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,priorHomeOwned:true,priorHomeSoldWithinOneYear:false});
- assert.equal(r.status,"review");
- assert.equal(r.code,"PRIOR_HOME_NOT_SOLD");
+ assert.equal(r.status,"calculated");
+ assert.equal(r.rate,.08);
+ assert.equal(r.benefit,"general");
+ assert.match(r.reason,/venta de la vivienda anterior/);
 });
 test("familia numerosa rechaza contador de miembros adicional no entero",()=>{
  const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1.5});
