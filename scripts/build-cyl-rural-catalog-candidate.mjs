@@ -49,10 +49,10 @@ export function haversineKm(lat1, lon1, lat2, lon2) {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 6371.0088 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options = {}) {
+export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options = {}, auxiliary = {}) {
   const provinceCodes = new Set((options.provinceCodes ?? CYL_PROVINCE_CODES).map(v => String(v).padStart(2, "0")));
   const municipalities = parseCsv(municipalitiesCsv);
-  const provinces = parseCsv(provincesCsv);
+  const provinces = parseCsv(provincesCsv);\n  const entities = auxiliary.entitiesCsv ? parseCsv(auxiliary.entitiesCsv) : [];\n  const eatims = auxiliary.eatimsCsv ? parseCsv(auxiliary.eatimsCsv) : [];
   const provinceMap = new Map();
   for (const province of provinces) {
     const code = String(pick(province, ["COD_PROV", "CODIGO_PROVINCIA"])).padStart(2, "0");
@@ -84,7 +84,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
     const distance = haversineKm(lat, lon, province.lat, province.lon);
     const populationLimit = distance < 30 ? 3000 : 10000;
     records.push({
-      ineCode: code, provinceCode, province: province.province, municipality: name,
+      entityType: "municipality", ineCode: code, provinceCode, province: province.province, municipality: name,
       population, populationReference: "2025-01-01",
       distanceKmToProvinceCapital: Math.round(distance * 100) / 100,
       distanceMethod: "geodesic-centroid-to-provincial-capital",
@@ -94,13 +94,52 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
       verificationStatus: "candidate-only-distance-method-pending",
     });
   }
+  if (eatims.length) {
+    const entityMap = new Map(entities.map(entity => [pick(entity, ["CODIGOINE"]), entity]));
+    const codeOwners = new Map();
+    for (const eatim of eatims) {
+      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\\s]+/).filter(code => /^\\d{11}$/.test(code));
+      for (const code of codes) codeOwners.set(code, (codeOwners.get(code) ?? 0) + 1);
+    }
+    for (const eatim of eatims) {
+      const provinceCode = String(pick(eatim, ["CODPROV", "COD_PROV"])).padStart(2, "0");
+      if (!provinceCodes.has(provinceCode)) continue;
+      const province = provinceMap.get(provinceCode);
+      const name = pick(eatim, ["DENOMINACION", "NOMBRE"]);
+      const parentMunicipality = pick(eatim, ["INEMUNICIPIO"]);
+      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\\s]+/).filter(code => /^\\d{11}$/.test(code));
+      const matched = codes.map(code => entityMap.get(code));
+      const mappingValid = codes.length > 0 && matched.every((entity, index) => entity &&
+        Number.isInteger(numeric(pick(entity, ["POBLACION"]))) && numeric(pick(entity, ["POBLACION"])) >= 0 &&
+        !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["SUPRIMIDA_INE"]))) &&
+        !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["DISCREPANTE_INE"]))) &&
+        codeOwners.get(codes[index]) === 1);
+      const population = mappingValid ? matched.reduce((sum, entity) => sum + numeric(pick(entity, ["POBLACION"])), 0) : NaN;
+      const lat = numeric(pick(eatim, ["LATITUD_ETRS89_REGCAN95", "LATITUD_ETRS89/REGCAN95", "LATITUD_ETRS89"]));
+      const lon = numeric(pick(eatim, ["LONGITUD_ETRS89_REGCAN95", "LONGITUD_ETRS89/REGCAN95", "LONGITUD_ETRS89"]));
+      const distance = Number.isFinite(lat) && Number.isFinite(lon) ? haversineKm(lat, lon, province.lat, province.lon) : NaN;
+      const populationLimit = Number.isFinite(distance) && distance < 30 ? 3000 : 10000;
+      records.push({
+        entityType: "EATIM", registryCode: pick(eatim, ["CODINSCRIP"]), provinceCode,
+        province: province.province, municipalityCode: parentMunicipality, municipality: name,
+        population: mappingValid ? population : null, populationReference: "2025-01-01",
+        mappedIneCodes: codes,
+        distanceKmToProvinceCapital: Number.isFinite(distance) ? Math.round(distance * 100) / 100 : null,
+        distanceMethod: "geodesic-centroid-to-provincial-capital",
+        populationLimitCandidate: populationLimit,
+        candidateRural: mappingValid && Number.isFinite(distance) && population <= populationLimit,
+        verified: false,
+        verificationStatus: mappingValid && Number.isFinite(distance) ? "candidate-only-distance-method-pending" : "eatim-population-mapping-review",
+      });
+    }
+  }
   if (!records.length) throw new Error("No se han encontrado municipios de Castilla y León.");
   records.sort((a, b) => a.provinceCode.localeCompare(b.provinceCode) || a.municipality.localeCompare(b.municipality, "es"));
   return {
     schemaVersion: "1.0.0",
     catalogueVersion: "candidate-2026-03-31",
     status: "candidate-not-for-automatic-application",
-    coverage: "municipalities-only; EATIM/local entities not yet incorporated",
+    coverage: eatims.length ? "municipalities-and-EATIM-candidates; all records unverified" : "municipalities-only; EATIM/local entities not yet incorporated",
     populationEffectiveFrom: "2025-12-31",
     populationEffectiveTo: "2026-12-30",
     populationSource: "INE official municipal population 2025, reproduced in IGN/CNIG NGMEP 2026",
@@ -127,6 +166,6 @@ async function main() {
   ]);
   const catalog = buildCandidateCatalog(municipalities, provinces);
   await writeFile(output, JSON.stringify(catalog, null, 2) + "\n", "utf8");
-  process.stdout.write(`Catálogo candidato generado: ${catalog.recordCount} municipios; ${catalog.candidateCount} candidatos rurales. NO habilitado para cálculo automático.\n`);
+  process.stdout.write(`Catálogo candidato generado: ${catalog.recordCount} registros municipales/EATIM; ${catalog.candidateCount} candidatos rurales. NO habilitado para cálculo automático.\n`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
