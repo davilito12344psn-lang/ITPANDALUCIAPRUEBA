@@ -229,6 +229,12 @@ if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboa
 if (!ownerDashboard.includes('action === "website_changes"') || !ownerDashboard.includes('site_activity_events') || !ownerDashboard.includes('api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/commits')) {
   fail("owner-dashboard: owner-only website change history missing");
 }
+if (!ownerDashboard.includes('action === "business_overview"') || !ownerDashboard.includes('plan_requests') || !ownerDashboard.includes('service_catalog') || !ownerDashboard.includes('expediente_mensajes')) {
+  fail("owner-dashboard: business overview and operations data missing");
+}
+if (!ownerDashboard.includes('action === "monitoring"') || !ownerDashboard.includes('list_security_incidents') || !ownerDashboard.includes('list_official_tax_page_events')) {
+  fail("owner-dashboard: security and official tax monitoring missing");
+}
 if (!ownerDashboard.includes('unique_visitors_total') || !ownerDashboard.includes('unique_visitors_30d') || !ownerDashboard.includes('site_visitor_sessions')) {
   fail("owner-dashboard: owner-only visitor metrics missing");
 }
