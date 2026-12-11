@@ -65,3 +65,16 @@ test("AJD familia numerosa exige vender vivienda previa si existía",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,priorHomeOwned:true,priorHomeSoldWithinOneYear:false,buyers:[{age:42,firstHome:false}]});
  assert.equal(r.rate,.015);
 });
+
+test("AJD rural 0,01 % no exige primera vivienda, pero sí residencia y catálogo oficial",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
+ assert.equal(r.rate,.0001);
+});
+test("AJD rural no se aplica sin compromiso de residencia habitual",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:false,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
+ assert.equal(r.rate,.015);
+});
+test("AJD VPO requiere certificado, primera vivienda y no exención",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,vpo:true,vpoCertificateVerified:true,buyers:[{age:45,firstHome:true}]});
+ assert.equal(r.rate,.005);
+});
