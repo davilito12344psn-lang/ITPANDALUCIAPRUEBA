@@ -185,3 +185,20 @@ Deno.test("Edge Function: una renta vacía no se interpreta como cero euros", ()
     cylIncome: "", cylBuyerFirstHome: "si",
   }), "suma de bases imponibles");
 });
+
+
+Deno.test("Edge Function: TPO no habitual no exige acreditar elegibilidad personal de cotitulares", () => {
+  const result = calc({
+    ...common, use: "other", profile: "family",
+    cylFamilyTitle: false, cylAllBuyersEligible: false,
+  });
+  assertEqual(result.rate, .08, "rate general");
+});
+
+Deno.test("Edge Function: AJD no habitual no exige elegibilidad personal de cotitulares", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", use: "other", profile: "family",
+    cylAllBuyersEligible: false, vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .015, "rate AJD general");
+});
