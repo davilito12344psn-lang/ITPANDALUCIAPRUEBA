@@ -159,7 +159,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Expediente normativo y técnico añadido.
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [x] CI confirmado en el commit `f267f8de`: 45/45 pruebas unitarias superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
+- [x] CI confirmado en el commit `f267f8de`: 47/47 pruebas unitarias superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
 - [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
