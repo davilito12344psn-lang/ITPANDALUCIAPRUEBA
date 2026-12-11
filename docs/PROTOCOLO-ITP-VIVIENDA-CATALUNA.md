@@ -9,6 +9,8 @@ Construir una implementación catalana equivalente en profundidad, trazabilidad 
 No se marcará una fase como completada por haber añadido únicamente un tipo impositivo o una pregunta al formulario. Cada regla necesita: fuente primaria, vigencia temporal, datos de entrada, cálculo, mensajes de elegibilidad/no elegibilidad, pruebas positivas y negativas y comportamiento seguro ante datos incompletos.
 
 ## 2. Fuentes oficiales de referencia
+5. ATC, actualización de la definición de gran tenedor y Resolución DGTJ 5/2026: https://atc.gencat.cat/es/agencia/intermediacio/butlleti/93-art/index.html
+6. ATC, publicación de la lista rural inicial y Resolución PRE/415/2026: https://atc.gencat.cat/es/agencia/noticies/detall-noticia/20260227-llista-municipis-rurals
 1. Agencia Tributaria de Cataluña (ATC), compraventa de inmuebles: https://atc.gencat.cat/es/tributs/itpajd/operacions/immobles/compravenda-immobles/
 2. ATC, tarifas, tipos impositivos y cuota: https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/
 3. Portal normativo BOE, Decreto legislativo 1/2024: https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951
@@ -92,7 +94,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 3. 1.500.000 €: cuota general 165.000 €.
 4. 1.800.000 €: cuota general 204.000 €.
 5. Compra del 50 % de inmueble de 1.000.000 €: cuota total de escala 105.000 €, tipo medio 10,5 %, cuota individual 52.500 € sobre base de 500.000 €.
-6. Compra del 50 % de inmueble de 700.000 €: cuota íntegra total de escala 71.000 €, tipo medio aproximado 10,142857 %, cuota individual antes del redondeo final 35.500 €; contrastar presentación de redondeos con el ejemplo ATC de 35.500,50 €.
+6. Compra del 50 % de inmueble de 700.000 €: cuota íntegra total de escala 71.000 €, tipo medio aproximado 10,142857 %, cuota individual 35.500,50 €, aplicando el tipo medio publicado por la ATC (10,143 %).
 7. Ley 11/2026: fecha 13.07.2026 y 14.07.2026 para validar el corte de definición de gran tenedor.
 8. Gran tenedor: 10 viviendas, 11 viviendas, 1.500 m², 1.500,01 m², 4,99 y 5 viviendas equivalentes en municipios tensionados; exclusión de vivienda habitual propia.
 9. TEH: edificio con una vivienda (no aplica), dos viviendas, edificio mixto residencial/locales, uno y varios adquirentes, excepción de máximo cuatro viviendas destinadas a habitual del comprador y familiares.
@@ -119,6 +121,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [ ] Implementar listas oficiales rurales y validación temporal para TMR/TEA/TRR/TRA. El servidor bloquea de momento el tipo rural cuando se selecciona, hasta disponer de un catálogo municipal y de núcleos verificado.
 - [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
 - [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
+- [x] Añadir confirmación explícita de exclusiones TGT/TEH (promotor social, entidad no lucrativa de vivienda vulnerable y destino a sede/centro de trabajo); no se aplica el tipo especial cuando se declara una exclusión.
 - [ ] Completar TEH para varios compradores, anexos de grandes tenedores, vivienda habitual dentro del edificio, promotores sociales y otras exclusiones.
 - [x] Integrar reglas catalanas en la Edge Function Premium con JWT obligatorio y validación en servidor; los supuestos no soportados se bloquean en vez de calcularse por aproximación.
 - [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los cuatro hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
