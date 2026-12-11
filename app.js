@@ -1134,6 +1134,7 @@ async function initAuth() {
         const membershipDescription = verifiedAccess?.admin === true ? "Acceso completo de administración con MFA verificado" : (planDescriptions[verifiedAccess?.plan] || "Solo contenido gratuito");
         const rankNames = {visitante:"No registrado",registrado:"Usuario",cliente:"Cliente",premium:"Premium",profesional:"Profesional",administrador:"Administrador",propietario:"Propietario"};
         const rankClass = ["visitante","registrado","cliente","premium","profesional","administrador","propietario"].includes(currentProfile.rango) ? currentProfile.rango : "registrado";
+        bar.dataset.accountRank = rankClass;
         bar.innerHTML = `
           <div class="account-welcome">
             <div><p class="eyebrow">ÁREA PERSONAL</p><h2>Hola, bienvenido/a</h2><p class="account-email"></p></div>
