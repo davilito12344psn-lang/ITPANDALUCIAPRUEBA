@@ -22,6 +22,10 @@
 - Ley 2/2022, de 1 de diciembre, de rebajas tributarias: https://www.boe.es/eli/es/cl/l/2022/12/01/2
 - Ley 4/2024, de 9 de mayo, de medidas tributarias, financieras y administrativas: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-14546
 - Ministerio de Hacienda, *Tributación autonómica. Medidas 2026*, capítulo IV, actualizado a 29-04-2026, apartado Castilla y León, págs. 438-443: https://www.hacienda.gob.es/sgfal/financiacionterritorial/autonomica/capitulo-iv-tributacion-autonomica-2026.pdf
+- Real Decreto 1117/2025, cifras oficiales de población a 1-1-2025, con efectos desde 31-12-2025: https://www.boe.es/eli/es/rd/2025/12/03/1117
+- Real Decreto 1089/2026, cifras oficiales de población a 1-1-2026, con efectos desde 31-12-2026: https://www.boe.es/eli/es/rd/2026/12/02/1089
+- INE, Cifras oficiales de población de los municipios españoles: https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177011&idp=1254734710990
+- IGN/CNIG, Nomenclátor Geográfico de Municipios y Entidades de Población (edición 2026; CSV/MDB con denominaciones, coordenadas y población): https://centrodedescargas.cnig.es/CentroDescargas/nomenclator-geografico-municipios-entidades-poblacion
 - Portal de las Cortes de Castilla y León: comprobar expediente y texto definitivo de cualquier proyecto de ley de medidas 2026 antes de actualizar el motor: https://www.ccyl.es/
 
 **Alerta legislativa a 11-12-2026:** el proyecto PL/000003-11 aparece en el BOCCL nº 68/12, publicado el 09-12-2026, como *Informe de la Ponencia*; el propio documento indica que las enmiendas no aceptadas se trasladan a la Comisión para debate y votación. Por tanto, sigue siendo texto parlamentario y no norma vigente acreditada. El texto propuesto incluye TPO del 3,75 % para colectivos tasados, 0,01 % rural con independencia de edad y AJD 0,01 % rural; no se incorporan a las tarifas de 2026. Para devengos 2027, esperar ley definitiva, publicación en BOCYL y entrada en vigor. Fuentes: https://www.ccyl.es/Publicaciones/TextoEntradaBOCCL?Fichero=%5C%5CSIRDOCfiles%5Csirdoc%24%5CXML%5CEBOCCL%5C12L%5CBOCCL1200068%5CBOCCL-12-002291.xml y https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254.
@@ -62,7 +66,7 @@ Crear catálogo versionado con:
 - las nueve provincias: Ávila, Burgos, León, Palencia, Salamanca, Segovia, Soria, Valladolid y Zamora;
 - municipios y entidades locales menores, con identificador estable y denominación oficial;
 - población oficial relevante para el año de devengo;
-- distancia a la capital provincial, calculada con metodología documentada y fuente oficial/geográfica verificable;
+- distancia a la capital provincial, calculada con metodología documentada y fuente oficial/geográfica verificable; la interpretación de si el umbral se mide en línea recta o por itinerario debe resolverse jurídicamente antes de automatizar;
 - umbrales diferenciados: <=10.000 habitantes en general y <=3.000 si está a menos de 30 km de la capital provincial;
 - vigencia temporal, fuente, fecha de extracción, fecha de población de referencia y trazabilidad.
 
@@ -149,7 +153,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
 - [ ] Ejecución de pruebas en CI confirmada para el último commit de la fase actual.
-- [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado.
+- [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
 - [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
 - [ ] Regresión de todas las demás CCAA.
