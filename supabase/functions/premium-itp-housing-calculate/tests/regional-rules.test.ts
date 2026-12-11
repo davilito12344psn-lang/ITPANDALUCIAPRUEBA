@@ -1,3 +1,4 @@
+import historicalCatalog from "../data/catalonia-historical-rural-2025.json" with { type: "json" };
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
 const root = new URL("../../../../", import.meta.url);
@@ -248,26 +249,36 @@ Deno.test("Andalucía gratuita: no aplicar el 3,5 % por discapacidad o violencia
 });
 
 
-Deno.test("Cataluña: el documento histórico de 2025 distingue el periodo previo a PRE/415/2026", () => {
+Deno.test("Cataluña: el catálogo histórico de 2025 contiene los 608 municipios y sus cuatro categorías", () => {
+  assert(historicalCatalog.total === 608, "El documento histórico debe contener 608 registros.");
+  assert(historicalCatalog.counts.rural === 213, "Deben existir 213 municipios Rural.");
+  assert(historicalCatalog.counts.rural_special === 381, "Deben existir 381 municipios Rural EA.");
+  assert(historicalCatalog.counts.assimilated === 2, "Deben existir dos municipios Assimilat.");
+  assert(historicalCatalog.counts.incorporated === 12, "Deben existir doce municipios Incorporat.");
+  assert(historicalCatalog.municipalities.length === 608, "La tabla no puede perder registros.");
+  assert(engine.includes('import cataloniaHistoricalCatalog from "./data/catalonia-historical-rural-2025.json" with { type: "json" };'),
+    "El motor debe utilizar el catálogo histórico oficial versionado.");
   const historical = engine.indexOf('if(date<"2026-02-24")');
   const currentCatalog = engine.indexOf("const now=Date.now();", historical);
   assert(historical >= 0 && currentCatalog > historical,
-    "La lista histórica debe resolverse antes de consultar el catálogo vigente de 2026.");
-  assert(engine.includes('CATALONIA_HISTORICAL_INCORPORATED_2025=new Set('),
-    "Debe existir una lista histórica específica de municipios Incorporat.");
+    "El periodo histórico debe resolverse antes de consultar el catálogo vigente de 2026.");
+  assert(engine.includes("CATALONIA_HISTORICAL_MUNICIPALITIES.get(normalizeCataloniaHistoricalMunicipality(municipality))"),
+    "El municipio debe contrastarse con la relación histórica completa.");
+  assert(engine.includes('return historicalCategory==="rural_special"?"special":"rural"'),
+    "Rural EA debe aplicar 3 % y Rural/Incorporat/Assimilat deben aplicar 4 %.");
+  const incorporated = new Set(historicalCatalog.municipalities.filter((row) => row.category === "incorporated").map((row) => row.name));
   for (const municipality of [
     "Bordils", "Cervià de Ter", "Flaçà", "Maspujols", "Nou de Gaià", "Òrrius",
     "Perafort", "Riera de Gaià", "Sant Iscle de Vallalta",
-    "Santa Maria de Martorelles", "la Secuita", "Vilalba Sasserra",
+    "Santa Maria de Martorelles", "Secuita", "Vilalba Sasserra",
   ]) {
-    assert(engine.includes(municipality), `Falta el municipio histórico Incorporat: ${municipality}`);
+    assert(incorporated.has(municipality), `Falta el municipio histórico Incorporat: ${municipality}`);
   }
-  assert(engine.includes('normalized==="artesa de segre"||normalized==="tremp"'),
-    "Artesa de Segre y Tremp deben conservar su tratamiento histórico asimilado.");
+  const assimilated = new Set(historicalCatalog.municipalities.filter((row) => row.category === "assimilated").map((row) => row.name));
+  assert(assimilated.has("Artesa de Segre") && assimilated.has("Tremp"),
+    "Artesa de Segre y Tremp deben conservar la categoría Assimilat.");
   assert(engine.includes("núcleos agregados oficiales"),
     "Los municipios asimilados deben exigir núcleo agregado y excluir la capital.");
-  assert(engine.includes("clasificación histórica de este municipio aún no está incorporada"),
-    "Los municipios históricos no verificados deben bloquear el tipo reducido, no inferirlo del catálogo 2026.");
 });
 
 Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
