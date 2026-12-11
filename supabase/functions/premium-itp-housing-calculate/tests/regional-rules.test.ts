@@ -1,4 +1,5 @@
 import historicalCatalog from "../data/catalonia-historical-rural-2025.json" with { type: "json" };
+import { calc } from "../index.ts";
 const engineUrl = new URL("../index.ts", import.meta.url);
 const engine = await Deno.readTextFile(engineUrl);
 const root = new URL("../../../../", import.meta.url);
@@ -280,6 +281,68 @@ Deno.test("Cataluña: el catálogo histórico de 2025 contiene los 608 municipio
   assert(engine.includes("núcleos agregados oficiales"),
     "Los municipios asimilados deben exigir núcleo agregado y excluir la capital.");
 });
+
+function cataloniaHistoricalCase(overrides: Record<string, unknown> = {}) {
+  return {
+    region: "cataluna",
+    province: "Barcelona",
+    date: "2026-02-23",
+    use: "habitual",
+    base: 100000,
+    propertyValue: 100000,
+    fullOwnership: true,
+    residenceCommitment: true,
+    cataloniaRuralType: "rural",
+    cataloniaRuralFamily: true,
+    cataloniaRuralChildren: 1,
+    cataloniaRuralSchool: true,
+    cataloniaRuralIncome: 0,
+    ...overrides,
+  };
+}
+
+Deno.test("Cataluña histórico E2E: Incorporat aplica 4 % y reconoce artículos municipales", async () => {
+  const bordils = await calc(cataloniaHistoricalCase({ municipality: "Bordils" }));
+  const secuita = await calc(cataloniaHistoricalCase({ municipality: "La Secuita" }));
+  assert(bordils.rate === 0.04 && bordils.tax === 4000, "Bordils, categoría Incorporat, debe aplicar TMR del 4 %.");
+  assert(secuita.rate === 0.04 && secuita.tax === 4000, "La Secuita debe enlazar con Secuita en el PDF y aplicar 4 %.");
+});
+
+Deno.test("Cataluña histórico E2E: Rural EA aplica 3 %", async () => {
+  const result = await calc(cataloniaHistoricalCase({
+    municipality: "Abella de la Conca",
+    province: "Lleida",
+    cataloniaRuralType: "special",
+  }));
+  assert(result.rate === 0.03 && result.tax === 3000, "Abella de la Conca, categoría Rural EA, debe aplicar TEA del 3 %.");
+});
+
+Deno.test("Cataluña histórico E2E: Assimilat exige núcleo agregado y excluye la capital", async () => {
+  const valid = await calc(cataloniaHistoricalCase({
+    municipality: "Artesa de Segre",
+    province: "Lleida",
+    cataloniaRuralNucleus: "Alentorn",
+  }));
+  assert(valid.rate === 0.04 && valid.tax === 4000, "Artesa de Segre/Alentorn debe aplicar TMR del 4 %.");
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({ municipality: "Artesa de Segre", province: "Lleida" }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("núcleos agregados oficiales");
+  }
+  assert(blocked, "La capital de Artesa de Segre no debe recibir el beneficio asimilado.");
+});
+
+Deno.test("Cataluña histórico E2E: municipios fuera de la relación histórica no reciben el tipo reducido", async () => {
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({ municipality: "Barcelona" }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("no figura en la relación oficial histórica");
+  }
+  assert(blocked, "Un municipio no incluido en el PDF de 2025 debe quedar bloqueado.");
+});
+
 
 Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
   const historical = engine.indexOf('if(date<"2026-02-24")');
