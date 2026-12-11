@@ -8,14 +8,30 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   notify-owner:
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Send security check failure to site owner
+      - name: Create a GitHub incident issue (no external secret required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          title="[Security alert] ${WORKFLOW_NAME} failed"
+          body="$(printf 'Automated security workflow failure.\n\n- Workflow: %s\n- Branch: %s\n- Commit: %s\n- Run: %s\n\nA failed check is a signal to investigate; it does not by itself prove an intrusion. Do not paste secrets or personal data into this issue.' "$WORKFLOW_NAME" "$BRANCH" "$COMMIT_SHA" "$RUN_URL")"
+          gh api "repos/${REPOSITORY}/issues" --method POST -f title="$title" -f body="$body"
+
+      - name: Send email alert when Resend credentials are configured
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
@@ -27,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${RESEND_API_KEY}" || -z "${RESEND_FROM_EMAIL}" ]]; then
-            echo "::warning::Email alert not sent: configure RESEND_API_KEY and RESEND_FROM_EMAIL in GitHub Actions secrets."
+            echo "::notice::GitHub incident issue created. Email remains disabled until RESEND_API_KEY and RESEND_FROM_EMAIL are configured."
             exit 0
           fi
           payload="$(jq -n --arg from "${RESEND_FROM_EMAIL}" --arg to "davilito12344psn@gmail.com" --arg subject "ALERTA DE SEGURIDAD · Falló un control automático de ITPRF Andalucía" --arg workflow "${WORKFLOW_NAME}" --arg run "${RUN_URL}" --arg sha "${COMMIT_SHA}" --arg branch "${BRANCH}" '{from:$from,to:[$to],subject:$subject,text:("Ha fallado el control automático: "+$workflow+"\nRama: "+$branch+"\nCommit: "+$sha+"\nRevisa la ejecución y sus registros: "+$run+"\n\nNo implica por sí sola que exista una intrusión confirmada.")}')"
