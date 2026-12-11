@@ -122,3 +122,17 @@ Deno.test("Edge Function: tipo familia numerosa permite venta de vivienda anteri
   });
   assertEqual(result.rate, .04, "rate");
 });
+
+Deno.test("Edge Function: AJD también bloquea un indicador rural falsificado", () => {
+  assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "rural", firstHome: false,
+    cylRuralEligible: true, vatFirstDelivery: true,
+  }), "catálogo oficial");
+});
+
+Deno.test("Edge Function: rechaza el ejercicio IRPF que no corresponde a la fecha", () => {
+  assertThrows(() => calc({
+    ...common, profile: "family", firstHome: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: true, cylIncomeYear: 2024,
+  }), "ejercicio 2025");
+});
