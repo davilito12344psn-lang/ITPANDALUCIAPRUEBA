@@ -41,5 +41,6 @@ jobs:
             echo "El catálogo histórico coincide con el documento oficial; no hay cambios."
           else
             git commit -m "Update verified Catalonia historical rural ITP catalogue"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
