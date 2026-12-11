@@ -543,6 +543,21 @@ for (const required of ["auth.getUser(jwt)", "getAuthenticatorAssuranceLevel", '
   if (!moderationSecurity.includes(required)) fail("admin-moderation: missing server-side role/MFA/suspension/path protection " + required);
 }
 
+const messageColumnMigration = "supabase/migrations/20261211070028_tighten_message_insert_column_privileges.sql";
+try {
+  const migration = read(messageColumnMigration);
+  for (const required of [
+    "REVOKE INSERT ON TABLE public.expediente_mensajes FROM PUBLIC, anon, authenticated",
+    "GRANT INSERT (expediente_id, sender_id, cuerpo)",
+    "GRANT INSERT (requester_id, subject, category)",
+    "GRANT INSERT (conversation_id, sender_id, body)"
+  ]) {
+    if (!migration.includes(required)) fail("Message column privilege migration: missing least-privilege control " + required);
+  }
+} catch {
+  fail("Message column privilege migration: versioned column-scoped writes missing");
+}
+
 const messageRateMigration = "supabase/migrations/20261211042000_rate_limit_user_messages.sql";
 try {
   const migration = read(messageRateMigration);
