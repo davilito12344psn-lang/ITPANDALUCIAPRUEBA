@@ -71,6 +71,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
   }
   if (provinceMap.size !== provinceCodes.size) throw new Error("Faltan una o varias provincias de Castilla y León en PROVINCIAS.csv.");
   const records = [];
+  const seenMunicipalityCodes = new Set();
   for (const row of municipalities) {
     const provinceCode = String(pick(row, ["COD_PROV", "CODIGO_PROVINCIA"])).padStart(2, "0");
     if (!provinceCodes.has(provinceCode)) continue;
@@ -80,9 +81,10 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
     const population = numeric(pick(row, ["POBLACION_MUNI", "POBLACION"]));
     const lat = numeric(pick(row, ["LATITUD_ETRS89/REGCAN95", "LATITUD_ETRS89_REGCAN95", "LATITUD_ETRS89", "LATITUD"]));
     const lon = numeric(pick(row, ["LONGITUD_ETRS89/REGCAN95", "LONGITUD_ETRS89_REGCAN95", "LONGITUD_ETRS89", "LONGITUD"]));
-    if (!/^\d{5}$/.test(code) || !name || !Number.isInteger(population) || population < 0 || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    if (!/^\d{5}$/.test(code) || code.slice(0, 2) !== provinceCode || seenMunicipalityCodes.has(code) || !name || !Number.isInteger(population) || population < 0 || !Number.isFinite(lat) || !Number.isFinite(lon)) {
       throw new Error(`Registro municipal incompleto en provincia ${provinceCode}: ${name || "(sin nombre)"}.`);
     }
+    seenMunicipalityCodes.add(code);
     const distance = haversineKm(lat, lon, province.lat, province.lon);
     const populationLimit = distance < 30 ? 3000 : 10000;
     records.push({
@@ -111,7 +113,8 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
       const parentMunicipality = pick(eatim, ["INEMUNICIPIO"]);
       const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\s]+/).filter(code => /^\d{11}$/.test(code));
       const matched = codes.map(code => entityMap.get(code));
-      const mappingValid = codes.length > 0 && matched.every((entity, index) => entity &&
+      const parentMunicipalityValid = /^\d{5}$/.test(parentMunicipality) && parentMunicipality.slice(0, 2) === provinceCode;
+      const mappingValid = parentMunicipalityValid && codes.length > 0 && matched.every((entity, index) => entity &&
         Number.isInteger(numeric(pick(entity, ["POBLACION"]))) && numeric(pick(entity, ["POBLACION"])) >= 0 && pick(entity, ["INEMUNI"]) === parentMunicipality &&
         !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["SUPRIMIDA_INE"]))) &&
         !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["DISCREPANTE_INE"]))) &&
