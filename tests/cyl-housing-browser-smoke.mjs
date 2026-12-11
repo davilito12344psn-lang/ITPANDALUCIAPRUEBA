@@ -5,6 +5,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [];
 const failedLocalRequests = [];
+let submittedPayload = null;
 page.on("pageerror", error => pageErrors.push(error.message));
 page.on("requestfailed", request => {
   if (request.url().startsWith("http://127.0.0.1:4173/")) failedLocalRequests.push(request.url());
@@ -16,6 +17,18 @@ try {
     window.supabaseClient = { auth: { getSession: async () => ({ data: { session: { access_token: "test-access-token" } }, error: null }) } };
     window.SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
+  });
+  await page.route(/functions\/v1\/premium-itp-housing-calculate/, async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "http://127.0.0.1:4173",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "authorization, apikey, content-type"
+      } });
+      return;
+    }
+    submittedPayload = JSON.parse(route.request().postData() || "{}");
+    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "http://127.0.0.1:4173", "content-type": "application/json" }, body: JSON.stringify({ status: "calculated", tax: 4000, base: 100000, rate: 0.04, reason: "Prueba de integración de interfaz", source: "Prueba local" }) });
   });
   await page.route(/app\.js/, route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const response = await page.goto("http://127.0.0.1:4173/calculadora-itp-viviendas.html", { waitUntil: "domcontentloaded" });
@@ -87,9 +100,37 @@ try {
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), true,
     "El selector TPO/AJD no debe aparecer en otras comunidades");
 
+  // Comprueba el payload real del formulario, con el endpoint completamente interceptado.
+  await region.selectOption("castilla-leon");
+  await profile.selectOption("under36");
+  await taxMode.selectOption("tpo");
+  await page.locator("#house-premium-date").fill("2026-12-11");
+  await page.locator("#house-premium-age").fill("35");
+  await page.locator("#house-premium-use").selectOption("habitual");
+  await page.locator("#house-premium-declared-value").fill("100000");
+  await page.locator("#house-premium-price").fill("100000");
+  await page.locator("#house-premium-property-value").fill("100000");
+  await page.locator("#house-premium-residence-commitment").check();
+  await page.locator("#house-premium-cyl-income").fill("30000");
+  await page.locator("#house-premium-cyl-buyer-ages").fill("35");
+  await page.locator("#house-premium-cyl-buyer-first-home").fill("si");
+  await page.locator("#house-premium-cyl-share").fill("100");
+  await page.locator("#house-premium-cyl-annexes").selectOption("none");
+  await page.locator("#house-premium-calc").click();
+  await page.waitForFunction(() => document.querySelector("#house-detail")?.textContent.includes("Prueba de integración de interfaz"), { timeout: 10000 }).catch(async () => { throw new Error("No se recibió la respuesta simulada. Detalle: " + (await page.locator("#house-detail").textContent()) + " · Payload capturado: " + JSON.stringify(submittedPayload)); });
+  assert(submittedPayload, "El formulario debe enviar la solicitud al endpoint");
+  assert.equal(submittedPayload.region, "castilla-leon");
+  assert.equal(submittedPayload.profile, "under36");
+  assert.equal(submittedPayload.taxMode, "tpo");
+  assert.equal(submittedPayload.cylIncomeYear, 2025);
+  assert.equal(submittedPayload.cylBuyerAges, "35");
+  assert.equal(submittedPayload.cylBuyerFirstHome, "si");
+  assert.equal(submittedPayload.cylAcquiredSharePercent, 100);
+  assert.equal(submittedPayload.cylAnnexesStatus, "none");
+  assert.equal(submittedPayload.residenceCommitment, true);
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 24 assertions passed.");
+  console.log("Castilla y León browser smoke: 34 assertions passed.");
 } finally {
   await browser.close();
 }
