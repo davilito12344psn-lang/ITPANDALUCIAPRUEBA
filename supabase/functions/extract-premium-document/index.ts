@@ -25,9 +25,10 @@ Deno.serve(async(req:Request)=>{
  const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:auth}}});
  const {data:userData,error:userError}=await supabase.auth.getUser(auth.slice(7));const user=userData?.user;
  if(userError||!user)return reply({error:"Sesión no válida."},401);
- const {data:profile,error:profileError}=await supabase.from("perfiles").select("nivel,es_admin").eq("id",user.id).maybeSingle();
- if(profileError||!profile||!(profile.nivel==="premium"||profile.es_admin===true))return reply({error:"Función exclusiva de miembros Premium y administradores."},403);
- if(profile.es_admin===true){const {data:assurance,error}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));if(error||assurance?.currentLevel!=="aal2")return reply({error:"El administrador debe completar la verificación MFA."},403);}
+ // The storage policy independently enforces the active entitlement, ownership and suspension gate.
+ // Do not trust the editable perfiles.nivel label as proof of a paid plan.
+ const {data:documentEntitled,error:entitlementError}=await supabase.rpc("has_plan_entitlement",{p_feature:"premium_calculators"});
+ if(entitlementError||documentEntitled!==true)return reply({error:"Se requiere una prestación Premium activa para procesar documentos."},403);
  let input:Record<string,unknown>;try{input=await readSmallJson(req,2048);}catch(e){const message=e instanceof Error?e.message:"Solicitud no válida.";return reply({error:message},message==="Request too large"?413:400);}
  const path=typeof input.path==="string"?input.path:"";
  if(!path.startsWith(user.id+"/")||path.length>500||path.includes("..")||path.includes("\\"))return reply({error:"Ruta de documento no válida."},400);
