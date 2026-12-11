@@ -386,8 +386,14 @@ try {
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
   const extractor = read(documentPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
+  for (const required of ["auth.getUser(", 'rpc("has_plan_entitlement"', 'p_feature:"premium_calculators"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
     if (!extractor.includes(required)) fail(`${documentPath}: missing secure extraction control ${required}`);
+  }
+  if (/profile\.nivel\s*===\s*["']premium["']/.test(extractor) || /profile\.es_admin\s*===\s*true/.test(extractor)) fail(`${documentPath}: document extraction must not trust editable profile role labels`);
+  const mapperPath = "supabase/functions/map-premium-document-fields/index.ts";
+  const mapper = read(mapperPath);
+  for (const required of ['rpc("puede_usar_modulo"', 'p_module_key: "itp_vivienda"', "readBoundedJson", "maxBytes = 40000", "text.length > 30000"]) {
+    if (!mapper.includes(required)) fail(`${mapperPath}: missing live entitlement, suspension/MFA or request-size guard ${required}`);
   }
   const uploader = read("premium-document-upload.js");
   for (const required of ["/functions/v1/premium-access", "/functions/v1/extract-premium-document", "admin_mfa_required", "storage.from(BUCKET).upload"]) {
@@ -509,6 +515,24 @@ try {
   fail("owner-manage-member: missing role-management endpoint");
 }
 
+
+const roleEscalationMigration = "supabase/migrations/20261211065504_lock_role_configuration_and_profile_escalation.sql";
+try {
+  const migration = read(roleEscalationMigration);
+  for (const required of ["private.prevent_profile_role_escalation()", "BEFORE UPDATE OF es_admin, rango, nivel", "private.es_propietario()", "aal2", "REVOKE ALL ON TABLE public.role_permissions FROM PUBLIC, anon, authenticated", "DROP POLICY IF EXISTS role_permissions_admin_update", "REVOKE INSERT, UPDATE, DELETE ON TABLE public.perfiles"]) {
+    if (!migration.includes(required)) fail("Role escalation migration: missing control " + required);
+  }
+} catch {
+  fail("Role escalation migration: versioned profile/permission hardening missing");
+}
+const ownerDashboardSecurity = read("supabase/functions/owner-dashboard/index.ts");
+for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', 'Cache-Control: no-store']) {
+  if (!ownerDashboardSecurity.includes(required)) fail("owner-dashboard: missing owner/MFA/suspension protection " + required);
+}
+const moderationSecurity = read("supabase/functions/admin-moderation/index.ts");
+for (const required of ["auth.getUser(jwt)", "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', "safeStoragePath"]) {
+  if (!moderationSecurity.includes(required)) fail("admin-moderation: missing server-side role/MFA/suspension/path protection " + required);
+}
 
 const messageRateMigration = "supabase/migrations/20261211042000_rate_limit_user_messages.sql";
 try {
