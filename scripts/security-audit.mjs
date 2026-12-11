@@ -535,7 +535,7 @@ if (!ownerDashboardForRoleAudit.includes('action === "role_audit"') || !ownerDas
 // Check both the owner-only audit view and the cache-busted client script reference.
 const accountRoleAudit = read("cuenta.html");
 const appRoleAudit = read("app.js");
-if (!accountRoleAudit.includes('id="owner-role-audit-dropdown"') || !accountRoleAudit.includes('app.js?v=owner-role-audit-20261211-1') || !appRoleAudit.includes('request("role_audit")')) {
+if (!accountRoleAudit.includes('id="owner-role-audit-dropdown"') || !accountRoleAudit.includes('app.js?v=owner-role-audit-20261211-2') || !appRoleAudit.includes('request("role_audit")')) {
   fail("Owner role audit UI: secure audit panel or versioned script missing");
 }
 
