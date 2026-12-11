@@ -197,6 +197,13 @@
         const mode=$("house-premium-tax-mode")?.value||"tpo";
         const dynamic={
           "house-premium-cyl-buyer-first-home-wrap":true,
+          "house-premium-cyl-family-extra-wrap":profile==="family",
+          "house-premium-cyl-family-title-wrap":profile==="family",
+          "house-premium-cyl-disability-proof-wrap":profile==="disability65",
+          "house-premium-cyl-vpo-certificate-wrap":profile==="vpo",
+          "house-premium-cyl-prior-home-owned-wrap":["family","disability65"].includes(profile),
+          "house-premium-cyl-prior-home-sold-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
+          "house-premium-cyl-prior-home-sale-date-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
           "house-premium-cyl-all-buyers-eligible-wrap":["family","disability65","vpo"].includes(profile),
           "house-premium-cyl-vpo-not-exempt-wrap":mode==="ajd"&&profile==="vpo",
           "house-premium-cyl-vat-waiver-wrap":mode==="ajd"
