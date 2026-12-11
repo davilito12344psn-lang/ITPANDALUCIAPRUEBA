@@ -21,6 +21,27 @@ export const CYL_RULES_2026 = Object.freeze({
 });
 
 const fail = (code, message) => ({ status: "review", code, message });
+
+export function validateCylAcquisitionShape(input) {
+  const share = Number(input.acquiredSharePercent);
+  if (!Number.isFinite(share) || share <= 0 || share > 100) {
+    return fail("INVALID_ACQUIRED_SHARE", "La participación adquirida debe ser superior a 0 y no superar el 100 %.");
+  }
+  if (!["none", "same-deed"].includes(input.annexesStatus)) {
+    return fail(input.annexesStatus === "separate" ? "SEPARATE_ANNEXES_REVIEW" : "ANNEXES_STATUS_REQUIRED",
+      input.annexesStatus === "separate"
+        ? "Los anejos transmitidos como fincas o negocios separados requieren bases y revisión independientes."
+        : "Indica si no hay anejos o si se transmiten conjuntamente en la misma escritura.");
+  }
+  const eligibleShare = Number(input.eligibleBuyerShare);
+  if (!Number.isFinite(eligibleShare) || eligibleShare < 0 || eligibleShare > 1) {
+    return fail("INVALID_ELIGIBLE_BUYER_SHARE", "La participación de adquirentes que cumplen los requisitos debe estar entre 0 y 100 %.");
+  }
+  if (["family", "disability65", "vpo"].includes(input.profile) && eligibleShare !== 1) {
+    return fail("MIXED_BUYER_SHARES", "Hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
+  }
+  return { status: "valid" };
+}
 const validMoney = n => Number.isFinite(n) && n >= 0;
 const validDate = s => {
   if (typeof s !== "string" || !new RegExp("^2026-[0-9]{2}-[0-9]{2}$").test(s)) return false;
