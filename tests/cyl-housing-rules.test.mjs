@@ -78,3 +78,14 @@ test("AJD VPO requiere certificado, primera vivienda y no exención",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,vpo:true,vpoCertificateVerified:true,buyers:[{age:45,firstHome:true}]});
  assert.equal(r.rate,.005);
 });
+
+test("AJD por renuncia a exención IVA aplica 2 %",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,waiverOfVatExemption:true});
+ assert.equal(r.rate,.02);
+ assert.equal(r.tax,2000);
+});
+test("AJD rural no se activa con datos territoriales no verificados",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:false,source:"unverified"}});
+ assert.equal(r.status,"review");
+ assert.equal(r.code,"RURAL_CATALOG_UNVERIFIED");
+});
