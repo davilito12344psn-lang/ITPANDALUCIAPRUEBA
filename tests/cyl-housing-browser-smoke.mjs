@@ -25,13 +25,13 @@ try {
   await page.locator("#house-premium-panel").evaluate(el => { el.hidden = false; });
   await page.locator("#house-premium-toggle").click();
   assert.equal(await page.locator("#house-premium-content").evaluate(el => el.hidden), false);
+  await page.locator("#house-premium-benefits-step").evaluate(el => { el.open = true; });
 
   const region = page.locator("#house-premium-region");
   const profile = page.locator("#house-premium-profile");
   const taxMode = page.locator("#house-premium-tax-mode");
   await region.selectOption("castilla-leon");
   await page.waitForTimeout(100);
-  console.log("CYL debug", await page.evaluate(() => ({ region: document.getElementById("house-premium-region")?.value, cylHidden: document.getElementById("house-premium-cyl-fields")?.hidden, taxModeHidden: document.getElementById("house-premium-tax-mode-wrap")?.hidden, taxMode: document.getElementById("house-premium-tax-mode")?.value })));
   assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), false,
     "Los campos de Castilla y León deben mostrarse al seleccionar la comunidad");
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
