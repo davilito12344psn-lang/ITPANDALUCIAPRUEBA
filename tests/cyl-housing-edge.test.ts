@@ -169,3 +169,11 @@ Deno.test("Edge Function: AJD familia numerosa no exige primera vivienda ni resp
   });
   assertEqual(result.rate, .005, "rate");
 });
+
+
+Deno.test("Edge Function: rechaza una lista de edades con elementos vacíos", () => {
+  assertThrows(() => calc({
+    ...common, profile: "under36", firstHome: true,
+    cylBuyerAges: "35, ", cylBuyerFirstHome: "si,si",
+  }), "introduce las edades de todos los adquirentes");
+});
