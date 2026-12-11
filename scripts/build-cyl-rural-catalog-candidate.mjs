@@ -112,7 +112,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
       const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\s]+/).filter(code => /^\d{11}$/.test(code));
       const matched = codes.map(code => entityMap.get(code));
       const mappingValid = codes.length > 0 && matched.every((entity, index) => entity &&
-        Number.isInteger(numeric(pick(entity, ["POBLACION"]))) && numeric(pick(entity, ["POBLACION"])) >= 0 &&
+        Number.isInteger(numeric(pick(entity, ["POBLACION"]))) && numeric(pick(entity, ["POBLACION"])) >= 0 && pick(entity, ["INEMUNI"]) === parentMunicipality &&
         !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["SUPRIMIDA_INE"]))) &&
         !["true", "1", "si", "sí", "s"].includes(normalize(pick(entity, ["DISCREPANTE_INE"]))) &&
         codeOwners.get(codes[index]) === 1);
@@ -144,7 +144,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
     coverage: eatims.length ? "municipalities-and-EATIM-candidates; all records unverified" : "municipalities-only; EATIM/local entities not yet incorporated",
     populationEffectiveFrom: "2025-12-31",
     populationEffectiveTo: "2026-12-30",
-    populationSource: "INE official municipal population 2025, reproduced in IGN/CNIG NGMEP 2026",
+    populationSource: "INE official municipal population 2025, reproduced in IGN/CNIG NGMEP 2026; EATIM population is the sum of its CODINE-linked INE entities",
     geospatialSource: "IGN/CNIG Nomenclátor Geográfico de Municipios y Entidades de Población 2026",
     distanceLegalStatus: "pending-legal-interpretation",
     distanceMethod: "Haversine distance between official NGMEP population-centroid coordinates of municipal capital and provincial capital; not a legal determination",
