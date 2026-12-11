@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateCylTpo2026, calculateCylAjd2026 } from "../src/tax/cyl-housing-rules.mjs";
+import { calculateCylTpo2026, calculateCylAjd2026 } from "../supabase/functions/_shared/cyl-housing-rules.mjs";
 const base = { accrualDate:"2026-12-11", base:250000, totalPropertyValue:250000, use:"habitual", residenceCommitment:true, incomeAfterMinimums:30000, buyers:[{age:40,firstHome:false}] };
 test("TPO general hasta 250.000 al 8 %",()=>assert.equal(calculateCylTpo2026({...base,use:"other"}).tax,20000));
 test("TPO escala supera 250.000: 8 % + 10 % exceso",()=>assert.equal(calculateCylTpo2026({...base,use:"other",base:300000,totalPropertyValue:300000}).tax,25000));
