@@ -1,0 +1,2446 @@
+{
+  "source": "https://govern.cat/govern/docs/2025/07/16/14/35/f8ef139f-1113-42b3-b3e8-440671147eb4.pdf",
+  "documentDate": "2025-07-16",
+  "pdfSha256": "de84b36d720ef401182a4c09cccbf6336fb1337c4bdca93a97174a6076a36275",
+  "counts": {
+    "rural": 213,
+    "rural_special": 381,
+    "assimilated": 2,
+    "incorporated": 12
+  },
+  "total": 608,
+  "municipalities": [
+    {
+      "name": "Abella de la Conca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Àger",
+      "category": "rural"
+    },
+    {
+      "name": "Aguilar de Segarra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Agullana",
+      "category": "rural_special"
+    },
+    {
+      "name": "Aiguamúrcia",
+      "category": "rural"
+    },
+    {
+      "name": "Aiguaviva",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alamús",
+      "category": "rural"
+    },
+    {
+      "name": "Alàs i Cerc",
+      "category": "rural_special"
+    },
+    {
+      "name": "Albagés",
+      "category": "rural_special"
+    },
+    {
+      "name": "Albanyà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Albesa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Albi",
+      "category": "rural"
+    },
+    {
+      "name": "Albiol",
+      "category": "rural_special"
+    },
+    {
+      "name": "Albons",
+      "category": "rural"
+    },
+    {
+      "name": "Alcanó",
+      "category": "rural_special"
+    },
+    {
+      "name": "Aldover",
+      "category": "rural_special"
+    },
+    {
+      "name": "Aleixar",
+      "category": "rural"
+    },
+    {
+      "name": "Alfara de Carles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alfés",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alforja",
+      "category": "rural_special"
+    },
+    {
+      "name": "Algerri",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alins",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alió",
+      "category": "rural"
+    },
+    {
+      "name": "Almatret",
+      "category": "rural"
+    },
+    {
+      "name": "Almoster",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alòs de Balaguer",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alp",
+      "category": "rural"
+    },
+    {
+      "name": "Alpens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Alt Àneu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Anglesola",
+      "category": "rural_special"
+    },
+    {
+      "name": "Arbeca",
+      "category": "rural"
+    },
+    {
+      "name": "Arbolí",
+      "category": "rural_special"
+    },
+    {
+      "name": "Argelaguer",
+      "category": "rural"
+    },
+    {
+      "name": "Argençola",
+      "category": "rural_special"
+    },
+    {
+      "name": "Argentera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Armentera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Arnes",
+      "category": "rural_special"
+    },
+    {
+      "name": "Arres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Arsèguel",
+      "category": "rural_special"
+    },
+    {
+      "name": "Artesa de Lleida",
+      "category": "rural"
+    },
+    {
+      "name": "Artesa de Segre",
+      "category": "assimilated"
+    },
+    {
+      "name": "Ascó",
+      "category": "rural"
+    },
+    {
+      "name": "Aspa",
+      "category": "rural"
+    },
+    {
+      "name": "Avellanes i Santa Linya",
+      "category": "rural"
+    },
+    {
+      "name": "Avià",
+      "category": "rural"
+    },
+    {
+      "name": "Avinyó",
+      "category": "rural"
+    },
+    {
+      "name": "Avinyonet de Puigventós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Avinyonet del Penedès",
+      "category": "rural"
+    },
+    {
+      "name": "Bagà",
+      "category": "rural"
+    },
+    {
+      "name": "Baix Pallars",
+      "category": "rural_special"
+    },
+    {
+      "name": "Barbens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Barberà de la Conca",
+      "category": "rural"
+    },
+    {
+      "name": "Baronia de Rialb",
+      "category": "rural"
+    },
+    {
+      "name": "Bàscara",
+      "category": "rural"
+    },
+    {
+      "name": "Bassella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Batea",
+      "category": "rural"
+    },
+    {
+      "name": "Bausen",
+      "category": "rural_special"
+    },
+    {
+      "name": "Belianes",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bell-lloc d’Urgell",
+      "category": "rural"
+    },
+    {
+      "name": "Bellaguarda",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bellcaire d’Empordà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bellcaire d’Urgell",
+      "category": "rural"
+    },
+    {
+      "name": "Bellmunt d’Urgell",
+      "category": "rural"
+    },
+    {
+      "name": "Bellmunt del Priorat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bellprat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bellver de Cerdanya",
+      "category": "rural"
+    },
+    {
+      "name": "Bellvís",
+      "category": "rural"
+    },
+    {
+      "name": "Benavent de Segrià",
+      "category": "rural"
+    },
+    {
+      "name": "Benifallet",
+      "category": "rural_special"
+    },
+    {
+      "name": "Benissanet",
+      "category": "rural"
+    },
+    {
+      "name": "Beuda",
+      "category": "rural"
+    },
+    {
+      "name": "Biosca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bisbal de Montsant",
+      "category": "rural"
+    },
+    {
+      "name": "Biure",
+      "category": "rural_special"
+    },
+    {
+      "name": "Blancafort",
+      "category": "rural_special"
+    },
+    {
+      "name": "Boadella i les Escaules",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bolvir",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bonastre",
+      "category": "rural"
+    },
+    {
+      "name": "Bòrdes",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bordils",
+      "category": "incorporated"
+    },
+    {
+      "name": "Borrassà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Borredà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bossòst",
+      "category": "rural"
+    },
+    {
+      "name": "Bot",
+      "category": "rural_special"
+    },
+    {
+      "name": "Botarell",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bovera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Bràfim",
+      "category": "rural_special"
+    },
+    {
+      "name": "Brull",
+      "category": "rural_special"
+    },
+    {
+      "name": "Brunyola i Sant Martí Sapresa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cabacés",
+      "category": "rural"
+    },
+    {
+      "name": "Cabanabona",
+      "category": "rural"
+    },
+    {
+      "name": "Cabanelles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cabanes",
+      "category": "rural"
+    },
+    {
+      "name": "Cabanyes",
+      "category": "rural"
+    },
+    {
+      "name": "Cabó",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cabra del Camp",
+      "category": "rural"
+    },
+    {
+      "name": "Cabrera d’Anoia",
+      "category": "rural"
+    },
+    {
+      "name": "Calders",
+      "category": "rural_special"
+    },
+    {
+      "name": "Calonge de Segarra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Camarasa",
+      "category": "rural"
+    },
+    {
+      "name": "Camós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Campelles",
+      "category": "rural"
+    },
+    {
+      "name": "Campins",
+      "category": "rural_special"
+    },
+    {
+      "name": "Campllong",
+      "category": "rural_special"
+    },
+    {
+      "name": "Canejan",
+      "category": "rural_special"
+    },
+    {
+      "name": "Canet d’Adri",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cantallops",
+      "category": "rural"
+    },
+    {
+      "name": "Capafonts",
+      "category": "rural_special"
+    },
+    {
+      "name": "Capçanes",
+      "category": "rural_special"
+    },
+    {
+      "name": "Capmany",
+      "category": "rural_special"
+    },
+    {
+      "name": "Capolat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Carme",
+      "category": "rural"
+    },
+    {
+      "name": "Caseres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Casserres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castell de l’Areny",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castell de Mur",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellar de la Ribera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellar de n’Hug",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellar del Riu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellcir",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castelldans",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellfollit de la Roca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellfollit de Riubregós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellfollit del Boix",
+      "category": "rural"
+    },
+    {
+      "name": "Castellnou de Bages",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellnou de Seana",
+      "category": "rural"
+    },
+    {
+      "name": "Castelló de Farfanya",
+      "category": "rural_special"
+    },
+    {
+      "name": "Castellolí",
+      "category": "rural"
+    },
+    {
+      "name": "Castellserà",
+      "category": "rural"
+    },
+    {
+      "name": "Castellví de la Marca",
+      "category": "rural"
+    },
+    {
+      "name": "Cava",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cellera de Ter",
+      "category": "rural"
+    },
+    {
+      "name": "Cercs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cervià de les Garrigues",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cervià de Ter",
+      "category": "incorporated"
+    },
+    {
+      "name": "Cistella",
+      "category": "rural"
+    },
+    {
+      "name": "Ciutadilla",
+      "category": "rural_special"
+    },
+    {
+      "name": "Clariana de Cardener",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cogul",
+      "category": "rural"
+    },
+    {
+      "name": "Colera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Coll de Nargó",
+      "category": "rural_special"
+    },
+    {
+      "name": "Colldejou",
+      "category": "rural"
+    },
+    {
+      "name": "Collsuspina",
+      "category": "rural_special"
+    },
+    {
+      "name": "Colomers",
+      "category": "rural_special"
+    },
+    {
+      "name": "Coma i la Pedra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Conca de Dalt",
+      "category": "rural_special"
+    },
+    {
+      "name": "Conesa",
+      "category": "rural"
+    },
+    {
+      "name": "Copons",
+      "category": "rural_special"
+    },
+    {
+      "name": "Corbera d’Ebre",
+      "category": "rural"
+    },
+    {
+      "name": "Corbins",
+      "category": "rural"
+    },
+    {
+      "name": "Corçà",
+      "category": "rural"
+    },
+    {
+      "name": "Cornudella de Montsant",
+      "category": "rural_special"
+    },
+    {
+      "name": "Crespià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cruïlles, Monells i Sant",
+      "category": "rural_special"
+    },
+    {
+      "name": "Cubells",
+      "category": "rural_special"
+    },
+    {
+      "name": "Darnius",
+      "category": "rural_special"
+    },
+    {
+      "name": "Das",
+      "category": "rural_special"
+    },
+    {
+      "name": "Duesaigües",
+      "category": "rural_special"
+    },
+    {
+      "name": "Espinelves",
+      "category": "rural_special"
+    },
+    {
+      "name": "Espluga Calba",
+      "category": "rural"
+    },
+    {
+      "name": "Espolla",
+      "category": "rural_special"
+    },
+    {
+      "name": "Esponellà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Espot",
+      "category": "rural_special"
+    },
+    {
+      "name": "Espunyola",
+      "category": "rural"
+    },
+    {
+      "name": "Estamariu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Estany",
+      "category": "rural_special"
+    },
+    {
+      "name": "Estaràs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Esterri d’Àneu",
+      "category": "rural"
+    },
+    {
+      "name": "Esterri de Cardós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Falset",
+      "category": "rural"
+    },
+    {
+      "name": "Far d’Empordà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Farrera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fatarella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Febró",
+      "category": "rural"
+    },
+    {
+      "name": "Figaró-Montmany",
+      "category": "rural"
+    },
+    {
+      "name": "Fígols",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fígols i Alinyà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Figuera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Figuerola del Camp",
+      "category": "rural_special"
+    },
+    {
+      "name": "Flaçà",
+      "category": "incorporated"
+    },
+    {
+      "name": "Floresta",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fogars de la Selva",
+      "category": "rural"
+    },
+    {
+      "name": "Fogars de Montclús",
+      "category": "rural_special"
+    },
+    {
+      "name": "Foixà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fondarella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fonollosa",
+      "category": "rural"
+    },
+    {
+      "name": "Font-rubí",
+      "category": "rural"
+    },
+    {
+      "name": "Fontanals de Cerdanya",
+      "category": "rural"
+    },
+    {
+      "name": "Fontanilles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fontcoberta",
+      "category": "rural"
+    },
+    {
+      "name": "Foradada",
+      "category": "rural_special"
+    },
+    {
+      "name": "Forallac",
+      "category": "rural_special"
+    },
+    {
+      "name": "Forès",
+      "category": "rural"
+    },
+    {
+      "name": "Fortià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Freginals",
+      "category": "rural_special"
+    },
+    {
+      "name": "Fuliola",
+      "category": "rural"
+    },
+    {
+      "name": "Fulleda",
+      "category": "rural"
+    },
+    {
+      "name": "Gaià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Galera",
+      "category": "rural"
+    },
+    {
+      "name": "Gallifa",
+      "category": "rural"
+    },
+    {
+      "name": "Garcia",
+      "category": "rural_special"
+    },
+    {
+      "name": "Garidells",
+      "category": "rural"
+    },
+    {
+      "name": "Garrigàs",
+      "category": "rural"
+    },
+    {
+      "name": "Garrigoles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Garriguella",
+      "category": "rural"
+    },
+    {
+      "name": "Gavet de la Conca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ger",
+      "category": "rural"
+    },
+    {
+      "name": "Gimenells i el Pla de la Font",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ginestar",
+      "category": "rural_special"
+    },
+    {
+      "name": "Gisclareny",
+      "category": "rural_special"
+    },
+    {
+      "name": "Godall",
+      "category": "rural_special"
+    },
+    {
+      "name": "Golmés",
+      "category": "rural_special"
+    },
+    {
+      "name": "Gombrèn",
+      "category": "rural_special"
+    },
+    {
+      "name": "Gósol",
+      "category": "rural_special"
+    },
+    {
+      "name": "Granadella",
+      "category": "rural"
+    },
+    {
+      "name": "Granera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Granja d’Escarp",
+      "category": "rural_special"
+    },
+    {
+      "name": "Granyanella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Granyena de les Garrigues",
+      "category": "rural"
+    },
+    {
+      "name": "Granyena de Segarra",
+      "category": "rural"
+    },
+    {
+      "name": "Gratallops",
+      "category": "rural_special"
+    },
+    {
+      "name": "Gualba",
+      "category": "rural"
+    },
+    {
+      "name": "Gualta",
+      "category": "rural_special"
+    },
+    {
+      "name": "Guardiola de Berguedà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Guiamets",
+      "category": "rural_special"
+    },
+    {
+      "name": "Guils de Cerdanya",
+      "category": "rural"
+    },
+    {
+      "name": "Guimerà",
+      "category": "rural"
+    },
+    {
+      "name": "Guingueta d’Àneu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Guixers",
+      "category": "rural_special"
+    },
+    {
+      "name": "Horta de Sant Joan",
+      "category": "rural_special"
+    },
+    {
+      "name": "Isona i Conca Dellà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Isòvol",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ivars d’Urgell",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ivars de Noguera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ivorra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Jafre",
+      "category": "rural_special"
+    },
+    {
+      "name": "Jorba",
+      "category": "rural"
+    },
+    {
+      "name": "Josa i Tuixén",
+      "category": "rural_special"
+    },
+    {
+      "name": "Juià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Juncosa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Les",
+      "category": "rural"
+    },
+    {
+      "name": "Llacuna",
+      "category": "rural"
+    },
+    {
+      "name": "Lladó",
+      "category": "rural_special"
+    },
+    {
+      "name": "Lladorre",
+      "category": "rural_special"
+    },
+    {
+      "name": "Lladurs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llambilles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llanars",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llardecans",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llavorsí",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llers",
+      "category": "rural"
+    },
+    {
+      "name": "Lles de Cerdanya",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llimiana",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llívia",
+      "category": "rural"
+    },
+    {
+      "name": "Lloar",
+      "category": "rural"
+    },
+    {
+      "name": "Llobera",
+      "category": "rural"
+    },
+    {
+      "name": "Llorac",
+      "category": "rural_special"
+    },
+    {
+      "name": "Llosses",
+      "category": "rural_special"
+    },
+    {
+      "name": "Lluçà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Maçanet de Cabrenys",
+      "category": "rural_special"
+    },
+    {
+      "name": "Madremanya",
+      "category": "rural_special"
+    },
+    {
+      "name": "Maià de Montcal",
+      "category": "rural_special"
+    },
+    {
+      "name": "Maials",
+      "category": "rural_special"
+    },
+    {
+      "name": "Maldà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Malla",
+      "category": "rural_special"
+    },
+    {
+      "name": "Marçà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Margalef",
+      "category": "rural_special"
+    },
+    {
+      "name": "Marganell",
+      "category": "rural_special"
+    },
+    {
+      "name": "Mas de Barberans",
+      "category": "rural_special"
+    },
+    {
+      "name": "Masarac i Vilarnadal",
+      "category": "rural_special"
+    },
+    {
+      "name": "Masdenverge",
+      "category": "rural"
+    },
+    {
+      "name": "Masies de Roda",
+      "category": "rural_special"
+    },
+    {
+      "name": "Masllorenç",
+      "category": "rural"
+    },
+    {
+      "name": "Masó",
+      "category": "rural_special"
+    },
+    {
+      "name": "Maspujols",
+      "category": "incorporated"
+    },
+    {
+      "name": "Masroig",
+      "category": "rural_special"
+    },
+    {
+      "name": "Massalcoreig",
+      "category": "rural"
+    },
+    {
+      "name": "Massanes",
+      "category": "rural_special"
+    },
+    {
+      "name": "Massoteres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Menàrguens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Meranges",
+      "category": "rural_special"
+    },
+    {
+      "name": "Mieres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Milà",
+      "category": "rural"
+    },
+    {
+      "name": "Miralcamp",
+      "category": "rural_special"
+    },
+    {
+      "name": "Miravet",
+      "category": "rural"
+    },
+    {
+      "name": "Molar",
+      "category": "rural"
+    },
+    {
+      "name": "Mollet de Peralada",
+      "category": "rural_special"
+    },
+    {
+      "name": "Molló",
+      "category": "rural_special"
+    },
+    {
+      "name": "Molsosa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Monistrol de Calders",
+      "category": "rural_special"
+    },
+    {
+      "name": "Mont-ral",
+      "category": "rural"
+    },
+    {
+      "name": "Mont-ras",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montagut i Oix",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montclar",
+      "category": "rural"
+    },
+    {
+      "name": "Montellà i Martinet",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montesquiu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montferrer i Castellbò",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montferri",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montgai",
+      "category": "rural"
+    },
+    {
+      "name": "Montmajor",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montmaneu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montmell",
+      "category": "rural"
+    },
+    {
+      "name": "Montoliu de Lleida",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montoliu de Segarra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montornès de Segarra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Montseny",
+      "category": "rural_special"
+    },
+    {
+      "name": "Morera de Montsant",
+      "category": "rural_special"
+    },
+    {
+      "name": "Muntanyola",
+      "category": "rural_special"
+    },
+    {
+      "name": "Mura",
+      "category": "rural_special"
+    },
+    {
+      "name": "Nalec",
+      "category": "rural"
+    },
+    {
+      "name": "Naut Aran",
+      "category": "rural_special"
+    },
+    {
+      "name": "Navata",
+      "category": "rural_special"
+    },
+    {
+      "name": "Navès",
+      "category": "rural_special"
+    },
+    {
+      "name": "Nou de Berguedà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Nou de Gaià",
+      "category": "incorporated"
+    },
+    {
+      "name": "Nulles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Odèn",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ogassa",
+      "category": "rural"
+    },
+    {
+      "name": "Oliana",
+      "category": "rural"
+    },
+    {
+      "name": "Oliola",
+      "category": "rural_special"
+    },
+    {
+      "name": "Olius",
+      "category": "rural_special"
+    },
+    {
+      "name": "Olost",
+      "category": "rural_special"
+    },
+    {
+      "name": "Oluges",
+      "category": "rural_special"
+    },
+    {
+      "name": "Olvan",
+      "category": "rural_special"
+    },
+    {
+      "name": "Omellons",
+      "category": "rural"
+    },
+    {
+      "name": "Omells de na Gaia",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ordis",
+      "category": "rural_special"
+    },
+    {
+      "name": "Organyà",
+      "category": "rural"
+    },
+    {
+      "name": "Orís",
+      "category": "rural_special"
+    },
+    {
+      "name": "Oristà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Orpí",
+      "category": "rural_special"
+    },
+    {
+      "name": "Òrrius",
+      "category": "incorporated"
+    },
+    {
+      "name": "Os de Balaguer",
+      "category": "rural"
+    },
+    {
+      "name": "Osor",
+      "category": "rural"
+    },
+    {
+      "name": "Ossó de Sió",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pacs del Penedès",
+      "category": "rural"
+    },
+    {
+      "name": "Palau de Santa Eulàlia",
+      "category": "rural"
+    },
+    {
+      "name": "Palau-sator",
+      "category": "rural_special"
+    },
+    {
+      "name": "Palau-saverdera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Palma d’Ebre",
+      "category": "rural_special"
+    },
+    {
+      "name": "Palol de Revardit",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pardines",
+      "category": "rural_special"
+    },
+    {
+      "name": "Parlavà",
+      "category": "rural"
+    },
+    {
+      "name": "Passanant i Belltall",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pau",
+      "category": "rural_special"
+    },
+    {
+      "name": "Paüls",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pedret i Marzà",
+      "category": "rural"
+    },
+    {
+      "name": "Penelles",
+      "category": "rural"
+    },
+    {
+      "name": "Pera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Perafita",
+      "category": "rural"
+    },
+    {
+      "name": "Perafort",
+      "category": "incorporated"
+    },
+    {
+      "name": "Peralada",
+      "category": "rural"
+    },
+    {
+      "name": "Peramola",
+      "category": "rural_special"
+    },
+    {
+      "name": "Perelló",
+      "category": "rural"
+    },
+    {
+      "name": "Piles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pinell de Brai",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pinell de Solsonès",
+      "category": "rural"
+    },
+    {
+      "name": "Pinós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pira",
+      "category": "rural"
+    },
+    {
+      "name": "Pla de Santa Maria",
+      "category": "rural"
+    },
+    {
+      "name": "Pla del Penedès",
+      "category": "rural"
+    },
+    {
+      "name": "Planes d’Hostoles",
+      "category": "rural"
+    },
+    {
+      "name": "Planoles",
+      "category": "rural"
+    },
+    {
+      "name": "Plans de Sió",
+      "category": "rural_special"
+    },
+    {
+      "name": "Poal",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pobla de Cérvoles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pobla de Lillet",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pobla de Massaluca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Poboleda",
+      "category": "rural"
+    },
+    {
+      "name": "Pont d’Armentera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pont de Bar",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pont de Molins",
+      "category": "rural"
+    },
+    {
+      "name": "Pont de Suert",
+      "category": "rural"
+    },
+    {
+      "name": "Pontils",
+      "category": "rural"
+    },
+    {
+      "name": "Pontons",
+      "category": "rural"
+    },
+    {
+      "name": "Pontós",
+      "category": "rural"
+    },
+    {
+      "name": "Ponts",
+      "category": "rural"
+    },
+    {
+      "name": "Porrera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Port de la Selva",
+      "category": "rural_special"
+    },
+    {
+      "name": "Portbou",
+      "category": "rural_special"
+    },
+    {
+      "name": "Portella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pradell de la Teixeta",
+      "category": "rural"
+    },
+    {
+      "name": "Prades",
+      "category": "rural"
+    },
+    {
+      "name": "Prat de Comte",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pratdip",
+      "category": "rural"
+    },
+    {
+      "name": "Prats de Rei",
+      "category": "rural_special"
+    },
+    {
+      "name": "Prats i Sansor",
+      "category": "rural_special"
+    },
+    {
+      "name": "Preixana",
+      "category": "rural"
+    },
+    {
+      "name": "Preixens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Preses",
+      "category": "rural_special"
+    },
+    {
+      "name": "Prullans",
+      "category": "rural_special"
+    },
+    {
+      "name": "Puigdàlber",
+      "category": "rural"
+    },
+    {
+      "name": "Puiggròs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Puigpelat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Puigverd d’Agramunt",
+      "category": "rural"
+    },
+    {
+      "name": "Puigverd de Lleida",
+      "category": "rural_special"
+    },
+    {
+      "name": "Pujalt",
+      "category": "rural_special"
+    },
+    {
+      "name": "Quar",
+      "category": "rural_special"
+    },
+    {
+      "name": "Queralbs",
+      "category": "rural"
+    },
+    {
+      "name": "Querol",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rabós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rajadell",
+      "category": "rural"
+    },
+    {
+      "name": "Rasquera",
+      "category": "rural"
+    },
+    {
+      "name": "Regencós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rellinars",
+      "category": "rural_special"
+    },
+    {
+      "name": "Renau",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rialp",
+      "category": "rural_special"
+    },
+    {
+      "name": "Riba",
+      "category": "rural"
+    },
+    {
+      "name": "Riba-roja d’Ebre",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ribera d’Ondara",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ribera d’Urgellet",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ribes de Freser",
+      "category": "rural"
+    },
+    {
+      "name": "Riera de Gaià",
+      "category": "incorporated"
+    },
+    {
+      "name": "Riner",
+      "category": "rural_special"
+    },
+    {
+      "name": "Riu de Cerdanya",
+      "category": "rural_special"
+    },
+    {
+      "name": "Riudaura",
+      "category": "rural_special"
+    },
+    {
+      "name": "Riudecanyes",
+      "category": "rural"
+    },
+    {
+      "name": "Riudecols",
+      "category": "rural"
+    },
+    {
+      "name": "Riumors",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rocafort de Queralt",
+      "category": "rural"
+    },
+    {
+      "name": "Rodonyà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rourell",
+      "category": "rural"
+    },
+    {
+      "name": "Rubió",
+      "category": "rural_special"
+    },
+    {
+      "name": "Rupià",
+      "category": "rural"
+    },
+    {
+      "name": "Rupit i Pruit",
+      "category": "rural"
+    },
+    {
+      "name": "Sagàs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Salàs de Pallars",
+      "category": "rural_special"
+    },
+    {
+      "name": "Saldes",
+      "category": "rural"
+    },
+    {
+      "name": "Sales de Llierca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Salomó",
+      "category": "rural"
+    },
+    {
+      "name": "Sanaüja",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Agustí de Lluçanès",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Andreu Salou",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Aniol de Finestres",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Bartomeu del Grau",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Boi de Lluçanès",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Climent Sescebes",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Cugat Sesgarrigues",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Esteve de la Sarga",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Feliu de Buixalleu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Feliu de Pallerols",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Feliu Sasserra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Ferriol",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Guim de Freixenet",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Guim de la Plana",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Iscle de Vallalta",
+      "category": "incorporated"
+    },
+    {
+      "name": "Sant Jaume de Frontanyà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Jaume de Llierca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Joan de Mollet",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Jordi Desvalls",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Julià de Cerdanyola",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Julià del Llor i Bonmatí",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Llorenç de la Muga",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Llorenç de Morunys",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Martí d’Albars",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Martí de Centelles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Martí de Llémena",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Martí de Riucorb",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Martí de Tous",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Martí Sesgueioles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Martí Vell",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Mateu de Bages",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Miquel de Campmajor",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Miquel de Fluvià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Mori",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Pau de Segúries",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sant Pere Sallavinera",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Quirze Safaja",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Ramon",
+      "category": "rural"
+    },
+    {
+      "name": "Sant Sadurní d’Osormort",
+      "category": "rural"
+    },
+    {
+      "name": "Santa Cecília de Voltregà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Coloma de Queralt",
+      "category": "rural"
+    },
+    {
+      "name": "Santa Eulàlia de Riuprimer",
+      "category": "rural"
+    },
+    {
+      "name": "Santa Fe del Penedès",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Llogaia d’Àlguema",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Maria d’Oló",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Maria de Besora",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Maria de Martorelles",
+      "category": "incorporated"
+    },
+    {
+      "name": "Santa Maria de Merlès",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Maria de Miralles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Santa Pau",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sarral",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sarroca de Bellera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sarroca de Lleida",
+      "category": "rural_special"
+    },
+    {
+      "name": "Saus, Camallera i Llampaies",
+      "category": "rural"
+    },
+    {
+      "name": "Savallà del Comtat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Secuita",
+      "category": "incorporated"
+    },
+    {
+      "name": "Selva de Mar",
+      "category": "rural"
+    },
+    {
+      "name": "Senan",
+      "category": "rural_special"
+    },
+    {
+      "name": "Senterada",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sentiu de Sió",
+      "category": "rural"
+    },
+    {
+      "name": "Serinyà",
+      "category": "rural"
+    },
+    {
+      "name": "Seròs",
+      "category": "rural"
+    },
+    {
+      "name": "Serra de Daró",
+      "category": "rural"
+    },
+    {
+      "name": "Setcases",
+      "category": "rural"
+    },
+    {
+      "name": "Sidamon",
+      "category": "rural_special"
+    },
+    {
+      "name": "Siurana",
+      "category": "rural"
+    },
+    {
+      "name": "Sobremunt",
+      "category": "rural"
+    },
+    {
+      "name": "Soleràs",
+      "category": "rural"
+    },
+    {
+      "name": "Solivella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sora",
+      "category": "rural_special"
+    },
+    {
+      "name": "Soriguera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Sort",
+      "category": "rural"
+    },
+    {
+      "name": "Soses",
+      "category": "rural"
+    },
+    {
+      "name": "Sudanell",
+      "category": "rural"
+    },
+    {
+      "name": "Sunyer",
+      "category": "rural_special"
+    },
+    {
+      "name": "Susqueda",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tagamanent",
+      "category": "rural"
+    },
+    {
+      "name": "Talamanca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Talarn",
+      "category": "rural_special"
+    },
+    {
+      "name": "Talavera",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tallada d’Empordà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tarrés",
+      "category": "rural"
+    },
+    {
+      "name": "Tarroja de Segarra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tavèrnoles",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tavertet",
+      "category": "rural"
+    },
+    {
+      "name": "Térmens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Terrades",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tírvia",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tiurana",
+      "category": "rural"
+    },
+    {
+      "name": "Tivenys",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tivissa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torms",
+      "category": "rural"
+    },
+    {
+      "name": "Tornabous",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torre de Cabdella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torre de Fontaubella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torre de l’Espanyol",
+      "category": "rural"
+    },
+    {
+      "name": "Torre-serona",
+      "category": "rural"
+    },
+    {
+      "name": "Torrebesses",
+      "category": "rural"
+    },
+    {
+      "name": "Torrefeta i Florejacs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torregrossa",
+      "category": "rural"
+    },
+    {
+      "name": "Torrelameu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torrelavit",
+      "category": "rural"
+    },
+    {
+      "name": "Torrent",
+      "category": "rural"
+    },
+    {
+      "name": "Torroella de Fluvià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Torroja del Priorat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tortellà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Toses",
+      "category": "rural_special"
+    },
+    {
+      "name": "Tremp",
+      "category": "assimilated"
+    },
+    {
+      "name": "Ullà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ullastret",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ulldemolins",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ultramort",
+      "category": "rural_special"
+    },
+    {
+      "name": "Urús",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vajol",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vall de Bianya",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vall de Boí",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vall de Cardós",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vall-llobrega",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vallbona d’Anoia",
+      "category": "rural"
+    },
+    {
+      "name": "Vallbona de les Monges",
+      "category": "rural"
+    },
+    {
+      "name": "Vallcebre",
+      "category": "rural"
+    },
+    {
+      "name": "Vallclara",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vallfogona de Balaguer",
+      "category": "rural"
+    },
+    {
+      "name": "Vallfogona de Ripollès",
+      "category": "rural"
+    },
+    {
+      "name": "Vallfogona de Riucorb",
+      "category": "rural"
+    },
+    {
+      "name": "Vallmoll",
+      "category": "rural"
+    },
+    {
+      "name": "Valls d’Aguilar",
+      "category": "rural_special"
+    },
+    {
+      "name": "Valls de Valira",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vansa i Fórnols",
+      "category": "rural_special"
+    },
+    {
+      "name": "Veciana",
+      "category": "rural_special"
+    },
+    {
+      "name": "Ventalló",
+      "category": "rural_special"
+    },
+    {
+      "name": "Verdú",
+      "category": "rural"
+    },
+    {
+      "name": "Verges",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vespella de Gaià",
+      "category": "rural"
+    },
+    {
+      "name": "Vidrà",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vila-rodona",
+      "category": "rural"
+    },
+    {
+      "name": "Vila-sacra",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vila-sana",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilabella",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilabertran",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilada",
+      "category": "rural_special"
+    },
+    {
+      "name": "Viladamat",
+      "category": "rural_special"
+    },
+    {
+      "name": "Viladasens",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilademuls",
+      "category": "rural_special"
+    },
+    {
+      "name": "Viladrau",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilagrassa",
+      "category": "rural"
+    },
+    {
+      "name": "Vilajuïga",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilalba dels Arcs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilalba Sasserra",
+      "category": "incorporated"
+    },
+    {
+      "name": "Vilaller",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilallonga de Ter",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilamacolum",
+      "category": "rural"
+    },
+    {
+      "name": "Vilamalla",
+      "category": "rural"
+    },
+    {
+      "name": "Vilamaniscle",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilamòs",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanant",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova d’Escornalbou",
+      "category": "rural"
+    },
+    {
+      "name": "Vilanova de Bellpuig",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova de l’Aguda",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova de la Barca",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova de Meià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova de Prades",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilanova de Sau",
+      "category": "rural"
+    },
+    {
+      "name": "Vilanova de Segrià",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilaplana",
+      "category": "rural"
+    },
+    {
+      "name": "Vilaür",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilaverd",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilella Alta",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilella Baixa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilobí del Penedès",
+      "category": "rural"
+    },
+    {
+      "name": "Vilopriu",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vilosell",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vimbodí i Poblet",
+      "category": "rural"
+    },
+    {
+      "name": "Vinaixa",
+      "category": "rural_special"
+    },
+    {
+      "name": "Vinebre",
+      "category": "rural_special"
+    },
+    {
+      "name": "Viver i Serrateix",
+      "category": "rural"
+    },
+    {
+      "name": "Xerta",
+      "category": "rural_special"
+    }
+  ]
+}
