@@ -238,3 +238,13 @@ Deno.test("Edge Function: una lista opcional incompleta no bloquea el beneficio 
   });
   assertEqual(result.rate, .04, "rate familia numerosa");
 });
+
+
+Deno.test("Edge Function: la renuncia válida a la exención IVA activa el 2 % AJD incluso en perfil VPO", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: true, cylVpoNotExempt: false,
+    vatFirstDelivery: true, waiverOfVatExemption: true,
+  });
+  assertEqual(result.rate, .02, "rate AJD por renuncia");
+});
