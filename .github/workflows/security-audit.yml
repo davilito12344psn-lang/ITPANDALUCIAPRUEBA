@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# Keep each audit run independent so a later push cannot cancel it.
+concurrency:
+  group: security-audit-${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   security-audit:
     name: Static security checks
