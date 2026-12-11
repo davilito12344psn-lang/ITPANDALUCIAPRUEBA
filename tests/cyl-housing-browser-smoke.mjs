@@ -40,6 +40,17 @@ try {
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
     "La confirmación de todos los cotitulares debe mostrarse para familia numerosa");
+  assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
+    "La casilla genérica de primera vivienda debe ocultarse en Castilla y León");
+  assert.equal(await page.locator("#house-premium-all-buyers-under36").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
+    "La casilla genérica de todos menores de 36 debe sustituirse por edades individuales");
+  await profile.selectOption("under36");
+  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
+    "El tipo joven debe mostrar la primera vivienda individual por comprador");
+  await profile.selectOption("family");
+  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), true,
+    "Familia numerosa no debe exigir primera vivienda");
+
   assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), false,
     "La advertencia de catálogo rural debe mostrarse en Castilla y León");
   assert.equal(await page.locator('#house-premium-profile option[value="rural"]').evaluate(el => el.disabled), true,
@@ -53,6 +64,8 @@ try {
   await profile.selectOption("vpo");
   assert.equal(await page.locator("#house-premium-cyl-vpo-not-exempt-wrap").evaluate(el => el.hidden), false,
     "La confirmación VPO no exenta debe mostrarse solo en perfil VPO y AJD");
+  assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
+    "VPO debe mostrar la primera vivienda individual por comprador");
 
   const date = page.locator("#house-premium-date");
   const incomeYear = page.locator("#house-premium-cyl-income-year");
@@ -76,7 +89,7 @@ try {
 
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 19 assertions passed.");
+  console.log("Castilla y León browser smoke: 24 assertions passed.");
 } finally {
   await browser.close();
 }
