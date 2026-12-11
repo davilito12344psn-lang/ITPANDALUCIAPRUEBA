@@ -147,7 +147,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 
 ### Pendiente crítico
 
-La lista PRE/415/2026 tiene 590 entradas y la ampliación PRE/3375/2026 incorpora municipios adicionales al régimen especial. No se activa la aplicación automática TMR/TEA/TRR/TRA hasta disponer de una tabla completa, normalizada y versionada por fechas, incluidos los núcleos agregados de Artesa de Segre y Tremp y la lista anterior aplicable a devengos 20.08.2025–23.02.2026. No se infiere la tarifa MRAE a partir de la mera pertenencia al régimen especial.
+La aplicación TMR/TEA/TRR/TRA en Premium consulta el conjunto oficial Dades Obertes Catalunya (7gqm-722r) para la clasificación vigente desde el 24.02.2026 y usa el catálogo histórico versionado de 608 registros para devengos anteriores. El motor exige validación de municipio y núcleo en Artesa de Segre/Tremp; si la fuente remota falla, está incompleta o presenta categorías desconocidas, bloquea el beneficio y no lo estima. La ampliación PRE/3375/2026 se limita a su fecha de efectos (29.09.2026) y no convierte por sí sola a sus municipios en MRAE.
 
 
 ### Desglose de los umbrales de gran tenedor
@@ -155,3 +155,15 @@ La lista PRE/415/2026 tiene 590 entradas y la ampliación PRE/3375/2026 incorpor
 Se precisa la captura separada de los tres umbrales de la ATC: (1) más de diez inmuebles urbanos residenciales en propiedad plena o nuda al 100 %, excluida la vivienda habitual propia; (2) más de 1.500 m² de superficie residencial construida computable, ponderada por titularidad y excluidos elementos comunes, garajes y trasteros; (3) cinco o más viviendas equivalentes en municipios de mercado residencial tensionado, sumando porcentajes de cotitularidad aunque estén en distintas zonas tensionadas para devengos desde 14.07.2026. No se debe mezclar el contador entero del primer umbral con los porcentajes del tercero.
 
 Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propiedad y cómputo, y Ley 11/2026 / Resolución DGTJ 5/2026.
+
+
+## Segunda tanda de continuidad (11.12.2026)
+
+- Se ha endurecido la consulta del catálogo rural vigente: se rechazan registros sin municipio, sin clasificación, duplicados tras normalización o con categorías que no contengan una clasificación rural reconocible. También se valida expresamente la categoría del municipio seleccionado antes de asignar 3 % o 4 %.
+- Se conserva el comportamiento fail-closed: si la API oficial no responde, entrega menos de 590 registros o no puede verificarse el municipio, no se concede el tipo rural.
+- Desplegada la Edge Function `premium-itp-housing-calculate` en Supabase de producción, versión 244, con `verify_jwt=true`.
+- Añadida la workflow de GitHub Actions `.github/workflows/catalonia-housing-validation.yml`, que ejecuta `deno check` del motor y pruebas de regresión regionales/Cataluña en cada cambio relevante.
+- Añadida una prueba estática para impedir que categorías vacías, desconocidas o duplicadas se interpreten como municipio rural.
+- Commit del motor: `5439385ebf94b485fe32146b0107cbb81dc274bc`. Commit de pruebas: `a6cb3ea7fea9fe27e19463a7524c6d409118b9a6`. Commit de workflow: `b80f52f74be575a75bb9a0ce8293728b14947914`.
+- En el momento de esta actualización, la ejecución automática de validación está en curso; no se declara superada hasta recibir su resultado.
+- No se modifica todavía el porcentaje global: permanece el último porcentaje acreditado del 65 %. El objetivo operativo sigue siendo 95 %. Pendiente de cerrar el contraste documental íntegro de los anexos PRE/415/2026 y PRE/3375/2026, pruebas automatizadas integradas y revisión de casos personales/TEH con varios adquirentes.
