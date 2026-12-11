@@ -19,6 +19,15 @@ Deno.serve(async(req:Request)=>{
  const service=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await service.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario puede revisar compras de módulos."},403);
+ const {data:ownSuspensions,error:ownSuspensionError}=await service.from("admin_user_suspensions")
+  .select("suspension_type,starts_at,ends_at").eq("user_id",user.id).is("lifted_at",null);
+ if(ownSuspensionError)return reply({error:"No se pudo verificar el estado de la cuenta propietaria."},503);
+ const now=Date.now();
+ const suspended=(ownSuspensions??[]).some(s=>
+  (!s.starts_at||new Date(s.starts_at).getTime()<=now) &&
+  (s.suspension_type==="permanent"||(s.ends_at&&new Date(s.ends_at).getTime()>now))
+ );
+ if(suspended)return reply({error:"La cuenta propietaria está suspendida y no puede revisar compras."},403);
  let input:Record<string,unknown>;try{input=await readJson(req);}catch(_){return reply({error:"Solicitud no válida."},400);}
  if(input.action==="list"){
   const {data,error}=await service.schema("private").from("module_purchase_requests").select("id,user_id,module_key,amount_cents,currency,status,payment_method,payment_reference,created_at,paid_at,verified_by,reviewed_at,review_note").order("created_at",{ascending:false}).limit(200);
