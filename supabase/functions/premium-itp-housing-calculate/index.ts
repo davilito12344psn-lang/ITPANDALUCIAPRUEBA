@@ -352,7 +352,7 @@ case "castilla-leon": {
     if(!cylPriorHomeSold||!validIsoDate(sale)||sale<date||!maxSale||sale>maxSale)priorSaleOk=false;
   }
   const commonOk=use==="habitual"&&residenceCommitment;
-  if(profile==="under36"||profile==="vpo"){
+  if(profile==="under36"){
     if(!cylBuyerAgesValid)throw new Error("Castilla y León: introduce la edad de cada adquirente, separada por comas, para verificar individualmente el requisito de menores de 36 años.");
   }
   const allFirstHome=firstHome===true;
