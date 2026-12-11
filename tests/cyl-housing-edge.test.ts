@@ -207,7 +207,7 @@ Deno.test("Edge Function: AJD no habitual no exige elegibilidad personal de coti
 Deno.test("Edge Function: perfil familiar sin título acreditado no bloquea el tipo general", () => {
   const result = calc({
     ...common, profile: "family", cylFamilyTitle: false,
-    cylAllBuyersEligible: false,
+    cylAllBuyersEligible: false, cylBuyerAges: "40", cylBuyerFirstHome: "no",
   });
   assertEqual(result.rate, .08, "rate general");
 });
