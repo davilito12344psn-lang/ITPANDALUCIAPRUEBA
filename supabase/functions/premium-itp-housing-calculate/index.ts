@@ -32,7 +32,7 @@ export function calc(x:Record<string,unknown>){
  const cylAllBuyersUnder36Actual=cylBuyerAgesValid&&cylBuyerAges.every(v=>v<36);
  const cylBuyerFirstHomeRaw=typeof x.cylBuyerFirstHome==="string"&&x.cylBuyerFirstHome.trim()?x.cylBuyerFirstHome.split(",").map(v=>v.trim().toLowerCase()):[];
  const cylBuyerFirstHomeValues=cylBuyerFirstHomeRaw.map(v=>["si","sí","s","yes","true","1"].includes(v)?true:["no","n","false","0"].includes(v)?false:null);
- const cylBuyerFirstHomeValid=cylBuyerFirstHomeValues.length===0||cylBuyerFirstHomeValues.length===cylBuyerAges.length&&cylBuyerFirstHomeValues.every(v=>typeof v==="boolean");
+ const cylBuyerFirstHomeValid=(cylBuyerAges.length===1&&cylBuyerFirstHomeValues.length===0)||(cylBuyerFirstHomeValues.length===cylBuyerAges.length&&cylBuyerFirstHomeValues.every(v=>typeof v==="boolean"));
  const cylBuyers=cylBuyerAges.map((buyerAge,index)=>({age:buyerAge,firstHome:cylBuyerFirstHomeValues.length?cylBuyerFirstHomeValues[index]:firstHome}));
  const cylPriorHomeSoldWithinOneYear=cylPriorHomeSold&&validIsoDate(date)&&validIsoDate(cylPriorHomeSaleDate)&&cylPriorHomeSaleDate>=date&&cylPriorHomeSaleDate<=shiftIsoYear(date,1);
  const inputBase=x.base;
