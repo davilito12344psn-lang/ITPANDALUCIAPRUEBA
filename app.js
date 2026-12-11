@@ -678,6 +678,196 @@ async function renderPlanRequests(profile) {
   await load();
 }
 
+async function renderOwnerSiteControl(profile) {
+  const panel = document.getElementById("owner-site-control");
+  if (!panel) return;
+  if (profile?.rango !== "propietario") { panel.hidden = true; return; }
+  panel.hidden = false;
+
+  const ids = (id) => document.getElementById(id);
+  const changesStatus = ids("owner-changes-status");
+  const usersStatus = ids("owner-users-status");
+  const visitorsStatus = ids("owner-visitors-status");
+  const changesList = ids("owner-website-changes");
+  const activityList = ids("owner-site-activity");
+  const usersList = ids("owner-registered-users");
+  const visitorsMetrics = ids("owner-visitors-metrics");
+  const visitorsDays = ids("owner-visitors-days");
+  const moreUsers = ids("owner-users-more");
+
+  if (verifiedAccess?.admin !== true) {
+    const message = "Solo el propietario puede consultar estos datos. Activa y completa la verificación MFA para continuar.";
+    if (changesStatus) changesStatus.textContent = message;
+    if (usersStatus) usersStatus.textContent = message;
+    if (visitorsStatus) visitorsStatus.textContent = message;
+    return;
+  }
+
+  const dateLabel = (value) => value ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) : "Sin datos";
+  const request = async (action, payload = {}) => {
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/owner-dashboard`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify({ action, ...payload }),
+      cache: "no-store",
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "No se pudo consultar el panel del propietario.");
+    return result;
+  };
+  const makeItem = (titleText, detailText, metaText, url) => {
+    const card = document.createElement("article");
+    card.className = "notice-item";
+    const title = document.createElement("h3");
+    title.textContent = titleText || "Actividad";
+    const detail = document.createElement("p");
+    detail.textContent = detailText || "";
+    const meta = document.createElement("small");
+    meta.textContent = metaText || "";
+    card.append(title, detail, meta);
+    if (url) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ver publicación en GitHub";
+      card.append(link);
+    }
+    return card;
+  };
+
+  let usersPage = 1;
+  let usersNextPage = null;
+  let usersLoaded = false;
+  const loadChanges = async () => {
+    if (changesStatus) changesStatus.textContent = "Consultando historial de publicaciones y actividad…";
+    if (changesList) changesList.replaceChildren();
+    if (activityList) activityList.replaceChildren();
+    try {
+      const result = await request("website_changes", { limit: 30 });
+      const commits = result.commits || [];
+      if (changesList) {
+        if (!commits.length) changesList.textContent = result.github_warning || "No hay publicaciones disponibles.";
+        commits.forEach((item) => changesList.append(makeItem(item.message, "Autor: " + (item.author || "No indicado") + " · Commit " + (item.sha || ""), dateLabel(item.date), item.url)));
+      }
+      const events = result.activity || [];
+      if (activityList) {
+        if (!events.length) activityList.textContent = "Todavía no hay actividad de usuario registrada.";
+        events.forEach((item) => {
+          const label = item.action_label || ({ page_view: "Visualización de página", logout: "Cierre de sesión", navigation: "Navegación" }[item.event_type] || item.event_type || "Actividad");
+          const detail = [item.page_path, item.target_path ? "Destino: " + item.target_path : ""].filter(Boolean).join(" · ");
+          activityList.append(makeItem(label, detail, dateLabel(item.created_at)));
+        });
+      }
+      if (changesStatus) changesStatus.textContent = commits.length + " cambios publicados consultados · " + events.length + " eventos recientes registrados.";
+      if (result.github_warning && changesStatus) changesStatus.textContent += " " + result.github_warning;
+    } catch (error) {
+      if (changesStatus) changesStatus.textContent = error.message || "No se pudo cargar el historial.";
+    }
+  };
+
+  const appendUsers = (rows, clear) => {
+    if (!usersList) return;
+    if (clear) usersList.replaceChildren();
+    if (!rows.length && clear) usersList.textContent = "No hay usuarios registrados.";
+    rows.forEach((user) => {
+      const detail = "Rango: " + (user.rank || "Usuario") + " · Plan: " + (user.plan || "Gratuito");
+      const meta = "Registro: " + dateLabel(user.created_at) + " · Último acceso: " + dateLabel(user.last_sign_in_at);
+      usersList.append(makeItem(user.email || "Correo no disponible", detail, meta));
+    });
+  };
+  const loadUsers = async (reset = true) => {
+    if (reset) { usersPage = 1; usersNextPage = null; usersLoaded = false; }
+    if (usersStatus) usersStatus.textContent = "Consultando usuarios registrados y últimos accesos…";
+    if (moreUsers) moreUsers.disabled = true;
+    try {
+      const result = await request("users", { page: usersPage, perPage: 100 });
+      const rows = result.users || [];
+      appendUsers(rows, reset);
+      usersNextPage = result.next_page || null;
+      usersLoaded = true;
+      if (usersStatus) usersStatus.textContent = "Mostrando " + (usersList?.querySelectorAll(".notice-item").length || rows.length) + " cuentas. La fecha de registro y el último inicio de sesión proceden del sistema de autenticación.";
+      if (moreUsers) moreUsers.hidden = !usersNextPage;
+    } catch (error) {
+      if (usersStatus) usersStatus.textContent = error.message || "No se pudo cargar la lista de usuarios.";
+    } finally {
+      if (moreUsers) moreUsers.disabled = false;
+    }
+  };
+
+  const loadVisitors = async () => {
+    if (visitorsStatus) visitorsStatus.textContent = "Calculando visitantes y visitas registradas…";
+    if (visitorsMetrics) visitorsMetrics.replaceChildren();
+    if (visitorsDays) visitorsDays.replaceChildren();
+    try {
+      const result = await request("overview");
+      const metrics = [
+        ["Visitantes únicos detectados · histórico", result.unique_visitors_total ?? 0, "Desde que se activó la medición"],
+        ["Visitantes únicos · últimos 30 días", result.unique_visitors_30d ?? 0, "Navegadores/sesiones seudónimos"],
+        ["Visitantes únicos · hoy", result.visitors_today ?? 0, "Fecha local de Madrid"],
+        ["Visitas registradas · últimos 30 días", result.visit_sessions_30d ?? 0, "Una visita por identificador y día"],
+      ];
+      metrics.forEach(([label, value, note]) => {
+        const card = document.createElement("article");
+        card.className = "account-stat";
+        const name = document.createElement("span"); name.textContent = label;
+        const number = document.createElement("strong"); number.textContent = Number(value).toLocaleString("es-ES");
+        const small = document.createElement("small"); small.textContent = note;
+        card.append(name, number, small);
+        visitorsMetrics?.append(card);
+      });
+      (result.visitor_series || []).slice(-30).reverse().forEach((day) => {
+        visitorsDays?.append(makeItem(new Date(day.date + "T12:00:00").toLocaleDateString("es-ES", { dateStyle: "medium" }), Number(day.visitors || 0) + " visitantes detectados", "Conteo diario por identificador de sesión"));
+      });
+      if (visitorsStatus) visitorsStatus.textContent = "Estadísticas actualizadas. Los datos son aproximaciones de navegación, no una identificación personal.";
+    } catch (error) {
+      if (visitorsStatus) visitorsStatus.textContent = error.message || "No se pudieron cargar las visitas.";
+    }
+  };
+
+  const changesDropdown = ids("owner-changes-dropdown");
+  const usersDropdown = ids("owner-users-dropdown");
+  const visitorsDropdown = ids("owner-visitors-dropdown");
+  if (changesDropdown && !changesDropdown.dataset.bound) {
+    changesDropdown.dataset.bound = "true";
+    changesDropdown.addEventListener("toggle", () => { if (changesDropdown.open) void loadChanges(); });
+  }
+  if (usersDropdown && !usersDropdown.dataset.bound) {
+    usersDropdown.dataset.bound = "true";
+    usersDropdown.addEventListener("toggle", () => { if (usersDropdown.open && !usersLoaded) void loadUsers(); });
+  }
+  if (visitorsDropdown && !visitorsDropdown.dataset.bound) {
+    visitorsDropdown.dataset.bound = "true";
+    visitorsDropdown.addEventListener("toggle", () => { if (visitorsDropdown.open) void loadVisitors(); });
+  }
+  if (ids("owner-changes-refresh") && !ids("owner-changes-refresh").dataset.bound) {
+    ids("owner-changes-refresh").dataset.bound = "true";
+    ids("owner-changes-refresh").addEventListener("click", loadChanges);
+  }
+  if (ids("owner-users-refresh") && !ids("owner-users-refresh").dataset.bound) {
+    ids("owner-users-refresh").dataset.bound = "true";
+    ids("owner-users-refresh").addEventListener("click", () => loadUsers(true));
+  }
+  if (ids("owner-visitors-refresh") && !ids("owner-visitors-refresh").dataset.bound) {
+    ids("owner-visitors-refresh").dataset.bound = "true";
+    ids("owner-visitors-refresh").addEventListener("click", loadVisitors);
+  }
+  if (moreUsers && !moreUsers.dataset.bound) {
+    moreUsers.dataset.bound = "true";
+    moreUsers.addEventListener("click", async () => {
+      if (!usersNextPage) return;
+      usersPage = usersNextPage;
+      await loadUsers(false);
+    });
+  }
+  if (changesDropdown?.open) await loadChanges();
+  if (usersDropdown?.open) await loadUsers();
+  if (visitorsDropdown?.open) await loadVisitors();
+}
+
 async function renderOwnerMemberManagement(profile) {
   const panel = document.getElementById("owner-member-management");
   if (!panel) return;
@@ -853,6 +1043,7 @@ async function initAuth() {
       }
     }
     await renderOwnerMemberManagement(currentProfile);
+    await renderOwnerSiteControl(currentProfile);
     await renderClientWorkspace(currentProfile);
     supabaseClient.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
@@ -860,7 +1051,7 @@ async function initAuth() {
         const passwordInput = document.querySelector('#auth-form input[name="password"]');
         passwordInput?.focus();
       }
-      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderOwnerMemberManagement(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
+      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderOwnerMemberManagement(currentProfile); await renderOwnerSiteControl(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
     console.error("No se pudo iniciar la sesión:", error);
