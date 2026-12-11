@@ -19,21 +19,57 @@ function parseRows(text) {
     ["Incorporat", "incorporated"],
     ["Rural", "rural"],
   ];
-  const rows = [];
-  const skippedCandidates = [];
+  const candidates = [];
   for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
+    const line = rawLine.trim().replace(/\s+\d+$/, "");
     if (!line) continue;
     const match = categories.find(([suffix]) => line.endsWith(suffix));
     if (!match) continue;
     const [suffix, category] = match;
     const columns = line.slice(0, -suffix.length).trim().split(/\s{2,}/).filter(Boolean);
-    if (columns.length < 3) { skippedCandidates.push(line); continue; }
-    const municipality = columns.slice(0, -2).join(" ").trim();
-    const comarca = columns.at(-2).trim();
-    const vegueria = columns.at(-1).trim();
-    if (!municipality || !comarca || !vegueria) continue;
-    rows.push({ name: municipality, comarca, vegueria, category });
+    candidates.push({ line, category, columns });
+  }
+
+  const rows = [];
+  const pending = [];
+  for (const candidate of candidates) {
+    const { columns, category } = candidate;
+    if (columns.length >= 3) {
+      rows.push({
+        name: columns.slice(0, -2).join(" ").trim(),
+        comarca: columns.at(-2).trim(),
+        vegueria: columns.at(-1).trim(),
+        category,
+      });
+    } else {
+      pending.push(candidate);
+    }
+  }
+
+  const comarcas = [...new Set(rows.map((row) => row.comarca))].sort((a, b) => b.length - a.length);
+  const vegueries = [...new Set(rows.map((row) => row.vegueria))].sort((a, b) => b.length - a.length);
+  const skippedCandidates = [];
+  for (const candidate of pending) {
+    const combined = candidate.columns.join(" ").trim();
+    let vegueria = candidate.columns.length >= 2 ? candidate.columns.at(-1) : "";
+    let municipalityAndComarca = candidate.columns.length >= 2
+      ? candidate.columns.slice(0, -1).join(" ").trim()
+      : combined;
+    if (!vegueria) {
+      vegueria = vegueries.find((name) => municipalityAndComarca.endsWith(" " + name)) ?? "";
+      if (vegueria) municipalityAndComarca = municipalityAndComarca.slice(0, -vegueria.length).trim();
+    }
+    const comarca = comarcas.find((name) => municipalityAndComarca.endsWith(" " + name)) ?? "";
+    if (!vegueria || !comarca) {
+      skippedCandidates.push(candidate.line);
+      continue;
+    }
+    const municipality = municipalityAndComarca.slice(0, -comarca.length).trim();
+    if (!municipality) {
+      skippedCandidates.push(candidate.line);
+      continue;
+    }
+    rows.push({ name: municipality, comarca, vegueria, category: candidate.category });
   }
   return { rows, skippedCandidates };
 }
