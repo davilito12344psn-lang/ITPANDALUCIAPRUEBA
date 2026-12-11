@@ -226,6 +226,12 @@ const ownerDashboard = read("supabase/functions/owner-dashboard/index.ts");
 if (!ownerDashboard.includes('action === "security_incidents"') || !ownerDashboard.includes('admin.rpc("list_security_incidents"') || !ownerDashboard.includes('action === "official_tax_events"') || !ownerDashboard.includes('admin.rpc("list_official_tax_page_events"')) {
   fail("owner-dashboard: MFA-protected incident register action missing");
 }
+if (!ownerDashboard.includes('action === "website_changes"') || !ownerDashboard.includes('site_activity_events') || !ownerDashboard.includes('api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/commits')) {
+  fail("owner-dashboard: owner-only website change history missing");
+}
+if (!ownerDashboard.includes('unique_visitors_total') || !ownerDashboard.includes('unique_visitors_30d') || !ownerDashboard.includes('site_visitor_sessions')) {
+  fail("owner-dashboard: owner-only visitor metrics missing");
+}
 
 
 
