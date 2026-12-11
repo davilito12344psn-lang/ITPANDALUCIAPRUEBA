@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateCylTpo2026, calculateCylAjd2026 } from "../supabase/functions/_shared/cyl-housing-rules.mjs";
+import { calculateCylTpo2026, calculateCylAjd2026, validateCylAcquisitionShape } from "../supabase/functions/_shared/cyl-housing-rules.mjs";
 const base = { accrualDate:"2026-12-11", base:250000, totalPropertyValue:250000, use:"habitual", residenceCommitment:true, incomeAfterMinimums:30000, buyers:[{age:40,firstHome:false}] };
 test("TPO general hasta 250.000 al 8 %",()=>assert.equal(calculateCylTpo2026({...base,use:"other"}).tax,20000));
 test("TPO escala supera 250.000: 8 % + 10 % exceso",()=>assert.equal(calculateCylTpo2026({...base,use:"other",base:300000,totalPropertyValue:300000}).tax,25000));
@@ -88,4 +88,21 @@ test("AJD rural no se activa con datos territoriales no verificados",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:false,source:"unverified"}});
  assert.equal(r.status,"review");
  assert.equal(r.code,"RURAL_CATALOG_UNVERIFIED");
+});
+
+test("validación de adquisición acepta participación parcial con anejo conjunto",()=>{
+ const r=validateCylAcquisitionShape({acquiredSharePercent:50,annexesStatus:"same-deed",eligibleBuyerShare:1,profile:"family"});
+ assert.equal(r.status,"valid");
+});
+test("validación de adquisición rechaza participación fuera de rango",()=>{
+ const r=validateCylAcquisitionShape({acquiredSharePercent:101,annexesStatus:"none",eligibleBuyerShare:1,profile:"none"});
+ assert.equal(r.code,"INVALID_ACQUIRED_SHARE");
+});
+test("validación de adquisición bloquea anejos sin clasificar",()=>{
+ const r=validateCylAcquisitionShape({acquiredSharePercent:100,annexesStatus:"unknown",eligibleBuyerShare:1,profile:"none"});
+ assert.equal(r.code,"ANNEXES_STATUS_REQUIRED");
+});
+test("beneficio personal no se extiende a adquirentes con porcentajes distintos",()=>{
+ const r=validateCylAcquisitionShape({acquiredSharePercent:50,annexesStatus:"none",eligibleBuyerShare:.5,profile:"family"});
+ assert.equal(r.code,"MIXED_BUYER_SHARES");
 });
