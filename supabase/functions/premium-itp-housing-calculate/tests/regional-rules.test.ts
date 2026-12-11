@@ -354,6 +354,23 @@ Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categoría
   assert(engine.includes('if(row&&!classification.includes("rural")&&!classification.includes("règim especial")&&!classification.includes("regim especial"))'), "La categoría del municipio seleccionado debe validarse antes de asignar el 3 % o 4 %.");
 });
 
+Deno.test("Cataluña vigente: régimen especial PRE/3375 aplica 4 % y MRAE mantiene 3 %", async () => {
+  const specialRegime = await calc(cataloniaHistoricalCase({
+    date: "2026-12-11",
+    municipality: "Alguaire",
+    cataloniaRuralType: "rural",
+  }));
+  assert(specialRegime.rate === 0.04 && specialRegime.tax === 4000,
+    "Alguaire, incluido en el régimen especial PRE/3375, debe aplicar 4 % y no presumirse MRAE.");
+  const ruralSpecialAttention = await calc(cataloniaHistoricalCase({
+    date: "2026-12-11",
+    municipality: "Abella de la Conca",
+    cataloniaRuralType: "special",
+  }));
+  assert(ruralSpecialAttention.rate === 0.03 && ruralSpecialAttention.tax === 3000,
+    "Un municipio MRAE de la lista vigente debe conservar el 3 %.");
+});
+
 Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
   const historical = engine.indexOf('if(date<"2026-02-24")');
   const specialRegime = engine.indexOf('if(date<"2026-09-29"&&CATALONIA_SPECIAL_REGIME_2026.has(normalized))');
