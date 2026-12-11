@@ -52,7 +52,6 @@
     "house-premium-no-other-home":["pais-vasco"],
     "house-premium-alava-note":["pais-vasco"],
     "house-premium-tax-mode-wrap":["aragon","castilla-leon"],
-    "house-premium-vat-first-delivery-wrap":["aragon","castilla-leon"],
     "house-premium-catalonia-rural-note":["cataluna"],
     "house-premium-ext-rural-note":["extremadura"],
     "house-premium-navarra-rural-note":["navarra"]
@@ -193,6 +192,11 @@
     grid.querySelectorAll(".house-field").forEach(field=>{
       const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
       if(premium&&ids.some(id=>id==="house-premium-use")){field.hidden=true;return;}
+      if(premium&&["aragon","castilla-leon"].includes(region)&&field.id==="house-premium-vat-first-delivery-wrap"){
+        const mode=$("house-premium-tax-mode")?.value||"tpo";
+        field.hidden=mode!=="ajd";
+        return;
+      }
       if(premium&&region==="castilla-leon"){
         const profile=$("house-premium-profile")?.value||"none";
         const mode=$("house-premium-tax-mode")?.value||"tpo";
