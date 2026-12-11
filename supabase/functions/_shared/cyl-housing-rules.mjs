@@ -136,7 +136,7 @@ export function calculateCylTpo2026(input) {
   }
 
   if (!incomeOk) return general;
-  if (!priorSaleOk) return fail("PRIOR_HOME_NOT_SOLD", "Para familia numerosa o discapacidad con titularidad previa de vivienda, debe acreditarse su venta dentro del plazo legal de un año.");
+  if (!priorSaleOk) return { ...general, reason: "Tipo general: no se acredita la venta de la vivienda anterior dentro del plazo de un año exigido para el tipo reducido (art. 25.3 en relación con art. 28)." };
   if (input.familyNumerosa === true && input.familyTitleVerified === true) {
     const tax = base * CYL_RULES_2026.tpoReduced;
     return { status: "calculated", modality: "TPO", base, rate: .04, tax: Math.round(tax * 100) / 100,
