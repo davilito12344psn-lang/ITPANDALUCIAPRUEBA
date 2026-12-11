@@ -347,6 +347,13 @@ Deno.test("Cataluña histórico E2E: municipios fuera de la relación histórica
 });
 
 
+Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categorías vacías, desconocidas o duplicadas", () => {
+  assert(engine.includes("const seen=new Set<string>();"), "El catálogo actual debe comprobar duplicados por municipio normalizado.");
+  assert(engine.includes("if(!name||!category||seen.has(name))"), "Los registros incompletos o duplicados deben bloquear el beneficio.");
+  assert(engine.includes('if(!category.includes("rural"))'), "Una clasificación desconocida nunca debe convertirse silenciosamente en rural del 4 %.");
+  assert(engine.includes('if(row&&!classification.includes("rural"))'), "La categoría del municipio seleccionado debe validarse antes de asignar el 3 % o 4 %.");
+});
+
 Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
   const historical = engine.indexOf('if(date<"2026-02-24")');
   const specialRegime = engine.indexOf('if(date<"2026-09-29"&&CATALONIA_SPECIAL_REGIME_2026.has(normalized))');
