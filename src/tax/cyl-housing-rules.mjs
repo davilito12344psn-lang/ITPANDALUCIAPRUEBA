@@ -150,10 +150,11 @@ export function calculateCylAjd2026(input) {
   }
   if (!incomeOk) return fail("INCOME_REQUIRED", "No se ha acreditado el límite de renta del artículo 28.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
-  const eligible = input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
+  const eligible = input.residenceCommitment === true && (
+    input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
     input.disability65 === true && input.disabilityProofVerified === true && priorSaleOk ||
     input.vpo === true && input.vpoCertificateVerified === true && allBuyersFirstHome(buyers) ||
-    allBuyersUnder36(buyers) && allBuyersFirstHome(buyers);
+    allBuyersUnder36(buyers) && allBuyersFirstHome(buyers));
   const rate = eligible ? .005 : .015;
   const tax = input.base * rate;
   return { status: "calculated", modality: "AJD", base: input.base, rate, tax: Math.round(tax * 100) / 100,
