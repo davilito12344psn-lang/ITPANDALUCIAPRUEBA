@@ -52,7 +52,7 @@ Deno.test("Edge Function: bloquea tipo rural aunque el cliente falsifique el ind
 Deno.test("Edge Function: no extiende beneficio personal a cotitulares no elegibles", () => {
   assertThrows(() => calc({
     ...common, profile: "family", firstHome: false, cylBuyerAges: "40,42",
-    cylFamilyTitle: true, cylAllBuyersEligible: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: false, cylBuyerFirstHome: "no,no",
   }), "circunstancias diferentes");
 });
 
@@ -109,7 +109,7 @@ Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y 
 
 Deno.test("Edge Function: un cotitular de 36 años impide tipo joven del 4 %", () => {
   const result = calc({
-    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36",
+    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36", cylBuyerFirstHome: "si,si",
   });
   assertEqual(result.rate, .08, "rate general");
 });
@@ -150,5 +150,12 @@ Deno.test("Edge Function: número de respuestas de primera vivienda debe coincid
   assertThrows(() => calc({
     ...common, profile: "under36", firstHome: true,
     cylBuyerAges: "32,34", cylBuyerFirstHome: "si",
+  }), "respuesta sí/no de primera vivienda por cada adquirente");
+});
+
+Deno.test("Edge Function: no presupone primera vivienda para todos los cotitulares", () => {
+  assertThrows(() => calc({
+    ...common, profile: "under36", firstHome: true,
+    cylBuyerAges: "32,34",
   }), "respuesta sí/no de primera vivienda por cada adquirente");
 });
