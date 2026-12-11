@@ -38,4 +38,4 @@ jobs:
       - name: Type-check Premium housing Edge Function
         run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
       - name: Run regional and Catalonia historical regression tests
-        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts
+        run: deno test --allow-read --allow-net=analisi.transparenciacatalunya.cat supabase/functions/premium-itp-housing-calculate/tests/regional-rules.test.ts
