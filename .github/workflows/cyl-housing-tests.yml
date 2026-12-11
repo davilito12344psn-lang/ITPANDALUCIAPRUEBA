@@ -9,6 +9,7 @@ on:
       - "scripts/build-cyl-rural-catalog-candidate.mjs"
       - "tests/cyl-housing-rules.test.mjs"
       - "tests/cyl-rural-catalog-builder.test.mjs"
+      - "tests/cyl-housing-edge.test.ts"
       - ".github/workflows/cyl-housing-tests.yml"
   push:
     branches:
@@ -28,3 +29,4 @@ jobs:
       - run: node --check calculadora-itp-viviendas-server.js
       - run: node --check scripts/build-cyl-rural-catalog-candidate.mjs
       - run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - run: deno test tests/cyl-housing-edge.test.ts
