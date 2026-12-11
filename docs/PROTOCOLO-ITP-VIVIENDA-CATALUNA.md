@@ -178,3 +178,11 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Edge Function desplegada de nuevo en Supabase: versión 245, estado ACTIVE y JWT obligatorio.
 - El catálogo vigente se comprueba ahora de forma automática contra el endpoint oficial: mínimo de 590 registros, municipios y clasificaciones no vacíos, sin duplicados normalizados, categorías rurales/régimen especial reconocidas y presencia de Artesa de Segre y Tremp.
 - Se mantiene el 65 % como último porcentaje global acreditado hasta cerrar la validación documental íntegra de anexos y los casos pendientes de varios adquirentes/TEH. La mejora de robustez y los controles automáticos no justifican inflar el porcentaje sin completar esas fases.
+
+
+### Regresión E2E de catálogo vigente (11.12.2026)
+
+- Se añadieron dos pruebas integradas contra el catálogo oficial en vivo: Alguaire (régimen especial PRE/3375/2026, 4 %) y Abella de la Conca (MRAE, 3 %).
+- El workflow de Cataluña ya autoriza únicamente el acceso de red al dominio oficial `analisi.transparenciacatalunya.cat` para estas pruebas.
+- Resultado de GitHub Actions: ejecución `48732191220`, validación del catálogo en vivo, `deno check` y pruebas de regresión completadas con `success`.
+- El motor de producción permanece en Supabase versión 245 (ACTIVE, JWT obligatorio). Las pruebas E2E confirman que el catálogo vigente no confunde el régimen especial PRE/3375 con la categoría MRAE.
