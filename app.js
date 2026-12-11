@@ -276,9 +276,11 @@ async function updateProtectedAreas() {
   const allowed = !!verifiedAccess && verifiedAccess.features?.includes("premium_calculators") === true;
   document.querySelectorAll("[data-premium-area]").forEach(area => {
     if (typeof area._premiumOriginalHTML === "undefined") area._premiumOriginalHTML = area.innerHTML;
-    const areaAllowed = area.dataset.requiredFeature
+    const singlePurchaseModule = String(area.dataset.singlePurchaseModule || "");
+    const hasSinglePurchase = !!singlePurchaseModule && verifiedAccess?.module_access?.[singlePurchaseModule] === true;
+    const areaAllowed = hasSinglePurchase || (area.dataset.requiredFeature
       ? Array.isArray(verifiedAccess?.features) && verifiedAccess.features.includes(area.dataset.requiredFeature)
-      : allowed;
+      : allowed);
     if (areaAllowed) {
       if (area._premiumLocked === true) { area.innerHTML = area._premiumOriginalHTML; window.dispatchEvent(new Event("itprf-premium-area-restored")); }
       area._premiumLocked = false;
@@ -290,10 +292,11 @@ async function updateProtectedAreas() {
         <section class="card premium-access-wall" aria-live="polite">
           <p class="eyebrow">ÁREA EXCLUSIVA</p>
           <h2>Este es el tramo avanzado de la calculadora</h2>
-          <p>Las herramientas gratuitas de esta página ofrecen una estimación inicial y funciones limitadas. Para continuar con el cálculo avanzado y el desglose Premium necesitas una cuenta Premium activa, verificada por el servidor. Consulta los planes y precios publicados. La contratación y la pasarela de pago todavía no están habilitadas.</p>
+          <p>Esta herramienta tiene dos formas de acceso: una suscripción que la incluya o la compra individual de este módulo, sin cuota recurrente. La compra individual se solicita desde el catálogo y el acceso se activa cuando el propietario verifica el pago.</p>
           <div class="service-actions">
             <button class="btn btn-primary login-open" type="button">Iniciar sesión</button>
-            <a class="btn btn-secondary" href="planes.html">Consultar planes y precios</a>
+            ${singlePurchaseModule ? `<a class="btn btn-secondary" href="planes.html?modulo=${encodeURIComponent(singlePurchaseModule)}#catalogo-modulos">Elegir compra individual · pago único ${area.dataset.singlePurchasePrice || ""}</a>` : ""}
+            <a class="btn btn-secondary" href="planes.html#planes">Ver suscripciones</a>
             <a class="btn btn-secondary" href="tarifas.html">Consultar tarifas</a>
           </div>
         </section>`;
