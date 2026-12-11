@@ -119,3 +119,20 @@ test("acepta el IRPF 2024 para devengos hasta el 30 de junio de 2026",()=>{
  const r=calculateCylTpo2026({...base,accrualDate:"2026-06-30",incomeTaxYear:2024,buyers:[{age:40,firstHome:false}]});
  assert.equal(r.status,"calculated");
 });
+
+test("límite general de renta de 31.500 € incluido",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true}],incomeAfterMinimums:31500});
+ assert.equal(r.rate,.04);
+});
+test("renta general de 31.500,01 € excluye el tipo joven",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true}],incomeAfterMinimums:31500.01});
+ assert.equal(r.rate,.08);
+});
+test("familia numerosa con un miembro adicional: límite 43.800 €",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1,incomeAfterMinimums:43800});
+ assert.equal(r.rate,.04);
+});
+test("familia numerosa con un miembro adicional supera el límite a 43.800,01 €",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:42,firstHome:false}],familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1,incomeAfterMinimums:43800.01});
+ assert.equal(r.rate,.08);
+});
