@@ -148,6 +148,7 @@ export function calculateCylAjd2026(input) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
+  if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
   if (!incomeOk) return fail("INCOME_REQUIRED", "No se ha acreditado el límite de renta del artículo 28.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
   const eligible = input.residenceCommitment === true && (
