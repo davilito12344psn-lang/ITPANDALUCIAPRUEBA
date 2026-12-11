@@ -18,3 +18,4 @@ test("devengo 2027 no usa tarifas 2026",()=>assert.equal(calculateCylTpo2026({..
 
 test("rechaza fecha imposible de 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-02-31"}).status,"review"));
 test("rechaza formato de fecha no ISO",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"11/12/2026"}).status,"review"));
+test("acepta el último día válido del ejercicio 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2026-12-31"}).status,"calculated"));
