@@ -79,7 +79,7 @@ function allBuyersVpoFirstHome(buyers) {
 }
 
 function incomeLimit(input) {
-  return input.familyNumerosa === true
+  return input.familyNumerosa === true && input.familyTitleVerified === true
     ? CYL_RULES_2026.familyIncomeBaseLimit + CYL_RULES_2026.familyIncomeIncrement * Math.max(0, Number(input.familyMembersAboveMinimum) || 0)
     : CYL_RULES_2026.generalIncomeLimit;
 }
