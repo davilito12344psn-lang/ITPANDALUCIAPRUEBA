@@ -11,8 +11,9 @@ on:
 permissions:
   contents: read
 
+# Give each run its own group so a later push cannot cancel an in-progress scan.
 concurrency:
-  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  group: codeql-${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
