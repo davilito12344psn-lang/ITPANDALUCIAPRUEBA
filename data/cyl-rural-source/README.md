@@ -1,13 +1,25 @@
-# Fuente territorial oficial — Castilla y León
+# Fuentes territoriales — Castilla y León
 
-No se incluyen aquí los ficheros binarios/CSV descargados para evitar duplicar el paquete oficial de 9,59 MB. Para generar el catálogo candidato:
+**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales, con vigencia desde el 01/01/2026:
+
+https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html
+
+El documento oficial se titula «Relación de municipios o entidades locales menores de Castilla y León excluidos» (81 kB). La relación recoge los que superan 10.000 habitantes o, cuando superan 3.000, están a menos de 30 km de la capital provincial. Para el catálogo legal, la lista de exclusiones de la Junta prevalece sobre cualquier cálculo geográfico propio: no deducir elegibilidad mediante Haversine.
+
+La Orden HAC/197/2015 establece la actualización anual de estas listas para beneficios fiscales en tributos cedidos. La Junta describe esta función y su alcance en su publicación oficial de 2024:
+
+https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_
+
+**Fuente técnica de contraste:** no se incluyen aquí los ficheros binarios/CSV del paquete CNIG/IGN de 9,59 MB. Para contrastar población, códigos municipales y entidades locales menores:
 
 1. Descarga el producto **Nomenclátor Geográfico de Municipios y Entidades de Población 2026** del CNIG/IGN:
    https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=9000004
-2. Acepta y conserva la atribución de licencia **NGMEP CC-BY 4.0 IGN**.
-3. Extrae \`MUNICIPIOS.csv\` y \`PROVINCIAS.csv\` en esta carpeta. Para incluir entidades locales menores (EATIM), extrae también \`ENTIDADES.csv\` y \`EATIMS.csv\`; el generador los cruzará con los códigos INE y dejará en revisión cualquier asociación incompleta.
+2. Conserva la atribución de licencia **NGMEP CC-BY 4.0 IGN**.
+3. Extrae `MUNICIPIOS.csv` y `PROVINCIAS.csv` en esta carpeta. Para contrastar entidades locales menores (EATIM), extrae también `ENTIDADES.csv` y `EATIMS.csv`; el generador los cruza por códigos INE y deja en revisión cualquier asociación incompleta.
 4. Desde la raíz del repositorio ejecuta:
-   \`node scripts/build-cyl-rural-catalog-candidate.mjs data/cyl-rural-source data/cyl-rural-catalog.candidate.json\`
+   `node scripts/build-cyl-rural-catalog-candidate.mjs data/cyl-rural-source data/cyl-rural-catalog.candidate.json`
+
+El resultado CNIG es **solo candidato de contraste**. Nunca sustituye la relación anual oficial de exclusiones de la Junta ni se consume automáticamente por el motor.
 
 ## Corte de población
 
@@ -17,7 +29,8 @@ El Real Decreto 1089/2026 declara las cifras a 1-1-2026 con efectos desde 31-12-
 
 ## Limitaciones deliberadas
 
-- El resultado es una lista de **candidatos**, no un catálogo jurídicamente validado.
-- La distancia se calcula mediante Haversine entre coordenadas oficiales de centroides de núcleos poblacionales. El sentido jurídico de «a menos de 30 km» (distancia geodésica, viaria u otro criterio) debe validarse antes de habilitar el tipo.
+- El resultado del generador es una lista de **candidatos**, no un catálogo jurídicamente validado.
+- La relación anual de exclusiones de la Junta es la referencia jurídica primaria. Antes de activar el 0,01 %, debe descargarse y archivarse la versión oficial vigente para la fecha de devengo y convertirse a un catálogo con trazabilidad de fuente, fecha y versión.
+- El método Haversine entre centroides del NGMEP es únicamente una comprobación técnica. No determina elegibilidad legal ni sustituye la lista oficial.
 - El generador incorpora municipios y, si están disponibles los dos CSV auxiliares, candidatos EATIM mediante cruce con entidades INE. La asociación de cada EATIM debe revisarse; los registros incompletos permanecen sin validar.
-- Todos los registros se generan con \`verified: false\`; no se consumen por el motor de cálculo.
+- Todos los registros generados se marcan con `verified: false`; no se consumen por el motor de cálculo.
