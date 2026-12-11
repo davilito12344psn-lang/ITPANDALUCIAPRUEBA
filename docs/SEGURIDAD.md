@@ -4,7 +4,7 @@
 **Repositorio:** `davilito12344psn-lang/ITPANDALUCIAPRUEBA`  
 **Backend:** Supabase
 
-Este documento distingue entre controles comprobados, avisos que requieren interpretación y tareas que dependen de permisos o configuración manual. No constituye una certificación ni una garantía de ausencia de vulnerabilidades.
+Este documento distingue entre controles comprobados, avisos que requieren interpretación y tareas que dependen de permisos o configuración manual. No constituye una certificación ni una garantía de ausencia de vulnerabilidades. El detalle de las últimas defensas está en [Seguridad de mensajes, documentos, roles y Centro de Mando](SEGURIDAD-MENSAJES-ROLES-DOCUMENTOS-CENTRO-MANDO.md).
 
 ## 1. Arquitectura y límites de confianza
 
@@ -41,16 +41,21 @@ Este documento distingue entre controles comprobados, avisos que requieren inter
 - El registro de cambios de rol tiene RLS habilitado, no concede lectura ni escritura a roles cliente y no permite UPDATE/DELETE a `service_role`. Es un registro de auditoría de solo anexado. El historial solo se consulta desde una acción del Centro de Mando protegida por MFA AAL2 y titularidad, y se muestra en el apartado privado de gestión de roles.
 - El endpoint de asignación de roles vuelve a comprobar identidad, MFA AAL2, titularidad y estado de suspensión; la comprobación de suspensión también se repite dentro de la función de base de datos.
 - El Centro de Mando se entrega únicamente a la identidad presente en `owner_registry` y requiere MFA AAL2 y cuenta no suspendida en el servidor. Ocultar el panel en HTML/JavaScript no se considera un control de seguridad.
+- La mensajería usa permisos SQL por columnas: los clientes no pueden fijar IDs, fechas, estados ni asignaciones al insertar mensajes; en mensajes privados solo pueden actualizar el indicador de lectura.
+- El trigger `prevent_profile_role_escalation` bloquea cambios de `es_admin`, `rango` y `nivel` desde sesiones cliente salvo propietario con AAL2; además, `role_permissions` no concede acceso directo a `anon` ni `authenticated`.
+- Las comprobaciones generales de servicios y planes deniegan cuentas suspendidas, incluso si conservan un plan activo.
+- El Centro de Mando mantiene acceso exclusivo del propietario con MFA AAL2. Se concedieron a `service_role` únicamente permisos SELECT por columnas concretas para las tablas que el panel necesita leer; no se concedió SELECT de tabla completa ni permisos de escritura.
+- El panel de administración no puede enumerar al CREADOR ni otras cuentas administrativas, solo consulta sus propios eventos de auditoría y no puede restaurar documentos ni suspender/reactivar otros administradores.
+- Los flujos de compras de módulos y solicitudes de planes vuelven a comprobar la suspensión del propietario antes de operar.
 
 ## 4. Avisos actuales que no deben confundirse con una vulnerabilidad confirmada
 
-### Siete funciones públicas SECURITY DEFINER
+### Seis funciones públicas SECURITY DEFINER
 
 Supabase las señala porque usuarios autenticados pueden ejecutarlas. La revisión de sus definiciones encontró `search_path` fijado, sin ejecución para `anon` ni `PUBLIC`, y comprobaciones ligadas al usuario autenticado o a derechos/roles:
 
 - `crear_solicitud_compra_modulo`
 - `get_my_plan_access`
-- `has_plan_entitlement`
 - `listar_modulos_compra`
 - `mis_compras_modulos`
 - `puede_usar_modulo`
