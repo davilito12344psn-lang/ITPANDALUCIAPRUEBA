@@ -27,9 +27,6 @@ const validDate = s => {
   const d = new Date(`${s}T00:00:00.000Z`);
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
 };
-  const d = new Date(`${s}T00:00:00.000Z`);
-  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === s;
-};
 
 function ruralEligible(rural) {
   if (!rural || rural.verified !== true || rural.source !== "official-catalog") return false;
