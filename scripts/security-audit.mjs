@@ -525,6 +525,23 @@ try {
 } catch {
   fail("Suspended entitlement migration: versioned suspension gate missing");
 }
+const ownerDashboardGrantsMigration = "supabase/migrations/20261211070318_owner_dashboard_minimal_service_read_grants.sql";
+try {
+  const migration = read(ownerDashboardGrantsMigration);
+  for (const required of [
+    "GRANT SELECT (id, email, nivel, rango, es_admin, creado_en)",
+    "GRANT SELECT (id, user_id, plan_code, status, billing_period, starts_at, ends_at, created_at, updated_at)",
+    "GRANT SELECT (id, owner_user_id, plan_code, account_type, legal_name, status)",
+    "GRANT SELECT (user_id, business_id, status)",
+    "GRANT SELECT (service_key, service_name, area, description, access_class, is_active, updated_at)",
+    "GRANT SELECT (id, codigo, titulo, area, estado, fecha_apertura, fecha_actualizacion, deleted_at)",
+    "GRANT SELECT (started_at, finished_at, status, sources_checked, sources_changed, errors)"
+  ]) {
+    if (!migration.includes(required)) fail("Owner dashboard least-privilege grant migration: missing " + required);
+  }
+} catch {
+  fail("Owner dashboard least-privilege grant migration: missing server-only read permissions");
+}
 const roleEscalationMigration = "supabase/migrations/20261211065504_lock_role_configuration_and_profile_escalation.sql";
 try {
   const migration = read(roleEscalationMigration);
