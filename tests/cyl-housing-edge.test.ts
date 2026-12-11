@@ -202,3 +202,12 @@ Deno.test("Edge Function: AJD no habitual no exige elegibilidad personal de coti
   });
   assertEqual(result.rate, .015, "rate AJD general");
 });
+
+
+Deno.test("Edge Function: perfil familiar sin título acreditado no bloquea el tipo general", () => {
+  const result = calc({
+    ...common, profile: "family", cylFamilyTitle: false,
+    cylAllBuyersEligible: false,
+  });
+  assertEqual(result.rate, .08, "rate general");
+});
