@@ -20,8 +20,9 @@ function parseRows(text) {
     ["Rural", "rural"],
   ];
   const candidates = [];
+  const unmatchedCategoryLines = [];
   for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim().replace(/\s+\d+$/, "");
+    const line = rawLine.replace(/[\u00a0\u202f]/g, " ").trim().replace(/\s+\d+$/, "");
     if (!line) continue;
     const match = categories.find(([suffix]) => line.endsWith(suffix));
     if (!match) {
