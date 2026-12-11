@@ -37,8 +37,15 @@ function parseRows(text) {
   return rows;
 }
 
-const response = await fetch(source, { headers: { "User-Agent": "ITPRF-Andalucia historical ITP catalogue builder" } });
-if (!response.ok) fail(`la Generalitat respondió HTTP ${response.status} al descargar el PDF.`);
+const headers = {
+  "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+  "Referer": "https://govern.cat/",
+  "Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+  "Accept-Language": "ca-ES,ca;q=0.9,es-ES;q=0.8,en;q=0.7",
+};
+let response = await fetch(source, { headers, redirect: "follow" });
+if (!response.ok) response = await fetch(source + "?download=1", { headers, redirect: "follow" });
+if (!response.ok) fail(`la Generalitat respondió HTTP ${response.status} al descargar el PDF oficial.`);
 const pdf = new Uint8Array(await response.arrayBuffer());
 if (pdf.length < 10000 || new TextDecoder().decode(pdf.slice(0, 4)) !== "%PDF") fail("el archivo recibido no parece ser el PDF oficial.");
 const pdfSha256 = createHash("sha256").update(pdf).digest("hex");
