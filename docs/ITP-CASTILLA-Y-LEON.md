@@ -70,11 +70,13 @@ Crear catálogo versionado con:
 - las nueve provincias: Ávila, Burgos, León, Palencia, Salamanca, Segovia, Soria, Valladolid y Zamora;
 - municipios y entidades locales menores, con identificador estable y denominación oficial;
 - población oficial relevante para el año de devengo;
-- distancia a la capital provincial, calculada con metodología documentada y fuente oficial/geográfica verificable; la interpretación de si el umbral se mide en línea recta o por itinerario debe resolverse jurídicamente antes de automatizar;
-- umbrales diferenciados: <=10.000 habitantes en general y <=3.000 si está a menos de 30 km de la capital provincial;
 - vigencia temporal, fuente, fecha de extracción, fecha de población de referencia y trazabilidad.
 
-No inferir elegibilidad rural por comarca, código postal, provincia, núcleo agregado o proximidad aproximada. No asumir que una entidad local menor hereda automáticamente población o condición del municipio matriz: estudiar el concepto normativo y el catálogo oficial. En caso de ambigüedad, revisión manual.
+**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales. La Orden HAC/197/2015 establece su actualización para beneficios en tributos cedidos. Para cada devengo se utilizará la versión oficial vigente; el conjunto elegible se obtiene por complemento de esa lista de exclusiones, no recalculando distancias con centroides. La versión 2026 se publica como vigente desde 01/01/2026.
+
+**Fuente técnica secundaria:** el NGMEP/INE sirve para contrastar códigos, denominaciones, población y asociaciones EATIM. La distancia geodésica del generador es solo una comprobación orientativa, nunca una decisión jurídica ni una fuente para activar el 0,01 %.
+
+No inferir elegibilidad rural por comarca, código postal, provincia, núcleo agregado o proximidad aproximada. No asumir que una entidad local menor hereda automáticamente población o condición del municipio matriz: debe aparecer o quedar vinculada de forma inequívoca en la relación oficial. En caso de ambigüedad, revisión manual.
 
 ## 5. Modelo de datos y formulario
 
