@@ -27,14 +27,14 @@ function parseRows(text) {
     if (!match) continue;
     const [suffix, category] = match;
     const columns = line.slice(0, -suffix.length).trim().split(/\s{2,}/).filter(Boolean);
-    if (columns.length < 3) continue;
+    if (columns.length < 3) { skippedCandidates.push(line); continue; }
     const municipality = columns.slice(0, -2).join(" ").trim();
     const comarca = columns.at(-2).trim();
     const vegueria = columns.at(-1).trim();
     if (!municipality || !comarca || !vegueria) continue;
     rows.push({ name: municipality, comarca, vegueria, category });
   }
-  return rows;
+  return { rows, skippedCandidates };
 }
 
 const headers = {
@@ -59,7 +59,8 @@ const temp = await readFile(await (async () => {
   return textPath;
 })(), "utf8");
 
-const rows = parseRows(temp);
+const parsed = parseRows(temp);
+const rows = parsed.rows;
 const unique = new Map();
 for (const row of rows) {
   const key = row.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -67,6 +68,7 @@ for (const row of rows) {
   unique.set(key, row);
 }
 const counts = Object.fromEntries(Object.keys(expected).map((category) => [category, rows.filter((row) => row.category === category).length]));
+console.log(JSON.stringify({ extractedRows: rows.length, counts, skippedCandidates: parsed.skippedCandidates }, null, 2));
 for (const [category, count] of Object.entries(expected)) {
   if (counts[category] !== count) fail(`recuento ${category}: esperado ${count}, extraído ${counts[category] ?? 0}. No se publicará un catálogo incompleto.`);
 }
