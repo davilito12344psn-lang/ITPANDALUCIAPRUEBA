@@ -195,7 +195,7 @@ async function expectClmError(input: Record<string, unknown>, expectedText: stri
 }
 
 Deno.test("CLM E2E: tipo general 9 % cuando no se declara primera vivienda habitual", async () => {
-  const result = (await calc(clmCase({ firstHome: false, use: "other" }));
+  const result = await calc(clmCase({ firstHome: false, use: "other" }));
   assert(result.tax === 18000 && result.rate === 0.09, "La cuota general debe ser el 9 % de 200.000 €.");
 });
 
