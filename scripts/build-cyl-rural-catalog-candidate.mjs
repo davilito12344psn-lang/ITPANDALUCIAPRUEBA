@@ -167,11 +167,20 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
 async function main() {
   const inputDir = resolve(process.argv[2] ?? "data/cyl-rural-source");
   const output = resolve(process.argv[3] ?? "data/cyl-rural-catalog.candidate.json");
-  const [municipalities, provinces] = await Promise.all([
+  const readOptional = async name => {
+    try { return await readFile(resolve(inputDir, name), "utf8"); }
+    catch (error) { if (error?.code === "ENOENT") return ""; throw error; }
+  };
+  const [municipalities, provinces, entities, eatims] = await Promise.all([
     readFile(resolve(inputDir, "MUNICIPIOS.csv"), "utf8"),
     readFile(resolve(inputDir, "PROVINCIAS.csv"), "utf8"),
+    readOptional("ENTIDADES.csv"),
+    readOptional("EATIMS.csv"),
   ]);
-  const catalog = buildCandidateCatalog(municipalities, provinces);
+  const catalog = buildCandidateCatalog(municipalities, provinces, {}, {
+    entitiesCsv: entities,
+    eatimsCsv: eatims,
+  });
   await writeFile(output, JSON.stringify(catalog, null, 2) + "\n", "utf8");
   process.stdout.write(`Catálogo candidato generado: ${catalog.recordCount} registros municipales/EATIM; ${catalog.candidateCount} candidatos rurales. NO habilitado para cálculo automático.\n`);
 }
