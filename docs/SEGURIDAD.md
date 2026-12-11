@@ -1,0 +1,87 @@
+# Seguridad de ITPRF ANDALUCÍA
+
+**Última revisión técnica:** 11 de diciembre de 2026  
+**Repositorio:** `davilito12344psn-lang/ITPANDALUCIAPRUEBA`  
+**Backend:** Supabase
+
+Este documento distingue entre controles comprobados, avisos que requieren interpretación y tareas que dependen de permisos o configuración manual. No constituye una certificación ni una garantía de ausencia de vulnerabilidades.
+
+## 1. Arquitectura y límites de confianza
+
+1. **Navegador / GitHub Pages:** entrega del sitio estático. La seguridad del navegador se apoya en HTTPS y una Content Security Policy (CSP) declarada en las páginas HTML.
+2. **Supabase Auth:** autentica usuarios y aporta la identidad JWT. Las operaciones administrativas sensibles exigen MFA AAL2 en los controles de servidor y base de datos revisados.
+3. **Postgres / PostgREST:** las tablas del esquema público tienen RLS habilitado. Las políticas determinan qué filas puede leer o modificar cada rol.
+4. **Esquema privado:** contiene datos internos, catálogos, derechos de plan, expedientes de monitorización y registro de incidentes. Las tablas privadas revisadas no conceden privilegios directos SELECT/INSERT/UPDATE/DELETE a `anon` ni `authenticated`.
+5. **Funciones privilegiadas:** las funciones `SECURITY DEFINER` usan `search_path` fijo y privilegios explícitos. Las que sirven a clientes autenticados deben validar identidad y limitar la consulta a los datos/derechos del propio usuario.
+6. **Supabase Storage:** los buckets de documentos revisados son privados, con límites de tamaño y tipos MIME permitidos; las políticas vinculan el acceso al usuario y, cuando procede, al derecho Premium.
+7. **GitHub Actions:** análisis estático, auditoría de seguridad, escaneo de secretos y publicación automatizada.
+
+## 2. Controles implantados y comprobados
+
+- RLS habilitado en las tablas públicas revisadas.
+- No se detectaron tablas públicas con privilegios directos para `anon` o `authenticated` y RLS deshabilitado en la consulta de auditoría previa.
+- Las tablas privadas revisadas no conceden DML directo a `anon` ni `authenticated`.
+- Las políticas de suspensión en mensajería y conversaciones prioritarias son **RESTRICTIVE**, por lo que bloquean aunque otra política permisiva conceda acceso.
+- La actualización de expedientes protege `cliente_id` y `creado_por` frente a cambios por usuarios no administradores.
+- El acceso Premium y los cálculos Premium relevantes se verifican en funciones de servidor; no se confía únicamente en el estado visual del navegador.
+- La autorización del canal prioritario exige un derecho vigente, no solo una etiqueta de perfil.
+- El helper de administrador aplica MFA AAL2.
+- Los buckets de documentos revisados son privados y tienen restricciones de tamaño, MIME y propiedad.
+- Existen event triggers para activar RLS y retirar permisos de cliente a nuevas tablas públicas y funciones públicas creadas.
+- CodeQL usa consultas `security-extended` para JavaScript/TypeScript.
+- Gitleaks escanea el historial completo y las referencias Git.
+- Dependabot revisa semanalmente las acciones de GitHub.
+- La auditoría CI comprueba CSP, credenciales, guardas de Premium, MFA y configuración JWT de Edge Functions.
+
+## 3. Avisos actuales que no deben confundirse con una vulnerabilidad confirmada
+
+### Siete funciones públicas SECURITY DEFINER
+
+Supabase las señala porque usuarios autenticados pueden ejecutarlas. La revisión de sus definiciones encontró `search_path` fijado, sin ejecución para `anon` ni `PUBLIC`, y comprobaciones ligadas al usuario autenticado o a derechos/roles:
+
+- `crear_solicitud_compra_modulo`
+- `get_my_plan_access`
+- `has_plan_entitlement`
+- `listar_modulos_compra`
+- `mis_compras_modulos`
+- `puede_usar_modulo`
+- `puede_usar_servicio`
+
+No revocar su ejecución de forma indiscriminada: forman parte de flujos de compra, consulta de plan y autorización. Cualquier cambio debe conservar la validación de identidad y probarse en un entorno seguro.
+
+### Tablas con RLS sin políticas
+
+El asesor informa de tablas privadas sin políticas RLS y de algunas tablas públicas auxiliares. La ausencia de políticas es de denegación por defecto; además, las tablas privadas revisadas no conceden DML directo a roles cliente. Las tablas públicas auxiliares revisadas tampoco conceden DML directo a esos roles. Mantener esta situación como control deliberado y revisar cada concesión antes de crear políticas.
+
+## 4. Pendientes que requieren acceso o decisión manual
+
+1. **Protección contra contraseñas filtradas:** Supabase Auth informa que Have I Been Pwned está desactivado. Habilitarlo desde la configuración Auth cuando el plan del proyecto lo permita.
+2. **Protección de `main`:** la integración no pudo leer ni modificar branch protection (403) y la API de rulesets devolvió una lista vacía. Configurar reglas en GitHub con checks obligatorios y bloqueo de force-push/borrado.
+3. **Cabeceras HTTP:** GitHub Pages limita la configuración de cabeceras como `frame-ancestors` y HSTS desde el propio repositorio. Para control completo, usar un proxy/CDN o alojamiento que permita cabeceras HTTP.
+4. **Revisión de funciones privilegiadas:** revisión funcional de las siete funciones anteriores antes de modificar su exposición.
+5. **Recuperación y continuidad:** confirmar política de copias de seguridad, retención y procedimiento de restauración del proyecto/archivos.
+6. **Operación de seguridad:** revisar destinatarios, secretos y entrega real de alertas de incidentes y configurar un contacto de respuesta.
+
+## 5. Comprobaciones automáticas
+
+Los workflows de GitHub Actions disponibles son:
+
+- `CodeQL security analysis`
+- `Security audit`
+- `Secret scanning`
+- `Dependabot`
+- publicación de GitHub Pages
+
+Un resultado `SUCCESS` significa que los controles de ese workflow terminaron sin error; no equivale a una auditoría externa ni garantiza que no existan vulnerabilidades.
+
+## 6. Respuesta a incidentes
+
+- Conservar registros y marcas temporales.
+- No bloquear direcciones IP basándose únicamente en solicitudes 401/403: pueden ser escaneos o infraestructura compartida.
+- Investigar correlacionando origen, endpoint, identidad, resultado y repetición.
+- Revocar sesiones/credenciales solo tras identificar el alcance y preservar evidencias.
+- Registrar el incidente y verificar recuperación.
+
+## 7. Regla de cambios
+
+No aplicar revocaciones globales ni activar FORCE RLS sobre tablas de negocio sin analizar previamente las dependencias de políticas, funciones, Edge Functions, cron y Storage. Priorizar cambios pequeños, migraciones versionadas y CI antes de publicar.
