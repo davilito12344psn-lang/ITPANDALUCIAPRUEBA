@@ -149,7 +149,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - `tests/cyl-housing-rules.test.mjs`: pruebas de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares y validación territorial.
 - `scripts/build-cyl-rural-catalog-candidate.mjs`: generador de catálogo candidato a partir de `MUNICIPIOS.csv`, `PROVINCIAS.csv`, `ENTIDADES.csv` y `EATIMS.csv` del NGMEP 2026; agrega población EATIM mediante `CODINE`, calcula distancia geodésica entre centroides, marca todos los registros como no verificados y no los conecta al motor.
 - `tests/cyl-rural-catalog-builder.test.mjs`: pruebas del generador, umbrales de población/distancia, EATIM con población agregada, mapeos incompletos y rechazo de capitales ausentes.
-- `tests/cyl-housing-edge.test.ts`: siete pruebas Deno contra la función `calc` real de la Edge Function, para TPO, AJD, participación parcial, bloqueo rural, cotitulares, anejos y renuncia a IVA.
+- `tests/cyl-housing-edge.test.ts`: trece pruebas Deno contra la función `calc` real de la Edge Function, para TPO, AJD, participación parcial, bloqueo rural, cotitulares, anejos y renuncia a IVA.
 - `data/cyl-rural-source/README.md`: instrucciones de descarga, atribución IGN y vigencia temporal de población.
 - `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo compartido situado dentro del bundle de Supabase como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
 - `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO, venta previa y ejercicio IRPF ajustado a la fecha de devengo; el bloque y el selector AJD solo aparecen al elegir Castilla y León.
@@ -161,7 +161,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Expediente normativo y técnico añadido.
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [x] CI confirmado en el commit `f267f8de`: 49/49 pruebas Node y 7/7 pruebas de integración Deno superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
+- [x] CI confirmado en el commit `f267f8de`: 49/49 pruebas Node y 13/13 pruebas de integración Deno superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
 - [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
