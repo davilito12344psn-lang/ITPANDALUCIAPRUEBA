@@ -123,9 +123,11 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "list_audit") {
-      const { data, error } = await admin.from("admin_moderation_audit")
+      let auditQuery = admin.from("admin_moderation_audit")
         .select("id,actor_user_id,target_user_id,event_type,reason,details,created_at")
         .order("created_at", { ascending: false }).limit(50);
+      if (!isCreator) auditQuery = auditQuery.eq("actor_user_id", actor.id);
+      const { data, error } = await auditQuery;
       if (error) throw error;
       return json({ success: true, events: data ?? [] });
     }
@@ -137,15 +139,19 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       const users = data.users ?? [];
       const ids = users.map((u) => u.id);
-      const [{ data: profiles }, { data: owners }, { data: suspensions }] = await Promise.all([
+      const [profilesResult, ownersResult, suspensionsResult] = await Promise.all([
         admin.from("perfiles").select("id,es_admin,nivel").in("id", ids),
         admin.from("owner_registry").select("user_id").in("user_id", ids),
         admin.from("admin_user_suspensions").select("user_id,suspension_type,reason,ends_at,created_at").in("user_id", ids).is("lifted_at", null),
       ]);
-      const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
-      const ownerSet = new Set((owners ?? []).map((o) => o.user_id));
-      const sMap = new Map((suspensions ?? []).map((s) => [s.user_id, s]));
-      return json({ success: true, users: users.map((u) => ({
+      if (profilesResult.error || ownersResult.error || suspensionsResult.error) {
+        throw new Error("No se pudo verificar el inventario de roles y suspensiones.");
+      }
+      const pMap = new Map((profilesResult.data ?? []).map((p) => [p.id, p]));
+      const ownerSet = new Set((ownersResult.data ?? []).map((o) => o.user_id));
+      const sMap = new Map((suspensionsResult.data ?? []).map((s) => [s.user_id, s]));
+      const visibleUsers = isCreator ? users : users.filter((u) => !ownerSet.has(u.id) && pMap.get(u.id)?.es_admin !== true);
+      return json({ success: true, users: visibleUsers.map((u) => ({
         id: u.id, email: u.email ?? "", created_at: u.created_at,
         last_sign_in_at: u.last_sign_in_at ?? null, banned_until: u.banned_until ?? null,
         is_creator: ownerSet.has(u.id), is_admin: pMap.get(u.id)?.es_admin === true,
@@ -164,6 +170,9 @@ Deno.serve(async (req: Request) => {
       const { data: targetOwner, error: targetOwnerError } = await admin.from("owner_registry").select("user_id").eq("user_id", targetId).maybeSingle();
       if (targetOwnerError) throw targetOwnerError;
       if (targetOwner) return json({ error: "La cuenta CREADOR está protegida y no puede ser suspendida desde este panel." }, 403);
+      const { data: targetProfile, error: targetProfileError } = await admin.from("perfiles").select("es_admin").eq("id", targetId).maybeSingle();
+      if (targetProfileError) throw targetProfileError;
+      if (!isCreator && targetProfile?.es_admin === true) return json({ error: "Solo CREADOR puede suspender otra cuenta administrativa." }, 403);
       const { data: targetUser, error: targetUserError } = await admin.auth.admin.getUserById(targetId);
       if (targetUserError || !targetUser?.user) return json({ error: "No se ha encontrado la cuenta de destino." }, 404);
       const durationHours = Number(input.durationHours);
@@ -197,6 +206,9 @@ Deno.serve(async (req: Request) => {
       const { data: targetOwner, error: targetOwnerError } = await admin.from("owner_registry").select("user_id").eq("user_id", targetId).maybeSingle();
       if (targetOwnerError) throw targetOwnerError;
       if (targetOwner) return json({ error: "La cuenta CREADOR no puede modificarse desde este módulo." }, 403);
+      const { data: targetProfile, error: targetProfileError } = await admin.from("perfiles").select("es_admin").eq("id", targetId).maybeSingle();
+      if (targetProfileError) throw targetProfileError;
+      if (!isCreator && targetProfile?.es_admin === true) return json({ error: "Solo CREADOR puede reactivar otra cuenta administrativa." }, 403);
       const { data: suspension, error: findError } = await admin.from("admin_user_suspensions")
         .select("id,reason").eq("user_id", targetId).is("lifted_at", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (findError) throw findError;
@@ -213,6 +225,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "enable_versioning") {
+      if (!isCreator) return json({ error: "Esta operación sobre documentos y almacenamiento está reservada al CREADOR." }, 403);
       const bucketId = input.bucketId;
       if (typeof bucketId !== "string" || !ALLOWED_BUCKETS.has(bucketId)) return json({ error: "Almacén no autorizado." }, 400);
       const { data: bucket, error: bucketError } = await admin.storage.getBucket(bucketId);
@@ -229,6 +242,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "list_versions") {
+      if (!isCreator) return json({ error: "Esta operación sobre documentos y almacenamiento está reservada al CREADOR." }, 403);
       const bucketId = input.bucketId;
       const prefix = input.prefix === undefined ? "" : input.prefix;
       if (typeof bucketId !== "string" || !ALLOWED_BUCKETS.has(bucketId)) return json({ error: "Almacén no autorizado." }, 400);
@@ -253,6 +267,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "restore_file") {
+      if (!isCreator) return json({ error: "Esta operación sobre documentos y almacenamiento está reservada al CREADOR." }, 403);
       const bucketId = input.bucketId, path = input.path, versionId = input.versionId;
       if (typeof bucketId !== "string" || !ALLOWED_BUCKETS.has(bucketId) || !safeStoragePath(path) ||
           typeof versionId !== "string" || versionId.length > 200) return json({ error: "Archivo o versión no válidos." }, 400);
