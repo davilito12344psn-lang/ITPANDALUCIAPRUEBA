@@ -49,6 +49,8 @@ try {
     "Los campos de Castilla y León deben mostrarse al seleccionar la comunidad");
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
     "El selector TPO/AJD debe mostrarse para Castilla y León");
+  assert.equal(await page.locator("#house-premium-vat-first-delivery-wrap").evaluate(el => el.hidden), true,
+    "La confirmación de primera entrega debe ocultarse inicialmente en TPO");
   assert.equal(await page.locator("#house-premium-cyl-buyer-first-home").count(), 1,
     "Debe existir un único campo para primera vivienda por adquirente");
   assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field").hidden), true,
@@ -159,7 +161,7 @@ try {
   assert.equal(submittedPayload.residenceCommitment, true);
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 51 assertions passed.");
+  console.log("Castilla y León browser smoke: 52 assertions passed.");
 } finally {
   await browser.close();
 }
