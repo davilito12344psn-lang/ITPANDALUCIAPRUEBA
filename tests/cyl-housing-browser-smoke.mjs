@@ -57,6 +57,11 @@ try {
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
     "La confirmación de todos los cotitulares debe mostrarse para familia numerosa");
+  assert.equal(await page.locator("#house-premium-cyl-family-title-wrap").evaluate(el => el.hidden), false);
+  assert.equal(await page.locator("#house-premium-cyl-family-extra-wrap").evaluate(el => el.hidden), false);
+  assert.equal(await page.locator("#house-premium-cyl-disability-proof-wrap").evaluate(el => el.hidden), true);
+  assert.equal(await page.locator("#house-premium-cyl-vpo-certificate-wrap").evaluate(el => el.hidden), true);
+  assert.equal(await page.locator("#house-premium-cyl-prior-home-owned-wrap").evaluate(el => el.hidden), false);
   assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
     "La casilla genérica de primera vivienda debe ocultarse en Castilla y León");
   assert.equal(await page.locator("#house-premium-all-buyers-under36").evaluate(el => el.closest(".house-field")?.hidden ?? true), true,
