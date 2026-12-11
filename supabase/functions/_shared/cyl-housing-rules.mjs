@@ -90,9 +90,11 @@ function validateCommon(input) {
   if (!validMoney(input.totalPropertyValue) || input.totalPropertyValue < input.base) return fail("INVALID_PROPERTY_VALUE", "El valor total del inmueble no puede ser inferior a la base de la participación adquirida.");
   if (input.use !== "habitual") return null;
   if (input.residenceCommitment !== true) return fail("NO_RESIDENCE_COMMITMENT", "Falta el compromiso de ocupación y permanencia como vivienda habitual.");
-  if (!Number.isFinite(input.incomeAfterMinimums) || input.incomeAfterMinimums < 0) return fail("INCOME_REQUIRED", "Falta la suma de bases imponibles totales menos mínimos personales y familiares exigida por el artículo 28.");
-  const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
-  if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
+  const incomeProvided = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0;
+  if (incomeProvided) {
+    const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
+    if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
+  }
   return null;
 }
 
@@ -114,7 +116,7 @@ export function calculateCylTpo2026(input) {
     return fail("BUYER_DATA_INVALID", "La edad y la condición de primera vivienda deben constar para cada adquirente.");
   }
   const limit = incomeLimit(input);
-  const incomeOk = input.incomeAfterMinimums <= limit;
+  const incomeOk = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0 && input.incomeAfterMinimums <= limit;
   const priorHomeRuleApplies = input.familyNumerosa === true || input.disability65 === true;
   const priorSaleOk = !priorHomeRuleApplies || input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
 
@@ -173,18 +175,17 @@ export function calculateCylAjd2026(input) {
   }
   const buyers = input.buyers;
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Identifica a todos los adquirentes.");
+  const incomeProvided = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0;
   const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
-  if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
-  const incomeOk = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0 &&
-    input.incomeAfterMinimums <= incomeLimit(input);
+  if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
+  const incomeOk = incomeProvided && input.incomeAfterMinimums <= incomeLimit(input);
   if (allBuyersUnder36(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
-  if (!incomeOk) return fail("INCOME_REQUIRED", "No se ha acreditado el límite de renta del artículo 28.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
-  const eligible = input.residenceCommitment === true && (
+  const eligible = incomeOk && input.residenceCommitment === true && (
     input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
     input.disability65 === true && input.disabilityProofVerified === true && priorSaleOk ||
     input.vpo === true && input.vpoCertificateVerified === true && allBuyersFirstHome(buyers) ||
@@ -193,6 +194,6 @@ export function calculateCylAjd2026(input) {
   const tax = input.base * rate;
   return { status: "calculated", modality: "AJD", base: input.base, rate, tax: Math.round(tax * 100) / 100,
     benefit: eligible ? "habitual-reduced-0.5" : "general",
-    reason: eligible ? "Tipo reducido AJD del 0,50 % para vivienda habitual en los supuestos tasados, con requisitos de renta y primera vivienda cuando corresponda (art. 26.2 y 28)." : "Tipo general AJD del 1,5 % (art. 24.2)." };
+    reason: eligible ? "Tipo reducido AJD del 0,50 % para vivienda habitual en los supuestos tasados, con requisitos de renta y primera vivienda cuando corresponda (art. 26.2 y 28)." : "Tipo general AJD del 1,5 %: no se acredita o no se cumple algún requisito del tipo reducido (art. 24.2, en relación con art. 28)." };
 }
 
