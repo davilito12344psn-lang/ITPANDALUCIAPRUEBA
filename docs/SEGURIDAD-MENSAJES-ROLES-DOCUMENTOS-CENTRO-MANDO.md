@@ -21,6 +21,7 @@ Controles activos:
 - Remitente de mensajes de expediente y canal prioritario vinculado a `auth.uid()`.
 - Bloqueo restrictivo de cuentas suspendidas en los canales protegidos.
 - Triggers de inmutabilidad: no se pueden alterar cuerpo, autor, destinatario ni expediente después del envío; solo campos de lectura previstos.
+- Permisos SQL por columnas: `mensajes_cliente` permite insertar remitente, destinatario, asunto y cuerpo, y actualizar solo `leido_en`; los mensajes de expediente solo permiten insertar expediente, remitente y cuerpo; el canal prioritario solo permite insertar solicitante/asunto/categoría y conversación/remitente/cuerpo. El cliente no puede fijar IDs, fechas, estados ni asignaciones.
 - Límite compartido transaccional de 20 mensajes por cuenta en 10 minutos para los tres canales.
 - Contadores de límites almacenados en esquema privado, sin acceso de cliente.
 
