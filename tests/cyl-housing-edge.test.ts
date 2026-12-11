@@ -179,11 +179,28 @@ Deno.test("Edge Function: rechaza una lista de edades con elementos vacíos", ()
 });
 
 
-Deno.test("Edge Function: una renta vacía no se interpreta como cero euros", () => {
-  assertThrows(() => calc({
+Deno.test("Edge Function: una renta vacía no se interpreta como cero y conserva el cálculo general", () => {
+  const result = calc({
     ...common, profile: "under36", firstHome: true,
     cylIncome: "", cylBuyerFirstHome: "si",
-  }), "suma de bases imponibles");
+  });
+  assertEqual(result.rate, .08, "rate general sin prueba de renta");
+});
+
+Deno.test("Edge Function: AJD sin renta acreditada conserva el tipo general", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "under36", firstHome: true,
+    cylIncome: "", cylBuyerFirstHome: "si", vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .015, "rate AJD general");
+});
+
+Deno.test("Edge Function: AJD por encima del límite de renta conserva el tipo general", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "under36", firstHome: true,
+    cylIncome: 40000, cylBuyerFirstHome: "si", vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .015, "rate AJD general");
 });
 
 
