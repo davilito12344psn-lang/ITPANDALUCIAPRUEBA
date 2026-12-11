@@ -52,7 +52,8 @@ export function haversineKm(lat1, lon1, lat2, lon2) {
 export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options = {}, auxiliary = {}) {
   const provinceCodes = new Set((options.provinceCodes ?? CYL_PROVINCE_CODES).map(v => String(v).padStart(2, "0")));
   const municipalities = parseCsv(municipalitiesCsv);
-  const provinces = parseCsv(provincesCsv);\n  const entities = auxiliary.entitiesCsv ? parseCsv(auxiliary.entitiesCsv) : [];\n  const eatims = auxiliary.eatimsCsv ? parseCsv(auxiliary.eatimsCsv) : [];
+  const provinces = parseCsv(provincesCsv);
+  const entities = auxiliary.entitiesCsv ? parseCsv(auxiliary.entitiesCsv) : [];\n  const eatims = auxiliary.eatimsCsv ? parseCsv(auxiliary.eatimsCsv) : [];
   const provinceMap = new Map();
   for (const province of provinces) {
     const code = String(pick(province, ["COD_PROV", "CODIGO_PROVINCIA"])).padStart(2, "0");
@@ -98,7 +99,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
     const entityMap = new Map(entities.map(entity => [pick(entity, ["CODIGOINE"]), entity]));
     const codeOwners = new Map();
     for (const eatim of eatims) {
-      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\\s]+/).filter(code => /^\\d{11}$/.test(code));
+      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\s]+/).filter(code => /^\d{11}$/.test(code));
       for (const code of codes) codeOwners.set(code, (codeOwners.get(code) ?? 0) + 1);
     }
     for (const eatim of eatims) {
@@ -107,7 +108,7 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
       const province = provinceMap.get(provinceCode);
       const name = pick(eatim, ["DENOMINACION", "NOMBRE"]);
       const parentMunicipality = pick(eatim, ["INEMUNICIPIO"]);
-      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\\s]+/).filter(code => /^\\d{11}$/.test(code));
+      const codes = String(pick(eatim, ["CODINE"])).split(/[;,|\s]+/).filter(code => /^\d{11}$/.test(code));
       const matched = codes.map(code => entityMap.get(code));
       const mappingValid = codes.length > 0 && matched.every((entity, index) => entity &&
         Number.isInteger(numeric(pick(entity, ["POBLACION"]))) && numeric(pick(entity, ["POBLACION"])) >= 0 &&
@@ -153,6 +154,8 @@ export function buildCandidateCatalog(municipalitiesCsv, provincesCsv, options =
       "https://www.boe.es/eli/es/rd/2026/12/02/1089"
     ],
     recordCount: records.length,
+    municipalityCount: records.filter(r => r.entityType === "municipality").length,
+    eatimCount: records.filter(r => r.entityType === "EATIM").length,
     candidateCount: records.filter(r => r.candidateRural).length,
     records,
   };
