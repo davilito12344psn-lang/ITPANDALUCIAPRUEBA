@@ -54,13 +54,12 @@ En el repositorio están versionados los fuentes desplegados, las migraciones y 
 - **CodeQL:** análisis JavaScript/TypeScript.
 - **Security alert email:** ante un fallo crea una incidencia en GitHub con el enlace a la ejecución sin depender de secretos externos; el correo por Resend queda como canal adicional opcional.
 
-La ejecución de CI consultada para el commit `a4f0fe06e27e0adca2c58e8ee74d8e39f614c3ee` confirmó:
-- Security audit: correcto, incluidas las pruebas HTTP negativas.
-- Secret scanning: correcto, historial completo y todas las referencias.
-- Despliegue de GitHub Pages: correcto en esa ejecución.
-- CodeQL: seguía en ejecución en la última consulta; debe confirmarse su conclusión final.
+La ejecución de CI de la última publicación revisada (`main`, commit `44351eb47c10057f0dcabe63f3f6c4ebee5402f6`) confirmó:
+- Security audit: correcto, incluidas las pruebas HTTP negativas (ejecución 3428).
+- Secret scanning: correcto, historial completo y todas las referencias (ejecución 64).
+- Despliegue de GitHub Pages: correcto; los pasos de publicación finalizaron satisfactoriamente (ejecución 136).
+- CodeQL: análisis iniciado y todavía en curso en el momento de la anotación (ejecución 3038); no se marca como aprobado hasta recibir su conclusión final.
 
-Los commits posteriores de catálogo de tarifas y documentación han actualizado `main`. La ejecución de Pages asociada a un commit intermedio quedó cancelada por una publicación posterior; se ha añadido un cambio inocuo a `index.html` para sincronizar la publicación, pero no se dispone todavía de una ejecución final confirmada para ese último commit.
 
 ## 4. Procedimiento de respuesta a incidentes
 
