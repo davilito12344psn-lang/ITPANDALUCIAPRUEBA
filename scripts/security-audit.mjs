@@ -386,7 +386,7 @@ try {
 const documentPath = "supabase/functions/extract-premium-document/index.ts";
 try {
   const extractor = read(documentPath);
-  for (const required of ["auth.getUser(", 'rpc("has_plan_entitlement"', 'p_feature:"premium_calculators"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
+  for (const required of ["auth.getUser(", 'rpc("puede_usar_servicio"', 'p_service_key:"regional_simulators"', 'p_action:"view"', "storage.from(BUCKET).download(path)", "storage.from(BUCKET).remove([path])", "MAX_BYTES=10*1024*1024", "extractPdf", "extractDocx", "extractXlsx"]) {
     if (!extractor.includes(required)) fail(`${documentPath}: missing secure extraction control ${required}`);
   }
   if (/profile\.nivel\s*===\s*["']premium["']/.test(extractor) || /profile\.es_admin\s*===\s*true/.test(extractor)) fail(`${documentPath}: document extraction must not trust editable profile role labels`);
