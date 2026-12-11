@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { resolveClmRuralRate } from "./clm-rural-itp.ts";
-import { calculateCylTpo2026, calculateCylAjd2026 } from "../_shared/cyl-housing-rules.mjs";
+import { calculateCylTpo2026, calculateCylAjd2026, validateCylAcquisitionShape } from "../_shared/cyl-housing-rules.mjs";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 function readEnv(name:string){try{return Deno.env.get(name)??"";}catch{return "";}}
 const URL=readEnv("SUPABASE_URL");
@@ -41,10 +41,8 @@ export function calc(x:Record<string,unknown>){
  if(taxMode!=="tpo"&&taxMode!=="ajd")throw new Error("Selecciona una modalidad tributaria válida.");
  if(taxMode==="ajd"){
   if(region==="castilla-leon"){
-   if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León AJD: indica una participación adquirida entre 0 y 100 %.");
-   if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León AJD: indica si existen anejos y si se transmiten conjuntamente.");
-   if(cylAnnexesStatus==="separate")throw new Error("Castilla y León AJD: separa las bases de los anejos transmitidos como fincas o negocios independientes.");
-   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León AJD: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
+   const cylAjdShape=validateCylAcquisitionShape({acquiredSharePercent:cylAcquiredSharePercent,annexesStatus:cylAnnexesStatus,eligibleBuyerShare,profile});
+   if("message" in cylAjdShape)throw new Error(cylAjdShape.message);
    if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León AJD: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
    const cylAjd=calculateCylAjd2026({accrualDate:date,base,subjectToAjd:x.vatFirstDelivery===true||x.waiverOfVatExemption===true,exempt:profile==="vpo"&&x.cylVpoNotExempt!==true,waiverOfVatExemption:x.waiverOfVatExemption===true,use,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,buyers:cylBuyers,totalPropertyValue:propertyValue,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"},residenceCommitment});
    if("message" in cylAjd)throw new Error(cylAjd.message);
@@ -346,10 +344,8 @@ export function calc(x:Record<string,unknown>){
 }
 case "castilla-leon": {
   if(!validIsoDate(date))throw new Error("Castilla y León: introduce una fecha de devengo válida.");
-  if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León: indica una participación adquirida superior a 0 y no superior al 100 %.");
-  if(cylAnnexesStatus==="separate")throw new Error("Castilla y León: los anejos como fincas o transmisiones separadas requieren separar sus bases imponibles y revisar el tipo aplicable; no se calcularán unidos automáticamente.");
-  if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León: indica si la operación incluye anejos y si se transmiten conjuntamente en la misma escritura. El valor íntegro debe incluirlos cuando formen parte de la misma transmisión.");
-  if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
+  const cylTpoShape=validateCylAcquisitionShape({acquiredSharePercent:cylAcquiredSharePercent,annexesStatus:cylAnnexesStatus,eligibleBuyerShare,profile});
+  if("message" in cylTpoShape)throw new Error(cylTpoShape.message);
   if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
   const cylTpo=calculateCylTpo2026({accrualDate:date,base,totalPropertyValue:propertyValue,use,residenceCommitment,buyers:cylBuyers,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"}});
   if("message" in cylTpo)throw new Error(cylTpo.message);
