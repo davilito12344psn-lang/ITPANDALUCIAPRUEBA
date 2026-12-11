@@ -516,6 +516,15 @@ try {
 }
 
 
+const suspendedEntitlementMigration = "supabase/migrations/20261211065734_deny_service_entitlements_for_suspended_accounts.sql";
+try {
+  const migration = read(suspendedEntitlementMigration);
+  for (const required of ["NOT private.mi_cuenta_suspendida()", "CREATE OR REPLACE FUNCTION public.has_plan_entitlement", "CREATE OR REPLACE FUNCTION private.user_meets_service_access_class"]) {
+    if (!migration.includes(required)) fail("Suspended entitlement migration: missing control " + required);
+  }
+} catch {
+  fail("Suspended entitlement migration: versioned suspension gate missing");
+}
 const roleEscalationMigration = "supabase/migrations/20261211065504_lock_role_configuration_and_profile_escalation.sql";
 try {
   const migration = read(roleEscalationMigration);
