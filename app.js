@@ -824,14 +824,28 @@ async function initAuth() {
             <a class="btn btn-secondary" href="servicios.html">Ver servicios</a>
             <a class="btn btn-secondary" href="tarifas.html">Tarifas</a>
             <a class="btn btn-secondary" href="index.html">Volver a la web</a>
-            <button class="btn btn-quiet" id="logout-button" type="button">Cerrar sesión</button>
+            <button class="btn btn-secondary" id="logout-button" type="button"><span aria-hidden="true">↪</span> Cerrar sesión</button>
           </div>
+          <p id="logout-status" class="account-note" role="status" aria-live="polite"></p>
           <p class="account-note">${premium ? "Tu cuenta tiene Premium activo." : "Tu cuenta todavía no tiene Premium activo. Todos los simuladores fiscales están reservados a miembros Premium."}</p>`;
         bar.querySelector(".account-email").textContent = currentProfile.email || "";
-        bar.querySelector("#logout-button").addEventListener("click", async () => {
-          await recordSiteActivity("logout");
-          await supabaseClient.auth.signOut();
-          location.reload();
+        bar.querySelector("#logout-button").addEventListener("click", async (event) => {
+          const button = event.currentTarget;
+          const status = bar.querySelector("#logout-status");
+          button.disabled = true;
+          button.textContent = "Cerrando sesión…";
+          if (status) status.textContent = "Estamos cerrando tu sesión de forma segura.";
+          try {
+            await recordSiteActivity("logout");
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) throw error;
+            location.replace("index.html");
+          } catch (error) {
+            button.disabled = false;
+            button.textContent = "Cerrar sesión";
+            if (status) status.textContent = "No se pudo cerrar la sesión. Comprueba tu conexión e inténtalo de nuevo.";
+            console.error("Error al cerrar sesión:", error?.message || error);
+          }
         });
       } else {
         bar.innerHTML = `
