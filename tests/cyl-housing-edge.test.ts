@@ -69,3 +69,56 @@ Deno.test("Edge Function: AJD por renuncia válida a exención IVA aplica 2 %", 
   assertEqual(result.rate, .02, "rate");
   assertEqual(result.tax, 2000, "tax");
 });
+
+Deno.test("Edge Function: familia numerosa acreditada aplica 4 % TPO sin exigir primera vivienda", () => {
+  const result = calc({
+    ...common, profile: "family", firstHome: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: true,
+  });
+  assertEqual(result.rate, .04, "rate");
+  assertEqual(result.tax, 4000, "tax");
+});
+
+Deno.test("Edge Function: discapacidad acreditada aplica 4 % TPO sin exigir primera vivienda", () => {
+  const result = calc({
+    ...common, profile: "disability65", firstHome: false,
+    cylDisabilityProof: true, cylAllBuyersEligible: true,
+  });
+  assertEqual(result.rate, .04, "rate");
+  assertEqual(result.tax, 4000, "tax");
+});
+
+Deno.test("Edge Function: familia numerosa aplica 0,5 % AJD si cumple renta y residencia", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "family", firstHome: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: true, vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .005, "rate");
+  assertEqual(result.tax, 500, "tax");
+});
+
+Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y certificado", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "vpo", firstHome: true,
+    cylVpoCertificate: true, cylVpoNotExempt: true, cylAllBuyersEligible: true,
+    vatFirstDelivery: true,
+  });
+  assertEqual(result.rate, .005, "rate");
+  assertEqual(result.tax, 500, "tax");
+});
+
+Deno.test("Edge Function: un cotitular de 36 años impide tipo joven del 4 %", () => {
+  const result = calc({
+    ...common, profile: "under36", firstHome: true, cylBuyerAges: "35,36",
+  });
+  assertEqual(result.rate, .08, "rate general");
+});
+
+Deno.test("Edge Function: tipo familia numerosa permite venta de vivienda anterior dentro del año siguiente", () => {
+  const result = calc({
+    ...common, profile: "family", firstHome: false,
+    cylFamilyTitle: true, cylAllBuyersEligible: true,
+    cylPriorHomeOwned: true, cylPriorHomeSold: true, cylPriorHomeSaleDate: "2027-01-01",
+  });
+  assertEqual(result.rate, .04, "rate");
+});
