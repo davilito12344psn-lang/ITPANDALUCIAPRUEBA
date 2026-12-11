@@ -58,3 +58,18 @@ EATIM-2;09;EATIM incompleta;09059000001,09059000002;09059;-3.700;42.350`;
  assert.equal(eatim.candidateRural,false);
  assert.equal(eatim.population,null);
 });
+
+test("builder rechaza códigos municipales duplicados",()=>{
+ const duplicated = municipalities + "\\n09001;09;Burgos;Pueblo duplicado;1000;-3.701;42.351";
+ assert.throws(() => buildCandidateCatalog(duplicated,provinces,{provinceCodes:["09"]}),/Registro municipal incompleto/);
+});
+test("EATIM con entidades asociadas a otro municipio queda en revisión",()=>{
+ const entitiesCsv = `CODIGOINE;NOMBRE;POBLACION;INEMUNI;SUPRIMIDA_INE;DISCREPANTE_INE
+09059000001;Núcleo;1000;09001;false;false`;
+ const eatimsCsv = `CODINSCRIP;CODPROV;DENOMINACION;CODINE;INEMUNICIPIO;LONGITUD_ETRS89_REGCAN95;LATITUD_ETRS89_REGCAN95
+EATIM-3;09;EATIM ajena;09059000001;09059;-3.700;42.350`;
+ const result = buildCandidateCatalog(municipalities,provinces,{provinceCodes:["09"]},{entitiesCsv,eatimsCsv});
+ const eatim = result.records.find(r=>r.entityType==="EATIM");
+ assert.equal(eatim.candidateRural,false);
+ assert.equal(eatim.verificationStatus,"eatim-population-mapping-review");
+});
