@@ -226,7 +226,7 @@ Deno.test("CLM E2E: tope de 240.000 € se comprueba sobre el inmueble íntegro"
 });
 
 Deno.test("CLM E2E: la financiación debe ser estrictamente superior al 50 %", async () => {
-  assert(await calc(clmCase({ mortgagePercent: 50 }))).rate === 0.09, "El 50 % exacto no supera el umbral.");
+  assert((await calc(clmCase({ mortgagePercent: 50 }))).rate === 0.09, "El 50 % exacto no supera el umbral.");
   assert((await calc(clmCase({ mortgagePercent: 50.01 }))).rate === 0.06, "Un porcentaje superior al 50 % puede cumplir el umbral.");
 });
 
