@@ -40,12 +40,10 @@ try {
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
     "La confirmación de todos los cotitulares debe mostrarse para familia numerosa");
-  await profile.selectOption("rural");
   assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), false,
-    "El perfil rural debe advertir que la verificación oficial sigue pendiente");
-  await profile.selectOption("family");
-  assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), true,
-    "La advertencia rural debe ocultarse al elegir otro perfil");
+    "La advertencia de catálogo rural debe mostrarse en Castilla y León");
+  assert.equal(await page.locator("#house-premium-profile option[value="rural"]").evaluate(el => el.disabled), true,
+    "El perfil rural debe permanecer deshabilitado hasta validar el catálogo oficial");
   await taxMode.selectOption("ajd");
   assert.equal(await page.locator("#house-premium-vat-first-delivery-wrap").evaluate(el => el.hidden), false);
   assert.equal(await page.locator("#house-premium-cyl-vat-waiver-wrap").evaluate(el => el.hidden), false);
