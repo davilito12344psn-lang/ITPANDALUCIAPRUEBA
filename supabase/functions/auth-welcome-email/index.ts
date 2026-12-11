@@ -82,7 +82,14 @@ Deno.serve(async (req: Request) => {
 
   const tokenHash = typeof emailData.token_hash === "string" ? emailData.token_hash : "";
   const token = typeof emailData.token === "string" ? emailData.token : "";
-  const redirect = typeof emailData.redirect_to === "string" && emailData.redirect_to.startsWith(SITE_URL) ? emailData.redirect_to : SITE_URL + "/cuenta.html";
+  let redirect = SITE_URL + "/cuenta.html";
+  if (typeof emailData.redirect_to === "string") {
+    try {
+      const candidate = new URL(emailData.redirect_to);
+      const site = new URL(SITE_URL);
+      if (candidate.origin === site.origin && candidate.pathname.startsWith(site.pathname + "/")) redirect = candidate.toString();
+    } catch { /* use the trusted account URL */ }
+  }
   const tokenLink = tokenHash
     ? `${SUPABASE_URL}/auth/v1/verify?token=${encodeURIComponent(tokenHash)}&type=${encodeURIComponent(action)}&redirect_to=${encodeURIComponent(redirect)}`
     : redirect;
