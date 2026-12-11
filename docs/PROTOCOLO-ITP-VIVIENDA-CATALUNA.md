@@ -167,3 +167,14 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Commit del motor: `5439385ebf94b485fe32146b0107cbb81dc274bc`. Commit de pruebas: `a6cb3ea7fea9fe27e19463a7524c6d409118b9a6`. Commit de workflow: `b80f52f74be575a75bb9a0ce8293728b14947914`.
 - En el momento de esta actualización, la ejecución automática de validación está en curso; no se declara superada hasta recibir su resultado.
 - No se modifica todavía el porcentaje global: permanece el último porcentaje acreditado del 65 %. El objetivo operativo sigue siendo 95 %. Pendiente de cerrar el contraste documental íntegro de los anexos PRE/415/2026 y PRE/3375/2026, pruebas automatizadas integradas y revisión de casos personales/TEH con varios adquirentes.
+
+
+### Corrección tras contraste en vivo del catálogo (11.12.2026)
+
+- La validación en GitHub Actions detectó una categoría real adicional del conjunto oficial: `municipi amb aplicació de les mesures del règim especial` (por ejemplo, Alguaire). No es una categoría desconocida ni debe clasificarse como MRAE; se trata del régimen especial incorporado por PRE/3375/2026 y, a efectos de la regla TMR/TEA, no se presume atención especial.
+- Se corrigió el motor para reconocer expresamente las etiquetas oficiales de régimen especial en catalán y castellano, sin confundirlas con la categoría rural de atención especial. Las etiquetas MRAE siguen siendo las únicas que activan el 3 %; rural ordinario y régimen especial sin MRAE aplican el 4 %, si se cumplen los restantes requisitos.
+- Se corrigió también el validador automático del catálogo en vivo y se añadió cobertura de esta categoría a las pruebas.
+- La validación de la API oficial, el chequeo de tipos Deno y la suite de regresión regional/Cataluña han finalizado correctamente en GitHub Actions: ejecución `48732057816`, resultado `success`.
+- Edge Function desplegada de nuevo en Supabase: versión 245, estado ACTIVE y JWT obligatorio.
+- El catálogo vigente se comprueba ahora de forma automática contra el endpoint oficial: mínimo de 590 registros, municipios y clasificaciones no vacíos, sin duplicados normalizados, categorías rurales/régimen especial reconocidas y presencia de Artesa de Segre y Tremp.
+- Se mantiene el 65 % como último porcentaje global acreditado hasta cerrar la validación documental íntegra de anexos y los casos pendientes de varios adquirentes/TEH. La mejora de robustez y los controles automáticos no justifican inflar el porcentaje sin completar esas fases.
