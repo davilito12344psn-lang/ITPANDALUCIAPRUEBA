@@ -678,6 +678,141 @@ async function renderPlanRequests(profile) {
   await load();
 }
 
+async function renderOwnerCommandCenter(profile) {
+  const panel = document.getElementById("owner-command-center");
+  if (!panel) return;
+  const isOwner = profile?.rango === "propietario";
+  panel.hidden = !isOwner;
+  if (!isOwner || panel.dataset.initialized === "true") return;
+  panel.dataset.initialized = "true";
+
+  const status = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  const dateLabel = (value) => value ? new Date(value).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }) : "Sin datos";
+  const request = async (action) => {
+    if (verifiedAccess?.admin !== true) throw new Error("Necesitas completar la verificación MFA de propietario para consultar esta información.");
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) throw new Error("La sesión ha caducado. Vuelve a iniciar sesión.");
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/owner-dashboard`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify({ action }),
+      cache: "no-store",
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "No se pudo consultar el centro de mando.");
+    return data;
+  };
+  const item = (titleText, description, meta) => {
+    const article = document.createElement("article");
+    article.className = "notice-item";
+    const title = document.createElement("h3"); title.textContent = titleText || "Registro";
+    const detail = document.createElement("p"); detail.textContent = description || "";
+    const small = document.createElement("small"); small.textContent = meta || "";
+    article.append(title, detail, small);
+    return article;
+  };
+  const setItems = (id, rows, emptyText, mapper) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.replaceChildren();
+    if (!rows?.length) { target.textContent = emptyText; return; }
+    rows.forEach((row) => target.append(mapper(row)));
+  };
+
+  let overviewLoaded = false;
+  const loadOverview = async () => {
+    status("owner-business-status", "Actualizando indicadores de empresa, solicitudes y expedientes…");
+    try {
+      const data = await request("business_overview");
+      const m = data.metrics || {};
+      const kpis = [
+        ["Solicitudes comerciales", m.total_requests ?? 0, (m.pending_requests ?? 0) + " pendientes"],
+        ["Suscripciones activas", m.active_subscriptions ?? 0, "Según estados registrados"],
+        ["Expedientes abiertos", m.open_cases ?? 0, "De " + (m.total_cases ?? 0) + " expedientes no eliminados"],
+        ["Mensajes sin leer", m.unread_case_messages ?? 0, "Mensajes de expedientes"],
+        ["Servicios activos", m.active_services ?? 0, "Según catálogo de servicios"],
+      ];
+      const grid = document.getElementById("owner-business-kpis");
+      if (grid) {
+        grid.replaceChildren();
+        kpis.forEach(([label, value, note]) => {
+          const card = document.createElement("article"); card.className = "account-stat";
+          const name = document.createElement("span"); name.textContent = label;
+          const number = document.createElement("strong"); number.textContent = Number(value).toLocaleString("es-ES");
+          const small = document.createElement("small"); small.textContent = note;
+          card.append(name, number, small); grid.append(card);
+        });
+      }
+      setItems("owner-business-details", data.recent_requests, "No hay solicitudes comerciales registradas.", row =>
+        item("Solicitud · " + (row.full_name || row.plan || "Cliente"), "Plan: " + (row.plan || "No indicado") + " · Estado: " + (row.status || "Sin estado"), "Importe solicitado: " + (row.amount_eur == null ? "No indicado" : Number(row.amount_eur).toLocaleString("es-ES", { style: "currency", currency: "EUR" })) + " · " + dateLabel(row.created_at)));
+      const cases = data.recent_cases || [];
+      setItems("owner-case-list", cases, "No hay expedientes registrados.", row =>
+        item((row.codigo || "Expediente") + " · " + (row.titulo || ""), "Área: " + (row.area || "General") + " · Estado: " + (row.estado || "Sin estado"), "Última actualización: " + dateLabel(row.fecha_actualizacion || row.fecha_apertura)));
+      setItems("owner-services-list", data.services, "El catálogo no contiene servicios.", row =>
+        item(row.service_name || row.service_key, row.description || row.area || "", "Área: " + (row.area || "General") + " · " + (row.is_active ? "Activo" : "Inactivo") + " · Acceso: " + (row.access_class || "No indicado")));
+      status("owner-business-status", "Resumen actualizado. Las cifras reflejan los registros disponibles en la base de datos.");
+      const note = document.getElementById("owner-finance-note");
+      if (note) note.textContent = data.finance_note || "Los importes solicitados no se consideran cobros confirmados.";
+      status("owner-services-status", (data.services || []).length + " servicios del catálogo consultados. La disponibilidad funcional de cada calculadora requiere pruebas específicas.");
+      overviewLoaded = true;
+    } catch (error) {
+      status("owner-business-status", error.message || "No se pudo cargar el resumen.");
+      status("owner-services-status", error.message || "No se pudo cargar el catálogo.");
+      status("owner-monitoring-status", error.message || "No se pudo consultar el estado técnico.");
+    }
+  };
+
+  let monitoringLoaded = false;
+  const loadMonitoring = async () => {
+    status("owner-monitoring-status", "Consultando incidentes, actualizaciones normativas y monitores…");
+    try {
+      const data = await request("monitoring");
+      setItems("owner-security-list", data.incidents, "No hay incidentes registrados en el periodo consultado.", row =>
+        item((row.severity || "Aviso").toUpperCase() + " · " + (row.event_type || "Incidente"), "Origen: " + (row.source || "No indicado"), dateLabel(row.created_at)));
+      setItems("owner-tax-events-list", (data.tax_events || []).filter(row => !["not_relevant","resolved"].includes(row.review_status)), "No hay cambios oficiales pendientes de revisión.", row =>
+        item(row.title || row.page_key || "Cambio detectado", row.summary || row.excerpt || "Revisar la fuente oficial antes de aplicar cambios.", "Estado: " + (row.review_status || "Pendiente") + " · " + dateLabel(row.detected_at)));
+      const runs = [
+        ...(data.legal_runs || []).map(row => ({ ...row, monitor: "Monitor normativo" })),
+        ...(data.extension_runs || []).map(row => ({ ...row, monitor: "Monitor de Extranjería" })),
+      ].sort((a,b) => new Date(b.started_at || 0) - new Date(a.started_at || 0));
+      setItems("owner-monitor-runs-list", runs, "No hay ejecuciones de monitores disponibles.", row =>
+        item(row.monitor + " · " + (row.status || "Sin estado"), "Fuentes revisadas: " + (row.sources_checked ?? "—") + " · Cambios: " + (row.sources_changed ?? "—"), "Inicio: " + dateLabel(row.started_at) + " · Fin: " + dateLabel(row.finished_at)));
+      status("owner-monitoring-status", "Supervisión actualizada. Los cambios detectados son avisos para revisión humana, no modificaciones fiscales automáticas.");
+      monitoringLoaded = true;
+    } catch (error) {
+      status("owner-monitoring-status", error.message || "No se pudo cargar la supervisión.");
+    }
+  };
+
+  const bindDropdown = (id, loader, once = true) => {
+    const dropdown = document.getElementById(id);
+    if (!dropdown || dropdown.dataset.bound === "true") return;
+    dropdown.dataset.bound = "true";
+    dropdown.addEventListener("toggle", () => {
+      if (!dropdown.open) return;
+      if (!once || (id === "owner-security-dropdown" ? !monitoringLoaded : !overviewLoaded)) void loader();
+    });
+  };
+  bindDropdown("owner-business-dropdown", loadOverview);
+  bindDropdown("owner-clients-dropdown", loadOverview);
+  bindDropdown("owner-sales-dropdown", loadOverview);
+  bindDropdown("owner-services-dropdown", loadOverview);
+  bindDropdown("owner-security-dropdown", loadMonitoring);
+  bindDropdown("owner-maintenance-dropdown", loadMonitoring);
+  const bindButton = (id, callback) => {
+    const button = document.getElementById(id);
+    if (!button || button.dataset.bound === "true") return;
+    button.dataset.bound = "true";
+    button.addEventListener("click", callback);
+  };
+  bindButton("owner-business-refresh", loadOverview);
+  bindButton("owner-services-refresh", loadOverview);
+  bindButton("owner-monitoring-refresh", loadMonitoring);
+  if (document.getElementById("owner-business-dropdown")?.open) void loadOverview();
+  if (document.getElementById("owner-security-dropdown")?.open) void loadMonitoring();
+}
+
 async function renderOwnerSiteControl(profile) {
   const panel = document.getElementById("owner-site-control");
   if (!panel) return;
@@ -1042,6 +1177,7 @@ async function initAuth() {
           <div class="account-empty"><p class="eyebrow">ÁREA PERSONAL</p><h2>Tu espacio en ITP Andalucía</h2><p>Inicia sesión para consultar tu perfil y el estado de tu membresía.</p><button class="btn btn-primary login-open" type="button">Iniciar sesión</button></div>`;
       }
     }
+    await renderOwnerCommandCenter(currentProfile);
     await renderOwnerMemberManagement(currentProfile);
     await renderOwnerSiteControl(currentProfile);
     await renderClientWorkspace(currentProfile);
@@ -1051,7 +1187,7 @@ async function initAuth() {
         const passwordInput = document.querySelector('#auth-form input[name="password"]');
         passwordInput?.focus();
       }
-      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderOwnerMemberManagement(currentProfile); await renderOwnerSiteControl(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
+      setTimeout(async () => { await refreshProfile(); await updateProtectedAreas(); initBudgetRequestForm(currentProfile); await renderOwnerCommandCenter(currentProfile); await renderOwnerMemberManagement(currentProfile); await renderOwnerSiteControl(currentProfile); await renderClientWorkspace(currentProfile); }, 0);
     });
   } catch (error) {
     console.error("No se pudo iniciar la sesión:", error);
