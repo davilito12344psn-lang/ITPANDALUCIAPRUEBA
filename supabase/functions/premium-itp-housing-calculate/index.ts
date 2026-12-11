@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { resolveClmRuralRate } from "./clm-rural-itp.ts";
-import { calculateCylTpo2026, calculateCylAjd2026 } from "../../../src/tax/cyl-housing-rules.mjs";
+import { calculateCylTpo2026, calculateCylAjd2026 } from "../_shared/cyl-housing-rules.mjs";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 function readEnv(name:string){try{return Deno.env.get(name)??"";}catch{return "";}}
 const URL=readEnv("SUPABASE_URL");
