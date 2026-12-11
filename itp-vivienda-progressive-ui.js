@@ -196,7 +196,7 @@
         const profile=$("house-premium-profile")?.value||"none";
         const mode=$("house-premium-tax-mode")?.value||"tpo";
         const dynamic={
-          "house-premium-cyl-buyer-first-home-wrap":["under36","vpo"].includes(profile),
+          "house-premium-cyl-buyer-first-home-wrap":true,
           "house-premium-cyl-all-buyers-eligible-wrap":["family","disability65","vpo"].includes(profile),
           "house-premium-cyl-vpo-not-exempt-wrap":mode==="ajd"&&profile==="vpo",
           "house-premium-cyl-vat-waiver-wrap":mode==="ajd"
