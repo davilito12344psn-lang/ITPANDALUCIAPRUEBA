@@ -6,19 +6,29 @@ const money=c=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).
 const $=id=>document.getElementById(id);
 const labels={pending:"Pendiente de verificación",paid:"Pagado · acceso permanente",rejected:"Rechazada",refunded:"Reembolsada",cancelled:"Cancelada"};
 let client=null,catalog=[];
+const selectedKey=new URLSearchParams(window.location.search).get("modulo")||"";
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function message(id,text,kind=""){const n=$(id);if(n){n.textContent=text;n.className="status "+kind;}}
 async function waitClient(){for(let i=0;i<60;i++){if(window.supabaseClient)return window.supabaseClient;if(window.supabase?.createClient)return window.supabase.createClient(URL,KEY);await new Promise(r=>setTimeout(r,200));}throw new Error("No se pudo inicializar el acceso. Recarga la página.");}
 async function loadCatalog(){
  const grid=$("module-store-grid");if(!grid)return;
  const {data,error}=await client.rpc("listar_modulos_compra");
- if(error||!Array.isArray(data)){message("module-store-status","No se pudo cargar el catálogo de módulos.","error");return;}
- catalog=data;grid.replaceChildren();
- for(const item of catalog){
-  const card=el("article","plan");card.append(el("h2","",item.module_name),el("p","module-meta",item.description),el("div","price",money(item.price_cents)),el("small","module-meta","Pago único · acceso permanente"));
-  const button=el("button","btn btn-primary","Solicitar desbloqueo");button.type="button";button.addEventListener("click",()=>requestPurchase(item,button));card.append(button);grid.append(card);
+ if(error||!Array.isArray(data)){
+  const {data:sessionData}=await client.auth.getSession();
+  message("module-store-status",sessionData?.session?"No se pudo cargar el catálogo. Recarga la página para volver a intentarlo.":"Inicia sesión para solicitar una compra individual. Los precios públicos están publicados en el apartado superior.","error");
+  return;
  }
- message("module-store-status",catalog.length+" módulos disponibles. No hay renovación ni cobro automático.","success");
+ catalog=data;grid.replaceChildren();
+ const ordered=[...catalog].sort((a,b)=>(a.module_key===selectedKey?-1:0)-(b.module_key===selectedKey?-1:0));
+ for(const item of ordered){
+  const selected=item.module_key===selectedKey;
+  const card=el("article",selected?"plan featured-price":"plan");
+  if(selected)card.append(el("span","state","Tu calculadora seleccionada"));
+  card.append(el("h2","",item.module_name),el("p","module-meta",item.description),el("div","price",money(item.price_cents)),el("small","module-meta","Pago único · acceso permanente"));
+  const button=el("button","btn btn-primary","Solicitar compra");button.type="button";button.addEventListener("click",()=>requestPurchase(item,button));card.append(button);grid.append(card);
+ }
+ const selectedItem=catalog.find(x=>x.module_key===selectedKey);
+ message("module-store-status",selectedItem?"Has elegido "+selectedItem.module_name+". Precio: "+money(selectedItem.price_cents)+". Solicita la compra para iniciar la verificación del pago.":catalog.length+" módulos disponibles. No hay renovación ni cobro automático.","success");
 }
 async function requestPurchase(item,button){
  try{
@@ -28,7 +38,7 @@ async function requestPurchase(item,button){
   if(error)throw error;
   message("module-store-status","Solicitud registrada ("+data+"). Sigue pendiente: aún no se ha cobrado ni desbloqueado.","success");await loadMyPurchases();
  }catch(e){message("module-store-status",String(e?.message||"No se pudo registrar la solicitud.").includes("MODULE_ALREADY_UNLOCKED")?"Tu plan ya incluye este módulo o ya tienes acceso permanente.":e?.message||"No se pudo registrar la solicitud.","error");}
- finally{button.disabled=false;button.textContent="Solicitar desbloqueo";}
+ finally{button.disabled=false;button.textContent="Solicitar compra";}
 }
 async function loadMyPurchases(){
  const target=$("module-my-purchases");if(!target)return;
@@ -79,7 +89,7 @@ async function review(id,decision,note,button,other){
  catch(e){message("module-admin-status",e.message||"No se pudo guardar la revisión.","error");button.disabled=false;if(other)other.disabled=false;}
 }
 async function init(){
- try{client=await waitClient();await loadCatalog();await loadMyPurchases();await loadAdmin();client.auth.onAuthStateChange(()=>{void loadMyPurchases();void loadAdmin();});}
+ try{client=await waitClient();await loadCatalog();await loadMyPurchases();await loadAdmin();client.auth.onAuthStateChange(()=>{void loadCatalog();void loadMyPurchases();void loadAdmin();});}
  catch(e){message("module-store-status",e.message||"No se pudo iniciar el catálogo.","error");}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
