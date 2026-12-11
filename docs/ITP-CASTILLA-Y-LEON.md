@@ -41,6 +41,7 @@
 - La escala general es por tramos de base imponible: cuota = 8 % de los primeros 250.000 € + 10 % del exceso, no aplicar 10 % a toda la base cuando se supera el umbral.
 
 ### Reglas comunes para los tipos reducidos (art. 28)
+- La exigencia de primera vivienda se aplica cuando el adquirente tiene menos de 36 años o se trata de vivienda protegida; no se extiende automáticamente a los supuestos de familia numerosa o discapacidad. El tipo rural del 0,01 % remite al artículo 7.1.c y no añade por sí solo el requisito de primera vivienda.
 - Suma de bases imponibles totales menos mínimo personal y familiar del IRPF de todos los adquirentes o miembros de la unidad familiar que vayan a ocupar la vivienda: máximo 31.500 €; para titular de familia numerosa, 37.800 € más 6.000 € por cada miembro por encima del mínimo exigido para obtener la condición.
 - Familia numerosa o discapacidad con titularidad previa de vivienda: venta de la vivienda anterior en el plazo máximo de un año desde la adquisición de la nueva, conforme al texto vigente aplicable.
 - Si el adquirente tiene menos de 36 años o se trata de vivienda protegida, la vivienda adquirida debe ser la primera vivienda de cada adquirente.
@@ -133,11 +134,13 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [ ] Pruebas unitarias, de integración, regresión y seguridad.
 - [ ] Revisión de PR, merge y despliegue verificado.
 
-## 10. Implementación técnica aislada añadida (no conectada aún al motor en producción)
+## 10. Implementación técnica en la rama de trabajo (sin despliegue)
 
-- `src/tax/cyl-housing-rules.mjs`: módulo puro de reglas 2026 TPO/AJD, validación de datos por adquirente y rechazo seguro del tipo rural si no llega una validación de catálogo oficial del servidor.
-- `tests/cyl-housing-rules.test.mjs`: casos de frontera y de denegación segura.
-- Este módulo aún no está importado por la Edge Function activa ni por el formulario web. La Edge Function actual contiene una rama propia para Castilla y León y mantiene el tipo rural en revisión manual; hay que integrar y sustituir esa lógica mediante un despliegue controlado, no con cambios parciales en producción.
+- `src/tax/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
+- `tests/cyl-housing-rules.test.mjs`: pruebas de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares y validación territorial.
+- `supabase/functions/premium-itp-housing-calculate/index.ts`: rama aislada Castilla y León ampliada en la rama de trabajo para participación adquirida, edades de cada comprador, anexos, fecha de venta previa, TPO y AJD.
+- `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO y venta previa.
+- La versión desplegada de Supabase no se ha modificado. Estos cambios siguen en la rama y requieren pruebas y revisión antes de cualquier despliegue.
 
 ## 11. Estado real tras esta fase
 
@@ -145,9 +148,9 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Expediente normativo y técnico añadido.
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [ ] Ejecución de pruebas en CI confirmada.
+- [ ] Ejecución de pruebas en CI confirmada para el último commit de la fase actual.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado.
-- [ ] Integración del módulo en Edge Function y formulario.
+- [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
 - [ ] Regresión de todas las demás CCAA.
 - [ ] Pull request revisada y merge.
