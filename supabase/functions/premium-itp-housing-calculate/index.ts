@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { resolveClmRuralRate } from "./clm-rural-itp.ts";
+import { calculateCylTpo2026, calculateCylAjd2026 } from "../../../src/tax/cyl-housing-rules.mjs";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 function readEnv(name:string){try{return Deno.env.get(name)??"";}catch{return "";}}
 const URL=readEnv("SUPABASE_URL");
@@ -29,6 +30,8 @@ export function calc(x:Record<string,unknown>){
  const cylBuyerAges=typeof x.cylBuyerAges==="string"&&x.cylBuyerAges.trim()?x.cylBuyerAges.split(",").map(v=>Number(v.trim())):[];
  const cylBuyerAgesValid=cylBuyerAges.length>0&&cylBuyerAges.length<=10&&cylBuyerAges.every(v=>Number.isInteger(v)&&v>=0&&v<=120);
  const cylAllBuyersUnder36Actual=cylBuyerAgesValid&&cylBuyerAges.every(v=>v<36);
+ const cylBuyers=cylBuyerAges.map(buyerAge=>({age:buyerAge,firstHome}));
+ const cylPriorHomeSoldWithinOneYear=cylPriorHomeSold&&validIsoDate(date)&&validIsoDate(cylPriorHomeSaleDate)&&cylPriorHomeSaleDate>=date&&cylPriorHomeSaleDate<=shiftIsoYear(date,1);
  const inputBase=x.base;
  const declaredValue=Number(x.declaredValue??0), agreedPrice=Number(x.agreedPrice??0), marketValue=Number(x.marketValue??0);
  const isForalTerritory=region==="navarra"||region==="pais-vasco";
@@ -38,39 +41,14 @@ export function calc(x:Record<string,unknown>){
  if(taxMode!=="tpo"&&taxMode!=="ajd")throw new Error("Selecciona una modalidad tributaria válida.");
  if(taxMode==="ajd"){
   if(region==="castilla-leon"){
-   const waiverOfVatExemption=x.waiverOfVatExemption===true;
-   if(!waiverOfVatExemption&&x.vatFirstDelivery!==true)throw new Error("Castilla y León AJD: confirma primera entrega sujeta a IVA o una renuncia válida a la exención del IVA; si es vivienda usada sujeta a TPO, selecciona ITP/TPO.");
-   if(!validIsoDate(date))throw new Error("Castilla y León AJD: introduce una fecha de devengo válida.");
-   if(!Number.isFinite(propertyValue)||propertyValue<=0||propertyValue>1e9||propertyValue+0.01<base)throw new Error("Castilla y León AJD: indica el valor fiscal total del inmueble, no inferior a la base de la participación adquirida.");
    if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León AJD: indica una participación adquirida entre 0 y 100 %.");
-   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León AJD: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
    if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León AJD: indica si existen anejos y si se transmiten conjuntamente.");
    if(cylAnnexesStatus==="separate")throw new Error("Castilla y León AJD: separa las bases de los anejos transmitidos como fincas o negocios independientes.");
-   if(profile==="rural"||cylRuralEligible)throw new Error("Castilla y León AJD rural del 0,01 % pendiente de validar mediante catálogo territorial oficial; no se aplica por declaración del usuario.");
-   const ajdBase=base;
-   if(waiverOfVatExemption){const waiverTax=ajdBase*.02;return {status:"calculated",taxMode:"ajd",base:ajdBase,rate:.02,tax:Math.round(waiverTax*100)/100,reason:"Tipo incrementado de AJD del 2 % por renuncia válida a la exención del IVA (art. 26.1).",note:"La renuncia a la exención exige verificar los requisitos de la Ley del IVA y la condición del adquirente. No incluye IVA ni AJD del préstamo.",region,province,date,source:"Decreto Legislativo 1/2013, art. 26.1",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};}
-   let ajdRate=.015;
-   let ajdReason="Tipo general de AJD del 1,5 % en primera copia de escritura sujeta a IVA (art. 24.2).";
-   if(use==="habitual"){
-    if(!residenceCommitment)throw new Error("Castilla y León AJD: confirma que la vivienda será habitual y que cumplirás la ocupación y permanencia legal.");
-    if(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20)throw new Error("Castilla y León AJD: indica un número válido de miembros adicionales de familia numerosa.");
-    const familyLimitAjd=37800+6000*cylFamilyExtra;
-    const familyOkAjd=cylIncome>=0&&cylIncome<=familyLimitAjd&&cylFamilyTitle;
-    const disabilityOkAjd=cylIncome>=0&&cylIncome<=31500&&cylDisabilityProof;
-    const youngOkAjd=cylIncome>=0&&cylIncome<=31500&&cylBuyerAgesValid&&cylAllBuyersUnder36Actual&&firstHome;
-    const vpoOkAjd=cylIncome>=0&&cylIncome<=31500&&cylVpoCertificate&&firstHome&&x.cylVpoNotExempt===true;
-    let priorSaleOkAjd=true;
-    if(cylPriorHomeOwned&&(profile==="family"||profile==="disability65")){
-     const sale=cylPriorHomeSaleDate,maxSale=shiftIsoYear(date,1);
-     priorSaleOkAjd=cylPriorHomeSold&&validIsoDate(sale)&&sale>=date&&!!maxSale&&sale<=maxSale;
-    }
-    if(profile==="family"&&cylFamilyTitle&&familyOkAjd&&priorSaleOkAjd){ajdRate=.005;ajdReason="Tipo reducido AJD del 0,50 % para familia numerosa, con límite de renta y, si existía vivienda anterior, venta dentro de un año (arts. 26.2.a y 28).";}
-    else if(profile==="disability65"&&cylDisabilityProof&&disabilityOkAjd&&priorSaleOkAjd){ajdRate=.005;ajdReason="Tipo reducido AJD del 0,50 % por discapacidad igual o superior al 65 %, con límite de renta y, si existía vivienda anterior, venta dentro de un año (arts. 26.2.b y 28).";}
-    else if(profile==="under36"&&youngOkAjd){ajdRate=.005;ajdReason="Tipo reducido AJD del 0,50 %: todos los adquirentes menores de 36 años, primera vivienda de cada uno y límite de renta (arts. 26.2.d y 28).";}
-    else if(profile==="vpo"&&vpoOkAjd){ajdRate=.005;ajdReason="Tipo reducido AJD del 0,50 % para vivienda protegida no exenta, primera vivienda de cada adquirente y límite de renta (arts. 26.2.c y 28).";}
-   }
-   const ajdTax=ajdBase*ajdRate;
-   return {status:"calculated",taxMode:"ajd",base:ajdBase,rate:ajdRate,tax:Math.round(ajdTax*100)/100,reason:ajdReason,note:"Estimación AJD independiente de TPO e IVA. La vivienda protegida exenta no tributa por este supuesto reducido; conserva calificación, renta y documentación de residencia.",region,province,date,source:"Decreto Legislativo 1/2013, arts. 24.2, 26 y 28",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};
+   if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León AJD: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
+   if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León AJD: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
+   const cylAjd=calculateCylAjd2026({accrualDate:date,base,subjectToAjd:x.vatFirstDelivery===true||x.waiverOfVatExemption===true,exempt:profile==="vpo"&&x.cylVpoNotExempt!==true,waiverOfVatExemption:x.waiverOfVatExemption===true,use,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,buyers:cylBuyers,totalPropertyValue:propertyValue,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"},residenceCommitment});
+   if(cylAjd.status!=="calculated")throw new Error(cylAjd.message||"Castilla y León AJD: requisitos no verificados.");
+   return {...cylAjd,taxMode:"ajd",region,province,date,source:"Decreto Legislativo 1/2013, arts. 24.2, 26 y 28",sourceUrl:"https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"};
   }
   if(region!=="aragon")throw new Error("El cálculo AJD incorporado en esta versión está disponible únicamente para Aragón y Castilla y León.");
   if(x.vatFirstDelivery!==true)throw new Error("AJD: confirma que se trata de una primera entrega de vivienda sujeta a IVA. Si es vivienda usada sujeta a TPO, selecciona ITP/TPO.");
@@ -370,46 +348,13 @@ export function calc(x:Record<string,unknown>){
 case "castilla-leon": {
   if(!validIsoDate(date))throw new Error("Castilla y León: introduce una fecha de devengo válida.");
   if(!Number.isFinite(cylAcquiredSharePercent)||cylAcquiredSharePercent<=0||cylAcquiredSharePercent>100)throw new Error("Castilla y León: indica una participación adquirida superior a 0 y no superior al 100 %.");
-  if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
   if(cylAnnexesStatus==="separate")throw new Error("Castilla y León: los anejos como fincas o transmisiones separadas requieren separar sus bases imponibles y revisar el tipo aplicable; no se calcularán unidos automáticamente.");
   if(cylAnnexesStatus==="unknown")throw new Error("Castilla y León: indica si la operación incluye anejos y si se transmiten conjuntamente en la misma escritura. El valor íntegro debe incluirlos cuando formen parte de la misma transmisión.");
-  outputBase=base;
-  tax=Math.min(outputBase,250000)*.08+Math.max(0,outputBase-250000)*.10;
-  reason="8 % hasta 250.000 € y 10 % sobre el exceso. La base declarada corresponde al valor de la participación adquirida ("+cylAcquiredSharePercent+" % del inmueble).";
-  source="D. Legislativo 1/2013, arts. 25 y 28";
-  if(use==="habitual"&&["family","disability65","under36","vpo"].includes(profile)&&!residenceCommitment)throw new Error("Castilla y León: confirma que la vivienda constituirá residencia habitual y que cumplirás los requisitos de ocupación y permanencia.");
-  if(!Number.isInteger(cylFamilyExtra)||cylFamilyExtra<0||cylFamilyExtra>20)throw new Error("Castilla y León: el número de miembros que exceden el mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
-  const familyLimit=37800+6000*cylFamilyExtra;
-  const familyIncomeOk=cylIncome>=0&&cylIncome<=familyLimit;
-  const generalIncomeOk=cylIncome>=0&&cylIncome<=31500;
-  let priorSaleOk=true;
-  if(cylPriorHomeOwned&&(profile==="family"||profile==="disability65")){
-    const sale=cylPriorHomeSaleDate;
-    const maxSale=shiftIsoYear(date,1);
-    if(!cylPriorHomeSold||!validIsoDate(sale)||sale<date||!maxSale||sale>maxSale)priorSaleOk=false;
-    if(!priorSaleOk)throw new Error("Castilla y León: si la familia numerosa o la unidad familiar con discapacidad era titular de otra vivienda, debe venderse como máximo dentro del año siguiente a la adquisición. Introduce una fecha de venta válida.");
-  }
-  const commonOk=use==="habitual"&&residenceCommitment;
-  if(profile==="under36"){
-    if(!cylBuyerAgesValid)throw new Error("Castilla y León: introduce la edad de cada adquirente, separada por comas, para verificar individualmente el requisito de menores de 36 años.");
-  }
-  const allFirstHome=firstHome===true;
-  const youngEligible=cylAllBuyersUnder36Actual&&allFirstHome;
-  if(commonOk&&profile==="family"&&cylFamilyTitle&&familyIncomeOk&&priorSaleOk){
-    tax=outputBase*.04;
-    reason="Tipo reducido del 4 % para familia numerosa con título oficial, límite de renta de "+familyLimit.toLocaleString("es-ES")+" € y venta de vivienda anterior dentro de un año si existía titularidad (arts. 25.3.a y 28).";
-  }else if(commonOk&&profile==="disability65"&&cylDisabilityProof&&generalIncomeOk&&priorSaleOk){
-    tax=outputBase*.04;
-    reason="Tipo reducido del 4 % por discapacidad legal igual o superior al 65 % del adquirente o miembro de su unidad familiar, límite de renta de 31.500 € y venta de vivienda anterior dentro de un año si existía titularidad (arts. 25.3.b y 28).";
-  }else if(commonOk&&profile==="under36"&&youngEligible&&generalIncomeOk){
-    tax=outputBase*.04;
-    reason="Tipo reducido del 4 %: todos los adquirentes menores de 36 años, primera vivienda de cada uno y renta conjunta dentro del límite de 31.500 € (arts. 25.3.c y 28).";
-  }else if(commonOk&&profile==="vpo"&&cylVpoCertificate&&allFirstHome&&generalIncomeOk){
-    tax=outputBase*.04;
-    reason="Tipo reducido del 4 % para vivienda protegida acreditada que sea la primera vivienda de cada adquirente y cumpla el límite de renta de 31.500 € (arts. 25.3.d y 28).";
-  }else if(commonOk&&["family","disability65","under36","vpo"].includes(profile)){
-    reason+=". No se aplica el tipo reducido: revisa renta, acreditación, primera vivienda en los supuestos de jóvenes/VPO y venta de vivienda anterior en los casos de familia numerosa/discapacidad.";
-  }
+  if(["family","disability65","vpo"].includes(profile)&&eligibleBuyerShare!==1)throw new Error("Castilla y León: hay adquirentes con circunstancias diferentes. Separa el cálculo por sujeto pasivo y porcentaje; no se extenderá un beneficio personal a toda la base.");
+  if(use==="habitual"&&!cylBuyerAgesValid)throw new Error("Castilla y León: introduce las edades de todos los adquirentes, separadas por comas, para verificar los requisitos individuales.");
+  const cylTpo=calculateCylTpo2026({accrualDate:date,base,totalPropertyValue:propertyValue,use,residenceCommitment,buyers:cylBuyers,incomeAfterMinimums:cylIncome,familyNumerosa:profile==="family",familyTitleVerified:cylFamilyTitle,familyMembersAboveMinimum:cylFamilyExtra,disability65:profile==="disability65",disabilityProofVerified:cylDisabilityProof,vpo:profile==="vpo",vpoCertificateVerified:cylVpoCertificate,priorHomeOwned:cylPriorHomeOwned,priorHomeSoldWithinOneYear:cylPriorHomeSoldWithinOneYear,ruralLocation:{requested:profile==="rural"||cylRuralEligible,verified:false,source:"unverified"}});
+  if(cylTpo.status!=="calculated")throw new Error(cylTpo.message||"Castilla y León: requisitos no verificados.");
+  tax=cylTpo.tax;outputBase=cylTpo.base;reason=cylTpo.reason;source="Decreto Legislativo 1/2013, arts. 24, 25 y 28";
   break;
 }
 case "cataluna": {tax=progressive(base,[[600000,.10],[900000,.11],[1500000,.12],[Infinity,.13]]);reason="Tarifa general progresiva: 10 % hasta 600.000 €, 11 % entre 600.000 y 900.000 €, 12 % entre 900.000 y 1.500.000 € y 13 % sobre el exceso";source="D. Legislativo 1/2024, art. 641-1; Decreto-ley 5/2025; Ley 8/2025, arts. 62 y 63 (municipios rurales); normativa ATC vigente en 2026";const incomeLimit=(profile==="family"||profile==="singleParent")?36000+14000*Math.max(0,cataloniaExtraChildren):36000;const incomeOk=cataloniaIncome>=0&&cataloniaIncome<=incomeLimit&&cataloniaAllBuyers;
