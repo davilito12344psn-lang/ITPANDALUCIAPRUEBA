@@ -18,7 +18,7 @@ for (const row of rows) {
   if (!name || !classification || seen.has(name)) {
     throw new Error("Catálogo oficial con municipio vacío, clasificación ausente o duplicado.");
   }
-  if (!classification.includes("rural")) {
+  if (!classification.includes("rural") && !classification.includes("règim especial") && !classification.includes("regim especial")) {
     throw new Error(`Clasificación oficial desconocida para ${row.municipi}: ${classification}`);
   }
   seen.add(name);
