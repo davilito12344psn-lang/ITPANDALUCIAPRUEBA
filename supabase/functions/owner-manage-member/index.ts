@@ -22,6 +22,15 @@ Deno.serve(async(req:Request)=>{
  const admin=createClient(URL,SERVICE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",user.id).maybeSingle();
  if(ownerError||!owner)return reply({error:"Solo el propietario designado puede asignar rangos."},403);
+ const {data:ownSuspensions,error:suspensionError}=await admin.from("admin_user_suspensions")
+  .select("suspension_type,starts_at,ends_at").eq("user_id",user.id).is("lifted_at",null);
+ if(suspensionError)return reply({error:"No se pudo verificar el estado de la cuenta propietaria."},503);
+ const now=Date.now();
+ const suspended=(ownSuspensions??[]).some(s=>
+  (!s.starts_at||new Date(s.starts_at).getTime()<=now) &&
+  (s.suspension_type==="permanent"||(s.ends_at&&new Date(s.ends_at).getTime()>now))
+ );
+ if(suspended)return reply({error:"La cuenta propietaria está suspendida y no puede modificar roles."},403);
  const plan=typeof input.plan==="string"?input.plan:"keep";
  const planStatus=typeof input.planStatus==="string"?input.planStatus:"pending";
  const paymentVerified=input.paymentVerified===true;
