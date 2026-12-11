@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { resolveClmRuralRate } from "./clm-rural-itp.ts";
+import cataloniaHistoricalCatalog from "./data/catalonia-historical-rural-2025.json" with { type: "json" };
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 function readEnv(name:string){try{return Deno.env.get(name)??"";}catch{return "";}}
 const URL=readEnv("SUPABASE_URL");
@@ -9,15 +10,20 @@ async function readBody(req:Request){const reader=req.body?.getReader();if(!read
 const regions=["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","navarra","pais-vasco","ceuta","melilla"];
 const provinces=["alava","bizkaia","gipuzkoa"];
 function normalizeMunicipality(value:string){let s=value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();for(const article of ["el","la","los","las"]){const suffix=" "+article;if(s.endsWith(suffix))s=article+" "+s.slice(0,-suffix.length).trim();}return s;}
+function normalizeCataloniaHistoricalMunicipality(value:string){return normalizeMunicipality(value).replace(/^(el|la|los|las|els|les) /,"");}
 
 let cataloniaRuralCache:{loadedAt:number;rows:Array<Record<string,unknown>>}|null=null;
 const CATALONIA_SPECIAL_REGIME_2026=new Set(["Alguaire","Arbeca","Avià","Bagà","Bellvís","Falset","el Perelló","el Pont de Suert","Prats de Lluçanès","Santa Coloma de Queralt","Sort","Torregrossa"].map(normalizeMunicipality));
-const CATALONIA_HISTORICAL_INCORPORATED_2025=new Set(["Bordils","Cervià de Ter","Flaçà","Maspujols","Nou de Gaià","Òrrius","Perafort","Riera de Gaià","Sant Iscle de Vallalta","Santa Maria de Martorelles","la Secuita","Vilalba Sasserra"].map(normalizeMunicipality));
+type CataloniaHistoricalCategory="rural"|"rural_special"|"assimilated"|"incorporated";
+const CATALONIA_HISTORICAL_MUNICIPALITIES=new Map<string,CataloniaHistoricalCategory>(
+ (cataloniaHistoricalCatalog.municipalities as Array<{name:string;category:CataloniaHistoricalCategory}>).map(row=>[normalizeCataloniaHistoricalMunicipality(row.name),row.category])
+);
+if(cataloniaHistoricalCatalog.total!==608||cataloniaHistoricalCatalog.counts.rural!==213||cataloniaHistoricalCatalog.counts.rural_special!==381||cataloniaHistoricalCatalog.counts.assimilated!==2||cataloniaHistoricalCatalog.counts.incorporated!==12||CATALONIA_HISTORICAL_MUNICIPALITIES.size!==608)throw new Error("Cataluña: el catálogo histórico oficial de 2025 está incompleto o no coincide con los recuentos validados.");
 async function cataloniaRuralClassification(municipality:string,date:string,nucleus:string):Promise<"rural"|"special">{
  const normalized=normalizeMunicipality(municipality);
  if(!normalized)throw new Error("Cataluña rural: indica el municipio exacto de la vivienda.");
  if(normalized==="artesa de segre"||normalized==="tremp"){ const n=normalizeMunicipality(nucleus); const artesan=new Set(["alentorn","anya","baldomar","clua","colldelrat","collfred","comiols","el pont d alentorn","folquer","la colonia de la fabrica","la vall d ariet","la vedrenya","montargull","montmagastre","sero","tudela de segre","vall llebrera","vall llebrerola","vernet","vilves"]); const trempn=new Set(["aulas","casterner de les olles","castissent","claramunt","claret","el castellet","els masos de tamurcia","eroles","escarla","espills","espluga serra","espluga freda","figols","gurp","la torre de tamurcia","llastarri","el pont d orrit","palau de noguera","puigcercos","puigverd","sant adria","santa engracia","sapeira","suterranya","tercui","tendrui","torogo"]); if(!n||(normalized==="artesa de segre"?!artesan.has(n):!trempn.has(n)))throw new Error("Cataluña rural: para Artesa de Segre y Tremp el beneficio solo se aplica a los núcleos agregados oficiales, nunca a la capital. Selecciona el núcleo exacto del inmueble."); }
- if(date<"2026-02-24"){ if(CATALONIA_HISTORICAL_INCORPORATED_2025.has(normalized)||normalized==="artesa de segre"||normalized==="tremp")return "rural"; throw new Error("Cataluña rural: para devengos del 20-08-2025 al 23-02-2026 se aplica la lista histórica del documento El Estatuto de municipios rurales. La clasificación histórica de este municipio aún no está incorporada de forma íntegra al motor; no se aplica automáticamente el tipo reducido sin verificar la categoría original."); }
+ if(date<"2026-02-24"){ const historicalCategory=CATALONIA_HISTORICAL_MUNICIPALITIES.get(normalizeCataloniaHistoricalMunicipality(municipality)); if(!historicalCategory)throw new Error("Cataluña rural: el municipio no figura en la relación oficial histórica de El Estatuto de municipios rurales para este periodo."); if(historicalCategory==="assimilated"&&normalized!=="artesa de segre"&&normalized!=="tremp")throw new Error("Cataluña rural: la categoría Assimilat solo está habilitada para los núcleos agregados oficiales de Artesa de Segre y Tremp."); return historicalCategory==="rural_special"?"special":"rural"; }
  if(date<"2026-09-29"&&CATALONIA_SPECIAL_REGIME_2026.has(normalized))throw new Error("Cataluña rural: este municipio se incorporó al régimen especial por PRE/3375/2026, aplicable desde el 29-09-2026; no se puede anticipar ese beneficio a la fecha indicada.");
 
  const now=Date.now();
