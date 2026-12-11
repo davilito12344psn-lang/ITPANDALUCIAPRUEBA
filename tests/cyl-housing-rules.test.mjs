@@ -12,7 +12,7 @@ test("rural no se activa con declaracion del cliente",()=>assert.notEqual(calcul
 test("rural verificado con limites activa 0,01 %",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}}).rate,.0001));
 test("umbral rural cercano a capital exige <=3000 habitantes",()=>assert.notEqual(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:3001,distanceKmToProvinceCapital:29.9}}).benefit,"rural-young-0.01"));
 test("AJD general 1,5 %",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"other"}).tax,1500));
-test("AJD reducido 0,5 % para joven elegible",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,buyers:[{age:35,firstHome:true}]}).tax,500));
+test("AJD reducido 0,5 % para joven elegible",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,residenceCommitment:true,buyers:[{age:35,firstHome:true}]}).tax,500));
 test("AJD no sujeto no calcula",()=>assert.equal(calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:false,use:"habitual"}).status,"review"));
 test("devengo 2027 no usa tarifas 2026",()=>assert.equal(calculateCylTpo2026({...base,accrualDate:"2027-01-01"}).status,"review"));
 
@@ -43,7 +43,7 @@ test("VPO exige certificado y primera vivienda",()=>{
  assert.equal(withProof.rate,.04);
 });
 test("AJD familia numerosa puede aplicar 0,5 % sin primera vivienda",()=>{
- const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,buyers:[{age:42,firstHome:false}]});
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,residenceCommitment:true,buyers:[{age:42,firstHome:false}]});
  assert.equal(r.rate,.005);
 });
 
