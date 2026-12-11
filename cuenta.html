@@ -15,37 +15,43 @@
 #owner-visitors-metrics .account-stat{min-width:0}
 @media(max-width:640px){.owner-audit-dropdown>summary{padding:15px}.owner-audit-content{padding:4px 12px 14px}}
 
-.owner-command-center{margin:28px 0;padding:clamp(18px,2.8vw,30px);border:1px solid rgba(195,154,98,.38);border-radius:22px;background:linear-gradient(145deg,rgba(25,39,51,.97),rgba(34,52,65,.96));color:#f3f0e9;box-shadow:0 18px 48px rgba(8,19,29,.16)}
+/* Centro de mando · grafito, antracita y dorado champán */
+.owner-command-center{margin:28px 0;padding:clamp(18px,2.8vw,30px);border:1px solid #55504a;border-radius:20px;background:#292a2b;color:#f1eee8;box-shadow:0 14px 36px rgba(0,0,0,.13)}
 .owner-command-heading{max-width:900px;margin-bottom:20px}
-.owner-command-heading h2{margin:5px 0 8px;color:#f8f4eb}
-.owner-command-heading>p:last-child{color:rgba(245,242,235,.78);line-height:1.6}
+.owner-command-heading h2{margin:5px 0 8px;color:#f7f3eb;letter-spacing:-.02em}
+.owner-command-heading>p:last-child{color:#c9c5bd;line-height:1.6}
 .owner-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0 22px}
-.owner-command-center .account-stat{background:rgba(255,255,255,.07);border:1px solid rgba(215,190,143,.2);color:#f5f0e6;box-shadow:none}
-.owner-command-center .account-stat span,.owner-command-center .account-stat small{color:rgba(245,242,235,.72)}
-.owner-command-center .account-stat strong{color:#e5c58d;font-size:1.65rem}
-.owner-command-section{border:1px solid rgba(210,179,126,.28);border-radius:15px;margin:12px 0;background:rgba(255,255,255,.045);overflow:hidden}
-.owner-command-section>summary{cursor:pointer;list-style:none;padding:17px 19px;display:flex;flex-direction:column;gap:5px}
+.owner-command-center .account-stat{background:#38393a;border:1px solid #50504d;color:#f1eee8;box-shadow:none;border-radius:13px}
+.owner-command-center .account-stat span,.owner-command-center .account-stat small{color:#c9c5bd}
+.owner-command-center .account-stat strong{color:#d9bd8b;font-size:1.65rem}
+.owner-command-section{border:1px solid #4d4b46;border-radius:14px;margin:12px 0;background:#333435;overflow:hidden}
+.owner-command-section>summary{cursor:pointer;list-style:none;padding:17px 19px;display:flex;flex-direction:column;gap:5px;transition:background .18s ease}
 .owner-command-section>summary::-webkit-details-marker{display:none}
-.owner-command-section>summary:after{content:"＋";align-self:flex-end;margin-top:-27px;color:#e3c18a;font-size:1.25rem}
+.owner-command-section>summary:after{content:"＋";align-self:flex-end;margin-top:-27px;color:#d9bd8b;font-size:1.2rem}
 .owner-command-section[open]>summary:after{content:"−"}
-.owner-command-section>summary strong{color:#f8f2e7;font-size:1rem}
-.owner-command-section>summary span{color:rgba(245,242,235,.7);font-size:.87rem}
-.owner-command-section[open]>summary{border-bottom:1px solid rgba(210,179,126,.2);background:rgba(255,255,255,.035)}
-.owner-command-body{padding:16px 18px 20px}
-.owner-command-body h3{color:#f0dfc0;margin:20px 0 10px}
-.owner-command-body .profile-preferences{display:block;background:rgba(255,255,255,.06);border-color:rgba(215,190,143,.18);color:#f3f0e9}
-.owner-command-body .profile-preferences h2,.owner-command-body .profile-preferences h3{color:#f3e7d2}
-.owner-command-body .owner-audit-dropdown{background:rgba(255,255,255,.035);border-color:rgba(210,179,126,.22)}
-.owner-command-body .owner-audit-dropdown>summary strong{color:#f7f0e4}
-.owner-command-body .owner-audit-dropdown>summary span,.owner-command-body .account-note{color:rgba(245,242,235,.72)}
-.owner-command-body .notice-item{background:rgba(255,255,255,.07);border-color:rgba(215,190,143,.16);color:#f3f0e9}
-.owner-command-body .notice-item h3{color:#f0dfc0}
-.owner-command-body .notice-item p,.owner-command-body .notice-item small{color:rgba(245,242,235,.75)}
-.owner-finance-explainer{margin-top:20px;padding:17px;border:1px solid rgba(215,190,143,.2);border-radius:13px;background:rgba(255,255,255,.045)}
+.owner-command-section>summary strong{color:#f5f1e9;font-size:1rem;font-weight:650}
+.owner-command-section>summary span{color:#c5c1b9;font-size:.87rem}
+.owner-command-section>summary:hover,.owner-command-section[open]>summary{background:#3b3c3d}
+.owner-command-section[open]>summary{border-bottom:1px solid #555047}
+.owner-command-body{padding:16px 18px 20px;background:#2f3031}
+.owner-command-body h3{color:#e1c99f;margin:20px 0 10px}
+.owner-command-body .profile-preferences{display:block;background:#38393a;border-color:#55514a;color:#f1eee8}
+.owner-command-body .profile-preferences h2,.owner-command-body .profile-preferences h3{color:#ead9b9}
+.owner-command-body .owner-audit-dropdown{background:#363738;border-color:#55514a;border-radius:11px}
+.owner-command-body .owner-audit-dropdown>summary strong{color:#f5f1e9}
+.owner-command-body .owner-audit-dropdown>summary span,.owner-command-body .account-note{color:#c9c5bd}
+.owner-command-body .notice-item{background:#3a3b3c;border:1px solid #53514c;color:#f1eee8;border-radius:11px}
+.owner-command-body .notice-item h3{color:#e1c99f}
+.owner-command-body .notice-item p,.owner-command-body .notice-item small{color:#cbc7bf}
+.owner-finance-explainer{margin-top:20px;padding:17px;border:1px solid #55514a;border-radius:12px;background:#38393a}
 .owner-finance-explainer h3{margin-top:0}
-.owner-command-body .owner-audit-content{border-top-color:rgba(210,179,126,.18)}
-.owner-command-body .owner-audit-content label{color:#f4eee3}
-.owner-command-body a{color:#e9c88f}
+.owner-command-body .owner-audit-content{border-top-color:#55514a}
+.owner-command-body .owner-audit-content label{color:#eee9df}
+.owner-command-body a{color:#e2c895;text-decoration-color:#9c865e}
+.owner-command-body input,.owner-command-body select,.owner-command-body textarea{background:#292a2b;color:#f1eee8;border-color:#625d53}
+.owner-command-body .btn-secondary{background:#454647;border-color:#6a655b;color:#f4efe6}
+.owner-command-body .btn-primary{background:#b89a68;border-color:#b89a68;color:#211e18}
+@media(max-width:640px){.owner-command-center{padding:15px;border-radius:16px}.owner-command-section>summary{padding:15px}.owner-command-body{padding:13px}.owner-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.owner-command-center{padding:15px;border-radius:16px}.owner-command-section>summary{padding:15px}.owner-command-body{padding:13px}.owner-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
@@ -203,4 +209,4 @@
   </div>
 </details>
 <section class="account-tools"><div><p class="eyebrow">COMUNICACIÓN DIRECTA</p><h2>Avisos tributarios y mensajes</h2><p>Consulta nuestros avisos y envíanos tus dudas desde tu área privada.</p></div><div id="client-notice-list" class="notice-list"><p>Inicia sesión para consultar los avisos.</p></div><p class="notice-official-links">Calendarios oficiales: <a href="https://sede.agenciatributaria.gob.es/Sede/calendario-contribuyente.html" target="_blank" rel="noopener">Agencia Tributaria Estatal (AEAT)</a> · <a href="https://www.juntadeandalucia.es/organismos/atrian.html" target="_blank" rel="noopener">Agencia Tributaria de Andalucía</a>.</p><div class="message-compose"><h3>Enviar un mensaje privado</h3><p>Elige la gestoría o un usuario por su alias. Los correos electrónicos no se muestran en el directorio.</p><form id="client-message-form"><label class="form-group">Destinatario<select name="recipient"><option value="">Gestoría (mensaje privado al equipo)</option></select></label><label class="form-group">Asunto<input name="subject" maxlength="140" required placeholder="¿Sobre qué trata tu consulta?"></label><label class="form-group">Mensaje<textarea name="body" maxlength="5000" required placeholder="Escribe aquí tu mensaje..."></textarea></label><button class="btn btn-primary" type="submit">Enviar mensaje</button><p id="client-message-status" aria-live="polite"></p></form></div><div><h3>Mis mensajes</h3><div id="client-message-list"><p>Inicia sesión para ver tus mensajes.</p></div></div><section id="admin-mfa-setup" class="admin-tools" hidden aria-labelledby="admin-mfa-title"><p class="eyebrow">PROTECCIÓN DE ADMINISTRACIÓN</p><h3 id="admin-mfa-title">Activar autenticación de doble factor</h3><p>Para entrar en las herramientas administrativas debes verificar un código temporal de una aplicación autenticadora. El código QR y la clave secreta se muestran únicamente durante la configuración.</p><button class="btn btn-primary" type="button" id="admin-mfa-start">Configurar o verificar MFA</button><div id="admin-mfa-enrollment" hidden><p id="admin-mfa-instructions" aria-live="polite"></p><img id="admin-mfa-qr" alt="Código QR de configuración MFA" width="220" height="220" hidden><p><strong>Clave manual:</strong> <code id="admin-mfa-secret"></code></p><form id="admin-mfa-verify-form"><label class="form-group">Código de tu aplicación autenticadora<input id="admin-mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required></label><button class="btn btn-primary" type="submit">Verificar y activar MFA</button></form></div><p id="admin-mfa-setup-status" role="status" aria-live="polite"></p></section><section id="admin-notice-tools" class="admin-tools" hidden><p class="eyebrow">ADMINISTRACIÓN</p><h3>Publicar aviso o fecha fiscal</h3><p><a class="btn btn-secondary" href="administracion.html">Abrir panel de administración avanzada</a></p><form id="admin-notice-form"><label class="form-group">Título<input name="title" maxlength="180" required></label><label class="form-group">Contenido<textarea name="body" maxlength="5000" required></textarea></label><div class="form-grid"><label class="form-group">Categoría<select name="category"><option value="IRPF">IRPF</option><option value="ITP">ITP</option><option value="general">General</option></select></label><label class="form-group">Fecha importante<input name="date" type="date"></label></div><label class="form-group">Enlace oficial<input name="source" type="url" placeholder="https://..."></label><button class="btn btn-primary" type="submit">Publicar aviso</button><p id="admin-notice-status" aria-live="polite"></p></form><hr><h3>Gestionar membresía Premium</h3><form id="admin-membership-form"><label class="form-group">Cuenta<select name="user_id" required><option value="">Selecciona un usuario</option></select></label><label class="form-group">Membresía<select name="level" required><option value="registrado">Estándar</option><option value="premium">Premium</option></select></label><button class="btn btn-primary" type="submit">Guardar membresía</button><p id="admin-membership-status" aria-live="polite"></p></form><hr><h3>Enviar mensaje a un usuario</h3><form id="admin-message-form"><label class="form-group">Destinatario<select name="recipient" required><option value="">Selecciona un usuario</option></select></label><label class="form-group">Asunto<input name="subject" maxlength="140" required></label><label class="form-group">Mensaje<textarea name="body" maxlength="5000" required></textarea></label><button class="btn btn-primary" type="submit">Enviar mensaje</button><p id="admin-message-status" aria-live="polite"></p></form></section><p class="account-note">Los avisos de fechas fiscales se publicarán con su fuente oficial y ejercicio correspondiente. Comprueba siempre los plazos en la AEAT o en la Agencia Tributaria de Andalucía.</p></section></main>
-<footer>© ITPRF Andalucía · Área personal</footer><script src="app.js?v=owner-command-center-20261211-3"></script><script src="expedientes.js?v=2"></script><script src="comunicacion-prioritaria.js?v=3"></script><script src="admin-mfa-setup.js?v=20261209-4"></script><script src="ui-motion.js?v=2" defer></script></body></html>
+<footer>© ITPRF Andalucía · Área personal</footer><script src="app.js?v=owner-command-center-20261211-4"></script><script src="expedientes.js?v=2"></script><script src="comunicacion-prioritaria.js?v=3"></script><script src="admin-mfa-setup.js?v=20261209-4"></script><script src="ui-motion.js?v=2" defer></script></body></html>
