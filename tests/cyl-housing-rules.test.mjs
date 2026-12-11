@@ -164,3 +164,9 @@ test("AJD habitual con renta superior al límite mantiene tipo general", () => {
   assert.equal(result.rate, .015);
   assert.equal(result.benefit, "general");
 });
+
+
+test("familia sin título verificado no obtiene el límite de renta ampliado",()=>{
+ const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true}],familyNumerosa:true,familyTitleVerified:false,familyMembersAboveMinimum:2,incomeAfterMinimums:35000});
+ assert.equal(r.rate,.08);
+});
