@@ -248,3 +248,15 @@ Deno.test("Edge Function: la renuncia válida a la exención IVA activa el 2 % A
   });
   assertEqual(result.rate, .02, "rate AJD por renuncia");
 });
+
+
+Deno.test("Edge Function: renuncia IVA AJD no exige datos personales de primera vivienda", () => {
+  const result = calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: true, cylVpoNotExempt: false,
+    cylBuyerAges: "", cylBuyerFirstHome: "",
+    cylAllBuyersEligible: false,
+    vatFirstDelivery: true, waiverOfVatExemption: true,
+  });
+  assertEqual(result.rate, .02, "rate AJD por renuncia");
+});
