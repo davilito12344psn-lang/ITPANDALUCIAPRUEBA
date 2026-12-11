@@ -60,7 +60,7 @@ EATIM-2;09;EATIM incompleta;09059000001,09059000002;09059;-3.700;42.350`;
 });
 
 test("builder rechaza códigos municipales duplicados",()=>{
- const duplicated = municipalities + "\\n09001;09;Burgos;Pueblo duplicado;1000;-3.701;42.351";
+ const duplicated = municipalities + "\n09001;09;Burgos;Pueblo duplicado;1000;-3.701;42.351";
  assert.throws(() => buildCandidateCatalog(duplicated,provinces,{provinceCodes:["09"]}),/Registro municipal incompleto/);
 });
 test("EATIM con entidades asociadas a otro municipio queda en revisión",()=>{
