@@ -129,7 +129,7 @@ try {
   await page.locator("#house-premium-declared-value").fill("100000");
   await page.locator("#house-premium-price").fill("100000");
   await page.locator("#house-premium-property-value").fill("100000");
-  await page.locator("#house-premium-residence-commitment").check();
+  await page.locator("#house-premium-residence-commitment").evaluate(el => { el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator("#house-premium-cyl-income").fill("30000");
   await page.locator("#house-premium-cyl-buyer-ages").fill("35");
   await page.locator("#house-premium-cyl-buyer-first-home").fill("si");
