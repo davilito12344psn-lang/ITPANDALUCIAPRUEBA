@@ -37,6 +37,8 @@ try {
   await page.locator("#house-premium-panel").evaluate(el => { el.hidden = false; });
   await page.locator("#house-premium-toggle").click();
   assert.equal(await page.locator("#house-premium-content").evaluate(el => el.hidden), false);
+  await page.waitForSelector("#house-premium-benefits-step", { state: "attached" });
+  await page.locator("#house-premium-benefits-step").evaluate(el => { el.open = true; });
 
   const region = page.locator("#house-premium-region");
   const profile = page.locator("#house-premium-profile");
