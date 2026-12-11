@@ -32,9 +32,9 @@ test("joven menor de 36 requiere primera vivienda para el 4 %",()=>{
  const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:false}]});
  assert.equal(r.rate,.08);
 });
-test("rural 0,01 % no exige primera vivienda, sí municipio oficial",()=>{
+test("rural 0,01 % exige primera vivienda de todos los adquirentes menores de 36",()=>{
  const r=calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}});
- assert.equal(r.rate,.0001);
+ assert.equal(r.rate,.08);
 });
 test("VPO exige certificado y primera vivienda",()=>{
  const withoutProof=calculateCylTpo2026({...base,vpo:true,vpoCertificateVerified:false,buyers:[{age:42,firstHome:true}]});
@@ -68,12 +68,12 @@ test("AJD familia numerosa exige vender vivienda previa si existía",()=>{
  assert.equal(r.rate,.015);
 });
 
-test("AJD rural 0,01 % no exige primera vivienda, pero sí residencia y catálogo oficial",()=>{
+test("AJD rural 0,01 % exige primera vivienda de todos los adquirentes menores de 36",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:true,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
- assert.equal(r.rate,.0001);
+ assert.equal(r.rate,.015);
 });
 test("AJD rural no se aplica sin compromiso de residencia habitual",()=>{
- const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:false,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:false,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
  assert.equal(r.rate,.015);
 });
 test("AJD VPO requiere certificado, primera vivienda y no exención",()=>{
@@ -170,5 +170,19 @@ test("AJD habitual con renta superior al límite mantiene tipo general", () => {
 
 test("familia sin título verificado no obtiene el límite de renta ampliado",()=>{
  const r=calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true}],familyNumerosa:true,familyTitleVerified:false,familyMembersAboveMinimum:2,incomeAfterMinimums:35000});
+ assert.equal(r.rate,.08);
+});
+
+
+test("familia numerosa con adquirente menor de 36 exige primera vivienda de todos",()=>{
+ const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,buyers:[{age:35,firstHome:false}],incomeAfterMinimums:30000});
+ assert.equal(r.rate,.08);
+});
+test("familia numerosa con todos los adquirentes mayores de 36 no exige primera vivienda",()=>{
+ const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,buyers:[{age:42,firstHome:false}],incomeAfterMinimums:30000});
+ assert.equal(r.rate,.04);
+});
+test("discapacidad con adquirente menor de 36 exige primera vivienda",()=>{
+ const r=calculateCylTpo2026({...base,disability65:true,disabilityProofVerified:true,buyers:[{age:35,firstHome:false}],incomeAfterMinimums:30000});
  assert.equal(r.rate,.08);
 });
