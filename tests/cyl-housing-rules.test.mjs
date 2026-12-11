@@ -6,7 +6,7 @@ test("TPO general hasta 250.000 al 8 %",()=>assert.equal(calculateCylTpo2026({..
 test("TPO escala supera 250.000: 8 % + 10 % exceso",()=>assert.equal(calculateCylTpo2026({...base,use:"other",base:300000,totalPropertyValue:300000}).tax,25000));
 test("jovenes: todos <36 y primera vivienda => 4 %",()=>assert.equal(calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true},{age:22,firstHome:true}]}).tax,10000));
 test("no aplica tipo joven si un cotitular tiene 36",()=>assert.equal(calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true},{age:36,firstHome:true}]}).rate,.08));
-test("familia numerosa con renta sobre limite no obtiene 4 %",()=>assert.equal(calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,incomeAfterMinimums:37801}).rate,.08));
+test("familia numerosa con renta sobre limite no obtiene 4 %",()=>assert.equal(calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,incomeAfterMinimums:37801}).rate,.08));
 test("discapacidad requiere acreditacion",()=>assert.equal(calculateCylTpo2026({...base,disability65:true,disabilityProofVerified:false}).rate,.08));
 test("rural no se activa con declaracion del cliente",()=>assert.notEqual(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:false,population:1000,distanceKmToProvinceCapital:50}}).benefit,"rural-young-0.01"));
 test("rural verificado con limites activa 0,01 %",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}}).rate,.0001));
@@ -43,7 +43,7 @@ test("VPO exige certificado y primera vivienda",()=>{
  assert.equal(withProof.rate,.04);
 });
 test("AJD familia numerosa puede aplicar 0,5 % sin primera vivienda",()=>{
- const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,buyers:[{age:42,firstHome:false}]});
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,buyers:[{age:42,firstHome:false}]});
  assert.equal(r.rate,.005);
 });
 
@@ -53,7 +53,7 @@ test("compra parcial: calcula sobre la base de la participación adquirida",()=>
  assert.equal(r.base,50000);
 });
 test("familia numerosa con titularidad previa sin venta dentro de un año no obtiene 4 %",()=>{
- const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,priorHomeOwned:true,priorHomeSoldWithinOneYear:false});
+ const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,priorHomeOwned:true,priorHomeSoldWithinOneYear:false});
  assert.equal(r.rate,.08);
 });
 test("familia numerosa rechaza contador de miembros adicional no entero",()=>{
