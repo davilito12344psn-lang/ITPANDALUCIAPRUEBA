@@ -51,6 +51,8 @@
     "house-premium-foral-declaration":["pais-vasco"],
     "house-premium-no-other-home":["pais-vasco"],
     "house-premium-alava-note":["pais-vasco"],
+    "house-premium-tax-mode-wrap":["aragon","castilla-leon"],
+    "house-premium-vat-first-delivery-wrap":["aragon","castilla-leon"],
     "house-premium-catalonia-rural-note":["cataluna"],
     "house-premium-ext-rural-note":["extremadura"],
     "house-premium-navarra-rural-note":["navarra"]
