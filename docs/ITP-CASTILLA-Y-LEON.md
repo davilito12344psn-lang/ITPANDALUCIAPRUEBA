@@ -133,16 +133,16 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [ ] Cotejo de reformas posteriores al 29-04-2026 y determinación de texto vigente a la fecha de devengo.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores y datos de población/distancia.
 - [ ] Dictamen de casuística de primera vivienda, cotitulares, compras parciales y anejos.
-- [ ] Implementación de motor aislado y validación server-side.
-- [ ] Formulario y desglose explicativo.
-- [ ] Pruebas unitarias, de integración, regresión y seguridad.
+- [x] Motor aislado integrado en Edge Function y validación server-side en la rama de trabajo (no desplegado).
+- [x] Campos específicos de formulario para adquirentes, participación, anejos, VPO y venta previa; falta la prueba visual/funcional manual.
+- [x] Pruebas unitarias y comprobación estática/compilación.\n- [ ] Pruebas de integración Supabase, regresión de otras CCAA y pruebas manuales de seguridad.
 - [ ] Revisión de PR, merge y despliegue verificado.
 
 ## 10. Implementación técnica en la rama de trabajo (sin despliegue)
 
 - `src/tax/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
 - `tests/cyl-housing-rules.test.mjs`: pruebas de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares y validación territorial.
-- `supabase/functions/premium-itp-housing-calculate/index.ts`: rama aislada Castilla y León ampliada en la rama de trabajo para participación adquirida, edades de cada comprador, anexos, fecha de venta previa, TPO y AJD.
+- `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo puro como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
 - `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO y venta previa.
 - La versión desplegada de Supabase no se ha modificado. Estos cambios siguen en la rama y requieren pruebas y revisión antes de cualquier despliegue.
 
@@ -152,7 +152,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Expediente normativo y técnico añadido.
 - [x] Módulo de reglas puro añadido a la rama.
 - [x] Pruebas automatizadas escritas para TPO, AJD, umbrales, cotitulares y validación territorial cerrada.
-- [ ] Ejecución de pruebas en CI confirmada para el último commit de la fase actual.
+- [x] CI confirmado en el commit `f267f8de`: 29/29 pruebas unitarias superadas, `node --check` del script frontend y `deno check` de la Edge Function completados correctamente. Un commit posterior de ajuste de tipos (`cd47dab`) tiene su propia ejecución CI pendiente.
 - [ ] Catálogo oficial completo de municipios/entidades locales menores, población y distancia incorporado y firmado/versionado. Población y coordenadas oficiales identificadas; pendiente obtener y procesar los ficheros completos y cerrar jurídicamente el método de distancia.
 - [x] Integración de reglas específicas en la Edge Function y formulario de la rama de trabajo (pendiente de despliegue).
 - [ ] Pruebas end-to-end con entorno Supabase de desarrollo y revisión de seguridad.
@@ -160,4 +160,4 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [ ] Pull request revisada y merge.
 - [ ] Despliegue real y comprobación HTTP/funcional.
 
-**No declarar 95 % ni 100 % hasta que los bloques pendientes estén acreditados con cambios, evidencias y resultados de pruebas. No afirmar publicación antes de comprobar el despliegue real.**
+**Estado de esta fase:** motor y formulario conectados en la rama; 29/29 pruebas unitarias y chequeos de sintaxis/tipos superados en el último commit verificado. El catálogo rural sigue deliberadamente desactivado; falta el dataset municipal completo, resolver jurídicamente el método de distancia, pruebas de integración/regresión y revisión manual final. No se ha desplegado en Supabase ni publicado en la web. No declarar 95 % ni 100 % hasta cerrar esos bloques.
