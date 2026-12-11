@@ -166,7 +166,7 @@ Deno.serve(async (req: Request) => {
     let visitSessions30d = 0;
     for (let offset = 0; offset < 100000; offset += 1000) {
       const { data: visitorBatch, error: visitorError } = await admin.from("site_visitor_sessions")
-        .select("visitor_hash,visit_date").range(offset, offset + 999);
+        .select("visitor_hash,visit_date").order("id", { ascending: true }).range(offset, offset + 999);
       if (visitorError) return reply({ error: "No se pudieron calcular las visitas de la web." }, 500);
       for (const row of visitorBatch ?? []) {
         const hash = String(row.visitor_hash ?? "");
