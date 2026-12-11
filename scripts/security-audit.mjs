@@ -539,7 +539,7 @@ for (const required of ["getAuthenticatorAssuranceLevel", 'currentLevel !== "aal
   if (!ownerDashboardSecurity.includes(required)) fail("owner-dashboard: missing owner/MFA/suspension protection " + required);
 }
 const moderationSecurity = read("supabase/functions/admin-moderation/index.ts");
-for (const required of ["auth.getUser(jwt)", "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', "safeStoragePath"]) {
+for (const required of ["auth.getUser(jwt)", "getAuthenticatorAssuranceLevel", 'currentLevel !== "aal2"', '.from("owner_registry")', '.from("admin_user_suspensions")', "safeStoragePath", 'if (!isCreator) auditQuery = auditQuery.eq("actor_user_id", actor.id)', "visibleUsers = isCreator ? users : users.filter", "Solo CREADOR puede suspender otra cuenta administrativa", "Solo CREADOR puede reactivar otra cuenta administrativa", "Esta operación sobre documentos y almacenamiento está reservada al CREADOR"]) {
   if (!moderationSecurity.includes(required)) fail("admin-moderation: missing server-side role/MFA/suspension/path protection " + required);
 }
 
