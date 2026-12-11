@@ -573,6 +573,32 @@ input,select,textarea{accent-color:#087f83}
 .itprf-native-select:focus{position:static!important;width:100%!important;height:46px!important;clip:auto!important;clip-path:none!important;overflow:visible!important;margin:8px 0!important}
 
 
+/* Paletas completas por rango: cada cuenta mantiene una superficie uniforme */
+.account-panel[data-account-rank]{
+  --rank-panel:#edf0f2;--rank-surface:#f7f8f8;--rank-border:#d7dde1;--rank-accent:#59636b;--rank-ink:#303940;
+  background:var(--rank-panel)!important;border-color:var(--rank-border)!important;color:var(--rank-ink)!important;
+}
+.account-panel[data-account-rank] .account-stat,
+.account-panel[data-account-rank] .account-note,
+.account-panel[data-account-rank] .account-tools,
+.account-panel[data-account-rank] .notice-item{
+  background:var(--rank-surface)!important;border-color:var(--rank-border)!important;color:var(--rank-ink)!important;box-shadow:none!important;
+}
+.account-panel[data-account-rank] .account-welcome{border-bottom-color:var(--rank-border)!important}
+.account-panel[data-account-rank] .account-welcome h2,
+.account-panel[data-account-rank] .account-stat strong{color:var(--rank-accent)!important}
+.account-panel[data-account-rank] .account-stat span,
+.account-panel[data-account-rank] .account-stat small,
+.account-panel[data-account-rank] .account-note{color:var(--rank-ink)!important}
+.account-panel[data-account-rank] .account-welcome .eyebrow{color:var(--rank-accent)!important}
+.account-panel[data-account-rank] .rank-badge{background:var(--rank-surface)!important;color:var(--rank-accent)!important;border-color:var(--rank-border)!important}
+.account-panel[data-account-rank="visitante"]{--rank-panel:#eef0f1;--rank-surface:#f8f9f9;--rank-border:#d8dde0;--rank-accent:#65717a;--rank-ink:#39434a}
+.account-panel[data-account-rank="registrado"]{--rank-panel:#e8edf3;--rank-surface:#f2f5f8;--rank-border:#cbd6e2;--rank-accent:#49627f;--rank-ink:#2f4054}
+.account-panel[data-account-rank="cliente"]{--rank-panel:#e3eef1;--rank-surface:#eef5f6;--rank-border:#c3d9de;--rank-accent:#286477;--rank-ink:#294650}
+.account-panel[data-account-rank="premium"]{--rank-panel:#eee9f5;--rank-surface:#f7f3fb;--rank-border:#d8cbe8;--rank-accent:#73539b;--rank-ink:#453653}
+.account-panel[data-account-rank="profesional"]{--rank-panel:#e4efea;--rank-surface:#f0f7f3;--rank-border:#c3dbce;--rank-accent:#28715a;--rank-ink:#304a3e}
+.account-panel[data-account-rank="administrador"]{--rank-panel:#f1e7e8;--rank-surface:#faf2f2;--rank-border:#dfc4c7;--rank-accent:#873e4b;--rank-ink:#50363b}
+.account-panel[data-account-rank="propietario"]{--rank-panel:#e9e4d9;--rank-surface:#f2eee5;--rank-border:#d1c3a6;--rank-accent:#8a6c38;--rank-ink:#403a2e}
 /* Identidad visual diferenciada de los rangos de cuenta */
 .rank-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:6px 11px;font-size:.82rem;font-weight:800;letter-spacing:.01em;border:1px solid transparent}
 .rank-visitante{background:#edf0f2;color:#59636b;border-color:#d7dde1}
