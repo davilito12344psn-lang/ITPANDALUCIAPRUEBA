@@ -49,6 +49,8 @@ try {
     "El selector TPO/AJD debe mostrarse para Castilla y León");
   assert.equal(await page.locator("#house-premium-cyl-buyer-first-home").count(), 1,
     "Debe existir un único campo para primera vivienda por adquirente");
+  assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field").hidden), true,
+    "La casilla general de primera vivienda debe ocultarse en Castilla y León");
 
   await profile.selectOption("family");
   assert.equal(await page.locator("#house-premium-cyl-all-buyers-eligible-wrap").evaluate(el => el.hidden), false,
@@ -91,6 +93,8 @@ try {
 
   await region.selectOption("aragon");
   await region.dispatchEvent("change");
+  assert.equal(await page.locator("#house-premium-first-home").evaluate(el => el.closest(".house-field").hidden), false,
+    "La casilla general debe conservarse en territorios que la utilizan");
   await page.waitForTimeout(100);
   assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
