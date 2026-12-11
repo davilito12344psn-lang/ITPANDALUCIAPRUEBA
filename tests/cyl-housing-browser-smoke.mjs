@@ -42,7 +42,7 @@ try {
     "La confirmación de todos los cotitulares debe mostrarse para familia numerosa");
   assert.equal(await page.locator("#house-premium-cyl-rural-pending-wrap").evaluate(el => el.hidden), false,
     "La advertencia de catálogo rural debe mostrarse en Castilla y León");
-  assert.equal(await page.locator("#house-premium-profile option[value="rural"]").evaluate(el => el.disabled), true,
+  assert.equal(await page.locator('#house-premium-profile option[value="rural"]').evaluate(el => el.disabled), true,
     "El perfil rural debe permanecer deshabilitado hasta validar el catálogo oficial");
   await taxMode.selectOption("ajd");
   assert.equal(await page.locator("#house-premium-vat-first-delivery-wrap").evaluate(el => el.hidden), false);
