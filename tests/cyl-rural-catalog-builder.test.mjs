@@ -33,3 +33,28 @@ test("builder refuses missing provincial capital instead of inventing a distance
   const withoutCapital = municipalities.replace("09059;09;Burgos;Burgos;178733;-3.696;42.344\n", "");
   assert.throws(() => buildCandidateCatalog(withoutCapital, provinces, { provinceCodes: ["09"] }), /No se localiza el municipio capital/);
 });
+
+test("builder agrega población de entidades INE asociadas a una EATIM",()=>{
+ const entitiesCsv = `CODIGOINE;NOMBRE;COD_PROV;PROVINCIA;POBLACION;INEMUNI;SUPRIMIDA_INE;DISCREPANTE_INE
+09059000001;Núcleo uno;09;Burgos;1000;09059;false;false
+09059000002;Núcleo dos;09;Burgos;500;09059;false;false`;
+ const eatimsCsv = `CODINSCRIP;CODPROV;NOMBREPROV;CODAUTON;NOMBREAUTON;DENOMINACION;CODINE;INEMUNICIPIO;LONGITUD_ETRS89_REGCAN95;LATITUD_ETRS89_REGCAN95
+EATIM-1;09;Burgos;07;Castilla y León;Entidad local menor;09059000001,09059000002;09059;-3.700;42.350`;
+ const result = buildCandidateCatalog(municipalities,provinces,{provinceCodes:["09"]},{entitiesCsv,eatimsCsv});
+ const eatim = result.records.find(r=>r.entityType==="EATIM");
+ assert.equal(result.eatimCount,1);
+ assert.equal(eatim.population,1500);
+ assert.equal(eatim.candidateRural,true);
+ assert.equal(eatim.verified,false);
+});
+test("EATIM con código INE ausente queda en revisión y nunca se marca candidata",()=>{
+ const entitiesCsv = `CODIGOINE;POBLACION;SUPRIMIDA_INE;DISCREPANTE_INE
+09059000001;1000;false;false`;
+ const eatimsCsv = `CODINSCRIP;CODPROV;DENOMINACION;CODINE;INEMUNICIPIO;LONGITUD_ETRS89_REGCAN95;LATITUD_ETRS89_REGCAN95
+EATIM-2;09;EATIM incompleta;09059000001,09059000002;09059;-3.700;42.350`;
+ const result = buildCandidateCatalog(municipalities,provinces,{provinceCodes:["09"]},{entitiesCsv,eatimsCsv});
+ const eatim = result.records.find(r=>r.entityType==="EATIM");
+ assert.equal(eatim.verificationStatus,"eatim-population-mapping-review");
+ assert.equal(eatim.candidateRural,false);
+ assert.equal(eatim.population,null);
+});
