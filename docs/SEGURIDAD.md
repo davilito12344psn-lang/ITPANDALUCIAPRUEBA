@@ -33,7 +33,16 @@ Este documento distingue entre controles comprobados, avisos que requieren inter
 - Dependabot revisa semanalmente las acciones de GitHub.
 - La auditoría CI comprueba CSP, credenciales, guardas de Premium, MFA y configuración JWT de Edge Functions.
 
-## 3. Avisos actuales que no deben confundirse con una vulnerabilidad confirmada
+## 3. Protección reforzada de mensajes, documentación y roles
+
+- Los mensajes privados, mensajes de expediente, mensajes prioritarios y notificaciones tienen políticas RLS por participante/propietario y controles restrictivos para cuentas suspendidas.
+- Se añadieron disparadores de base de datos que impiden modificar el contenido, autor, destinatario o expediente de mensajes ya enviados. Solo se permite cambiar el indicador de lectura donde corresponde; los mensajes del canal prioritario son completamente inmutables.
+- La asignación de rangos y planes se ejecuta mediante una función `SECURITY DEFINER` no invocable por `anon` ni `authenticated`. La función exige que el actor sea el propietario registrado, protege la cuenta propietaria, valida el rango/plan y registra el cambio en `private.role_change_audit`.
+- El registro de cambios de rol tiene RLS habilitado, no concede lectura ni escritura a roles cliente y no permite UPDATE/DELETE a `service_role`. Es un registro de auditoría de solo anexado.
+- El endpoint de asignación de roles vuelve a comprobar identidad, MFA AAL2, titularidad y estado de suspensión; la comprobación de suspensión también se repite dentro de la función de base de datos.
+- El Centro de Mando se entrega únicamente a la identidad presente en `owner_registry` y requiere MFA AAL2 y cuenta no suspendida en el servidor. Ocultar el panel en HTML/JavaScript no se considera un control de seguridad.
+
+## 4. Avisos actuales que no deben confundirse con una vulnerabilidad confirmada
 
 ### Siete funciones públicas SECURITY DEFINER
 
@@ -57,7 +66,7 @@ El asesor informa de tablas privadas sin políticas RLS y de algunas tablas púb
 
 Se detectó que `private.modelo303_normative_status_data()` heredaba ejecución para `anon` y `authenticated`. Se revocó `EXECUTE` a ambos roles y a `PUBLIC`, y se verificó que los tres quedan sin permiso. La función mantiene `search_path` vacío. La migración está versionada en `supabase/migrations/20261211030000_restrict_private_modelo303_monitor_status_function.sql`.
 
-## 4. Pendientes que requieren acceso o decisión manual
+## 5. Pendientes que requieren acceso o decisión manual
 
 1. **Protección contra contraseñas filtradas:** Supabase Auth informa que Have I Been Pwned está desactivado. Habilitarlo desde la configuración Auth cuando el plan del proyecto lo permita.
 2. **Protección de `main`:** la integración no pudo leer ni modificar branch protection (403) y la API de rulesets devolvió una lista vacía. Configurar reglas en GitHub con checks obligatorios y bloqueo de force-push/borrado.
@@ -66,7 +75,7 @@ Se detectó que `private.modelo303_normative_status_data()` heredaba ejecución 
 5. **Recuperación y continuidad:** confirmar política de copias de seguridad, retención y procedimiento de restauración del proyecto/archivos.
 6. **Operación de seguridad:** revisar destinatarios, secretos y entrega real de alertas de incidentes y configurar un contacto de respuesta.
 
-## 5. Comprobaciones automáticas
+## 6. Comprobaciones automáticas
 
 Los workflows de GitHub Actions disponibles son:
 
@@ -78,7 +87,7 @@ Los workflows de GitHub Actions disponibles son:
 
 Un resultado `SUCCESS` significa que los controles de ese workflow terminaron sin error; no equivale a una auditoría externa ni garantiza que no existan vulnerabilidades.
 
-## 6. Respuesta a incidentes
+## 7. Respuesta a incidentes
 
 - Conservar registros y marcas temporales.
 - No bloquear direcciones IP basándose únicamente en solicitudes 401/403: pueden ser escaneos o infraestructura compartida.
@@ -86,6 +95,6 @@ Un resultado `SUCCESS` significa que los controles de ese workflow terminaron si
 - Revocar sesiones/credenciales solo tras identificar el alcance y preservar evidencias.
 - Registrar el incidente y verificar recuperación.
 
-## 7. Regla de cambios
+## 8. Regla de cambios
 
 No aplicar revocaciones globales ni activar FORCE RLS sobre tablas de negocio sin analizar previamente las dependencias de políticas, funciones, Edge Functions, cron y Storage. Priorizar cambios pequeños, migraciones versionadas y CI antes de publicar.
