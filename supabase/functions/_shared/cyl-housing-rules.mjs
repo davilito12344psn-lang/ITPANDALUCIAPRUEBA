@@ -99,7 +99,7 @@ function validateCommon(input) {
 }
 
 export function calculateCylTpo2026(input) {
-  if (input.familyNumerosa === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
+  if (input.familyNumerosa === true && input.familyTitleVerified === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
   const commonError = validateCommon(input);
   if (commonError) return commonError;
   const base = input.base;
@@ -161,7 +161,7 @@ export function calculateCylTpo2026(input) {
 }
 
 export function calculateCylAjd2026(input) {
-  if (input.familyNumerosa === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
+  if (input.familyNumerosa === true && input.familyTitleVerified === true && (!Number.isInteger(input.familyMembersAboveMinimum) || input.familyMembersAboveMinimum < 0 || input.familyMembersAboveMinimum > 20)) return fail("FAMILY_COUNT_INVALID", "El número de miembros por encima del mínimo legal de familia numerosa debe ser un entero entre 0 y 20.");
   if (!validDate(input.accrualDate)) return fail("DATE_UNVERIFIED", "Esta versión solo admite devengos de 2026.");
   if (!validMoney(input.base) || input.base <= 0) return fail("INVALID_BASE", "La base imponible debe ser superior a cero.");
   if (input.subjectToAjd !== true || input.exempt === true) return fail("AJD_NOT_SUBJECT", "No se ha acreditado que la escritura esté sujeta y no exenta de AJD.");
