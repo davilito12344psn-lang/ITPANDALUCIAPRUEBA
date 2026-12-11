@@ -510,6 +510,15 @@ try {
 }
 
 
+const messageRateMigration = "supabase/migrations/20261211042000_rate_limit_user_messages.sql";
+try {
+  const migration = read(messageRateMigration);
+  for (const required of ["private.message_send_limits", "ENABLE ROW LEVEL SECURITY", "private.enforce_message_send_rate_limit()", "v_count > 20", "rate_limit_mensajes_cliente", "rate_limit_expediente_mensajes", "rate_limit_priority_messages"]) {
+    if (!migration.includes(required)) fail(`Message rate-limit migration: missing control ${required}`);
+  }
+} catch {
+  fail("Message rate-limit migration: versioned cross-channel limit missing");
+}
 const roleAuditMigration = "supabase/migrations/20261211041000_owner_only_role_change_audit_read.sql";
 try {
   const migration = read(roleAuditMigration);
