@@ -46,3 +46,21 @@ test("AJD familia numerosa puede aplicar 0,5 % sin primera vivienda",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,buyers:[{age:42,firstHome:false}]});
  assert.equal(r.rate,.005);
 });
+
+test("compra parcial: calcula sobre la base de la participación adquirida",()=>{
+ const r=calculateCylTpo2026({...base,use:"other",base:50000,totalPropertyValue:100000});
+ assert.equal(r.tax,4000);
+ assert.equal(r.base,50000);
+});
+test("familia numerosa con titularidad previa sin venta dentro de un año no obtiene 4 %",()=>{
+ const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,priorHomeOwned:true,priorHomeSoldWithinOneYear:false});
+ assert.equal(r.rate,.08);
+});
+test("familia numerosa rechaza contador de miembros adicional no entero",()=>{
+ const r=calculateCylTpo2026({...base,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1.5});
+ assert.equal(r.code,"FAMILY_COUNT_INVALID");
+});
+test("AJD familia numerosa exige vender vivienda previa si existía",()=>{
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:0,priorHomeOwned:true,priorHomeSoldWithinOneYear:false,buyers:[{age:42,firstHome:false}]});
+ assert.equal(r.rate,.015);
+});
