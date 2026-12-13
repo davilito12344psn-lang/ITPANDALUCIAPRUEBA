@@ -264,4 +264,4 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Se añadió prueba de TEH para un único adquirente: 20 % solo sobre usos residenciales y escala general sobre otros usos.
 - Se añadió prueba de la excepción para persona física que adquiere un edificio de 2–4 viviendas para vivienda habitual propia y de familiares hasta segundo grado; también se comprueba que la excepción se bloquea cuando hay varios compradores.
 - Se mantiene bloqueado el supuesto de varios adquirentes cuando uno destina una vivienda a su vivienda habitual y no se ha separado su valor individual; la ATC exige aplicar a esa vivienda la tarifa general o reducida correspondiente, por lo que no se calcula el 20 % ni TUB de forma indiscriminada.
-- CI Cataluña: ejecución `49067957807`, 40 pruebas superadas y 0 fallidas; catálogo oficial en vivo y tipado Deno correctos.
+- CI Cataluña: ejecución `49068060233`, 40 pruebas superadas y 0 fallidas; catálogo oficial en vivo, tipado Deno y primer periodo escolar posterior al devengo correctos.
