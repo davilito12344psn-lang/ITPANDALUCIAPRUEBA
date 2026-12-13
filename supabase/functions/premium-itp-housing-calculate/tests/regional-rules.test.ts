@@ -514,6 +514,29 @@ Deno.test("Cataluña TRR/TRA: rehabilitación rural aplica 4 %/3 % y bloquea req
   assert(incomeBlocked, "La renta familiar superior a 36.000 € debe bloquear TRR/TRA.");
 });
 
+Deno.test("Cataluña TEH: un único adquirente aplica 20 % solo a usos residenciales", async () => {
+  const result = await calc(cataloniaHistoricalCase({
+    date: "2026-12-13",
+    use: "other",
+    base: 1000000,
+    declaredValue: 1000000,
+    agreedPrice: 1000000,
+    marketValue: 1000000,
+    propertyValue: 1000000,
+    fullOwnership: true,
+    cataloniaRuralType: "",
+    cataloniaWholeBuilding: true,
+    cataloniaWholeBuildingExemption: false,
+    cataloniaBuyerCount: 1,
+    cataloniaHomesCount: 8,
+    cataloniaResidentialValue: 800000,
+    cataloniaOtherValue: 200000,
+    cataloniaLargeHolder: false,
+  }));
+  near(result.tax, 180000, "TEH único comprador: 20 % residencial más TUB sobre otros usos");
+  near(result.rate, 0.18, "TEH único comprador: tipo medio efectivo");
+});
+
 Deno.test("Cataluña TEH: la excepción de hasta cuatro viviendas exige un solo adquirente y destino habitual", async () => {
   const valid = await calc(cataloniaHistoricalCase({
     cataloniaRuralType: "",
