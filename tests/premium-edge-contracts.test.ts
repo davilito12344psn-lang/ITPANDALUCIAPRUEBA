@@ -57,15 +57,21 @@ Deno.test("IRPF calculator refuses unsupported tax cases instead of silently app
   ]) assertStringIncludes(source, phrase);
 });
 
-Deno.test("ISD calculator rejects special cases outside its declared calculation scope", async () => {
+Deno.test("ISD calculator enforces territory, prior-transfer, special-reduction and module-entitlement checks", async () => {
   const source = await sourceFor("premium-isd-calculate");
   for (const phrase of [
     '["I","II","III","IV"]',
-    "previous>0",
-    "disability",
-    "share>100",
-    "formalized",
-    "fundsOk",
+    "territoryReviewed!==true",
+    "specialReductionsReviewed!==true",
+    "historyReviewed!==true",
+    "assessTransferHistory",
+    "calculateAccumulatedTax",
+    "calculateStandardConsolidation",
+    "transferHistory",
+    "disabilityGrade",
+    "businessRelief",
+    "MODULE_ACCESS_REQUIRED",
+    'p_module_key:"isd_650_651"',
   ]) assertStringIncludes(source, phrase);
 });
 
