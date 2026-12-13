@@ -477,7 +477,25 @@
       }
       if(Array.isArray(proposal.legal_sources)&&proposal.legal_sources.length){
         const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Fuentes normativas ("+proposal.legal_sources.length+")";details.append(summary);
-        for(const source of proposal.legal_sources){const row=document.createElement("p");row.className="ag-meta";row.textContent=[source.authority,source.title,source.article_reference,source.effective_from].filter(Boolean).join(" · ");if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(document.createTextNode(" · "),a);}}catch(_){}}details.append(row);}
+        for(const source of proposal.legal_sources){
+          const row=document.createElement("div");row.className="ag-detail ag-legal-source";
+          const heading=document.createElement("strong");heading.textContent=[source.authority,source.title].filter(Boolean).join(" · ")||"Fuente normativa";row.append(heading);
+          const fields=[
+            ["Artículo/apartado",source.article_reference],
+            ["Publicación oficial",source.publication_date],
+            ["Entrada en vigor",source.effective_from],
+            ["Fin de vigencia",source.effective_until],
+            ["Régimen transitorio",source.transitional_regime],
+            ["Ámbito territorial",source.territory_scope],
+            ["Estado jurídico",source.legal_status],
+            ["Texto consolidado consultado",source.consolidated_at],
+            ["Formulario oficial",source.form_reference]
+          ];
+          const populated=fields.filter(([,value])=>value!==null&&value!==undefined&&String(value).trim()!=="");
+          if(populated.length){const metadata=document.createElement("p");metadata.className="ag-meta";metadata.textContent=populated.map(([label,value])=>label+": "+String(value)).join(" · ");row.append(metadata);}
+          if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(a);}}catch(_){}}
+          details.append(row);
+        }
         card.append(details);
       }
       if(proposal.patch_diff){
