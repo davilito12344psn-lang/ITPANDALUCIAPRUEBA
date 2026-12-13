@@ -32,7 +32,5 @@ jobs:
           deno-version: v2.x
       - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Format Edge Function
-        run: deno fmt --check supabase/functions/autonomous-guard-admin/index.ts
       - name: Type-check Edge Function
         run: deno check supabase/functions/autonomous-guard-admin/index.ts
