@@ -1,0 +1,163 @@
+name: AUTONOMOUS GUARD - failure triage and repair proposals
+
+on:
+  workflow_run:
+    workflows:
+      - "Premium calculators - full regression"
+      - "Security audit"
+      - "CodeQL security analysis"
+      - "Secret scanning"
+      - "Autonomous Guard validation"
+      - "ITP vivienda - regresión territorial completa"
+      - "ITP vivienda Baleares - pruebas de regresión"
+      - "Castilla y León housing tax tests"
+      - "Castilla y León browser UI validation"
+      - "Asturias housing validation"
+      - "Asturias browser validation"
+      - "Catalonia housing rules validation"
+      - "Aragón housing validation"
+      - "Castilla-La Mancha housing validation"
+      - "Security alert email"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID de una ejecución fallida de este repositorio"
+        required: true
+        type: string
+      mode:
+        description: "Acción manual"
+        required: true
+        type: choice
+        options:
+          - triage
+          - retry_failed_jobs
+        default: triage
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: autonomous-guard-triage-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'triage') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect failed run and open a repair proposal
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runId = Number(context.eventName === "workflow_dispatch"
+              ? core.getInput("run_id")
+              : context.payload.workflow_run.id);
+            if (!Number.isSafeInteger(runId) || runId <= 0) {
+              core.setFailed("run_id no válido.");
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const runResponse = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+            const run = runResponse.data;
+            if (run.repository?.full_name && run.repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.setFailed("La ejecución no pertenece a este repositorio.");
+              return;
+            }
+            if (run.event === "pull_request" && run.head_repository?.full_name &&
+                run.head_repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.info("Se omite el PR procedente de un fork para evitar incidencias creadas por código externo.");
+              return;
+            }
+            if (run.conclusion !== "failure") {
+              core.info("La ejecución " + runId + " no ha terminado en failure; no se abre incidencia.");
+              return;
+            }
+
+            const jobsResponse = await github.rest.actions.listJobsForWorkflowRun({
+              owner, repo, run_id: runId, per_page: 100
+            });
+            const failedJobs = jobsResponse.data.jobs.filter(job => job.conclusion === "failure");
+            const steps = failedJobs.map(job => {
+              const failedSteps = (job.steps || [])
+                .filter(step => step.conclusion === "failure")
+                .map(step => "  - " + step.name);
+              return "- **" + job.name + "**" + (failedSteps.length ? "\n" + failedSteps.join("\n") : "") + "\n  - Job: " + job.html_url;
+            }).join("\n");
+
+            const title = "[AUTONOMOUS GUARD] Reparación propuesta · " + run.name + " · #" + run.run_number + " (run " + runId + ")";
+            const existing = await github.rest.search.issuesAndPullRequests({
+              q: "repo:" + owner + "/" + repo + " is:issue in:title \"run " + runId + "\""
+            });
+            if (existing.data.items.some(item => item.title === title)) {
+              core.info("La incidencia para la ejecución " + runId + " ya existe.");
+              return;
+            }
+
+            const workflowUrl = run.html_url;
+            const body = [
+              "## Incidencia automática de calidad",
+              "",
+              "- **Workflow:** " + run.name,
+              "- **Ejecución:** [#" + run.run_number + "](" + workflowUrl + ")",
+              "- **Rama:** `" + (run.head_branch || "desconocida") + "`",
+              "- **Commit:** `" + run.head_sha + "`",
+              "- **Evento:** `" + run.event + "`",
+              "- **Conclusión:** `" + run.conclusion + "`",
+              "",
+              "## Trabajos y pasos fallidos",
+              steps || "GitHub no ha devuelto pasos concretos fallidos. Consultar el resumen de la ejecución.",
+              "",
+              "## Diagnóstico y reparación",
+              "Esta incidencia identifica un fallo de CI, no demuestra por sí sola un error fiscal ni una vulnerabilidad explotable.",
+              "",
+              "1. Reproducir el fallo en una rama aislada desde el commit afectado.",
+              "2. Identificar la causa a partir del código, la prueba y los registros. No copiar secretos ni datos personales a esta incidencia.",
+              "3. Preparar un cambio mínimo y añadir una prueba de regresión que falle antes de la corrección y pase después.",
+              "4. Para ITP, IRPF, ISD y otros cálculos fiscales, contrastar el cambio con la norma y fuente oficial vigente; no inferir tipos o bonificaciones a partir de un fallo técnico.",
+              "5. Abrir un pull request separado. No editar `main`, no desplegar y no cambiar reglas fiscales desde esta automatización.",
+              "6. Exigir CI verde, revisión humana y comprobación posterior al despliegue.",
+              "",
+              "## Lista de verificación",
+              "- [ ] Causa reproducida y evidencia adjunta sin secretos.",
+              "- [ ] Corrección mínima propuesta en rama aislada.",
+              "- [ ] Prueba de regresión añadida.",
+              "- [ ] CodeQL, análisis de secretos y pruebas pertinentes superados.",
+              "- [ ] Revisión normativa oficial completada si afecta a fiscalidad.",
+              "- [ ] Aprobación humana y despliegue verificado.",
+              "",
+              "_Generado automáticamente por AUTONOMOUS GUARD. No se ha modificado código ni producción._"
+            ].join("\n");
+
+            const issue = await github.rest.issues.create({ owner, repo, title, body });
+            core.notice("Propuesta de reparación creada: " + issue.data.html_url);
+
+  retry-failed-jobs:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'retry_failed_jobs'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate target run and retry only failed jobs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runId = Number(core.getInput("run_id"));
+            if (!Number.isSafeInteger(runId) || runId <= 0) {
+              core.setFailed("run_id no válido.");
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const response = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+            const run = response.data;
+            if (run.repository?.full_name && run.repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.setFailed("La ejecución no pertenece a este repositorio.");
+              return;
+            }
+            if (run.conclusion !== "failure") {
+              core.setFailed("Solo se pueden reintentar ejecuciones terminadas con failure.");
+              return;
+            }
+            await github.rest.actions.reRunFailedJobsForWorkflowRun({ owner, repo, run_id: runId });
+            core.notice("Se ha solicitado repetir únicamente los trabajos fallidos de la ejecución " + runId + ".");

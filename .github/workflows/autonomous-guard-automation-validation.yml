@@ -1,0 +1,56 @@
+name: AUTONOMOUS GUARD automation validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/autonomous-guard-repair-triage.yml"
+      - ".github/workflows/autonomous-guard-automation-validation.yml"
+      - ".github/workflows/premium-calculators-regression.yml"
+  push:
+    branches:
+      - "feat/autonomous-guard-repair-triage-20261213"
+    paths:
+      - ".github/workflows/autonomous-guard-repair-triage.yml"
+      - ".github/workflows/autonomous-guard-automation-validation.yml"
+      - ".github/workflows/premium-calculators-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow YAML syntax
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |f| YAML.load_file(f); puts "YAML OK: #{f}" }' \
+            .github/workflows/autonomous-guard-repair-triage.yml \
+            .github/workflows/premium-calculators-regression.yml
+      - name: Validate embedded triage JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import textwrap
+          path = Path(".github/workflows/autonomous-guard-repair-triage.yml")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          index = 0
+          for start, line in enumerate(lines):
+              if line.strip() != "script: |":
+                  continue
+              indent = len(line) - len(line.lstrip())
+              block = []
+              for item in lines[start + 1:]:
+                  if item.strip() and len(item) - len(item.lstrip()) <= indent:
+                      break
+                  block.append(item)
+              script = textwrap.dedent("\n".join(block))
+              target = Path(f"/tmp/guard-triage-{index}.js")
+              target.write_text("async function __check() {\n" + script + "\n}\n", encoding="utf-8")
+              index += 1
+          if index == 0:
+              raise SystemExit("No se encontraron scripts de GitHub Actions para validar.")
+
+          PY
+          for file in /tmp/guard-triage-*.js; do node --check "$file"; done

@@ -21,6 +21,9 @@ on:
       - 'supabase/functions/premium-*/**'
       - 'tests/**'
       - '.github/workflows/premium-calculators-regression.yml'
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
