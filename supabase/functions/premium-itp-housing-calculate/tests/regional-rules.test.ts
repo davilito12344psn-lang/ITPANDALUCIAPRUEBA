@@ -414,15 +414,15 @@ Deno.test("Cataluña TEH: varios adquirentes liquidan su participación individu
     cataloniaLargeHolder: false,
     cataloniaHolderCount: 0,
   }));
-  assert(ordinaryBuyer.tax === 52500 && ordinaryBuyer.rate === 0.105,
-    "El adquirente que no es gran tenedor debe tributar por su base individual al tipo medio general del 10,5 % calculado sobre el valor total del edificio.");
+  near(ordinaryBuyer.tax, 52500, "TEH comprador ordinario: cuota individual");
+  near(ordinaryBuyer.rate, 0.105, "TEH comprador ordinario: tipo medio");
   const largeHolder = await calc(cataloniaHistoricalCase({
     ...common,
     cataloniaLargeHolder: true,
     cataloniaHolderCount: 11,
   }));
-  assert(largeHolder.tax === 90000 && largeHolder.rate === 0.18,
-    "El adquirente gran tenedor debe aplicar TGT del 20 % a su parte residencial y escala general a su parte de otros usos.");
+  near(largeHolder.tax, 90000, "TEH gran tenedor: cuota individual");
+  near(largeHolder.rate, 0.18, "TEH gran tenedor: tipo medio individual");
 });
 
 Deno.test("Cataluña TEH: varios adquirentes bloquean un desglose de usos que no suma el valor total", async () => {
