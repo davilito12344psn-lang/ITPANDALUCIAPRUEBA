@@ -11,6 +11,7 @@ on:
     branches:
       - "feature/castilla-leon-itp-vivienda"
       - "feature/cyl-itp-vivienda-mainline"
+      - "feature/cyl-vivienda-current-main"
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
