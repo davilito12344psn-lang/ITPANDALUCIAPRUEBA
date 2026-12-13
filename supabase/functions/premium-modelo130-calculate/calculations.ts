@@ -1,7 +1,7 @@
 export type Model130CoreInput = {
  year:number; quarter:number; activity:"direct"|"agri"; method:"simplified"|"normal";
  income:number; expenses:number; extra:number; agriIncome:number; agriWithheld:number; withheldInput:number;
- paid:number; previous:number; prevNet:number; prevNetProvided:boolean; retentionRate:number;
+ paid:number; previous:number; prevNet:number; prevNetProvided:boolean; retentionRate:number; turnoverForThreshold:number;
  home:number; ceuta:boolean; palma:boolean;
 };
 export function calculateModel130Core(x:Model130CoreInput) {
@@ -11,7 +11,7 @@ export function calculateModel130Core(x:Model130CoreInput) {
   gross=x.income;
   const preNet=Math.max(0,gross-x.expenses-x.extra);
   if(x.method==="simplified") { const enhanced=x.year===2026&&x.quarter===4; const percentage=enhanced?.10:.05; const cap=enhanced?3000:2000; difficult=Math.min(preNet*percentage,cap); }
-  net=Math.max(0,preNet-difficult); rate=x.year>=2027?20:20; installment=net*rate/100;
+  net=Math.max(0,preNet-difficult); rate=x.year>=2027?(x.turnoverForThreshold===0||x.turnoverForThreshold<250000?19:20):20; installment=net*rate/100;
  }
  const palmaEligible=x.year===2026&&x.quarter>=3&&x.palma;
  if(x.ceuta||palmaEligible) installment*=.4;
