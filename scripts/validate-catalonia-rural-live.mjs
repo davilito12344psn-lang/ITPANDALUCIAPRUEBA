@@ -24,6 +24,19 @@ for (const row of rows) {
   seen.add(name);
   categories.set(classification, (categories.get(classification) ?? 0) + 1);
 }
+const specialRegimeMunicipalities = [
+  "Alguaire", "Arbeca", "Avià", "Bagà", "Bellvís", "Falset",
+  "el Perelló", "el Pont de Suert", "Prats de Lluçanès",
+  "Santa Coloma de Queralt", "Sort", "Torregrossa",
+];
+const rowsByName = new Map(rows.map(row => [normalize(row.municipi), row]));
+for (const name of specialRegimeMunicipalities) {
+  const row = rowsByName.get(normalize(name));
+  const classification = String(row?.classificacio ?? "").toLowerCase();
+  if (!row || (!classification.includes("règim especial") && !classification.includes("regim especial"))) {
+    throw new Error(`PRE/3375/2026: falta ${name} o su clasificación oficial de régimen especial en el catálogo vivo.`);
+  }
+}
 for (const name of ["Artesa de Segre", "Tremp"]) {
   if (!seen.has(normalize(name))) throw new Error(`Falta el municipio de aplicación parcial: ${name}`);
 }
