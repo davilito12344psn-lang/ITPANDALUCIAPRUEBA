@@ -1,6 +1,7 @@
 function assertEquals(actual: unknown, expected: unknown): void { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual)); }
 function assertThrows(fn: () => unknown): void { let thrown = false; try { fn(); } catch { thrown = true; } if (!thrown) throw new Error("Expected function to throw"); }
 function assertNear(actual: number, expected: number, epsilon = 0.000001): void { if (Math.abs(actual - expected) > epsilon) throw new Error("Expected approximately " + expected + ", got " + actual); }
+function assertExists<T>(value: T | undefined): asserts value is T { if (value === undefined) throw new Error("Expected value to exist"); }
 import { calc } from "../supabase/functions/premium-complementary-models-calculate/calculations.ts";
 
 Deno.test("Modelo 111 sums bases, withholdings and effective rate", () => {
@@ -41,21 +42,26 @@ Deno.test("Modelo 390 reconciles annual VAT result with Model 303 payments", () 
 
 Deno.test("Modelo 347 applies strict general threshold comparison", () => {
   const result = calc("modelo347", {amounts:[3005.05,3005.06,3005.07]});
+  assertExists(result.thirdParties);
   assertEquals(result.thirdParties.map(x=>x.exceedsGeneralThreshold), [false,false,true]);
 });
 
 Deno.test("Modelo 720 flags new block only above 50,000 euros", () => {
   const result = calc("modelo720", {bankEnd:50000,bankAverage:10000,previousBank:0,assets:50001,previousAssets:0,property:0,previousProperty:0});
+  assertExists(result.blocks);
   assertEquals(result.blocks[0].result, "No supera 50.000 €");
   assertEquals(result.blocks[1].result, "Supera 50.000 €: posible obligación inicial");
 });
 
 Deno.test("Modelo 349 detects monthly threshold crossing and no-activity cases", () => {
   const crossed = calc("modelo349", {previousQuarters:[0,0,0,0],currentMonths:[20000,20000,15000]});
+  assertExists(crossed.result);
   assertEquals(crossed.result.includes("mes 3"), true);
   const prior = calc("modelo349", {previousQuarters:[0,50001,0,0],currentMonths:[100,100,100]});
+  assertExists(prior.result);
   assertEquals(prior.result.includes("periodicidad mensual"), true);
   const empty = calc("modelo349", {previousQuarters:[0,0,0,0],currentMonths:[0,0,0]});
+  assertExists(empty.result);
   assertEquals(empty.result.includes("no se presenta"), true);
 });
 
@@ -127,21 +133,21 @@ import { calculateSimplifiedVat, calculateModuleAnnual } from "../supabase/funct
 import { calculateSociedades } from "../supabase/functions/premium-sociedades-calculate/calculations.ts";
 
 Deno.test("Modelo 130 direct activity calculates net base, 20 percent payment and deductions", () => {
- const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:20000,expenses:5000,extra:1000,agriIncome:0,agriWithheld:0,withheldInput:500,paid:300,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:20000,expenses:5000,extra:1000,agriIncome:0,agriWithheld:0,withheldInput:500,paid:300,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,turnoverForThreshold:0,home:0,ceuta:false,palma:false});
  assertEquals(r.gross,20000); assertEquals(r.net,14000); assertEquals(r.installment,2800); assertEquals(r.amount,2000);
 });
 Deno.test("Modelo 130 simplified direct activity caps difficult-to-justify expenses and Q4 2026 rule", () => {
- const q1=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ const q1=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,turnoverForThreshold:0,home:0,ceuta:false,palma:false});
  assertEquals(q1.difficult,2000); assertEquals(q1.installment,19600);
- const q4=calculateModel130Core({year:2026,quarter:4,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ const q4=calculateModel130Core({year:2026,quarter:4,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,turnoverForThreshold:0,home:0,ceuta:false,palma:false});
  assertEquals(q4.difficult,3000); assertEquals(q4.installment,19400);
 });
 Deno.test("Modelo 130 agricultural activity uses 2 percent and aggregates withholding", () => {
- const r=calculateModel130Core({year:2026,quarter:2,activity:"agri",method:"normal",income:0,expenses:0,extra:0,agriIncome:50000,agriWithheld:400,withheldInput:100,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ const r=calculateModel130Core({year:2026,quarter:2,activity:"agri",method:"normal",income:0,expenses:0,extra:0,agriIncome:50000,agriWithheld:400,withheldInput:100,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,turnoverForThreshold:0,home:0,ceuta:false,palma:false});
  assertEquals(r.net,1000); assertEquals(r.withheld,500); assertEquals(r.amount,500);
 });
 Deno.test("Modelo 130 home deduction cannot exceed positive pre-home result", () => {
- const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:1000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:500,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:9999,ceuta:false,palma:false});
+ const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:1000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:500,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,turnoverForThreshold:0,home:9999,ceuta:false,palma:false});
  assertEquals(r.homeApplied,0); assertEquals(r.amount,-300);
 });
 Deno.test("Simplified VAT quarterly and final-quarter arithmetic uses same production helper", () => {
