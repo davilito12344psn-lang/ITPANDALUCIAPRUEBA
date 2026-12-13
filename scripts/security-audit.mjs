@@ -369,7 +369,7 @@ try {
   const isd = read(isdPath);
   for (const required of [
     "auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel',
-    'operation==="consolidation"', '["inheritance","donation"].includes(operation)',
+    'String(x.operation)==="consolidation"', '["inheritance","donation"].includes(operation)',
     "territoryReviewed!==true", "specialReductionsReviewed!==true", "historyReviewed!==true",
     "assessTransferHistory", "calculateAccumulatedTax", "calculateStandardConsolidation",
     'p_module_key:"isd_650_651"', "MODULE_ACCESS_REQUIRED"
