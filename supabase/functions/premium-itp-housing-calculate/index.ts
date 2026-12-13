@@ -428,7 +428,7 @@ case "castilla-leon": {
   const disabilityReducedRightOk=["pleno","usufructo","uso-superficie"].includes(cataloniaRight);
   const incomeOk=cataloniaIncome>=0&&cataloniaIncome<=incomeLimit&&cataloniaAllBuyers;
   const ruralRequested=["rural","special","rehab-rural","rehab-special"].includes(cataloniaRuralType); const ruralRehabRequested=["rehab-rural","rehab-special"].includes(cataloniaRuralType);
-  const cataloniaIncomeLimitedCase=["under36","family","singleParent","disability","disability33to65","disability65","familyDisability","violence","domesticViolence"].includes(profile)||cataloniaVawgChange||ruralRequested;
+  const cataloniaIncomeLimitedCase=["family","singleParent","disability","disability33to65","disability65","familyDisability","violence","domesticViolence"].includes(profile)||(use==="habitual"&&age>0&&age<=(postJune2025?35:32))||cataloniaVawgChange||ruralRequested;
   cataloniaIncomeLimitApplies=cataloniaIncomeLimitedCase;
   if(date==="2026-04-08"&&cataloniaIncomeLimitedCase)throw new Error("Cataluña: el devengo coincide con el primer día de la campaña de Renta 2025 (08-04-2026). No puede determinarse solo con la fecha si la declaración 2025 podía presentarse antes de la transmisión; requiere revisión documental.");
   cataloniaIncomeDeclarationYear=date<"2026-04-08"?2024:2025;
