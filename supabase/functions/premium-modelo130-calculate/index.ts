@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { qualifiesForRetentionExemption } from "./retention-exemption.ts";
+import { qualifiesForRetentionExemption, qualifiesFor2027NoPayment } from "./retention-exemption.ts";
 import { calculateModel130Result, roundModel130Money } from "./model130-result.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
@@ -112,6 +112,8 @@ Deno.serve(async (req: Request) => {
     const turnoverAnnualized = n(x.turnoverAnnualized, "cifra de negocios anualizada");
     const turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover;
     const retentionRate = n(x.retentionRate, "porcentaje de retenciones", 0, 100);
+    const priorDifferential = n(x.priorDifferential, "cuota diferencial del ejercicio anterior", -1000000000, 0);
+    const priorPaymentsTotal = n(x.priorPaymentsTotal, "pagos fraccionados del ejercicio anterior");
     const home = n(x.home, "minoración por vivienda");
     if (home > 0) throw new Error("La minoración por vivienda habitual no se aplica automáticamente: exige verificar el régimen transitorio, financiación, previsión de ingresos, exclusiones y límite anual de 660,14 €. El cálculo continúa sin esa minoración.");
     const prevNetAuto = n(x.prevNetAuto, "rendimiento neto de referencia");
@@ -120,18 +122,17 @@ Deno.serve(async (req: Request) => {
     const professional = flag(x.professional);
     const ceuta = flag(x.ceuta);
     const palma = flag(x.palma);
-    const priorPaymentsRefunded = flag(x.priorPaymentsRefunded);
-    const priorDiffNegative = flag(x.priorDiffNegative);
+    const priorDiffNegative = priorDifferential < 0 && priorPaymentsTotal > 0;
     const autoSystem = flag(x.autoSystem);
     const ceutaAuto = flag(x.ceutaAuto);
 
     const agri = activity !== "direct";
     const exemptionByRetention = qualifiesForRetentionExemption(activity, professional, retentionRate);
-    const exemption2027 = year >= 2027 && !agri && turnoverForThreshold < 85000 && priorPaymentsRefunded;
+    const exemption2027 = year >= 2027 && !agri && qualifiesFor2027NoPayment(turnoverForThreshold, priorDifferential, priorPaymentsTotal);
 
     if (exemptionByRetention || exemption2027) {
       const message = exemption2027
-        ? "Posible exoneración desde 2027: cifra de negocios inferior a 85.000 € y cuota diferencial negativa, en valor absoluto igual o superior a los pagos fraccionados realizados. La casilla confirma esos requisitos; conserva su documentación."
+        ? "Exoneración desde 2027: se cumplen los datos introducidos de cifra de negocios inferior a 85.000 €, cuota diferencial negativa y cuantía absoluta igual o superior a los pagos fraccionados del período de referencia. Conserva la documentación justificativa."
         : activity === "agri"
           ? "Posible exoneración en actividad agrícola, ganadera o forestal: al menos el 70 % de los ingresos del año anterior sometidos a retención o ingreso a cuenta, excluidas subvenciones e indemnizaciones."
           : "Posible exoneración en actividad profesional: al menos el 70 % de los ingresos del año anterior sometidos a retención o ingreso a cuenta.";
