@@ -77,8 +77,8 @@ jobs:
             const fs = require("fs");
             const report = fs.readFileSync("fiscal-legislation-monitor.md", "utf8");
             const title = `[FISCAL-LEGAL-REVIEW] Cambios detectados en fuentes oficiales (${new Date().toISOString().slice(0,10)})`;
-            const existing = await github.rest.issues.listForRepo({owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "fiscal-legal-review", per_page: 100});
-            if (!existing.data.some(i => i.title === title)) await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo, title, body: report + "\n\n## Acción requerida\nContrastar texto legal consolidado, disposición modificadora, publicación oficial, fecha de entrada en vigor, fecha de devengo, territorio y régimen transitorio. Después identificar calculadoras afectadas, crear pruebas y preparar PR; no cambiar tipos por una simple diferencia de HTML.", labels: ["fiscal-legal-review"]});
+            const existing = await github.rest.issues.listForRepo({owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100});
+            if (!existing.data.some(i => i.title === title)) await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo, title, body: report + "\n\n## Acción requerida\nContrastar texto legal consolidado, disposición modificadora, publicación oficial, fecha de entrada en vigor, fecha de devengo, territorio y régimen transitorio. Después identificar calculadoras afectadas, crear pruebas y preparar PR; no cambiar tipos por una simple diferencia de HTML."});
       - name: Publish audit reports
         if: always()
         uses: actions/upload-artifact@v4
