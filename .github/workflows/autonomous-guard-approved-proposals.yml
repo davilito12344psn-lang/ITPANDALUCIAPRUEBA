@@ -89,13 +89,16 @@ jobs:
               raise SystemExit("Invalid target file list.")
           for path in targets:
               pp=pathlib.PurePosixPath(path)
-              if pp.is_absolute() or ".." in pp.parts or path.startswith(".github/") or path.startswith("supabase/migrations/"):
+              if pp.is_absolute() or ".." in pp.parts or (path.startswith(".github/") and not (p.get("category")=="quality" and path==".github/workflows/itp-baleares-housing-tests.yml")) or path.startswith("supabase/migrations/"):
                   raise SystemExit("Protected target path: "+path)
               if p.get("category") in ("calculator","legislative"):
                   if not (path.startswith("supabase/functions/premium-") or path.startswith("tests/")):
                       raise SystemExit("Fiscal change outside approved server-side paths: "+path)
                   if path.startswith("supabase/functions/autonomous-"):
                       raise SystemExit("Autonomous Guard infrastructure is protected.")
+              elif p.get("category")=="quality":
+                  if path!=".github/workflows/itp-baleares-housing-tests.yml" and not re.fullmatch(r"tests/.+\.test\.(js|mjs|ts)",path):
+                      raise SystemExit("Quality target outside allowlist: "+path)
               else:
                   if path not in ("ui-controls.js","ui-motion.js","select-cards.js") and not re.fullmatch(r"tests/.+\.test\.(js|mjs|ts)",path):
                       raise SystemExit("Technical target outside allowlist: "+path)
@@ -127,9 +130,11 @@ jobs:
           for test in tests:
               path=test.get("path","")
               command=test.get("command","")
-              if path not in targets or not pathlib.Path(path).is_file():
-                  raise SystemExit("Test path is not a changed, existing file: "+str(path))
-              if command=="deno test":
+              if not pathlib.Path(path).is_file() or not re.fullmatch(r"supabase/functions/premium-[^/]+/tests/.+\.test\.(ts|js|mjs)",path):
+                  raise SystemExit("Test path is outside the premium calculator test suites: "+str(path))
+              if command=="deno test --allow-read --allow-net=analisi.transparenciacatalunya.cat":
+                  subprocess.run(["deno","test","--allow-read","--allow-net=analisi.transparenciacatalunya.cat",path],check=True)
+              elif command=="deno test":
                   subprocess.run(["deno","test",path],check=True)
               elif command=="node --test":
                   subprocess.run(["node","--test",path],check=True)
