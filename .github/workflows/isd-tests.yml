@@ -3,6 +3,7 @@ name: ISD isolated tests
 # Test vectors use the tariff thresholds expressed in euro cents.
 # Keep the tax-engine regression suites isolated from unrelated modules.
 # Donation reductions under articles 35 and 36 are wired through the Premium Edge Function.
+# CI verification refresh: 2026-12-13.
 
 on:
   push:
