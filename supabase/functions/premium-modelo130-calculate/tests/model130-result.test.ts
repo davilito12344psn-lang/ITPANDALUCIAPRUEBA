@@ -1,0 +1,50 @@
+import { calculateModel130Result } from "../model130-result.ts";
+
+Deno.test("Modelo 130: agricultural section uses quarter withholding and no prior positive payments", () => {
+  const result = calculateModel130Result({
+    installment: 200,
+    withholding: 100,
+    priorPayments: 0,
+    lowIncomeReduction: 0,
+    previousNegative: 50,
+  });
+  if (result.box12 !== 100 || result.amount !== 50 || result.previousApplied !== 50) {
+    throw new Error("Agricultural quarterly result must subtract same-quarter withholding and prior negative balance only.");
+  }
+});
+
+Deno.test("Modelo 130: prior negative results apply only against a positive current result and are capped", () => {
+  const negativeCurrent = calculateModel130Result({
+    installment: 50,
+    withholding: 100,
+    priorPayments: 0,
+    lowIncomeReduction: 0,
+    previousNegative: 80,
+  });
+  if (negativeCurrent.amount !== -50 || negativeCurrent.previousApplied !== 0 || negativeCurrent.previousRemaining !== 80) {
+    throw new Error("A negative current result must not consume the prior negative balance.");
+  }
+  const capped = calculateModel130Result({
+    installment: 100,
+    withholding: 0,
+    priorPayments: 0,
+    lowIncomeReduction: 0,
+    previousNegative: 200,
+  });
+  if (capped.amount !== 0 || capped.previousApplied !== 100 || capped.previousRemaining !== 100) {
+    throw new Error("Prior negative results must not exceed the positive current amount.");
+  }
+});
+
+Deno.test("Modelo 130: direct activity subtracts prior positive payments and withholding", () => {
+  const result = calculateModel130Result({
+    installment: 2000,
+    withholding: 100,
+    priorPayments: 500,
+    lowIncomeReduction: 50,
+    previousNegative: 200,
+  });
+  if (result.box12 !== 1400 || result.box14 !== 1350 || result.amount !== 1150) {
+    throw new Error("Direct-estimation payment must follow boxes 04, 05, 06, 12, 13, 14 and 15.");
+  }
+});
