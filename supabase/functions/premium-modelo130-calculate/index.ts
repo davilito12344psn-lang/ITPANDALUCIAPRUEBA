@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { qualifiesForRetentionExemption } from "./retention-exemption.ts";
-import { calculateModel130Result } from "./model130-result.ts";
+import { calculateModel130Result, roundModel130Money } from "./model130-result.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -191,9 +191,9 @@ Deno.serve(async (req: Request) => {
     const amount = calculation.amount;
     return reply({
       status: "calculated", amount: Math.round(amount * 100) / 100,
-      gross, net: Math.round(net * 100) / 100, rate,
-      difficult: Math.round(difficult * 100) / 100,
-      installment: Math.round(installment * 100) / 100,
+      gross: roundModel130Money(gross), net: roundModel130Money(net), rate,
+      difficult: roundModel130Money(difficult),
+      installment: calculation.installment,
       withheld, lowIncomeReduction, homeApplied, paid: paidApplied,
       previous: calculation.previousApplied,
       previousRemaining: calculation.previousRemaining,
