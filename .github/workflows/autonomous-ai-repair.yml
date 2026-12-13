@@ -186,14 +186,15 @@ jobs:
           blocked = (".github/", "supabase/", "migrations/", "package.json", "package-lock.json", ".env")
           tax_words = ("itp", "irpf", "sociedad", "sucesion", "donacion", "iva", "modelo", "fiscal", "tribut", "calculadora", "housing", "vehicle")
           tests = [p for p in changed if p.startswith("tests/")]
+          sources = [p for p in changed if p not in tests]
           for name in changed:
               low = name.lower()
               if name.startswith(blocked) or pathlib.PurePosixPath(name).suffix.lower() not in (".js", ".mjs", ".ts"):
                   raise SystemExit("Ruta/extensión protegida: " + name)
               if any(word in low for word in tax_words):
                   raise SystemExit("Ruta fiscal bloqueada: " + name)
-          if not tests:
-              raise SystemExit("El parche no incluye una prueba de regresión bajo tests/.")
+          if not tests or not sources:
+              raise SystemExit("El parche debe incluir al menos un archivo fuente y una prueba de regresión bajo tests/.")
           diff = subprocess.check_output(["git", "diff", "--unified=0"], text=True)
           forbidden_removed = ("assert", "expect", "test(", "describe(", "security", "CodeQL", "deno test", "node --check")
           for line in diff.splitlines():
@@ -208,6 +209,23 @@ jobs:
             esac
           done < <(git diff --name-only)
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Execute changed regression tests
+        if: steps.validate.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed_tests < <(git diff --name-only -- 'tests/*.test.js' 'tests/*.test.mjs' 'tests/*.test.ts' 'tests/**/*.test.js' 'tests/**/*.test.mjs' 'tests/**/*.test.ts')
+          if [ "${#changed_tests[@]}" -eq 0 ]; then
+            echo "La prueba añadida no sigue el patrón *.test.{js,mjs,ts}; se bloquea la reparación."
+            exit 1
+          fi
+          for file in "${changed_tests[@]}"; do
+            case "$file" in
+              *.test.js|*.test.mjs) node --test "$file" ;;
+              *.test.ts) deno test "$file" ;;
+            esac
+          done
 
       - name: Run repository security checks
         if: steps.validate.outputs.changed == 'true'
