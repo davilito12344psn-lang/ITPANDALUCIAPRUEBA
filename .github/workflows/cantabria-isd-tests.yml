@@ -11,7 +11,8 @@ on:
     branches:
       - main
     paths:
-      - "supabase/functions/premium-isd-calculate/**"
+      - "supabase/functions/premium-isd-calculate/cantabria-rules.ts"
+      - "supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts"
       - ".github/workflows/cantabria-isd-tests.yml"
 
 jobs:
