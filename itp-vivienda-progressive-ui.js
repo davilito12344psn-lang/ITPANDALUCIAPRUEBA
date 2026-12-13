@@ -25,14 +25,14 @@
     "house-premium-base","house-premium-date","house-premium-use","house-premium-region","house-premium-profile"
   ]);
   const sharedByRegion = {
-    "house-premium-age":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia"],
+    "house-premium-age":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia"],
     "house-premium-declared-value":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-price":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-market-value":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-reference":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-eligible-share":["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","rioja","valencia","ceuta","melilla"],
     "house-premium-children":["navarra"],
-    "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","castilla-leon","murcia","rioja","valencia"],
+    "house-premium-first-home":["aragon","baleares","canarias","castilla-la-mancha","murcia","rioja","valencia"],
     "house-premium-mortgage":["castilla-la-mancha"],
     "house-premium-qualified-lender":["castilla-la-mancha"],
     "house-premium-full-ownership":["navarra"],
@@ -43,8 +43,7 @@
   const exactRules = {
     "house-premium-andalucia-municipality-wrap":["andalucia","navarra"],
     "house-premium-small-municipality":["madrid"],
-    "house-premium-all-buyers-under36":["castilla-leon"],
-    "house-premium-prior-home-sold":["madrid"],
+        "house-premium-prior-home-sold":["madrid"],
     "house-premium-no-other-home":["pais-vasco"],
     "house-premium-deed":["galicia","murcia","pais-vasco","valencia"],
     "house-premium-area":["pais-vasco"],"house-premium-type":["pais-vasco"],"house-premium-province":["pais-vasco"],"house-premium-rural-zone":["castilla-la-mancha"],
@@ -52,6 +51,7 @@
     "house-premium-foral-declaration":["pais-vasco"],
     "house-premium-no-other-home":["pais-vasco"],
     "house-premium-alava-note":["pais-vasco"],
+    "house-premium-tax-mode-wrap":["aragon","castilla-leon"],
     "house-premium-catalonia-rural-note":["cataluna"],
     "house-premium-ext-rural-note":["extremadura"],
     "house-premium-navarra-rural-note":["navarra"]
@@ -216,6 +216,28 @@
     grid.querySelectorAll(".house-field").forEach(field=>{
       const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
       if(premium&&ids.some(id=>id==="house-premium-use")){field.hidden=true;return;}
+      if(premium&&["aragon","castilla-leon"].includes(region)&&field.id==="house-premium-tax-mode-wrap"){field.hidden=false;return;}
+      if(premium&&["aragon","castilla-leon"].includes(region)&&field.id==="house-premium-vat-first-delivery-wrap"){const mode=$("house-premium-tax-mode")?.value||"tpo";field.hidden=mode!=="ajd";return;}
+      if(premium&&region==="castilla-leon"){
+        const profile=$("house-premium-profile")?.value||"none";
+        const mode=$("house-premium-tax-mode")?.value||"tpo";
+        const dynamic={
+          "house-premium-cyl-buyer-first-home-wrap":true,
+          "house-premium-cyl-family-extra-wrap":profile==="family",
+          "house-premium-cyl-family-title-wrap":profile==="family",
+          "house-premium-cyl-disability-proof-wrap":profile==="disability65",
+          "house-premium-cyl-vpo-certificate-wrap":profile==="vpo",
+          "house-premium-cyl-prior-home-owned-wrap":["family","disability65"].includes(profile),
+          "house-premium-cyl-prior-home-sold-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
+          "house-premium-cyl-prior-home-sale-date-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
+          "house-premium-cyl-all-buyers-eligible-wrap":["family","disability65","vpo"].includes(profile),
+          "house-premium-cyl-vpo-not-exempt-wrap":mode==="ajd"&&profile==="vpo",
+          "house-premium-cyl-vpo-tpo-not-exempt-wrap":mode!=="ajd"&&profile==="vpo",
+          "house-premium-cyl-vpo-exempt-proof-wrap":mode==="ajd"&&profile==="vpo",
+          "house-premium-cyl-vat-waiver-wrap":mode==="ajd"
+        };
+        if(Object.prototype.hasOwnProperty.call(dynamic,field.id)){field.hidden=!dynamic[field.id];return;}
+      }
       const group=classify(field,premium);
       if(group==="shared") field.hidden=false;
       else if(Array.isArray(group)) field.hidden=!group.includes(region);

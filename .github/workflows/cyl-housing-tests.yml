@@ -1,0 +1,34 @@
+name: Castilla y León housing tax tests
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/_shared/cyl-housing-rules.mjs"
+      - "supabase/functions/premium-itp-housing-calculate/index.ts"
+      - "calculadora-itp-viviendas.html"
+      - "calculadora-itp-viviendas-server.js"
+      - "scripts/build-cyl-rural-catalog-candidate.mjs"
+      - "tests/cyl-housing-rules.test.mjs"
+      - "tests/cyl-rural-catalog-builder.test.mjs"
+      - "tests/cyl-housing-edge.test.ts"
+      - ".github/workflows/cyl-housing-tests.yml"
+  push:
+    branches:
+      - "feature/castilla-leon-itp-vivienda"
+      - "feature/cyl-itp-vivienda-mainline"
+      - "feature/cyl-vivienda-current-main"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: "2.x"
+      - run: node --test tests/cyl-housing-rules.test.mjs tests/cyl-rural-catalog-builder.test.mjs
+      - run: node --check calculadora-itp-viviendas-server.js
+      - run: node --check scripts/build-cyl-rural-catalog-candidate.mjs
+      - run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - run: deno test tests/cyl-housing-edge.test.ts
