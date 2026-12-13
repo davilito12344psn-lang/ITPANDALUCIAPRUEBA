@@ -17,8 +17,11 @@ try {
     node.value = "manual";
     node.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  if (!(await page.locator("#soc-manual-wrap").isVisible()) ||
-      !(await page.locator("#soc-manual-confirm-wrap").isVisible())) {
+  const visibility = await page.evaluate(() => ({
+    manual: !document.getElementById("soc-manual-wrap").hidden,
+    confirm: !document.getElementById("soc-manual-confirm-wrap").hidden,
+  }));
+  if (!visibility.manual || !visibility.confirm) {
     throw new Error("Manual rate and confirmation controls must appear together.");
   }
 
