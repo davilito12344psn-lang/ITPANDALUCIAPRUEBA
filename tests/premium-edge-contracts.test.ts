@@ -88,9 +88,9 @@ Deno.test("Corporate tax endpoints reject unsupported regimes and invalid period
   for (const phrase of ['x.rateType==="micro"', 'x.rateType==="small"', 'x.rateType==="new"']) assertStringIncludes(sociedadesCalc, phrase);
 
   const modelo202 = await sourceFor("premium-modelo202-calculate");
-  assertStringIncludes(modelo202, "period");
-  assertStringIncludes(modelo202, "Number.isInteger");
-  assertStringIncludes(modelo202, "manualRate");
+  assertStringIncludes(modelo202, 'const period=n(x.period,"período",3)');
+  assertStringIncludes(modelo202, 'if(![1,2,3].includes(period))');
+  assertStringIncludes(modelo202, 'const rate=n(x.rate,"tipo de gravamen",35)');
 });
 
 Deno.test("Quarterly VAT and modules endpoints expose explicit input validation", async () => {
