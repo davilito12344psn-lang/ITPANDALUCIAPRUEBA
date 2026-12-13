@@ -10,6 +10,7 @@ on:
       - "supabase/functions/autonomous-guard-admin/tests/**"
       - ".github/workflows/autonomous-guard-validation.yml"
       - ".github/workflows/autonomous-ai-repair.yml"
+      - ".github/workflows/autonomous-guard-auto-merge.yml"
   push:
     branches:
       - "feat/autonomous-guard-console"
@@ -32,8 +33,12 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Validate autonomous repair workflow YAML
-        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/autonomous-ai-repair.yml")'
+      - name: Validate autonomous workflow YAML
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }' \
+            .github/workflows/autonomous-ai-repair.yml \
+            .github/workflows/autonomous-guard-auto-merge.yml \
+            .github/workflows/autonomous-guard-validation.yml
 
       - name: Check AI repair secret availability without exposing it
         env:
