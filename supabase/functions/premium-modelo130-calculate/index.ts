@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { qualifiesForProfessionalRetentionExemption } from "./retention-exemption.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -122,7 +123,7 @@ Deno.serve(async (req: Request) => {
     const ceutaAuto = flag(x.ceutaAuto);
 
     const agri = activity === "agri";
-    const exemptionByRetention = (agri || professional) && retentionRate >= 70;
+    const exemptionByRetention = qualifiesForProfessionalRetentionExemption(agri, professional, retentionRate);
     const exemption2027 = year >= 2027 && !agri && turnoverForThreshold < 85000 && priorPaymentsRefunded;
 
     if (exemptionByRetention || exemption2027) {
