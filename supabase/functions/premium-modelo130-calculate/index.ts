@@ -92,6 +92,7 @@ Deno.serve(async (req: Request) => {
     const quarter = n(x.quarter, "trimestre", 1, 4);
     if (!Number.isInteger(year) || !Number.isInteger(quarter)) throw new Error("Ejercicio o trimestre no válido.");
     const activity = String(x.activity);
+    if (flag(x.multipleActivities)) throw new Error("Este simulador no consolida varias actividades económicas en un mismo Modelo 130. No utilices el resultado para presentar si desarrollas más de una actividad.");
     const method = String(x.method);
     if (!["direct", "agri", "fishery"].includes(activity)) throw new Error("Tipo de actividad no válido.");
     if (!["simplified", "normal"].includes(method)) throw new Error("Modalidad de estimación no válida.");
