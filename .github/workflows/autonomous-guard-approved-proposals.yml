@@ -164,10 +164,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git add --all
-          git commit -m "fix(fiscal): implement owner-approved Guard proposal ${PROPOSAL_ID}"
+          git commit -m "fix(autonomous-guard): implement owner-approved proposal ${PROPOSAL_ID}"
           git push origin "$branch"
           gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \
-            --title "AUTONOMOUS GUARD: propuesta fiscal autorizada ${PROPOSAL_ID}" \
+            --title "AUTONOMOUS GUARD: propuesta autorizada ${PROPOSAL_ID}" \
             --body "Propuesta autorizada individualmente desde el Centro de Mando.\n\n<!-- autonomous-guard-proposal:${PROPOSAL_ID} -->\n\nEl parche ha superado las comprobaciones territoriales, de integridad, pruebas de regresión y auditorías de seguridad. La integración queda condicionada a todos los checks obligatorios."
           pr_url="$(gh pr view "$branch" --repo "${{ github.repository }}" --json url --jq .url)"
           pr_number="$(gh pr view "$branch" --repo "${{ github.repository }}" --json number --jq .number)"
