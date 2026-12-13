@@ -231,7 +231,8 @@
           "house-premium-cyl-prior-home-sold-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
           "house-premium-cyl-prior-home-sale-date-wrap":["family","disability65"].includes(profile)&&$("house-premium-cyl-prior-home-owned")?.checked===true,
           "house-premium-cyl-all-buyers-eligible-wrap":["family","disability65","vpo"].includes(profile),
-          "house-premium-cyl-vpo-not-exempt-wrap":profile==="vpo",
+          "house-premium-cyl-vpo-not-exempt-wrap":mode==="ajd"&&profile==="vpo",
+          "house-premium-cyl-vpo-tpo-not-exempt-wrap":mode!=="ajd"&&profile==="vpo",
           "house-premium-cyl-vpo-exempt-proof-wrap":mode==="ajd"&&profile==="vpo",
           "house-premium-cyl-vat-waiver-wrap":mode==="ajd"
         };
