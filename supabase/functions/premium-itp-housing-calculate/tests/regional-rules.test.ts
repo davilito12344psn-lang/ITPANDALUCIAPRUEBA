@@ -347,6 +347,32 @@ Deno.test("Cataluña histórico E2E: municipios fuera de la relación histórica
 });
 
 
+Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años para hijos de 3 a 10 años", async () => {
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralSchoolingUnder11: true,
+      cataloniaRuralSchoolingThreeYears: false,
+    }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("mantenerse su escolarización durante el periodo mínimo de tres años");
+  }
+  assert(blocked, "Debe bloquearse el tipo reducido si hay un hijo de 3-10 años y no se confirma la continuidad escolar.");
+  const compliant = await calc(cataloniaHistoricalCase({
+    municipality: "Bordils",
+    cataloniaRuralSchoolingUnder11: true,
+    cataloniaRuralSchoolingThreeYears: true,
+  }));
+  assert(compliant.rate === 0.04 && compliant.tax === 4000, "Con continuidad escolar confirmada debe aplicarse el 4 % si el resto de requisitos se cumple.");
+  const olderChild = await calc(cataloniaHistoricalCase({
+    municipality: "Bordils",
+    cataloniaRuralSchoolingUnder11: false,
+    cataloniaRuralSchoolingThreeYears: false,
+  }));
+  assert(olderChild.rate === 0.04, "No debe exigirse continuidad escolar de tres años por esta regla si no hay hijos de 3-10 años.");
+});
+
 Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categorías vacías, desconocidas o duplicadas", () => {
   assert(engine.includes("const seen=new Set<string>();"), "El catálogo actual debe comprobar duplicados por municipio normalizado.");
   assert(engine.includes("if(!name||!category||seen.has(name))"), "Los registros incompletos o duplicados deben bloquear el beneficio.");
