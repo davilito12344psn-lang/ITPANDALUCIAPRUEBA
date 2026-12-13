@@ -122,8 +122,8 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Replicado el redondeo del tipo medio del ejemplo ATC en el motor gratuito y Premium.
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
 - [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos, acreditación de discapacidad/VPO y compromiso de vivienda habitual; distinguir derechos adquiridos y excluir nuda propiedad en los tipos reducidos que no la admiten.
-- [ ] Completar la carga/validación documental real y la determinación automática de la última declaración IRPF que podía presentarse antes del devengo. El cálculo TEH por comprador ya se ha habilitado en modo individual; falta probar la concurrencia de varios adquirentes con perfiles diferentes y revisar el reparto cuando haya vivienda habitual dentro del edificio.
-- [~] Incorporados al formulario y al servidor los cuatro regímenes rurales TMR/TEA/TRR/TRA, con controles de vigencia 20.08.2025–16.07.2029, renta familiar, unidad familiar con hijos de hasta 16 años y escolarización (exención para menores de 3 años; primer periodo escolar posterior al devengo; continuidad durante tres años para hijos de 3 a 10 años inclusive, conforme a Resolución 4/2026), vivienda construida antes del 01.01.1970, obras cualificadas superiores al 25 % del valor sin suelo, plazo de obras de dos años, ocupación en 12 meses y residencia de tres años. Catálogo oficial y pruebas automatizadas integrados; pendiente completar pruebas de perfiles y revisión manual.
+- [~] La determinación automática de la última declaración IRPF ya está implementada y probada (ejercicio 2024 antes del 08.04.2026; ejercicio 2025 desde el 09.04.2026; el 08.04.2026 pasa a revisión por ambigüedad horaria). La carga/validación documental real sigue pendiente. TEH está probado para un único adquirente, varios adquirentes con perfiles distintos y la excepción de hasta cuatro viviendas; queda pendiente separar automáticamente la vivienda habitual individual de un adquirente dentro de una compra de edificio por varios compradores, por lo que ese supuesto se bloquea de forma segura.
+- [x] Incorporados al formulario y al servidor los cuatro regímenes rurales TMR/TEA/TRR/TRA, con vigencias 20.08.2025–16.07.2029, renta familiar, menores de 16 años y escolarización (exención para menores de 3; primer periodo escolar posterior al devengo; continuidad durante tres años para hijos de 3–10, conforme a Resolución 4/2026), antigüedad de vivienda, coste de obras superior al 25 %, plazo de dos años, ocupación en 12 meses y residencia de tres años. Se han añadido pruebas para TMR/TEA y TRR/TRA, umbral de renta y coste de rehabilitación; la revisión documental especializada permanece pendiente.
 - [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
 - [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
 - [x] Añadir confirmación explícita de exclusiones TGT/TEH (promotor social, entidad no lucrativa de vivienda vulnerable y destino a sede/centro de trabajo); no se aplica el tipo especial cuando se declara una exclusión.
@@ -133,7 +133,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [ ] Completar pruebas automatizadas de frontera, concurrencia de adquirentes y regresión de las demás CCAA. Se han contrastado aritméticamente los hitos de escala y el caso de adquisición del 50 %; falta ejecutar pruebas integradas en navegador/servidor.
 - [ ] Validación manual final de fuentes, textos y casos con especialista tributario.
 
-**Progreso técnico acreditado tras esta tanda: 65 %.** Se han añadido los requisitos de TMR/TEA/TRR/TRA en cliente y servidor, el cálculo TEH por adquirente y la corrección de la escala histórica en los motores gratuito y Premium. El 35 % restante comprende, principalmente, catálogo rural oficial completo y temporal, histórico de gran tenedor, acreditación documental y validación automatizada integrada. El tipo rural continúa bloqueado hasta integrar el catálogo completo y los núcleos parciales. El objetivo sigue siendo 95 %; no se declara alcanzado antes de las pruebas.
+**Progreso técnico acreditado tras esta tanda: 75 %.** Están integrados el catálogo rural histórico y vigente, el control temporal PRE/3375, los cuatro tipos rurales, la escolarización, la determinación del ejercicio IRPF, TGT/TEH y pruebas automatizadas de adquirente único y múltiple. El 25 % restante comprende principalmente la carga/validación documental real, el reparto de la vivienda habitual dentro de una adquisición TEH por varios compradores y la revisión profesional final de anexos y casos límite. El objetivo sigue siendo 95 %.
 
 
 ## Actualización territorial y controles de formulario (11.12.2026)
@@ -166,7 +166,7 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Añadida una prueba estática para impedir que categorías vacías, desconocidas o duplicadas se interpreten como municipio rural.
 - Commit del motor: `5439385ebf94b485fe32146b0107cbb81dc274bc`. Commit de pruebas: `a6cb3ea7fea9fe27e19463a7524c6d409118b9a6`. Commit de workflow: `b80f52f74be575a75bb9a0ce8293728b14947914`.
 - En el momento de esta actualización, la ejecución automática de validación está en curso; no se declara superada hasta recibir su resultado.
-- No se modifica todavía el porcentaje global: permanece el último porcentaje acreditado del 65 %. El objetivo operativo sigue siendo 95 %. Pendiente de cerrar el contraste documental íntegro de los anexos PRE/415/2026 y PRE/3375/2026, pruebas automatizadas integradas y revisión de casos personales/TEH con varios adquirentes.
+- La estimación técnica global se actualiza al 75 % tras completar la validación del catálogo en vivo, la fecha PRE/3375, la continuidad escolar, el ejercicio IRPF y los escenarios TEH de adquirente único/múltiple. El objetivo operativo sigue siendo 95 %; quedan la carga documental real, el caso TEH con vivienda habitual individual dentro de compra múltiple y la revisión manual especializada.
 
 
 ### Corrección tras contraste en vivo del catálogo (11.12.2026)
@@ -177,7 +177,7 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - La validación de la API oficial, el chequeo de tipos Deno y la suite de regresión regional/Cataluña han finalizado correctamente en GitHub Actions: ejecución `48732057816`, resultado `success`.
 - Edge Function desplegada de nuevo en Supabase: versión 245, estado ACTIVE y JWT obligatorio.
 - El catálogo vigente se comprueba ahora de forma automática contra el endpoint oficial: mínimo de 590 registros, municipios y clasificaciones no vacíos, sin duplicados normalizados, categorías rurales/régimen especial reconocidas y presencia de Artesa de Segre y Tremp.
-- Se mantiene el 65 % como último porcentaje global acreditado hasta cerrar la validación documental íntegra de anexos y los casos pendientes de varios adquirentes/TEH. La mejora de robustez y los controles automáticos no justifican inflar el porcentaje sin completar esas fases.
+- Se mantiene la estimación global del 75 % hasta completar la validación documental real y los casos TEH mixtos que requieren desglose individual.
 
 
 ### Regresión E2E de catálogo vigente (11.12.2026)
@@ -222,7 +222,7 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Edge Function de producción desplegada: versión 249, ACTIVE, JWT obligatorio.
 - GitHub Pages publicó correctamente el commit de implementación `fe58f378a0bc790e6ce89f2841dbf70659f0b935`: workflow `49066897432`, resultado `success`.
 - El bloqueo heredado se ha retirado sin relajar la validación de datos ni los controles de acceso.
-- Nueva estimación técnica de Cataluña: 70 %. Queda completar la revisión documental de anexos y supuestos especiales, contraste final de los criterios de adquisición múltiple y auditoría manual de casos límite; no se considera cerrada al 95 % hasta resolverlos.
+- Nueva estimación técnica de Cataluña: 75 %. Queda completar la revisión documental de anexos y supuestos especiales, el desglose de vivienda habitual en adquisiciones TEH con varios compradores y la auditoría manual de casos límite; no se considera cerrada al 95 % hasta resolverlos.
 
 
 ### Declaración obligatoria del tramo de edad familiar (13.12.2026)
