@@ -25,6 +25,7 @@ permissions:
   actions: read
   contents: write
   pull-requests: write
+  id-token: write
 
 concurrency:
   group: autonomous-guard-approved-proposal-merge-${{ github.event.workflow_run.head_sha }}
@@ -95,6 +96,18 @@ jobs:
             const latest = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
             if (latest.data.head.sha !== run.head_sha || latest.data.base.ref !== "main" || latest.data.state !== "open") {
               core.setFailed("El PR cambió durante la comprobación; se cancela la integración.");
+              return;
+            }
+            // Re-check the durable owner decision in Supabase immediately before merging.
+            const oidc = await core.getIDToken("itprf-autonomous-guard");
+            const approvalResponse = await fetch("https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-guard-proposal-worker", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + oidc, "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "authorize_merge", proposal_id: match[1], github_pr_number: pr.number, head_sha: run.head_sha })
+            });
+            const approval = await approvalResponse.json();
+            if (!approvalResponse.ok || approval.success !== true || approval.authorized !== true) {
+              core.setFailed("Supabase no confirma una autorización vigente del propietario: " + (approval.error || "respuesta no válida"));
               return;
             }
             const merged = await github.rest.pulls.merge({ owner, repo, pull_number: pr.number, sha: run.head_sha, merge_method: "squash" });
