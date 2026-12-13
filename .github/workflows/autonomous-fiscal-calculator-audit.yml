@@ -1,28 +1,29 @@
-name: AUTONOMOUS GUARD - fiscal calculator auditor
+name: AUTONOMOUS GUARD - fiscal calculator and legislation monitor
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/fiscal-calculator-audit.mjs", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
+    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/**", "config/fiscal-official-sources.json", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
   pull_request:
     branches: [main]
-    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/fiscal-calculator-audit.mjs", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
+    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/**", "config/fiscal-official-sources.json", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: autonomous-fiscal-calculator-audit
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   audit:
-    name: Audit calculator coverage and regression tests
+    name: Monitor official law and regression-test calculators
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -31,6 +32,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Restore previous official-source fingerprints
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/fiscal-official-sources-state.json
+          key: fiscal-official-state-${{ github.run_id }}
+          restore-keys: fiscal-official-state-
+      - name: Check official legislation sources for changes
+        id: legislation
+        run: node scripts/monitor-official-fiscal-sources.mjs
+      - name: Save updated official-source fingerprints
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/fiscal-official-sources-state.json
+          key: fiscal-official-state-${{ github.run_id }}
       - name: Inventory fiscal engines and test coverage
         run: node scripts/fiscal-calculator-audit.mjs
       - name: Type-check every Premium calculator endpoint
@@ -39,7 +55,6 @@ jobs:
           set -euo pipefail
           for file in supabase/functions/premium-*/index.ts; do
             [ -f "$file" ] || continue
-            echo "Type-checking $file"
             deno check "$file"
           done
       - name: Run every existing Premium calculator test
@@ -48,17 +63,29 @@ jobs:
           set -euo pipefail
           mapfile -t test_files < <(find supabase/functions/premium-* tests -type f \( -name "*.test.ts" -o -name "*.test.js" -o -name "*.test.mjs" \) 2>/dev/null | sort)
           if [ "${#test_files[@]}" -eq 0 ]; then echo "No calculator tests found" >&2; exit 1; fi
-          for file in "${test_files[@]}"; do echo "Running $file"; deno test --allow-read "$file"; done
+          for file in "${test_files[@]}"; do deno test --allow-read "$file"; done
       - name: Check client-side calculator syntax
         shell: bash
         run: |
           set -euo pipefail
           while IFS= read -r file; do node --check "$file"; done < <(find . -maxdepth 2 -type f \( -name "calculadora*.js" -o -name "itp-vivienda-*.js" \) -print)
-      - name: Publish audit report
+      - name: Open issue when an official source changes
+        if: steps.legislation.outputs.changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const report = fs.readFileSync("fiscal-legislation-monitor.md", "utf8");
+            const title = `[FISCAL-LEGAL-REVIEW] Cambios detectados en fuentes oficiales (${new Date().toISOString().slice(0,10)})`;
+            const existing = await github.rest.issues.listForRepo({owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100});
+            if (!existing.data.some(i => i.title === title)) await github.rest.issues.create({owner: context.repo.owner, repo: context.repo.repo, title, body: report + "\n\n## Acción requerida\nContrastar texto legal consolidado, disposición modificadora, publicación oficial, fecha de entrada en vigor, fecha de devengo, territorio y régimen transitorio. Después identificar calculadoras afectadas, crear pruebas y preparar PR; no cambiar tipos por una simple diferencia de HTML."});
+      - name: Publish audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fiscal-calculator-audit-${{ github.run_id }}
-          path: fiscal-audit-report.md
+          name: fiscal-monitor-${{ github.run_id }}
+          path: |
+            fiscal-audit-report.md
+            fiscal-legislation-monitor.md
           if-no-files-found: warn
           retention-days: 90
