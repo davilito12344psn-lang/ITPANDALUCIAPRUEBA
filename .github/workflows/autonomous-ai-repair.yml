@@ -42,7 +42,7 @@ jobs:
             const rawId = context.eventName === "workflow_dispatch"
               ? core.getInput("run_id")
               : String(context.payload.workflow_run.id);
-            if (!/^\\d+$/.test(rawId)) {
+            if (!/^\d+$/.test(rawId)) {
               core.setFailed("run_id debe ser numérico");
               return;
             }
@@ -155,7 +155,7 @@ jobs:
               for part in item.get("content", []):
                   if part.get("type") == "output_text":
                       output.append(part.get("text", ""))
-          patch = "\\n".join(output).strip()
+          patch = "\n".join(output).strip()
           pathlib.Path("/tmp/repair.patch").write_text(patch)
           if patch == "NO_SAFE_PATCH":
               pathlib.Path("/tmp/no-patch").write_text("No safe patch.")
@@ -178,7 +178,7 @@ jobs:
           git diff --check
           python - <<'PY'
           import pathlib, subprocess, sys
-          changed = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\\0")
+          changed = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\0")
           changed = [p for p in changed if p]
           if not changed:
               print("No hay cambios.")
@@ -231,8 +231,8 @@ jobs:
           git add --all
           git commit -m "fix(autonomous-guard): repair technical CI failure $RUN_ID"
           git push origin "$branch"
-          gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \\
-            --title "AUTONOMOUS GUARD: reparación técnica del run $RUN_ID" \\
+          gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \
+            --title "AUTONOMOUS GUARD: reparación técnica del run $RUN_ID" \
             --body "Ejecución fallida: $RUN_URL
 
           Commit afectado: $HEAD_SHA
