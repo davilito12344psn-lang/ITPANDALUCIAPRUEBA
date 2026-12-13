@@ -192,6 +192,10 @@
     grid.querySelectorAll(".house-field").forEach(field=>{
       const ids=[...field.querySelectorAll("input[id],select[id],textarea[id]")].map(el=>el.id);
       if(premium&&ids.some(id=>id==="house-premium-use")){field.hidden=true;return;}
+      if(premium&&["aragon","castilla-leon"].includes(region)&&field.id==="house-premium-tax-mode-wrap"){
+        field.hidden=false;
+        return;
+      }
       if(premium&&["aragon","castilla-leon"].includes(region)&&field.id==="house-premium-vat-first-delivery-wrap"){
         const mode=$("house-premium-tax-mode")?.value||"tpo";
         field.hidden=mode!=="ajd";
