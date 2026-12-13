@@ -147,6 +147,39 @@ Deno.serve(async (req:Request)=>{
         evidence:{origin:"official_tax_page_events",source_id:x.id,review_status:x.review_status,detected_at:x.detected_at},
         detected_at:x.detected_at
       });
+      // Import recent failed GitHub Actions checks (calculator, model and security regression suites).
+      // A failed CI run is a detected incident, never proof that a tax calculation is wrong.
+      try {
+        const ghResponse=await fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs?branch=main&per_page=100",{
+          headers:{"Accept":"application/vnd.github+json","User-Agent":"ITPRF-AUTONOMOUS-GUARD"}
+        });
+        if(ghResponse.ok) {
+          const ghData=await ghResponse.json();
+          const cutoff=Date.now()-14*24*60*60*1000;
+          for(const run of (ghData.workflow_runs??[])) {
+            if(run.status!=="completed"||run.conclusion!=="failure"||!run.created_at||new Date(run.created_at).getTime()<cutoff) continue;
+            const workflow=clean(run.name,180);
+            const calculatorLike=/itp|irpf|modelo|housing|tax|calculadora|sociedades|isd|regression/i.test(workflow);
+            const securityLike=/security|codeql|secret/i.test(workflow);
+            rows.push({
+              source_ref:"github-actions:"+String(run.id),
+              category:securityLike?"security":calculatorLike?"calculator":"quality",
+              severity:securityLike?"high":"medium",
+              status:"needs_review",
+              title:"Prueba automática fallida: "+workflow+" · ejecución "+String(run.run_number??run.id),
+              summary:"GitHub Actions ha marcado esta ejecución como fallida. Esto requiere revisar los registros de la ejecución y no implica por sí solo que el cálculo fiscal sea incorrecto. Evento: "+clean(run.event,80)+". Rama: "+clean(run.head_branch,120)+".",
+              cause:"La suite de comprobaciones terminó con resultado failure. La causa técnica concreta debe confirmarse en los registros del workflow.",
+              correction:"Pendiente de análisis y validación. No se ha aplicado ninguna modificación automática al código ni a las reglas fiscales.",
+              affected_service:workflow,
+              source_url:clean(run.html_url,2048),
+              evidence:{origin:"github_actions",run_id:run.id,run_number:run.run_number,workflow_id:run.workflow_id,head_sha:run.head_sha,head_branch:run.head_branch,event:run.event,conclusion:run.conclusion,created_at:run.created_at},
+              detected_at:run.created_at
+            });
+          }
+        }
+      } catch(ghError) {
+        console.error("AUTONOMOUS GUARD GitHub Actions sync warning",ghError);
+      }
       if(rows.length) {
         const {error:upsertError}=await admin.from("autonomous_guard_incidents").upsert(rows,{onConflict:"source_ref",ignoreDuplicates:true});
         if(upsertError) throw upsertError;
