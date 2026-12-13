@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { validateSociedadesRateSelection } from "./rate-guard.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -25,7 +26,7 @@ Deno.serve(async(req:Request)=>{
   const otherIncreases=n(x.increases,"otros aumentos");const otherDecreases=n(x.decreases,"otras disminuciones");const nonDeductible=n(x.nonDeductible,"gastos no deducibles");const amortizationIncrease=n(x.amortizationIncrease,"diferencias de amortización positivas");const provisionsIncrease=n(x.provisionsIncrease,"provisiones no deducibles");const exemptIncome=n(x.exemptIncome,"rentas exentas");const amortizationDecrease=n(x.amortizationDecrease,"diferencias de amortización negativas");const increases=otherIncreases+nonDeductible+amortizationIncrease+provisionsIncrease;const decreases=otherDecreases+exemptIncome+amortizationDecrease;
   const reserve=n(x.capitalizationReserve,"reserva");const losses=n(x.lossesApplied,"BIN compensadas");
   const credits=n(x.credits,"deducciones");const withheld=n(x.withheld,"retenciones");const installments=n(x.installments,"pagos fraccionados");
-  const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);if(!Number.isInteger(months))throw new Error("La duración del período debe expresarse en meses enteros.");const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax!=="no")throw new Error("Confirma expresamente que no resulta aplicable la tributación mínima del artículo 30 bis LIS; si no lo sabes, requiere revisión profesional.");
+  const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);if(!Number.isInteger(months))throw new Error("La duración del período debe expresarse en meses enteros.");const type=String(x.rateType);validateSociedadesRateSelection(type,x.manualRateVerified===true);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax!=="no")throw new Error("Confirma expresamente que no resulta aplicable la tributación mínima del artículo 30 bis LIS; si no lo sabes, requiere revisión profesional.");
   const preBase=Math.round((accountingResult+increases-decreases)*100)/100;
   if(reserve>Math.max(0,preBase))throw new Error("La reserva aplicada no puede superar la base previa positiva.");
   const afterReserve=Math.max(0,preBase-reserve);
@@ -38,7 +39,7 @@ Deno.serve(async(req:Request)=>{
   if(type==="general"){grossRaw=taxableBase*.25;rateLabel="Tipo general · 25 %";}
   else if(type==="micro"){if(turnover>=1000000)throw new Error("La INCN de referencia no cumple el umbral de microempresa inferior a 1.000.000 €. Revisa también las reglas de grupo y vinculación.");grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21;rateLabel="Microempresa · 19 % hasta 50.000 € y 21 % sobre el exceso";}
   else if(type==="small"){if(turnover>=10000000)throw new Error("La INCN de referencia supera el umbral general de entidad de reducida dimensión. Revisa las reglas de grupo y exclusiones.");grossRaw=taxableBase*.23;rateLabel="Entidad de reducida dimensión · 23 %";}
-  else if(type==="new"){grossRaw=taxableBase*.15;rateLabel="Entidad de nueva creación · 15 % (requisitos legales pendientes de comprobación)";}
+  else if(type==="new")throw new Error("El tipo del 15 % para nueva creación no está automatizado.");
   else if(type==="manual"){const mr=n(x.manualRate,"tipo manual",0,35);grossRaw=taxableBase*mr/100;rateLabel="Tipo manual introducido · "+mr.toLocaleString("es-ES")+" %";}
   else throw new Error("Tipo impositivo no válido.");
   const gross=Math.round(grossRaw*100)/100;const creditsApplied=Math.min(gross,credits);const liquid=Math.max(0,Math.round((gross-creditsApplied)*100)/100);
