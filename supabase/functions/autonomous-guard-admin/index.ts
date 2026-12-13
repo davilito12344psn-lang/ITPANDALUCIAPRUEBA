@@ -104,7 +104,6 @@ Deno.serve(async (req:Request)=>{
   const auth=req.headers.get("authorization")??"";
   const cronToken=req.headers.get("x-autonomous-guard-token")??"";
   const isCron=Boolean(cronToken);
-  if(isCron && auth!==`Bearer ${SERVICE_KEY}`) return response({error:"Credencial de servicio no válida."},401);
   if(!isCron && !auth.startsWith("Bearer ")) return response({error:"Sesión requerida."},401);
   const admin=createClient(URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   let actorId:string|null=null;
@@ -128,7 +127,7 @@ Deno.serve(async (req:Request)=>{
   try { const raw=await req.text(); if(raw.length>2000) return response({error:"Solicitud demasiado grande."},413); body=raw?JSON.parse(raw):{}; } catch { return response({error:"JSON no válido."},400); }
   try {
     // Importa los avisos ya existentes al libro unificado; no cambia ninguna regla fiscal.
-    if((body.action==="sync"||body.action==="generate_pending") && (isCron || !isCron)) {
+    if(body.action==="sync"||body.action==="generate_pending") {
       const [{data:security,error:securityError},{data:tax,error:taxError}] = await Promise.all([
         admin.rpc("list_security_incidents",{p_limit:75}),
         admin.rpc("list_official_tax_page_events",{p_limit:75})
