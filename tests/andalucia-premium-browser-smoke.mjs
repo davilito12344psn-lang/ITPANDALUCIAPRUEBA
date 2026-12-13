@@ -30,6 +30,17 @@ try {
 
   await region.selectOption("andalucia");
   await profile.selectOption("familyDisability");
+  await page.waitForFunction(() => {
+    const profile = document.querySelector("#house-premium-profile");
+    const wrap = document.querySelector("#house-premium-andalucia-family-disability-wrap");
+    return profile?.value === "familyDisability" && wrap && !wrap.hidden;
+  }, { timeout: 5000 }).catch(async () => {
+    const state = await page.evaluate(() => {
+      const ids = ["house-premium-region","house-premium-profile","house-premium-andalucia-benefits","house-premium-andalucia-specials","house-premium-andalucia-family-disability-wrap","house-premium-andalucia-family-disability"];
+      return ids.map(id => { const el=document.getElementById(id); return {id, value:el?.value, hidden:el?.hidden, display:el?getComputedStyle(el).display:null, parent:el?.parentElement?.id, parentHidden:el?.parentElement?.hidden}; });
+    });
+    throw new Error("Andalucía controls did not become visible after profile selection: " + JSON.stringify(state));
+  });
   await family.check();
   assert.equal(await proofWrap.isVisible(), true, "La acreditación debe mostrarse cuando se declara discapacidad familiar");
   await proof.check();
