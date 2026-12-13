@@ -103,6 +103,8 @@ jobs:
           done
       - name: Test Modelo 130 retention exemption rules
         run: deno test --allow-read supabase/functions/premium-modelo130-calculate/tests/
+      - name: Check Modelo 130 browser client syntax
+        run: node --check calculadora-130-server.js
 
   static-security:
     name: Static Premium security checks
