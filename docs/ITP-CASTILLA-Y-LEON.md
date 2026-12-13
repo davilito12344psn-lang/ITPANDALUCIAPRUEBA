@@ -42,6 +42,7 @@
   - todos los adquirentes menores de 36 años en la fecha de devengo;
   - vivienda protegida/VPO no exenta.
 - Tipo superreducido del 0,01 % (art. 25.4): todos los adquirentes menores de 36 años; vivienda habitual situada en municipio o entidad local menor con población no superior a 10.000 habitantes, o no superior a 3.000 si está a menos de 30 km de la capital provincial; valor a efectos del impuesto inferior a 150.000 €.
+- El límite de renta de ese tipo también sigue la regla común del art. 28.2.a: 31.500 € en general, elevado a 37.800 € más 6.000 € por cada miembro adicional cuando el adquirente sea titular de familia numerosa. No fijar el rural en 31.500 € si concurre esa ampliación.
 - Tipo del 4 % para determinadas transmisiones de inmuebles destinados a sede social/centro de trabajo (art. 25.5) y 2 % en municipios/entidades locales menores que cumplan los umbrales del art. 25.6, con requisitos de domicilio fiscal/social, actividad, mantenimiento e incremento de plantilla. No deben confundirse con beneficios de vivienda habitual; inicialmente derivar a revisión o módulo empresarial separado.
 - Tipo del 4 % para transmisiones comprendidas en los artículos 9, 10 y 11 de la Ley 19/1995 de Modernización de Explotaciones Agrarias, con mantenimiento de cinco años salvo fallecimiento (art. 25.7). Derivar a revisión agraria específica, no presentarlo como tipo de vivienda habitual.
 - La escala general es por tramos de base imponible: cuota = 8 % de los primeros 250.000 € + 10 % del exceso, no aplicar 10 % a toda la base cuando se supera el umbral.
