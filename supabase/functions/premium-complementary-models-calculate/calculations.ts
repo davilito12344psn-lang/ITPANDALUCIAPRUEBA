@@ -1,3 +1,14 @@
+function n(v: unknown, label: string, min = 0, max = 1000000000): number {
+  const value = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  if (!Number.isFinite(value) || value < min || value > max) throw new Error(label + " no válido.");
+  return value;
+}
+function arr(v: unknown, label: string, maxLength = 200): number[] {
+  if (!Array.isArray(v) || v.length < 1 || v.length > maxLength) throw new Error(label + " no válido.");
+  return v.map((item, index) => n(item, label + " " + (index + 1)));
+}
+const round = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+
 export function calc(moduleKey:string,x:Record<string,unknown>){
  switch(moduleKey){
  case "modelo111":{
