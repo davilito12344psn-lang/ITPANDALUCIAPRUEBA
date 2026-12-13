@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
       total.textContent = money(data.amount);
       const rows = [
-        ["Ingresos acumulados", data.gross],
+        [$("type130").value === "direct" ? "Ingresos acumulados" : "Ingresos del trimestre", data.gross],
         ["Rendimiento / base calculada", data.net],
         ["Porcentaje aplicado", Number(data.rate).toLocaleString("es-ES") + " %"],
         ["Gastos de difícil justificación estimados", data.difficult],
@@ -97,8 +97,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Retenciones e ingresos a cuenta", data.withheld],
         ["Minoración por rendimiento neto anterior", data.lowIncomeReduction],
         ["Deducción por vivienda aplicada", data.homeApplied],
-        ["Pagos fraccionados anteriores", data.paid],
-        ["Resultado de autoliquidación anterior", data.previous]
+        ["Pagos fraccionados positivos anteriores aplicados", data.paid],
+        ["Resultados negativos anteriores aplicados", data.previous],
+        ["Resultados negativos pendientes de compensar", data.previousRemaining]
       ];
       for (const [label, value] of rows) {
         const row = document.createElement("div");
