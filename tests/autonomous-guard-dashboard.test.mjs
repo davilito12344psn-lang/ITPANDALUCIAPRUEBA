@@ -16,9 +16,12 @@ function selectBlock(id) {
 
 test("el filtro de incidencias ofrece todos los estados reales del libro AUTONOMOUS GUARD", () => {
   const block = selectBlock("ag-status-filter");
-  const allowed = [...migration.matchAll(/status text NOT NULL DEFAULT '[^']+' CHECK \\(status IN \\(([^)]+)\\)\\)/g)]
-    .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((entry) => entry[1]))
-    .flat();
+  const statusStart = migration.indexOf("status IN (");
+  const statusEnd = migration.indexOf("))", statusStart);
+  const statusDefinition = statusStart >= 0 && statusEnd > statusStart
+    ? migration.slice(statusStart + "status IN (".length, statusEnd)
+    : "";
+  const allowed = [...statusDefinition.matchAll(/'([^']+)'/g)].map((entry) => entry[1]);
   assert.ok(allowed.length > 0, "la migración debe definir los estados del libro");
   for (const status of allowed) assert.ok(block.includes('value="' + status + '"'), "falta estado " + status);
   assert.ok(!block.includes('value="approved"') && !block.includes('value="rejected"') && !block.includes('value="resolved"'),
