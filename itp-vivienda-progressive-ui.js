@@ -124,8 +124,8 @@
     const storm= isAndalucia && stormInput?.checked===true;
     const eligible=["under35","domesticViolence","terrorism","disability33to65","disability65","familyDisability","family","rural"].includes(profile);
     // Never retain hidden Andalusian declarations after changing profile or territory.
-    if(!isAndalucia || !familyDisabilityEligible) {
-      if(familyDisability) familyDisability.checked=false;
+    if(!isAndalucia || !familyDisabilityEligible || (familyDisability && !familyDisability.checked)) {
+      if(familyDisability && (!isAndalucia || !familyDisabilityEligible)) familyDisability.checked=false;
       if(familyDisabilityProof) familyDisabilityProof.checked=false;
     }
     if(!isAndalucia || !ownDisability) {
