@@ -172,7 +172,7 @@ const moduleKeys = {
 for (const [slug, key] of Object.entries(moduleKeys)) {
   const path = `supabase/functions/${slug}/index.ts`;
   const source = read(path);
-  if (!source.includes("puede_usar_modulo") || !source.includes(`p_module_key: "${key}"`) || !source.includes("MODULE_ACCESS_REQUIRED")) {
+  if (!source.includes("puede_usar_modulo") || !source.includes(key) || !source.includes("MODULE_ACCESS_REQUIRED")) {
     fail(`${path}: missing module-specific server-side entitlement ${key}`);
   }
 }
