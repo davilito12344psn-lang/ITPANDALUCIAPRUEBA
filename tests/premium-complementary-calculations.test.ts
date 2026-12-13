@@ -96,3 +96,28 @@ Deno.test("Andalusian ISD tariff uses progressive brackets and exact boundaries"
   assertThrows(() => isdTariff(-1));
   assertThrows(() => isdTariff(Number.NaN));
 });
+
+import { calculateModel202 } from "../supabase/functions/premium-modelo202-calculate/calculations.ts";
+
+Deno.test("Modelo 202 applies 5/7 rounded down below large-company threshold", () => {
+  const result = calculateModel202({turnover:9999999,base:100000,rate:25,credits:1000,withheld:500,prior:1000,accounting:10000});
+  assertEquals(result.highTurnover, false);
+  assertEquals(result.ratePercent, 17);
+  assertEquals(result.gross, 17000);
+  assertEquals(result.afterBonifications, 15500);
+  assertEquals(result.percentagePayment, 14500);
+  assertEquals(result.minimumPayment, 0);
+  assertEquals(result.due, 14500);
+});
+
+Deno.test("Modelo 202 applies 19/20 rounded up and the 23 percent minimum at ten million", () => {
+  const result = calculateModel202({turnover:10000000,base:100000,rate:25,credits:0,withheld:0,prior:1000,accounting:10000});
+  assertEquals(result.highTurnover, true);
+  assertEquals(result.ratePercent, 24);
+  assertEquals(result.gross, 24000);
+  assertEquals(result.percentagePayment, 23000);
+  assertEquals(result.minimumPayment, 1300);
+  assertEquals(result.due, 23000);
+  const minimumWins = calculateModel202({turnover:10000000,base:1000,rate:25,credits:0,withheld:0,prior:0,accounting:10000});
+  assertEquals(minimumWins.due, 2300);
+});
