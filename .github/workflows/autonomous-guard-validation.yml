@@ -34,6 +34,16 @@ jobs:
           deno-version: v2.x
       - name: Validate autonomous repair workflow YAML
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/autonomous-ai-repair.yml")'
+
+      - name: Check AI repair secret availability without exposing it
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY is configured for the repository."
+          else
+            echo "::warning::OPENAI_API_KEY is not configured in GitHub; autonomous AI repair will fail closed until it is added."
+          fi
       - name: Check JavaScript syntax
         run: node --check app.js
       - name: Type-check Edge Function
