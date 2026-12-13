@@ -812,8 +812,11 @@ async function renderOwnerCommandCenter(profile) {
           const card = document.createElement("article"); card.className = "notice-item";
           const title = document.createElement("h3"); title.textContent = (row.severity || "medium").toUpperCase() + " · " + (row.title || "Incidencia");
           const detail = document.createElement("p"); detail.textContent = (row.summary || "Sin descripción") + " · Estado: " + (row.status || "detectado");
+          card.append(title, detail);
+          if (row.cause) { const cause = document.createElement("p"); cause.textContent = "Diagnóstico: " + row.cause; card.append(cause); }
+          if (row.correction) { const correction = document.createElement("p"); correction.textContent = "Corrección / siguiente actuación: " + row.correction; card.append(correction); }
           const meta = document.createElement("small"); meta.textContent = "Categoría: " + (row.category || "otra") + " · Servicio: " + (row.affected_service || "No indicado") + " · " + dateLabel(row.detected_at);
-          card.append(title, detail, meta); incidentsTarget.append(card);
+          card.append(meta); incidentsTarget.append(card);
         });
       }
       if (reportsTarget) {
