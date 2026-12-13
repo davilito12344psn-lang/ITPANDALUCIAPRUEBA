@@ -127,14 +127,13 @@ export function calculateCylTpo2026(input) {
   const priorSaleOk = !priorHomeRuleApplies || input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
 
   // Rural super-reduced type is evaluated first and only with a trusted, server-resolved catalog result.
-  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
+  if (allBuyersUnder36(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
-      incomeOk &&
       ruralEligible(input.ruralLocation)) {
     const tax = base * CYL_RULES_2026.tpoRuralYoung;
     return { status: "calculated", modality: "TPO", base, rate: CYL_RULES_2026.tpoRuralYoung,
       tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01",
-      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, límite general de renta de 31.500 € o límite ampliado de familia numerosa del artículo 28.2.a, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
+      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, vivienda habitual en municipio o entidad local menor que cumple los criterios rurales y de valor del artículo 7.1.c, validado en catálogo oficial (art. 25.4). Este supuesto no incorpora el límite de renta ni el requisito de primera vivienda de los tipos reducidos ordinarios." };
   }
 
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) {
@@ -186,9 +185,9 @@ export function calculateCylAjd2026(input) {
   const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
   if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
   const incomeOk = incomeProvided && input.incomeAfterMinimums <= incomeLimit(input);
-  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
+  if (allBuyersUnder36(buyers) && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
-    return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
+    return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales y de valor del artículo 7.1.c (art. 26.3). No se exige primera vivienda ni se aplica el límite de renta de los tipos reducidos ordinarios." };
   }
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
