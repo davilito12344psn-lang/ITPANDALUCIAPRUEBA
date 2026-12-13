@@ -36,7 +36,7 @@
 
 ### TPO — vivienda usada
 - Tipo general: 8 % hasta 250.000 € de base imponible y 10 % sobre el exceso (art. 24.1.a y 25.1).
-- Tipo reducido del 4 % para vivienda habitual cuando concurra alguno de estos supuestos (art. 25.3), siempre que la operación esté sujeta y no exenta:
+- Tipo reducido del 4 % para vivienda habitual cuando concurra alguno de estos supuestos (art. 25.3), siempre que la operación esté sujeta y no exenta. En VPO, el formulario exige una confirmación específica de que la transmisión está sujeta y no exenta de TPO; si no se acredita, el motor bloquea el beneficio y deriva a revisión:
   - adquirente titular de familia numerosa;
   - adquirente o miembro de su unidad familiar con discapacidad legal igual o superior al 65 %;
   - todos los adquirentes menores de 36 años en la fecha de devengo;
@@ -60,7 +60,7 @@
 
 ### AJD
 - Tipo general: 1,5 % (art. 24.2).
-- Tipo reducido del 0,5 % para escritura de adquisición de vivienda habitual en los supuestos de familia numerosa, discapacidad igual o superior al 65 % del adquirente o miembro de unidad familiar, vivienda protegida no exenta y todos los adquirentes menores de 36 años (art. 26.2). En VPO no se presume la exención: se exige confirmación de no exención o acreditación oficial de la exención.
+- Tipo reducido del 0,5 % para escritura de adquisición de vivienda habitual en los supuestos de familia numerosa, discapacidad igual o superior al 65 % del adquirente o miembro de unidad familiar, vivienda protegida no exenta y todos los adquirentes menores de 36 años (art. 26.2). En VPO no se presume la exención: se exige confirmación específica de no exención o acreditación oficial de la exención; ambas opciones son incompatibles.
 - Tipo del 0,01 % para vivienda habitual cuando todos los adquirentes sean menores de 36 años y la vivienda cumpla los mismos criterios territoriales y de valor del art. 25.4 (art. 26.3).
 - Tipo incrementado del 2 % cuando se renuncia a la exención de IVA en la transmisión inmobiliaria (art. 26.1). Separar esta operación de la compraventa ordinaria de vivienda usada.
 - Aplicar las reglas comunes del art. 28 y revisar si el supuesto está sujeto a AJD y no exento antes de calcular.
