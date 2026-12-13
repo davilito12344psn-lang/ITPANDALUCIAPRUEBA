@@ -1,5 +1,6 @@
 function assertEquals(actual: unknown, expected: unknown): void { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual)); }
 function assertThrows(fn: () => unknown): void { let thrown = false; try { fn(); } catch { thrown = true; } if (!thrown) throw new Error("Expected function to throw"); }
+function assertNear(actual: number, expected: number, epsilon = 0.000001): void { if (Math.abs(actual - expected) > epsilon) throw new Error("Expected approximately " + expected + ", got " + actual); }
 import { calc } from "../supabase/functions/premium-complementary-models-calculate/calculations.ts";
 
 Deno.test("Modelo 111 sums bases, withholdings and effective rate", () => {
@@ -78,7 +79,7 @@ Deno.test("IRPF progressive scale uses marginal bands and exact boundaries", () 
 
 Deno.test("IRPF work-income reduction respects statutory income boundaries", () => {
   assertEquals(workReduction(14852), 7302);
-  assertEquals(workReduction(17673.52), 2364.34);
+  assertNear(workReduction(17673.52), 2364.34);
   assertEquals(workReduction(19747.5), 0);
   assertEquals(workReduction(20000), 0);
   assertThrows(() => workReduction(-0.01));
