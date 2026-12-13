@@ -146,7 +146,7 @@ Deno.serve(async (req: Request) => {
         message: "Pago a cuenta estimado por el sistema alternativo: 25 % del rendimiento neto de referencia por el tipo medio estatal y autonómico. La AEAT determina y domicilia el importe; esta simulación no ejerce la opción ni presenta el Modelo 130." });
     }
 
-    const {gross,net,difficult,rate,installment,withheld,lowIncomeReduction,homeApplied,amount}=calculateModel130Core({year,quarter,activity:agri?"agri":"direct",method:method as "simplified"|"normal",income,expenses,extra,agriIncome,agriWithheld,withheldInput,paid,previous,prevNet,prevNetProvided,retentionRate,home,ceuta,palma});
+    const {gross,net,difficult,rate,installment,withheld,lowIncomeReduction,homeApplied,amount}=calculateModel130Core({year,quarter,activity:agri?"agri":"direct",method:method as "simplified"|"normal",income,expenses,extra,agriIncome,agriWithheld,withheldInput,paid,previous,prevNet,prevNetProvided,retentionRate,turnoverForThreshold,home,ceuta,palma});
     return reply({
       status: "calculated", amount: Math.round(amount * 100) / 100,
       gross, net: Math.round(net * 100) / 100, rate,
