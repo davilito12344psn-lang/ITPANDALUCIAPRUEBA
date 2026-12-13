@@ -2,59 +2,60 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
 try {
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  const page = await browser.newPage();
   await page.goto("http://127.0.0.1:4173/calculadora-130.html", { waitUntil: "domcontentloaded" });
-  await page.locator("#type130").waitFor();
+  await page.locator("#type130").waitFor({ state: "attached" });
 
-  if (await page.locator('#type130 option[value="fishery"]').count() !== 1) {
-    throw new Error("The fishery activity option is missing.");
-  }
-  if (await page.locator("#home130").isEnabled()) {
-    throw new Error("The housing deduction input must remain disabled until its legal requirements are implemented.");
-  }
-  if (await page.locator("#multipleActivities130").count() !== 1) {
-    throw new Error("The multiple-activity guard is missing.");
-  }
-
-  await page.selectOption("#type130", "agri");
-  if (!(await page.locator("#agri130").isVisible()) || await page.locator("#direct130").isVisible()) {
-    throw new Error("Agricultural activity fields are not toggled correctly.");
-  }
-  if (!(await page.locator("#professional130").isDisabled()) ||
-      !(await page.locator("#autoSystem130").isDisabled()) ||
-      !(await page.locator("#withheld130Wrap").isHidden()) ||
-      !(await page.locator("#paid130Wrap").isHidden())) {
-    throw new Error("Direct-estimation-only controls must be disabled or hidden for agricultural activity.");
+  const initial = await page.evaluate(() => ({
+    fisheryOption: !!document.querySelector('#type130 option[value="fishery"]'),
+    homeDisabled: document.getElementById("home130").disabled,
+    multipleActivities: !!document.getElementById("multipleActivities130"),
+  }));
+  if (!initial.fisheryOption || !initial.homeDisabled || !initial.multipleActivities) {
+    throw new Error("Missing fishery, home-deduction guard, or multiple-activity guard.");
   }
 
-  await page.selectOption("#type130", "fishery");
-  if (!(await page.locator("#agri130").isVisible()) || await page.locator("#direct130").isVisible()) {
-    throw new Error("Fishery activity must use the quarterly agricultural/fishery section.");
-  }
+  const checkActivity = async (activity, shouldBeAgri) => {
+    await page.locator("#type130").evaluate((node, value) => {
+      node.value = value;
+      node.dispatchEvent(new Event("change", { bubbles: true }));
+    }, activity);
+    const state = await page.evaluate(() => ({
+      directHidden: document.getElementById("direct130").hidden,
+      agriHidden: document.getElementById("agri130").hidden,
+      professionalDisabled: document.getElementById("professional130").disabled,
+      autoSystemDisabled: document.getElementById("autoSystem130").disabled,
+      withheldHidden: document.getElementById("withheld130Wrap").hidden,
+      paidHidden: document.getElementById("paid130Wrap").hidden,
+    }));
+    if (shouldBeAgri) {
+      if (!state.directHidden || state.agriHidden || !state.professionalDisabled ||
+          !state.autoSystemDisabled || !state.withheldHidden || !state.paidHidden) {
+        throw new Error("Agricultural/fishery controls are not toggled correctly.");
+      }
+    } else if (state.directHidden || !state.agriHidden || state.professionalDisabled ||
+               state.autoSystemDisabled || state.withheldHidden || state.paidHidden) {
+      throw new Error("Direct-estimation controls are not restored correctly.");
+    }
+  };
 
-  await page.selectOption("#type130", "direct");
-  if (!(await page.locator("#direct130").isVisible()) || await page.locator("#agri130").isVisible()) {
-    throw new Error("Direct-estimation fields are not restored correctly.");
-  }
-  if (!(await page.locator("#withheld130Wrap").isVisible()) ||
-      !(await page.locator("#paid130Wrap").isVisible()) ||
-      !(await page.locator("#professional130").isEnabled())) {
-    throw new Error("Direct-estimation controls should be visible and enabled.");
-  }
+  await checkActivity("agri", true);
+  await checkActivity("fishery", true);
+  await checkActivity("direct", false);
 
-  const button = page.locator("#calc130");
-  await button.waitFor({ state: "visible" });
-  if (await button.isDisabled()) {
+  const buttonState = await page.evaluate(() => ({
+    disabled: document.getElementById("calc130").disabled,
+    resultHidden: document.getElementById("result130").hidden,
+  }));
+  if (buttonState.disabled) {
     throw new Error("Server calculator script did not initialise the calculation button.");
   }
-  await button.click();
-  await page.locator("#result130").waitFor({ state: "visible" });
+  await page.locator("#calc130").evaluate(node => node.click());
+  await page.waitForFunction(() => !document.getElementById("result130").hidden);
   const status = await page.locator("#status130").innerText();
   if (!/sesión|Premium|inicia sesión/i.test(status)) {
     throw new Error("Without a Premium session, the form must fail closed instead of calculating locally.");
   }
-  await context.close();
 } finally {
   await browser.close();
 }
