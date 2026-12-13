@@ -44,9 +44,10 @@ async function cataloniaRuralClassification(municipality:string,date:string,nucl
  }
  const row=cataloniaRuralCache.rows.find(r=>normalizeMunicipality(String(r.municipi??""))===normalized);
  const specialRegime=CATALONIA_SPECIAL_REGIME_2026.has(normalized);
- if(!row&&!specialRegime)throw new Error("Cataluña rural: el municipio no figura en el catálogo oficial vigente PRE/415/2026 ni en la lista especial PRE/3375/2026.");
- const classification=String(row?.classificacio??"").trim().toLowerCase();
- if(row&&!classification.includes("rural")&&!classification.includes("règim especial")&&!classification.includes("regim especial"))throw new Error("Cataluña rural: la clasificación oficial del municipio no es reconocible. No se aplica el tipo reducido.");
+ if(!row)throw new Error("Cataluña rural: el municipio no figura en el catálogo oficial vigente PRE/415/2026 ni en la lista especial PRE/3375/2026. No se aplica el tipo reducido sin registro oficial.");
+ const classification=String(row.classificacio??"").trim().toLowerCase();
+ if(!classification.includes("rural")&&!classification.includes("règim especial")&&!classification.includes("regim especial"))throw new Error("Cataluña rural: la clasificación oficial del municipio no es reconocible. No se aplica el tipo reducido.");
+ if(date<"2026-09-29"&&(specialRegime||classification.includes("règim especial")||classification.includes("regim especial")))throw new Error("Cataluña rural: el régimen especial PRE/3375/2026 solo produce efectos desde el 29-09-2026.");
  const isSpecial=classification.includes("atenció especial")||classification.includes("atencion especial")||classification.includes("mrae");
  return isSpecial?"special":"rural";
 }
