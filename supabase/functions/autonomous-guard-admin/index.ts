@@ -74,9 +74,9 @@ async function sha256(bytes: Uint8Array) {
 function redactLogExcerpt(value: string) {
   return value
     .replace(/(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})/g,"[REDACTED_TOKEN]")
-    .replace(/(Bearer\\s+)[A-Za-z0-9._~+\\/-]{12,}/gi,"$1[REDACTED]")
-    .replace(/([?&](?:token|key|secret|code|access_token)=)[^&\\s]+/gi,"$1[REDACTED]")
-    .replace(/[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}/g,"[REDACTED_EMAIL]")
+    .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{12,}/gi,"$1[REDACTED]")
+    .replace(/([?&](?:token|key|secret|code|access_token)=)[^&\s]+/gi,"$1[REDACTED]")
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,"[REDACTED_EMAIL]")
     .slice(-1800);
 }
 async function diagnoseGithubRun(runId: number) {
@@ -93,8 +93,8 @@ async function diagnoseGithubRun(runId: number) {
         const logResponse = await fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/jobs/"+job.id+"/logs",{headers});
         if (logResponse.ok) {
           const raw = await logResponse.text();
-          const lines = raw.split(/\\r?\\n/).filter((line:string)=>/error|failed|failure|exception|assert|denied|timeout|not found/i.test(line));
-          excerpt = redactLogExcerpt(lines.slice(-12).join("\\n"));
+          const lines = raw.split(/\r?\n/).filter((line:string)=>/error|failed|failure|exception|assert|denied|timeout|not found/i.test(line));
+          excerpt = redactLogExcerpt(lines.slice(-12).join("\n"));
         }
       } catch { /* Logs are optional; retain job/step metadata. */ }
       diagnostics.push({
