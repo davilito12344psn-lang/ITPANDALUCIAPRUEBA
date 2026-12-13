@@ -242,5 +242,17 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - La fecha de efectos de PRE/3375/2026 (29.09.2026) se valida también contra la clasificación oficial del registro; no depende exclusivamente de la lista auxiliar de nombres.
 - El validador automático contrasta los 12 municipios de la relación auxiliar PRE/3375/2026 con su presencia y clasificación de régimen especial en el conjunto oficial en vivo. Se corrigió la normalización de artículos finales (por ejemplo, «Perelló, el») para que coincida con el backend.
 - Validación CI Cataluña: ejecución 49067405485, resultado success; 35 pruebas superadas, 0 fallidas, catálogo oficial en vivo y deno check correctos.
-- Edge Function de producción: versión 254, ACTIVE y JWT obligatorio. Se verificó expresamente que incluye las validaciones de tramo de edad, presencia obligatoria del municipio oficial, fecha PRE/3375 y eliminación del bloqueo TEH obsoleto.
+- Edge Function de producción: versión 255, ACTIVE y JWT obligatorio. Se verificó expresamente que incluye las validaciones de tramo de edad, presencia obligatoria del municipio oficial, fecha PRE/3375 y eliminación del bloqueo TEH obsoleto.
 - GitHub Pages: el workflow nativo 49067404750 finalizó correctamente. El workflow personalizado de despliegue tuvo un error transitorio al recuperar metadatos del artefacto; el despliegue nativo de Pages sí terminó con éxito.
+
+
+### Determinación automática de la última declaración IRPF (13.12.2026)
+
+- Contraste ATC: la última declaración relevante es la última presentada o que se habría podido presentar antes de la transmisión; una declaración presentada después del devengo no puede usarse retroactivamente para mejorar el requisito de renta (Resoluciones DGTJ 1/2025 y 2/2025).
+- Para devengos de 2026, la AEAT abrió la campaña de Renta 2025 el 08.04.2026 y cerró el plazo general el 30.06.2026. Por tanto, antes del 08.04.2026 el último ejercicio que podía presentarse era 2024; desde el 09.04.2026 es 2025.
+- El devengo del propio 08.04.2026 se deriva a revisión documental, porque la fecha sin hora no permite determinar si la declaración 2025 podía presentarse antes de la transmisión.
+- El backend devuelve `incomeDeclarationYear`, incorpora el ejercicio correspondiente a la nota del resultado y el cliente lo muestra junto al cálculo. El formulario informa del ejercicio a utilizar tanto en los límites generales como en los rurales.
+- Se aplica a los supuestos catalanes sujetos a límite de renta: joven, familia numerosa, monoparental, discapacidad, violencia machista y tarifas rurales/rehabilitación rural.
+- Fuentes: ATC, [Tarifas y tipos impositivos](https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/); AEAT, [Inicio campaña Renta 2025](https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html) y [fechas de campaña](https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/recuerde/fechas-campana-renta-patrimonio.html).
+- CI Cataluña: ejecución `49067754481`, 36 pruebas superadas y 0 fallidas; validación del catálogo vivo y `deno check` correctos.
+- Edge Function desplegada en producción: versión 255, ACTIVE, JWT obligatorio. GitHub Pages: ejecución `49067754470`, resultado `success`.
