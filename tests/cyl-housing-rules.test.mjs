@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateCylTpo2026, calculateCylAjd2026, validateCylAcquisitionShape, expectedCylIncomeTaxYear } from "../supabase/functions/_shared/cyl-housing-rules.mjs";
 const base = { accrualDate:"2026-12-11", base:250000, totalPropertyValue:250000, use:"habitual", residenceCommitment:true, incomeAfterMinimums:30000, incomeTaxYear:2025, buyers:[{age:40,firstHome:false}] };
-const verifiedRural = { requested:true, verified:true, source:"official-catalog", sourceUrl:"https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html", catalogVersion:"jcyl-2026-v1", catalogSha256:"a".repeat(64), validFrom:"2026-01-01", validTo:"2026-12-30", locationId:"09001", locationType:"municipality", population:1000, distanceKmToProvinceCapital:50 };
+const verifiedRural = { requested:true, verified:true, source:"official-catalog", sourceUrl:"https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html", catalogVersion:"jcyl-2026-v1", catalogSha256:"a".repeat(64), validFrom:"2026-01-01", validTo:"2026-12-30", locationId:"09001", locationType:"municipality", eligible:true, population:1000, distanceKmToProvinceCapital:50 };
 test("TPO general hasta 250.000 al 8 %",()=>assert.equal(calculateCylTpo2026({...base,use:"other"}).tax,20000));
 test("TPO escala supera 250.000: 8 % + 10 % exceso",()=>assert.equal(calculateCylTpo2026({...base,use:"other",base:300000,totalPropertyValue:300000}).tax,25000));
 test("jovenes: todos <36 y primera vivienda => 4 %",()=>assert.equal(calculateCylTpo2026({...base,buyers:[{age:35,firstHome:true},{age:22,firstHome:true}]}).tax,10000));
@@ -11,9 +11,9 @@ test("familia numerosa con renta sobre limite no obtiene 4 %",()=>assert.equal(c
 test("discapacidad requiere acreditacion",()=>assert.equal(calculateCylTpo2026({...base,disability65:true,disabilityProofVerified:false}).rate,.08));
 test("rural no se activa con declaracion del cliente",()=>assert.notEqual(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,verified:false}}).benefit,"rural-young-0.01"));
 test("rural verificado con limites activa 0,01 %",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural}}).rate,.0001));
-test("umbral rural cercano a capital exige <=3000 habitantes",()=>assert.notEqual(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,population:3001,distanceKmToProvinceCapital:29.9}}).benefit,"rural-young-0.01"));
-test("rural admite el límite ampliado de renta de familia numerosa del artículo 28.2.a",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1,incomeAfterMinimums:40000,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}}).benefit,"rural-young-0.01"));
-test("rural no se aplica si falta renta acreditada aunque el municipio esté validado",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,incomeAfterMinimums:Number.NaN,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}}).benefit,"general"));
+test("rural no se activa si la lista oficial clasifica la localidad como excluida",()=>assert.equal(calculateCylTpo2026({...base,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,eligible:false,population:3001,distanceKmToProvinceCapital:29.9}}).code,"RURAL_CATALOG_UNVERIFIED"));
+test("rural admite el límite ampliado de renta de familia numerosa del artículo 28.2.a",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,familyNumerosa:true,familyTitleVerified:true,familyMembersAboveMinimum:1,incomeAfterMinimums:40000,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural}}).benefit,"rural-young-0.01"));
+test("rural no se aplica si falta renta acreditada aunque el municipio esté validado",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,incomeAfterMinimums:Number.NaN,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural}}).benefit,"general"));
 test("rural no se activa con catálogo fuera de vigencia",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,validTo:"2026-12-10"}}).code,"RURAL_CATALOG_UNVERIFIED"));
 test("rural no se activa sin hash SHA-256 del documento oficial",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,catalogSha256:"sin-hash"}}).code,"RURAL_CATALOG_UNVERIFIED"));
 test("rural no se activa si el registro no identifica municipio o EATIM",()=>assert.equal(calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural,locationType:"province"}}).code,"RURAL_CATALOG_UNVERIFIED"));
@@ -40,7 +40,7 @@ test("joven menor de 36 requiere primera vivienda para el 4 %",()=>{
  assert.equal(r.rate,.08);
 });
 test("rural 0,01 % exige primera vivienda de todos los adquirentes menores de 36",()=>{
- const r=calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:false}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:50}});
+ const r=calculateCylTpo2026({...base,base:100000,totalPropertyValue:149999,buyers:[{age:35,firstHome:false}],ruralLocation:{...verifiedRural}});
  assert.equal(r.rate,.08);
 });
 test("VPO exige certificado y primera vivienda",()=>{
