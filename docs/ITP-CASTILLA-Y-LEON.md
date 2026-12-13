@@ -73,7 +73,7 @@ Crear catálogo versionado con:
 - población oficial relevante para el año de devengo;
 - vigencia temporal, fuente, fecha de extracción, fecha de población de referencia y trazabilidad.
 
-**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales. La Orden HAC/197/2015 establece su actualización para beneficios en tributos cedidos. Para cada devengo se utilizará la versión oficial vigente; el conjunto elegible se obtiene por complemento de esa lista de exclusiones, no recalculando distancias con centroides. La versión 2026 se publica como vigente desde 01/01/2026.
+**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales. La Orden HAC/197/2015 establece su actualización a 1 de enero para los tributos cedidos. La última publicación oficial localizada en esta revisión es la relación 2024, basada en el padrón a 1 de enero de 2023; no se ha localizado una relación oficial específica 2026 ni una actualización que permita confirmar su vigencia para todos los devengos de 2026. Por ello, no se activa el tipo rural automáticamente: queda bloqueado hasta cotejar la relación oficial aplicable a la fecha de devengo y confirmar si ha habido actualización posterior.
 
 **Fuente técnica secundaria:** el NGMEP/INE sirve para contrastar códigos, denominaciones, población y asociaciones EATIM. La distancia geodésica del generador es solo una comprobación orientativa, nunca una decisión jurídica ni una fuente para activar el 0,01 %.
 
