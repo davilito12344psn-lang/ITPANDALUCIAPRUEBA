@@ -1,0 +1,64 @@
+name: AUTONOMOUS GUARD - fiscal calculator auditor
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/fiscal-calculator-audit.mjs", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["supabase/functions/premium-*/**", "calculadora*.js", "calculadora*.html", "itp-vivienda-*.js", "normativa-calculadoras.js", "scripts/fiscal-calculator-audit.mjs", ".github/workflows/autonomous-fiscal-calculator-audit.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-fiscal-calculator-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit calculator coverage and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inventory fiscal engines and test coverage
+        run: node scripts/fiscal-calculator-audit.mjs
+      - name: Type-check every Premium calculator endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in supabase/functions/premium-*/index.ts; do
+            [ -f "$file" ] || continue
+            echo "Type-checking $file"
+            deno check "$file"
+          done
+      - name: Run every existing Premium calculator test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t test_files < <(find supabase/functions/premium-* tests -type f \( -name "*.test.ts" -o -name "*.test.js" -o -name "*.test.mjs" \) 2>/dev/null | sort)
+          if [ "${#test_files[@]}" -eq 0 ]; then echo "No calculator tests found" >&2; exit 1; fi
+          for file in "${test_files[@]}"; do echo "Running $file"; deno test --allow-read "$file"; done
+      - name: Check client-side calculator syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r file; do node --check "$file"; done < <(find . -maxdepth 2 -type f \( -name "calculadora*.js" -o -name "itp-vivienda-*.js" \) -print)
+      - name: Publish audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiscal-calculator-audit-${{ github.run_id }}
+          path: fiscal-audit-report.md
+          if-no-files-found: warn
+          retention-days: 90
