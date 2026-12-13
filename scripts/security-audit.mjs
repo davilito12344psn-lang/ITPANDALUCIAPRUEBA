@@ -105,10 +105,14 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'p_module_key: "modelo200"', "MODULE_ACCESS_REQUIRED", "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'p_module_key: "modelo200"', "MODULE_ACCESS_REQUIRED", "reader.cancel()", "calculateSociedades"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
+  const societyRules = read("supabase/functions/premium-sociedades-calculate/calculations.ts");
+  for (const required of ['x.rateType==="micro"', 'grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21', 'x.rateType==="small"', 'x.rateType==="new"']) {
+    if (!societyRules.includes(required)) fail("premium-sociedades-calculate/calculations.ts: missing tax calculation rule " + required);
+  }
   const clientSoc = read("calculadora-sociedades-premium.js");
   if (!clientSoc.includes("/functions/v1/premium-sociedades-calculate")) fail("calculadora-sociedades-premium.js: missing server calculation call");
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
