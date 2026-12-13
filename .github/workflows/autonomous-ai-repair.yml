@@ -101,8 +101,6 @@ jobs:
 
       - name: Ask AI for a minimal repair patch through Supabase OIDC gateway
         env:
-          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
           RUN_URL: ${{ steps.source.outputs.run_url }}
           RUN_NAME: ${{ steps.source.outputs.run_name }}
         run: |
