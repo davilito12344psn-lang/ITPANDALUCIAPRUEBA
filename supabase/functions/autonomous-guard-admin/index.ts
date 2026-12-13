@@ -72,8 +72,9 @@ async function sha256(bytes: Uint8Array) {
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 async function ensurePdf(admin: any, incident: Record<string, any>, includeSignedUrl = true) {
-  const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at").eq("incident_id",incident.id).maybeSingle();
-  if (existing) {
+  const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at,metadata").eq("incident_id",incident.id).maybeSingle();
+  // Regenerate only when the incident changes; this also refreshes legacy PDFs once.
+  if (existing?.metadata?.incident_updated_at === incident.updated_at) {
     if (!includeSignedUrl) return existing;
     const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(existing.storage_path, 300);
     return {...existing,signed_url:signed?.signedUrl ?? null};
@@ -81,14 +82,18 @@ async function ensurePdf(admin: any, incident: Record<string, any>, includeSigne
   const bytes = await buildPdf(incident);
   const hash = await sha256(bytes);
   const fileName = "ITPRF-AUTONOMOUS-GUARD-" + String(incident.id).slice(0,8) + ".pdf";
-  const path = new Date(incident.detected_at || Date.now()).toISOString().slice(0,10) + "/" + incident.id + ".pdf";
+  const path = existing?.storage_path ?? (new Date(incident.detected_at || Date.now()).toISOString().slice(0,10) + "/" + incident.id + ".pdf");
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(path,bytes,{contentType:"application/pdf",upsert:true});
   if (uploadError) throw uploadError;
-  const { data: report, error: insertError } = await admin.from("autonomous_guard_reports").insert({
-    incident_id:incident.id,storage_path:path,file_name:fileName,sha256:hash,
-    metadata:{incident_status:incident.status,category:incident.category,severity:incident.severity}
-  }).select("id,storage_path,file_name,generated_at").single();
-  if (insertError) throw insertError;
+  const reportPayload = {
+    storage_path:path,file_name:fileName,sha256:hash,generated_at:new Date().toISOString(),
+    metadata:{incident_status:incident.status,category:incident.category,severity:incident.severity,incident_updated_at:incident.updated_at}
+  };
+  const reportQuery = existing
+    ? admin.from("autonomous_guard_reports").update(reportPayload).eq("id",existing.id)
+    : admin.from("autonomous_guard_reports").insert({...reportPayload,incident_id:incident.id});
+  const { data: report, error: reportError } = await reportQuery.select("id,storage_path,file_name,generated_at,metadata").single();
+  if (reportError) throw reportError;
   if (!includeSignedUrl) return report;
   const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path,300);
   return {...report,signed_url:signed?.signedUrl ?? null};
