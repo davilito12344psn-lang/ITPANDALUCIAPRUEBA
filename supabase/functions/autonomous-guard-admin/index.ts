@@ -127,6 +127,15 @@ function validateProposalPatch(proposal: Record<string, any>) {
       if (!(path.startsWith("supabase/functions/premium-") && path.includes("/tests/") && /\.test\.(ts|js|mjs)$/.test(path)) && !/^tests\/.+\.test\.(ts|js|mjs)$/.test(path)) throw new Error("Prueba fuera de la lista permitida.");
       if (!["deno test","node --test"].includes(String(test.command ?? ""))) throw new Error("Comando de prueba no permitido.");
     }
+  } else if (proposal.category === "quality") {
+    const allowedWorkflow = ".github/workflows/itp-baleares-housing-tests.yml";
+    for (const path of proposal.target_files) {
+      if (path !== allowedWorkflow && !/^tests\/.+\.test\.(js|mjs|ts)$/.test(path)) throw new Error("Archivo de calidad fuera de la lista permitida.");
+    }
+    if (!Array.isArray(proposal.test_plan) || !proposal.test_plan.length) throw new Error("La corrección de calidad necesita una prueba de regresión.");
+    for (const test of proposal.test_plan) {
+      if (!/^supabase\/functions\/premium-[^/]+\/tests\/.+\.test\.(ts|js|mjs)$/.test(String(test.path ?? "")) || String(test.command ?? "") !== "deno test --allow-read --allow-net=analisi.transparenciacatalunya.cat") throw new Error("Plan de prueba de calidad no permitido.");
+    }
   } else {
     for (const path of proposal.target_files) {
       if (!["ui-controls.js","ui-motion.js","select-cards.js"].includes(path) && !/^tests\/.+\.test\.(js|mjs|ts)$/.test(path)) throw new Error("Archivo técnico fuera de la lista permitida.");
