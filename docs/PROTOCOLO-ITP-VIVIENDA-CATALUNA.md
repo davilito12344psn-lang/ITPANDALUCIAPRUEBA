@@ -219,7 +219,18 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - El backend ahora permite los supuestos soportados y conserva bloqueos cuando faltan datos esenciales: número de viviendas, desglose de valor residencial/otros usos, valor total coherente y número de compradores.
 - Se añadieron pruebas E2E para dos compradores: comprador no gran tenedor (su participación tributa por tipo medio general sobre el valor total) y comprador gran tenedor (20 % sobre su participación residencial y escala general sobre otros usos). También se prueba el bloqueo cuando el desglose no suma el valor fiscal total.
 - Resultado de CI: `49066897589`, 34 pruebas superadas y 0 fallidas; catálogo oficial en vivo y `deno check` también correctos.
-- Edge Function de producción desplegada: versión 248, ACTIVE, JWT obligatorio.
+- Edge Function de producción desplegada: versión 249, ACTIVE, JWT obligatorio.
 - GitHub Pages publicó correctamente el commit de implementación `fe58f378a0bc790e6ce89f2841dbf70659f0b935`: workflow `49066897432`, resultado `success`.
 - El bloqueo heredado se ha retirado sin relajar la validación de datos ni los controles de acceso.
 - Nueva estimación técnica de Cataluña: 70 %. Queda completar la revisión documental de anexos y supuestos especiales, contraste final de los criterios de adquisición múltiple y auditoría manual de casos límite; no se considera cerrada al 95 % hasta resolverlos.
+
+
+### Declaración obligatoria del tramo de edad familiar (13.12.2026)
+
+- Se ha cerrado un hueco de entrada: no bastaba con preguntar si había un hijo de 3–10 años, porque una omisión podía interpretarse como ausencia de ese tramo y el backend no conocía las edades individuales.
+- El formulario y la Edge Function exigen ahora exactamente una de estas declaraciones: (1) todos los hijos son menores de 3 años; (2) existe al menos un hijo de 3–10 años inclusive; (3) no hay hijos de 3–10 años y, si existen hijos de 11–16, se cumple la escolarización.
+- Las declaraciones de tramos incompatibles o la ausencia de selección bloquean el tipo reducido. Si existe un hijo de 3–10 años, se exige además confirmar continuidad de escolarización durante el periodo mínimo de tres años.
+- Se ha corregido el texto de interfaz: los menores de 3 años están exentos; los niños que ya han cumplido 3 años entran en el requisito de escolarización.
+- Se actualizó el envío del cliente y se desplegó la Edge Function v249 (ACTIVE, JWT obligatorio).
+- Validación GitHub Actions Cataluña: ejecución `49067101350`, 35 pruebas superadas y 0 fallidas; validación del catálogo oficial en vivo y `deno check` correctos.
+- Publicación GitHub Pages: workflow `49067101360`, resultado `success`.
