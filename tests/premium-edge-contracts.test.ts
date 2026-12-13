@@ -73,9 +73,10 @@ Deno.test("Complementary model dispatcher uses an allowlist and validates period
   const source = await sourceFor("premium-complementary-models-calculate");
   assertStringIncludes(source, 'new Set(["modelo111","modelo115","modelo180","modelo190","modelo390","modelo347","modelo720","modelo349"])');
   assertStringIncludes(source, "MODULES.has(moduleKey)");
-  assertStringIncludes(source, "El Modelo 180 requiere cuatro trimestres completos.");
-  assertStringIncludes(source, "Se requieren cuatro trimestres anteriores y los tres meses del trimestre actual.");
-  assertStringIncludes(source, "Comprueba titularidad, porcentajes, exoneraciones");
+  const calculations = await Deno.readTextFile(new URL("../supabase/functions/premium-complementary-models-calculate/calculations.ts", import.meta.url));
+  assertStringIncludes(calculations, "El Modelo 180 requiere cuatro trimestres completos.");
+  assertStringIncludes(calculations, "Se requieren cuatro trimestres anteriores y los tres meses del trimestre actual.");
+  assertStringIncludes(calculations, "Comprueba titularidad, porcentajes, exoneraciones");
 });
 
 Deno.test("Corporate tax endpoints reject unsupported regimes and invalid period/rate inputs", async () => {
