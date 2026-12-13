@@ -43,6 +43,8 @@ jobs:
           node-version: 22
       - name: Run Premium Edge Function contract regression tests
         run: deno test --allow-read tests/premium-edge-contracts.test.ts
+      - name: Run complementary model numeric regression tests
+        run: deno test tests/premium-complementary-calculations.test.ts
       - name: Check housing JavaScript syntax
         run: |
           node --check itp-vivienda-territorios.js
