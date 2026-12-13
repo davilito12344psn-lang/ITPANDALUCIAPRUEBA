@@ -6,6 +6,7 @@ on:
       - "app.js"
       - "cuenta.html"
       - "supabase/functions/autonomous-guard-admin/**"
+      - "supabase/functions/autonomous-ai-repair/**"
       - "supabase/migrations/*autonomous_guard*"
       - "supabase/functions/autonomous-guard-admin/tests/**"
       - ".github/workflows/autonomous-guard-validation.yml"
@@ -51,7 +52,9 @@ jobs:
           fi
       - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Type-check Edge Function
-        run: deno check supabase/functions/autonomous-guard-admin/index.ts
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/autonomous-guard-admin/index.ts
+          deno check supabase/functions/autonomous-ai-repair/index.ts
       - name: Test incident field normalization
         run: deno test supabase/functions/autonomous-guard-admin/tests/
