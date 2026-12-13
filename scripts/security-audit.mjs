@@ -367,11 +367,35 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
-    if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
+  for (const required of [
+    "auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel',
+    'operation==="consolidation"', '["inheritance","donation"].includes(operation)',
+    "territoryReviewed!==true", "specialReductionsReviewed!==true", "historyReviewed!==true",
+    "assessTransferHistory", "calculateAccumulatedTax", "calculateStandardConsolidation",
+    'p_module_key:"isd_650_651"', "MODULE_ACCESS_REQUIRED"
+  ]) {
+    if (!isd.includes(required)) fail(`${isdPath}: missing authorization or modular ISD control ${required}`);
   }
-  const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
-  for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
+  const isdRules = read("supabase/functions/premium-isd-calculate/money.ts");
+  for (const required of ["export function n(", "export function divRound", "export function asEuros", "export function tariff(base:bigint)"]) {
+    if (!isdRules.includes(required)) fail("premium-isd-calculate/money.ts: missing integer-cent monetary and tariff rule " + required);
+  }
+  const isdModules = {
+    "donation-rules.ts": ["donationBonusEligible", "calculateDonationForHabitualHomePurchase", "calculateDonationOfHabitualHome", "calculateDonationForBusinessCreationExpansion", "calculateDonationOfIndividualBusiness", "calculateDonationOfEntityParticipation"],
+    "inheritance-rules.ts": ["calculateEstateInventory", "calculateInheritance", "allocateAssetValueByBeneficiary", "calculateInheritanceDistribution"],
+    "business-inheritance.ts": ["validateEstateBusinessRelief"],
+    "transfer-history.ts": ["assessTransferHistory"],
+    "accumulation.ts": ["calculateAccumulatedTax"],
+    "consolidation.ts": ["calculateStandardConsolidation"],
+    "usufruct-valuation.ts": ["calculateUsufructValuation"]
+  };
+  for (const [file, requiredItems] of Object.entries(isdModules)) {
+    const moduleSource = read(`supabase/functions/premium-isd-calculate/${file}`);
+    for (const required of requiredItems) if (!moduleSource.includes(required)) fail(`premium-isd-calculate/${file}: missing ${required}`);
+  }
+  for (const testFile of ["money_test.ts", "accumulation_test.ts", "donation-rules_test.ts", "inheritance-rules_test.ts", "usufruct-valuation_test.ts", "consolidation_test.ts", "transfer-history_test.ts"]) {
+    read(`supabase/functions/premium-isd-calculate/${testFile}`);
+  }
   const isdPage = read("sucesiones-donaciones.html");
   if (!isdPage.includes("isd-free-calc") || !isdPage.includes("isd-premium-calc") || !isdPage.includes("650") || !isdPage.includes("660") || !isdPage.includes("651")) fail("sucesiones-donaciones.html: missing model simulator choices");
   const isdClient = read("sucesiones-donaciones.js");
