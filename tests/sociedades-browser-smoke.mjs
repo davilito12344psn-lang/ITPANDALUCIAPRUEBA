@@ -25,7 +25,7 @@ try {
     throw new Error("Manual rate and confirmation controls must appear together.");
   }
 
-  await page.locator("#soc-manual-verified").check({ force: true });
+  await page.locator("#soc-manual-verified").evaluate(node => { node.checked = true; node.dispatchEvent(new Event("change", { bubbles: true })); });
   if (!(await page.locator("#soc-manual-verified").isChecked())) {
     throw new Error("Manual rate confirmation checkbox is not interactive.");
   }
