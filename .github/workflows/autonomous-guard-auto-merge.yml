@@ -1,0 +1,114 @@
+name: AUTONOMOUS GUARD - gated auto merge
+
+on:
+  workflow_run:
+    workflows:
+      - "CodeQL security analysis"
+      - "Security audit"
+      - "Secret scanning"
+      - "Autonomous Guard validation"
+      - "Premium calculators - full regression"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: autonomous-guard-auto-merge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge-verified-repair:
+    if: github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'autonomous/repair-run-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify isolated repair and merge only after all checks pass
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            if (run.event !== "pull_request" || run.head_repository?.full_name?.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.info("No es una ejecución de PR interna; se omite.");
+              return;
+            }
+            const branch = run.head_branch || "";
+            if (!/^autonomous\/repair-run-[0-9]+$/.test(branch)) {
+              core.info("Rama fuera del patrón de reparaciones autónomas.");
+              return;
+            }
+            const prs = await github.rest.pulls.list({ owner, repo, state: "open", base: "main", head: owner + ":" + branch });
+            const pr = prs.data.find(item => item.head.sha === run.head_sha && item.head.repo?.full_name?.toLowerCase() === (owner + "/" + repo).toLowerCase());
+            if (!pr) {
+              core.info("No existe PR abierta para el commit exacto.");
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 });
+            const blocked = /(itp|irpf|sociedad|sucesion|donacion|iva|modelo|fiscal|tribut|calculadora|housing|vehicle|supabase|migration|auth|admin|payment|pago|premium|secret|security|\.github|\.env)/i;
+            const allowedSources = new Set(["ui-controls.js", "ui-motion.js", "select-cards.js"]);
+            const sourceFiles = files.filter(f => !f.filename.startsWith("tests/"));
+            const testFiles = files.filter(f => f.filename.startsWith("tests/"));
+            if (sourceFiles.length === 0 || testFiles.length === 0) {
+              core.setFailed("El parche no incluye fuente y pruebas separadas.");
+              return;
+            }
+            for (const file of files) {
+              if (blocked.test(file.filename)) {
+                core.setFailed("Archivo protegido en PR autónoma: " + file.filename);
+                return;
+              }
+              if (file.filename.startsWith("tests/")) {
+                if (!/\.(test|spec)\.(js|mjs|ts)$/.test(file.filename)) {
+                  core.setFailed("Prueba fuera del patrón permitido: " + file.filename);
+                  return;
+                }
+              } else if (!allowedSources.has(file.filename)) {
+                core.setFailed("Fuente fuera de la lista permitida para integración automática: " + file.filename);
+                return;
+              }
+              if (file.status === "removed" || file.changes > 500) {
+                core.setFailed("Cambio destructivo o excesivamente amplio bloqueado.");
+                return;
+              }
+            }
+
+            const checks = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+            const allChecks = checks.data.check_runs;
+            const required = [
+              "CodeQL",
+              "Analyze JavaScript and TypeScript",
+              "validate",
+              "Static security checks",
+              "Scan complete Git history for exposed credentials"
+            ];
+            for (const name of required) {
+              const matches = allChecks.filter(check => check.name === name);
+              if (matches.length === 0 || matches.some(check => check.status !== "completed" || check.conclusion !== "success")) {
+                core.info("Aún no están superados todos los controles obligatorios: " + name);
+                return;
+              }
+            }
+            const failed = allChecks.filter(check => check.status === "completed" && !["success", "neutral", "skipped"].includes(check.conclusion));
+            const pending = allChecks.filter(check => check.status !== "completed");
+            if (failed.length || pending.length) {
+              core.info("Se espera: hay controles pendientes o fallidos.");
+              return;
+            }
+
+            const latest = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+            if (latest.data.head.sha !== run.head_sha || latest.data.base.ref !== "main") {
+              core.setFailed("El commit o destino del PR cambió durante la validación.");
+              return;
+            }
+            const result = await github.rest.pulls.merge({
+              owner, repo, pull_number: pr.number, sha: run.head_sha, merge_method: "squash"
+            });
+            if (!result.data.merged) {
+              core.setFailed("GitHub no confirmó la integración.");
+              return;
+            }
+            core.notice("Reparación autónoma integrada tras superar todas las comprobaciones: " + pr.html_url);
