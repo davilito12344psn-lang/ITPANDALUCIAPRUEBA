@@ -137,12 +137,13 @@ Deno.serve(async (req:Request)=>{
       for(const x of security??[]) rows.push({
         source_ref:"security:"+x.id,category:"security",severity:x.severity==="critical"?"critical":x.severity==="high"?"high":"medium",
         status:"detected",title:clean(x.event_type,220)+" · "+clean(x.source,60),
-        summary:clean(JSON.stringify(x.details??{}),4500),affected_service:clean(x.source,200),
+        summary:clean(JSON.stringify(x.details??{}),4500),cause:"Incidencia de seguridad registrada por el sistema de supervisión.",correction:"Pendiente de análisis y validación; no se ha aplicado ninguna modificación automática.",affected_service:clean(x.source,200),
         evidence:{origin:"security_incident_events",source_id:x.id,user_id:x.user_id,created_at:x.created_at},detected_at:x.created_at
       });
       for(const x of tax??[]) rows.push({
         source_ref:"official-tax:"+x.id,category:"legislative",severity:"medium",status:"needs_review",
         title:clean(x.title,220),summary:clean(x.summary+" "+x.excerpt,4500),
+        cause:"Cambio de contenido detectado en una fuente oficial; requiere revisión de la disposición y su vigencia.",correction:"Pendiente de revisión jurídica. No se han modificado tipos, bonificaciones ni fórmulas automáticamente.",
         affected_service:clean(x.page_key,200),source_url:clean(x.page_url,2048),
         evidence:{origin:"official_tax_page_events",source_id:x.id,review_status:x.review_status,detected_at:x.detected_at},
         detected_at:x.detected_at
