@@ -425,7 +425,7 @@ case "castilla-leon": {
   const extraChildLimit=date>="2023-03-18"?14000:12000;
   const incomeLimit=(profile==="family"||profile==="singleParent")?incomeBase+extraChildLimit*Math.max(0,cataloniaExtraChildren):incomeBase;
   if(!["pleno","usufructo","uso-superficie","nuda"].includes(cataloniaRight))throw new Error("Cataluña: selecciona un derecho adquirido válido.");
-  const ordinaryReducedRightOk=cataloniaRight==="pleno";
+  const ordinaryReducedRightOk=["pleno","usufructo","uso-superficie"].includes(cataloniaRight);
   const singleParentRightOk=["pleno","usufructo","uso-superficie"].includes(cataloniaRight);
   const disabilityReducedRightOk=["pleno","usufructo","uso-superficie"].includes(cataloniaRight);
   const incomeOk=cataloniaIncome>=0&&cataloniaIncome<=incomeLimit&&cataloniaAllBuyers;
