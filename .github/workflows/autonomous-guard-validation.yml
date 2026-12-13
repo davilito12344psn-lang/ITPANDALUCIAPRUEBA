@@ -71,9 +71,6 @@ jobs:
           echo "Gateway IA activo; la clave del proveedor está configurada y las peticiones sin OIDC se rechazan."
       - name: Scheduled OIDC gateway health check
         if: github.event_name == 'schedule'
-        env:
-          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
         run: |
           python - <<'PY'
           import json, os, urllib.parse, urllib.request
