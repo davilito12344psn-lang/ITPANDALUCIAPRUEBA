@@ -198,11 +198,14 @@ Deno.serve(async (req: Request) => {
       previous: calculation.previousApplied,
       previousRemaining: calculation.previousRemaining,
       message: amount > 0 ? "Estimación positiva a ingresar." : amount < 0
-        ? "Resultado negativo: revisa su traslado a los siguientes trimestres conforme al modelo vigente."
+        ? quarter === 4
+          ? "Resultado negativo en el cuarto trimestre: autoliquidación negativa; el saldo no se traslada al ejercicio siguiente."
+          : "Resultado negativo: podrá deducirse en cualquiera de los siguientes pagos fraccionados del mismo ejercicio cuyo importe positivo lo permita, con el límite de dicho importe."
         : "Resultado cero.",
       note: (year === 2027 ? "Reglas 2027 del RDL 43/2026: comprueba los requisitos y la vigencia antes de presentar. " : "") +
         "La minoración por vivienda habitual no se aplica automáticamente; requiere verificar la disposición transitoria 18.ª LIRPF y el límite anual de 660,14 €. " +
-        (agri ? "En actividades agrícolas, ganaderas, forestales o pesqueras se usan ingresos y retenciones del trimestre; no se descuentan pagos positivos de trimestres anteriores en esta sección." : "Estimación orientativa. No presenta declaraciones."),
+        (agri ? "En actividades agrícolas, ganaderas, forestales o pesqueras se usan ingresos y retenciones del trimestre; no se descuentan pagos positivos de trimestres anteriores en esta sección." : "Estimación orientativa. No presenta declaraciones.") +
+        (quarter === 4 && calculation.previousRemaining > 0 ? " El saldo negativo no aplicado al cierre del ejercicio no se traslada al año siguiente." : ""),
       turnoverAnnualizedUsed: turnoverStartedPrev
     });
   } catch (error) {
