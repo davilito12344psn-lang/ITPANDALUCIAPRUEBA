@@ -1,0 +1,92 @@
+name: AUTONOMOUS GUARD - merge owner-approved proposal after checks
+
+on:
+  workflow_run:
+    workflows:
+      - "CodeQL security analysis"
+      - "Security audit"
+      - "Secret scanning"
+      - "Autonomous Guard validation"
+      - "Premium calculators - full regression"
+      - "ITP vivienda - regresión territorial completa"
+      - "ITP vivienda Baleares - pruebas de regresión"
+      - "Castilla y León housing tax tests"
+      - "Asturias housing validation"
+      - "Aragón housing validation"
+      - "Castilla-La Mancha housing validation"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: autonomous-guard-approved-proposal-merge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge-approved-proposal:
+    if: github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'autonomous/proposal-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify dashboard approval marker and all required checks
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            if (run.event !== "pull_request") {
+              core.info("No es una ejecución de PR; se omite.");
+              return;
+            }
+            if (run.head_repository?.full_name && run.head_repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.info("PR externo; se omite.");
+              return;
+            }
+            const branch = run.head_branch || "";
+            const match = /^autonomous\/proposal-([0-9a-f-]{36})$/i.exec(branch);
+            if (!match) {
+              core.info("Rama fuera del patrón de propuestas autorizadas.");
+              return;
+            }
+            const prs = await github.rest.pulls.list({ owner, repo, state: "open", base: "main", head: owner + ":" + branch });
+            const pr = prs.data.find(item => item.head.sha === run.head_sha && item.head.repo?.full_name?.toLowerCase() === (owner + "/" + repo).toLowerCase());
+            if (!pr || pr.user?.login !== "github-actions[bot]") {
+              core.info("No existe PR exacta creada por el trabajador de AUTONOMOUS GUARD.");
+              return;
+            }
+            const marker = "<!-- autonomous-guard-proposal:" + match[1] + " -->";
+            if (!pr.body?.includes(marker) || !pr.title.startsWith("AUTONOMOUS GUARD: propuesta fiscal autorizada ")) {
+              core.setFailed("El PR no contiene el marcador de una propuesta autorizada.");
+              return;
+            }
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pr.number, per_page: 100 });
+            if (!files.length || files.some(file => file.status === "removed" || file.changes > 1200)) {
+              core.setFailed("El PR contiene cambios vacíos, destructivos o excesivos.");
+              return;
+            }
+            const checksResponse = await github.rest.checks.listForRef({ owner, repo, ref: pr.head.sha, per_page: 100 });
+            const checks = checksResponse.data.check_runs;
+            if (!checks.length) {
+              core.info("Todavía no hay comprobaciones asociadas al commit.");
+              return;
+            }
+            const pending = checks.filter(check => check.status !== "completed");
+            const failed = checks.filter(check => check.status === "completed" && !["success", "neutral", "skipped"].includes(check.conclusion));
+            if (pending.length || failed.length) {
+              core.info("No se integra: hay comprobaciones pendientes o fallidas.");
+              return;
+            }
+            const latest = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+            if (latest.data.head.sha !== run.head_sha || latest.data.base.ref !== "main" || latest.data.state !== "open") {
+              core.setFailed("El PR cambió durante la comprobación; se cancela la integración.");
+              return;
+            }
+            const merged = await github.rest.pulls.merge({ owner, repo, pull_number: pr.number, sha: run.head_sha, merge_method: "squash" });
+            if (!merged.data.merged) {
+              core.setFailed("GitHub no confirmó la integración.");
+              return;
+            }
+            core.notice("Propuesta AUTONOMOUS GUARD autorizada e integrada tras superar todas las comprobaciones: " + pr.html_url);
