@@ -276,8 +276,6 @@ try {
   }
   const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/calculations.ts");
   if (!modelo130Rules.includes("x.year===2026&&x.quarter===4")) fail("premium-modelo130-calculate/calculations.ts: 2026 fourth-quarter rule missing");
-  const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/calculations.ts");
-  if (!modelo130Rules.includes("x.year===2026&&x.quarter===4")) fail("premium-modelo130-calculate/calculations.ts: 2026 fourth-quarter rule missing");
   const modelo130Page = read("calculadora-130.html");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
