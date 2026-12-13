@@ -121,3 +121,44 @@ Deno.test("Modelo 202 applies 19/20 rounded up and the 23 percent minimum at ten
   const minimumWins = calculateModel202({turnover:10000000,base:1000,rate:25,credits:0,withheld:0,prior:0,accounting:10000});
   assertEquals(minimumWins.due, 2300);
 });
+
+import { calculateModel130Core } from "../supabase/functions/premium-modelo130-calculate/calculations.ts";
+import { calculateSimplifiedVat, calculateModuleAnnual } from "../supabase/functions/premium-modulos-calculate/calculations.ts";
+import { calculateSociedades } from "../supabase/functions/premium-sociedades-calculate/calculations.ts";
+
+Deno.test("Modelo 130 direct activity calculates net base, 20 percent payment and deductions", () => {
+ const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:20000,expenses:5000,extra:1000,agriIncome:0,agriWithheld:0,withheldInput:500,paid:300,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ assertEquals(r.gross,20000); assertEquals(r.net,14000); assertEquals(r.installment,2800); assertEquals(r.amount,2000);
+});
+Deno.test("Modelo 130 simplified direct activity caps difficult-to-justify expenses and Q4 2026 rule", () => {
+ const q1=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ assertEquals(q1.difficult,2000); assertEquals(q1.installment,19600);
+ const q4=calculateModel130Core({year:2026,quarter:4,activity:"direct",method:"simplified",income:100000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:0,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ assertEquals(q4.difficult,3000); assertEquals(q4.installment,19400);
+});
+Deno.test("Modelo 130 agricultural activity uses 2 percent and aggregates withholding", () => {
+ const r=calculateModel130Core({year:2026,quarter:2,activity:"agri",method:"normal",income:0,expenses:0,extra:0,agriIncome:50000,agriWithheld:400,withheldInput:100,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:0,ceuta:false,palma:false});
+ assertEquals(r.net,1000); assertEquals(r.withheld,500); assertEquals(r.amount,500);
+});
+Deno.test("Modelo 130 home deduction cannot exceed positive pre-home result", () => {
+ const r=calculateModel130Core({year:2026,quarter:1,activity:"direct",method:"normal",income:1000,expenses:0,extra:0,agriIncome:0,agriWithheld:0,withheldInput:500,paid:0,previous:0,prevNet:0,prevNetProvided:false,retentionRate:0,home:9999,ceuta:false,palma:false});
+ assertEquals(r.homeApplied,0); assertEquals(r.amount,-300);
+});
+Deno.test("Simplified VAT quarterly and final-quarter arithmetic uses same production helper", () => {
+ assertEquals(calculateSimplifiedVat({period:1,annual:10000,percent:20,deductible:500,paid:0,minimum:0,adjust:50}),1550);
+ assertEquals(calculateSimplifiedVat({period:4,annual:10000,percent:20,deductible:500,paid:1000,minimum:2000,adjust:50}),8550);
+});
+Deno.test("Module annual calculation applies activity-specific reductions and ignores forest amortization", () => {
+ const agri=calculateModuleAnnual({year:2026,activity:"agri",prior:10000,amortization:1000,index:1,diesel:1000,fertilizer:500});
+ assertEquals(agri.diesel,350); assertEquals(agri.fertilizer,75); assertEquals(agri.amort,1000); assertEquals(agri.result,7728.75);
+ const forest=calculateModuleAnnual({year:2026,activity:"forest",prior:10000,amortization:500,index:1,diesel:0,fertilizer:0});
+ assertEquals(forest.amort,0); assertEquals(forest.amortIgnored,true); assertEquals(forest.result,9000);
+});
+Deno.test("Sociedades calculation reconciles taxable base, credits and payments", () => {
+ const r=calculateSociedades({accountingResult:100000,increases:10000,decreases:5000,reserve:5000,losses:10000,turnover:500000,months:12,rateType:"general",credits:2000,withheld:1000,installments:3000});
+ assertEquals(r.preBase,105000); assertEquals(r.taxableBase,90000); assertEquals(r.gross,22500); assertEquals(r.creditsApplied,2000); assertEquals(r.liquid,20500); assertEquals(r.balance,16500);
+});
+Deno.test("Sociedades rejects losses above the computed general limit and invalid rate", () => {
+ assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:80000,turnover:500000,months:12,rateType:"general",credits:0,withheld:0,installments:0}));
+ assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:0,turnover:500000,months:12,rateType:"manual",manualRate:40,credits:0,withheld:0,installments:0}));
+});
