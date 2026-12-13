@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     event.stopImmediatePropagation();
     const activity = $("type130").value, year = number("y130");
-    const fields = ["y130","q130","withheld130","paid130","previous130","prevnet130","turnoverPrev130","retentionRatePrev130","home130"];
+    const fields = ["y130","q130","withheld130","paid130","previous130","prevnet130","turnoverPrev130","retentionRatePrev130","home130","multipleActivities130"];
     if (activity === "direct") fields.push("income130","expenses130","extra130");
     else fields.push("agriIncome130","agriWithheld130");
     if (year >= 2027 && checked("turnoverStartedPrev130")) fields.push("turnoverAnnualized130");
@@ -56,7 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sessionError || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
       const payload = {
         year: number("y130"), quarter: number("q130"),
-        activity: $("type130").value, method: $("method130").value,
+        activity: $("type130").value,
+        multipleActivities: $("multipleActivities130").checked, method: $("method130").value,
         income: number("income130"), expenses: number("expenses130"), extra: number("extra130"),
         agriIncome: number("agriIncome130"), agriWithheld: number("agriWithheld130"),
         withheld: number("withheld130"), paid: number("paid130"),
