@@ -2,7 +2,7 @@
 ## Expediente técnico y protocolo de implementación
 
 **Fecha de inicio:** 11-12-2026  
-**Rama aislada:** `feature/castilla-leon-itp-vivienda`  
+**Rama activa:** `feature/cyl-vivienda-current-main` (PR borrador #180)  
 **Repositorio:** `davilito12344psn-lang/ITPANDALUCIAPRUEBA`  
 **Ámbito:** exclusivamente Castilla y León. No modificar reglas, catálogos, formularios ni resultados de otras comunidades autónomas.
 
@@ -36,7 +36,7 @@
 
 ### TPO — vivienda usada
 - Tipo general: 8 % hasta 250.000 € de base imponible y 10 % sobre el exceso (art. 24.1.a y 25.1).
-- Tipo reducido del 4 % para vivienda habitual cuando concurra alguno de estos supuestos (art. 25.3):
+- Tipo reducido del 4 % para vivienda habitual cuando concurra alguno de estos supuestos (art. 25.3), siempre que la operación esté sujeta y no exenta:
   - adquirente titular de familia numerosa;
   - adquirente o miembro de su unidad familiar con discapacidad legal igual o superior al 65 %;
   - todos los adquirentes menores de 36 años en la fecha de devengo;
@@ -48,9 +48,9 @@
 - La escala general es por tramos de base imponible: cuota = 8 % de los primeros 250.000 € + 10 % del exceso, no aplicar 10 % a toda la base cuando se supera el umbral.
 
 ### Reglas comunes para los tipos reducidos (art. 28)
-- La exigencia de primera vivienda se aplica cuando el adquirente tiene menos de 36 años o se trata de vivienda protegida; no se extiende automáticamente a los supuestos de familia numerosa o discapacidad. El tipo rural del 0,01 % remite al artículo 7.1.c y no añade por sí solo el requisito de primera vivienda.
+- La exigencia de primera vivienda se aplica cuando algún adquirente tiene menos de 36 años o se trata de vivienda protegida; no se extiende automáticamente a los supuestos de familia numerosa o discapacidad si ningún adquirente es menor de 36 años. Como el tipo rural del 0,01 % exige que todos los adquirentes sean menores de 36 años, también queda sujeto a la regla de primera vivienda del artículo 28.2.c para cada adquirente.
 - Primera vivienda (art. 10.g): no haber dispuesto ni haber dispuesto anteriormente de un derecho de plena propiedad igual o superior al 50 % sobre otra vivienda.
-- Ejercicio IRPF (art. 28.2.c): para devengos de 2026 hasta el 30 de junio se usa el ejercicio 2024; desde el 1 de julio de 2026, el ejercicio 2025, por ser el último cuyo plazo reglamentario ya había concluido.
+- Ejercicio IRPF (art. 28.1.c): para devengos de 2026 hasta el 30 de junio se usa el ejercicio 2024; desde el 1 de julio de 2026, el ejercicio 2025, por ser el último cuyo plazo reglamentario ya había concluido.
 - Suma de bases imponibles totales menos mínimo personal y familiar del IRPF de todos los adquirentes o miembros de la unidad familiar que vayan a ocupar la vivienda: máximo 31.500 €; para titular de familia numerosa, 37.800 € más 6.000 € por cada miembro por encima del mínimo exigido para obtener la condición.
 - Familia numerosa o discapacidad con titularidad previa de vivienda: venta de la vivienda anterior en el plazo máximo de un año desde la adquisición de la nueva, conforme al texto vigente aplicable.
 - Si el adquirente tiene menos de 36 años o se trata de vivienda protegida, la vivienda adquirida debe ser la primera vivienda de cada adquirente.
@@ -60,7 +60,7 @@
 
 ### AJD
 - Tipo general: 1,5 % (art. 24.2).
-- Tipo reducido del 0,5 % para escritura de adquisición de vivienda habitual en los supuestos de familia numerosa, discapacidad igual o superior al 65 % del adquirente o miembro de unidad familiar, vivienda protegida no exenta y todos los adquirentes menores de 36 años (art. 26.2).
+- Tipo reducido del 0,5 % para escritura de adquisición de vivienda habitual en los supuestos de familia numerosa, discapacidad igual o superior al 65 % del adquirente o miembro de unidad familiar, vivienda protegida no exenta y todos los adquirentes menores de 36 años (art. 26.2). En VPO no se presume la exención: se exige confirmación de no exención o acreditación oficial de la exención.
 - Tipo del 0,01 % para vivienda habitual cuando todos los adquirentes sean menores de 36 años y la vivienda cumpla los mismos criterios territoriales y de valor del art. 25.4 (art. 26.3).
 - Tipo incrementado del 2 % cuando se renuncia a la exención de IVA en la transmisión inmobiliaria (art. 26.1). Separar esta operación de la compraventa ordinaria de vivienda usada.
 - Aplicar las reglas comunes del art. 28 y revisar si el supuesto está sujeto a AJD y no exento antes de calcular.
@@ -73,7 +73,7 @@ Crear catálogo versionado con:
 - población oficial relevante para el año de devengo;
 - vigencia temporal, fuente, fecha de extracción, fecha de población de referencia y trazabilidad.
 
-**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales. La Orden HAC/197/2015 establece su actualización para beneficios en tributos cedidos. Para cada devengo se utilizará la versión oficial vigente; el conjunto elegible se obtiene por complemento de esa lista de exclusiones, no recalculando distancias con centroides. La versión 2026 se publica como vigente desde 01/01/2026.
+**Fuente jurídica primaria:** la Junta publica una relación anual de municipios y entidades locales menores excluidos de los beneficios fiscales rurales: https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html. La Orden HAC/197/2015 establece su actualización para beneficios en tributos cedidos. Para cada devengo se utilizará la versión oficial vigente; el conjunto elegible se obtiene por complemento de esa lista de exclusiones, no recalculando distancias con centroides. La versión 2026 se publica como vigente desde 01/01/2026.
 
 **Fuente técnica secundaria:** el NGMEP/INE sirve para contrastar códigos, denominaciones, población y asociaciones EATIM. La distancia geodésica del generador es solo una comprobación orientativa, nunca una decisión jurídica ni una fuente para activar el 0,01 %.
 
@@ -134,7 +134,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 
 ## 9. Estado inicial verificable
 
-- [x] Rama aislada creada: `feature/castilla-leon-itp-vivienda`.
+- [x] Rama activa basada en el `main` actual: `feature/cyl-vivienda-current-main`; PR borrador `#180`.
 - [x] Repositorio y calculadora general inspeccionados; la calculadora actual ya contiene el selector de Castilla y León, pero el código compartido y su motor aún deben auditarse antes de atribuirle reglas o cobertura efectiva.
 - [x] Fuentes oficiales de partida localizadas.
 - [ ] Cotejo de reformas posteriores al 29-04-2026 y determinación de texto vigente a la fecha de devengo.
@@ -149,11 +149,11 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 ## 10. Implementación técnica en la rama de trabajo (sin despliegue)
 
 - `supabase/functions/_shared/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
-- `tests/cyl-housing-rules.test.mjs`: 46 pruebas Node de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares, fecha, renta y validación territorial.
+- `tests/cyl-housing-rules.test.mjs`: 58 pruebas Node de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares, fecha, renta y validación territorial.
 - `scripts/build-cyl-rural-catalog-candidate.mjs`: generador de catálogo candidato a partir de `MUNICIPIOS.csv`, `PROVINCIAS.csv`, `ENTIDADES.csv` y `EATIMS.csv` del NGMEP 2026; agrega población EATIM mediante `CODINE`, calcula distancia geodésica entre centroides, marca todos los registros como no verificados y no los conecta al motor.
 - `tests/cyl-rural-catalog-builder.test.mjs`: 7 pruebas Node del generador, umbrales de población/distancia, EATIM con población agregada, mapeos incompletos y rechazo de capitales ausentes.
-- `tests/cyl-housing-edge.test.ts`: 33 pruebas Deno contra la función `calc` real de la Edge Function, para TPO, AJD, participación parcial, bloqueo rural, cotitulares, anejos, renuncia a IVA, renta no acreditada y validaciones de entrada.
-- `tests/cyl-housing-browser-smoke.mjs`: 52 aserciones Playwright para visibilidad condicional de campos, selector AJD, requisitos VPO/familia, venta previa, cambio de ejercicio IRPF, payload real del formulario e aislamiento de otras comunidades.
+- `tests/cyl-housing-edge.test.ts`: 38 pruebas Deno contra la función `calc` real de la Edge Function, para TPO, AJD, participación parcial, bloqueo rural, cotitulares, anejos, renuncia a IVA, renta no acreditada y validaciones de entrada.
+- `tests/cyl-housing-browser-smoke.mjs`: 58 aserciones Playwright para visibilidad condicional de campos, selector AJD, requisitos VPO/familia, venta previa, cambio de ejercicio IRPF, payload real del formulario e aislamiento de otras comunidades.
 - `data/cyl-rural-source/README.md`: instrucciones de descarga, atribución IGN y vigencia temporal de población.
 - `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo compartido situado dentro del bundle de Supabase como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
 - `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO, venta previa y ejercicio IRPF ajustado a la fecha de devengo; el bloque y el selector AJD solo aparecen al elegir Castilla y León.
@@ -161,20 +161,20 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 
 ## 11. Estado real tras esta fase
 
-- [x] Rama aislada: `feature/castilla-leon-itp-vivienda`.
+- [x] Rama activa: `feature/cyl-vivienda-current-main`; PR borrador `#180`.
 - [x] Expediente normativo y técnico con separación expresa entre norma vigente y propuesta legislativa no aprobada.
 - [x] Motor puro de reglas 2026 para TPO y AJD.
 - [x] Integración del motor en la Edge Function `premium-itp-housing-calculate` dentro de la rama.
 - [x] Formulario conectado: adquirentes/cotitulares, edades individuales, primera vivienda individual, renta y ejercicio IRPF, familia numerosa, discapacidad, VPO, vivienda anterior, compra parcial, anejos y selector TPO/AJD.
 - [x] Validación fail-closed del beneficio rural: no se concede por declaración del usuario ni por un nombre de municipio sin catálogo oficial verificado.
 - [x] Generador de candidatos territoriales que admite tablas oficiales de municipios/provincias y tablas auxiliares EATIM/entidades.
-- [x] CI confirmado en el commit `c58d27f082b623a7f21689d6ff302edee740936c`: 46 pruebas Node del motor, 7 del generador territorial, 33 pruebas Deno contra la Edge Function y 51 aserciones Playwright. También finalizaron correctamente `node --check` del frontend y del generador, y `deno check` de la Edge Function.
+- [x] CI confirmado: 58 pruebas Node del motor, 7 del generador territorial, 38 pruebas Deno contra la Edge Function y 58 aserciones Playwright. Las validaciones regionales automatizadas de Aragón, Asturias, Cataluña y Baleares también han pasado; CodeQL y la repetición final tras el último commit están pendientes de confirmación.
 - [x] Smoke test visual con cambio entre Castilla y León, Aragón y Andalucía; se comprueba que los controles específicos de Castilla y León no se filtran a las demás CCAA.
 - [ ] Catálogo oficial completo de municipios y entidades locales menores incorporado, contrastado y versionado. El generador está preparado; falta procesar los ficheros oficiales completos, la población aplicable a cada fecha de devengo y validar jurídicamente el método de distancia a capital provincial.
 - [ ] Pruebas de integración contra un proyecto Supabase de desarrollo real y revisión de seguridad.
-- [ ] Regresión funcional completa de las demás CCAA.
-- [ ] Revisión del pull request `#124` y merge.
+- [x] Regresión automatizada de las demás CCAA en los workflows disponibles; las pruebas manuales y la integración contra un proyecto Supabase de desarrollo siguen pendientes.
+- [ ] Revisión del pull request borrador `#180`; no fusionar hasta cerrar catálogo, revisión jurídica y pruebas manuales.
 - [ ] Despliegue de la Edge Function y publicación web, seguidos de comprobación real en producción.
 - [ ] Pruebas manuales finales, reservadas para el cierre.
 
-**Estado de esta fase:** motor, Edge Function y formulario están conectados en la rama y superan las pruebas automatizadas indicadas. El catálogo rural sigue deliberadamente desactivado; no se aplica el 0,01 % hasta disponer de una relación oficial verificable y cerrar el criterio de distancia. La propuesta legislativa publicada en diciembre de 2026 no se trata como derecho vigente. El PR `#124` permanece abierto en borrador. No se ha desplegado nada en Supabase ni publicado en la web.
+**Estado de esta fase:** motor, Edge Function y formulario están conectados en la rama `feature/cyl-vivienda-current-main`; PR borrador `#180`. La suite CYL y la regresión automatizada regional indicada han pasado en la última ejecución completa. El catálogo rural sigue deliberadamente desactivado; no se aplica el 0,01 % hasta disponer de una relación oficial verificable y cerrar el criterio de distancia. La propuesta legislativa publicada en diciembre de 2026 no se trata como derecho vigente. El PR `#180` permanece en borrador. No se ha desplegado nada en Supabase ni publicado en la web.
