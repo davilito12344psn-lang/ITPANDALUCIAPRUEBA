@@ -78,6 +78,14 @@ jobs:
               core.info("Todavía no hay comprobaciones asociadas al commit.");
               return;
             }
+            const required = ["Core website pages and local assets", "Analyze JavaScript and TypeScript", "Static security checks", "Scan complete Git history for exposed credentials", "validate"];
+            for (const name of required) {
+              const matches = checks.filter(check => check.name === name);
+              if (!matches.length || matches.some(check => check.status !== "completed" || check.conclusion !== "success")) {
+                core.info("Falta superar el control obligatorio: " + name);
+                return;
+              }
+            }
             const pending = checks.filter(check => check.status !== "completed");
             const failed = checks.filter(check => check.status === "completed" && !["success", "neutral", "skipped"].includes(check.conclusion));
             if (pending.length || failed.length) {
