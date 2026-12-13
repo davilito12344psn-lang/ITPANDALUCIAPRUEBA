@@ -105,7 +105,7 @@ function validateCommon(input) {
   const incomeProvided = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0;
   if (incomeProvided) {
     const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
-    if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
+    if (input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.1.c).");
   }
   return null;
 }
@@ -191,7 +191,7 @@ export function calculateCylAjd2026(input) {
   if (!Array.isArray(buyers) || buyers.length === 0) return fail("BUYERS_REQUIRED", "Identifica a todos los adquirentes.");
   const incomeProvided = Number.isFinite(input.incomeAfterMinimums) && input.incomeAfterMinimums >= 0;
   const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
-  if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
+  if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.1.c).");
   const incomeOk = incomeProvided && input.incomeAfterMinimums <= incomeLimit(input);
   if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
