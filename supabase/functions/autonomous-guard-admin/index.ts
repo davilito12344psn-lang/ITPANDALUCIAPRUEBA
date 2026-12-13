@@ -66,12 +66,14 @@ async function buildPdf(incident: Record<string, any>) {
   return await pdf.save();
 }
 async function sha256(bytes: Uint8Array) {
-  const digest = await crypto.subtle.digest("SHA-256",bytes);
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  const digest = await crypto.subtle.digest("SHA-256",buffer);
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
-async function ensurePdf(admin: any, incident: Record<string, any>) {
+async function ensurePdf(admin: any, incident: Record<string, any>, includeSignedUrl = true) {
   const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at").eq("incident_id",incident.id).maybeSingle();
   if (existing) {
+    if (!includeSignedUrl) return existing;
     const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(existing.storage_path, 300);
     return {...existing,signed_url:signed?.signedUrl ?? null};
   }
@@ -86,6 +88,7 @@ async function ensurePdf(admin: any, incident: Record<string, any>) {
     metadata:{incident_status:incident.status,category:incident.category,severity:incident.severity}
   }).select("id,storage_path,file_name,generated_at").single();
   if (insertError) throw insertError;
+  if (!includeSignedUrl) return report;
   const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path,300);
   return {...report,signed_url:signed?.signedUrl ?? null};
 }
@@ -99,23 +102,33 @@ Deno.serve(async (req:Request)=>{
   if(req.method!=="POST") return response({error:"Método no permitido."},405);
   if(!URL||!PUBLIC_KEY||!SERVICE_KEY) return response({error:"Servicio no configurado."},503);
   const auth=req.headers.get("authorization")??"";
-  if(!auth.startsWith("Bearer ")) return response({error:"Sesión requerida."},401);
-  const caller=createClient(URL,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:auth}}});
-  const {data:authData,error:authError}=await caller.auth.getUser(auth.slice(7));
-  if(authError||!authData.user) return response({error:"Sesión no válida."},401);
-  const {data:aal,error:aalError}=await caller.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
-  if(aalError||aal?.currentLevel!=="aal2") return response({error:"Se requiere MFA (AAL2)."},403);
+  const cronToken=req.headers.get("x-autonomous-guard-token")??"";
+  const isCron=Boolean(cronToken);
+  if(isCron && auth!==`Bearer ${SERVICE_KEY}`) return response({error:"Credencial de servicio no válida."},401);
+  if(!isCron && !auth.startsWith("Bearer ")) return response({error:"Sesión requerida."},401);
   const admin=createClient(URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",authData.user.id).maybeSingle();
-  if(ownerError||!owner) return response({error:"Acceso exclusivo del creador."},403);
-  const {data:suspensions,error:suspensionError}=await admin.from("admin_user_suspensions").select("suspension_type,ends_at").eq("user_id",authData.user.id).is("lifted_at",null);
-  if(suspensionError) return response({error:"No se pudo verificar el estado de la cuenta."},503);
-  if((suspensions??[]).some((s:any)=>s.suspension_type==="permanent"||(s.ends_at&&new Date(s.ends_at).getTime()>Date.now()))) return response({error:"La cuenta creadora está suspendida."},403);
+  let actorId:string|null=null;
+  if(isCron) {
+    const {data:authorized,error:tokenError}=await admin.rpc("verify_autonomous_guard_cron_token",{p_token:cronToken});
+    if(tokenError||authorized!==true) return response({error:"Token de automatización no válido."},403);
+  } else {
+    const caller=createClient(URL,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:auth}}});
+    const {data:authData,error:authError}=await caller.auth.getUser(auth.slice(7));
+    if(authError||!authData.user) return response({error:"Sesión no válida."},401);
+    actorId=authData.user.id;
+    const {data:aal,error:aalError}=await caller.auth.mfa.getAuthenticatorAssuranceLevel(auth.slice(7));
+    if(aalError||aal?.currentLevel!=="aal2") return response({error:"Se requiere MFA (AAL2)."},403);
+    const {data:owner,error:ownerError}=await admin.from("owner_registry").select("user_id").eq("user_id",actorId).maybeSingle();
+    if(ownerError||!owner) return response({error:"Acceso exclusivo del creador."},403);
+    const {data:suspensions,error:suspensionError}=await admin.from("admin_user_suspensions").select("suspension_type,ends_at").eq("user_id",actorId).is("lifted_at",null);
+    if(suspensionError) return response({error:"No se pudo verificar el estado de la cuenta."},503);
+    if((suspensions??[]).some((s:any)=>s.suspension_type==="permanent"||(s.ends_at&&new Date(s.ends_at).getTime()>Date.now()))) return response({error:"La cuenta creadora está suspendida."},403);
+  }
   let body:any={};
   try { const raw=await req.text(); if(raw.length>2000) return response({error:"Solicitud demasiado grande."},413); body=raw?JSON.parse(raw):{}; } catch { return response({error:"JSON no válido."},400); }
   try {
     // Importa los avisos ya existentes al libro unificado; no cambia ninguna regla fiscal.
-    if(body.action==="sync"||body.action==="generate_pending") {
+    if((body.action==="sync"||body.action==="generate_pending") && (isCron || !isCron)) {
       const [{data:security,error:securityError},{data:tax,error:taxError}] = await Promise.all([
         admin.rpc("list_security_incidents",{p_limit:75}),
         admin.rpc("list_official_tax_page_events",{p_limit:75})
@@ -144,9 +157,10 @@ Deno.serve(async (req:Request)=>{
     if(incidentsError) throw incidentsError;
     const reports:any[]=[];
     for(const incident of incidents??[]) {
-      const report=await ensurePdf(admin,incident);
+      const report=await ensurePdf(admin,incident,!isCron);
       reports.push({incident_id:incident.id,...report});
     }
+    if(isCron) return response({success:true,processed_incidents:(incidents??[]).length,generated_reports:reports.length,source:"scheduled",note:"Los avisos legislativos siguen pendientes de revisión; no se modifican cálculos automáticamente."});
     return response({success:true,incidents:incidents??[],reports,generated_reports:reports.length,
       note:"Los PDF documentan los eventos importados. Los avisos legislativos siguen pendientes de revisión y no alteran cálculos automáticamente."});
   } catch(error) {
