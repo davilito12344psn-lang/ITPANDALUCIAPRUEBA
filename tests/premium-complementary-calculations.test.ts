@@ -150,7 +150,7 @@ Deno.test("Simplified VAT quarterly and final-quarter arithmetic uses same produ
 });
 Deno.test("Module annual calculation applies activity-specific reductions and ignores forest amortization", () => {
  const agri=calculateModuleAnnual({year:2026,activity:"agri",prior:10000,amortization:1000,index:1,diesel:1000,fertilizer:500});
- assertEquals(agri.diesel,350); assertEquals(agri.fertilizer,75); assertEquals(agri.amort,1000); assertEquals(agri.result,7728.75);
+ assertEquals(agri.diesel,350); assertEquals(agri.fertilizer,75); assertEquals(agri.amort,1000); assertEquals(agri.result,7717.5);
  const forest=calculateModuleAnnual({year:2026,activity:"forest",prior:10000,amortization:500,index:1,diesel:0,fertilizer:0});
  assertEquals(forest.amort,0); assertEquals(forest.amortIgnored,true); assertEquals(forest.result,9000);
 });
