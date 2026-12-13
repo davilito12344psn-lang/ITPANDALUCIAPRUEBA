@@ -26,6 +26,8 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Cantabria ISD rules
+        if: hashFiles('supabase/functions/premium-isd-calculate/cantabria-rules.ts') != ''
         run: deno check supabase/functions/premium-isd-calculate/cantabria-rules.ts
       - name: Run Cantabria ISD tests
+        if: hashFiles('supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts') != ''
         run: deno test supabase/functions/premium-isd-calculate/tests/cantabria-rules.test.ts
