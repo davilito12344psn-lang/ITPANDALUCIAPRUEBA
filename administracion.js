@@ -444,6 +444,55 @@
     }
   }
 
+
+  let autonomousIncidents = [];
+  async function loadAutonomousGuard() {
+    const container=document.getElementById("ag-incidents"), note=document.getElementById("ag-last-run"), button=document.getElementById("autonomous-guard-refresh");
+    button.disabled=true; note.textContent="Conectando con AUTONOMOUS GUARD…";
+    try {
+      const token=await getSessionToken();
+      const response=await fetch(URL+"/functions/v1/autonomous-guard-admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({action:"sync"}),cache:"no-store",credentials:"omit"});
+      let result; try{result=await response.json()}catch(_){throw new Error("Respuesta no válida del servicio.");}
+      if(!response.ok||result.success!==true)throw new Error(result.error||"No se pudieron consultar las incidencias.");
+      autonomousIncidents=Array.isArray(result.incidents)?result.incidents:[];
+      note.textContent="Consulta: "+new Date().toLocaleString("es-ES")+" · "+Number(result.generated_reports||0).toLocaleString("es-ES")+" informes. "+(result.note||"");
+      renderAutonomousIncidents();
+    }catch(error){note.textContent="AUTONOMOUS GUARD no disponible: "+(error.message||"Error de conexión.");emptyMessage(container,error.message||"No se pudo cargar el registro.");}
+    finally{button.disabled=false;}
+  }
+  function renderAutonomousIncidents(){
+    const container=document.getElementById("ag-incidents"), status=document.getElementById("ag-status-filter").value, category=document.getElementById("ag-category-filter").value, search=document.getElementById("ag-search").value.trim().toLocaleLowerCase("es");
+    const counts={security:0,calculator:0,legislative:0};
+    for(const item of autonomousIncidents)if(Object.prototype.hasOwnProperty.call(counts,item.category))counts[item.category]++;
+    document.getElementById("ag-total").textContent=autonomousIncidents.length.toLocaleString("es-ES");
+    document.getElementById("ag-security").textContent=counts.security.toLocaleString("es-ES");
+    document.getElementById("ag-calculators").textContent=counts.calculator.toLocaleString("es-ES");
+    document.getElementById("ag-legislation").textContent=counts.legislative.toLocaleString("es-ES");
+    const rows=autonomousIncidents.filter(item=>{
+      if(status!=="all"&&item.status!==status)return false;
+      if(category!=="all"&&item.category!==category)return false;
+      return !search||[item.title,item.summary,item.cause,item.correction,item.affected_service,item.source_url,JSON.stringify(item.evidence||{})].join(" ").toLocaleLowerCase("es").includes(search);
+    });
+    if(!rows.length)return emptyMessage(container,autonomousIncidents.length?"No hay incidencias que coincidan con los filtros.":"Todavía no hay incidencias registradas.");
+    container.replaceChildren();
+    for(const item of rows){
+      const card=document.createElement("article");card.className="admin-surface ag-incident";
+      const head=document.createElement("div");head.className="ag-incident-head";
+      const title=document.createElement("h3");title.textContent=item.title||"Incidencia sin título";
+      const tags=document.createElement("div");tags.className="ag-tags";
+      for(const value of ["Gravedad: "+(item.severity||"sin clasificar"),"Estado: "+(item.status||"sin estado"),"Categoría: "+(item.category||"general")]){const tag=document.createElement("span");tag.className="ag-tag";tag.textContent=value;tags.append(tag);}
+      head.append(title,tags);card.append(head);
+      const meta=document.createElement("p");meta.className="ag-meta";meta.textContent="Servicio/calculadora: "+(item.affected_service||"No identificado")+" · Detectada: "+formatDate(item.detected_at);card.append(meta);
+      for(const [label,value] of [["Descripción",item.summary],["Causa",item.cause],["Corrección propuesta o registrada",item.correction]]){
+        if(!value)continue;const block=document.createElement("div");block.className="ag-detail";const strong=document.createElement("strong");strong.textContent=label;const p=document.createElement("p");p.textContent=value;block.append(strong,p);card.append(block);
+      }
+      if(item.evidence){const details=document.createElement("details");details.className="ag-evidence";const summary=document.createElement("summary");summary.textContent="Ver evidencia técnica y datos de origen";const pre=document.createElement("pre");pre.textContent=JSON.stringify(item.evidence,null,2);details.append(summary,pre);card.append(details);}
+      if(item.source_url){try{const url=new URL(item.source_url);if(url.protocol==="https:"){const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir fuente o ejecución";card.append(link);}}catch(_){}}
+      container.append(card);
+    }
+    const footer=document.createElement("p");footer.className="admin-empty";footer.textContent="Mostrando "+rows.length.toLocaleString("es-ES")+" de "+autonomousIncidents.length.toLocaleString("es-ES")+" incidencias. Cada registro se conserva individualmente.";container.append(footer);
+  }
+
   async function loadModeration() {
     await Promise.all([loadUsers(), loadStorageStatus(), loadAudit(), loadActivity()]);
   }
@@ -484,7 +533,9 @@
       await loadModeration();
       const creatorSection = document.getElementById("creator-overview");
       if (creatorSection) creatorSection.hidden = auth.creator !== true;
-      if (auth.creator) await Promise.all([loadCreatorOverview(), loadCreatorUsers(1)]);
+      if (auth.creator) await Promise.all([loadCreatorOverview(), loadCreatorUsers(1), loadAutonomousGuard()]);
+      const guardSection = document.getElementById("autonomous-guard-center");
+      if (guardSection) guardSection.hidden = auth.creator !== true;
     } catch (error) {
       identity.textContent = "Verificación no disponible";
       showGate("No se puede abrir el panel", error?.message || "Se ha producido un error de verificación.", true);
@@ -494,6 +545,10 @@
     }
   }
 
+  document.getElementById("autonomous-guard-refresh").addEventListener("click",loadAutonomousGuard);
+  document.getElementById("ag-status-filter").addEventListener("change",renderAutonomousIncidents);
+  document.getElementById("ag-category-filter").addEventListener("change",renderAutonomousIncidents);
+  document.getElementById("ag-search").addEventListener("input",renderAutonomousIncidents);
   document.getElementById("creator-overview-refresh").addEventListener("click", () => { void loadCreatorOverview(); void loadCreatorUsers(creatorUsersPage); });
   document.getElementById("creator-users-load").addEventListener("click", () => loadCreatorUsers(1));
   document.getElementById("creator-user-filter").addEventListener("input", renderCreatorUsers);
