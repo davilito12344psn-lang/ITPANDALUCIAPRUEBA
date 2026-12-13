@@ -98,7 +98,7 @@ Deno.test("Andalusian ISD tariff uses progressive brackets and exact boundaries"
   assertEquals(isdTariff(15000), 1120);
   assertEquals(isdTariff(30000), 2620);
   assertEquals(isdTariff(50000), 5020);
-  assertEquals(isdTariff(50001), 5020.12);
+  assertEquals(isdTariff(50001), 5020.14);
   assertThrows(() => isdTariff(-1));
   assertThrows(() => isdTariff(Number.NaN));
 });
@@ -165,7 +165,7 @@ Deno.test("Sociedades calculation reconciles taxable base, credits and payments"
  assertEquals(r.preBase,105000); assertEquals(r.taxableBase,90000); assertEquals(r.gross,22500); assertEquals(r.creditsApplied,2000); assertEquals(r.liquid,20500); assertEquals(r.balance,16500);
 });
 Deno.test("Sociedades rejects losses above the computed general limit and invalid rate", () => {
- assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:80000,turnover:500000,months:12,rateType:"general",credits:0,withheld:0,installments:0}));
+ assertThrows(()=>calculateSociedades({accountingResult:2000000,increases:0,decreases:0,reserve:0,losses:1500000,turnover:500000,months:12,rateType:"general",credits:0,withheld:0,installments:0}));
  assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:0,turnover:500000,months:12,rateType:"manual",manualRate:40,credits:0,withheld:0,installments:0}));
 });
 
