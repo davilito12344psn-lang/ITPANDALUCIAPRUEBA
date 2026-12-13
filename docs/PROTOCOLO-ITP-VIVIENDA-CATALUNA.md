@@ -197,12 +197,17 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Si el hijo tiene 10 años o menos en el devengo, la escolarización debe mantenerse durante los tres años mínimos de permanencia de la vivienda habitual. Para hijos de 11 a 16 años no se impone automáticamente esa continuidad de tres años.
 - Cambios implementados: dos declaraciones adicionales en el formulario Premium para identificar hijos escolarizables de 3 a 10 años y confirmar continuidad escolar durante tres años; serialización al backend; validación obligatoria en servidor; prueba de regresión para rechazo, cumplimiento y supuestos de hijos mayores.
 - Fuente primaria: Resolució 4/2026, especialmente páginas 3 a 6; ATC Connect@ núm. 92, actualización 28.09.2026.
-- CI de Cataluña superado tras estos cambios: validación del catálogo oficial en vivo, `deno check` y suite de regresión regional/Cataluña, ejecución `49066577882` con resultado `success`. Edge Function de producción desplegada con el nuevo contrato de entrada: versión 246, estado ACTIVE y `verify_jwt=true`. La publicación de GitHub Pages del commit documental final está pendiente de confirmación.
+- CI de Cataluña superado tras estos cambios: validación del catálogo oficial en vivo, `deno check` y suite de regresión regional/Cataluña, ejecución `49066672283` con resultado `success`. Edge Function de producción desplegada con el nuevo contrato de entrada: versión 247, estado ACTIVE y `verify_jwt=true`. La publicación de GitHub Pages del commit de implementación `b4b179c4fc43135d0d7919089cb8c1654ae40cfe` finalizó correctamente: ejecución `49066672294`, resultado `success`.
 
 
 ### Despliegue de la validación escolar (13.12.2026)
 
 - La nueva validación de continuidad escolar para hijos de 3 a 10 años se encuentra desplegada en producción en la Edge Function `premium-itp-housing-calculate`, versión 246, ACTIVE y JWT obligatorio.
-- La suite de Cataluña ejecutada sobre el commit `4e0164265f8516dcd8ae87445874779d04531781` terminó correctamente: ejecución `49066577882`, resultado `success`; catálogo oficial en vivo, chequeo Deno y regresión regional completados.
+- La suite de Cataluña ejecutada sobre el commit `b4b179c4fc43135d0d7919089cb8c1654ae40cfe` terminó correctamente: ejecución `49066672283`, resultado `success`; catálogo oficial en vivo, chequeo Deno y regresión regional completados, incluidas las declaraciones de edad contradictorias y la exención de menores de 3 años.
 - El HTML del formulario y el cliente de envío se actualizaron para transmitir las dos nuevas confirmaciones; el backend vuelve a validar el requisito sin confiar en el navegador.
 - La publicación de GitHub Pages está en cola/en curso en el momento de esta anotación; no se marca como completada hasta confirmar el resultado del workflow.
+
+
+- Corrección defensiva adicional: el backend rechaza que se declaren simultáneamente hijos de 3–10 años y que todos los hijos son menores de 3 años. Se mantiene la exención de escolarización para menores de 3 años y la obligación de continuidad para los de 3–10 años.
+- Nueva versión de producción tras esta corrección: Edge Function v247, ACTIVE, JWT obligatorio.
+- GitHub Actions Cataluña: ejecución `49066672283` superada; GitHub Pages: ejecución `49066672294` superada.
