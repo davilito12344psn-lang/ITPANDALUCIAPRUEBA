@@ -39,6 +39,9 @@ La carpeta SQL versionada contiene 76 archivos, mientras que Supabase registra 1
 - Decreto-ley 1/2026, de 25 de febrero, BOJA núm. 38 C2, artículos 2, 3, 8 y 9: https://www.juntadeandalucia.es/boja/2026/38/c02/1
 - Ley 8/2025, de 22 de diciembre, BOJA núm. 251, de 31-12-2025, modificación del artículo 44 de la Ley 5/2021: https://www.juntadeandalucia.es/boja/2025/251/2
 
+### P1 — cobertura insuficiente de pruebas de modelos fiscales
+Solo se localizaron seis archivos de prueba de cálculo, concentrados en ITP vehículos y vivienda. IRPF, ISD, Modelo 130, 202, 303, módulos, Sociedades y modelos complementarios no tienen pruebas específicas de cálculo localizadas. El inventario y los límites observados se detallan en `CALCULATOR_COVERAGE_GAPS_2026-12-13.md`.
+
 ## Pendiente antes de considerar saneamiento completado
 1. Obtener CI verde en todos los workflows afectados y revisar los registros de cada ejecución.
 2. Verificar el origen histórico del `NULL` de Autonomous Guard y confirmar que la nueva normalización elimina el HTTP 500.
