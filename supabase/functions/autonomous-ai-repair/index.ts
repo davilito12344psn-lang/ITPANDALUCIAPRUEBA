@@ -116,9 +116,9 @@ Deno.serve(async (req: Request) => {
   const runName = String(body.run_name ?? "").slice(0, 180);
   const runUrl = String(body.run_url ?? "");
   const failedLog = String(body.failed_log ?? "").slice(-30000)
-    .replace(/(authorization\\s*[:=]\\s*bearer\\s+)\\S+/gi, "$1[REDACTED]")
-    .replace(/\\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, "[REDACTED]")
-    .replace(/\\beyJ[A-Za-z0-9_-]{30,}\\.[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}\\b/g, "[REDACTED_JWT]");
+    .replace(/(authorization\s*[:=]\s*bearer\s+)\S+/gi, "$1[REDACTED]")
+    .replace(/\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[REDACTED]")
+    .replace(/\beyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\b/g, "[REDACTED_JWT]");
   const sourceFiles = Array.isArray(body.source_files) ? body.source_files : [];
   if (!runName || !/^https:\/\/github\.com\/davilito12344psn-lang\/ITPANDALUCIAPRUEBA\/actions\/runs\/\d+$/.test(runUrl)) {
     return json({ error: "Run metadata invalid" }, 400);
