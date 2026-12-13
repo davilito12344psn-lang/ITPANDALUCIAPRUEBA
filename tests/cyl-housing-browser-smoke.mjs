@@ -111,6 +111,7 @@ try {
   await date.dispatchEvent("change");
   assert.equal(await incomeYear.inputValue(), "2025", "Desde el 01/07/2026 debe seleccionarse IRPF 2025");
 
+  await taxMode.selectOption("tpo");
   await region.selectOption("aragon");
   await region.dispatchEvent("change");
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
