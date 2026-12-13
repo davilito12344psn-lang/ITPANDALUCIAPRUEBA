@@ -396,6 +396,56 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
   assert(blocked, "No se puede declarar simultáneamente que todos los hijos son menores de 3 y que existe un hijo de 3-10 años.");
 });
 
+Deno.test("Cataluña TEH: varios adquirentes liquidan su participación individual según condición TGT", async () => {
+  const common = {
+    date: "2026-12-13",
+    use: "second",
+    base: 500000,
+    propertyValue: 1000000,
+    fullOwnership: false,
+    cataloniaWholeBuilding: true,
+    cataloniaBuyerCount: 2,
+    cataloniaHomesCount: 2,
+    cataloniaResidentialValue: 800000,
+    cataloniaOtherValue: 200000,
+  };
+  const ordinaryBuyer = await calc(cataloniaHistoricalCase({
+    ...common,
+    cataloniaLargeHolder: false,
+    cataloniaHolderCount: 0,
+  }));
+  assert(ordinaryBuyer.tax === 51500 && ordinaryBuyer.rate === 0.103,
+    "El adquirente que no es gran tenedor debe tributar por su base individual al tipo medio general calculado sobre el valor total del edificio.");
+  const largeHolder = await calc(cataloniaHistoricalCase({
+    ...common,
+    cataloniaLargeHolder: true,
+    cataloniaHolderCount: 11,
+  }));
+  assert(largeHolder.tax === 90000 && largeHolder.rate === 0.18,
+    "El adquirente gran tenedor debe aplicar TGT del 20 % a su parte residencial y escala general a su parte de otros usos.");
+});
+
+Deno.test("Cataluña TEH: varios adquirentes bloquean un desglose de usos que no suma el valor total", async () => {
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      date: "2026-12-13",
+      use: "second",
+      base: 500000,
+      propertyValue: 1000000,
+      fullOwnership: false,
+      cataloniaWholeBuilding: true,
+      cataloniaBuyerCount: 2,
+      cataloniaHomesCount: 2,
+      cataloniaResidentialValue: 700000,
+      cataloniaOtherValue: 200000,
+    }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("deben sumar exactamente el valor fiscal total");
+  }
+  assert(blocked, "No se debe liquidar TEH cuando los valores residenciales y otros usos no suman el valor fiscal total.");
+});
+
 Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categorías vacías, desconocidas o duplicadas", () => {
   assert(engine.includes("const seen=new Set<string>();"), "El catálogo actual debe comprobar duplicados por municipio normalizado.");
   assert(engine.includes("if(!name||!category||seen.has(name))"), "Los registros incompletos o duplicados deben bloquear el beneficio.");
