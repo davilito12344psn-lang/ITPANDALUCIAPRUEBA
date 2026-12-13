@@ -50,9 +50,9 @@ Este documento distingue entre controles comprobados, avisos que requieren inter
 
 ## 4. Avisos actuales que no deben confundirse con una vulnerabilidad confirmada
 
-### Seis funciones públicas SECURITY DEFINER
+### Siete funciones públicas SECURITY DEFINER
 
-Supabase las señala porque usuarios autenticados pueden ejecutarlas. La revisión de sus definiciones encontró `search_path` fijado, sin ejecución para `anon` ni `PUBLIC`, y comprobaciones ligadas al usuario autenticado o a derechos/roles:
+Supabase señala estas funciones porque los usuarios autenticados pueden ejecutarlas. Las seis funciones de negocio no conceden ejecución a `anon` ni a `PUBLIC`, fijan `search_path` y validan identidad, propiedad o derechos. La séptima, `modelo303_normative_status()`, es una excepción deliberada: permite a `anon` y `authenticated` consultar solo un resumen agregado público del monitor, sin datos personales ni acceso directo a tablas privadas. Usa `SECURITY DEFINER` con `search_path` vacío y su warning del asesor se mantiene documentado como exposición intencionada y limitada:
 
 - `crear_solicitud_compra_modulo`
 - `get_my_plan_access`
@@ -60,8 +60,9 @@ Supabase las señala porque usuarios autenticados pueden ejecutarlas. La revisi�
 - `mis_compras_modulos`
 - `puede_usar_modulo`
 - `puede_usar_servicio`
+- `modelo303_normative_status` (solo resumen agregado público del monitor Modelo 303)
 
-No revocar su ejecución de forma indiscriminada: forman parte de flujos de compra, consulta de plan y autorización. Cualquier cambio debe conservar la validación de identidad y probarse en un entorno seguro.
+No revocar su ejecución de forma indiscriminada: forman parte de flujos de compra, consulta de plan y autorización. La función de estado del Modelo 303 tiene además una finalidad pública explícita y no devuelve información personal. Cualquier cambio debe conservar la validación de identidad y probarse en un entorno seguro.
 
 ### Tablas con RLS sin políticas
 
