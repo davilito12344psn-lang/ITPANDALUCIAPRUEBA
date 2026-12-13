@@ -29,6 +29,7 @@ try {
   const proofWrap = page.locator("#house-premium-andalucia-family-disability-proof-wrap");
 
   await region.selectOption("andalucia");
+  await page.locator("#house-premium-andalucia-benefits").evaluate(el => { el.open = true; });
   await profile.selectOption("familyDisability");
   await page.waitForFunction(() => {
     const profile = document.querySelector("#house-premium-profile");
