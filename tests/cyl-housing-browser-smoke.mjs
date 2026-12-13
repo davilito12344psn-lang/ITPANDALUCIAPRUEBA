@@ -135,6 +135,21 @@ try {
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), true,
     "El selector TPO/AJD no debe aparecer en otras comunidades");
 
+  await region.selectOption("castilla-la-mancha");
+  assert.equal(await page.locator("#house-premium-clm-acquired-share-wrap").evaluate(el => el.hidden), false,
+    "El campo de participación de Castilla-La Mancha debe seguir disponible");
+  assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), true,
+    "Los campos de Castilla y León no deben filtrarse a Castilla-La Mancha");
+  await region.selectOption("asturias");
+  assert.equal(await page.locator("#house-premium-asturias-occupation").evaluate(el => el.closest(".house-field").hidden), false,
+    "El requisito de ocupación de Asturias debe seguir disponible");
+  assert.equal(await page.locator("#house-premium-clm-acquired-share-wrap").evaluate(el => el.hidden), true,
+    "Los campos de Castilla-La Mancha deben ocultarse al cambiar de comunidad");
+  assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), true,
+    "Los campos de Castilla y León deben seguir aislados");
+  assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), true,
+    "El selector TPO/AJD no debe aparecer en Asturias");
+
   // Comprueba el payload real del formulario, con el endpoint completamente interceptado.
   await region.selectOption("castilla-leon");
   await profile.selectOption("under36");
@@ -164,7 +179,7 @@ try {
   assert.equal(submittedPayload.residenceCommitment, true);
   assert.deepEqual(pageErrors, [], "La página no debe producir errores JavaScript");
   assert.deepEqual(failedLocalRequests, [], "No deben fallar recursos locales de la página");
-  console.log("Castilla y León browser smoke: 52 assertions passed.");
+  console.log("Castilla y León browser smoke: 58 assertions passed.");
 } finally {
   await browser.close();
 }
