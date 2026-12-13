@@ -75,6 +75,10 @@ test("AJD familia numerosa exige vender vivienda previa si existía",()=>{
  assert.equal(r.rate,.015);
 });
 
+test("AJD rural aplica 0,01 % solo con catálogo oficial vigente y primera vivienda",()=>{
+  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:true,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural}});
+  assert.equal(r.rate,.0001);
+});
 test("AJD rural 0,01 % exige primera vivienda de todos los adquirentes menores de 36",()=>{
  const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:true,buyers:[{age:35,firstHome:false}],ruralLocation:{...verifiedRural,distanceKmToProvinceCapital:45}});
  assert.equal(r.rate,.015);
