@@ -6,21 +6,29 @@ export interface Model130ResultInput {
   previousNegative: number;
 }
 
-const money = (value: number): number =>
-  Math.round((value + Number.EPSILON) * 100) / 100;
+export const roundModel130Money = (value: number): number => {
+  const sign = Math.sign(value);
+  return sign * Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100;
+};
 
 export function calculateModel130Result(input: Model130ResultInput) {
-  const box12 = money(money(input.installment) - input.priorPayments - input.withholding);
-  const box14 = money(box12 - input.lowIncomeReduction);
+  const installment = roundModel130Money(input.installment);
+  const priorPayments = roundModel130Money(input.priorPayments);
+  const withholding = roundModel130Money(input.withholding);
+  const lowIncomeReduction = roundModel130Money(input.lowIncomeReduction);
+  const previousNegative = roundModel130Money(input.previousNegative);
+  const box12 = roundModel130Money(installment - priorPayments - withholding);
+  const box14 = roundModel130Money(box12 - lowIncomeReduction);
   const previousApplied = box14 > 0
-    ? money(Math.min(input.previousNegative, box14))
+    ? roundModel130Money(Math.min(previousNegative, box14))
     : 0;
-  const previousRemaining = money(Math.max(0, input.previousNegative - previousApplied));
+  const previousRemaining = roundModel130Money(Math.max(0, previousNegative - previousApplied));
   return {
+    installment,
     box12,
     box14,
     previousApplied,
     previousRemaining,
-    amount: money(box14 - previousApplied),
+    amount: roundModel130Money(box14 - previousApplied),
   };
 }
