@@ -7,9 +7,16 @@ const rows = await response.json();
 if (!Array.isArray(rows) || rows.length < 590) {
   throw new Error(`Catálogo PRE/415/2026 incompleto: ${rows?.length ?? "respuesta no válida"} registros`);
 }
-const normalize = (value) => String(value ?? "").normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const normalize = (value) => {
+  let name = String(value ?? "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  for (const article of ["el", "la", "los", "las"]) {
+    const suffix = " " + article;
+    if (name.endsWith(suffix)) name = article + " " + name.slice(0, -suffix.length).trim();
+  }
+  return name;
+};
 const seen = new Set();
 const categories = new Map();
 for (const row of rows) {
