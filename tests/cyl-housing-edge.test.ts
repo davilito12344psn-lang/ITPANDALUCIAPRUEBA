@@ -270,13 +270,37 @@ Deno.test("Edge Function: AJD no sujeto no exige datos personales de los comprad
   }), "No se ha acreditado");
 });
 
-Deno.test("Edge Function: AJD exento por VPO no exige primera vivienda individual", async () => {
+Deno.test("Edge Function: AJD exento por VPO exige acreditación pero no primera vivienda individual", async () => {
   await assertThrows(() => calc({
     ...common, taxMode: "ajd", profile: "vpo",
-    cylVpoCertificate: true, cylVpoNotExempt: false,
+    cylVpoCertificate: true, cylVpoNotExempt: false, cylVpoExemptProof: true,
     cylBuyerAges: "", cylBuyerFirstHome: "",
     vatFirstDelivery: true, waiverOfVatExemption: false,
-  }), "No se ha acreditado");
+  }), "La operación se ha declarado exenta de AJD");
+});
+
+Deno.test("Edge Function: no presume exención VPO si no se acredita ni se confirma que no está exenta", async () => {
+  await assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: true, cylVpoNotExempt: false, cylVpoExemptProof: false,
+    vatFirstDelivery: true, waiverOfVatExemption: false,
+  }), "No se presumirá la exención");
+});
+
+Deno.test("Edge Function: bloquea declaraciones VPO de exención y no exención incompatibles", async () => {
+  await assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: true, cylVpoNotExempt: true, cylVpoExemptProof: true,
+    vatFirstDelivery: true, waiverOfVatExemption: false,
+  }), "son incompatibles");
+});
+
+Deno.test("Edge Function: la exención VPO requiere certificado de vivienda protegida", async () => {
+  await assertThrows(() => calc({
+    ...common, taxMode: "ajd", profile: "vpo",
+    cylVpoCertificate: false, cylVpoNotExempt: false, cylVpoExemptProof: true,
+    vatFirstDelivery: true, waiverOfVatExemption: false,
+  }), "requiere acreditar la calificación oficial");
 });
 
 
