@@ -57,6 +57,19 @@
 <div id="creator-users-pagination" class="creator-users-pagination"></div>
 </article>
 </section>
+<section class="admin-section owner-dashboard-section" id="autonomous-guard-center" hidden>
+<div class="admin-section-title"><div><p class="eyebrow">SOLO CREADOR · AUTONOMOUS GUARD</p><h2>Centro de inteligencia y correcciones</h2><p>Hallazgos individuales de monitores, auditorías y pruebas. Detectar un cambio no significa que exista un error fiscal confirmado.</p></div><button id="autonomous-guard-refresh" class="btn btn-secondary" type="button">Analizar y actualizar</button></div>
+<div class="admin-metrics">
+<article class="admin-metric"><span>Total de incidencias</span><strong id="ag-total">—</strong><small>Registro unificado</small></article>
+<article class="admin-metric"><span>Seguridad</span><strong id="ag-security">—</strong><small>Revisión técnica</small></article>
+<article class="admin-metric"><span>Calculadoras</span><strong id="ag-calculators">—</strong><small>Pruebas y motores fiscales</small></article>
+<article class="admin-metric"><span>Legislación</span><strong id="ag-legislation">—</strong><small>Fuentes oficiales por revisar</small></article>
+</div>
+<div class="admin-toolbar ag-toolbar"><label for="ag-status-filter">Estado</label><select id="ag-status-filter"><option value="all">Todos</option><option value="needs_review">Pendientes</option><option value="detected">Detectadas</option><option value="approved">Autorizadas</option><option value="rejected">Rechazadas</option><option value="resolved">Resueltas</option></select><label for="ag-category-filter">Categoría</label><select id="ag-category-filter"><option value="all">Todas</option><option value="calculator">Calculadoras</option><option value="legislative">Legislación</option><option value="security">Seguridad</option><option value="quality">Calidad</option></select><label for="ag-search">Buscar</label><input id="ag-search" type="search" maxlength="160" placeholder="Calculadora, comunidad, regla…"></div>
+<div id="ag-last-run" class="admin-footnote" aria-live="polite">Esperando conexión con AUTONOMOUS GUARD…</div>
+<div id="ag-incidents" class="ag-incidents" aria-live="polite"><p class="admin-empty">Cargando incidencias…</p></div>
+<p class="admin-footnote">La aprobación fiscal se tramitará por propuesta individual con evidencia, pruebas y control territorial. La detección no publica cambios.</p>
+</section>
 <section class="admin-section admin-grid">
 <article class="admin-surface">
 <p class="eyebrow">CONTROL OPERATIVO</p><h2>Áreas de administración</h2>
