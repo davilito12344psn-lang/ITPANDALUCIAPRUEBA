@@ -45,6 +45,8 @@ try {
   const taxMode = page.locator("#house-premium-tax-mode");
   await region.selectOption("castilla-leon");
   await page.waitForTimeout(100);
+  await taxMode.selectOption("tpo");
+  await page.waitForTimeout(50);
   assert.equal(await page.locator("#house-premium-cyl-fields").evaluate(el => el.hidden), false,
     "Los campos de Castilla y León deben mostrarse al seleccionar la comunidad");
   assert.equal(await page.locator("#house-premium-tax-mode-wrap").evaluate(el => el.hidden), false,
