@@ -95,6 +95,7 @@ async function sha256Text(value: string) {
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 const VALID_TERRITORIES = new Set(["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","la-rioja","valencia","navarra","pais-vasco","ceuta","melilla"]);
+const OFFICIAL_LEGAL_HOSTS = new Set(["boe.es","hacienda.gob.es","agenciatributaria.gob.es","juntadeandalucia.es","aragon.es","asturias.es","atib.es","gobiernodecanarias.org","cantabria.es","tributos.jccm.es","tributos.jcyl.es","atc.gencat.cat","gencat.cat","xunta.gal","comunidad.madrid","carm.es","larioja.org","gva.es","navarra.es","euskadi.eus","ceuta.es","melilla.es"]);
 function validateProposalPatch(proposal: Record<string, any>) {
   const patch = String(proposal.patch_diff ?? "");
   if (!patch.startsWith("--- a/") || !patch.includes("+++ b/") || patch.length > 120000) throw new Error("La propuesta no contiene un diff ejecutable válido.");
@@ -114,7 +115,9 @@ function validateProposalPatch(proposal: Record<string, any>) {
     for (const source of sources) {
       let url;
       try { url = new URL(String(source.url ?? "")); } catch { throw new Error("Fuente normativa no válida."); }
-      if (url.protocol !== "https:" || !source.article_reference || !source.effective_from || !source.authority) throw new Error("Cada fuente fiscal debe incluir autoridad, artículo, fecha de vigencia y URL HTTPS.");
+      const host=url.hostname.toLowerCase();
+      const official=[...OFFICIAL_LEGAL_HOSTS].some(domain=>host===domain||host.endsWith("."+domain));
+      if (url.protocol !== "https:" || !official || !source.article_reference || !source.effective_from || !source.authority) throw new Error("Cada fuente fiscal debe proceder de un dominio oficial autorizado e incluir autoridad, artículo y fecha de vigencia.");
     }
     for (const path of proposal.target_files) {
       if (!(path.startsWith("supabase/functions/premium-") || path.startsWith("tests/"))) throw new Error("Cambio fiscal fuera de la zona permitida: " + path);
