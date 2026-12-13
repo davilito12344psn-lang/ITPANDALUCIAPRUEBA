@@ -6,7 +6,7 @@ https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html
 
 El documento oficial se titula «Relación de municipios o entidades locales menores de Castilla y León excluidos» (81 kB). La relación recoge los que superan 10.000 habitantes o, cuando superan 3.000, están a menos de 30 km de la capital provincial. Para el catálogo legal, la lista de exclusiones de la Junta prevalece sobre cualquier cálculo geográfico propio: no deducir elegibilidad mediante Haversine.
 
-La Orden HAC/197/2015 establece la actualización anual de estas listas para beneficios fiscales en tributos cedidos. La Junta describe esta función y su alcance en su publicación oficial de 2024:
+Para interpretar el umbral territorial: si la localidad está a 30 km o más de la capital provincial, el límite general es de 10.000 habitantes; si está a menos de 30 km, el límite baja a 3.000 habitantes. Además, el valor de la vivienda a efectos del impuesto debe ser inferior a 150.000 euros. En los tipos rurales del 0,01 % de TPO y AJD, todos los adquirentes deben ser menores de 36 años y, por el artículo 28.2.c, la vivienda debe ser primera vivienda de cada adquirente. La Orden HAC/197/2015 establece la actualización anual de estas listas para beneficios fiscales en tributos cedidos. La Junta describe esta función y su alcance en su publicación oficial de 2024:
 
 https://tributos.jcyl.es/web/jcyl/Tributos/es/Plantilla100Detalle/1284190141313/Noticia/1285360694267/_
 
