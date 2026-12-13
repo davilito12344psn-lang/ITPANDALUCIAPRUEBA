@@ -14,7 +14,7 @@ export function progressive(base: number, scale: TaxBand[]): number {
     if (base <= upper) break;
     lower = upper;
   }
-  return Math.round(total * 100) / 100;
+  return total;
 }
 
 /** Article 20 work-income reduction schedule currently used by the endpoint. */
