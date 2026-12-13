@@ -58,7 +58,7 @@ jobs:
               return;
             }
             const marker = "<!-- autonomous-guard-proposal:" + match[1] + " -->";
-            if (!pr.body?.includes(marker) || !pr.title.startsWith("AUTONOMOUS GUARD: propuesta fiscal autorizada ")) {
+            if (!pr.body?.includes(marker) || !pr.title.startsWith("AUTONOMOUS GUARD: propuesta autorizada ")) {
               core.setFailed("El PR no contiene el marcador de una propuesta autorizada.");
               return;
             }
