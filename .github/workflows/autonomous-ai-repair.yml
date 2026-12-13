@@ -73,6 +73,11 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -165,15 +170,56 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Refuse any changes outside ordinary application and test sources.
-          if echo "$changed" | grep -E '(^| )(\.github/workflows|supabase/migrations|supabase/functions|.*\.json$|.*\.sql$)' ; then
-            echo "El parche toca configuración crítica, fiscal, migraciones o Edge Functions: bloqueado para revisión especializada."
+          # Refuse protected paths and all tax-calculation implementation changes.
+          files="$(git diff --name-only)"
+          if echo "$files" | grep -Ei '(^|/)(\.github/workflows|supabase/|migrations/)|(^|/)(itp|irpf|sociedades|sucesiones|donaciones|iva|modelo|fiscal|tribut|calculadora)([-_/.]|$)|(^|/)\.env|(^|/)package(-lock)?\.json$|\.sql
+          while IFS= read -r file; do
+            case "$file" in
+              *.js|*.mjs) node --check "$file" ;;
+              *.ts|*.tsx) deno check "$file" ;;
+            esac
+          done < <(git diff --name-only)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run repository security checks
+        if: steps.validate.outputs.changed == 'true'
+        run: |
+          node scripts/security-audit.mjs
+          node scripts/security-edge-config-audit.mjs
+
+      - name: Create repair branch and pull request
+        if: steps.validate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.source.outputs.run_id }}
+          RUN_URL: ${{ steps.source.outputs.run_url }}
+          HEAD_SHA: ${{ steps.source.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          branch="autonomous/repair-run-$RUN_ID"
+          git config user.name "ITPRF Autonomous Guard"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "fix(autonomous-guard): repair CI failure run $RUN_ID"
+          git push origin "$branch"
+          gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \
+            --title "AUTONOMOUS GUARD: reparación técnica del run $RUN_ID" \
+            --body "## Reparación asistida por IA\n\n- Ejecución fallida: $RUN_URL\n- Commit afectado: $HEAD_SHA\n- Rama aislada: `$branch`\n\nEl agente ha propuesto un parche mínimo y ejecutado comprobaciones sintácticas y auditorías de seguridad disponibles. La revisión de CI del PR debe completarse antes de integrar.\n\n**Límite de seguridad:** esta primera versión no modifica reglas fiscales, Edge Functions, migraciones, autenticación, pagos ni workflows; esos cambios requieren un validador fiscal/técnico independiente antes de permitir su despliegue autónomo."
+; then
+            echo "El parche toca código fiscal, infraestructura, dependencias, migraciones o configuración crítica: bloqueado."
+            exit 1
+          fi
+          # Never permit removal/weakening of tests or security checks.
+          if git diff --unified=0 | grep -E '^[^-].*' >/dev/null; then :; fi
+          if git diff --unified=0 | grep -E '^-[^-].*(assert|expect|test\(|describe\(|security|CodeQL|deno test|node --check)' ; then
+            echo "El parche elimina o debilita una comprobación: bloqueado."
             exit 1
           fi
           while IFS= read -r file; do
             case "$file" in
               *.js|*.mjs) node --check "$file" ;;
-              *.ts|*.tsx) npx --yes deno-bin check "$file" ;;
+              *.ts|*.tsx) deno check "$file" ;;
             esac
           done < <(git diff --name-only)
           echo "changed=true" >> "$GITHUB_OUTPUT"
