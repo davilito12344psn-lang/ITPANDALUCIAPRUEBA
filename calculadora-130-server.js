@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ["Deducción por vivienda aplicada", data.homeApplied],
         ["Pagos fraccionados positivos anteriores aplicados", data.paid],
         ["Resultados negativos anteriores aplicados", data.previous],
-        ["Resultados negativos pendientes de compensar", data.previousRemaining]
+        [number("q130") === 4 ? "Resultados negativos no aplicados al cierre (no trasladables)" : "Resultados negativos pendientes de compensar", data.previousRemaining]
       ];
       for (const [label, value] of rows) {
         const row = document.createElement("div");
