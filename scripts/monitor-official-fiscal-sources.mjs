@@ -15,7 +15,7 @@ for (const source of registry.sources) {
     const item = {hash,checkedAt:new Date().toISOString(),status:response.status,etag:response.headers.get("etag"),lastModified:response.headers.get("last-modified"),finalUrl:response.url};
     next[source.id] = item;
     if (previous[source.id] && previous[source.id].hash !== hash) changes.push({source,oldHash:previous[source.id].hash,newHash:hash,checkedAt:item.checkedAt});
-    if (!previous[source.id]) changes.push({source,oldHash:null,newHash:hash,checkedAt:item.checkedAt,initialBaseline:true});
+    // First successful capture establishes a baseline; it is not a legal change.
     console.log("OK "+source.id+" "+hash);
   } catch (error) { failures.push({id:source.id,url:source.url,error:String(error)}); console.log("::warning::Fuente no disponible "+source.id+": "+String(error)); }
 }
