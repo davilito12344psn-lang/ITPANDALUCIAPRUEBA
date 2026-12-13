@@ -1,4 +1,4 @@
-import { calculateModel130Result } from "../model130-result.ts";
+import { calculateModel130Result, roundModel130Money } from "../model130-result.ts";
 
 Deno.test("Modelo 130: agricultural section uses quarter withholding and no prior positive payments", () => {
   const result = calculateModel130Result({
@@ -59,5 +59,11 @@ Deno.test("Modelo 130: monetary boxes are rounded to cents at each stage", () =>
   });
   if (result.box12 !== 10.01 || result.amount !== 10.01) {
     throw new Error("Modelo 130 monetary amounts must be rounded to cents before subsequent boxes.");
+  }
+});
+
+Deno.test("Modelo 130: negative monetary values round symmetrically to cents", () => {
+  if (roundModel130Money(-10.005) !== -10.01) {
+    throw new Error("Negative amounts must round symmetrically to two decimal places.");
   }
 });
