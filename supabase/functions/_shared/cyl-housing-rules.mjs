@@ -66,10 +66,9 @@ function ruralEligible(rural, accrualDate) {
   if (typeof rural.locationId !== "string" || !/^[A-Z0-9-]{3,32}$/i.test(rural.locationId) ||
       !["municipality", "eatim"].includes(rural.locationType)) return false;
   if (rural.sourceUrl !== "https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html") return false;
-  const population = Number(rural.population);
-  const distance = Number(rural.distanceKmToProvinceCapital);
-  if (!Number.isInteger(population) || population < 0 || !Number.isFinite(distance) || distance < 0) return false;
-  return distance < 30 ? population <= 3000 : population <= 10000;
+  // Eligibility is resolved from the Junta's annual exclusion list, not recomputed
+  // from centroid distances or candidate population data in the client/runtime.
+  return rural.eligible === true;
 }
 
 function allBuyersUnder36(buyers) {
