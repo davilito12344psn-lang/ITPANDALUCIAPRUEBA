@@ -48,3 +48,16 @@ Deno.test("Modelo 130: direct activity subtracts prior positive payments and wit
     throw new Error("Direct-estimation payment must follow boxes 04, 05, 06, 12, 13, 14 and 15.");
   }
 });
+
+Deno.test("Modelo 130: monetary boxes are rounded to cents at each stage", () => {
+  const result = calculateModel130Result({
+    installment: 10.005,
+    withholding: 0,
+    priorPayments: 0,
+    lowIncomeReduction: 0,
+    previousNegative: 0,
+  });
+  if (result.box12 !== 10.01 || result.amount !== 10.01) {
+    throw new Error("Modelo 130 monetary amounts must be rounded to cents before subsequent boxes.");
+  }
+});
