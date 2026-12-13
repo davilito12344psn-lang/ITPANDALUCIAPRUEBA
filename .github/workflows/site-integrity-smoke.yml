@@ -1,0 +1,60 @@
+name: Website integrity - browser smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "tests/site-integrity-smoke.mjs"
+      - ".github/workflows/site-integrity-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "tests/site-integrity-smoke.mjs"
+      - ".github/workflows/site-integrity-smoke.yml"
+  schedule:
+    - cron: "35 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-integrity-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  browser-smoke:
+    name: Core website pages and local assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local website
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/itprf-site.log 2>&1 &
+          echo $! > /tmp/itprf-site.pid
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/index.html > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/itprf-site.log
+          exit 1
+      - name: Test core pages, JavaScript execution and local assets
+        run: node tests/site-integrity-smoke.mjs
