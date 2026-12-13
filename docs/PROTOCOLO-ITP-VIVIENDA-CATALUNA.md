@@ -197,7 +197,7 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Si el hijo tiene 10 años o menos en el devengo, la escolarización debe mantenerse durante los tres años mínimos de permanencia de la vivienda habitual. Para hijos de 11 a 16 años no se impone automáticamente esa continuidad de tres años.
 - Cambios implementados: dos declaraciones adicionales en el formulario Premium para identificar hijos escolarizables de 3 a 10 años y confirmar continuidad escolar durante tres años; serialización al backend; validación obligatoria en servidor; prueba de regresión para rechazo, cumplimiento y supuestos de hijos mayores.
 - Fuente primaria: Resolució 4/2026, especialmente páginas 3 a 6; ATC Connect@ núm. 92, actualización 28.09.2026.
-- CI de Cataluña superado tras estos cambios: validación del catálogo oficial en vivo, `deno check` y suite de regresión regional/Cataluña, ejecución `49066672283` con resultado `success`. Edge Function de producción desplegada con el nuevo contrato de entrada: versión 247, estado ACTIVE y `verify_jwt=true`. La publicación de GitHub Pages del commit de implementación `b4b179c4fc43135d0d7919089cb8c1654ae40cfe` finalizó correctamente: ejecución `49066672294`, resultado `success`.
+- CI de Cataluña superado tras estos cambios: validación del catálogo oficial en vivo, `deno check` y suite de regresión regional/Cataluña, ejecución `49066897589` con resultado `success`. Edge Function de producción desplegada con el nuevo contrato de entrada: versión 248, estado ACTIVE y `verify_jwt=true`. La publicación de GitHub Pages del commit de implementación `b4b179c4fc43135d0d7919089cb8c1654ae40cfe` finalizó correctamente: ejecución `49066672294`, resultado `success`.
 
 
 ### Despliegue de la validación escolar (13.12.2026)
@@ -211,3 +211,15 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Corrección defensiva adicional: el backend rechaza que se declaren simultáneamente hijos de 3–10 años y que todos los hijos son menores de 3 años. Se mantiene la exención de escolarización para menores de 3 años y la obligación de continuidad para los de 3–10 años.
 - Nueva versión de producción tras esta corrección: Edge Function v247, ACTIVE, JWT obligatorio.
 - GitHub Actions Cataluña: ejecución `49066672283` superada; GitHub Pages: ejecución `49066672294` superada.
+
+
+### TEH/TGT y compradores múltiples: corrección y regresión superada (13.12.2026)
+
+- Se encontró y eliminó un bloqueo heredado que rechazaba todas las adquisiciones de edificio completo en Cataluña antes de llegar al motor TEH/TGT. La lógica específica ya existente quedaba, por tanto, inalcanzable en producción.
+- El backend ahora permite los supuestos soportados y conserva bloqueos cuando faltan datos esenciales: número de viviendas, desglose de valor residencial/otros usos, valor total coherente y número de compradores.
+- Se añadieron pruebas E2E para dos compradores: comprador no gran tenedor (su participación tributa por tipo medio general sobre el valor total) y comprador gran tenedor (20 % sobre su participación residencial y escala general sobre otros usos). También se prueba el bloqueo cuando el desglose no suma el valor fiscal total.
+- Resultado de CI: `49066897589`, 34 pruebas superadas y 0 fallidas; catálogo oficial en vivo y `deno check` también correctos.
+- Edge Function de producción desplegada: versión 248, ACTIVE, JWT obligatorio.
+- GitHub Pages publicó correctamente el commit de implementación `fe58f378a0bc790e6ce89f2841dbf70659f0b935`: workflow `49066897432`, resultado `success`.
+- El bloqueo heredado se ha retirado sin relajar la validación de datos ni los controles de acceso.
+- Nueva estimación técnica de Cataluña: 70 %. Queda completar la revisión documental de anexos y supuestos especiales, contraste final de los criterios de adquisición múltiple y auditoría manual de casos límite; no se considera cerrada al 95 % hasta resolverlos.
