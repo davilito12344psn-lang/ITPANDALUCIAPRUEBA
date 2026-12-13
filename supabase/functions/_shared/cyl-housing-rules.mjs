@@ -129,7 +129,7 @@ export function calculateCylTpo2026(input) {
   // Rural super-reduced type is evaluated first and only with a trusted, server-resolved catalog result.
   if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
-      input.incomeAfterMinimums <= limit &&
+      incomeOk &&
       ruralEligible(input.ruralLocation)) {
     const tax = base * CYL_RULES_2026.tpoRuralYoung;
     return { status: "calculated", modality: "TPO", base, rate: CYL_RULES_2026.tpoRuralYoung,
