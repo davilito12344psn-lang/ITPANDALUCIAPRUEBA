@@ -42,6 +42,7 @@ jobs:
               if line.strip() and len(line) - len(line.lstrip()) <= indent:
                   break
               block.append(line)
-          Path("/tmp/guard-triage.js").write_text(textwrap.dedent("\n".join(block)) + "\n", encoding="utf-8")
+          script = textwrap.dedent("\n".join(block))
+          Path("/tmp/guard-triage.js").write_text("async function __check() {\n" + script + "\n}\n", encoding="utf-8")
           PY
           node --check /tmp/guard-triage.js
