@@ -372,7 +372,6 @@ try {
   }
   const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
   for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
-  const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
   const isdPage = read("sucesiones-donaciones.html");
   if (!isdPage.includes("isd-free-calc") || !isdPage.includes("isd-premium-calc") || !isdPage.includes("650") || !isdPage.includes("660") || !isdPage.includes("651")) fail("sucesiones-donaciones.html: missing model simulator choices");
   const isdClient = read("sucesiones-donaciones.js");
