@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "app.js"
+      - "administracion.html"
+      - "administracion.js"
+      - "tests/autonomous-guard-dashboard.test.mjs"
       - "cuenta.html"
       - "supabase/functions/autonomous-guard-admin/**"
       - "supabase/functions/autonomous-ai-repair/**"
@@ -67,6 +70,8 @@ jobs:
           echo "Both Guard endpoints reject anonymous requests."
       - name: Test incident field normalization
         run: deno test supabase/functions/autonomous-guard-admin/tests/
+      - name: Test fiscal and legal command-center dashboard
+        run: node --test tests/autonomous-guard-dashboard.test.mjs
 
       - name: Verify AI repair gateway is live and has its server-side key
         shell: bash
