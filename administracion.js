@@ -480,6 +480,12 @@
         for(const source of proposal.legal_sources){const row=document.createElement("p");row.className="ag-meta";row.textContent=[source.authority,source.title,source.article_reference,source.effective_from].filter(Boolean).join(" · ");if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(document.createTextNode(" · "),a);}}catch(_){}}details.append(row);}
         card.append(details);
       }
+      if(proposal.patch_diff){
+        const patchDetails=document.createElement("details");patchDetails.className="ag-patch-preview";
+        const patchSummary=document.createElement("summary");patchSummary.textContent="Revisar el parche exacto antes de autorizar";
+        const patchPre=document.createElement("pre");patchPre.textContent=proposal.patch_diff;
+        patchDetails.append(patchSummary,patchPre);card.append(patchDetails);
+      }
       const evidence=document.createElement("details");const evidenceSummary=document.createElement("summary");evidenceSummary.textContent="Ver evidencia y plan de pruebas";const evidencePre=document.createElement("pre");evidencePre.textContent=JSON.stringify({evidence:proposal.evidence||{},test_plan:proposal.test_plan||[],target_files:proposal.target_files||[],patch_sha256:proposal.patch_sha256||null,has_executable_patch:Boolean(proposal.patch_diff)},null,2);evidence.append(evidenceSummary,evidencePre);card.append(evidence);
       const actions=document.createElement("div");actions.className="ag-proposal-actions";
       if(proposal.status==="pending_review"){
