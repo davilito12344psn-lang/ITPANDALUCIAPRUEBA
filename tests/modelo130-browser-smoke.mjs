@@ -3,7 +3,19 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:4173/calculadora-130.html", { waitUntil: "domcontentloaded" });
+  const response = await page.goto("http://127.0.0.1:4173/calculadora-130.html", { waitUntil: "domcontentloaded" });
+  if (!response || response.status() !== 200) {
+    throw new Error("Modelo 130 page did not return HTTP 200: " + (response ? response.status() : "no response") + "; URL=" + page.url());
+  }
+  const pageInfo = await page.evaluate(() => ({
+    url: location.href,
+    title: document.title,
+    hasType130: !!document.querySelector("#type130"),
+    bodyStart: document.body?.innerText?.slice(0, 500) ?? "",
+  }));
+  if (!pageInfo.hasType130) {
+    throw new Error("Modelo 130 page loaded without #type130: " + JSON.stringify(pageInfo));
+  }
   await page.locator("#type130").waitFor({ state: "attached" });
 
   const initial = await page.evaluate(() => ({
