@@ -374,6 +374,8 @@ Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años 
 });
 
 Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y las declaraciones de edad contradictorias se bloquean", async () => {
+  assert(html.includes("Todos los hijos son menores de 3 años (no se exige escolarización)."), "La interfaz debe dejar claro que la exención es para menores de tres años, no para niños de tres años cumplidos.");
+  assert(html.includes("Los hijos de 3 años o más están escolarizados"), "La interfaz debe incluir a los niños de tres años cumplidos en el requisito de escolarización.");
   const underThree = await calc(cataloniaHistoricalCase({
     municipality: "Bordils",
     cataloniaRuralSchool: false,
