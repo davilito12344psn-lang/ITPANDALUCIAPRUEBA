@@ -51,3 +51,9 @@ test("el panel permite filtrar el ciclo de vida de las propuestas y muestra su h
     assert.ok(script.includes(field), "falta historial " + field);
   }
 });
+
+test("ninguna propuesta AUTONOMOUS GUARD puede fusionarse automáticamente", async () => {
+  const mergeWorkflow = await readFile(new URL("../.github/workflows/autonomous-guard-approved-proposal-merge.yml", import.meta.url), "utf8");
+  assert.match(mergeWorkflow, /merge-approved-proposal:\\s*\\n\\s+# Explicit human merge is required/);
+  assert.match(mergeWorkflow, /merge-approved-proposal:[\\s\\S]*?if: false/);
+});
