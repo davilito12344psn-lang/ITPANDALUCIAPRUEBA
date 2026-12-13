@@ -265,3 +265,8 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Se añadió prueba de la excepción para persona física que adquiere un edificio de 2–4 viviendas para vivienda habitual propia y de familiares hasta segundo grado; también se comprueba que la excepción se bloquea cuando hay varios compradores.
 - Se mantiene bloqueado el supuesto de varios adquirentes cuando uno destina una vivienda a su vivienda habitual y no se ha separado su valor individual; la ATC exige aplicar a esa vivienda la tarifa general o reducida correspondiente, por lo que no se calcula el 20 % ni TUB de forma indiscriminada.
 - CI Cataluña: ejecución `49068060233`, 40 pruebas superadas y 0 fallidas; catálogo oficial en vivo, tipado Deno y primer periodo escolar posterior al devengo correctos.
+
+
+## Corrección de derechos de adquisición en tarifas reducidas (13-12-2026)
+
+La revisión de la ficha vigente de tarifas de la Agencia Tributaria de Cataluña detectó una condición demasiado restrictiva: TUF (familia numerosa) y TUJ (persona joven) solo aceptaban pleno dominio en el motor, aunque la ATC indica expresamente que también admiten derecho de superficie, usufructo y derecho de uso; excluyen la nuda propiedad (Consulta DGTJ 408/25). Se ha corregido la condición para que TUF y TUJ compartan el conjunto de derechos admisibles ya utilizado por TMP y TUM. Se amplían las pruebas E2E para comprobar los tres derechos admitidos y el rechazo de la nuda propiedad en TUF y TUJ. La fuente oficial también recoge esta regla para TMP, TUM y TVV.
