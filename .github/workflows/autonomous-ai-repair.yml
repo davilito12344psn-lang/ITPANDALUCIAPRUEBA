@@ -42,12 +42,8 @@ concurrency:
 
 jobs:
   repair:
-    if: >-
-      (github.event_name == 'workflow_dispatch') ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'failure' &&
-       github.event.workflow_run.event != 'pull_request' &&
-       github.event.workflow_run.head_branch == 'main')
+    # Legacy autonomous patching is paused: every change must first be approved in the owner dashboard.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

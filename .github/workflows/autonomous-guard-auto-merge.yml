@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   merge-verified-repair:
-    if: github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'autonomous/repair-run-')
+    # Legacy auto-merge is disabled: only proposals explicitly approved in the owner dashboard may be processed.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

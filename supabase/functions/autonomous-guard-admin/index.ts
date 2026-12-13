@@ -89,6 +89,60 @@ async function diagnoseGithubRun(runId: number) {
     return {available:false,reason:"El análisis automático de trabajos no está disponible en esta ejecución."};
   }
 }
+
+async function sha256Text(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+const VALID_TERRITORIES = new Set(["andalucia","aragon","asturias","baleares","canarias","cantabria","castilla-la-mancha","castilla-leon","cataluna","extremadura","galicia","madrid","murcia","la-rioja","valencia","navarra","pais-vasco","ceuta","melilla"]);
+const OFFICIAL_LEGAL_HOSTS = new Set(["boe.es","hacienda.gob.es","agenciatributaria.gob.es","juntadeandalucia.es","aragon.es","asturias.es","atib.es","gobiernodecanarias.org","cantabria.es","tributos.jccm.es","tributos.jcyl.es","atc.gencat.cat","gencat.cat","xunta.gal","comunidad.madrid","carm.es","larioja.org","gva.es","navarra.es","euskadi.eus","ceuta.es","melilla.es"]);
+function validateProposalPatch(proposal: Record<string, any>) {
+  const patch = String(proposal.patch_diff ?? "");
+  if (!patch.startsWith("--- a/") || !patch.includes("+++ b/") || patch.length > 120000) throw new Error("La propuesta no contiene un diff ejecutable válido.");
+  if (!Array.isArray(proposal.target_files) || !proposal.target_files.length) throw new Error("La propuesta no identifica los archivos afectados.");
+  const paths = [...patch.matchAll(/^(?:--- a\/|\+\+\+ b\/)([^\r\n]+)/gm)].map(x=>x[1]).filter(x=>x !== "/dev/null");
+  const uniquePaths = [...new Set(paths)];
+  for (const path of uniquePaths) {
+    if (path.startsWith("/") || path.split("/").includes("..") || (path.startsWith(".github/") && !(proposal.category === "quality" && path === ".github/workflows/itp-baleares-housing-tests.yml")) || path.startsWith("supabase/migrations/") || path.startsWith("supabase/functions/autonomous-") || /(^|\/)(\.env|secrets?)(\/|$)/i.test(path)) throw new Error("El parche incluye una ruta protegida: " + path);
+    if (!proposal.target_files.includes(path)) throw new Error("El parche modifica un archivo no declarado: " + path);
+  }
+  if (uniquePaths.length !== proposal.target_files.length) throw new Error("La lista de archivos no coincide con el diff.");
+  if (proposal.category === "calculator" || proposal.category === "legislative") {
+    if (!VALID_TERRITORIES.has(String(proposal.territory_code ?? ""))) throw new Error("La propuesta fiscal debe identificar una jurisdicción válida.");
+    if (!Array.isArray(proposal.legal_sources) || proposal.legal_sources.length < 1) throw new Error("Falta evidencia normativa oficial.");
+    if (!Array.isArray(proposal.test_plan) || proposal.test_plan.length < 1) throw new Error("Faltan pruebas de regresión.");
+    const sources = proposal.legal_sources;
+    for (const source of sources) {
+      let url;
+      try { url = new globalThis.URL(String(source.url ?? "")); } catch { throw new Error("Fuente normativa no válida."); }
+      const host=url.hostname.toLowerCase();
+      const official=[...OFFICIAL_LEGAL_HOSTS].some(domain=>host===domain||host.endsWith("."+domain));
+      if (url.protocol !== "https:" || !official || !source.article_reference || !source.effective_from || !source.authority) throw new Error("Cada fuente fiscal debe proceder de un dominio oficial autorizado e incluir autoridad, artículo y fecha de vigencia.");
+    }
+    for (const path of proposal.target_files) {
+      if (!(path.startsWith("supabase/functions/premium-") || path.startsWith("tests/"))) throw new Error("Cambio fiscal fuera de la zona permitida: " + path);
+    }
+    for (const test of proposal.test_plan) {
+      const path = String(test.path ?? "");
+      if (!(path.startsWith("supabase/functions/premium-") && path.includes("/tests/") && /\.test\.(ts|js|mjs)$/.test(path)) && !/^tests\/.+\.test\.(ts|js|mjs)$/.test(path)) throw new Error("Prueba fuera de la lista permitida.");
+      if (!["deno test","node --test"].includes(String(test.command ?? ""))) throw new Error("Comando de prueba no permitido.");
+    }
+  } else if (proposal.category === "quality") {
+    const allowedWorkflow = ".github/workflows/itp-baleares-housing-tests.yml";
+    for (const path of proposal.target_files) {
+      if (path !== allowedWorkflow && !/^tests\/.+\.test\.(js|mjs|ts)$/.test(path)) throw new Error("Archivo de calidad fuera de la lista permitida.");
+    }
+    if (!Array.isArray(proposal.test_plan) || !proposal.test_plan.length) throw new Error("La corrección de calidad necesita una prueba de regresión.");
+    for (const test of proposal.test_plan) {
+      if (!/^supabase\/functions\/premium-[^/]+\/tests\/.+\.test\.(ts|js|mjs)$/.test(String(test.path ?? "")) || String(test.command ?? "") !== "deno test --allow-read --allow-net=analisi.transparenciacatalunya.cat") throw new Error("Plan de prueba de calidad no permitido.");
+    }
+  } else {
+    for (const path of proposal.target_files) {
+      if (!["ui-controls.js","ui-motion.js","select-cards.js"].includes(path) && !/^tests\/.+\.test\.(js|mjs|ts)$/.test(path)) throw new Error("Archivo técnico fuera de la lista permitida.");
+    }
+  }
+}
+
 async function ensurePdf(admin: any, incident: Record<string, any>, includeSignedUrl = true) {
   const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at,metadata").eq("incident_id",incident.id).maybeSingle();
   // Regenerate only when the incident changes; this also refreshes legacy PDFs once.
@@ -150,6 +204,46 @@ Deno.serve(async (req:Request)=>{
   let body:any={};
   try { const raw=await req.text(); if(raw.length>2000) return response({error:"Solicitud demasiado grande."},413); body=raw?JSON.parse(raw):{}; } catch { return response({error:"JSON no válido."},400); }
   try {
+
+    if (body.action === "list_proposals") {
+      const {data:proposals,error:proposalError}=await admin.from("autonomous_guard_proposals")
+        .select("*,incident:autonomous_guard_incidents(id,title,category,affected_service,source_url,detected_at)")
+        .order("created_at",{ascending:false}).limit(500);
+      if (proposalError) throw proposalError;
+      return response({success:true,proposals:proposals??[]});
+    }
+    if (body.action === "create_proposal") {
+      if (!isCron) return response({error:"Solo el proceso interno autorizado puede crear propuestas."},403);
+      const p=body.proposal??{};
+      if (!/^[0-9a-f-]{36}$/i.test(String(p.incident_id??"")) || !String(p.title??"").trim()) return response({error:"Datos de propuesta incompletos."},400);
+      const patch=typeof p.patch_diff==="string"?p.patch_diff:null;
+      const hash=patch?await sha256Text(patch):null;
+      const payload={incident_id:p.incident_id,category:p.category,territory_code:p.territory_code??null,calculator_key:p.calculator_key??null,rule_key:p.rule_key??null,title:clean(p.title,240),rationale:clean(p.rationale,8000),legal_sources:Array.isArray(p.legal_sources)?p.legal_sources:[],evidence:p.evidence&&typeof p.evidence==="object"?p.evidence:{},proposed_change:clean(p.proposed_change,12000),patch_diff:patch,target_files:Array.isArray(p.target_files)?p.target_files:[],test_plan:Array.isArray(p.test_plan)?p.test_plan:[],patch_sha256:hash,status:"pending_review",created_by:"autonomous_guard"};
+      const {data:created,error:createError}=await admin.from("autonomous_guard_proposals").insert(payload).select("*").single();
+      if(createError) throw createError;
+      return response({success:true,proposal:created});
+    }
+    if (body.action === "decide_proposal") {
+      if (isCron || !actorId) return response({error:"La decisión debe proceder de la sesión del propietario."},403);
+      const proposalId=String(body.proposal_id??"");
+      const decision=String(body.decision??"");
+      const note=clean(body.note,4000);
+      if (!/^[0-9a-f-]{36}$/i.test(proposalId) || !["approved","rejected"].includes(decision)) return response({error:"Decisión o identificador no válido."},400);
+      const {data:proposal,error:loadError}=await admin.from("autonomous_guard_proposals").select("*").eq("id",proposalId).maybeSingle();
+      if(loadError) throw loadError;
+      if(!proposal) return response({error:"No se encontró la propuesta."},404);
+      if(decision==="approved") {
+        validateProposalPatch(proposal);
+        const actualHash=await sha256Text(String(proposal.patch_diff));
+        if(actualHash!==proposal.patch_sha256) return response({error:"La integridad del parche no coincide; no se puede autorizar."},409);
+      }
+      const {data:updated,error:decisionError}=await admin.rpc("decide_autonomous_guard_proposal",{
+        p_proposal_id:proposalId,p_actor_user_id:actorId,p_decision:decision,p_note:note,p_patch_sha256:proposal.patch_sha256
+      });
+      if(decisionError) throw decisionError;
+      return response({success:true,proposal:updated,note:decision==="approved"?"Autorización registrada. La ejecución queda pendiente del trabajador de GitHub y sus pruebas; no se ha publicado todavía.":"Propuesta rechazada y decisión registrada."});
+    }
+
     // Importa los avisos ya existentes al libro unificado; no cambia ninguna regla fiscal.
     if(body.action==="sync"||body.action==="generate_pending") {
       const [{data:security,error:securityError},{data:tax,error:taxError}] = await Promise.all([

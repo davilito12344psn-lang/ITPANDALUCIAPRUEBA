@@ -1,0 +1,212 @@
+name: AUTONOMOUS GUARD - approved repair proposals
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: autonomous-guard-approved-proposals
+  cancel-in-progress: false
+
+jobs:
+  process-one-approved-proposal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node and Deno
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Claim one owner-approved proposal
+        id: claim
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, urllib.parse, urllib.request, pathlib
+          token_url=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL","")
+          runner_token=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN","")
+          if not token_url or not runner_token:
+              raise SystemExit("GitHub OIDC is unavailable.")
+          query=urllib.parse.urlencode({"audience":"itprf-autonomous-guard"})
+          request=urllib.request.Request(token_url+("&" if "?" in token_url else "?")+query,
+              headers={"Authorization":"Bearer "+runner_token})
+          with urllib.request.urlopen(request,timeout=20) as response:
+              oidc=json.loads(response.read()).get("value","")
+          req=urllib.request.Request("https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-guard-proposal-worker",
+              data=json.dumps({"action":"claim"}).encode(),
+              headers={"Authorization":"Bearer "+oidc,"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              result=json.loads(response.read())
+          if result.get("success") is not True:
+              raise SystemExit("Could not claim an approved proposal.")
+          proposal=result.get("proposal")
+          if not proposal:
+              pathlib.Path("/tmp/no-proposal").write_text("empty")
+              print("No approved proposal is waiting.")
+              raise SystemExit(0)
+          pathlib.Path("/tmp/guard-proposal.json").write_text(json.dumps(proposal))
+          pathlib.Path("/tmp/guard-proposal.patch").write_text(str(proposal.get("patch_diff") or ""))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              out.write("has_proposal=true\n")
+              out.write("proposal_id="+str(proposal["id"])+"\n")
+          PY
+          if [ -f /tmp/no-proposal ]; then echo "has_proposal=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Validate approved patch and run mandatory tests
+        id: apply
+        if: steps.claim.outputs.has_proposal == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, pathlib, re, subprocess, urllib.parse
+          p=json.loads(pathlib.Path("/tmp/guard-proposal.json").read_text())
+          patch=pathlib.Path("/tmp/guard-proposal.patch").read_text()
+          if p.get("status")!="implementing":
+              raise SystemExit("Proposal was not atomically claimed.")
+          if hashlib.sha256(patch.encode()).hexdigest()!=p.get("patch_sha256"):
+              raise SystemExit("Patch integrity mismatch.")
+          if not patch.startswith("--- a/") or "+++ b/" not in patch:
+              raise SystemExit("Patch is not a valid unified diff.")
+          targets=p.get("target_files") or []
+          if not targets or len(targets)>12:
+              raise SystemExit("Invalid target file list.")
+          for path in targets:
+              pp=pathlib.PurePosixPath(path)
+              if pp.is_absolute() or ".." in pp.parts or (path.startswith(".github/") and not (p.get("category")=="quality" and path==".github/workflows/itp-baleares-housing-tests.yml")) or path.startswith("supabase/migrations/"):
+                  raise SystemExit("Protected target path: "+path)
+              if p.get("category") in ("calculator","legislative"):
+                  if not (path.startswith("supabase/functions/premium-") or path.startswith("tests/")):
+                      raise SystemExit("Fiscal change outside approved server-side paths: "+path)
+                  if path.startswith("supabase/functions/autonomous-"):
+                      raise SystemExit("Autonomous Guard infrastructure is protected.")
+              elif p.get("category")=="quality":
+                  if path!=".github/workflows/itp-baleares-housing-tests.yml" and not re.fullmatch(r"tests/.+\.test\.(js|mjs|ts)",path):
+                      raise SystemExit("Quality target outside allowlist: "+path)
+              else:
+                  if path not in ("ui-controls.js","ui-motion.js","select-cards.js") and not re.fullmatch(r"tests/.+\.test\.(js|mjs|ts)",path):
+                      raise SystemExit("Technical target outside allowlist: "+path)
+          diff_paths=set()
+          for line in patch.splitlines():
+              if line.startswith("--- a/") or line.startswith("+++ b/"):
+                  path=line[6:]
+                  if path!="/dev/null": diff_paths.add(path)
+          if diff_paths!=set(targets):
+              raise SystemExit("Patch file paths do not match the declared target list.")
+          if p.get("category") in ("calculator","legislative"):
+              sources=p.get("legal_sources") or []
+              if not sources or not p.get("territory_code") or not p.get("test_plan"):
+                  raise SystemExit("Fiscal proposal lacks territory, legal sources or test plan.")
+              official={"boe.es","hacienda.gob.es","agenciatributaria.gob.es","juntadeandalucia.es","aragon.es","asturias.es","atib.es","gobiernodecanarias.org","cantabria.es","tributos.jccm.es","tributos.jcyl.es","atc.gencat.cat","gencat.cat","xunta.gal","comunidad.madrid","carm.es","larioja.org","gva.es","navarra.es","euskadi.eus","ceuta.es","melilla.es"}
+              for source in sources:
+                  host=urllib.parse.urlparse(source.get("url","")).hostname or ""
+                  if not source.get("authority") or not source.get("article_reference") or not source.get("effective_from") or not any(host==d or host.endswith("."+d) for d in official):
+                      raise SystemExit("Unverified or non-official legal source.")
+          subprocess.run(["git","apply","--check","/tmp/guard-proposal.patch"],check=True)
+          subprocess.run(["git","apply","/tmp/guard-proposal.patch"],check=True)
+          changed=set(subprocess.check_output(["git","diff","--name-only"],text=True).splitlines())
+          if changed!=set(targets):
+              raise SystemExit("Applied files differ from proposal target list.")
+          subprocess.run(["git","diff","--check"],check=True)
+          tests=p.get("test_plan") or []
+          if not tests:
+              raise SystemExit("No regression tests supplied.")
+          for test in tests:
+              path=test.get("path","")
+              command=test.get("command","")
+              if not pathlib.Path(path).is_file() or not re.fullmatch(r"supabase/functions/premium-[^/]+/tests/.+\.test\.(ts|js|mjs)",path):
+                  raise SystemExit("Test path is outside the premium calculator test suites: "+str(path))
+              if command=="deno test --allow-read --allow-net=analisi.transparenciacatalunya.cat":
+                  subprocess.run(["deno","test","--allow-read","--allow-net=analisi.transparenciacatalunya.cat",path],check=True)
+              elif command=="deno test":
+                  subprocess.run(["deno","test",path],check=True)
+              elif command=="node --test":
+                  subprocess.run(["node","--test",path],check=True)
+              else:
+                  raise SystemExit("Test command not permitted.")
+          for path in sorted(changed):
+              if path.endswith((".js",".mjs")):
+                  subprocess.run(["node","--check",path],check=True)
+              elif path.endswith(".ts") and "/tests/" not in path:
+                  subprocess.run(["deno","check",path],check=True)
+          subprocess.run(["node","scripts/security-audit.mjs"],check=True)
+          subprocess.run(["node","scripts/security-edge-config-audit.mjs"],check=True)
+          print("Patch, territory, legal-source metadata, tests and security audits passed.")
+          PY
+
+      - name: Create repair pull request and request auto-merge after all checks
+        id: pr
+        if: steps.claim.outputs.has_proposal == 'true' && steps.apply.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROPOSAL_ID: ${{ steps.claim.outputs.proposal_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="autonomous/proposal-${PROPOSAL_ID}"
+          git config user.name "ITPRF Autonomous Guard"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add --all
+          git commit -m "fix(autonomous-guard): implement owner-approved proposal ${PROPOSAL_ID}"
+          git push origin "$branch"
+          gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \
+            --title "AUTONOMOUS GUARD: propuesta autorizada ${PROPOSAL_ID}" \
+            --body "Propuesta autorizada individualmente desde el Centro de Mando.\n\n<!-- autonomous-guard-proposal:${PROPOSAL_ID} -->\n\nEl parche ha superado las comprobaciones territoriales, de integridad, pruebas de regresión y auditorías de seguridad. La integración queda condicionada a todos los checks obligatorios."
+          pr_url="$(gh pr view "$branch" --repo "${{ github.repository }}" --json url --jq .url)"
+          pr_number="$(gh pr view "$branch" --repo "${{ github.repository }}" --json number --jq .number)"
+          echo "pr_url=$pr_url" >> "$GITHUB_OUTPUT"
+          echo "pr_number=$pr_number" >> "$GITHUB_OUTPUT"
+          echo "La integración queda a cargo del workflow protegido de propuestas autorizadas cuando todos los checks finalicen correctamente."
+
+      - name: Record implementation result in Supabase
+        if: always() && steps.claim.outputs.has_proposal == 'true'
+        env:
+          PROPOSAL_ID: ${{ steps.claim.outputs.proposal_id }}
+          APPLY_OUTCOME: ${{ steps.apply.outcome }}
+          PR_OUTCOME: ${{ steps.pr.outcome }}
+          PR_URL: ${{ steps.pr.outputs.pr_url }}
+          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          token_url=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL","")
+          runner_token=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN","")
+          query=urllib.parse.urlencode({"audience":"itprf-autonomous-guard"})
+          request=urllib.request.Request(token_url+("&" if "?" in token_url else "?")+query,
+              headers={"Authorization":"Bearer "+runner_token})
+          with urllib.request.urlopen(request,timeout=20) as response:
+              oidc=json.loads(response.read()).get("value","")
+          if os.environ.get("PR_OUTCOME")=="success" and os.environ.get("PR_URL"):
+              payload={"action":"finish","proposal_id":os.environ["PROPOSAL_ID"],"result":"pr_open",
+                  "github_pr_url":os.environ["PR_URL"],"github_pr_number":int(os.environ["PR_NUMBER"])}
+          else:
+              payload={"action":"finish","proposal_id":os.environ["PROPOSAL_ID"],"result":"failed",
+                  "error":"Patch/test/PR step failed. Apply outcome: "+os.environ.get("APPLY_OUTCOME","unknown")+
+                  "; PR outcome: "+os.environ.get("PR_OUTCOME","unknown")}
+          req=urllib.request.Request("https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-guard-proposal-worker",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization":"Bearer "+oidc,"Content-Type":"application/json"})
+          with urllib.request.urlopen(req,timeout=30) as response:
+              result=json.loads(response.read())
+          if result.get("success") is not True:
+              raise SystemExit("Could not record proposal implementation result.")
+          print("Proposal state updated:",payload["result"])
+          PY
