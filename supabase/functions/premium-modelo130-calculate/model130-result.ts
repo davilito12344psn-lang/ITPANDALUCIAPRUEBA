@@ -17,7 +17,8 @@ export function calculateModel130Result(input: Model130ResultInput) {
   const withholding = roundModel130Money(input.withholding);
   const lowIncomeReduction = roundModel130Money(input.lowIncomeReduction);
   const previousNegative = roundModel130Money(input.previousNegative);
-  const box12 = roundModel130Money(installment - priorPayments - withholding);
+  const rawBox12 = roundModel130Money(installment - priorPayments - withholding);
+  const box12 = Math.max(0, rawBox12);
   const box14 = roundModel130Money(box12 - lowIncomeReduction);
   const previousApplied = box14 > 0
     ? roundModel130Money(Math.min(previousNegative, box14))
@@ -25,6 +26,7 @@ export function calculateModel130Result(input: Model130ResultInput) {
   const previousRemaining = roundModel130Money(Math.max(0, previousNegative - previousApplied));
   return {
     installment,
+    rawBox12,
     box12,
     box14,
     previousApplied,
