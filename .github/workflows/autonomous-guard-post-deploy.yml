@@ -1,0 +1,110 @@
+name: AUTONOMOUS GUARD - post-deploy verification and rollback
+
+on:
+  workflow_run:
+    workflows:
+      - "Deploy website to GitHub Pages"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+
+concurrency:
+  group: autonomous-guard-post-deploy-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify-live-site:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify published pages and automatically revert a failed autonomous repair
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const deployedSha = context.payload.workflow_run.head_sha;
+            const base = "https://davilito12344psn-lang.github.io/ITPANDALUCIAPRUEBA";
+            const pages = ["/index.html", "/itp.html", "/irpf.html", "/cuenta.html"];
+            let failures = [];
+            for (let attempt = 1; attempt <= 6; attempt++) {
+              failures = [];
+              for (const path of pages) {
+                try {
+                  const response = await fetch(base + path, { redirect: "follow", signal: AbortSignal.timeout(15000) });
+                  const body = await response.text();
+                  if (!response.ok || !/text\/html/i.test(response.headers.get("content-type") || "") || body.length < 500) {
+                    failures.push(path + " -> HTTP " + response.status + " / respuesta inesperada");
+                  } else if (path === "/index.html" && !/ITPRF|ITP Andalucía|ITP ANDALUCÍA/i.test(body)) {
+                    failures.push(path + " -> no aparece la marca esperada");
+                  }
+                } catch (error) {
+                  failures.push(path + " -> " + String(error).slice(0, 180));
+                }
+              }
+              if (failures.length === 0) {
+                core.notice("Verificación posterior al despliegue correcta para " + deployedSha + ".");
+                return;
+              }
+              core.warning("Intento " + attempt + "/6: " + failures.join("; "));
+              if (attempt < 6) await new Promise(resolve => setTimeout(resolve, 15000));
+            }
+
+            const commit = await github.rest.repos.getCommit({ owner, repo, ref: deployedSha });
+            const message = commit.data.commit.message || "";
+            const current = await github.rest.git.getRef({ owner, repo, ref: "heads/main" });
+            const isAutonomousRepair = message.startsWith("AUTONOMOUS GUARD: reparación técnica del run ");
+            if (isAutonomousRepair && current.data.object.sha === deployedSha) {
+              try {
+                await github.request("POST /repos/{owner}/{repo}/commits/{sha}/revert", {
+                  owner, repo, sha: deployedSha,
+                  commit_message: "revert(autonomous-guard): rollback tras fallo de verificación en producción"
+                });
+                core.setFailed("La web no superó el smoke test. GitHub ha recibido la solicitud de revertir la reparación autónoma.");
+                return;
+              } catch (error) {
+                core.error("No se pudo ejecutar el revert automático: " + String(error));
+              }
+            }
+
+            const title = "[AUTONOMOUS GUARD] Verificación posterior al despliegue fallida · " + deployedSha.slice(0, 8);
+            const existing = await github.rest.search.issuesAndPullRequests({
+              q: "repo:" + owner + "/" + repo + " is:issue in:title \"" + deployedSha.slice(0, 8) + "\""
+            });
+            if (!existing.data.items.some(item => item.title === title)) {
+              await github.rest.issues.create({
+                owner, repo, title,
+                body: [
+                  "La comprobación automática posterior al despliegue no ha superado los controles.",
+                  "",
+                  "- Commit desplegado: `" + deployedSha + "`",
+                  "- Workflow: " + context.payload.workflow_run.html_url,
+                  "- Fallos: " + failures.join("; "),
+                  "",
+                  "Se intentó rollback automático solo si el commit desplegado era una reparación autónoma y seguía siendo la cabeza de main. No se ha revertido otro cambio."
+                ].join("\n")
+              });
+            }
+            core.setFailed("La web no ha superado la verificación posterior al despliegue.");
+  record-deploy-failure:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record failed Pages deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            const title = "[AUTONOMOUS GUARD] Fallo de publicación GitHub Pages · " + run.head_sha.slice(0, 8);
+            const existing = await github.rest.search.issuesAndPullRequests({
+              q: "repo:" + owner + "/" + repo + " is:issue in:title \"" + run.head_sha.slice(0, 8) + "\""
+            });
+            if (existing.data.items.some(item => item.title === title)) return;
+            await github.rest.issues.create({
+              owner, repo, title,
+              body: "El workflow de publicación ha fallado.\n\n- Ejecución: " + run.html_url + "\n- Commit: `" + run.head_sha + "`\n\nNo se ha afirmado que la web esté actualizada."
+            });
