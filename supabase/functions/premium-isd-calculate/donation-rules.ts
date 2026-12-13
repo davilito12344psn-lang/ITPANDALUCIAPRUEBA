@@ -48,7 +48,8 @@ export function donationBonusEligible(x: DonationBonusInput): boolean {
     if (!x.giftCash) throw new Error("El régimen especial de entregas aplazadas del artículo 40 se refiere a donaciones en metálico.");
     // Deferred cash gifts require one deed covering all instalments; the ordinary
     // EUR 5,000 exception does not waive this specific statutory requirement.
-    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate) || x.date !== x.giftDeedDate) return false;
+    // Article 40.2 allows the deed to follow the first delivery by up to one calendar month; the tax accrual date is not required to equal the deed date.
+    if (!x.giftDeedIncludesAllInstallments || !x.publicDeed || !x.giftDeedTimely || !deferredDeliveryTimingValid(x.giftFirstDeliveryDate, x.giftDeedDate)) return false;
     if (!underThreshold && !x.fundsOrigin) return false;
     return x.voluntary;
   }
