@@ -51,11 +51,21 @@ async function verifyGithubOidc(token: string): Promise<Record<string, unknown>>
     false,
     ["verify"],
   );
+  const signature = decodeBase64Url(parts[2]);
+  const signatureBuffer = signature.buffer.slice(
+    signature.byteOffset,
+    signature.byteOffset + signature.byteLength,
+  ) as ArrayBuffer;
+  const signedBytes = new TextEncoder().encode(parts[0] + "." + parts[1]);
+  const signedBuffer = signedBytes.buffer.slice(
+    signedBytes.byteOffset,
+    signedBytes.byteOffset + signedBytes.byteLength,
+  ) as ArrayBuffer;
   const valid = await crypto.subtle.verify(
     "RSASSA-PKCS1-v1_5",
     key,
-    decodeBase64Url(parts[2]),
-    new TextEncoder().encode(parts[0] + "." + parts[1]),
+    signatureBuffer,
+    signedBuffer,
   );
   if (!valid) throw new Error("GitHub OIDC signature invalid");
 
