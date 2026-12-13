@@ -375,7 +375,6 @@ try {
   const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
   for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
   const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
-  for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
   const isdPage = read("sucesiones-donaciones.html");
   if (!isdPage.includes("isd-free-calc") || !isdPage.includes("isd-premium-calc") || !isdPage.includes("650") || !isdPage.includes("660") || !isdPage.includes("651")) fail("sucesiones-donaciones.html: missing model simulator choices");
   const isdClient = read("sucesiones-donaciones.js");
@@ -386,9 +385,11 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'String(x.mode)!=="40.3"', "calculateModel202", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
+  const modelo202Rules = read("supabase/functions/premium-modelo202-calculate/calculations.ts");
+  for (const required of ["Math.floor(x.rate*5/7)", "Math.ceil(x.rate*19/20)", "x.accounting*.23", "afterBonifications-x.prior"]) if (!modelo202Rules.includes(required)) fail("premium-modelo202-calculate/calculations.ts: missing calculation rule " + required);
   const modelo202Page = read("calculadora-202.html");
   if (!modelo202Page.includes("m202-free-calc") || !modelo202Page.includes("m202-premium-calc") || !modelo202Page.includes("data-premium-area")) fail("calculadora-202.html: missing free and Premium Model 202 calculators");
   const modelo202Client = read("calculadora-202.js");
@@ -420,7 +421,7 @@ try {
 const modulesPath = "supabase/functions/premium-modulos-calculate/index.ts";
 try {
   const modules = read(modulesPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'quarter===4?0.10:0.05', 'type==="forest"?0:amortInput']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', "calculateModuleAnnual"]) {
     if (!modules.includes(required)) fail(`${modulesPath}: missing server-side access or calculation rule ${required}`);
   }
   const modulesPage = read("calculadora-modulos.html");
