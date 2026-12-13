@@ -114,7 +114,7 @@ function validateProposalPatch(proposal: Record<string, any>) {
     const sources = proposal.legal_sources;
     for (const source of sources) {
       let url;
-      try { url = new URL(String(source.url ?? "")); } catch { throw new Error("Fuente normativa no válida."); }
+      try { url = new globalThis.URL(String(source.url ?? "")); } catch { throw new Error("Fuente normativa no válida."); }
       const host=url.hostname.toLowerCase();
       const official=[...OFFICIAL_LEGAL_HOSTS].some(domain=>host===domain||host.endsWith("."+domain));
       if (url.protocol !== "https:" || !official || !source.article_reference || !source.effective_from || !source.authority) throw new Error("Cada fuente fiscal debe proceder de un dominio oficial autorizado e incluir autoridad, artículo y fecha de vigencia.");
