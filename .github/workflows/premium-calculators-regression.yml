@@ -68,6 +68,8 @@ jobs:
         run: node tests/andalucia-premium-browser-smoke.mjs
       - name: Test Asturias Premium controls in Chromium
         run: node tests/asturias-browser-smoke.mjs
+      - name: Test Modelo 130 safe form in Chromium
+        run: node tests/modelo130-browser-smoke.mjs
 
   vehicles-premium:
     name: Premium ITP vehicles - regional regression
