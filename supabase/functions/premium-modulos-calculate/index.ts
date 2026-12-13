@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateSimplifiedVat, calculateModuleAnnual } from "./calculations.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -74,23 +75,16 @@ Deno.serve(async(req:Request)=>{
   if(mode==="s303"){
    const period=n(x.period,"período",1,4);if(!Number.isInteger(period))throw new Error("Período no válido.");
    const annual=n(x.annual,"cuota anual por módulos"),percent=n(x.percent,"porcentaje trimestral",0,100),input=n(x.input,"IVA soportado deducible"),paid=n(x.paid,"ingresos a cuenta"),minimum=n(x.minimum,"cuota mínima"),adjust=n(x.adjust,"regularizaciones",-1000000000);
-   const result=period<4?annual*percent/100-input+adjust:Math.max(annual-input,minimum)-paid+adjust;
-   return reply({status:"calculated",mode,amount:Math.round(result*100)/100,message:result>0?"Estimación positiva. Verifica cuotas mínimas, porcentaje y ajustes propios del epígrafe.":result<0?"Estimación negativa. Comprueba las reglas de compensación/devolución del período.":"Resultado estimado cero.",note:"Estimación del régimen simplificado; debes comprobar el porcentaje y la cuota mínima en el anexo oficial de tu actividad."});
+   const result=calculateSimplifiedVat({period,annual,percent,deductible:input,paid,minimum,adjust});
+   return reply({status:"calculated",mode,amount:result,message:result>0?"Estimación positiva. Verifica cuotas mínimas, porcentaje y ajustes propios del epígrafe.":result<0?"Estimación negativa. Comprueba las reglas de compensación/devolución del período.":"Resultado estimado cero.",note:"Estimación del régimen simplificado; debes comprobar el porcentaje y la cuota mínima en el anexo oficial de tu actividad."});
   }
   if(mode==="annual"){
    const year=n(x.year,"ejercicio",2026,2027);if(!Number.isInteger(year))throw new Error("Ejercicio no válido.");
    const type=String(x.activity);if(!["general","agri","forest"].includes(type))throw new Error("Tipo de actividad no válido.");
    const prior=n(x.prior,"rendimiento neto previo"),amortInput=n(x.amortization,"amortizaciones"),index=n(x.index,"índice corrector",0,100);
    const dieselInput=n(x.diesel,"gasóleo agrícola"),fertilizerInput=n(x.fertilizer,"fertilizantes");
-   const amort=type==="forest"?0:amortInput;
-   const eligibleAgri=year===2026&&type==="agri";
-   const diesel=eligibleAgri?dieselInput*0.35:0;
-   const fertilizer=eligibleAgri?fertilizerInput*0.15:0;
-   const beforeIndex=Math.max(0,prior-diesel-fertilizer-amort);
-   const moduleNet=beforeIndex*index;
-   const reduction=year===2026?0.10:0.05;
-   const result=moduleNet*(1-reduction);
-   return reply({status:"calculated",mode,result:Math.round(result*100)/100,diesel:Math.round(diesel*100)/100,fertilizer:Math.round(fertilizer*100)/100,amort:Math.round(amort*100)/100,amortIgnored:type==="forest"&&amortInput>0,agriInputsIgnored:!eligibleAgri&&(dieselInput>0||fertilizerInput>0),moduleNet:Math.round(moduleNet*100)/100,reduction,note:"Estimación orientativa antes de integrar otros ajustes, reducciones personales y el resto de componentes de la declaración anual. Verifica importes, índices y orden de aplicación con el anexo oficial."});
+   const {amort,diesel,fertilizer,moduleNet,reduction,result,amortIgnored,agriInputsIgnored}=calculateModuleAnnual({year,activity:type as "general"|"agri"|"forest",prior,amortization:amortInput,index,diesel:dieselInput,fertilizer:fertilizerInput});
+   return reply({status:"calculated",mode,result,diesel,fertilizer,amort,amortIgnored,agriInputsIgnored,moduleNet,reduction,note:"Estimación orientativa antes de integrar otros ajustes, reducciones personales y el resto de componentes de la declaración anual. Verifica importes, índices y orden de aplicación con el anexo oficial."});
   }
   throw new Error("Modo de cálculo no válido.");
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation input"},400);}

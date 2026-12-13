@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateModel130Core } from "./calculations.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -145,35 +146,7 @@ Deno.serve(async (req: Request) => {
         message: "Pago a cuenta estimado por el sistema alternativo: 25 % del rendimiento neto de referencia por el tipo medio estatal y autonómico. La AEAT determina y domicilia el importe; esta simulación no ejerce la opción ni presenta el Modelo 130." });
     }
 
-    let gross = 0, net = 0, difficult = 0, rate = 0, installment = 0, withheld = withheldInput;
-    if (agri) {
-      gross = agriIncome;
-      net = gross * 0.02;
-      withheld += agriWithheld;
-      rate = 2;
-      installment = net;
-    } else {
-      gross = income;
-      const preNet = Math.max(0, gross - expenses - extra);
-      if (method === "simplified") {
-        const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
-        const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
-        const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
-        difficult = Math.min(preNet * percentage, cap);
-      }
-      net = Math.max(0, preNet - difficult);
-      rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
-      installment = net * rate / 100;
-    }
-
-    const palmaEligible = year === 2026 && quarter >= 3 && palma;
-    if (ceuta || palmaEligible) installment *= 0.4;
-    const lowIncomeReduction = prevNetProvided
-      ? prevNet <= 9000 ? 100 : prevNet <= 10000 ? 75 : prevNet <= 11000 ? 50 : prevNet <= 12000 ? 25 : 0
-      : 0;
-    const beforeHome = installment - withheld - lowIncomeReduction;
-    const homeApplied = Math.min(Math.max(0, beforeHome), home);
-    const amount = beforeHome - homeApplied - paid - previous;
+    const {gross,net,difficult,rate,installment,withheld,lowIncomeReduction,homeApplied,amount}=calculateModel130Core({year,quarter,activity:agri?"agri":"direct",method:method as "simplified"|"normal",income,expenses,extra,agriIncome,agriWithheld,withheldInput,paid,previous,prevNet,prevNetProvided,retentionRate,turnoverForThreshold,home,ceuta,palma});
     return reply({
       status: "calculated", amount: Math.round(amount * 100) / 100,
       gross, net: Math.round(net * 100) / 100, rate,

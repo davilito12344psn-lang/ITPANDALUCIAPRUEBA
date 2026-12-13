@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateSociedades } from "./calculations.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -26,23 +27,7 @@ Deno.serve(async(req:Request)=>{
   const reserve=n(x.capitalizationReserve,"reserva");const losses=n(x.lossesApplied,"BIN compensadas");
   const credits=n(x.credits,"deducciones");const withheld=n(x.withheld,"retenciones");const installments=n(x.installments,"pagos fraccionados");
   const turnover=n(x.turnover,"INCN de referencia");const months=n(x.periodMonths,"duración del período",1,12);if(!Number.isInteger(months))throw new Error("La duración del período debe expresarse en meses enteros.");const type=String(x.rateType);const regime=String(x.entityRegime??"ordinary");if(regime!=="ordinary")throw new Error("Este simulador no liquida regímenes patrimoniales, cooperativas, grupos fiscales ni regímenes especiales. Requiere revisión específica.");if(x.minimumTax!=="no")throw new Error("Confirma expresamente que no resulta aplicable la tributación mínima del artículo 30 bis LIS; si no lo sabes, requiere revisión profesional.");
-  const preBase=Math.round((accountingResult+increases-decreases)*100)/100;
-  if(reserve>Math.max(0,preBase))throw new Error("La reserva aplicada no puede superar la base previa positiva.");
-  const afterReserve=Math.max(0,preBase-reserve);
-  const binLimitPercent=turnover>=60000000?0.25:turnover>=20000000?0.50:0.70;
-  const binMinimum=1000000*(months/12);
-  const binLimit=Math.min(afterReserve,Math.max(binMinimum,preBase*binLimitPercent));
-  if(losses>binLimit)throw new Error("La compensación de BIN supera el límite estimado de "+(binLimitPercent*100)+" % con mínimo de "+binMinimum.toLocaleString("es-ES")+" €. Revisa las excepciones legales.");
-  const taxableBase=Math.max(0,Math.round((afterReserve-losses)*100)/100);
-  let grossRaw=0,rateLabel="";
-  if(type==="general"){grossRaw=taxableBase*.25;rateLabel="Tipo general · 25 %";}
-  else if(type==="micro"){if(turnover>=1000000)throw new Error("La INCN de referencia no cumple el umbral de microempresa inferior a 1.000.000 €. Revisa también las reglas de grupo y vinculación.");grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21;rateLabel="Microempresa · 19 % hasta 50.000 € y 21 % sobre el exceso";}
-  else if(type==="small"){if(turnover>=10000000)throw new Error("La INCN de referencia supera el umbral general de entidad de reducida dimensión. Revisa las reglas de grupo y exclusiones.");grossRaw=taxableBase*.23;rateLabel="Entidad de reducida dimensión · 23 %";}
-  else if(type==="new"){grossRaw=taxableBase*.15;rateLabel="Entidad de nueva creación · 15 % (requisitos legales pendientes de comprobación)";}
-  else if(type==="manual"){const mr=n(x.manualRate,"tipo manual",0,35);grossRaw=taxableBase*mr/100;rateLabel="Tipo manual introducido · "+mr.toLocaleString("es-ES")+" %";}
-  else throw new Error("Tipo impositivo no válido.");
-  const gross=Math.round(grossRaw*100)/100;const creditsApplied=Math.min(gross,credits);const liquid=Math.max(0,Math.round((gross-creditsApplied)*100)/100);
-  const balance=Math.round((liquid-withheld-installments)*100)/100;
+  const {preBase,binLimitPercent,binLimit,taxableBase,gross,creditsApplied,liquid,balance,rateLabel}=calculateSociedades({accountingResult,increases,decreases,reserve,losses,turnover,months,rateType:type as "general"|"micro"|"small"|"new"|"manual",manualRate:type==="manual"?n(x.manualRate,"tipo manual",0,35):undefined,credits,withheld,installments});
   return reply({status:"calculated",companyName,entityNif,accountingResult,increases,decreases,otherIncreases,otherDecreases,nonDeductible,amortizationIncrease,provisionsIncrease,exemptIncome,amortizationDecrease,preBase,reserve,capitalizationReserve:reserve,lossesApplied:losses,binLimitPercent,binLimit,taxableBase,gross,creditsApplied,liquid,withheld,installments,balance,rateLabel,note:"Simulación orientativa del esquema común del Modelo 200. Aplica límites generales estimados de BIN según INCN y duración del período. No determina excepciones a esos límites, la reserva de capitalización, límites de deducciones, tributación mínima, gastos financieros, operaciones vinculadas ni regímenes especiales. Contrasta los datos y casillas con el Manual AEAT del ejercicio y con asesoramiento profesional."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });

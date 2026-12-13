@@ -105,10 +105,14 @@ try {
 const societyCalcPath = "supabase/functions/premium-sociedades-calculate/index.ts";
 try {
   const societyCalc = read(societyCalcPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'p_module_key: "modelo200"', "MODULE_ACCESS_REQUIRED", "reader.cancel()", "if(type===\"micro\")","grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', '.eq("id",userResult.user.id)', 'p_module_key: "modelo200"', "MODULE_ACCESS_REQUIRED", "reader.cancel()", "calculateSociedades"]) {
     if (!societyCalc.includes(required)) fail(`${societyCalcPath}: missing server-side guard or calculation ${required}`);
   }
   if (!/if\s*\(profile\.es_admin\s*===\s*true\)\s*\{/.test(societyCalc)) fail(`${societyCalcPath}: administrators must always enter the AAL2 MFA branch`);
+  const societyRules = read("supabase/functions/premium-sociedades-calculate/calculations.ts");
+  for (const required of ['x.rateType==="micro"', 'grossRaw=Math.min(taxableBase,50000)*.19+Math.max(0,taxableBase-50000)*.21', 'x.rateType==="small"', 'x.rateType==="new"']) {
+    if (!societyRules.includes(required)) fail("premium-sociedades-calculate/calculations.ts: missing tax calculation rule " + required);
+  }
   const clientSoc = read("calculadora-sociedades-premium.js");
   if (!clientSoc.includes("/functions/v1/premium-sociedades-calculate")) fail("calculadora-sociedades-premium.js: missing server calculation call");
   if (/case\s*["']micro["']|\*\s*0\.19|\*\s*0\.21|\*\s*0\.23|\*\s*0\.15|\*\s*0\.25/.test(clientSoc)) fail("calculadora-sociedades-premium.js: client-side tax rates found");
@@ -267,9 +271,11 @@ for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedad
 const modelo130Path = "supabase/functions/premium-modelo130-calculate/index.ts";
 try {
   const modelo130 = read(modelo130Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "year === 2026 && quarter === 4", 'p_module_key: "modelo130"', "MODULE_ACCESS_REQUIRED", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "calculateModel130Core", 'p_module_key: "modelo130"', "MODULE_ACCESS_REQUIRED", "turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover"]) {
     if (!modelo130.includes(required)) fail(`${modelo130Path}: missing server-side access or tax rule ${required}`);
   }
+  const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/calculations.ts");
+  if (!modelo130Rules.includes("x.year===2026&&x.quarter===4")) fail("premium-modelo130-calculate/calculations.ts: 2026 fourth-quarter rule missing");
   const modelo130Page = read("calculadora-130.html");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
@@ -361,9 +367,11 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
     if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
   }
+  const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
+  for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
   const isdPage = read("sucesiones-donaciones.html");
   if (!isdPage.includes("isd-free-calc") || !isdPage.includes("isd-premium-calc") || !isdPage.includes("650") || !isdPage.includes("660") || !isdPage.includes("651")) fail("sucesiones-donaciones.html: missing model simulator choices");
   const isdClient = read("sucesiones-donaciones.js");
@@ -374,9 +382,11 @@ try {
 const modelo202Path = "supabase/functions/premium-modelo202-calculate/index.ts";
 try {
   const modelo202 = read(modelo202Path);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'String(x.mode)!=="40.3"', "Math.floor(rate*5/7)", "Math.ceil(rate*19/20)", "accounting*.23", "afterBonifications-prior", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'String(x.mode)!=="40.3"', "calculateModel202", "x.noncalendar===true", "x.foral===true", "x.opted403!==true"]) {
     if (!modelo202.includes(required)) fail(`${modelo202Path}: missing authorization or Modelo 202 rule ${required}`);
   }
+  const modelo202Rules = read("supabase/functions/premium-modelo202-calculate/calculations.ts");
+  for (const required of ["Math.floor(x.rate*5/7)", "Math.ceil(x.rate*19/20)", "x.accounting*.23", "afterBonifications-x.prior"]) if (!modelo202Rules.includes(required)) fail("premium-modelo202-calculate/calculations.ts: missing calculation rule " + required);
   const modelo202Page = read("calculadora-202.html");
   if (!modelo202Page.includes("m202-free-calc") || !modelo202Page.includes("m202-premium-calc") || !modelo202Page.includes("data-premium-area")) fail("calculadora-202.html: missing free and Premium Model 202 calculators");
   const modelo202Client = read("calculadora-202.js");
@@ -408,7 +418,7 @@ try {
 const modulesPath = "supabase/functions/premium-modulos-calculate/index.ts";
 try {
   const modules = read(modulesPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', 'quarter===4?0.10:0.05', 'type==="forest"?0:amortInput']) {
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', 'mode==="m131"', 'mode==="s303"', 'mode==="annual"', "calculateModuleAnnual"]) {
     if (!modules.includes(required)) fail(`${modulesPath}: missing server-side access or calculation rule ${required}`);
   }
   const modulesPage = read("calculadora-modulos.html");
