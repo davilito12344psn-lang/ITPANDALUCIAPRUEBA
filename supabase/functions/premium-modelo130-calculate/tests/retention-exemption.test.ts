@@ -1,18 +1,20 @@
-import { qualifiesForProfessionalRetentionExemption } from "../retention-exemption.ts";
+import { qualifiesForRetentionExemption } from "../retention-exemption.ts";
 
-Deno.test("70% withholding exemption applies only to professional, non-agricultural activities", () => {
-  const cases: Array<[boolean, boolean, number, boolean]> = [
-    [false, true, 70, true],
-    [false, true, 100, true],
-    [false, true, 69.99, false],
-    [false, false, 100, false],
-    [true, true, 100, false],
-    [true, false, 70, false],
+Deno.test("70% withholding exemption: professional, agricultural, livestock and forestry only", () => {
+  const cases: Array<[string, boolean, number, boolean]> = [
+    ["direct", true, 70, true],
+    ["direct", true, 100, true],
+    ["direct", true, 69.99, false],
+    ["direct", false, 100, false],
+    ["agri", false, 70, true],
+    ["agri", false, 100, true],
+    ["fishery", false, 100, false],
+    ["fishery", true, 100, false],
   ];
-  for (const [agricultural, professional, rate, expected] of cases) {
-    const actual = qualifiesForProfessionalRetentionExemption(agricultural, professional, rate);
+  for (const [activity, professional, rate, expected] of cases) {
+    const actual = qualifiesForRetentionExemption(activity, professional, rate);
     if (actual !== expected) {
-      throw new Error(`Unexpected exemption result for agricultural=${agricultural}, professional=${professional}, rate=${rate}: expected ${expected}, got ${actual}`);
+      throw new Error("Unexpected exemption result for activity=" + activity + ", professional=" + professional + ", rate=" + rate);
     }
   }
 });
