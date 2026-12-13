@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - "feature/castilla-leon-itp-vivienda"
+      - "feature/cyl-itp-vivienda-mainline"
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
