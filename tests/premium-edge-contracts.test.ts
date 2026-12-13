@@ -83,9 +83,9 @@ Deno.test("Corporate tax endpoints reject unsupported regimes and invalid period
   const sociedades = await sourceFor("premium-sociedades-calculate");
   assertStringIncludes(sociedades, 'regime!=="ordinary"');
   assertStringIncludes(sociedades, 'x.minimumTax!=="no"');
-  assertStringIncludes(sociedades, 'type==="micro"');
-  assertStringIncludes(sociedades, 'type==="small"');
-  assertStringIncludes(sociedades, 'type==="new"');
+  const sociedadesCalc = await Deno.readTextFile(new URL("../supabase/functions/premium-sociedades-calculate/calculations.ts", import.meta.url));
+  assertStringIncludes(sociedades, "calculateSociedades");
+  for (const phrase of ['x.rateType==="micro"', 'x.rateType==="small"', 'x.rateType==="new"']) assertStringIncludes(sociedadesCalc, phrase);
 
   const modelo202 = await sourceFor("premium-modelo202-calculate");
   assertStringIncludes(modelo202, "periodMonths");
