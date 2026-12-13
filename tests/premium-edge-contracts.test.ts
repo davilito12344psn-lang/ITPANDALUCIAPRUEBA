@@ -108,3 +108,33 @@ Deno.test("Quarterly VAT and modules endpoints expose explicit input validation"
   assertStringIncludes(modulos, "Number.isFinite");
   assertStringIncludes(modulos, "Number.isInteger");
 });
+
+Deno.test("ISD Premium UI submits the modular donation contract and fails closed for unsupported inheritance", async () => {
+  const ui = await Deno.readTextFile("sucesiones-donaciones.js");
+  const html = await Deno.readTextFile("sucesiones-donaciones.html");
+  for (const phrase of [
+    'operation!=="donation"',
+    'previous-donations',
+    'territoryReviewed:true',
+    'specialReductionsReviewed:true',
+    'historyReviewed:true',
+    'currentDonorReference:"current-donor"',
+    'currentRecipientReference:"current-recipient"',
+    'transferHistory:[]',
+    'giftArt12',
+    'giftDeferredInstallments',
+    'giftFirstDeliveryDate',
+    'giftDeedDate',
+    'giftDeedTimely:deedTimely',
+  ]) assertStringIncludes(ui, phrase);
+  for (const id of [
+    "isd-territory-reviewed",
+    "isd-special-reductions-reviewed",
+    "isd-history-reviewed",
+    "isd-gift-art12",
+    "isd-gift-deferred",
+    "isd-gift-deed-all-installments",
+    "isd-gift-first-delivery",
+    "isd-gift-deed-date",
+  ]) assertStringIncludes(html, id);
+});
