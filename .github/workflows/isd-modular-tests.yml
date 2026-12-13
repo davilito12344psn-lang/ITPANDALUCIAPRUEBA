@@ -6,6 +6,9 @@ on:
     paths:
       - 'supabase/functions/premium-isd-calculate/**'
       - '.github/workflows/isd-modular-tests.yml'
+      - 'sucesiones-donaciones.js'
+      - 'sucesiones-donaciones.html'
+      - 'tests/premium-edge-contracts.test.ts'
   push:
     branches: [main]
     paths:
@@ -31,5 +34,9 @@ jobs:
           deno-version: v2.x
       - name: Type-check Premium ISD Edge Function
         run: deno check supabase/functions/premium-isd-calculate/index.ts
+      - name: Check ISD page JavaScript syntax
+        run: node --check sucesiones-donaciones.js
+      - name: Run ISD frontend-to-edge contract tests
+        run: deno test --allow-read tests/premium-edge-contracts.test.ts
       - name: Run modular ISD unit tests
         run: deno test --allow-read supabase/functions/premium-isd-calculate/*_test.ts
