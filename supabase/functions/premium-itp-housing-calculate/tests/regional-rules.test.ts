@@ -399,7 +399,7 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
 Deno.test("Cataluña TEH: varios adquirentes liquidan su participación individual según condición TGT", async () => {
   const common = {
     date: "2026-12-13",
-    use: "second",
+    use: "other",
     base: 500000,
     propertyValue: 1000000,
     fullOwnership: false,
@@ -430,7 +430,7 @@ Deno.test("Cataluña TEH: varios adquirentes bloquean un desglose de usos que no
   try {
     await calc(cataloniaHistoricalCase({
       date: "2026-12-13",
-      use: "second",
+      use: "other",
       base: 500000,
       propertyValue: 1000000,
       fullOwnership: false,
