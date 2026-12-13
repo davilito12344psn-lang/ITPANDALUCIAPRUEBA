@@ -53,6 +53,17 @@ try {
     assert.ok(state.title, `${route} must have a document title`);
     assert.ok(state.bodyText, `${route} must render visible page content`);
     if (route !== "itp.html") assert.ok(state.main, `${route} must contain a main landmark`);
+    if (route === "index.html") {
+      await page.locator(".login-open").first().click();
+      await page.waitForSelector("#auth-panel.open", { timeout: 5000 });
+      assert.equal(await page.locator("#auth-panel [role='dialog']").isVisible(), true,
+        "The login button must open the accessible authentication dialog");
+      await page.locator("#auth-panel [data-mode='signup']").click();
+      assert.equal(await page.locator("#auth-form input[name='password']").getAttribute("minlength"), "12",
+        "Account creation must enforce the configured minimum password length");
+      await page.locator("#auth-panel .auth-close").click();
+      await page.waitForFunction(() => !document.querySelector("#auth-panel")?.classList.contains("open"));
+    }
     console.log(`OK ${route} — ${state.title}`);
   }
 
