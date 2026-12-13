@@ -1,10 +1,8 @@
-export function qualifiesForProfessionalRetentionExemption(
-  agriculturalActivity: boolean,
+export function qualifiesForRetentionExemption(
+  activity: string,
   professionalActivity: boolean,
   retentionRate: number,
 ): boolean {
-  return !agriculturalActivity &&
-    professionalActivity &&
-    Number.isFinite(retentionRate) &&
-    retentionRate >= 70;
+  const eligible = activity === "agri" || (activity === "direct" && professionalActivity);
+  return eligible && Number.isFinite(retentionRate) && retentionRate >= 70;
 }
