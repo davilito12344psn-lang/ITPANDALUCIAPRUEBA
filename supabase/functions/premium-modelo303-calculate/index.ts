@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateModel303Totals } from "./calculations.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -149,15 +150,7 @@ Deno.serve(async (req: Request) => {
       if (prorataRegularization !== 0 && !lastPeriod) throw new Error("La casilla 44 solo puede cumplimentarse en el último período del ejercicio en este simulador; el supuesto de cese de actividad no está habilitado.");
       
       if (annualAdjustment !== 0 && territoryPercent === 100) throw new Error("La casilla 68 corresponde a regularizaciones por tributación conjunta territorial; revisa el porcentaje de la casilla 65.");
-      const outputTotal = round2(output165 + output153 + output21 + output10 + output4 + otherOutput + euOutput + reverseOutput + modQuota + recargo05 + recargo14 + recargo52 + recargo175 + recargo16 + recargoModQuota);
-      const inputTotal = round2(input21 + input10 + input4 + investmentInputQuota + imports + importsInvestmentQuota + euInput + euInvestmentQuota + dedCorrectionQuota + agriCompensation + investmentRegularization + prorataRegularization + otherInput + regularization);
-      const generalResult = round2(outputTotal - inputTotal);
-      const total64 = round2(generalResult + art80Adjustment);
-      const attributedResult = round2(total64 * territoryPercent / 100);
-      const carryApplied = round2(Math.min(carry, Math.max(0, attributedResult + importPending)));
-      const carryRemaining = round2(Math.max(0, carry - carryApplied));
-      const result69 = round2(attributedResult + importPending - carryApplied + annualAdjustment);
-      const result = result69;
+      const {outputTotal,inputTotal,generalResult,total64,attributedResult,carryApplied,carryRemaining,result69,result}=calculateModel303Totals({output:[output165,output153,output21,output10,output4,otherOutput,euOutput,reverseOutput,modQuota,recargo05,recargo14,recargo52,recargo175,recargo16,recargoModQuota],input:[input21,input10,input4,investmentInputQuota,imports,importsInvestmentQuota,euInput,euInvestmentQuota,dedCorrectionQuota,agriCompensation,investmentRegularization,prorataRegularization,otherInput,regularization],territoryPercent,carry,importPending,art80Adjustment,annualAdjustment});
       const sinActivity = flag(x.sinActivity);
       const activityValues = [output0Base, output165Base, output153Base, euBase, reverseBase, modBase, output21, output10, output4,
         otherOutput, euOutput, reverseOutput, modQuota, recargo05, recargo14, recargo52, recargo175, recargo16Base, recargo16, recargoModBase, recargoModQuota,
