@@ -484,6 +484,21 @@ try {
   fail("Private Modelo 303 monitor migration: versioned hardening migration missing");
 }
 
+const publicMonitorWrapperMigration = "supabase/migrations/20261213053000_secure_public_modelo303_status_wrapper.sql";
+try {
+  const migration = read(publicMonitorWrapperMigration);
+  for (const required of [
+    "CREATE OR REPLACE FUNCTION public.modelo303_normative_status()",
+    "SECURITY DEFINER",
+    "SET search_path TO ''",
+    "REVOKE ALL ON FUNCTION public.modelo303_normative_status() FROM PUBLIC",
+    "GRANT EXECUTE ON FUNCTION public.modelo303_normative_status() TO anon, authenticated"
+  ]) {
+    if (!migration.includes(required)) fail("Public Modelo 303 status wrapper: missing safe aggregate endpoint control " + required);
+  }
+} catch {
+  fail("Public Modelo 303 status wrapper: versioned least-privilege migration missing");
+}
 
 const roleMessageMigration = "supabase/migrations/20261211040000_harden_role_audit_and_message_immutability.sql";
 try {
