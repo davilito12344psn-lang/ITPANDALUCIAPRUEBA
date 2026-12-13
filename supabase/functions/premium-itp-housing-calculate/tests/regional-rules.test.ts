@@ -464,6 +464,118 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
   assert(blocked, "No se puede declarar simultáneamente que todos los hijos son menores de 3 y que existe un hijo de 3-10 años.");
 });
 
+Deno.test("Cataluña TRR/TRA: rehabilitación rural aplica 4 %/3 % y bloquea requisitos incompletos", async () => {
+  const common = {
+    cataloniaRehabOld: true,
+    cataloniaRehabIncome: 36000,
+    cataloniaRehabValue: 100000,
+    cataloniaRehabCost: 26000,
+    cataloniaRehabStructure: true,
+    cataloniaRehabTwoYears: true,
+    cataloniaRehabOccupation: true,
+    cataloniaRehabThreeYears: true,
+  };
+  const rural = await calc(cataloniaHistoricalCase({
+    municipality: "Bordils",
+    cataloniaRuralType: "rehab-rural",
+    ...common,
+  }));
+  assert(rural.rate === 0.04 && rural.tax === 4000, "La tarifa TRR debe aplicar el 4 % a una vivienda rural que cumple los requisitos de rehabilitación.");
+  const special = await calc(cataloniaHistoricalCase({
+    municipality: "Abella de la Conca",
+    province: "Lleida",
+    cataloniaRuralType: "rehab-special",
+    ...common,
+  }));
+  assert(special.rate === 0.03 && special.tax === 3000, "La tarifa TRA debe aplicar el 3 % a una vivienda rural de atención especial.");
+  let costBlocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralType: "rehab-rural",
+      ...common,
+      cataloniaRehabCost: 25000,
+    }));
+  } catch (error) {
+    costBlocked = error instanceof Error && error.message.includes("debe superar el 25 %");
+  }
+  assert(costBlocked, "Un coste exactamente igual al 25 % no cumple el requisito de superar ese umbral.");
+  let incomeBlocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralType: "rehab-rural",
+      ...common,
+      cataloniaRehabIncome: 36000.01,
+    }));
+  } catch (error) {
+    incomeBlocked = error instanceof Error && error.message.includes("no puede superar 36.000");
+  }
+  assert(incomeBlocked, "La renta familiar superior a 36.000 € debe bloquear TRR/TRA.");
+});
+
+Deno.test("Cataluña TEH: la excepción de hasta cuatro viviendas exige un solo adquirente y destino habitual", async () => {
+  const valid = await calc(cataloniaHistoricalCase({
+    cataloniaRuralType: "",
+    cataloniaWholeBuilding: true,
+    cataloniaWholeBuildingExemption: true,
+    cataloniaBuyerCount: 1,
+    cataloniaHomesCount: 3,
+    fullOwnership: true,
+    base: 100000,
+    declaredValue: 100000,
+    agreedPrice: 100000,
+    marketValue: 100000,
+    propertyValue: 100000,
+    use: "habitual",
+  }));
+  assert(valid.rate === 0.10 && valid.tax === 10000, "La excepción declarada para persona física, edificio de 2-4 viviendas y destino íntegro habitual evita TEH del 20 %.");
+  let multipleBuyersBlocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      cataloniaRuralType: "",
+      cataloniaWholeBuilding: true,
+      cataloniaWholeBuildingExemption: true,
+      cataloniaBuyerCount: 2,
+      cataloniaHomesCount: 3,
+      fullOwnership: false,
+      base: 50000,
+      declaredValue: 50000,
+      agreedPrice: 50000,
+      marketValue: 50000,
+      propertyValue: 100000,
+      use: "habitual",
+    }));
+  } catch (error) {
+    multipleBuyersBlocked = error instanceof Error && error.message.includes("una persona física adquiera el edificio completo");
+  }
+  assert(multipleBuyersBlocked, "La excepción de hasta cuatro viviendas no se aplica a una adquisición por varios compradores.");
+});
+
+Deno.test("Cataluña TEH: varios adquirentes con una vivienda habitual individual se derivan a cálculo separado", async () => {
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      date: "2026-12-13",
+      use: "habitual",
+      base: 500000,
+      declaredValue: 500000,
+      agreedPrice: 500000,
+      marketValue: 500000,
+      propertyValue: 1000000,
+      fullOwnership: false,
+      cataloniaWholeBuilding: true,
+      cataloniaBuyerCount: 2,
+      cataloniaHomesCount: 2,
+      cataloniaResidentialValue: 800000,
+      cataloniaOtherValue: 200000,
+    }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("debe separar su valor individual");
+  }
+  assert(blocked, "No se debe aplicar TGT/TEH ni TUB a la participación completa si una vivienda del adquirente es su residencia habitual y no se ha separado su valor.");
+});
+
 Deno.test("Cataluña TEH: varios adquirentes liquidan su participación individual según condición TGT", async () => {
   const common = {
     date: "2026-12-13",
