@@ -1,4 +1,5 @@
-import { assertEquals, assertThrows } from "https://deno.land/std@0.224.0/assert/mod.ts";
+function assertEquals(actual: unknown, expected: unknown): void { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("Expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual)); }
+function assertThrows(fn: () => unknown): void { let thrown = false; try { fn(); } catch { thrown = true; } if (!thrown) throw new Error("Expected function to throw"); }
 import { calc } from "../supabase/functions/premium-complementary-models-calculate/calculations.ts";
 
 Deno.test("Modelo 111 sums bases, withholdings and effective rate", () => {
