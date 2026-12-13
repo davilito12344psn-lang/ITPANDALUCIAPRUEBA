@@ -87,7 +87,11 @@ jobs:
               "Analyze JavaScript and TypeScript",
               "validate",
               "Static security checks",
-              "Scan complete Git history for exposed credentials"
+              "Scan complete Git history for exposed credentials",
+              "Premium ITP housing - regional and browser tests",
+              "Premium ITP vehicles - regional regression",
+              "Type-check every Premium Edge Function",
+              "Static Premium security checks"
             ];
             for (const name of required) {
               const matches = allChecks.filter(check => check.name === name);
