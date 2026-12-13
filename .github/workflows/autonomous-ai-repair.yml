@@ -207,7 +207,9 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Execute changed regression tests
+        id: regression
         if: steps.validate.outputs.changed == 'true'
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -216,21 +218,127 @@ jobs:
             echo "La prueba añadida no sigue el patrón *.test.{js,mjs,ts}; se bloquea la reparación."
             exit 1
           fi
+          set +e
+          for file in "${changed_tests[@]}"; do
+            case "$file" in
+              *.test.js|*.test.mjs) node --test "$file" || exit $? ;;
+              *.test.ts) deno test "$file" || exit $? ;;
+            esac
+          done 2>&1 | tee /tmp/repair-test.log
+          status=${PIPESTATUS[0]}
+          exit "$status"
+
+      - name: Run security checks for first repair attempt
+        id: security
+        if: steps.validate.outputs.changed == 'true' && steps.regression.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/security-audit.mjs > /tmp/repair-security.log 2>&1
+          status=$?
+          if [ "$status" -eq 0 ]; then
+            node scripts/security-edge-config-audit.mjs >> /tmp/repair-security.log 2>&1
+            status=$?
+          fi
+          cat /tmp/repair-security.log
+          exit "$status"
+
+      - name: Retry AI repair once if regression or security checks fail
+        id: retry
+        if: steps.validate.outputs.changed == 'true' && (steps.regression.outcome == 'failure' || steps.security.outcome == 'failure')
+        env:
+          RUN_URL: ${{ steps.source.outputs.run_url }}
+          RUN_NAME: ${{ steps.source.outputs.run_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess, urllib.parse, urllib.request, sys
+          token_url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "")
+          runner_token = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "")
+          if not token_url or not runner_token:
+              raise SystemExit("No se pudo obtener OIDC para el segundo intento.")
+          query = urllib.parse.urlencode({"audience": "itprf-autonomous-guard"})
+          oidc_req = urllib.request.Request(token_url + ("&" if "?" in token_url else "?") + query,
+              headers={"Authorization": "Bearer " + runner_token})
+          with urllib.request.urlopen(oidc_req, timeout=20) as response:
+              oidc_token = json.loads(response.read()).get("value", "")
+          if not oidc_token:
+              raise SystemExit("OIDC vacío en el segundo intento.")
+          log_parts = []
+          for name in ("/tmp/failed.log", "/tmp/repair-test.log", "/tmp/repair-security.log"):
+              path = pathlib.Path(name)
+              if path.exists():
+                  log_parts.append(path.read_text(errors="replace"))
+          failed_log = "\n\n--- FIRST REPAIR ATTEMPT ---\n\n".join(log_parts)[-30000:]
+          safe_sources = ("ui-controls.js", "ui-motion.js", "select-cards.js")
+          files = []
+          for name in safe_sources:
+              path = pathlib.Path(name)
+              if path.is_file():
+                  content = path.read_text(errors="replace")
+                  if len(content) <= 10000:
+                      files.append({"path": name, "content": content})
+          payload = {"run_name": os.environ["RUN_NAME"], "run_url": os.environ["RUN_URL"],
+                     "failed_log": failed_log, "source_files": files}
+          req = urllib.request.Request(
+              "https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-ai-repair",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization": "Bearer " + oidc_token, "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=200) as response:
+              data = json.loads(response.read())
+          patch = str(data.get("patch", "")).strip()
+          if patch == "NO_SAFE_PATCH":
+              raise SystemExit("La IA no ha encontrado una segunda corrección segura.")
+          if not patch.startswith("--- a/") or "+++ b/" not in patch:
+              raise SystemExit("Segundo parche no válido.")
+          pathlib.Path("/tmp/repair-retry.patch").write_text(patch)
+          PY
+          git apply --check /tmp/repair-retry.patch
+          git apply /tmp/repair-retry.patch
+          git diff --check
+          python - <<'PY'
+          import pathlib, subprocess
+          changed = [p for p in subprocess.check_output(["git","diff","--name-only"],text=True).splitlines() if p]
+          safe_sources = {"ui-controls.js","ui-motion.js","select-cards.js"}
+          tests = [p for p in changed if p.startswith("tests/")]
+          if not tests or not any(p in safe_sources for p in changed):
+              raise SystemExit("El segundo parche debe conservar fuente y pruebas.")
+          for name in changed:
+              if name not in safe_sources and not name.startswith("tests/"):
+                  raise SystemExit("Ruta no permitida en segundo parche: "+name)
+              if name.startswith("tests/") and not pathlib.PurePosixPath(name).name.endswith((".test.js",".test.mjs",".test.ts")):
+                  raise SystemExit("Prueba fuera del patrón permitido: "+name)
+          deleted = subprocess.check_output(["git","diff","--diff-filter=D","--name-only","--","tests/"],text=True).splitlines()
+          if deleted:
+              raise SystemExit("No se permite eliminar pruebas: "+", ".join(deleted))
+          diff = subprocess.check_output(["git","diff","--unified=0"],text=True)
+          forbidden = ("assert","expect","test(","describe(","security","CodeQL","deno test","node --check")
+          for line in diff.splitlines():
+              if line.startswith("-") and not line.startswith("---") and any(x in line for x in forbidden):
+                  raise SystemExit("El segundo parche debilita un control.")
+          PY
+          while IFS= read -r file; do
+            case "$file" in
+              *.js|*.mjs) node --check "$file" ;;
+              *.ts) deno check "$file" ;;
+            esac
+          done < <(git diff --name-only)
+          mapfile -t changed_tests < <(git diff --name-only -- 'tests/*.test.js' 'tests/*.test.mjs' 'tests/*.test.ts' 'tests/**/*.test.js' 'tests/**/*.test.mjs' 'tests/**/*.test.ts')
           for file in "${changed_tests[@]}"; do
             case "$file" in
               *.test.js|*.test.mjs) node --test "$file" ;;
               *.test.ts) deno test "$file" ;;
             esac
           done
-
-      - name: Run repository security checks
-        if: steps.validate.outputs.changed == 'true'
-        run: |
           node scripts/security-audit.mjs
           node scripts/security-edge-config-audit.mjs
+          echo "Segundo intento corregido y validado."
 
       - name: Create isolated repair branch and pull request
-        if: steps.validate.outputs.changed == 'true'
+        if: steps.validate.outputs.changed == 'true' && ((steps.regression.outcome == 'success' && steps.security.outcome == 'success') || steps.retry.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ steps.source.outputs.run_id }}
