@@ -97,6 +97,22 @@ Deno.test("Edge Function: familia numerosa aplica 0,5 % AJD si cumple renta y re
   assertEqual(result.tax, 500, "tax");
 });
 
+Deno.test("Edge Function: VPO en TPO exige confirmar que la operación no está exenta", async () => {
+  await assertThrows(() => calc({
+    ...common, profile: "vpo", cylVpoCertificate: true,
+    cylVpoTpoNotExempt: false, cylBuyerAges: "40", cylBuyerFirstHome: "si",
+  }), "no se presumirá la sujeción");
+});
+
+Deno.test("Edge Function: VPO en TPO aplica 4 % tras confirmar no exención y requisitos", async () => {
+  const result = await calc({
+    ...common, profile: "vpo", cylVpoCertificate: true,
+    cylVpoTpoNotExempt: true, cylAllBuyersEligible: true,
+    cylBuyerAges: "40", cylBuyerFirstHome: "si",
+  });
+  assertEqual(result.rate, .04, "rate");
+});
+
 Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y certificado", async () => {
   const result = await calc({
     ...common, taxMode: "ajd", profile: "vpo", firstHome: true,
