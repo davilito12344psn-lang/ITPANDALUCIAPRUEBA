@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { normalizeIncidentRows } from "./incident-normalization.ts";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
@@ -182,7 +183,8 @@ Deno.serve(async (req:Request)=>{
         console.error("AUTONOMOUS GUARD GitHub Actions sync warning",ghError);
       }
       if(rows.length) {
-        const {error:upsertError}=await admin.from("autonomous_guard_incidents").upsert(rows,{onConflict:"source_ref",ignoreDuplicates:true});
+        const normalizedRows=normalizeIncidentRows(rows);
+        const {error:upsertError}=await admin.from("autonomous_guard_incidents").upsert(normalizedRows,{onConflict:"source_ref",ignoreDuplicates:true});
         if(upsertError) throw upsertError;
       }
     }
