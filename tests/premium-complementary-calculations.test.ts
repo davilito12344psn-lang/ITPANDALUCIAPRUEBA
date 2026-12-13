@@ -61,3 +61,37 @@ Deno.test("Modelo 349 detects monthly threshold crossing and no-activity cases",
 Deno.test("All complementary models reject unknown module keys", () => {
   assertThrows(() => calc("modelo999", {}));
 });
+
+import { progressive, workReduction } from "../supabase/functions/premium-irpf-calculate/calculations.ts";
+import { tariff as isdTariff } from "../supabase/functions/premium-isd-calculate/calculations.ts";
+
+Deno.test("IRPF progressive scale uses marginal bands and exact boundaries", () => {
+  const scale: [number, number][] = [[10000, 0.1], [20000, 0.2], [Infinity, 0.3]];
+  assertEquals(progressive(0, scale), 0);
+  assertEquals(progressive(10000, scale), 1000);
+  assertEquals(progressive(15000, scale), 2000);
+  assertEquals(progressive(20000, scale), 3000);
+  assertEquals(progressive(25000, scale), 4500);
+  assertThrows(() => progressive(-1, scale));
+  assertThrows(() => progressive(Number.NaN, scale));
+});
+
+Deno.test("IRPF work-income reduction respects statutory income boundaries", () => {
+  assertEquals(workReduction(14852), 7302);
+  assertEquals(workReduction(17673.52), 2364.34);
+  assertEquals(workReduction(19747.5), 0);
+  assertEquals(workReduction(20000), 0);
+  assertThrows(() => workReduction(-0.01));
+  assertThrows(() => workReduction(Number.POSITIVE_INFINITY));
+});
+
+Deno.test("Andalusian ISD tariff uses progressive brackets and exact boundaries", () => {
+  assertEquals(isdTariff(0), 0);
+  assertEquals(isdTariff(8000), 560);
+  assertEquals(isdTariff(15000), 1120);
+  assertEquals(isdTariff(30000), 2620);
+  assertEquals(isdTariff(50000), 5020);
+  assertEquals(isdTariff(50001), 5020.12);
+  assertThrows(() => isdTariff(-1));
+  assertThrows(() => isdTariff(Number.NaN));
+});
