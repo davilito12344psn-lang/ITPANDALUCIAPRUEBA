@@ -32,3 +32,13 @@ test("la ficha jurídica muestra metadatos de publicación, vigencia y transici�
   }
   assert.ok(script.includes("Abrir fuente oficial"));
 });
+
+test("el panel permite filtrar el ciclo de vida de las propuestas sin mezclarlo con incidencias", () => {
+  const block = html.match(/<select id="ag-proposal-status-filter">([\\s\\S]*?)<\\/select>/)?.[1] ?? "";
+  for (const status of ["pending_review", "approved", "implementing", "pr_open", "merged", "rejected", "failed", "withdrawn"]) {
+    assert.match(block, new RegExp('value="' + status + '"'));
+  }
+  assert.ok(script.includes("proposal.reviewed_at"));
+  assert.ok(script.includes("proposal.decision_note"));
+  assert.ok(script.includes("proposal.implementation_error"));
+});
