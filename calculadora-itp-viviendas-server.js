@@ -116,7 +116,7 @@ const initHousingPremium = () => {
       resultPanel.removeAttribute("hidden");
       resultPanel.style.display = "block";
       $("house-total").textContent = money(result.tax);
-      $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Territorio: " + ($("house-premium-region")?.selectedOptions?.[0]?.textContent || result.region) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " · Norma: " + (result.source || "Normativa territorial 2026") + " · " + (result.note || "");
+      $("house-detail").textContent = "Base introducida: " + money(result.base) + " · Territorio: " + ($("house-premium-region")?.selectedOptions?.[0]?.textContent || result.region) + " · Tipo aplicado: " + (result.rate * 100).toLocaleString("es-ES") + " % · " + result.reason + " · Norma: " + (result.source || "Normativa territorial 2026") + " · " + (result.note || "") + (result.incomeDeclarationYear ? " · Última declaración IRPF: ejercicio " + result.incomeDeclarationYear : "");
       const sourceLink = $("house-premium-source"); if (sourceLink && result.sourceUrl) sourceLink.href = result.sourceUrl;
     } catch (error) {
       resultPanel.hidden = false;
