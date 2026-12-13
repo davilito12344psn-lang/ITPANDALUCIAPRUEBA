@@ -374,6 +374,38 @@ Deno.test("Cataluña rural: el backend exige una única declaración de tramo de
   assert(conflict, "Las declaraciones de hijos de 3-10 y ausencia de hijos de 3-10 no pueden coexistir.");
 });
 
+Deno.test("Cataluña: la última declaración IRPF se determina por la campaña que podía presentarse antes del devengo", async () => {
+  const common = {
+    municipality: "Barcelona",
+    cataloniaRuralType: "",
+    age: 30,
+    cataloniaIncome: 0,
+    cataloniaAllBuyers: true,
+    cataloniaRight: "pleno",
+  };
+  const beforeCampaign = await calc(cataloniaHistoricalCase({
+    ...common,
+    date: "2026-04-07",
+  }));
+  assert(beforeCampaign.incomeDeclarationYear === 2024, "Antes del inicio de la campaña Renta 2025 debe utilizarse el ejercicio 2024.");
+  assert(beforeCampaign.note.includes("ejercicio 2024"), "El resultado debe mostrar el ejercicio IRPF aplicable.");
+  const afterCampaign = await calc(cataloniaHistoricalCase({
+    ...common,
+    date: "2026-04-09",
+  }));
+  assert(afterCampaign.incomeDeclarationYear === 2025, "Desde el día posterior al inicio de campaña debe utilizarse el ejercicio 2025.");
+  let ambiguous = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      ...common,
+      date: "2026-04-08",
+    }));
+  } catch (error) {
+    ambiguous = error instanceof Error && error.message.includes("coincide con el primer día de la campaña de Renta 2025");
+  }
+  assert(ambiguous, "El devengo el mismo día de inicio de campaña debe pasar a revisión documental por no conocerse el orden horario.");
+});
+
 Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años para hijos de 3 a 10 años", async () => {
   let blocked = false;
   try {
