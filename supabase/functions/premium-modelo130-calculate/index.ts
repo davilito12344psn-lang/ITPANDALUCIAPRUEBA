@@ -158,16 +158,16 @@ Deno.serve(async (req: Request) => {
       installment = gross * rate / 100;
     } else {
       gross = income;
-      const preNet = Math.max(0, gross - expenses - extra);
-      if (method === "simplified") {
+      const preNet = gross - expenses - extra;
+      if (method === "simplified" && preNet > 0) {
         const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
         const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
         const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
         difficult = Math.min(preNet * percentage, cap);
       }
-      net = Math.max(0, preNet - difficult);
+      net = preNet - difficult;
       rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
-      installment = net * rate / 100;
+      installment = Math.max(0, net) * rate / 100;
     }
 
     const palmaEligible = year === 2026 && quarter >= 3 && palma;
