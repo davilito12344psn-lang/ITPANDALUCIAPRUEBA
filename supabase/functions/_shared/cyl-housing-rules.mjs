@@ -51,14 +51,21 @@ const validDate = s => {
 
 export function expectedCylIncomeTaxYear(accrualDate) {
   if (!validDate(accrualDate)) return null;
-  // Article 28.2.c: use the last IRPF year whose filing deadline had ended
+  // Article 28.1.c: use the last IRPF year whose filing deadline had ended
   // on the acquisition date. For 2026, 2024 applies through 30 June;
   // 2025 applies from 1 July 2026.
   return accrualDate < "2026-07-01" ? 2024 : 2025;
 }
 
-function ruralEligible(rural) {
+function ruralEligible(rural, accrualDate) {
   if (!rural || rural.verified !== true || rural.source !== "official-catalog") return false;
+  if (!validDate(accrualDate) || !validDate(rural.validFrom) || !validDate(rural.validTo) ||
+      rural.validFrom > accrualDate || rural.validTo < accrualDate) return false;
+  if (typeof rural.catalogVersion !== "string" || !/^jcyl-2026-v[0-9]+$/.test(rural.catalogVersion)) return false;
+  if (typeof rural.catalogSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(rural.catalogSha256)) return false;
+  if (typeof rural.locationId !== "string" || !/^[A-Z0-9-]{3,32}$/i.test(rural.locationId) ||
+      !["municipality", "eatim"].includes(rural.locationType)) return false;
+  if (rural.sourceUrl !== "https://tributos.jcyl.es/web/es/beneficios-fiscales/vigente-desde-01012026.html") return false;
   const population = Number(rural.population);
   const distance = Number(rural.distanceKmToProvinceCapital);
   if (!Number.isInteger(population) || population < 0 || !Number.isFinite(distance) || distance < 0) return false;
@@ -130,7 +137,7 @@ export function calculateCylTpo2026(input) {
   if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
       incomeOk &&
-      ruralEligible(input.ruralLocation)) {
+      ruralEligible(input.ruralLocation, input.accrualDate)) {
     const tax = base * CYL_RULES_2026.tpoRuralYoung;
     return { status: "calculated", modality: "TPO", base, rate: CYL_RULES_2026.tpoRuralYoung,
       tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01",
