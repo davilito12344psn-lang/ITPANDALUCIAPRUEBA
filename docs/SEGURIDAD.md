@@ -1,6 +1,6 @@
 # Seguridad de ITPRF ANDALUCÍA
 
-**Última revisión técnica:** 11 de diciembre de 2026  
+**Última revisión técnica:** 13 de diciembre de 2026  
 **Repositorio:** `davilito12344psn-lang/ITPANDALUCIAPRUEBA`  
 **Backend:** Supabase
 
@@ -67,16 +67,16 @@ No revocar su ejecución de forma indiscriminada: forman parte de flujos de comp
 
 El asesor informa de tablas privadas sin políticas RLS y de algunas tablas públicas auxiliares. La ausencia de políticas es de denegación por defecto; además, las tablas privadas revisadas no conceden DML directo a roles cliente. Las tablas públicas auxiliares revisadas tampoco conceden DML directo a esos roles. Mantener esta situación como control deliberado y revisar cada concesión antes de crear políticas.
 
-### Función interna del monitor Modelo 303
+### Estado público agregado del monitor Modelo 303
 
-Se detectó que `private.modelo303_normative_status_data()` heredaba ejecución para `anon` y `authenticated`. Se revocó `EXECUTE` a ambos roles y a `PUBLIC`, y se verificó que los tres quedan sin permiso. La función mantiene `search_path` vacío. La migración está versionada en `supabase/migrations/20261211030000_restrict_private_modelo303_monitor_status_function.sql`.
+La función interna `private.modelo303_normative_status_data()` no concede `EXECUTE` a `anon`, `authenticated` ni `PUBLIC`; mantiene `search_path` vacío. El sitio consulta el resumen mediante `public.modelo303_normative_status()`, un wrapper `SECURITY DEFINER` con `search_path` vacío que solo devuelve fechas y contadores agregados del monitor, sin datos personales ni acceso directo a tablas privadas. La ejecución del wrapper se concede explícitamente a `anon` y `authenticated`, y se revoca a `PUBLIC`. Se verificó la llamada con el rol `anon` después de aplicar la migración `supabase/migrations/20261213053000_secure_public_modelo303_status_wrapper.sql`.
 
 ## 5. Pendientes que requieren acceso o decisión manual
 
 1. **Protección contra contraseñas filtradas:** Supabase Auth informa que Have I Been Pwned está desactivado. Habilitarlo desde la configuración Auth cuando el plan del proyecto lo permita.
 2. **Protección de `main`:** la integración no pudo leer ni modificar branch protection (403) y la API de rulesets devolvió una lista vacía. Configurar reglas en GitHub con checks obligatorios y bloqueo de force-push/borrado.
 3. **Cabeceras HTTP:** GitHub Pages limita la configuración de cabeceras como `frame-ancestors` y HSTS desde el propio repositorio. Para control completo, usar un proxy/CDN o alojamiento que permita cabeceras HTTP.
-4. **Revisión de funciones privilegiadas:** revisión funcional de las siete funciones anteriores antes de modificar su exposición.
+4. **Revisión de funciones privilegiadas:** revisión funcional de las seis funciones anteriores antes de modificar su exposición.
 5. **Recuperación y continuidad:** confirmar política de copias de seguridad, retención y procedimiento de restauración del proyecto/archivos.
 6. **Operación de seguridad:** revisar destinatarios, secretos y entrega real de alertas de incidentes y configurar un contacto de respuesta.
 
