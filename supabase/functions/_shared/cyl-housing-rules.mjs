@@ -143,7 +143,7 @@ export function calculateCylTpo2026(input) {
       reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, límite general de renta de 31.500 € o límite ampliado de familia numerosa del artículo 28.2.a, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
   }
 
-  if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) {
+  if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation, input.accrualDate)) {
     return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural: el municipio no está validado por el catálogo oficial vigente. Se requiere comprobación territorial.");
   }
 
@@ -193,11 +193,11 @@ export function calculateCylAjd2026(input) {
   const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
   if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.1.c).");
   const incomeOk = incomeProvided && input.incomeAfterMinimums <= incomeLimit(input);
-  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
+  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation, input.accrualDate)) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
-  if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
+  if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation, input.accrualDate)) return fail("RURAL_CATALOG_UNVERIFIED", "No se aplica el 0,01 % rural de AJD: el municipio no está validado por el catálogo oficial vigente.");
   const priorSaleOk = input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
   const eligible = incomeOk && input.residenceCommitment === true && firstHomeRuleSatisfied(input, buyers) && (
     input.familyNumerosa === true && input.familyTitleVerified === true && priorSaleOk ||
