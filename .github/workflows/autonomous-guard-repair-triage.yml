@@ -67,6 +67,11 @@ jobs:
               core.setFailed("La ejecución no pertenece a este repositorio.");
               return;
             }
+            if (run.event === "pull_request" && run.head_repository?.full_name &&
+                run.head_repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.info("Se omite el PR procedente de un fork para evitar incidencias creadas por código externo.");
+              return;
+            }
             if (run.conclusion !== "failure") {
               core.info("La ejecución " + runId + " no ha terminado en failure; no se abre incidencia.");
               return;
