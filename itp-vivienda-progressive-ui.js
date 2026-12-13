@@ -115,19 +115,43 @@
   function updateAndaluciaControls(region) {
     const isAndalucia=region==="andalucia";
     const profile=$("house-premium-profile")?.value||"none";
-    const storm=$("house-premium-andalucia-storm-replacement")?.checked===true;
+    const ownDisability=["disability33to65","disability65"].includes(profile);
+    const familyDisabilityEligible=ownDisability||profile==="familyDisability";
+    const familyDisability=$("house-premium-andalucia-family-disability");
+    const familyDisabilityProof=$("house-premium-andalucia-family-disability-proof");
+    const disabilityProof=$("house-premium-andalucia-disability-proof");
+    const stormInput=$("house-premium-andalucia-storm-replacement");
+    const storm= isAndalucia && stormInput?.checked===true;
     const eligible=["under35","domesticViolence","terrorism","disability33to65","disability65","familyDisability","family","rural"].includes(profile);
+    // Never retain hidden Andalusian declarations after changing profile or territory.
+    if(!isAndalucia || !familyDisabilityEligible) {
+      if(familyDisability) familyDisability.checked=false;
+      if(familyDisabilityProof) familyDisabilityProof.checked=false;
+    }
+    if(!isAndalucia || !ownDisability) {
+      if(disabilityProof) disabilityProof.checked=false;
+    }
+    if(!isAndalucia) {
+      for(const id of ["house-premium-andalucia-domestic-violence-proof","house-premium-andalucia-terrorism-proof","house-premium-andalucia-family-title","house-premium-andalucia-married-registered","house-premium-andalucia-reseller","house-premium-andalucia-dacion-option"]) {
+        const input=$(id); if(input) input.checked=false;
+      }
+      if(stormInput) stormInput.checked=false;
+      const annex=$("house-premium-andalucia-annex-count"); if(annex) annex.value="unknown";
+    }
+    if(isAndalucia && profile!=="domesticViolence") { const input=$("house-premium-andalucia-domestic-violence-proof"); if(input) input.checked=false; }
+    if(isAndalucia && profile!=="terrorism") { const input=$("house-premium-andalucia-terrorism-proof"); if(input) input.checked=false; }
+    if(isAndalucia && profile!=="family") { const input=$("house-premium-andalucia-family-title"); if(input) input.checked=false; }
     const set=(id,show)=>{const el=$(id);if(el)el.hidden=!show;};
     set("house-premium-andalucia-benefits",isAndalucia);
     set("house-premium-andalucia-specials",isAndalucia);
     set("house-premium-andalucia-rural-note",isAndalucia&&profile==="rural");
     set("house-premium-andalucia-family-title-wrap",isAndalucia&&profile==="family");
-    set("house-premium-andalucia-family-disability-wrap",isAndalucia&&(profile==="familyDisability"||["disability33to65","disability65"].includes(profile)));
-    set("house-premium-andalucia-disability-proof-wrap",isAndalucia&&["disability33to65","disability65"].includes(profile));
-    set("house-premium-andalucia-family-disability-proof-wrap",isAndalucia&&(profile==="familyDisability"||["disability33to65","disability65"].includes(profile))&&$("house-premium-andalucia-family-disability")?.checked===true);
+    set("house-premium-andalucia-family-disability-wrap",isAndalucia&&familyDisabilityEligible);
+    set("house-premium-andalucia-disability-proof-wrap",isAndalucia&&ownDisability);
+    set("house-premium-andalucia-family-disability-proof-wrap",isAndalucia&&familyDisabilityEligible&&familyDisability?.checked===true);
     set("house-premium-andalucia-domestic-violence-proof-wrap",isAndalucia&&profile==="domesticViolence");
     set("house-premium-andalucia-terrorism-proof-wrap",isAndalucia&&profile==="terrorism");
-    set("house-premium-andalucia-married-wrap",isAndalucia&&eligible&&Number($( "house-premium-eligible-share")?.value||100)<100);
+    set("house-premium-andalucia-married-wrap",isAndalucia&&eligible&&Number($("house-premium-eligible-share")?.value||100)<100);
     set("house-premium-andalucia-municipality-wrap",isAndalucia&&(profile==="rural"||storm));
     set("house-premium-andalucia-storm-note",isAndalucia&&storm);
     set("house-premium-andalucia-storm-wrap",isAndalucia);
