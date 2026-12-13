@@ -23,7 +23,7 @@
   const date=$("isd-date").value;
   const firstDelivery=$("isd-gift-first-delivery").value||date;
   const deedDate=$("isd-gift-deed-date").value;
-  const validIso=value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
+  const validIso=value=>/^\d{4}-\\d{2}-\\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value+"T00:00:00Z").toISOString().slice(0,10)===value;
   const oneMonthAfter=value=>{
    const [year,month,day]=value.split("-").map(Number);
    const target=new Date(Date.UTC(year,month-1,1));
