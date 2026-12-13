@@ -150,8 +150,8 @@ const accountHtml = read("cuenta.html");
 if (!accountHtml.includes("admin-mfa-setup.js") || !accountHtml.includes('id="admin-mfa-setup"')) fail("cuenta.html: administrator MFA setup interface missing");
 
 const smoke = read("scripts/security-runtime-smoke.mjs");
-for (const name of ["premium-access", "premium-itp-calculate", "premium-sociedades-calculate", "premium-modelo130-calculate", "premium-modelo303-calculate", "premium-itp-housing-calculate", "premium-modulos-calculate", "premium-irpf-calculate"]) {
-  if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for ${name}`);
+for (const name of ["premium-isd-calculate", "site-activity", "admin-moderation", "engine-registry", "owner-dashboard"]) {
+  if (!smoke.includes(name)) fail(`scripts/security-runtime-smoke.mjs: missing unauthenticated smoke test for staging function ${name}`);
 }
 
 
@@ -253,8 +253,18 @@ try {
 const isdPath = "supabase/functions/premium-isd-calculate/index.ts";
 try {
   const isd = read(isdPath);
-  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!=="aal2"', "function tariff(base:number)", "let lower=0,quota=0", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
-    if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
+  for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'currentLevel!==\"aal2\"', 'import { n, divRound, asEuros, tariff } from "./money.ts";', 'import { calculateEstateInventory, calculateInheritanceDistribution } from "./inheritance-rules.ts";', 'import { assessTransferHistory, type PriorTransfer } from "./transfer-history.ts";', 'import { calculateAccumulatedTax } from "./accumulation.ts";', "x.territoryReviewed!==true", "x.specialReductionsReviewed!==true", "x.historyReviewed!==true", "calculateEstateInventory(", "calculateInheritanceDistribution(", "assessTransferHistory(", "calculateAccumulatedTax(", "donationBonusEligible("]) {
+    if (!isd.includes(required)) fail(`${isdPath}: missing authorization or modular ISD calculation control ${required}`);
+  }
+  const money = read("supabase/functions/premium-isd-calculate/money.ts");
+  if (!money.includes("export function tariff(base:bigint)") || !money.includes("divRound")) fail("premium-isd-calculate/money.ts: missing integer-cent progressive tariff");
+  const donationRules = read("supabase/functions/premium-isd-calculate/donation-rules.ts");
+  for (const required of ["export function donationBonusEligible", "calculateDonationForHabitualHomePurchase", "calculateDonationOfHabitualHome", "calculateDonationForBusinessCreationExpansion", "calculateDonationOfIndividualBusiness", "calculateDonationOfEntityParticipation"]) {
+    if (!donationRules.includes(required)) fail(`premium-isd-calculate/donation-rules.ts: missing special donation rule ${required}`);
+  }
+  const inheritanceRules = read("supabase/functions/premium-isd-calculate/inheritance-rules.ts");
+  for (const required of ["export function calculateEstateInventory", "export function calculateInheritanceDistribution", "validateEstateBusinessRelief"]) {
+    if (!inheritanceRules.includes(required)) fail(`premium-isd-calculate/inheritance-rules.ts: missing inheritance control ${required}`);
   }
   const isdPage = read("sucesiones-donaciones.html");
   if (!isdPage.includes("isd-free-calc") || !isdPage.includes("isd-premium-calc") || !isdPage.includes("650") || !isdPage.includes("660") || !isdPage.includes("651")) fail("sucesiones-donaciones.html: missing model simulator choices");
