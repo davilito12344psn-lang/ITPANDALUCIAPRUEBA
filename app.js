@@ -785,6 +785,62 @@ async function renderOwnerCommandCenter(profile) {
     }
   };
 
+  let guardLoaded = false;
+  const loadGuard = async () => {
+    status("owner-guard-status", "Sincronizando incidencias y generando informes PDF privados…");
+    const incidentsTarget = document.getElementById("owner-guard-incidents");
+    const reportsTarget = document.getElementById("owner-guard-reports");
+    if (incidentsTarget) incidentsTarget.replaceChildren();
+    if (reportsTarget) reportsTarget.replaceChildren();
+    try {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error("La sesión ha caducado. Vuelve a iniciar sesión.");
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/autonomous-guard-admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + token },
+        body: JSON.stringify({ action: "sync" }),
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "No se pudo actualizar AUTONOMOUS GUARD.");
+      const incidents = data.incidents || [];
+      const reports = data.reports || [];
+      if (incidentsTarget) {
+        if (!incidents.length) incidentsTarget.textContent = "No hay incidencias importadas de las fuentes conectadas.";
+        incidents.forEach(row => {
+          const card = document.createElement("article"); card.className = "notice-item";
+          const title = document.createElement("h3"); title.textContent = (row.severity || "medium").toUpperCase() + " · " + (row.title || "Incidencia");
+          const detail = document.createElement("p"); detail.textContent = (row.summary || "Sin descripción") + " · Estado: " + (row.status || "detectado");
+          const meta = document.createElement("small"); meta.textContent = "Categoría: " + (row.category || "otra") + " · Servicio: " + (row.affected_service || "No indicado") + " · " + dateLabel(row.detected_at);
+          card.append(title, detail, meta); incidentsTarget.append(card);
+        });
+      }
+      if (reportsTarget) {
+        if (!reports.length) reportsTarget.textContent = "Todavía no hay informes PDF.";
+        reports.forEach(row => {
+          const card = document.createElement("article"); card.className = "notice-item";
+          const title = document.createElement("h3"); title.textContent = row.file_name || "Informe de incidencia";
+          const detail = document.createElement("p"); detail.textContent = "Informe PDF individual · Generado: " + dateLabel(row.generated_at);
+          card.append(title, detail);
+          if (row.signed_url) {
+            const link = document.createElement("a"); link.href = row.signed_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir / descargar PDF";
+            card.append(link);
+          } else {
+            const note = document.createElement("small"); note.textContent = "El archivo está archivado; no se pudo crear un enlace temporal ahora."; card.append(note);
+          }
+          reportsTarget.append(card);
+        });
+      }
+      status("owner-guard-status", incidents.length + " incidencias sincronizadas · " + reports.length + " informes PDF disponibles. Los informes se generan automáticamente al sincronizar.");
+      guardLoaded = true;
+    } catch (error) {
+      status("owner-guard-status", error.message || "No se pudo cargar AUTONOMOUS GUARD.");
+      if (incidentsTarget) incidentsTarget.textContent = "No se pudieron consultar las incidencias.";
+      if (reportsTarget) reportsTarget.textContent = "No se pudieron consultar los informes.";
+    }
+  };
+
   let roleAuditLoaded = false;
   const loadRoleAudit = async () => {
     status("owner-role-audit-status", "Consultando el registro privado de cambios de roles…");
@@ -840,6 +896,12 @@ async function renderOwnerCommandCenter(profile) {
   bindButton("owner-business-refresh", loadOverview);
   bindButton("owner-services-refresh", loadOverview);
   bindButton("owner-monitoring-refresh", loadMonitoring);
+  const guardDropdown = document.getElementById("owner-guard-dropdown");
+  if (guardDropdown && guardDropdown.dataset.bound !== "true") {
+    guardDropdown.dataset.bound = "true";
+    guardDropdown.addEventListener("toggle", () => { if (guardDropdown.open && !guardLoaded) void loadGuard(); });
+  }
+  bindButton("owner-guard-refresh", loadGuard);
   const globalStatus = (message) => { const el = document.getElementById("owner-command-global-status"); if (el) el.textContent = message; };
   const refreshAll = async () => {
     globalStatus("Consultando datos reales de Supabase, registros de actividad y monitores…");
