@@ -1,0 +1,116 @@
+name: Premium calculators - full regression
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'calculadora*.html'
+      - 'calculadora*.js'
+      - 'itp-vivienda-*.js'
+      - 'itp-vehiculos-premium-rules-2026.json'
+      - 'supabase/functions/premium-*/**'
+      - 'tests/**'
+      - '.github/workflows/premium-calculators-regression.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'calculadora*.html'
+      - 'calculadora*.js'
+      - 'itp-vivienda-*.js'
+      - 'itp-vehiculos-premium-rules-2026.json'
+      - 'supabase/functions/premium-*/**'
+      - 'tests/**'
+      - '.github/workflows/premium-calculators-regression.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: premium-calculators-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  housing-premium:
+    name: Premium ITP housing - regional and browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check housing JavaScript syntax
+        run: |
+          node --check itp-vivienda-territorios.js
+          node --check calculadora-itp-viviendas-server.js
+          node --check itp-vivienda-progressive-ui.js
+      - name: Type-check Premium housing calculation
+        run: deno check supabase/functions/premium-itp-housing-calculate/index.ts
+      - name: Run all housing regional regression tests
+        run: deno test --allow-read --allow-net supabase/functions/premium-itp-housing-calculate/tests/
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve the repository
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/itprf-http.log 2>&1 &
+          echo $! > /tmp/itprf-http.pid
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/calculadora-itp-viviendas.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/itprf-http.log
+          exit 1
+      - name: Test Andalucía Premium controls in Chromium
+        run: node tests/andalucia-premium-browser-smoke.mjs
+      - name: Test Asturias Premium controls in Chromium
+        run: node tests/asturias-browser-smoke.mjs
+
+  vehicles-premium:
+    name: Premium ITP vehicles - regional regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Premium vehicle client syntax
+        run: node --check calculadora-premium.js
+      - name: Type-check Premium vehicle calculation and official lookup
+        run: |
+          deno check supabase/functions/premium-itp-calculate/index.ts
+          deno check supabase/functions/premium-itp-vehicle-lookup/index.ts
+      - name: Run all Premium vehicle regional tests
+        run: deno test --allow-read supabase/functions/premium-itp-calculate/tests/regional-rules.test.ts
+
+  all-premium-edge-functions:
+    name: Type-check every Premium Edge Function
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check all Premium calculation endpoints
+        run: |
+          set -e
+          for file in supabase/functions/premium-*/index.ts; do
+            echo "Checking $file"
+            deno check "$file"
+          done
+
+  static-security:
+    name: Static Premium security checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run repository security audit
+        run: node scripts/security-audit.mjs
+      - name: Verify Edge Function JWT configuration
+        run: node scripts/security-edge-config-audit.mjs
