@@ -149,11 +149,11 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 ## 10. Implementación técnica en la rama de trabajo (sin despliegue)
 
 - `supabase/functions/_shared/cyl-housing-rules.mjs`: módulo puro de reglas TPO/AJD 2026, con condiciones de primera vivienda ajustadas al artículo 28 y cierre seguro del beneficio rural sin catálogo oficial.
-- `tests/cyl-housing-rules.test.mjs`: 58 pruebas Node de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares, fecha, renta y validación territorial.
+- `tests/cyl-housing-rules.test.mjs`: 63 pruebas Node de escala, tipos reducidos, VPO, familia numerosa, discapacidad, cotitulares, fecha, renta y validación territorial.
 - `scripts/build-cyl-rural-catalog-candidate.mjs`: generador de catálogo candidato a partir de `MUNICIPIOS.csv`, `PROVINCIAS.csv`, `ENTIDADES.csv` y `EATIMS.csv` del NGMEP 2026; agrega población EATIM mediante `CODINE`, calcula distancia geodésica entre centroides, marca todos los registros como no verificados y no los conecta al motor.
 - `tests/cyl-rural-catalog-builder.test.mjs`: 7 pruebas Node del generador, umbrales de población/distancia, EATIM con población agregada, mapeos incompletos y rechazo de capitales ausentes.
 - `tests/cyl-housing-edge.test.ts`: 38 pruebas Deno contra la función `calc` real de la Edge Function, para TPO, AJD, participación parcial, bloqueo rural, cotitulares, anejos, renuncia a IVA, renta no acreditada y validaciones de entrada.
-- `tests/cyl-housing-browser-smoke.mjs`: 58 aserciones Playwright para visibilidad condicional de campos, selector AJD, requisitos VPO/familia, venta previa, cambio de ejercicio IRPF, payload real del formulario e aislamiento de otras comunidades.
+- `tests/cyl-housing-browser-smoke.mjs`: 62 aserciones Playwright para visibilidad condicional de campos, selector AJD, requisitos VPO/familia, venta previa, cambio de ejercicio IRPF, payload real del formulario e aislamiento de otras comunidades.
 - `data/cyl-rural-source/README.md`: instrucciones de descarga, atribución IGN y vigencia temporal de población.
 - `supabase/functions/premium-itp-housing-calculate/index.ts`: importa y utiliza el módulo compartido situado dentro del bundle de Supabase como motor único de Castilla y León; valida participación adquirida, edades, anexos, fecha de venta previa, TPO, AJD, VPO y renuncia a la exención del IVA.
 - `calculadora-itp-viviendas.html` y `calculadora-itp-viviendas-server.js`: nuevos campos específicos para edades, porcentaje adquirido, tratamiento de anejos, VPO, venta previa y ejercicio IRPF ajustado a la fecha de devengo; el bloque y el selector AJD solo aparecen al elegir Castilla y León.
@@ -168,7 +168,7 @@ No basta un único campo agregado de “porcentaje elegible” si la ley exige r
 - [x] Formulario conectado: adquirentes/cotitulares, edades individuales, primera vivienda individual, renta y ejercicio IRPF, familia numerosa, discapacidad, VPO, vivienda anterior, compra parcial, anejos y selector TPO/AJD.
 - [x] Validación fail-closed del beneficio rural: no se concede por declaración del usuario ni por un nombre de municipio sin catálogo oficial verificado.
 - [x] Generador de candidatos territoriales que admite tablas oficiales de municipios/provincias y tablas auxiliares EATIM/entidades.
-- [x] CI confirmado: 58 pruebas Node del motor, 7 del generador territorial, 38 pruebas Deno contra la Edge Function y 58 aserciones Playwright. Las validaciones regionales automatizadas de Aragón, Asturias, Cataluña y Baleares también han pasado; CodeQL y la repetición final tras el último commit están pendientes de confirmación.
+- [x] CI confirmado: 63 pruebas Node del motor, 7 del generador territorial, 38 pruebas Deno contra la Edge Function y 62 aserciones Playwright. Las validaciones regionales automatizadas de Aragón, Asturias, Cataluña y Baleares también han pasado; CodeQL y la repetición final tras el último commit están pendientes de confirmación.
 - [x] Smoke test visual con cambio entre Castilla y León, Aragón y Andalucía; se comprueba que los controles específicos de Castilla y León no se filtran a las demás CCAA.
 - [ ] Catálogo oficial completo de municipios y entidades locales menores incorporado, contrastado y versionado. El generador está preparado; falta procesar los ficheros oficiales completos, la población aplicable a cada fecha de devengo y validar jurídicamente el método de distancia a capital provincial.
 - [ ] Pruebas de integración contra un proyecto Supabase de desarrollo real y revisión de seguridad.
