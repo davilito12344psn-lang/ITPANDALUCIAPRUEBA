@@ -490,7 +490,8 @@ Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categoría
   assert(engine.includes("const seen=new Set<string>();"), "El catálogo actual debe comprobar duplicados por municipio normalizado.");
   assert(engine.includes("if(!name||!category||seen.has(name))"), "Los registros incompletos o duplicados deben bloquear el beneficio.");
   assert(engine.includes('if(!category.includes("rural")&&!category.includes("règim especial")&&!category.includes("regim especial"))'), "Solo se admiten las categorías rural/MRAE y régimen especial; una categoría desconocida debe bloquearse.");
-  assert(engine.includes('if(row&&!classification.includes("rural")&&!classification.includes("règim especial")&&!classification.includes("regim especial"))'), "La categoría del municipio seleccionado debe validarse antes de asignar el 3 % o 4 %.");
+  assert(engine.includes('if(!classification.includes("rural")&&!classification.includes("règim especial")&&!classification.includes("regim especial"))'), "La categoría del municipio seleccionado debe validarse antes de asignar el 3 % o 4 %.");
+  assert(engine.includes('if(!row)throw new Error("Cataluña rural: el municipio no figura en el catálogo oficial vigente PRE/415/2026 ni en la lista especial PRE/3375/2026. No se aplica el tipo reducido sin registro oficial.")'), "La lista manual de PRE/3375 no puede sustituir la presencia del municipio en el catálogo oficial.");
 });
 
 Deno.test("Cataluña vigente: régimen especial PRE/3375 aplica 4 % y MRAE mantiene 3 %", async () => {
