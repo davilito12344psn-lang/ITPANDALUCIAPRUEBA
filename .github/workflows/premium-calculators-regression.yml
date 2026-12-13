@@ -101,6 +101,8 @@ jobs:
             echo "Checking $file"
             deno check "$file"
           done
+      - name: Test Modelo 130 retention exemption rules
+        run: deno test --allow-read supabase/functions/premium-modelo130-calculate/tests/
 
   static-security:
     name: Static Premium security checks
