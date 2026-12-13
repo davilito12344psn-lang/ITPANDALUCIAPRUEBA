@@ -13,13 +13,14 @@ try {
     window.SUPABASE_URL = "https://mlfdqdroqtzptfjbgbjt.supabase.co";
     window.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
   });
-  await page.route(/app\\.js/, route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await page.route(/app\.js/, route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const response = await page.goto("http://127.0.0.1:4173/calculadora-itp-viviendas.html", { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, "La página Premium de ITP vivienda debe cargar");
   await page.waitForSelector("#house-premium-region", { state: "attached" });
   await page.locator("#house-premium-panel").evaluate(el => { el.hidden = false; });
   await page.locator("#house-premium-toggle").click();
   assert.equal(await page.locator("#house-premium-content").evaluate(el => el.hidden), false);
+  await page.locator("#house-premium-benefits-step").evaluate(el => { el.open = true; });
 
   const region = page.locator("#house-premium-region");
   const profile = page.locator("#house-premium-profile");
