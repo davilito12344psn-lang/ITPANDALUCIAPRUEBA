@@ -127,7 +127,7 @@ export function calculateCylTpo2026(input) {
   const priorSaleOk = !priorHomeRuleApplies || input.priorHomeOwned !== true || input.priorHomeSoldWithinOneYear === true;
 
   // Rural super-reduced type is evaluated first and only with a trusted, server-resolved catalog result.
-  if (allBuyersUnder36(buyers) &&
+  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
       input.incomeAfterMinimums <= CYL_RULES_2026.ruralIncomeLimit &&
       ruralEligible(input.ruralLocation)) {
@@ -185,7 +185,7 @@ export function calculateCylAjd2026(input) {
   const expectedYear = expectedCylIncomeTaxYear(input.accrualDate);
   if (incomeProvided && input.incomeTaxYear !== expectedYear) return fail("INCOME_YEAR_MISMATCH", "Para el devengo " + input.accrualDate + " debe utilizarse la declaración del IRPF del ejercicio " + expectedYear + ", cuyo plazo reglamentario ya había concluido (art. 28.2.c).");
   const incomeOk = incomeProvided && input.incomeAfterMinimums <= incomeLimit(input);
-  if (allBuyersUnder36(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
+  if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) && incomeOk && input.residenceCommitment === true && input.totalPropertyValue < 150000 && ruralEligible(input.ruralLocation)) {
     const tax = input.base * .0001;
     return { status: "calculated", modality: "AJD", base: input.base, rate: .0001, tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01", reason: "Tipo AJD del 0,01 % en vivienda habitual rural, todos los adquirentes menores de 36 años y requisitos territoriales, de valor y renta (art. 26.3 en relación con arts. 7.1.c y 28)." };
   }
