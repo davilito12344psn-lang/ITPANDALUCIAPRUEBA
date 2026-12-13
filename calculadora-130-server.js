@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activity === "direct") fields.push("income130","expenses130","extra130");
     else fields.push("agriIncome130","agriWithheld130");
     if (year >= 2027 && checked("turnoverStartedPrev130")) fields.push("turnoverAnnualized130");
+    if (year >= 2027 && activity === "direct") fields.push("priorDifferential130","priorPaymentsTotal130");
     if (year >= 2027 && checked("autoSystem130")) fields.push("prevNetAuto130","avgRateAuto130");
     const invalid = fields.map($).find(input => !input || !input.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
@@ -66,8 +67,9 @@ document.addEventListener("DOMContentLoaded", () => {
         turnoverAnnualized: number("turnoverAnnualized130"), retentionRate: number("retentionRatePrev130"),
         home: number("home130"), previous: number("previous130"),
         professional: checked("professional130"), ceuta: checked("ceuta130"), palma: checked("palma130"),
-        priorPaymentsRefunded: checked("priorPaymentsRefunded130"),
-        priorDiffNegative: checked("priorDiffNegative130"), autoSystem: checked("autoSystem130"),
+        priorDifferential: number("priorDifferential130"),
+        priorPaymentsTotal: number("priorPaymentsTotal130"),
+        autoSystem: checked("autoSystem130"),
         prevNetAuto: number("prevNetAuto130"), avgRateAuto: number("avgRateAuto130"), ceutaAuto: checked("ceutaAuto130")
       };
       const response = await fetch(SUPABASE_URL + "/functions/v1/premium-modelo130-calculate", {
