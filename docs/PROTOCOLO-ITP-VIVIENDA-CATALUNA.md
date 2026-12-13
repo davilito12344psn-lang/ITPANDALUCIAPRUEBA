@@ -74,7 +74,7 @@ El formulario debe preguntar solo lo necesario según la ruta elegida:
 - Vivienda habitual; condición de joven y edad en devengo; renta IRPF relevante y mínimos; título de familia numerosa/monoparental; discapacidad y grado; acreditación de víctima; VPO.
 - Para gran tenedor: número, ubicación, uso y superficie de inmuebles, titularidad directa/indirecta y exclusiones.
 - Para edificio entero: número de viviendas, locales/otros usos, porcentajes de superficie y valores separados, número/identidad fiscal de compradores y posibles exclusiones.
-- Para rural: municipio y núcleo, clasificación oficial y fecha de vigencia; residencia, unidad familiar e hijos/escolarización cuando sea requisito.
+- Para rural: municipio y núcleo, clasificación oficial y fecha de vigencia; residencia, unidad familiar e hijos/escolarización cuando sea requisito. Si existe algún hijo de 3 a 10 años inclusive, preguntar y validar el compromiso de mantener la escolarización durante el periodo mínimo de tres años; no exigir esa continuidad a hijos de 11 a 16 años. Los menores de 3 años están exentos de escolarización.
 - Para rehabilitación: año de construcción, estado, obras previstas/ejecutadas, presupuesto, licencias, calendario y cumplimiento de plazos.
 
 Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CCAA. Los campos compartidos deben conservar el patrón de visibilidad estricta y los identificadores catalanes existentes `house-premium-catalonia-*`.
@@ -123,7 +123,7 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 - [x] Campos Premium catalanes preexistentes identificados para renta, familia numerosa/monoparental, compradores, violencia machista, gran tenedor, edificio entero y municipios rurales.
 - [x] Integrar en servidor las reglas TUJ/TUF/TMP/TUM/TVV/THP con límites de renta, edad, títulos, acreditación de discapacidad/VPO y compromiso de vivienda habitual; distinguir derechos adquiridos y excluir nuda propiedad en los tipos reducidos que no la admiten.
 - [ ] Completar la carga/validación documental real y la determinación automática de la última declaración IRPF que podía presentarse antes del devengo. El cálculo TEH por comprador ya se ha habilitado en modo individual; falta probar la concurrencia de varios adquirentes con perfiles diferentes y revisar el reparto cuando haya vivienda habitual dentro del edificio.
-- [~] Incorporados al formulario y al servidor los cuatro regímenes rurales TMR/TEA/TRR/TRA, con controles de vigencia 20.08.2025–16.07.2029, renta familiar, unidad familiar con hijos de hasta 16 años y escolarización (exención hasta 3 años), vivienda construida antes de 01.01.1970, obras cualificadas superiores al 25 % del valor sin suelo, plazo de obras de dos años, ocupación en 12 meses y residencia de tres años. El cálculo sigue bloqueado hasta integrar y probar el catálogo municipal completo y los núcleos parciales de PRE/415/2026 y PRE/3375/2026.
+- [~] Incorporados al formulario y al servidor los cuatro regímenes rurales TMR/TEA/TRR/TRA, con controles de vigencia 20.08.2025–16.07.2029, renta familiar, unidad familiar con hijos de hasta 16 años y escolarización (exención para menores de 3 años; primer periodo escolar posterior al devengo; continuidad durante tres años para hijos de 3 a 10 años inclusive, conforme a Resolución 4/2026), vivienda construida antes del 01.01.1970, obras cualificadas superiores al 25 % del valor sin suelo, plazo de obras de dos años, ocupación en 12 meses y residencia de tres años. Catálogo oficial y pruebas automatizadas integrados; pendiente completar pruebas de perfiles y revisión manual.
 - [x] Implementar TGT para devengos desde 14.07.2026 con tres métricas declaradas (número de viviendas urbanas residenciales de plena titularidad, superficie ponderada y viviendas en municipios tensionados) y ponderación de participación adquirida.
 - [x] Implementar TEH para un único adquirente del 100 % del edificio, con desglose de valor residencial y otros usos; el 20 % se limita a la parte residencial y los otros usos aplican escala general.
 - [x] Añadir confirmación explícita de exclusiones TGT/TEH (promotor social, entidad no lucrativa de vivienda vulnerable y destino a sede/centro de trabajo); no se aplica el tipo especial cuando se declara una exclusión.
@@ -186,3 +186,15 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - El workflow de Cataluña ya autoriza únicamente el acceso de red al dominio oficial `analisi.transparenciacatalunya.cat` para estas pruebas.
 - Resultado de GitHub Actions: ejecución `48732191220`, validación del catálogo en vivo, `deno check` y pruebas de regresión completadas con `success`.
 - El motor de producción permanece en Supabase versión 245 (ACTIVE, JWT obligatorio). Las pruebas E2E confirman que el catálogo vigente no confunde el régimen especial PRE/3375 con la categoría MRAE.
+
+
+### Continuidad escolar conforme a Resolución 4/2026 (13.12.2026)
+
+- Contraste directo de la Resolución 4/2026 de la Direcció General de Tributs i Joc, publicada por la ATC en Connect@ 92.
+- La resolución aclara que la escolarización debe producirse en el municipio rural o en el centro de otro municipio al que esté adscrito el centro rural cuando no sea posible escolarizar en el municipio de residencia (inexistencia de centro o falta de plazas).
+- Para un hijo de hasta 16 años, el requisito puede cumplirse en el primer periodo de actividad escolar que comience después del devengo; también vale si se escolariza antes de ese periodo.
+- Los menores de 3 años no están sujetos al requisito de escolarización.
+- Si el hijo tiene 10 años o menos en el devengo, la escolarización debe mantenerse durante los tres años mínimos de permanencia de la vivienda habitual. Para hijos de 11 a 16 años no se impone automáticamente esa continuidad de tres años.
+- Cambios implementados: dos declaraciones adicionales en el formulario Premium para identificar hijos escolarizables de 3 a 10 años y confirmar continuidad escolar durante tres años; serialización al backend; validación obligatoria en servidor; prueba de regresión para rechazo, cumplimiento y supuestos de hijos mayores.
+- Fuente primaria: Resolució 4/2026, especialmente páginas 3 a 6; ATC Connect@ núm. 92, actualización 28.09.2026.
+- Pendiente ejecutar CI tras estos commits y desplegar la Edge Function de producción con el nuevo contrato de entrada.
