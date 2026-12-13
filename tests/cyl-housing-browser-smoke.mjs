@@ -94,11 +94,22 @@ try {
   assert.equal(await page.locator("#house-premium-cyl-vpo-not-exempt-wrap").evaluate(el => el.hidden), true,
     "La casilla VPO no exenta no debe aparecer para familia numerosa");
 
+  await taxMode.selectOption("tpo");
   await profile.selectOption("vpo");
+  assert.equal(await page.locator("#house-premium-cyl-vpo-tpo-not-exempt-wrap").evaluate(el => el.hidden), false,
+    "La confirmación de no exención TPO debe mostrarse para VPO en modalidad TPO");
+  assert.equal(await page.locator("#house-premium-cyl-vpo-not-exempt-wrap").evaluate(el => el.hidden), true,
+    "La confirmación VPO AJD debe ocultarse en modalidad TPO");
+
+  await taxMode.selectOption("ajd");
+  assert.equal(await page.locator("#house-premium-cyl-vpo-tpo-not-exempt-wrap").evaluate(el => el.hidden), true,
+    "La confirmación VPO TPO debe ocultarse en modalidad AJD");
   assert.equal(await page.locator("#house-premium-cyl-vpo-certificate-wrap").evaluate(el => el.hidden), false);
   assert.equal(await page.locator("#house-premium-cyl-family-title-wrap").evaluate(el => el.hidden), true);
   assert.equal(await page.locator("#house-premium-cyl-vpo-not-exempt-wrap").evaluate(el => el.hidden), false,
-    "La confirmación VPO no exenta debe mostrarse solo en perfil VPO y AJD");
+    "La confirmación VPO no exenta debe mostrarse en perfil VPO y AJD");
+  assert.equal(await page.locator("#house-premium-cyl-vpo-exempt-proof-wrap").evaluate(el => el.hidden), false,
+    "La acreditación de exención AJD debe mostrarse en perfil VPO y AJD");
   assert.equal(await page.locator("#house-premium-cyl-buyer-first-home-wrap").evaluate(el => el.hidden), false,
     "VPO debe mostrar la primera vivienda individual por comprador");
 
