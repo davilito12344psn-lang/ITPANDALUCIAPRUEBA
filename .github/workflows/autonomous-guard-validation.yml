@@ -45,14 +45,7 @@ jobs:
           deno-version: v2.x
       - name: Validate autonomous workflow YAML
         run: |
-          ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }' \
-            .github/workflows/autonomous-ai-repair.yml \
-            .github/workflows/autonomous-guard-auto-merge.yml \
-            .github/workflows/autonomous-guard-post-deploy.yml \
-            .github/workflows/autonomous-guard-repair-triage.yml \
-            .github/workflows/autonomous-guard-validation.yml \
-            .github/workflows/autonomous-guard-approved-proposals.yml \\
-            .github/workflows/autonomous-guard-approved-proposal-merge.yml
+          ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }'
 
       - name: Check JavaScript syntax
         run: node --check app.js
