@@ -27,6 +27,12 @@ El documento técnico del NGMEP 2026 indica que las poblaciones incluidas son la
 
 El Real Decreto 1089/2026 declara las cifras a 1-1-2026 con efectos desde 31-12-2026. El generador actual NO construye todavía esa segunda versión; no debe extrapolarse la población de 2025 a devengos desde 31-12-2026.
 
+## Contrato de catálogo requerido por el motor
+
+El motor solo acepta una localidad rural cuando el registro resuelto por servidor incluye todos estos datos: `eligible: true` (resultado de aplicar la lista oficial de exclusiones), `locationId`, `locationType` (`municipality` o `eatim`), `catalogVersion` (`jcyl-2026-v1`), `validFrom`, `validTo`, `catalogSha256` de 64 caracteres hexadecimales y `sourceUrl` igual a la página oficial 2026. Para la versión 2026, la vigencia configurada es 01/01/2026–30/12/2026. Los registros sin cualquiera de estos campos, caducados o procedentes del generador candidato son rechazados.
+
+La decisión de elegibilidad no se recalcula con distancias Haversine ni centroides en tiempo de cálculo: debe proceder de la relación oficial anual de exclusiones ya verificada. El generador candidato nunca produce `verified: true` ni `eligible: true`.
+
 ## Limitaciones deliberadas
 
 - El resultado del generador es una lista de **candidatos**, no un catálogo jurídicamente validado.
