@@ -18,6 +18,10 @@ on:
       - "Aragón housing validation"
       - "Castilla-La Mancha housing validation"
       - "Security alert email"
+      - "Cantabria ISD - pruebas de regresión"
+      - "Deploy website to GitHub Pages"
+      - "pages build and deployment"
+      - "AUTONOMOUS GUARD automation validation"
     types: [completed]
   workflow_dispatch:
     inputs:
