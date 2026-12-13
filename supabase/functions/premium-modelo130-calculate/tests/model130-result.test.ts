@@ -18,11 +18,13 @@ Deno.test("Modelo 130: prior negative results apply only against a positive curr
     installment: 50,
     withholding: 100,
     priorPayments: 0,
-    lowIncomeReduction: 0,
+    lowIncomeReduction: 75,
     previousNegative: 80,
   });
-  if (negativeCurrent.amount !== -50 || negativeCurrent.previousApplied !== 0 || negativeCurrent.previousRemaining !== 80) {
-    throw new Error("A negative current result must not consume the prior negative balance.");
+  if (negativeCurrent.rawBox12 !== -50 || negativeCurrent.box12 !== 0 ||
+      negativeCurrent.box14 !== -75 || negativeCurrent.amount !== -75 ||
+      negativeCurrent.previousApplied !== 0 || negativeCurrent.previousRemaining !== 80) {
+    throw new Error("A negative box 12 must be recorded as zero; the low-income reduction remains separate and cannot consume prior negative results.");
   }
   const capped = calculateModel130Result({
     installment: 100,
@@ -65,5 +67,18 @@ Deno.test("Modelo 130: monetary boxes are rounded to cents at each stage", () =>
 Deno.test("Modelo 130: negative monetary values round symmetrically to cents", () => {
   if (roundModel130Money(-10.005) !== -10.01) {
     throw new Error("Negative amounts must round symmetrically to two decimal places.");
+  }
+});
+
+Deno.test("Modelo 130: negative casilla 12 is recorded as zero before the low-income reduction", () => {
+  const result = calculateModel130Result({
+    installment: 0,
+    withholding: 100,
+    priorPayments: 0,
+    lowIncomeReduction: 0,
+    previousNegative: 0,
+  });
+  if (result.rawBox12 !== -100 || result.box12 !== 0 || result.amount !== 0) {
+    throw new Error("Casilla 12 cannot be negative; the official form requires zero.");
   }
 });
