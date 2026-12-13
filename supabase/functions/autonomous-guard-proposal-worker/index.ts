@@ -1,0 +1,55 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+
+const REPOSITORY="davilito12344psn-lang/ITPANDALUCIAPRUEBA";
+const WORKFLOW_REF=REPOSITORY+"/.github/workflows/autonomous-guard-approved-proposals.yml@refs/heads/main";
+const AUDIENCE="itprf-autonomous-guard";
+const SUPABASE_URL=Deno.env.get("SUPABASE_URL")??"";
+const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+
+function json(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
+function decode(value:string){const padded=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);return Uint8Array.from(atob(padded),c=>c.charCodeAt(0));}
+function decodePart<T>(value:string):T{return JSON.parse(new TextDecoder().decode(decode(value))) as T;}
+async function verify(token:string){
+ const parts=token.split(".");if(parts.length!==3)throw new Error("malformed");
+ const header=decodePart<{kid?:string;alg?:string}>(parts[0]);const claims=decodePart<Record<string,unknown>>(parts[1]);
+ if(header.alg!=="RS256"||!header.kid)throw new Error("algorithm");
+ const response=await fetch("https://token.actions.githubusercontent.com/.well-known/jwks",{signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw new Error("jwks");
+ const jwks=await response.json();const jwk=(jwks.keys??[]).find((key:Record<string,unknown>)=>key.kid===header.kid);if(!jwk)throw new Error("kid");
+ const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+ const signature=decode(parts[2]);const sig=signature.buffer.slice(signature.byteOffset,signature.byteOffset+signature.byteLength) as ArrayBuffer;
+ const signed=new TextEncoder().encode(parts[0]+"."+parts[1]);const data=signed.buffer.slice(signed.byteOffset,signed.byteOffset+signed.byteLength) as ArrayBuffer;
+ if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,sig,data))throw new Error("signature");
+ const now=Math.floor(Date.now()/1000);const aud=claims.aud;const audience=aud===AUDIENCE||(Array.isArray(aud)&&aud.includes(AUDIENCE));
+ if(claims.iss!=="https://token.actions.githubusercontent.com"||!audience||typeof claims.exp!=="number"||claims.exp<now||(typeof claims.nbf==="number"&&claims.nbf>now+30)||claims.repository!==REPOSITORY||claims.ref!=="refs/heads/main"||claims.workflow_ref!==WORKFLOW_REF||!["schedule","workflow_dispatch"].includes(String(claims.event_name)))throw new Error("claims");
+ return claims;
+}
+Deno.serve(async(req:Request)=>{
+ if(req.method!=="POST")return json({error:"Method not allowed"},405);
+ const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer ")||auth.length>12000)return json({error:"GitHub OIDC required"},401);
+ try{await verify(auth.slice(7));}catch{return json({error:"GitHub workflow identity rejected"},403);}
+ if(!SUPABASE_URL||!SERVICE_KEY)return json({error:"Worker is not configured"},503);
+ let body:any;try{const raw=await req.text();if(raw.length>4000)return json({error:"Request too large"},413);body=JSON.parse(raw);}catch{return json({error:"Invalid JSON"},400);}
+ const admin=createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{
+  if(body.action==="claim"){
+   const {data,error}=await admin.rpc("claim_autonomous_guard_proposal");if(error)throw error;
+   return json({success:true,proposal:data??null});
+  }
+  if(body.action==="finish"){
+   const id=String(body.proposal_id??"");const result=String(body.result??"");
+   if(!/^[0-9a-f-]{36}$/i.test(id)||!["pr_open","failed"].includes(result))return json({error:"Invalid completion payload"},400);
+   const patch:any={status:result,updated_at:new Date().toISOString()};
+   if(result==="pr_open"){
+    const url=String(body.github_pr_url??"");const number=Number(body.github_pr_number);
+    if(!/^https:\/\/github\.com\/davilito12344psn-lang\/ITPANDALUCIAPRUEBA\/pull\/\d+$/.test(url)||!Number.isInteger(number)||number<1)return json({error:"Invalid pull request reference"},400);
+    patch.github_pr_url=url;patch.github_pr_number=number;patch.implementation_error=null;
+   }else patch.implementation_error=String(body.error??"Implementation failed").slice(0,4000);
+   const {data,error}=await admin.from("autonomous_guard_proposals").update(patch).eq("id",id).eq("status","implementing").select("id,status,github_pr_url,implementation_error").maybeSingle();
+   if(error)throw error;if(!data)return json({error:"Proposal is not in implementing state"},409);
+   return json({success:true,proposal:data});
+  }
+  return json({error:"Unknown worker action"},400);
+ }catch(error){console.error("AUTONOMOUS GUARD proposal worker error",error);return json({error:"Proposal worker operation failed"},500);}
+});
