@@ -57,15 +57,21 @@ Deno.test("IRPF calculator refuses unsupported tax cases instead of silently app
   ]) assertStringIncludes(source, phrase);
 });
 
-Deno.test("ISD calculator rejects special cases outside its declared calculation scope", async () => {
+Deno.test("ISD calculator enforces territory, prior-transfer, special-reduction and module-entitlement checks", async () => {
   const source = await sourceFor("premium-isd-calculate");
   for (const phrase of [
     '["I","II","III","IV"]',
-    "previous>0",
-    "disability",
-    "share>100",
-    "formalized",
-    "fundsOk",
+    "territoryReviewed!==true",
+    "specialReductionsReviewed!==true",
+    "historyReviewed!==true",
+    "assessTransferHistory",
+    "calculateAccumulatedTax",
+    "calculateStandardConsolidation",
+    "transferHistory",
+    "disabilityGrade",
+    "businessRelief",
+    "MODULE_ACCESS_REQUIRED",
+    'p_module_key:"isd_650_651"',
   ]) assertStringIncludes(source, phrase);
 });
 
@@ -101,4 +107,34 @@ Deno.test("Quarterly VAT and modules endpoints expose explicit input validation"
   const modulos = await sourceFor("premium-modulos-calculate");
   assertStringIncludes(modulos, "Number.isFinite");
   assertStringIncludes(modulos, "Number.isInteger");
+});
+
+Deno.test("ISD Premium UI submits the modular donation contract and fails closed for unsupported inheritance", async () => {
+  const ui = await Deno.readTextFile("sucesiones-donaciones.js");
+  const html = await Deno.readTextFile("sucesiones-donaciones.html");
+  for (const phrase of [
+    'operation!=="donation"',
+    'previous-donations',
+    'territoryReviewed:true',
+    'specialReductionsReviewed:true',
+    'historyReviewed:true',
+    'currentDonorReference:"current-donor"',
+    'currentRecipientReference:"current-recipient"',
+    'transferHistory:[]',
+    'giftArt12',
+    'giftDeferredInstallments',
+    'giftFirstDeliveryDate',
+    'giftDeedDate',
+    'giftDeedTimely:deedTimely',
+  ]) assertStringIncludes(ui, phrase);
+  for (const id of [
+    "isd-territory-reviewed",
+    "isd-special-reductions-reviewed",
+    "isd-history-reviewed",
+    "isd-gift-art12",
+    "isd-gift-deferred",
+    "isd-gift-deed-all-installments",
+    "isd-gift-first-delivery",
+    "isd-gift-deed-date",
+  ]) assertStringIncludes(html, id);
 });

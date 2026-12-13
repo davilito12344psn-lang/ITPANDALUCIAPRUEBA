@@ -1,0 +1,42 @@
+name: ISD modular engine tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-isd-calculate/**'
+      - '.github/workflows/isd-modular-tests.yml'
+      - 'sucesiones-donaciones.js'
+      - 'sucesiones-donaciones.html'
+      - 'tests/premium-edge-contracts.test.ts'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/premium-isd-calculate/**'
+      - '.github/workflows/isd-modular-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isd-modular-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  isd:
+    name: ISD modular type-check and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Premium ISD Edge Function
+        run: deno check supabase/functions/premium-isd-calculate/index.ts
+      - name: Check ISD page JavaScript syntax
+        run: node --check sucesiones-donaciones.js
+      - name: Run ISD frontend-to-edge contract tests
+        run: deno test --allow-read tests/premium-edge-contracts.test.ts
+      - name: Run modular ISD unit tests
+        run: deno test --allow-read supabase/functions/premium-isd-calculate/*_test.ts
