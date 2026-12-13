@@ -73,6 +73,7 @@ Deno.serve(async(req:Request)=>{
    return json({success:true,authorized:true,proposal_id:id,github_pr_number:number,head_sha:headSha});
   }
   if(body.action==="claim"){
+   if(workflowIdentity.workflow!==CLAIM_WORKFLOW_REF)return json({error:"Claim is restricted to the approved-proposal queue workflow"},403);
    const {data:openRows,error:openError}=await admin.from("autonomous_guard_proposals").select("id,github_pr_number").eq("status","pr_open").not("github_pr_number","is",null).limit(50);
    if(openError)throw openError;
    for(const row of openRows??[]){
@@ -91,6 +92,7 @@ Deno.serve(async(req:Request)=>{
    return json({success:true,proposal:data??null});
   }
   if(body.action==="finish"){
+   if(workflowIdentity.workflow!==CLAIM_WORKFLOW_REF)return json({error:"Completion is restricted to the approved-proposal queue workflow"},403);
    const id=String(body.proposal_id??"");const result=String(body.result??"");
    if(!/^[0-9a-f-]{36}$/i.test(id)||!["pr_open","failed"].includes(result))return json({error:"Invalid completion payload"},400);
    const patch:any={status:result,updated_at:new Date().toISOString()};
