@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
       total.textContent = money(data.amount);
       const rows = [
         [$("type130").value === "direct" ? "Ingresos acumulados" : "Ingresos del trimestre", data.gross],
-        ["Rendimiento / base calculada", data.net],
+        [$("type130").value === "direct" ? "Rendimiento neto acumulado" : "Volumen de ingresos del trimestre", data.net],
         ["Porcentaje aplicado", Number(data.rate).toLocaleString("es-ES") + " %"],
         ["Gastos de difícil justificación estimados", data.difficult],
         ["Pago fraccionado tras ajustes territoriales", data.installment],
