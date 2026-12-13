@@ -71,41 +71,22 @@ async function sha256(bytes: Uint8Array) {
   const digest = await crypto.subtle.digest("SHA-256",buffer);
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
-function redactLogExcerpt(value: string) {
-  return value
-    .replace(/(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})/g,"[REDACTED_TOKEN]")
-    .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{12,}/gi,"$1[REDACTED]")
-    .replace(/([?&](?:token|key|secret|code|access_token)=)[^&\s]+/gi,"$1[REDACTED]")
-    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,"[REDACTED_EMAIL]")
-    .slice(-1800);
-}
 async function diagnoseGithubRun(runId: number) {
   try {
     const headers = {"Accept":"application/vnd.github+json","User-Agent":"ITPRF-AUTONOMOUS-GUARD"};
     const jobsResponse = await fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/"+runId+"/jobs?per_page=50",{headers});
     if (!jobsResponse.ok) return {available:false,reason:"No se pudieron consultar los trabajos del workflow."};
     const jobsData = await jobsResponse.json();
-    const failedJobs = (jobsData.jobs ?? []).filter((job:any)=>job.conclusion==="failure").slice(0,2);
-    const diagnostics:any[] = [];
-    for (const job of failedJobs) {
-      let excerpt = "";
-      try {
-        const logResponse = await fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/jobs/"+job.id+"/logs",{headers});
-        if (logResponse.ok) {
-          const raw = await logResponse.text();
-          const lines = raw.split(/\r?\n/).filter((line:string)=>/error|failed|failure|exception|assert|denied|timeout|not found/i.test(line));
-          excerpt = redactLogExcerpt(lines.slice(-12).join("\n"));
-        }
-      } catch { /* Logs are optional; retain job/step metadata. */ }
-      diagnostics.push({
+    const failedJobs = (jobsData.jobs ?? []).filter((job:any)=>job.conclusion==="failure").slice(0,3);
+    return {
+      available:true,
+      failed_jobs:failedJobs.map((job:any)=>({
         job:clean(job.name,180),
-        failed_steps:(job.steps ?? []).filter((step:any)=>step.conclusion==="failure").map((step:any)=>clean(step.name,160)).slice(0,8),
-        log_excerpt:excerpt
-      });
-    }
-    return {available:true,failed_jobs:diagnostics};
+        failed_steps:(job.steps ?? []).filter((step:any)=>step.conclusion==="failure").map((step:any)=>clean(step.name,160)).slice(0,8)
+      }))
+    };
   } catch {
-    return {available:false,reason:"El análisis automático de registros no está disponible en esta ejecución."};
+    return {available:false,reason:"El análisis automático de trabajos no está disponible en esta ejecución."};
   }
 }
 async function ensurePdf(admin: any, incident: Record<string, any>, includeSignedUrl = true) {
