@@ -6,18 +6,21 @@ export interface Model130ResultInput {
   previousNegative: number;
 }
 
+const money = (value: number): number =>
+  Math.round((value + Number.EPSILON) * 100) / 100;
+
 export function calculateModel130Result(input: Model130ResultInput) {
-  const box12 = input.installment - input.priorPayments - input.withholding;
-  const box14 = box12 - input.lowIncomeReduction;
+  const box12 = money(money(input.installment) - input.priorPayments - input.withholding);
+  const box14 = money(box12 - input.lowIncomeReduction);
   const previousApplied = box14 > 0
-    ? Math.min(input.previousNegative, box14)
+    ? money(Math.min(input.previousNegative, box14))
     : 0;
-  const previousRemaining = Math.max(0, input.previousNegative - previousApplied);
+  const previousRemaining = money(Math.max(0, input.previousNegative - previousApplied));
   return {
     box12,
     box14,
     previousApplied,
     previousRemaining,
-    amount: box14 - previousApplied,
+    amount: money(box14 - previousApplied),
   };
 }
