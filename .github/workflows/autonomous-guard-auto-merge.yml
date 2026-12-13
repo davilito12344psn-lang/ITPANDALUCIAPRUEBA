@@ -31,8 +31,12 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const run = context.payload.workflow_run;
-            if (run.event !== "pull_request" || run.head_repository?.full_name?.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
-              core.info("No es una ejecución de PR interna; se omite.");
+            if (run.event !== "pull_request") {
+              core.info("No es una ejecución de PR; se omite.");
+              return;
+            }
+            if (run.head_repository?.full_name && run.head_repository.full_name.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.info("El PR procede de un fork; se omite.");
               return;
             }
             const branch = run.head_branch || "";
