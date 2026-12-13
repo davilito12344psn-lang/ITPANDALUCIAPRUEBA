@@ -71,6 +71,8 @@ jobs:
         run: node tests/andalucia-premium-browser-smoke.mjs
       - name: Test Asturias Premium controls in Chromium
         run: node tests/asturias-browser-smoke.mjs
+      - name: Test Modelo 130 safe form in Chromium
+        run: node tests/modelo130-browser-smoke.mjs
 
   vehicles-premium:
     name: Premium ITP vehicles - regional regression
@@ -104,6 +106,10 @@ jobs:
             echo "Checking $file"
             deno check "$file"
           done
+      - name: Test Modelo 130 retention exemption rules
+        run: deno test --allow-read supabase/functions/premium-modelo130-calculate/tests/
+      - name: Check Modelo 130 browser client syntax
+        run: node --check calculadora-130-server.js
 
   static-security:
     name: Static Premium security checks

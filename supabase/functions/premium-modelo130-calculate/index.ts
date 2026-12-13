@@ -1,4 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { qualifiesForRetentionExemption } from "./retention-exemption.ts";
+import { calculateModel130Result, roundModel130Money } from "./model130-result.ts";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -90,8 +92,9 @@ Deno.serve(async (req: Request) => {
     const quarter = n(x.quarter, "trimestre", 1, 4);
     if (!Number.isInteger(year) || !Number.isInteger(quarter)) throw new Error("Ejercicio o trimestre no válido.");
     const activity = String(x.activity);
+    if (flag(x.multipleActivities)) throw new Error("Este simulador no consolida varias actividades económicas en un mismo Modelo 130. No utilices el resultado para presentar si desarrollas más de una actividad.");
     const method = String(x.method);
-    if (!["direct", "agri"].includes(activity)) throw new Error("Tipo de actividad no válido.");
+    if (!["direct", "agri", "fishery"].includes(activity)) throw new Error("Tipo de actividad no válido.");
     if (!["simplified", "normal"].includes(method)) throw new Error("Modalidad de estimación no válida.");
 
     const income = n(x.income, "ingresos");
@@ -110,6 +113,7 @@ Deno.serve(async (req: Request) => {
     const turnoverForThreshold = turnoverStartedPrev ? turnoverAnnualized : turnover;
     const retentionRate = n(x.retentionRate, "porcentaje de retenciones", 0, 100);
     const home = n(x.home, "minoración por vivienda");
+    if (home > 0) throw new Error("La minoración por vivienda habitual no se aplica automáticamente: exige verificar el régimen transitorio, financiación, previsión de ingresos, exclusiones y límite anual de 660,14 €. El cálculo continúa sin esa minoración.");
     const prevNetAuto = n(x.prevNetAuto, "rendimiento neto de referencia");
     const avgRateAuto = n(x.avgRateAuto, "tipo medio estatal y autonómico", 0, 100);
 
@@ -121,15 +125,15 @@ Deno.serve(async (req: Request) => {
     const autoSystem = flag(x.autoSystem);
     const ceutaAuto = flag(x.ceutaAuto);
 
-    const agri = activity === "agri";
-    const exemptionByRetention = (agri || professional) && retentionRate >= 70;
+    const agri = activity !== "direct";
+    const exemptionByRetention = qualifiesForRetentionExemption(activity, professional, retentionRate);
     const exemption2027 = year >= 2027 && !agri && turnoverForThreshold < 85000 && priorPaymentsRefunded;
 
     if (exemptionByRetention || exemption2027) {
       const message = exemption2027
         ? "Posible exoneración desde 2027: cifra de negocios inferior a 85.000 € y cuota diferencial negativa, en valor absoluto igual o superior a los pagos fraccionados realizados. La casilla confirma esos requisitos; conserva su documentación."
-        : agri
-          ? "Posible exoneración en actividad agrícola, ganadera, forestal o pesquera: al menos el 70 % de los ingresos del año anterior sometidos a retención o ingreso a cuenta."
+        : activity === "agri"
+          ? "Posible exoneración en actividad agrícola, ganadera o forestal: al menos el 70 % de los ingresos del año anterior sometidos a retención o ingreso a cuenta, excluidas subvenciones e indemnizaciones."
           : "Posible exoneración en actividad profesional: al menos el 70 % de los ingresos del año anterior sometidos a retención o ingreso a cuenta.";
       return reply({ status: "exempt", totalLabel: "Posible exoneración", message, year, quarter });
     }
@@ -145,45 +149,64 @@ Deno.serve(async (req: Request) => {
         message: "Pago a cuenta estimado por el sistema alternativo: 25 % del rendimiento neto de referencia por el tipo medio estatal y autonómico. La AEAT determina y domicilia el importe; esta simulación no ejerce la opción ni presenta el Modelo 130." });
     }
 
-    let gross = 0, net = 0, difficult = 0, rate = 0, installment = 0, withheld = withheldInput;
+    let gross = 0, net = 0, difficult = 0, rate = 0, installment = 0;
+    const withheld = agri ? agriWithheld : withheldInput;
     if (agri) {
+      // Casillas 08-11: ingresos y retenciones del trimestre, no acumulados del ejercicio.
       gross = agriIncome;
-      net = gross * 0.02;
-      withheld += agriWithheld;
+      net = gross;
       rate = 2;
-      installment = net;
+      installment = gross * rate / 100;
     } else {
       gross = income;
-      const preNet = Math.max(0, gross - expenses - extra);
-      if (method === "simplified") {
+      const preNet = gross - expenses - extra;
+      if (method === "simplified" && preNet > 0) {
         const enhancedFourthQuarter2026 = year === 2026 && quarter === 4;
         const percentage = enhancedFourthQuarter2026 ? 0.10 : 0.05;
         const cap = enhancedFourthQuarter2026 ? 3000 : 2000;
         difficult = Math.min(preNet * percentage, cap);
       }
-      net = Math.max(0, preNet - difficult);
+      net = preNet - difficult;
       rate = year >= 2027 ? (turnoverForThreshold === 0 || turnoverForThreshold < 250000 ? 19 : 20) : 20;
-      installment = net * rate / 100;
+      installment = Math.max(0, net) * rate / 100;
     }
 
     const palmaEligible = year === 2026 && quarter >= 3 && palma;
-    if (ceuta || palmaEligible) installment *= 0.4;
+    if (ceuta || palmaEligible) {
+      installment *= 0.4;
+      rate *= 0.4;
+    }
     const lowIncomeReduction = prevNetProvided
       ? prevNet <= 9000 ? 100 : prevNet <= 10000 ? 75 : prevNet <= 11000 ? 50 : prevNet <= 12000 ? 25 : 0
       : 0;
-    const beforeHome = installment - withheld - lowIncomeReduction;
-    const homeApplied = Math.min(Math.max(0, beforeHome), home);
-    const amount = beforeHome - homeApplied - paid - previous;
+    const paidApplied = agri ? 0 : paid;
+    const calculation = calculateModel130Result({
+      installment,
+      withholding: withheld,
+      priorPayments: paidApplied,
+      lowIncomeReduction,
+      previousNegative: previous,
+    });
+    const homeApplied = 0;
+    const amount = calculation.amount;
     return reply({
       status: "calculated", amount: Math.round(amount * 100) / 100,
-      gross, net: Math.round(net * 100) / 100, rate,
-      difficult: Math.round(difficult * 100) / 100,
-      installment: Math.round(installment * 100) / 100,
-      withheld, lowIncomeReduction, homeApplied, paid, previous,
+      gross: roundModel130Money(gross), net: roundModel130Money(net), rate,
+      difficult: roundModel130Money(difficult),
+      installment: calculation.installment,
+      withheld, lowIncomeReduction, homeApplied, paid: paidApplied,
+      previous: calculation.previousApplied,
+      previousRemaining: calculation.previousRemaining,
       message: amount > 0 ? "Estimación positiva a ingresar." : amount < 0
-        ? "Resultado negativo: revisa su tratamiento y traslado conforme al modelo vigente."
+        ? quarter === 4
+          ? "Resultado negativo en el cuarto trimestre: autoliquidación negativa; el saldo no se traslada al ejercicio siguiente."
+          : "Resultado negativo: podrá deducirse en cualquiera de los siguientes pagos fraccionados del mismo ejercicio cuyo importe positivo lo permita, con el límite de dicho importe."
         : "Resultado cero.",
-      note: year === 2027 ? "El RDL 43/2026 introduce las reglas de 2027; comprueba su vigencia y convalidación parlamentaria antes de presentar." : "Estimación orientativa. No presenta declaraciones.", turnoverAnnualizedUsed: turnoverStartedPrev
+      note: (year === 2027 ? "Reglas 2027 del RDL 43/2026: comprueba los requisitos y la vigencia antes de presentar. " : "") +
+        "La minoración por vivienda habitual no se aplica automáticamente; requiere verificar la disposición transitoria 18.ª LIRPF y el límite anual de 660,14 €. " +
+        (agri ? "En actividades agrícolas, ganaderas, forestales o pesqueras se usan ingresos y retenciones del trimestre; no se descuentan pagos positivos de trimestres anteriores en esta sección." : "Estimación orientativa. No presenta declaraciones.") +
+        (quarter === 4 && calculation.previousRemaining > 0 ? " El saldo negativo no aplicado al cierre del ejercicio no se traslada al año siguiente." : ""),
+      turnoverAnnualizedUsed: turnoverStartedPrev
     });
   } catch (error) {
     return reply({ error: error instanceof Error ? error.message : "Invalid calculation input" }, 400);

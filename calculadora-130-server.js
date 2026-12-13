@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     event.stopImmediatePropagation();
     const activity = $("type130").value, year = number("y130");
-    const fields = ["y130","q130","withheld130","paid130","previous130","prevnet130","turnoverPrev130","retentionRatePrev130","home130"];
+    const fields = ["y130","q130","withheld130","paid130","previous130","prevnet130","turnoverPrev130","retentionRatePrev130","home130","multipleActivities130"];
     if (activity === "direct") fields.push("income130","expenses130","extra130");
     else fields.push("agriIncome130","agriWithheld130");
     if (year >= 2027 && checked("turnoverStartedPrev130")) fields.push("turnoverAnnualized130");
@@ -56,7 +56,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (sessionError || !token) throw new Error("Inicia sesión con tu cuenta Premium.");
       const payload = {
         year: number("y130"), quarter: number("q130"),
-        activity: $("type130").value, method: $("method130").value,
+        activity: $("type130").value,
+        multipleActivities: $("multipleActivities130").checked, method: $("method130").value,
         income: number("income130"), expenses: number("expenses130"), extra: number("extra130"),
         agriIncome: number("agriIncome130"), agriWithheld: number("agriWithheld130"),
         withheld: number("withheld130"), paid: number("paid130"),
@@ -89,16 +90,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data.status !== "calculated") throw new Error("Respuesta de cálculo no válida.");
       total.textContent = money(data.amount);
       const rows = [
-        ["Ingresos acumulados", data.gross],
-        ["Rendimiento / base calculada", data.net],
+        [$("type130").value === "direct" ? "Ingresos acumulados" : "Ingresos del trimestre", data.gross],
+        [$("type130").value === "direct" ? "Rendimiento neto acumulado" : "Volumen de ingresos del trimestre", data.net],
         ["Porcentaje aplicado", Number(data.rate).toLocaleString("es-ES") + " %"],
         ["Gastos de difícil justificación estimados", data.difficult],
         ["Pago fraccionado tras ajustes territoriales", data.installment],
         ["Retenciones e ingresos a cuenta", data.withheld],
         ["Minoración por rendimiento neto anterior", data.lowIncomeReduction],
         ["Deducción por vivienda aplicada", data.homeApplied],
-        ["Pagos fraccionados anteriores", data.paid],
-        ["Resultado de autoliquidación anterior", data.previous]
+        ["Pagos fraccionados positivos anteriores aplicados", data.paid],
+        ["Resultados negativos anteriores aplicados", data.previous],
+        [number("q130") === 4 ? "Resultados negativos no aplicados al cierre (no trasladables)" : "Resultados negativos pendientes de compensar", data.previousRemaining]
       ];
       for (const [label, value] of rows) {
         const row = document.createElement("div");
