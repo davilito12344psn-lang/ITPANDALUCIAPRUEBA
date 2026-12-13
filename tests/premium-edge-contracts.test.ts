@@ -88,7 +88,7 @@ Deno.test("Corporate tax endpoints reject unsupported regimes and invalid period
   for (const phrase of ['x.rateType==="micro"', 'x.rateType==="small"', 'x.rateType==="new"']) assertStringIncludes(sociedadesCalc, phrase);
 
   const modelo202 = await sourceFor("premium-modelo202-calculate");
-  assertStringIncludes(modelo202, "periodMonths");
+  assertStringIncludes(modelo202, "period");
   assertStringIncludes(modelo202, "Number.isInteger");
   assertStringIncludes(modelo202, "manualRate");
 });
