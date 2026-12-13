@@ -98,6 +98,8 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check all Premium calculation endpoints
+      - name: Test Sociedades rate guards
+        run: deno test --allow-read supabase/functions/premium-sociedades-calculate/tests/
         run: |
           set -e
           for file in supabase/functions/premium-*/index.ts; do
