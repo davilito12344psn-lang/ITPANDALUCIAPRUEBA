@@ -73,3 +73,28 @@ begin
 end; $$;
 revoke all on function public.decide_autonomous_guard_proposal(uuid,uuid,text,text,text) from public,anon,authenticated;
 grant execute on function public.decide_autonomous_guard_proposal(uuid,uuid,text,text,text) to service_role;
+
+create or replace function public.claim_autonomous_guard_proposal()
+returns public.autonomous_guard_proposals
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare proposal public.autonomous_guard_proposals;
+begin
+  select * into proposal
+  from public.autonomous_guard_proposals
+  where status='approved'
+  order by created_at asc
+  for update skip locked
+  limit 1;
+  if not found then return null; end if;
+  update public.autonomous_guard_proposals
+  set status='implementing',updated_at=now()
+  where id=proposal.id
+  returning * into proposal;
+  return proposal;
+end;
+$$;
+revoke all on function public.claim_autonomous_guard_proposal() from public,anon,authenticated;
+grant execute on function public.claim_autonomous_guard_proposal() to service_role;
