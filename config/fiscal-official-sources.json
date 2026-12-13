@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "note": "Fuentes oficiales de legislación tributaria estatal y autonómica. Una modificación de página no equivale automáticamente a cambio normativo: debe analizarse texto, vigencia, territorio y devengo.",
+  "sources": [
+    {
+      "id": "boe-codigo-tributario",
+      "name": "BOE - Código de Legislación Tributaria consolidado",
+      "url": "https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=49&modo=1&nota=0&tab=2",
+      "scope": "Estatal",
+      "taxes": [
+        "LGT",
+        "IRPF",
+        "IS",
+        "otros"
+      ]
+    },
+    {
+      "id": "boe-lgt",
+      "name": "BOE - Ley 58/2003 General Tributaria",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186",
+      "scope": "Estatal",
+      "taxes": [
+        "procedimientos",
+        "devengo",
+        "vigencia"
+      ]
+    },
+    {
+      "id": "boe-itp",
+      "name": "BOE - RDL 1/1993 ITPAJD",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "scope": "Estatal",
+      "taxes": [
+        "ITP",
+        "AJD"
+      ]
+    },
+    {
+      "id": "boe-irpf",
+      "name": "BOE - Ley 35/2006 IRPF",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
+      "scope": "Estatal",
+      "taxes": [
+        "IRPF"
+      ]
+    },
+    {
+      "id": "boe-is",
+      "name": "BOE - Ley 27/2014 Impuesto sobre Sociedades",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-12328",
+      "scope": "Estatal",
+      "taxes": [
+        "Sociedades",
+        "IS"
+      ]
+    },
+    {
+      "id": "boe-isd",
+      "name": "BOE - Ley 29/1987 Sucesiones y Donaciones",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141",
+      "scope": "Estatal",
+      "taxes": [
+        "ISD"
+      ]
+    },
+    {
+      "id": "hacienda-autonomica-2026",
+      "name": "Ministerio de Hacienda - Tributación autonómica 2026",
+      "url": "https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-I-Tributacion-Autonomica-2026.pdf",
+      "scope": "CCAA régimen común",
+      "taxes": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "tributación autonómica"
+      ]
+    },
+    {
+      "id": "andalucia-itp",
+      "name": "Junta de Andalucía - ITPAJD",
+      "url": "https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/impuestos-cedidos-transmisiones.html",
+      "scope": "Andalucía",
+      "taxes": [
+        "ITP",
+        "AJD"
+      ]
+    },
+    {
+      "id": "andalucia-normativa-cedidos",
+      "name": "Junta de Andalucía - Normativa impuestos cedidos",
+      "url": "https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego/tributos/paginas/normativa-3.html",
+      "scope": "Andalucía",
+      "taxes": [
+        "ITP",
+        "AJD",
+        "ISD"
+      ]
+    },
+    {
+      "id": "aeat-novedades",
+      "name": "AEAT - Novedades tributarias",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/normativa-criterios-interpretativos/analisis.html",
+      "scope": "Estatal",
+      "taxes": [
+        "IRPF",
+        "IVA",
+        "Sociedades",
+        "retenciones",
+        "criterios"
+      ]
+    }
+  ]
+}
