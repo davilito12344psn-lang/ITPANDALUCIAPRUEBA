@@ -256,3 +256,12 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Fuentes: ATC, [Tarifas y tipos impositivos](https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/); AEAT, [Inicio campaña Renta 2025](https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html) y [fechas de campaña](https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/calendario-contribuyente-2026/recuerde/fechas-campana-renta-patrimonio.html).
 - CI Cataluña: ejecución `49067754481`, 36 pruebas superadas y 0 fallidas; validación del catálogo vivo y `deno check` correctos.
 - Edge Function desplegada en producción: versión 255, ACTIVE, JWT obligatorio. GitHub Pages: ejecución `49067754470`, resultado `success`.
+
+
+### Regresión adicional de rehabilitación y edificios completos (13.12.2026)
+
+- Se añadieron pruebas E2E para TRR (4 %) y TRA (3 %), incluyendo el límite de renta de 36.000 €, el coste de obras estrictamente superior al 25 % del valor sin suelo y el bloqueo de supuestos que no superan el umbral.
+- Se añadió prueba de TEH para un único adquirente: 20 % solo sobre usos residenciales y escala general sobre otros usos.
+- Se añadió prueba de la excepción para persona física que adquiere un edificio de 2–4 viviendas para vivienda habitual propia y de familiares hasta segundo grado; también se comprueba que la excepción se bloquea cuando hay varios compradores.
+- Se mantiene bloqueado el supuesto de varios adquirentes cuando uno destina una vivienda a su vivienda habitual y no se ha separado su valor individual; la ATC exige aplicar a esa vivienda la tarifa general o reducida correspondiente, por lo que no se calcula el 20 % ni TUB de forma indiscriminada.
+- CI Cataluña: ejecución `49067957807`, 40 pruebas superadas y 0 fallidas; catálogo oficial en vivo y tipado Deno correctos.
