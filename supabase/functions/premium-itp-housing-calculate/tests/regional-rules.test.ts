@@ -94,7 +94,7 @@ Deno.test("Baleares: límites familiares distinguen familia numerosa y monoparen
   near(familyLimit("2026-06-14", "ibiza", true), 434943.43, "Familia numerosa Ibiza desde 14-6");
   near(familyLimit("2026-06-14", "mallorca", false), 331859.7, "Monoparental general Mallorca desde 14-6");
   near(familyLimit("2026-03-01", "menorca", false), 270151.2, "Monoparental general Menorca hasta 13-6");
-  assert(engine.includes("balearicFamilyPropertyLimit(date,balearicIsland,profile===\"family\"||balearicFamilySpecial)"),
+  assert(engine.includes("balearicFamilyPropertyLimit(date,balearicIsland,profile==="family"||balearicFamilySpecial)"),
     "La familia numerosa y la monoparental especial deben usar el límite incrementado.");
   assert(engine.includes("balearicFamilyPropertyLimit(date,balearicIsland,balearicFamilySpecial)"),
     "La monoparental general no debe recibir el incremento del 15 %.");
@@ -163,7 +163,7 @@ Deno.test("Castilla-La Mancha: primera vivienda, ocupación y cotitularidad se e
   assert(engine.includes("clmAllBuyersPersonalBenefit") && engine.includes("clmOldestBuyerAge"), "Los beneficios personales requieren confirmación para todos los compradores.");
   assert(engine.includes('clmPersonalBenefitType==="family"') && client.includes("clmPersonalBenefitType:") && html.includes('id="house-premium-clm-personal-benefit-type"') && html.includes('id="house-premium-clm-oldest-buyer-age"'), "El beneficio personal del 5 % debe seleccionarse en el bloque autonómico CLM, sin depender del selector genérico de otras CCAA.");
   assert(client.includes('if(field)field.checked=false;') && client.includes('house-premium-clm-family-title'), "Al cambiar el beneficio personal, el formulario debe borrar las acreditaciones anteriores para evitar confirmaciones residuales.");
-  assert(client.includes("if(!show){for(const id of [\"house-premium-clm-no-prior-habitual-home\"") && client.includes('["house-premium-clm-rural-status","unknown"]'), "Al cambiar a otra CCAA deben limpiarse las confirmaciones y selecciones exclusivas de CLM.");
+  assert(client.includes("if(!show){for(const id of ["house-premium-clm-no-prior-habitual-home"") && client.includes('["house-premium-clm-rural-status","unknown"]'), "Al cambiar a otra CCAA deben limpiarse las confirmaciones y selecciones exclusivas de CLM.");
   assert(client.includes("genericProfileField.hidden=show"), "El selector genérico de circunstancias debe ocultarse en CLM para evitar interferencias con sus reglas específicas.");
   assert(engine.includes("clmFamilyTitle") && engine.includes("clmSingleParentProof") && engine.includes("clmDisabilityProof"), "Los supuestos del 5 % deben requerir acreditación específica.");
   assert(client.includes("clmNoPriorHabitualHome:") && client.includes("clmResidenceCommitment:") && client.includes("clmAllBuyersPersonalBenefit:") && client.includes("clmOldestBuyerAge:"), "El cliente debe enviar las confirmaciones CLM al servidor.");
@@ -240,7 +240,7 @@ Deno.test("La interfaz balear envía importes en euros y el valor fiscal total d
   assert(html.includes("Valor fiscal total del 100 % del inmueble (€)"), "Debe distinguirse el valor íntegro del inmueble de la participación adquirida.");
   assert(client.includes('balearicMortgage: parseEuro'), "El importe hipotecario debe enviarse como cantidad monetaria.");
   assert(freeEngine.includes("balearicMeanRate(totalTax,total)"), "La calculadora gratuita debe usar el tipo medio redondeado.");
-  assert(freeEngine.includes("r.region===\"baleares\""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
+  assert(freeEngine.includes("r.region==="baleares""), "La calculadora gratuita debe mostrar el plazo de presentación balear.");
 });
 
 
@@ -557,9 +557,9 @@ Deno.test("Andalucía Premium: perfiles y acreditaciones familiares no pueden qu
   assert(progressiveUi.includes("if(!isAndalucia || !familyDisabilityEligible"), "La interfaz debe limpiar datos ocultos al cambiar de perfil o comunidad.");
   assert(client.includes('andaluciaFamilyDisability: $("house-premium-region").value==="andalucia"'), "El cliente debe enviar la circunstancia solo para Andalucía.");
   assert(client.includes('andaluciaFamilyDisabilityProof: $("house-premium-region").value==="andalucia"'), "El cliente debe enviar la acreditación solo para Andalucía y con la casilla de circunstancia activa.");
-  assert(engine.includes('andaluciaFamilyDisability&&![\"disability33to65\",\"disability65\",\"familyDisability\"].includes(profile)'), "El servidor debe rechazar perfiles incompatibles con discapacidad familiar.");
+  assert(engine.includes('andaluciaFamilyDisability&&!["disability33to65","disability65","familyDisability"].includes(profile)'), "El servidor debe rechazar perfiles incompatibles con discapacidad familiar.");
   assert(engine.includes("andaluciaFamilyDisabilityProof&&!andaluciaFamilyDisability"), "El servidor debe rechazar una acreditación sin circunstancia familiar declarada.");
-  assert(engine.includes('andaluciaFamilyDisability&&andaluciaFamilyDisabilityProof&&[\"disability33to65\",\"disability65\",\"familyDisability\"].includes(profile)'), "El 3,5 % no puede activarse fuera de los perfiles permitidos.");
+  assert(engine.includes('andaluciaFamilyDisability&&andaluciaFamilyDisabilityProof&&["disability33to65","disability65","familyDisability"].includes(profile)'), "El 3,5 % no puede activarse fuera de los perfiles permitidos.");
   assert(engine.includes("Esta calculadora no aplica ese régimen profesional") && engine.includes("dentro de dos años"), "El régimen profesional del 2 % debe quedar expresamente fuera del cálculo automático y mostrar su plazo.");
   assert(engine.includes("que en el documento público conste que el adquirente ha solicitado al órgano municipal competente") && engine.includes("también debe identificarse el inmueble dañado y constar la solicitud municipal en el documento público") && engine.includes("este beneficio del 0 % se aplica provisionalmente"), "Los supuestos extraordinarios por borrascas deben informar de la solicitud municipal y del carácter provisional.");
 });
