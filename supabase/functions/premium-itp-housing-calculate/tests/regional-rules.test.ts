@@ -430,11 +430,13 @@ Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años 
   assert(compliant.rate === 0.04 && compliant.tax === 4000, "Con continuidad escolar confirmada debe aplicarse el 4 % si el resto de requisitos se cumple.");
   const olderChild = await calc(cataloniaHistoricalCase({
     municipality: "Bordils",
+    cataloniaRuralSchool: false,
+    cataloniaRuralSchoolNextPeriod: true,
     cataloniaRuralSchoolingUnder11: false,
     cataloniaRuralSchoolingOver10: true,
     cataloniaRuralSchoolingThreeYears: false,
   }));
-  assert(olderChild.rate === 0.04, "No debe exigirse continuidad escolar de tres años por esta regla si no hay hijos de 3-10 años.");
+  assert(olderChild.rate === 0.04, "La escolarización en el primer periodo escolar posterior al devengo debe admitirse para hijos de 11-16 años, sin exigir continuidad de tres años.");
 });
 
 Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y las declaraciones de edad contradictorias se bloquean", async () => {
