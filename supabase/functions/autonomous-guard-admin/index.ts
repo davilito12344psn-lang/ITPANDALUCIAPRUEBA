@@ -103,7 +103,7 @@ function validateProposalPatch(proposal: Record<string, any>) {
   const paths = [...patch.matchAll(/^(?:--- a\/|\+\+\+ b\/)([^\r\n]+)/gm)].map(x=>x[1]).filter(x=>x !== "/dev/null");
   const uniquePaths = [...new Set(paths)];
   for (const path of uniquePaths) {
-    if (path.startsWith("/") || path.split("/").includes("..") || path.startsWith(".github/") || path.startsWith("supabase/migrations/") || path.startsWith("supabase/functions/autonomous-") || /(^|\/)(\.env|secrets?)(\/|$)/i.test(path)) throw new Error("El parche incluye una ruta protegida: " + path);
+    if (path.startsWith("/") || path.split("/").includes("..") || (path.startsWith(".github/") && !(proposal.category === "quality" && path === ".github/workflows/itp-baleares-housing-tests.yml")) || path.startsWith("supabase/migrations/") || path.startsWith("supabase/functions/autonomous-") || /(^|\/)(\.env|secrets?)(\/|$)/i.test(path)) throw new Error("El parche incluye una ruta protegida: " + path);
     if (!proposal.target_files.includes(path)) throw new Error("El parche modifica un archivo no declarado: " + path);
   }
   if (uniquePaths.length !== proposal.target_files.length) throw new Error("La lista de archivos no coincide con el diff.");
