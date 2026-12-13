@@ -49,6 +49,8 @@ jobs:
           key: fiscal-official-state-${{ github.run_id }}
       - name: Inventory fiscal engines and test coverage
         run: node scripts/fiscal-calculator-audit.mjs
+      - name: Validate territory-to-law isolation registry
+        run: node scripts/validate-fiscal-territory-registry.mjs
       - name: Type-check every Premium calculator endpoint
         shell: bash
         run: |
