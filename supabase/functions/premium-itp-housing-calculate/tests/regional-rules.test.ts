@@ -306,6 +306,33 @@ function cataloniaHistoricalCase(overrides: Record<string, unknown> = {}) {
   };
 }
 
+Deno.test("Cataluña TUF/TUJ: pleno dominio, usufructo y uso/superficie admiten el 5 %, nuda propiedad no", async () => {
+  for (const right of ["pleno", "usufructo", "uso-superficie"]) {
+    const family = await calc(cataloniaHistoricalCase({
+      date: "2026-02-23", cataloniaRuralType: "", cataloniaRight: right,
+      profile: "family", cataloniaFamilyTitle: true, cataloniaIncome: 0,
+      cataloniaAllBuyers: true, age: 40,
+    }));
+    near(family.tax, 5000, `TUF debe aplicar el 5 % al derecho ${right}`);
+    const young = await calc(cataloniaHistoricalCase({
+      date: "2026-02-23", cataloniaRuralType: "", cataloniaRight: right,
+      profile: "none", age: 30, cataloniaIncome: 0, cataloniaAllBuyers: true,
+    }));
+    near(young.tax, 5000, `TUJ debe aplicar el 5 % al derecho ${right}`);
+  }
+  const bareFamily = await calc(cataloniaHistoricalCase({
+    date: "2026-02-23", cataloniaRuralType: "", cataloniaRight: "nuda",
+    profile: "family", cataloniaFamilyTitle: true, cataloniaIncome: 0,
+    cataloniaAllBuyers: true, age: 40,
+  }));
+  assert(bareFamily.tax > 5000, "TUF no debe aplicarse a la adquisición de nuda propiedad.");
+  const bareYoung = await calc(cataloniaHistoricalCase({
+    date: "2026-02-23", cataloniaRuralType: "", cataloniaRight: "nuda",
+    profile: "none", age: 30, cataloniaIncome: 0, cataloniaAllBuyers: true,
+  }));
+  assert(bareYoung.tax > 5000, "TUJ no debe aplicarse a la adquisición de nuda propiedad.");
+});
+
 Deno.test("Cataluña histórico E2E: Incorporat aplica 4 % y reconoce artículos municipales", async () => {
   const bordils = await calc(cataloniaHistoricalCase({ municipality: "Bordils" }));
   const secuita = await calc(cataloniaHistoricalCase({ municipality: "La Secuita" }));
