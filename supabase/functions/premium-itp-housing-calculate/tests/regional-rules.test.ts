@@ -6,6 +6,7 @@ const root = new URL("../../../../", import.meta.url);
 const html = await Deno.readTextFile(new URL("calculadora-itp-viviendas.html", root));
 const client = await Deno.readTextFile(new URL("calculadora-itp-viviendas-server.js", root));
 const freeEngine = await Deno.readTextFile(new URL("itp-vivienda-territorios.js", root));
+const progressiveUi = await Deno.readTextFile(new URL("itp-vivienda-progressive-ui.js", root));
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -548,4 +549,17 @@ Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vige
   const specialRegime = engine.indexOf('if(date<"2026-09-29"&&CATALONIA_SPECIAL_REGIME_2026.has(normalized))');
   assert(historical >= 0 && specialRegime > historical,
     "La regla histórica debe evaluarse separadamente y PRE/3375/2026 debe respetar su fecha de efectos.");
+});
+
+
+Deno.test("Andalucía Premium: perfiles y acreditaciones familiares no pueden quedar activos de forma residual", () => {
+  assert(progressiveUi.includes("familyDisability && !familyDisability.checked"), "La interfaz debe limpiar la acreditación familiar al desmarcar la circunstancia.");
+  assert(progressiveUi.includes("if(!isAndalucia || !familyDisabilityEligible"), "La interfaz debe limpiar datos ocultos al cambiar de perfil o comunidad.");
+  assert(client.includes('andaluciaFamilyDisability: $("house-premium-region").value==="andalucia"'), "El cliente debe enviar la circunstancia solo para Andalucía.");
+  assert(client.includes('andaluciaFamilyDisabilityProof: $("house-premium-region").value==="andalucia"'), "El cliente debe enviar la acreditación solo para Andalucía y con la casilla de circunstancia activa.");
+  assert(engine.includes('andaluciaFamilyDisability&&![\"disability33to65\",\"disability65\",\"familyDisability\"].includes(profile)'), "El servidor debe rechazar perfiles incompatibles con discapacidad familiar.");
+  assert(engine.includes("andaluciaFamilyDisabilityProof&&!andaluciaFamilyDisability"), "El servidor debe rechazar una acreditación sin circunstancia familiar declarada.");
+  assert(engine.includes('andaluciaFamilyDisability&&andaluciaFamilyDisabilityProof&&[\"disability33to65\",\"disability65\",\"familyDisability\"].includes(profile)'), "El 3,5 % no puede activarse fuera de los perfiles permitidos.");
+  assert(engine.includes("Esta calculadora no aplica ese régimen profesional") && engine.includes("dentro de dos años"), "El régimen profesional del 2 % debe quedar expresamente fuera del cálculo automático y mostrar su plazo.");
+  assert(engine.includes("que en el documento público conste que el adquirente ha solicitado al órgano municipal competente") && engine.includes("también debe identificarse el inmueble dañado y constar la solicitud municipal en el documento público") && engine.includes("este beneficio del 0 % se aplica provisionalmente"), "Los supuestos extraordinarios por borrascas deben informar de la solicitud municipal y del carácter provisional.");
 });
