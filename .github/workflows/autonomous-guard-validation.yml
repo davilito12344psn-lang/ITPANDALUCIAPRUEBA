@@ -9,6 +9,7 @@ on:
       - "supabase/functions/autonomous-ai-repair/**"
       - "supabase/functions/autonomous-guard-proposal-worker/**"
       - ".github/workflows/autonomous-guard-approved-proposals.yml"
+      - ".github/workflows/autonomous-guard-approved-proposal-merge.yml"
       - "supabase/migrations/*autonomous_guard*"
       - "supabase/functions/autonomous-guard-admin/tests/**"
       - ".github/workflows/autonomous-guard-validation.yml"
@@ -50,7 +51,8 @@ jobs:
             .github/workflows/autonomous-guard-post-deploy.yml \
             .github/workflows/autonomous-guard-repair-triage.yml \
             .github/workflows/autonomous-guard-validation.yml \
-            .github/workflows/autonomous-guard-approved-proposals.yml
+            .github/workflows/autonomous-guard-approved-proposals.yml \\
+            .github/workflows/autonomous-guard-approved-proposal-merge.yml
 
       - name: Check JavaScript syntax
         run: node --check app.js
