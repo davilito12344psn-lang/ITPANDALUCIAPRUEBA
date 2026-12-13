@@ -11,7 +11,7 @@ const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
 function json(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function decode(value:string){const padded=value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4);return Uint8Array.from(atob(padded),c=>c.charCodeAt(0));}
 function decodePart<T>(value:string):T{return JSON.parse(new TextDecoder().decode(decode(value))) as T;}
-async function verify(token:string){
+async function verify(token:string):Promise<{workflow:string;event:string}>{
  const parts=token.split(".");if(parts.length!==3)throw new Error("malformed");
  const header=decodePart<{kid?:string;alg?:string}>(parts[0]);const claims=decodePart<Record<string,unknown>>(parts[1]);
  if(header.alg!=="RS256"||!header.kid)throw new Error("algorithm");
@@ -29,7 +29,6 @@ async function verify(token:string){
  const trustedMerge=workflow===MERGE_WORKFLOW_REF&&event==="workflow_run";
  if(claims.iss!=="https://token.actions.githubusercontent.com"||!audience||typeof claims.exp!=="number"||claims.exp<now||(typeof claims.nbf==="number"&&claims.nbf>now+30)||claims.repository!==REPOSITORY||claims.ref!=="refs/heads/main"||(!trustedClaim&&!trustedMerge))throw new Error("claims");
  return {workflow,event};
- return claims;
 }
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json({error:"Method not allowed"},405);
