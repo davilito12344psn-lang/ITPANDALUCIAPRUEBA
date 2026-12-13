@@ -27,7 +27,7 @@ Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", async () => 
   assertEqual(result.tax, 4000, "tax");
 });
 
-Deno.test("Edge Function: AJD joven y primera vivienda aplica 0,5 %", () => {
+Deno.test("Edge Function: AJD joven y primera vivienda aplica 0,5 %", async () => {
   const result = await calc({ ...common, taxMode: "ajd", profile: "under36", firstHome: true, cylBuyerFirstHome: "si", vatFirstDelivery: true });
   assertEqual(result.status, "calculated", "status");
   assertEqual(result.rate, .005, "rate");
@@ -88,7 +88,7 @@ Deno.test("Edge Function: discapacidad acreditada aplica 4 % TPO sin exigir prim
   assertEqual(result.tax, 4000, "tax");
 });
 
-Deno.test("Edge Function: familia numerosa aplica 0,5 % AJD si cumple renta y residencia", () => {
+Deno.test("Edge Function: familia numerosa aplica 0,5 % AJD si cumple renta y residencia", async () => {
   const result = await calc({
     ...common, taxMode: "ajd", profile: "family", firstHome: false, cylBuyerAges: "40", cylBuyerFirstHome: "no",
     cylFamilyTitle: true, cylAllBuyersEligible: true, vatFirstDelivery: true,
@@ -97,7 +97,7 @@ Deno.test("Edge Function: familia numerosa aplica 0,5 % AJD si cumple renta y re
   assertEqual(result.tax, 500, "tax");
 });
 
-Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y certificado", () => {
+Deno.test("Edge Function: VPO no exenta aplica 0,5 % AJD con primera vivienda y certificado", async () => {
   const result = await calc({
     ...common, taxMode: "ajd", profile: "vpo", firstHome: true,
     cylVpoCertificate: true, cylVpoNotExempt: true, cylAllBuyersEligible: true,
