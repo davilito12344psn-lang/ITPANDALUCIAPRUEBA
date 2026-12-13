@@ -19,7 +19,7 @@ async function sourceFor(name: string): Promise<string> {
 Deno.test("Premium endpoints enforce HTTP, origin, session and no-cache boundaries", async () => {
   for (const [name] of endpoints) {
     const source = await sourceFor(name);
-    assertStringIncludes(source, 'req.method!=="POST"', name + ": POST only");
+    assertMatch(source, /req\\.method\\s*(!==|!=)\\s*[\"']POST[\"']/, name + ": POST only");
     assertStringIncludes(source, "OPTIONS", name + ": CORS preflight");
     assertStringIncludes(source, "Origin", name + ": origin validation");
     assertStringIncludes(source, "Bearer ", name + ": bearer session required");
