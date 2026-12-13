@@ -666,20 +666,46 @@ Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categoría
 });
 
 Deno.test("Cataluña vigente: régimen especial PRE/3375 aplica 4 % y MRAE mantiene 3 %", async () => {
-  const specialRegime = await calc(cataloniaHistoricalCase({
-    date: "2026-12-11",
-    municipality: "Alguaire",
-    cataloniaRuralType: "rural",
-  }));
-  assert(specialRegime.rate === 0.04 && specialRegime.tax === 4000,
-    "Alguaire, incluido en el régimen especial PRE/3375, debe aplicar 4 % y no presumirse MRAE.");
-  const ruralSpecialAttention = await calc(cataloniaHistoricalCase({
-    date: "2026-12-11",
-    municipality: "Abella de la Conca",
-    cataloniaRuralType: "special",
-  }));
-  assert(ruralSpecialAttention.rate === 0.03 && ruralSpecialAttention.tax === 3000,
-    "Un municipio MRAE de la lista vigente debe conservar el 3 %.");
+  // La prueba debe ser determinista y no depender de permisos de red ni de la disponibilidad
+  // del portal de Datos Abiertos. El catálogo simulado conserva la forma y categorías oficiales.
+  const officialRows = [
+    ...Array.from({ length: 600 }, (_, index) => ({
+      municipi: `Municipi de prova ${index}`,
+      classificacio: "Municipi rural",
+      codi: `TEST${index}`,
+    })),
+    { municipi: "Alguaire", classificacio: "Règim especial", codi: "25016" },
+    { municipi: "Abella de la Conca", classificacio: "Municipi rural d'atenció especial (MRAE)", codi: "25001" },
+  ];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (!url.startsWith("https://analisi.transparenciacatalunya.cat/resource/7gqm-722r.json")) {
+      return originalFetch(input, init);
+    }
+    return new Response(JSON.stringify(officialRows), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    const specialRegime = await calc(cataloniaHistoricalCase({
+      date: "2026-12-11",
+      municipality: "Alguaire",
+      cataloniaRuralType: "rural",
+    }));
+    assert(specialRegime.rate === 0.04 && specialRegime.tax === 4000,
+      "Alguaire, incluido en el régimen especial PRE/3375, debe aplicar 4 % y no presumirse MRAE.");
+    const ruralSpecialAttention = await calc(cataloniaHistoricalCase({
+      date: "2026-12-11",
+      municipality: "Abella de la Conca",
+      cataloniaRuralType: "special",
+    }));
+    assert(ruralSpecialAttention.rate === 0.03 && ruralSpecialAttention.tax === 3000,
+      "Un municipio MRAE de la lista vigente debe conservar el 3 %.");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 Deno.test("Cataluña: PRE/3375/2026 no se anticipa al periodo anterior a su vigencia", () => {
