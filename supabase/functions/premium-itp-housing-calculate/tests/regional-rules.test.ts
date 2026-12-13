@@ -375,6 +375,8 @@ Deno.test("Cataluña rural: el backend exige una única declaración de tramo de
 });
 
 Deno.test("Cataluña: la última declaración IRPF se determina por la campaña que podía presentarse antes del devengo", async () => {
+  assert(html.includes("utiliza IRPF 2024 si la fecha es anterior al 08/04/2026 e IRPF 2025 desde el 09/04/2026."), "El formulario debe indicar los ejercicios IRPF según el devengo.");
+  assert(client.includes("result.incomeDeclarationYear"), "El resultado debe mostrar el ejercicio IRPF determinado por el servidor.");
   const common = {
     municipality: "Barcelona",
     cataloniaRuralType: "",
