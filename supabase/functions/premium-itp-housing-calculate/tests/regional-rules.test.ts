@@ -299,6 +299,7 @@ function cataloniaHistoricalCase(overrides: Record<string, unknown> = {}) {
     cataloniaRuralFamily: true,
     cataloniaRuralChildren: 1,
     cataloniaRuralSchool: true,
+    cataloniaRuralSchoolingOver10: true,
     cataloniaRuralIncome: 0,
     ...overrides,
   };
@@ -347,6 +348,32 @@ Deno.test("Cataluña histórico E2E: municipios fuera de la relación histórica
 });
 
 
+Deno.test("Cataluña rural: el backend exige una única declaración de tramo de edad familiar", async () => {
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralSchoolingOver10: false,
+      cataloniaRuralSchoolingUnder11: false,
+      cataloniaRuralAllUnder3: false,
+    }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("selecciona un único tramo de edad");
+  }
+  assert(blocked, "No se puede aplicar el tipo rural si el usuario omite la declaración del tramo de edad.");
+  let conflict = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralSchoolingOver10: true,
+      cataloniaRuralSchoolingUnder11: true,
+    }));
+  } catch (error) {
+    conflict = error instanceof Error && error.message.includes("selecciona un único tramo de edad");
+  }
+  assert(conflict, "Las declaraciones de hijos de 3-10 y ausencia de hijos de 3-10 no pueden coexistir.");
+});
+
 Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años para hijos de 3 a 10 años", async () => {
   let blocked = false;
   try {
@@ -362,12 +389,14 @@ Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años 
   const compliant = await calc(cataloniaHistoricalCase({
     municipality: "Bordils",
     cataloniaRuralSchoolingUnder11: true,
+    cataloniaRuralSchoolingOver10: false,
     cataloniaRuralSchoolingThreeYears: true,
   }));
   assert(compliant.rate === 0.04 && compliant.tax === 4000, "Con continuidad escolar confirmada debe aplicarse el 4 % si el resto de requisitos se cumple.");
   const olderChild = await calc(cataloniaHistoricalCase({
     municipality: "Bordils",
     cataloniaRuralSchoolingUnder11: false,
+    cataloniaRuralSchoolingOver10: true,
     cataloniaRuralSchoolingThreeYears: false,
   }));
   assert(olderChild.rate === 0.04, "No debe exigirse continuidad escolar de tres años por esta regla si no hay hijos de 3-10 años.");
@@ -382,6 +411,7 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
     cataloniaRuralSchoolNextPeriod: false,
     cataloniaRuralAllUnder3: true,
     cataloniaRuralSchoolingUnder11: false,
+    cataloniaRuralSchoolingOver10: false,
     cataloniaRuralSchoolingThreeYears: false,
   }));
   assert(underThree.rate === 0.04, "La exención de escolarización de menores de 3 años debe mantenerse.");
@@ -391,6 +421,7 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
       municipality: "Bordils",
       cataloniaRuralAllUnder3: true,
       cataloniaRuralSchoolingUnder11: true,
+      cataloniaRuralSchoolingOver10: false,
     }));
   } catch (error) {
     blocked = error instanceof Error && error.message.includes("declaraciones de hijo de 3 a 10 años");
