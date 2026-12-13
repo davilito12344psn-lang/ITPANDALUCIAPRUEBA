@@ -6,6 +6,8 @@ on:
     paths:
       - 'calculadora*.html'
       - 'calculadora*.js'
+      - 'sociedades*.html'
+      - 'sociedades*.js'
       - 'itp-vivienda-*.js'
       - 'itp-vehiculos-premium-rules-2026.json'
       - 'supabase/functions/premium-*/**'
@@ -119,3 +121,7 @@ jobs:
         run: node scripts/security-audit.mjs
       - name: Verify Edge Function JWT configuration
         run: node scripts/security-edge-config-audit.mjs
+      - name: Check Sociedades browser scripts
+        run: |
+          node --check calculadora-sociedades-premium.js
+          node --check sociedades-gratis.js
