@@ -272,6 +272,8 @@ try {
   }
   const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/calculations.ts");
   if (!modelo130Rules.includes("x.year===2026&&x.quarter===4")) fail("premium-modelo130-calculate/calculations.ts: 2026 fourth-quarter rule missing");
+  const modelo130Rules = read("supabase/functions/premium-modelo130-calculate/calculations.ts");
+  if (!modelo130Rules.includes("x.year===2026&&x.quarter===4")) fail("premium-modelo130-calculate/calculations.ts: 2026 fourth-quarter rule missing");
   const modelo130Page = read("calculadora-130.html");
   if (!modelo130Page.includes('id="calc130" type="button" disabled') || !modelo130Page.includes("calculadora-130-server.js") || !modelo130Page.includes("turnoverStartedPrev130") || !modelo130Page.includes("turnoverAnnualized130") || !modelo130Page.includes('id="turnoverAnnualized130" type="number" min="0" step=".01" required')) fail("calculadora-130.html: calculation must fail closed and use the server client");
   const modelo130Client = read("calculadora-130-server.js");
@@ -366,6 +368,8 @@ try {
   for (const required of ["auth.getUser(", '.from("perfiles")', "getAuthenticatorAssuranceLevel", 'assurance?.currentLevel', "tariff(base)", 'operation==="inheritance"', '["inheritance","donation"].includes(operation)', "previousDonations", "voluntary=x.voluntary===true", "exemptions=n(x.exemptions", "giftDeedTimely=x.giftDeedTimely===true", "giftRequiresDeed=x.giftRequiresDeed===true", "const is2026=date>=\"2026-01-01\""]) {
     if (!isd.includes(required)) fail(`${isdPath}: missing authorization or ISD calculation rule ${required}`);
   }
+  const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
+  for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
   const isdRules = read("supabase/functions/premium-isd-calculate/calculations.ts");
   for (const required of ["export function tariff(base: number)", "let lower=0, quota=0"]) if (!isdRules.includes(required)) fail("premium-isd-calculate/calculations.ts: missing progressive tariff rule " + required);
   const isdPage = read("sucesiones-donaciones.html");
