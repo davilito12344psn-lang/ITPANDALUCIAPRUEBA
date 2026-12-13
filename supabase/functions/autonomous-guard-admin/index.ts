@@ -188,8 +188,7 @@ Deno.serve(async (req:Request)=>{
             const securityLike=/security|codeql|secret/i.test(workflow);
             const diagnostic = await diagnoseGithubRun(Number(run.id));
             const diagnosticText = (diagnostic.failed_jobs ?? []).map((job:any)=>
-              job.job + (job.failed_steps?.length ? " · pasos fallidos: "+job.failed_steps.join(", ") : "") +
-              (job.log_excerpt ? " · evidencia: "+job.log_excerpt : "")
+              job.job + (job.failed_steps?.length ? " · pasos fallidos: "+job.failed_steps.join(", ") : "")
             ).join(" | ");
             rows.push({
               source_ref:"github-actions:"+String(run.id),
@@ -197,8 +196,8 @@ Deno.serve(async (req:Request)=>{
               severity:securityLike?"high":"medium",
               status:"needs_review",
               title:"Prueba automática fallida: "+workflow+" · ejecución "+String(run.run_number??run.id),
-              summary:"GitHub Actions ha marcado esta ejecución como fallida. "+(diagnosticText ? "Diagnóstico técnico inicial: "+diagnosticText : "No se pudo extraer un fragmento de registro; requiere revisión manual.")+" Esto no demuestra por sí solo que el cálculo fiscal sea incorrecto. Evento: "+clean(run.event,80)+". Rama: "+clean(run.head_branch,120)+".",
-              cause:diagnosticText ? "Fallo localizado en "+diagnostic.failed_jobs.map((job:any)=>job.job).join(", ")+". Evidencia técnica: "+diagnosticText : "La suite terminó con resultado failure; no se pudo recuperar evidencia de los pasos fallidos.",
+              summary:"GitHub Actions ha marcado esta ejecución como fallida. "+(diagnosticText ? "Diagnóstico técnico inicial: "+diagnosticText : "No se pudieron identificar los pasos fallidos; requiere revisión manual.")+" Esto no demuestra por sí solo que el cálculo fiscal sea incorrecto. Evento: "+clean(run.event,80)+". Rama: "+clean(run.head_branch,120)+".",
+              cause:diagnosticText ? "Fallo localizado en "+diagnostic.failed_jobs.map((job:any)=>job.job).join(", ")+". Evidencia técnica: "+diagnosticText : "La suite terminó con resultado failure; no se pudo identificar el trabajo fallido.",
               correction:"Actuación propuesta: reproducir el paso fallido, corregir únicamente el defecto técnico demostrado y repetir la suite. No se ha modificado automáticamente código ni normativa fiscal.",
               affected_service:workflow,
               source_url:clean(run.html_url,2048),
