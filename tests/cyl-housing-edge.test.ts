@@ -23,6 +23,7 @@ Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", async () => 
   const result = await calc({ ...common, profile: "under36", firstHome: true, cylBuyerFirstHome: "si" });
   assertEqual(result.status, "calculated", "status");
   assertEqual(result.base, 100000, "base");
+  assertEqual(result.incomeDeclarationYear, 2025, "income year");
   assertEqual(result.rate, .04, "rate");
   assertEqual(result.tax, 4000, "tax");
 });
@@ -30,6 +31,7 @@ Deno.test("Edge Function: TPO joven y primera vivienda aplica 4 %", async () => 
 Deno.test("Edge Function: AJD joven y primera vivienda aplica 0,5 %", async () => {
   const result = await calc({ ...common, taxMode: "ajd", profile: "under36", firstHome: true, cylBuyerFirstHome: "si", vatFirstDelivery: true });
   assertEqual(result.status, "calculated", "status");
+  assertEqual(result.incomeDeclarationYear, 2025, "income year");
   assertEqual(result.rate, .005, "rate");
   assertEqual(result.tax, 500, "tax");
 });
