@@ -1,0 +1,47 @@
+name: AUTONOMOUS GUARD automation validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/autonomous-guard-repair-triage.yml"
+      - ".github/workflows/autonomous-guard-automation-validation.yml"
+      - ".github/workflows/premium-calculators-regression.yml"
+  push:
+    branches:
+      - "feat/autonomous-guard-repair-triage-20261213"
+    paths:
+      - ".github/workflows/autonomous-guard-repair-triage.yml"
+      - ".github/workflows/autonomous-guard-automation-validation.yml"
+      - ".github/workflows/premium-calculators-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow YAML syntax
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |f| YAML.load_file(f); puts "YAML OK: #{f}" }' \
+            .github/workflows/autonomous-guard-repair-triage.yml \
+            .github/workflows/premium-calculators-regression.yml
+      - name: Validate embedded triage JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import textwrap
+          path = Path(".github/workflows/autonomous-guard-repair-triage.yml")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          start = next(i for i, line in enumerate(lines) if line.strip() == "script: |")
+          indent = len(lines[start]) - len(lines[start].lstrip())
+          block = []
+          for line in lines[start + 1:]:
+              if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                  break
+              block.append(line)
+          Path("/tmp/guard-triage.js").write_text(textwrap.dedent("\n".join(block)) + "\n", encoding="utf-8")
+          PY
+          node --check /tmp/guard-triage.js
