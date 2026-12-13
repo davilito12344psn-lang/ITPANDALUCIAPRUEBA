@@ -234,3 +234,13 @@ Fuente ATC: apartado TGT de la página de tarifas, especialmente reglas de propi
 - Se actualizó el envío del cliente y se desplegó la Edge Function v249 (ACTIVE, JWT obligatorio).
 - Validación GitHub Actions Cataluña: ejecución `49067101350`, 35 pruebas superadas y 0 fallidas; validación del catálogo oficial en vivo y `deno check` correctos.
 - Publicación GitHub Pages: workflow `49067101360`, resultado `success`.
+
+
+### Integridad de PRE/3375/2026 y despliegue final de la tanda (13.12.2026)
+
+- Se refuerza el backend: ningún municipio puede obtener el tipo rural si no existe su registro en el catálogo oficial vigente, aunque figure en la lista auxiliar de PRE/3375/2026.
+- La fecha de efectos de PRE/3375/2026 (29.09.2026) se valida también contra la clasificación oficial del registro; no depende exclusivamente de la lista auxiliar de nombres.
+- El validador automático contrasta los 12 municipios de la relación auxiliar PRE/3375/2026 con su presencia y clasificación de régimen especial en el conjunto oficial en vivo. Se corrigió la normalización de artículos finales (por ejemplo, «Perelló, el») para que coincida con el backend.
+- Validación CI Cataluña: ejecución 49067405485, resultado success; 35 pruebas superadas, 0 fallidas, catálogo oficial en vivo y deno check correctos.
+- Edge Function de producción: versión 254, ACTIVE y JWT obligatorio. Se verificó expresamente que incluye las validaciones de tramo de edad, presencia obligatoria del municipio oficial, fecha PRE/3375 y eliminación del bloqueo TEH obsoleto.
+- GitHub Pages: el workflow nativo 49067404750 finalizó correctamente. El workflow personalizado de despliegue tuvo un error transitorio al recuperar metadatos del artefacto; el despliegue nativo de Pages sí terminó con éxito.
