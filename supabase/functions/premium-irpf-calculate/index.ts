@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { progressive, workReduction } from "./calculations.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -25,8 +26,6 @@ const regional:Record<string,[number,number][]>={
 "Comunitat Valenciana":[[12000,.09],[22000,.12],[32000,.15],[42000,.175],[52000,.20],[62000,.225],[72000,.25],[100000,.265],[150000,.275],[200000,.285],[Infinity,.295]]
 };
 const regionalMinimum:Record<string,number>={"Andalucía":5790,"Asturias":6105,"Canarias":5606,"Galicia":5789,"Comunidad de Madrid":5956.65,"Comunitat Valenciana":6105};
-function progressive(base:number,scale:[number,number][]){let total=0,lower=0;for(const [upper,rate] of scale){const slice=Math.max(0,Math.min(base,upper)-lower);total+=slice*rate;if(base<=upper)break;lower=upper;}return total;}
-function workReduction(rnt:number){if(rnt<=14852)return 7302;if(rnt<=17673.52)return 7302-1.75*(rnt-14852);if(rnt<19747.5)return 2364.34-1.14*(rnt-17673.52);return 0;}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin");if(origin&&origin!==SITE_ORIGIN)return reply({error:"Origin not allowed"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":SITE_ORIGIN,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Max-Age":"600","Vary":"Origin"}});
