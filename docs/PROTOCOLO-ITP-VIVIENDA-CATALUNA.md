@@ -139,13 +139,13 @@ Las preguntas de Cataluña deben permanecer ocultas cuando se seleccione otra CC
 ## Actualización territorial y controles de formulario (11.12.2026)
 
 - La ATC confirma que, desde el 29.09.2026, se incorporan al régimen especial rural los municipios publicados por Resolución PRE/3375/2026.
-- La resolución incorpora municipios al régimen especial; la relación consultada incluye Alguaire, Arbeca, Avià, Bagà, Bellvís, Falset, el Perelló, el Pont de Suert, Prats de Lluçanès, Santa Coloma de Queralt, Sort y Torregrossa. La cifra y la relación definitiva deben contrastarse con el anexo íntegro del DOGC antes de cargarla al motor. La publicación identifica su inclusión en el régimen especial; no se presume aquí que sean municipios rurales de atención especial (MRAE).
+- La resolución incorpora municipios al régimen especial; la relación consultada incluye Alguaire, Arbeca, Avià, Bagà, Bellvís, Falset, el Perelló, el Pont de Suert, Prats de Lluçanès, Santa Coloma de Queralt, Sort y Torregrossa. La relación de 12 municipios se contrasta automáticamente con los registros y la clasificación de régimen especial del catálogo oficial en vivo; si falta un registro o la clasificación no coincide, el validador falla y el backend no concede el tipo reducido. La publicación identifica su inclusión en el régimen especial; no se presume que sean municipios rurales de atención especial (MRAE).
 - Fuente normativa de lista inicial: Resolución PRE/415/2026, DOGC núm. 9611, 24.02.2026. La lista clasifica cada municipio como MR o MRAE y contiene los supuestos de aplicación parcial.
 - Fuente de ampliación: Resolución PRE/3375/2026, DOGC núm. 9760, 29.09.2026.
 - Se corrige el formulario: el contador de viviendas para el umbral de más de diez debe ser entero, y el número de adquirentes de TEH se limita a 100, coherente con la validación del servidor.
 - Se actualiza el texto informativo TEH para que no afirme que el motor bloquea todo cálculo: ya admite el cálculo individualizado de adquirentes. Se mantiene la limitación cuando falta el desglose de vivienda habitual.
 
-### Pendiente crítico
+### Control crítico automatizado
 
 La aplicación TMR/TEA/TRR/TRA en Premium consulta el conjunto oficial Dades Obertes Catalunya (7gqm-722r) para la clasificación vigente desde el 24.02.2026 y usa el catálogo histórico versionado de 608 registros para devengos anteriores. El motor exige validación de municipio y núcleo en Artesa de Segre/Tremp; si la fuente remota falla, está incompleta o presenta categorías desconocidas, bloquea el beneficio y no lo estima. La ampliación PRE/3375/2026 se limita a su fecha de efectos (29.09.2026) y no convierte por sí sola a sus municipios en MRAE.
 
