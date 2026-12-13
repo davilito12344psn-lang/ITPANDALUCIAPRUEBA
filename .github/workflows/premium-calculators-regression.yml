@@ -18,6 +18,8 @@ on:
     paths:
       - 'calculadora*.html'
       - 'calculadora*.js'
+      - 'sociedades*.html'
+      - 'sociedades*.js'
       - 'itp-vivienda-*.js'
       - 'itp-vehiculos-premium-rules-2026.json'
       - 'supabase/functions/premium-*/**'
