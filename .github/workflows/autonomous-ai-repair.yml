@@ -65,7 +65,7 @@ jobs:
       - name: Checkout trusted main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ steps.source.outputs.head_sha }}
           fetch-depth: 0
 
       - name: Setup Node
@@ -242,6 +242,11 @@ jobs:
           HEAD_SHA: ${{ steps.source.outputs.head_sha }}
         run: |
           set -euo pipefail
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$HEAD_SHA" origin/main; then
+            echo "El commit fallido ya no pertenece al historial actual de main; se bloquea la reparación automática."
+            exit 1
+          fi
           branch="autonomous/repair-run-$RUN_ID"
           git config user.name "ITPRF Autonomous Guard"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
