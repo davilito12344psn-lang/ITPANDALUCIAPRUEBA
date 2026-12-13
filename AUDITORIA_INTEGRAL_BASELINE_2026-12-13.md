@@ -10,6 +10,9 @@
 - Almacenamiento: tres buckets revisados; los tres son privados. El bucket de informes de Autonomous Guard limita el contenido a PDF y 5 MiB.
 
 ## Hallazgos confirmados
+
+### P1 — historial de migraciones no reproducible
+La carpeta SQL versionada contiene 76 archivos, mientras que Supabase registra 135 migraciones aplicadas. Tras normalizar prefijos temporales repetidos, solo 67 nombres coinciden; 68 registros aplicados no tienen archivo coincidente exacto y 8 archivos no tienen registro aplicado coincidente. Esto puede deberse a migraciones aplicadas directamente, renombradas o consolidadas; no implica automáticamente un esquema incorrecto, pero impide considerar el historial reproducible. Se ha creado `MIGRATION_HISTORY_DRIFT_2026-12-13.md`. No se debe ejecutar `db push` ni reaplicar/eliminar migraciones hasta reconciliarlo.
 ### Errores de ejecución y validación
 1. **Autonomous Guard devolvió HTTP 500** al sincronizar incidencias el 13-12-2026. El registro de función indica PostgreSQL `23502`: se intentó insertar `NULL` en la columna obligatoria `cause` de `public.autonomous_guard_incidents`. La tabla exige `cause` y `correction` no nulos. El payload concreto se rechazó; el origen exacto del valor nulo todavía requiere trazado adicional. La primera corrección añade normalización defensiva justo antes del upsert y una prueba unitaria para `null`, cadenas vacías y datos válidos.
 2. **Suite territorial de ITP vivienda:** la ejecución registrada terminó con 131 pruebas correctas y una fallida. No fue un fallo de la regla balear: una prueba de Cataluña intentó consultar Datos Abiertos de la Generalitat y Deno bloqueó el acceso porque el workflow no concedía permiso de red. La configuración actual había añadido `--allow-net`; la corrección propuesta elimina esa dependencia externa de la prueba con un catálogo simulado determinista, y permite retirar el permiso de red del workflow.
