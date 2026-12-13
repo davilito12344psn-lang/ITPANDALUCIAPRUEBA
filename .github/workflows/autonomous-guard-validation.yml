@@ -49,7 +49,7 @@ jobs:
             .github/workflows/autonomous-guard-auto-merge.yml \
             .github/workflows/autonomous-guard-post-deploy.yml \
             .github/workflows/autonomous-guard-repair-triage.yml \
-            .github/workflows/autonomous-guard-validation.yml \\
+            .github/workflows/autonomous-guard-validation.yml \
             .github/workflows/autonomous-guard-approved-proposals.yml
 
       - name: Check JavaScript syntax
