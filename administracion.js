@@ -446,6 +446,61 @@
 
 
   let autonomousIncidents = [];
+
+  let autonomousProposals = [];
+  async function autonomousGuardApi(action, extra = {}) {
+    const token=await getSessionToken();
+    const response=await fetch(URL+"/functions/v1/autonomous-guard-admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({action,...extra}),cache:"no-store",credentials:"omit"});
+    let result;try{result=await response.json()}catch(_){throw new Error("Respuesta no válida de AUTONOMOUS GUARD.");}
+    if(!response.ok||result.success!==true)throw new Error(result.error||"No se pudo completar la operación.");
+    return result;
+  }
+  async function loadAutonomousProposals() {
+    const result=await autonomousGuardApi("list_proposals");
+    autonomousProposals=Array.isArray(result.proposals)?result.proposals:[];
+    renderAutonomousProposals();
+  }
+  function renderAutonomousProposals() {
+    const container=document.getElementById("ag-proposals");
+    document.getElementById("ag-proposal-count").textContent=autonomousProposals.length.toLocaleString("es-ES")+" propuestas";
+    if(!autonomousProposals.length)return emptyMessage(container,"Todavía no hay propuestas de reparación generadas. Las incidencias detectadas no se convierten en cambios fiscales sin análisis, evidencia y pruebas.");
+    container.replaceChildren();
+    for(const proposal of autonomousProposals){
+      const card=document.createElement("article");card.className="admin-surface ag-proposal";
+      const head=document.createElement("div");head.className="ag-incident-head";
+      const title=document.createElement("h4");title.textContent="#"+proposal.proposal_no+" · "+(proposal.title||"Propuesta sin título");
+      const status=document.createElement("span");status.className="ag-tag";status.textContent="Estado: "+proposal.status;
+      head.append(title,status);card.append(head);
+      const meta=document.createElement("p");meta.className="ag-meta";meta.textContent="Categoría: "+proposal.category+" · Territorio: "+(proposal.territory_code||"No especificado")+" · Calculadora: "+(proposal.calculator_key||"No identificada")+" · Regla: "+(proposal.rule_key||"No identificada");card.append(meta);
+      for(const [label,value] of [["Motivo y diagnóstico",proposal.rationale],["Cambio propuesto",proposal.proposed_change]]){
+        if(!value)continue;const block=document.createElement("div");block.className="ag-detail";const strong=document.createElement("strong");strong.textContent=label;const p=document.createElement("p");p.textContent=value;block.append(strong,p);card.append(block);
+      }
+      if(Array.isArray(proposal.legal_sources)&&proposal.legal_sources.length){
+        const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Fuentes normativas ("+proposal.legal_sources.length+")";details.append(summary);
+        for(const source of proposal.legal_sources){const row=document.createElement("p");row.className="ag-meta";row.textContent=[source.authority,source.title,source.article_reference,source.effective_from].filter(Boolean).join(" · ");if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(document.createTextNode(" · "),a);}}catch(_){}}details.append(row);}
+        card.append(details);
+      }
+      const evidence=document.createElement("details");const evidenceSummary=document.createElement("summary");evidenceSummary.textContent="Ver evidencia y plan de pruebas";const evidencePre=document.createElement("pre");evidencePre.textContent=JSON.stringify({evidence:proposal.evidence||{},test_plan:proposal.test_plan||[],target_files:proposal.target_files||[],patch_sha256:proposal.patch_sha256||null,has_executable_patch:Boolean(proposal.patch_diff)},null,2);evidence.append(evidenceSummary,evidencePre);card.append(evidence);
+      const actions=document.createElement("div");actions.className="ag-proposal-actions";
+      if(proposal.status==="pending_review"){
+        const approve=document.createElement("button");approve.type="button";approve.className="btn btn-primary";approve.textContent="Aceptar y preparar reparación";approve.disabled=!proposal.patch_diff;
+        approve.title=proposal.patch_diff?"Autoriza este parche concreto y lo envía a las comprobaciones.":"No se puede aprobar: todavía no hay un parche ejecutable.";
+        approve.addEventListener("click",()=>decideAutonomousProposal(proposal,"approved"));actions.append(approve);
+        const reject=document.createElement("button");reject.type="button";reject.className="btn btn-secondary";reject.textContent="Rechazar";reject.addEventListener("click",()=>decideAutonomousProposal(proposal,"rejected"));actions.append(reject);
+      }else if(proposal.github_pr_url){
+        const link=document.createElement("a");link.href=proposal.github_pr_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir PR de reparación";actions.append(link);
+      }
+      if(proposal.status==="pending_review"&&!proposal.patch_diff){const hint=document.createElement("p");hint.className="ag-approval-hint";hint.textContent="Pendiente de análisis técnico. El botón de aceptación se habilitará únicamente cuando exista parche, fuente normativa y pruebas verificables.";actions.append(hint);}
+      card.append(actions);container.append(card);
+    }
+  }
+  async function decideAutonomousProposal(proposal,decision){
+    const prompt=decision==="approved"?"¿Autorizar este parche concreto para que se ejecute en una rama aislada y pase las pruebas? No se publicará directamente.":"¿Rechazar esta propuesta? La decisión quedará registrada.";
+    if(!confirm(prompt))return;
+    try{await autonomousGuardApi("decide_proposal",{proposal_id:proposal.id,decision,note:"Decisión del propietario desde el Centro de Mando."});await loadAutonomousProposals();alert(decision==="approved"?"Autorización registrada. La reparación queda pendiente de las pruebas automáticas.":"Propuesta rechazada y registrada.");}
+    catch(error){alert(error.message);}
+  }
+
   async function loadAutonomousGuard() {
     const container=document.getElementById("ag-incidents"), note=document.getElementById("ag-last-run"), button=document.getElementById("autonomous-guard-refresh");
     button.disabled=true; note.textContent="Conectando con AUTONOMOUS GUARD…";
@@ -457,6 +512,7 @@
       autonomousIncidents=Array.isArray(result.incidents)?result.incidents:[];
       note.textContent="Consulta: "+new Date().toLocaleString("es-ES")+" · "+Number(result.generated_reports||0).toLocaleString("es-ES")+" informes. "+(result.note||"");
       renderAutonomousIncidents();
+      await loadAutonomousProposals();
     }catch(error){note.textContent="AUTONOMOUS GUARD no disponible: "+(error.message||"Error de conexión.");emptyMessage(container,error.message||"No se pudo cargar el registro.");}
     finally{button.disabled=false;}
   }
