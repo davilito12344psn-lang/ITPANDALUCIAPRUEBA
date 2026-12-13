@@ -2,7 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const REPOSITORY="davilito12344psn-lang/ITPANDALUCIAPRUEBA";
-const WORKFLOW_REF=REPOSITORY+"/.github/workflows/autonomous-guard-approved-proposals.yml@refs/heads/main";
+const CLAIM_WORKFLOW_REF=REPOSITORY+"/.github/workflows/autonomous-guard-approved-proposals.yml@refs/heads/main";
+const MERGE_WORKFLOW_REF=REPOSITORY+"/.github/workflows/autonomous-guard-approved-proposal-merge.yml@refs/heads/main";
 const AUDIENCE="itprf-autonomous-guard";
 const SUPABASE_URL=Deno.env.get("SUPABASE_URL")??"";
 const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
@@ -22,17 +23,56 @@ async function verify(token:string){
  const signed=new TextEncoder().encode(parts[0]+"."+parts[1]);const data=signed.buffer.slice(signed.byteOffset,signed.byteOffset+signed.byteLength) as ArrayBuffer;
  if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,sig,data))throw new Error("signature");
  const now=Math.floor(Date.now()/1000);const aud=claims.aud;const audience=aud===AUDIENCE||(Array.isArray(aud)&&aud.includes(AUDIENCE));
- if(claims.iss!=="https://token.actions.githubusercontent.com"||!audience||typeof claims.exp!=="number"||claims.exp<now||(typeof claims.nbf==="number"&&claims.nbf>now+30)||claims.repository!==REPOSITORY||claims.ref!=="refs/heads/main"||claims.workflow_ref!==WORKFLOW_REF||!["schedule","workflow_dispatch"].includes(String(claims.event_name)))throw new Error("claims");
+ const workflow=String(claims.workflow_ref??"");
+ const event=String(claims.event_name??"");
+ const trustedClaim=workflow===CLAIM_WORKFLOW_REF&&["schedule","workflow_dispatch"].includes(event);
+ const trustedMerge=workflow===MERGE_WORKFLOW_REF&&event==="workflow_run";
+ if(claims.iss!=="https://token.actions.githubusercontent.com"||!audience||typeof claims.exp!=="number"||claims.exp<now||(typeof claims.nbf==="number"&&claims.nbf>now+30)||claims.repository!==REPOSITORY||claims.ref!=="refs/heads/main"||(!trustedClaim&&!trustedMerge))throw new Error("claims");
+ return {workflow,event};
  return claims;
 }
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json({error:"Method not allowed"},405);
  const auth=req.headers.get("authorization")??"";if(!auth.startsWith("Bearer ")||auth.length>12000)return json({error:"GitHub OIDC required"},401);
- try{await verify(auth.slice(7));}catch{return json({error:"GitHub workflow identity rejected"},403);}
+ let workflowIdentity:{workflow:string;event:string};
+ try{workflowIdentity=await verify(auth.slice(7));}catch{return json({error:"GitHub workflow identity rejected"},403);}
  if(!SUPABASE_URL||!SERVICE_KEY)return json({error:"Worker is not configured"},503);
  let body:any;try{const raw=await req.text();if(raw.length>4000)return json({error:"Request too large"},413);body=JSON.parse(raw);}catch{return json({error:"Invalid JSON"},400);}
  const admin=createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
+  if(body.action==="authorize_merge"){
+   if(workflowIdentity.workflow!==MERGE_WORKFLOW_REF)return json({error:"Merge authorization is restricted to the protected merge workflow"},403);
+   const id=String(body.proposal_id??"");
+   const number=Number(body.github_pr_number);
+   const headSha=String(body.head_sha??"");
+   if(!/^[0-9a-f-]{36}$/i.test(id)||!Number.isInteger(number)||number<1||!/^[0-9a-f]{40}$/i.test(headSha))return json({error:"Invalid merge authorization payload"},400);
+   const {data:proposal,error:proposalError}=await admin.from("autonomous_guard_proposals")
+    .select("id,status,reviewed_by,patch_sha256,github_pr_number")
+    .eq("id",id).maybeSingle();
+   if(proposalError)throw proposalError;
+   if(!proposal||proposal.status!=="pr_open"||!proposal.reviewed_by||Number(proposal.github_pr_number)!==number||!proposal.patch_sha256)
+    return json({error:"Proposal has no current owner approval or matching open PR"},409);
+   const {data:decision,error:decisionError}=await admin.from("autonomous_guard_decisions")
+    .select("decision,proposal_sha256,created_at").eq("proposal_id",id).eq("decision","approved")
+    .order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(decisionError)throw decisionError;
+   if(!decision||decision.proposal_sha256!==proposal.patch_sha256)
+    return json({error:"No matching durable owner approval exists"},409);
+   const pullResponse=await fetch("https://api.github.com/repos/"+REPOSITORY+"/pulls/"+number,{
+    headers:{"Accept":"application/vnd.github+json","User-Agent":"ITPRF-AUTONOMOUS-GUARD"},
+    signal:AbortSignal.timeout(10000)
+   });
+   if(!pullResponse.ok)return json({error:"Could not verify the GitHub pull request"},502);
+   const pull=await pullResponse.json();
+   const expectedBranch="autonomous/proposal-"+id;
+   const marker="<!-- autonomous-guard-proposal:"+id+" -->";
+   if(pull.state!=="open"||pull.base?.ref!=="main"||pull.head?.ref!==expectedBranch||
+      pull.head?.sha!==headSha||pull.head?.repo?.full_name!==REPOSITORY||
+      pull.user?.login!=="github-actions[bot]"||!String(pull.title??"").startsWith("AUTONOMOUS GUARD: propuesta autorizada ")||
+      !String(pull.body??"").includes(marker))
+    return json({error:"GitHub PR identity does not match the approved proposal"},409);
+   return json({success:true,authorized:true,proposal_id:id,github_pr_number:number,head_sha:headSha});
+  }
   if(body.action==="claim"){
    const {data:openRows,error:openError}=await admin.from("autonomous_guard_proposals").select("id,github_pr_number").eq("status","pr_open").not("github_pr_number","is",null).limit(50);
    if(openError)throw openError;
