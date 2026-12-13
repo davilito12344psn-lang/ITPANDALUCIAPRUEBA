@@ -1,4 +1,4 @@
-name: ITP vivienda Baleares - pruebas de regresión
+name: ITP vivienda - regresión territorial completa
 
 on:
   push:
@@ -22,7 +22,7 @@ on:
       - ".github/workflows/itp-baleares-housing-tests.yml"
 
 jobs:
-  baleares-regression:
+  housing-regression:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,5 +35,5 @@ jobs:
         run: |
           node --input-type=module --check < itp-vivienda-territorios.js
           node --input-type=module --check < calculadora-itp-viviendas-server.js
-      - name: Run Baleares ITP housing regression tests
-        run: deno test --allow-read --allow-net supabase/functions/premium-itp-housing-calculate/tests/
+      - name: Run complete territorial ITP housing regression tests
+        run: deno test --allow-read supabase/functions/premium-itp-housing-calculate/tests/

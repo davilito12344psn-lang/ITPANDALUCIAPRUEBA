@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { normalizeIncidentRows } from "./incident-normalization.ts";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 const SITE_ORIGIN = "https://davilito12344psn-lang.github.io";
@@ -70,9 +71,28 @@ async function sha256(bytes: Uint8Array) {
   const digest = await crypto.subtle.digest("SHA-256",buffer);
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
+async function diagnoseGithubRun(runId: number) {
+  try {
+    const headers = {"Accept":"application/vnd.github+json","User-Agent":"ITPRF-AUTONOMOUS-GUARD"};
+    const jobsResponse = await fetch("https://api.github.com/repos/davilito12344psn-lang/ITPANDALUCIAPRUEBA/actions/runs/"+runId+"/jobs?per_page=50",{headers});
+    if (!jobsResponse.ok) return {available:false,reason:"No se pudieron consultar los trabajos del workflow."};
+    const jobsData = await jobsResponse.json();
+    const failedJobs = (jobsData.jobs ?? []).filter((job:any)=>job.conclusion==="failure").slice(0,3);
+    return {
+      available:true,
+      failed_jobs:failedJobs.map((job:any)=>({
+        job:clean(job.name,180),
+        failed_steps:(job.steps ?? []).filter((step:any)=>step.conclusion==="failure").map((step:any)=>clean(step.name,160)).slice(0,8)
+      }))
+    };
+  } catch {
+    return {available:false,reason:"El análisis automático de trabajos no está disponible en esta ejecución."};
+  }
+}
 async function ensurePdf(admin: any, incident: Record<string, any>, includeSignedUrl = true) {
-  const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at").eq("incident_id",incident.id).maybeSingle();
-  if (existing) {
+  const { data: existing } = await admin.from("autonomous_guard_reports").select("id,storage_path,file_name,generated_at,metadata").eq("incident_id",incident.id).maybeSingle();
+  // Regenerate only when the incident changes; this also refreshes legacy PDFs once.
+  if (existing?.metadata?.incident_updated_at === incident.updated_at) {
     if (!includeSignedUrl) return existing;
     const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(existing.storage_path, 300);
     return {...existing,signed_url:signed?.signedUrl ?? null};
@@ -80,14 +100,18 @@ async function ensurePdf(admin: any, incident: Record<string, any>, includeSigne
   const bytes = await buildPdf(incident);
   const hash = await sha256(bytes);
   const fileName = "ITPRF-AUTONOMOUS-GUARD-" + String(incident.id).slice(0,8) + ".pdf";
-  const path = new Date(incident.detected_at || Date.now()).toISOString().slice(0,10) + "/" + incident.id + ".pdf";
+  const path = existing?.storage_path ?? (new Date(incident.detected_at || Date.now()).toISOString().slice(0,10) + "/" + incident.id + ".pdf");
   const { error: uploadError } = await admin.storage.from(BUCKET).upload(path,bytes,{contentType:"application/pdf",upsert:true});
   if (uploadError) throw uploadError;
-  const { data: report, error: insertError } = await admin.from("autonomous_guard_reports").insert({
-    incident_id:incident.id,storage_path:path,file_name:fileName,sha256:hash,
-    metadata:{incident_status:incident.status,category:incident.category,severity:incident.severity}
-  }).select("id,storage_path,file_name,generated_at").single();
-  if (insertError) throw insertError;
+  const reportPayload = {
+    storage_path:path,file_name:fileName,sha256:hash,generated_at:new Date().toISOString(),
+    metadata:{incident_status:incident.status,category:incident.category,severity:incident.severity,incident_updated_at:incident.updated_at}
+  };
+  const reportQuery = existing
+    ? admin.from("autonomous_guard_reports").update(reportPayload).eq("id",existing.id)
+    : admin.from("autonomous_guard_reports").insert({...reportPayload,incident_id:incident.id});
+  const { data: report, error: reportError } = await reportQuery.select("id,storage_path,file_name,generated_at,metadata").single();
+  if (reportError) throw reportError;
   if (!includeSignedUrl) return report;
   const { data: signed } = await admin.storage.from(BUCKET).createSignedUrl(path,300);
   return {...report,signed_url:signed?.signedUrl ?? null};
@@ -162,18 +186,22 @@ Deno.serve(async (req:Request)=>{
             const workflow=clean(run.name,180);
             const calculatorLike=/itp|irpf|modelo|housing|tax|calculadora|sociedades|isd|regression/i.test(workflow);
             const securityLike=/security|codeql|secret/i.test(workflow);
+            const diagnostic = await diagnoseGithubRun(Number(run.id));
+            const diagnosticText = (diagnostic.failed_jobs ?? []).map((job:any)=>
+              job.job + (job.failed_steps?.length ? " · pasos fallidos: "+job.failed_steps.join(", ") : "")
+            ).join(" | ");
             rows.push({
               source_ref:"github-actions:"+String(run.id),
               category:securityLike?"security":calculatorLike?"calculator":"quality",
               severity:securityLike?"high":"medium",
               status:"needs_review",
               title:"Prueba automática fallida: "+workflow+" · ejecución "+String(run.run_number??run.id),
-              summary:"GitHub Actions ha marcado esta ejecución como fallida. Esto requiere revisar los registros de la ejecución y no implica por sí solo que el cálculo fiscal sea incorrecto. Evento: "+clean(run.event,80)+". Rama: "+clean(run.head_branch,120)+".",
-              cause:"La suite de comprobaciones terminó con resultado failure. La causa técnica concreta debe confirmarse en los registros del workflow.",
-              correction:"Pendiente de análisis y validación. No se ha aplicado ninguna modificación automática al código ni a las reglas fiscales.",
+              summary:"GitHub Actions ha marcado esta ejecución como fallida. "+(diagnosticText ? "Diagnóstico técnico inicial: "+diagnosticText : "No se pudieron identificar los pasos fallidos; requiere revisión manual.")+" Esto no demuestra por sí solo que el cálculo fiscal sea incorrecto. Evento: "+clean(run.event,80)+". Rama: "+clean(run.head_branch,120)+".",
+              cause:diagnosticText ? "Fallo localizado en "+diagnostic.failed_jobs.map((job:any)=>job.job).join(", ")+". Evidencia técnica: "+diagnosticText : "La suite terminó con resultado failure; no se pudo identificar el trabajo fallido.",
+              correction:"Actuación propuesta: reproducir el paso fallido, corregir únicamente el defecto técnico demostrado y repetir la suite. No se ha modificado automáticamente código ni normativa fiscal.",
               affected_service:workflow,
               source_url:clean(run.html_url,2048),
-              evidence:{origin:"github_actions",run_id:run.id,run_number:run.run_number,workflow_id:run.workflow_id,head_sha:run.head_sha,head_branch:run.head_branch,event:run.event,conclusion:run.conclusion,created_at:run.created_at},
+              evidence:{origin:"github_actions",run_id:run.id,run_number:run.run_number,workflow_id:run.workflow_id,head_sha:run.head_sha,head_branch:run.head_branch,event:run.event,conclusion:run.conclusion,created_at:run.created_at,diagnostic},
               detected_at:run.created_at
             });
           }
@@ -182,7 +210,8 @@ Deno.serve(async (req:Request)=>{
         console.error("AUTONOMOUS GUARD GitHub Actions sync warning",ghError);
       }
       if(rows.length) {
-        const {error:upsertError}=await admin.from("autonomous_guard_incidents").upsert(rows,{onConflict:"source_ref",ignoreDuplicates:true});
+        const normalizedRows=normalizeIncidentRows(rows);
+        const {error:upsertError}=await admin.from("autonomous_guard_incidents").upsert(normalizedRows,{onConflict:"source_ref",ignoreDuplicates:true});
         if(upsertError) throw upsertError;
       }
     }
