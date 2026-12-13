@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const REPOSITORY = "davilito12344psn-lang/ITPANDALUCIAPRUEBA";
 const WORKFLOW_REF = `${REPOSITORY}/.github/workflows/autonomous-ai-repair.yml@refs/heads/main`;
+const HEALTH_WORKFLOW_REF = `${REPOSITORY}/.github/workflows/autonomous-guard-validation.yml@refs/heads/main`;
 const AUDIENCE = "itprf-autonomous-guard";
 const SAFE_SOURCES = new Set(["ui-controls.js", "ui-motion.js", "select-cards.js"]);
 const MAX_BODY = 120_000;
@@ -78,9 +79,11 @@ async function verifyGithubOidc(token: string): Promise<Record<string, unknown>>
     typeof claims.exp !== "number" || claims.exp < now ||
     (typeof claims.nbf === "number" && claims.nbf > now + 30) ||
     claims.repository !== REPOSITORY ||
-    claims.workflow_ref !== WORKFLOW_REF ||
-    claims.event_name !== "workflow_run" ||
-    claims.ref !== "refs/heads/main"
+    claims.ref !== "refs/heads/main" ||
+    !(
+      (claims.workflow_ref === WORKFLOW_REF && claims.event_name === "workflow_run") ||
+      (claims.workflow_ref === HEALTH_WORKFLOW_REF && claims.event_name === "schedule")
+    )
   ) {
     throw new Error("GitHub OIDC claims rejected");
   }
@@ -119,6 +122,18 @@ Deno.serve(async (req: Request) => {
     .replace(/(authorization\s*[:=]\s*bearer\s+)\S+/gi, "$1[REDACTED]")
     .replace(/\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "[REDACTED]")
     .replace(/\beyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\b/g, "[REDACTED_JWT]");
+  if (claims.workflow_ref === HEALTH_WORKFLOW_REF) {
+    if (claims.event_name !== "schedule" || body.action !== "health") {
+      return json({ error: "Health identity is restricted to scheduled health checks" }, 403);
+    }
+    return json({
+      success: true,
+      gateway: "active",
+      openai_configured: Boolean(OPENAI_API_KEY),
+      model: "gpt-4.1",
+    });
+  }
+
   const sourceFiles = Array.isArray(body.source_files) ? body.source_files : [];
   if (!runName || !/^https:\/\/github\.com\/davilito12344psn-lang\/ITPANDALUCIAPRUEBA\/actions\/runs\/\d+$/.test(runUrl)) {
     return json({ error: "Run metadata invalid" }, 400);
