@@ -1,0 +1,520 @@
+{
+  "version": 1,
+  "purpose": "Matriz de jurisdicción fiscal para impedir que una selección territorial herede reglas autonómicas de otra comunidad. No contiene tipos ni beneficios fiscales; estos deben cargarse sólo tras verificación normativa individual.",
+  "policy": {
+    "stateLawAlwaysApplies": true,
+    "regionalRulesMustMatchSelectedTerritory": true,
+    "requireTaxPointAndEffectiveDate": true,
+    "noCrossTerritoryFallback": true,
+    "missingOrUnverifiedRule": "BLOCK_AUTOMATIC_CALCULATION_AND_REQUIRE_REVIEW",
+    "ceutaMelilla": "STATE_REGIME_ONLY_UNLESS_A_SPECIFIC_OFFICIAL_RULE_IS_IDENTIFIED",
+    "foralTerritories": "REQUIRE_PROVINCIAL_FORAL_LAW_AND_AUTHORITY; DO_NOT_USE_COMMON_REGIME_RULES"
+  },
+  "commonStateSources": [
+    {
+      "id": "boe-itpajd",
+      "name": "Real Decreto Legislativo 1/1993, texto refundido ITPAJD",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359",
+      "authority": "BOE",
+      "scope": "state",
+      "taxes": [
+        "ITP",
+        "AJD"
+      ]
+    },
+    {
+      "id": "law-22-2009",
+      "name": "Ley 22/2009, sistema de financiación y cesión de tributos",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375",
+      "authority": "BOE",
+      "scope": "state",
+      "taxes": [
+        "ITP",
+        "AJD",
+        "territorial-connection"
+      ]
+    },
+    {
+      "id": "aeat-regional-normative-index",
+      "name": "AEAT - índice de normativa autonómica",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/3-cuestiones-generales/3_5-normativa/3_5_2-normativa-autonomica.html",
+      "authority": "AEAT",
+      "scope": "discovery-index-only",
+      "taxes": [
+        "regional-tax-law"
+      ],
+      "warning": "Índice orientativo de normas; no sustituye la comprobación de texto consolidado y vigencia."
+    },
+    {
+      "id": "hacienda-tributacion-2026",
+      "name": "Ministerio de Hacienda - Tributación autonómica 2026",
+      "url": "https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-I-Tributacion-Autonomica-2026.pdf",
+      "authority": "Ministerio de Hacienda",
+      "scope": "official-cross-check-only",
+      "taxes": [
+        "ITP",
+        "AJD",
+        "ISD"
+      ],
+      "warning": "Resumen anual; no sustituye la norma autonómica publicada en boletín oficial."
+    }
+  ],
+  "territories": [
+    {
+      "id": "andalucia",
+      "name": "Andalucía",
+      "regime": "common",
+      "authority": "Junta de Andalucía",
+      "officialPortal": "https://www.juntadeandalucia.es/organismos/economiahaciendayfondoseuropeos/areas/tributos-juego.html",
+      "baselineLegislation": "Ley 5/2021, de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "aragon",
+      "name": "Aragón",
+      "regime": "common",
+      "authority": "Gobierno de Aragón",
+      "officialPortal": "https://www.aragon.es/",
+      "baselineLegislation": "Decreto Legislativo 1/2005, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "asturias",
+      "name": "Principado de Asturias",
+      "regime": "common",
+      "authority": "Principado de Asturias",
+      "officialPortal": "https://www.asturias.es/",
+      "baselineLegislation": "Decreto Legislativo 2/2014, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "baleares",
+      "name": "Illes Balears",
+      "regime": "common",
+      "authority": "Agència Tributària de les Illes Balears",
+      "officialPortal": "https://www.atib.es/",
+      "baselineLegislation": "Decreto Legislativo 1/2014, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "canarias",
+      "name": "Canarias",
+      "regime": "common",
+      "authority": "Agencia Tributaria Canaria",
+      "officialPortal": "https://www.gobiernodecanarias.org/tributos/",
+      "baselineLegislation": "Decreto Legislativo 1/2009, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "cantabria",
+      "name": "Cantabria",
+      "regime": "common",
+      "authority": "Gobierno de Cantabria",
+      "officialPortal": "https://www.cantabria.es/",
+      "baselineLegislation": "Decreto Legislativo 62/2008, texto refundido de medidas fiscales en tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "castilla-la-mancha",
+      "name": "Castilla-La Mancha",
+      "regime": "common",
+      "authority": "Junta de Comunidades de Castilla-La Mancha",
+      "officialPortal": "https://tributos.jccm.es/",
+      "baselineLegislation": "Ley 8/2013 y modificaciones posteriores",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "castilla-leon",
+      "name": "Castilla y León",
+      "regime": "common",
+      "authority": "Junta de Castilla y León",
+      "officialPortal": "https://tributos.jcyl.es/",
+      "baselineLegislation": "Decreto Legislativo 1/2013, texto refundido de tributos propios y cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "cataluna",
+      "name": "Cataluña",
+      "regime": "common",
+      "authority": "Agència Tributària de Catalunya",
+      "officialPortal": "https://atc.gencat.cat/",
+      "baselineLegislation": "Decreto Legislativo 1/2024, libro sexto del Código tributario de Catalunya, y modificaciones posteriores",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "extremadura",
+      "name": "Extremadura",
+      "regime": "common",
+      "authority": "Junta de Extremadura",
+      "officialPortal": "https://portaltributario.juntaex.es/",
+      "baselineLegislation": "Decreto Legislativo 1/2018, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "galicia",
+      "name": "Galicia",
+      "regime": "common",
+      "authority": "Axencia Tributaria de Galicia",
+      "officialPortal": "https://www.atriga.gal/",
+      "baselineLegislation": "Decreto Legislativo 1/2011, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "madrid",
+      "name": "Comunidad de Madrid",
+      "regime": "common",
+      "authority": "Comunidad de Madrid",
+      "officialPortal": "https://www.comunidad.madrid/servicios/atencion-contribuyente",
+      "baselineLegislation": "Decreto Legislativo 1/2010, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "murcia",
+      "name": "Región de Murcia",
+      "regime": "common",
+      "authority": "Agencia Tributaria de la Región de Murcia",
+      "officialPortal": "https://agenciatributaria.carm.es/",
+      "baselineLegislation": "Decreto Legislativo 1/2010, texto refundido de tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "rioja",
+      "name": "La Rioja",
+      "regime": "common",
+      "authority": "Agencia Tributaria de La Rioja",
+      "officialPortal": "https://www.larioja.org/tributos/es",
+      "baselineLegislation": "Ley 10/2017, consolidación de impuestos propios y tributos cedidos",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "valencia",
+      "name": "Comunitat Valenciana",
+      "regime": "common",
+      "authority": "Agència Tributària Valenciana",
+      "officialPortal": "https://atv.gva.es/",
+      "baselineLegislation": "Ley 13/1997 y modificaciones posteriores",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "navarra",
+      "name": "Comunidad Foral de Navarra",
+      "regime": "foral",
+      "authority": "Hacienda Foral de Navarra",
+      "officialPortal": "https://www.navarra.es/",
+      "baselineLegislation": "Normativa foral propia; no aplicar reglas del régimen común",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "pais-vasco",
+      "name": "País Vasco",
+      "regime": "foral-provincial",
+      "authority": "Haciendas Forales de Álava, Bizkaia y Gipuzkoa",
+      "officialPortal": "https://www.euskadi.eus/",
+      "baselineLegislation": "Normativa foral provincial diferenciada; exigir provincia y norma foral aplicable",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "ceuta",
+      "name": "Ciudad Autónoma de Ceuta",
+      "regime": "state-city",
+      "authority": "Agencia Estatal de Administración Tributaria - Delegación de Ceuta",
+      "officialPortal": "https://sede.agenciatributaria.gob.es/",
+      "baselineLegislation": "Régimen estatal; verificar reglas específicas de la ciudad y puntos de conexión",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    },
+    {
+      "id": "melilla",
+      "name": "Ciudad Autónoma de Melilla",
+      "regime": "state-city",
+      "authority": "Agencia Estatal de Administración Tributaria - Delegación de Melilla",
+      "officialPortal": "https://sede.agenciatributaria.gob.es/",
+      "baselineLegislation": "Régimen estatal; verificar reglas específicas de la ciudad y puntos de conexión",
+      "regionalRulesStatus": "NOT_YET_LEGALALLY_VERIFIED",
+      "requiredEvidence": [
+        "official_gazette_publication",
+        "consolidated_text_or_amending_law",
+        "article_reference",
+        "effective_from",
+        "effective_to_or_current_status",
+        "tax_point_conditions",
+        "territorial_scope"
+      ],
+      "taxesToAudit": [
+        "ITP",
+        "AJD",
+        "ISD",
+        "regional_income_tax_where_applicable"
+      ]
+    }
+  ]
+}
