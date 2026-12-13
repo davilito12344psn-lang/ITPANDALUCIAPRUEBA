@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { calculateModel202 } from "./calculations.ts";
 const SITE_ORIGIN="https://davilito12344psn-lang.github.io";
 const URL=Deno.env.get("SUPABASE_URL")??"";
 const KEY=Deno.env.get("SUPABASE_ANON_KEY")??Deno.env.get("SUPABASE_PUBLISHABLE_KEY")??"";
@@ -31,13 +32,7 @@ Deno.serve(async(req:Request)=>{
   if(x.special===true)throw new Error("El régimen especial, grupo fiscal o exclusión indicada requiere un cálculo individual y no se liquida aquí.");
   if(turnover>=6000000&&String(x.mode)!=="40.3")throw new Error("Con INCN igual o superior a 6 millones de euros, debe aplicarse la modalidad 40.3.");
   if(turnover<6000000&&x.opted403!==true)throw new Error("Para INCN inferior a 6 millones, acredita que la entidad ha optado válidamente por la modalidad 40.3.");
-  const highTurnover=turnover>=10000000;
-  const ratePercent=highTurnover?Math.ceil(rate*19/20):Math.floor(rate*5/7);
-  const gross=Math.round(base*ratePercent/100*100)/100;
-  const afterBonifications=Math.max(0,Math.round((gross-credits-withheld)*100)/100);
-  const percentagePayment=Math.max(0,Math.round((afterBonifications-prior)*100)/100);
-  const minimumPayment=highTurnover?Math.max(0,Math.round((accounting*.23-prior)*100)/100):0;
-  const due=Math.max(percentagePayment,minimumPayment);
+  const {highTurnover,ratePercent,gross,afterBonifications,percentagePayment,minimumPayment,due}=calculateModel202({turnover,base,rate,credits,withheld,prior,accounting});
   return reply({status:"calculated",mode:"Artículo 40.3 LIS",period,turnover,base,rate,ratePercent,credits,withheld,prior,accounting,gross,afterBonifications,percentagePayment,minimumPayment,due,note:highTurnover?"INCN ≥ 10 millones: se ha aplicado el porcentaje 19/20 redondeado por exceso y el mínimo del 23% del resultado contable positivo, minorado por pagos previos. Debes presentar además el anexo de datos adicionales del Modelo 202. No se han modelado exclusiones del resultado contable ni regímenes especiales.":"INCN inferior a 10 millones: se ha aplicado el porcentaje 5/7 redondeado por defecto. No se aplica el mínimo específico de grandes empresas. Comprueba el tipo de gravamen y la base imponible acumulada conforme a la LIS."});
  }catch(e){return reply({error:e instanceof Error?e.message:"Invalid calculation data"},400)}
 });
