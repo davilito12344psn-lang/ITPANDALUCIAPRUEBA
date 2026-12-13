@@ -5,7 +5,19 @@ on:
     workflows:
       - "Premium calculators - full regression"
       - "CodeQL security analysis"
+      - "Security audit"
+      - "Secret scanning"
+      - "Security alert email"
       - "Autonomous Guard validation"
+      - "ITP vivienda - regresión territorial completa"
+      - "ITP vivienda Baleares - pruebas de regresión"
+      - "Castilla y León housing tax tests"
+      - "Castilla y León browser UI validation"
+      - "Asturias housing validation"
+      - "Asturias browser validation"
+      - "Catalonia housing rules validation"
+      - "Aragón housing validation"
+      - "Castilla-La Mancha housing validation"
     types: [completed]
   workflow_dispatch:
     inputs:
