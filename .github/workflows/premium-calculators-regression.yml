@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Run Premium Edge Function contract regression tests
+        run: deno test --allow-read tests/premium-edge-contracts.test.ts
       - name: Check housing JavaScript syntax
         run: |
           node --check itp-vivienda-territorios.js
