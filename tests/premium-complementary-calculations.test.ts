@@ -162,3 +162,13 @@ Deno.test("Sociedades rejects losses above the computed general limit and invali
  assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:80000,turnover:500000,months:12,rateType:"general",credits:0,withheld:0,installments:0}));
  assertThrows(()=>calculateSociedades({accountingResult:100000,increases:0,decreases:0,reserve:0,losses:0,turnover:500000,months:12,rateType:"manual",manualRate:40,credits:0,withheld:0,installments:0}));
 });
+
+import { calculateModel303Totals } from "../supabase/functions/premium-modelo303-calculate/calculations.ts";
+Deno.test("Modelo 303 reconciles output VAT, deductible VAT, territory, carry-forward and final result", () => {
+ const r=calculateModel303Totals({output:[210,100,40],input:[105,20,10],territoryPercent:80,carry:50,importPending:10,art80Adjustment:5,annualAdjustment:2});
+ assertEquals(r.outputTotal,350); assertEquals(r.inputTotal,135); assertEquals(r.generalResult,215); assertEquals(r.total64,220); assertEquals(r.attributedResult,176); assertEquals(r.carryApplied,50); assertEquals(r.carryRemaining,0); assertEquals(r.result69,138); assertEquals(r.result,138);
+});
+Deno.test("Modelo 303 does not apply excess carry-forward beyond positive attributed result and import pending", () => {
+ const r=calculateModel303Totals({output:[0],input:[100],territoryPercent:100,carry:500,importPending:0,art80Adjustment:0,annualAdjustment:0});
+ assertEquals(r.carryApplied,0); assertEquals(r.carryRemaining,500); assertEquals(r.result,-100);
+});
