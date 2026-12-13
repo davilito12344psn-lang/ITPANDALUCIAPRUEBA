@@ -380,6 +380,7 @@ Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años 
     await calc(cataloniaHistoricalCase({
       municipality: "Bordils",
       cataloniaRuralSchoolingUnder11: true,
+      cataloniaRuralSchoolingOver10: false,
       cataloniaRuralSchoolingThreeYears: false,
     }));
   } catch (error) {
@@ -424,7 +425,7 @@ Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y
       cataloniaRuralSchoolingOver10: false,
     }));
   } catch (error) {
-    blocked = error instanceof Error && error.message.includes("declaraciones de hijo de 3 a 10 años");
+    blocked = error instanceof Error && error.message.includes("selecciona un único tramo de edad");
   }
   assert(blocked, "No se puede declarar simultáneamente que todos los hijos son menores de 3 y que existe un hijo de 3-10 años.");
 });
