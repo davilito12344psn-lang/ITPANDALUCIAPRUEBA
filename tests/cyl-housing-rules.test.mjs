@@ -80,7 +80,7 @@ test("AJD rural 0,01 % exige primera vivienda de todos los adquirentes menores d
  assert.equal(r.rate,.015);
 });
 test("AJD rural no se aplica sin compromiso de residencia habitual",()=>{
- const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:false,buyers:[{age:35,firstHome:true}],ruralLocation:{requested:true,verified:true,source:"official-catalog",population:1000,distanceKmToProvinceCapital:45}});
+ const r=calculateCylAjd2026({accrualDate:"2026-12-11",base:100000,totalPropertyValue:149999,subjectToAjd:true,exempt:false,use:"habitual",incomeAfterMinimums:30000,incomeTaxYear:2025,residenceCommitment:false,buyers:[{age:35,firstHome:true}],ruralLocation:{...verifiedRural}});
  assert.equal(r.rate,.015);
 });
 test("AJD VPO requiere certificado, primera vivienda y no exención",()=>{
