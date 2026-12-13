@@ -34,6 +34,20 @@ Deno.serve(async(req:Request)=>{
  const admin=createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
   if(body.action==="claim"){
+   const {data:openRows,error:openError}=await admin.from("autonomous_guard_proposals").select("id,github_pr_number").eq("status","pr_open").not("github_pr_number","is",null).limit(50);
+   if(openError)throw openError;
+   for(const row of openRows??[]){
+    try{
+     const response=await fetch("https://api.github.com/repos/"+REPOSITORY+"/pulls/"+row.github_pr_number,{headers:{"Accept":"application/vnd.github+json","User-Agent":"ITPRF-AUTONOMOUS-GUARD"}});
+     if(!response.ok)continue;
+     const pull=await response.json();
+     if(pull.merged_at){
+      await admin.from("autonomous_guard_proposals").update({status:"merged",updated_at:new Date().toISOString(),implementation_error:null}).eq("id",row.id).eq("status","pr_open");
+     }else if(pull.state==="closed"){
+      await admin.from("autonomous_guard_proposals").update({status:"failed",updated_at:new Date().toISOString(),implementation_error:"La PR se cerró sin fusionarse. La propuesta requiere una nueva revisión. "}).eq("id",row.id).eq("status","pr_open");
+     }
+    }catch(error){console.warn("Could not reconcile Guard proposal PR",row.id);}
+   }
    const {data,error}=await admin.rpc("claim_autonomous_guard_proposal");if(error)throw error;
    return json({success:true,proposal:data??null});
   }
