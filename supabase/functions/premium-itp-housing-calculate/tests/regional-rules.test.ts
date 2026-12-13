@@ -373,6 +373,29 @@ Deno.test("Cataluña Resolución 4/2026: continuidad escolar durante tres años 
   assert(olderChild.rate === 0.04, "No debe exigirse continuidad escolar de tres años por esta regla si no hay hijos de 3-10 años.");
 });
 
+Deno.test("Cataluña Resolución 4/2026: los menores de 3 años están exentos y las declaraciones de edad contradictorias se bloquean", async () => {
+  const underThree = await calc(cataloniaHistoricalCase({
+    municipality: "Bordils",
+    cataloniaRuralSchool: false,
+    cataloniaRuralSchoolNextPeriod: false,
+    cataloniaRuralAllUnder3: true,
+    cataloniaRuralSchoolingUnder11: false,
+    cataloniaRuralSchoolingThreeYears: false,
+  }));
+  assert(underThree.rate === 0.04, "La exención de escolarización de menores de 3 años debe mantenerse.");
+  let blocked = false;
+  try {
+    await calc(cataloniaHistoricalCase({
+      municipality: "Bordils",
+      cataloniaRuralAllUnder3: true,
+      cataloniaRuralSchoolingUnder11: true,
+    }));
+  } catch (error) {
+    blocked = error instanceof Error && error.message.includes("declaraciones de hijo de 3 a 10 años");
+  }
+  assert(blocked, "No se puede declarar simultáneamente que todos los hijos son menores de 3 y que existe un hijo de 3-10 años.");
+});
+
 Deno.test("Cataluña: el catálogo vigente falla de forma segura ante categorías vacías, desconocidas o duplicadas", () => {
   assert(engine.includes("const seen=new Set<string>();"), "El catálogo actual debe comprobar duplicados por municipio normalizado.");
   assert(engine.includes("if(!name||!category||seen.has(name))"), "Los registros incompletos o duplicados deben bloquear el beneficio.");
