@@ -1,4 +1,6 @@
-import { assert, assertStringIncludes, assertMatch } from "https://deno.land/std@0.224.0/assert/mod.ts";
+function assert(condition: unknown, message = "Assertion failed"): asserts condition { if (!condition) throw new Error(message); }
+function assertStringIncludes(actual: string, expected: string, message = "Expected source fragment"): void { assert(actual.includes(expected), message + ": " + expected); }
+function assertMatch(actual: string, expected: RegExp, message = "Expected source pattern"): void { assert(expected.test(actual), message + ": " + expected); }
 
 const root = new URL("../supabase/functions/", import.meta.url);
 const endpoints = [
