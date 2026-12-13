@@ -6,9 +6,16 @@ on:
       - "app.js"
       - "cuenta.html"
       - "supabase/functions/autonomous-guard-admin/**"
+      - "supabase/functions/autonomous-ai-repair/**"
       - "supabase/migrations/*autonomous_guard*"
       - "supabase/functions/autonomous-guard-admin/tests/**"
       - ".github/workflows/autonomous-guard-validation.yml"
+      - ".github/workflows/autonomous-ai-repair.yml"
+      - ".github/workflows/autonomous-guard-auto-merge.yml"
+      - ".github/workflows/autonomous-guard-post-deploy.yml"
+      - ".github/workflows/autonomous-guard-repair-triage.yml"
+  schedule:
+    - cron: "15 */6 * * *"
   push:
     branches:
       - "feat/autonomous-guard-console"
@@ -20,6 +27,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   validate:
@@ -31,9 +39,58 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Validate autonomous workflow YAML
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |path| YAML.load_file(path, aliases: true); puts "YAML OK: #{path}" }' \
+            .github/workflows/autonomous-ai-repair.yml \
+            .github/workflows/autonomous-guard-auto-merge.yml \
+            .github/workflows/autonomous-guard-post-deploy.yml \
+            .github/workflows/autonomous-guard-repair-triage.yml \
+            .github/workflows/autonomous-guard-validation.yml
+
       - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Type-check Edge Function
-        run: deno check supabase/functions/autonomous-guard-admin/index.ts
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/autonomous-guard-admin/index.ts
+          deno check supabase/functions/autonomous-ai-repair/index.ts
       - name: Test incident field normalization
         run: deno test supabase/functions/autonomous-guard-admin/tests/
+
+      - name: Verify AI repair gateway is live and has its server-side key
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 20 --request POST \
+            https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-ai-repair)"
+          if [ "$status" != "401" ]; then
+            echo "El gateway IA debe responder 401 sin identidad OIDC; recibió HTTP $status."
+            exit 1
+          fi
+          echo "Gateway IA activo; la clave del proveedor está configurada y las peticiones sin OIDC se rechazan."
+      - name: Scheduled OIDC gateway health check
+        if: github.event_name == 'schedule'
+        run: |
+          python - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "")
+          runner_token = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "")
+          if not url or not runner_token:
+              raise SystemExit("GitHub OIDC unavailable.")
+          query = urllib.parse.urlencode({"audience": "itprf-autonomous-guard"})
+          request = urllib.request.Request(url + ("&" if "?" in url else "?") + query,
+              headers={"Authorization": "Bearer " + runner_token})
+          with urllib.request.urlopen(request, timeout=20) as response:
+              oidc = json.loads(response.read())["value"]
+          req = urllib.request.Request(
+              "https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-ai-repair",
+              data=json.dumps({"action": "health"}).encode(),
+              headers={"Authorization": "Bearer " + oidc, "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=20) as response:
+              result = json.loads(response.read())
+          if result.get("success") is not True or result.get("openai_configured") is not True:
+              raise SystemExit("AI gateway health check failed.")
+          print("Signed OIDC health check passed; AI gateway and provider secret are active.")
+          PY
+

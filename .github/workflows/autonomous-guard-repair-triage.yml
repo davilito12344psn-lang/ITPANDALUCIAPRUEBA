@@ -8,6 +8,10 @@ on:
       - "CodeQL security analysis"
       - "Secret scanning"
       - "Autonomous Guard validation"
+      - "AUTONOMOUS GUARD automation validation"
+      - "Modelo 303 validation"
+      - "Cantabria ISD tests"
+      - "Deploy website to GitHub Pages"
       - "ITP vivienda - regresión territorial completa"
       - "ITP vivienda Baleares - pruebas de regresión"
       - "Castilla y León housing tax tests"
@@ -118,16 +122,18 @@ jobs:
               "2. Identificar la causa a partir del código, la prueba y los registros. No copiar secretos ni datos personales a esta incidencia.",
               "3. Preparar un cambio mínimo y añadir una prueba de regresión que falle antes de la corrección y pase después.",
               "4. Para ITP, IRPF, ISD y otros cálculos fiscales, contrastar el cambio con la norma y fuente oficial vigente; no inferir tipos o bonificaciones a partir de un fallo técnico.",
-              "5. Abrir un pull request separado. No editar `main`, no desplegar y no cambiar reglas fiscales desde esta automatización.",
-              "6. Exigir CI verde, revisión humana y comprobación posterior al despliegue.",
+              "5. El agente de reparación intenta automáticamente una corrección técnica permitida en una rama aislada. No modifica `main` directamente.",
+              "6. Las reparaciones técnicas de la lista permitida se integran automáticamente solo cuando pasan regresión completa, CodeQL, auditorías y escaneo de secretos; después se despliegan y se comprueba la web.",
+              "7. Si no existe un parche seguro, falla una prueba, o el cambio afecta a fiscalidad, autenticación, pagos o infraestructura, se bloquea la publicación y se conserva esta incidencia como trazabilidad. No se requiere revisión manual para las reparaciones técnicas que superen todos los controles.",
               "",
               "## Lista de verificación",
               "- [ ] Causa reproducida y evidencia adjunta sin secretos.",
               "- [ ] Corrección mínima propuesta en rama aislada.",
               "- [ ] Prueba de regresión añadida.",
               "- [ ] CodeQL, análisis de secretos y pruebas pertinentes superados.",
-              "- [ ] Revisión normativa oficial completada si afecta a fiscalidad.",
-              "- [ ] Aprobación humana y despliegue verificado.",
+              "- [ ] Validación independiente con fuente oficial vigente si afecta a fiscalidad.",
+              "- [ ] Integración automática solo después de superar todos los controles.",
+              "- [ ] Verificación de producción y rollback automático si falla la reparación autónoma.",
               "",
               "_Generado automáticamente por AUTONOMOUS GUARD. No se ha modificado código ni producción._"
             ].join("\n");

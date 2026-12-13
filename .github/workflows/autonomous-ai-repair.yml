@@ -1,0 +1,259 @@
+name: AUTONOMOUS GUARD - AI repair agent
+
+on:
+  workflow_run:
+    workflows:
+      - "Premium calculators - full regression"
+      - "CodeQL security analysis"
+      - "Security audit"
+      - "Secret scanning"
+      - "Security alert email"
+      - "Autonomous Guard validation"
+      - "AUTONOMOUS GUARD automation validation"
+      - "Modelo 303 validation"
+      - "Cantabria ISD tests"
+      - "Deploy website to GitHub Pages"
+      - "ITP vivienda - regresión territorial completa"
+      - "ITP vivienda Baleares - pruebas de regresión"
+      - "Castilla y León housing tax tests"
+      - "Castilla y León browser UI validation"
+      - "Asturias housing validation"
+      - "Asturias browser validation"
+      - "Catalonia housing rules validation"
+      - "Aragón housing validation"
+      - "Castilla-La Mancha housing validation"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID de una ejecución fallida de main"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: autonomous-ai-repair-${{ github.event.workflow_run.id || inputs.run_id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Validate source run
+        id: source
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const rawId = context.eventName === "workflow_dispatch"
+              ? core.getInput("run_id")
+              : String(context.payload.workflow_run.id);
+            if (!/^\d+$/.test(rawId)) {
+              core.setFailed("run_id debe ser numérico");
+              return;
+            }
+            const runId = Number(rawId);
+            const { owner, repo } = context.repo;
+            const { data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+            if (run.repository?.full_name?.toLowerCase() !== (owner + "/" + repo).toLowerCase()) {
+              core.setFailed("La ejecución no pertenece al repositorio autorizado");
+              return;
+            }
+            if (run.event === "pull_request" || run.head_branch !== "main" || run.conclusion !== "failure") {
+              core.setFailed("Solo se admiten ejecuciones fallidas de main; PR y otras ramas quedan bloqueadas");
+              return;
+            }
+            core.setOutput("run_id", String(runId));
+            core.setOutput("head_sha", run.head_sha);
+            core.setOutput("run_url", run.html_url);
+            core.setOutput("run_name", run.name);
+
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.source.outputs.head_sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Download failed logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.source.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          gh run view "$RUN_ID" --repo "${{ github.repository }}" --log-failed > /tmp/failed.log
+
+      - name: Ask AI for a minimal repair patch through Supabase OIDC gateway
+        env:
+          RUN_URL: ${{ steps.source.outputs.run_url }}
+          RUN_NAME: ${{ steps.source.outputs.run_name }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, urllib.parse, urllib.request
+          token_url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "")
+          request_token = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "")
+          if not token_url or not request_token:
+              raise SystemExit("GitHub OIDC no está disponible; no se ha modificado el repositorio.")
+          query = urllib.parse.urlencode({"audience": "itprf-autonomous-guard"})
+          separator = "&" if "?" in token_url else "?"
+          oidc_req = urllib.request.Request(
+              token_url + separator + query,
+              headers={"Authorization": "Bearer " + request_token}
+          )
+          with urllib.request.urlopen(oidc_req, timeout=20) as response:
+              oidc_token = json.loads(response.read()).get("value", "")
+          if not oidc_token:
+              raise SystemExit("No se pudo obtener identidad OIDC de GitHub.")
+          log = pathlib.Path("/tmp/failed.log").read_text(errors="replace")[-30000:]
+          safe_sources = ("ui-controls.js", "ui-motion.js", "select-cards.js")
+          files = []
+          for name in safe_sources:
+              path = pathlib.Path(name)
+              if path.is_file():
+                  content = path.read_text(errors="replace")
+                  if len(content) <= 10000:
+                      files.append({"path": name, "content": content})
+          payload = {
+              "run_name": os.environ["RUN_NAME"],
+              "run_url": os.environ["RUN_URL"],
+              "failed_log": log,
+              "source_files": files
+          }
+          req = urllib.request.Request(
+              "https://mlfdqdroqtzptfjbgbjt.supabase.co/functions/v1/autonomous-ai-repair",
+              data=json.dumps(payload).encode(),
+              headers={"Authorization": "Bearer " + oidc_token, "Content-Type": "application/json"}
+          )
+          with urllib.request.urlopen(req, timeout=200) as response:
+              data = json.loads(response.read())
+          patch = str(data.get("patch", "")).strip()
+          pathlib.Path("/tmp/repair.patch").write_text(patch)
+          if patch == "NO_SAFE_PATCH":
+              pathlib.Path("/tmp/no-patch").write_text("No safe patch.")
+              print("No safe patch; repository unchanged.")
+          elif not patch.startswith("--- a/") or "+++ b/" not in patch:
+              raise SystemExit("Respuesta IA no es un diff válido; se bloquea.")
+          PY
+
+      - name: Apply patch and enforce path/test policy
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f /tmp/no-patch ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git apply --check /tmp/repair.patch
+          git apply /tmp/repair.patch
+          git diff --check
+          python - <<'PY'
+          import pathlib, subprocess, sys
+          changed = subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\0")
+          changed = [p for p in changed if p]
+          if not changed:
+              print("No hay cambios.")
+              raise SystemExit(2)
+          blocked = (".github/", "supabase/", "migrations/", "package.json", "package-lock.json", ".env")
+          tax_words = ("itp", "irpf", "sociedad", "sucesion", "donacion", "iva", "modelo", "fiscal", "tribut", "calculadora", "housing", "vehicle")
+          tests = [p for p in changed if p.startswith("tests/")]
+          sources = [p for p in changed if p not in tests]
+          safe_sources = {"ui-controls.js", "ui-motion.js", "select-cards.js"}
+          for name in changed:
+              low = name.lower()
+              if name.startswith(blocked) or pathlib.PurePosixPath(name).suffix.lower() not in (".js", ".mjs", ".ts"):
+                  raise SystemExit("Ruta/extensión protegida: " + name)
+              if any(word in low for word in tax_words):
+                  raise SystemExit("Ruta fiscal bloqueada: " + name)
+              if name not in safe_sources and not name.startswith("tests/"):
+                  raise SystemExit("Archivo fuente fuera de la lista permitida: " + name)
+              if name.startswith("tests/") and not pathlib.PurePosixPath(name).name.endswith((".test.js", ".test.mjs", ".test.ts")):
+                  raise SystemExit("Prueba fuera del patrón permitido: " + name)
+          if not tests or not sources:
+              raise SystemExit("El parche debe incluir al menos un archivo fuente y una prueba de regresión bajo tests/.")
+          diff = subprocess.check_output(["git", "diff", "--unified=0"], text=True)
+          forbidden_removed = ("assert", "expect", "test(", "describe(", "security", "CodeQL", "deno test", "node --check")
+          for line in diff.splitlines():
+              if line.startswith("-") and not line.startswith("---") and any(token in line for token in forbidden_removed):
+                  raise SystemExit("El parche parece eliminar o debilitar una prueba/control.")
+          print("Archivos validados:", ", ".join(changed))
+          PY
+          while IFS= read -r file; do
+            case "$file" in
+              *.js|*.mjs) node --check "$file" ;;
+              *.ts) deno check "$file" ;;
+            esac
+          done < <(git diff --name-only)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Execute changed regression tests
+        if: steps.validate.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed_tests < <(git diff --name-only -- 'tests/*.test.js' 'tests/*.test.mjs' 'tests/*.test.ts' 'tests/**/*.test.js' 'tests/**/*.test.mjs' 'tests/**/*.test.ts')
+          if [ "${#changed_tests[@]}" -eq 0 ]; then
+            echo "La prueba añadida no sigue el patrón *.test.{js,mjs,ts}; se bloquea la reparación."
+            exit 1
+          fi
+          for file in "${changed_tests[@]}"; do
+            case "$file" in
+              *.test.js|*.test.mjs) node --test "$file" ;;
+              *.test.ts) deno test "$file" ;;
+            esac
+          done
+
+      - name: Run repository security checks
+        if: steps.validate.outputs.changed == 'true'
+        run: |
+          node scripts/security-audit.mjs
+          node scripts/security-edge-config-audit.mjs
+
+      - name: Create isolated repair branch and pull request
+        if: steps.validate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.source.outputs.run_id }}
+          RUN_URL: ${{ steps.source.outputs.run_url }}
+          HEAD_SHA: ${{ steps.source.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$HEAD_SHA" origin/main; then
+            echo "El commit fallido ya no pertenece al historial actual de main; se bloquea la reparación automática."
+            exit 1
+          fi
+          branch="autonomous/repair-run-$RUN_ID"
+          git config user.name "ITPRF Autonomous Guard"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add --all
+          git commit -m "fix(autonomous-guard): repair technical CI failure $RUN_ID"
+          git push origin "$branch"
+          gh pr create --repo "${{ github.repository }}" --base main --head "$branch" \
+            --title "AUTONOMOUS GUARD: reparación técnica del run $RUN_ID" \
+            --body "Ejecución fallida: $RUN_URL
+
+          Commit afectado: $HEAD_SHA
+
+          Parche técnico aislado, con prueba de regresión, comprobaciones sintácticas y auditorías de seguridad. La integración queda condicionada a todos los checks del PR. No modifica fiscalidad ni infraestructura crítica."
