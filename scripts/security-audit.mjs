@@ -400,7 +400,7 @@ try {
 try {
   const workflow = read(".github/workflows/security-audit.yml");
   if (!workflow.includes('branches: [main, "audit/**"]')) fail("security-audit.yml: audit branch pushes must run static security checks");
-  if (!workflow.includes("STAGING_SUPABASE_FUNCTIONS_URL: ${{ secrets.STAGING_SUPABASE_FUNCTIONS_URL }}")) fail("security-audit.yml: runtime smoke tests must receive the explicit STAGING endpoint");
+  if (!workflow.includes("STAGING_SUPABASE_FUNCTIONS_URL: https://yfshrpzfvmrrpwscjhjz.supabase.co/functions/v1")) fail("security-audit.yml: runtime smoke tests must receive the exact allowlisted STAGING endpoint");
 } catch { fail("security-audit.yml: missing security audit workflow"); }
 
 if (errors.length) {
