@@ -129,12 +129,12 @@ export function calculateCylTpo2026(input) {
   // Rural super-reduced type is evaluated first and only with a trusted, server-resolved catalog result.
   if (allBuyersUnder36(buyers) && allBuyersFirstHome(buyers) &&
       input.totalPropertyValue < CYL_RULES_2026.ruralValueExclusiveLimit &&
-      input.incomeAfterMinimums <= CYL_RULES_2026.ruralIncomeLimit &&
+      input.incomeAfterMinimums <= limit &&
       ruralEligible(input.ruralLocation)) {
     const tax = base * CYL_RULES_2026.tpoRuralYoung;
     return { status: "calculated", modality: "TPO", base, rate: CYL_RULES_2026.tpoRuralYoung,
       tax: Math.round(tax * 100) / 100, benefit: "rural-young-0.01",
-      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, límite de renta de 31.500 €, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
+      reason: "Tipo del 0,01 %: todos los adquirentes menores de 36 años, límite general de renta de 31.500 € o límite ampliado de familia numerosa del artículo 28.2.a, valor total inferior a 150.000 € y municipio validado oficialmente según población y distancia (art. 25.4 en relación con arts. 7.1.c y 28)." };
   }
 
   if (input.ruralLocation?.requested === true && !ruralEligible(input.ruralLocation)) {
