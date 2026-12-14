@@ -13,10 +13,10 @@ export interface PdfTextExtraction {
 export function normalizePdfText(value: string): string {
   return value
     .normalize("NFC")
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/g, " ")
-    .replace(/[ \\t]+/g, " ")
-    .replace(/ *\\n */g, "\\n")
-    .replace(/\\n{3,}/g, "\\n\\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -53,7 +53,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<PdfTextExtracti
       pages.push(clipped);
       length += clipped.length;
     }
-    const text = normalizePdfText(pages.join("\\n\\n")).slice(0, PDF_MAX_TEXT_CHARS);
+    const text = normalizePdfText(pages.join("\n\n")).slice(0, PDF_MAX_TEXT_CHARS);
     return { text, pages: pdf.numPages, hasSelectableText: text.length >= 80 };
   } finally {
     await pdf.destroy();
