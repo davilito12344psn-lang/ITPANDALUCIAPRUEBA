@@ -8,6 +8,7 @@ on:
       - "supabase/functions/autonomous-guard-admin/**"
       - "supabase/functions/autonomous-ai-repair/**"
       - "supabase/functions/autonomous-guard-proposal-worker/**"
+      - "supabase/functions/legal-normative-monitor/**"
       - ".github/workflows/autonomous-guard-approved-proposals.yml"
       - ".github/workflows/autonomous-guard-approved-proposal-merge.yml"
       - "supabase/migrations/*autonomous_guard*"
@@ -54,6 +55,7 @@ jobs:
           deno check supabase/functions/autonomous-guard-admin/index.ts
           deno check supabase/functions/autonomous-ai-repair/index.ts
           deno check supabase/functions/autonomous-guard-proposal-worker/index.ts
+          deno check supabase/functions/legal-normative-monitor/index.ts
       - name: Verify Guard endpoints reject anonymous requests
         shell: bash
         run: |
@@ -67,6 +69,8 @@ jobs:
           echo "Both Guard endpoints reject anonymous requests."
       - name: Test incident field normalization
         run: deno test supabase/functions/autonomous-guard-admin/tests/
+      - name: Test PDF binary change classification and deduplication
+        run: deno test supabase/functions/legal-normative-monitor/pdf-change.test.ts
 
       - name: Verify AI repair gateway is live and has its server-side key
         shell: bash
