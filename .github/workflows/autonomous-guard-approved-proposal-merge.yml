@@ -33,7 +33,8 @@ concurrency:
 
 jobs:
   merge-approved-proposal:
-    if: github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'autonomous/proposal-')
+    # Explicit human merge is required; owner approval only authorizes preparing a PR, never merging or deployment.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
