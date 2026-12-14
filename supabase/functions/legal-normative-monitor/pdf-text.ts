@@ -45,7 +45,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<PdfTextExtracti
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       const pageText = content.items
-        .map((item: { str?: unknown }) => typeof item.str === "string" ? item.str : "")
+        .map((item: any) => typeof item.str === "string" ? item.str : "")
         .join(" ");
       const remaining = PDF_MAX_TEXT_CHARS - length;
       if (remaining <= 0) break;
