@@ -5,7 +5,7 @@ function expect(actual: unknown, expected: unknown, label: string) {
 }
 
 Deno.test("normaliza texto PDF sin alterar acentos ni signos", () => {
-  expect(normalizePdfText("  Art\\u00edculo  12  \\n\\n\\n  Tipo: 7 % "), "Artículo 12\\n\\nTipo: 7 %", "normalización");
+  expect(normalizePdfText("  Artículo  12  \n\n\n  Tipo: 7 % "), "Artículo 12\n\nTipo: 7 %", "normalización");
 });
 
 Deno.test("rechaza respuestas que no son PDF", async () => {
