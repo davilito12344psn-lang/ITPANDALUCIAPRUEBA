@@ -1,8 +1,20 @@
 import { classifyPdfSnapshot, shouldCreatePdfReviewEvent } from "../../legal-normative-monitor/pdf-change.ts";
 
 Deno.test("legal monitor: PDF binary-only changes are not legal-text confirmations", () => {
-  if (classifyPdfSnapshot("previous", "different") !== "binary_uninterpreted") {
+  if (classifyPdfSnapshot("previous", "different", false, "pdf_binary") !== "binary_uninterpreted") {
     throw new Error("A changed PDF byte hash must remain unconfirmed until text extraction.");
+  }
+});
+
+Deno.test("legal monitor: first extracted text migrates the binary baseline without a false alert", () => {
+  if (classifyPdfSnapshot("old-binary", "new-text", true, "pdf_binary") !== "text_baseline_migration") {
+    throw new Error("The first extracted text must establish a new baseline, not create a legal-change alert.");
+  }
+});
+
+Deno.test("legal monitor: changed extracted text requires legal review", () => {
+  if (classifyPdfSnapshot("old-text", "new-text", true, "pdf_text") !== "text_changed") {
+    throw new Error("Changed extracted PDF text must be queued for legal review.");
   }
 });
 
