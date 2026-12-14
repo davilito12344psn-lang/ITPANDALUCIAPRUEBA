@@ -10,6 +10,10 @@ export interface PdfTextExtraction {
   hasSelectableText: boolean;
 }
 
+export function isPdfHeader(bytes: Uint8Array): boolean {
+  return bytes.byteLength >= 8 && new TextDecoder().decode(bytes.subarray(0, 5)) === "%PDF-";
+}
+
 export function normalizePdfText(value: string): string {
   return value
     .normalize("NFC")
@@ -21,7 +25,7 @@ export function normalizePdfText(value: string): string {
 }
 
 export async function extractPdfText(bytes: Uint8Array): Promise<PdfTextExtraction> {
-  if (bytes.byteLength < 8 || new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") {
+  if (!isPdfHeader(bytes)) {
     throw new Error("La respuesta no contiene una cabecera PDF válida.");
   }
   if (bytes.byteLength > PDF_MAX_BYTES) {
