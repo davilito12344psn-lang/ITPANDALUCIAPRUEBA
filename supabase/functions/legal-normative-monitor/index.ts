@@ -34,7 +34,9 @@ async function readLimitedBytes(response: Response, maxBytes: number): Promise<U
  }
 }
 async function shaBytes(bytes: Uint8Array) {
- const digest=await crypto.subtle.digest("SHA-256",bytes);
+ const stableBytes = new Uint8Array(bytes.byteLength);
+ stableBytes.set(bytes);
+ const digest=await crypto.subtle.digest("SHA-256",stableBytes.buffer);
  return [...new Uint8Array(digest)].map((b)=>b.toString(16).padStart(2,"0")).join("");
 }
 async function readLimitedText(response: Response, maxBytes: number): Promise<string> {
