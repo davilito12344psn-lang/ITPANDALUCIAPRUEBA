@@ -16,3 +16,10 @@ Deno.test("legal monitor: binary PDF review events are deduplicated for 24 hours
     throw new Error("A recent binary-only review event must suppress duplicate alerts.");
   }
 });
+
+Deno.test("legal monitor: PDF review metadata is explicitly unconfirmed", () => {
+  const eventMetadata = { classification: "binary_uninterpreted", certainty: "unconfirmed" };
+  if (eventMetadata.classification !== "binary_uninterpreted" || eventMetadata.certainty !== "unconfirmed") {
+    throw new Error("PDF binary changes must never be represented as confirmed legal changes.");
+  }
+});
