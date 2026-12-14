@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { classifyPdfSnapshot, shouldCreatePdfReviewEvent } from "./pdf-change.ts";
-import { extractPdfText, PDF_MAX_BYTES } from "./pdf-text.ts";
+import { extractPdfText, isPdfHeader, PDF_MAX_BYTES } from "./pdf-text.ts";
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const headers = { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" };
@@ -103,6 +103,7 @@ Deno.serve(async(req)=>{
     const binary=await readLimitedBytes(response,PDF_MAX_BYTES);
     bytes=binary.byteLength;
     const binaryHash=await shaBytes(binary);
+    if(!isPdfHeader(binary)) throw new Error("La URL PDF ha devuelto contenido que no es un PDF válido (posible página anti-bot o HTML).");
     try {
      const extracted=await extractPdfText(binary);
      pdfHasSelectableText=extracted.hasSelectableText;
