@@ -462,22 +462,51 @@
   }
   function renderAutonomousProposals() {
     const container=document.getElementById("ag-proposals");
-    document.getElementById("ag-proposal-count").textContent=autonomousProposals.length.toLocaleString("es-ES")+" propuestas";
+    const statusFilter=document.getElementById("ag-proposal-status-filter")?.value||"all";
+    const proposals=autonomousProposals.filter(proposal=>statusFilter==="all"||proposal.status===statusFilter);
+    document.getElementById("ag-proposal-count").textContent=proposals.length.toLocaleString("es-ES")+" de "+autonomousProposals.length.toLocaleString("es-ES")+" propuestas";
     if(!autonomousProposals.length)return emptyMessage(container,"Todavía no hay propuestas de reparación generadas. Las incidencias detectadas no se convierten en cambios fiscales sin análisis, evidencia y pruebas.");
+    if(!proposals.length)return emptyMessage(container,"No hay propuestas en el estado seleccionado.");
     container.replaceChildren();
-    for(const proposal of autonomousProposals){
+    const statusLabels={pending_review:"Pendiente de aprobación",approved:"Aprobada para preparar",queued:"En cola",implementing:"Preparando cambio",pr_open:"PR abierta · revisión pendiente",merged:"Fusionada",rejected:"Rechazada",failed:"Fallida",withdrawn:"Retirada"};
+    for(const proposal of proposals){
       const card=document.createElement("article");card.className="admin-surface ag-proposal";
       const head=document.createElement("div");head.className="ag-incident-head";
       const title=document.createElement("h4");title.textContent="#"+proposal.proposal_no+" · "+(proposal.title||"Propuesta sin título");
-      const status=document.createElement("span");status.className="ag-tag";status.textContent="Estado: "+proposal.status;
+      const status=document.createElement("span");status.className="ag-tag";status.textContent="Estado: "+(statusLabels[proposal.status]||proposal.status);
       head.append(title,status);card.append(head);
+      const lifecycle=document.createElement("p");lifecycle.className="ag-meta";
+      lifecycle.textContent="Detectada: "+formatDate(proposal.created_at)+" · "+(proposal.reviewed_at?"Decisión: "+formatDate(proposal.reviewed_at):"Sin decisión registrada");
+      card.append(lifecycle);
+      if(proposal.decision_note){const decision=document.createElement("p");decision.className="ag-meta";decision.textContent="Motivo de la decisión: "+proposal.decision_note;card.append(decision);}
+      if(proposal.implementation_error){const failure=document.createElement("p");failure.className="ag-meta";failure.textContent="Incidencia durante la preparación: "+proposal.implementation_error;card.append(failure);}
+      if(proposal.incident?.source_url){try{const u=new URL(proposal.incident.source_url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente de la incidencia original";card.append(a);}}catch(_){}}
+
       const meta=document.createElement("p");meta.className="ag-meta";meta.textContent="Categoría: "+proposal.category+" · Territorio: "+(proposal.territory_code||"No especificado")+" · Calculadora: "+(proposal.calculator_key||"No identificada")+" · Regla: "+(proposal.rule_key||"No identificada");card.append(meta);
       for(const [label,value] of [["Motivo y diagnóstico",proposal.rationale],["Cambio propuesto",proposal.proposed_change]]){
         if(!value)continue;const block=document.createElement("div");block.className="ag-detail";const strong=document.createElement("strong");strong.textContent=label;const p=document.createElement("p");p.textContent=value;block.append(strong,p);card.append(block);
       }
       if(Array.isArray(proposal.legal_sources)&&proposal.legal_sources.length){
         const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Fuentes normativas ("+proposal.legal_sources.length+")";details.append(summary);
-        for(const source of proposal.legal_sources){const row=document.createElement("p");row.className="ag-meta";row.textContent=[source.authority,source.title,source.article_reference,source.effective_from].filter(Boolean).join(" · ");if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(document.createTextNode(" · "),a);}}catch(_){}}details.append(row);}
+        for(const source of proposal.legal_sources){
+          const row=document.createElement("div");row.className="ag-detail ag-legal-source";
+          const heading=document.createElement("strong");heading.textContent=[source.authority,source.title].filter(Boolean).join(" · ")||"Fuente normativa";row.append(heading);
+          const fields=[
+            ["Artículo/apartado",source.article_reference],
+            ["Publicación oficial",source.publication_date],
+            ["Entrada en vigor",source.effective_from],
+            ["Fin de vigencia",source.effective_until],
+            ["Régimen transitorio",source.transitional_regime],
+            ["Ámbito territorial",source.territory_scope],
+            ["Estado jurídico",source.legal_status],
+            ["Texto consolidado consultado",source.consolidated_at],
+            ["Formulario oficial",source.form_reference]
+          ];
+          const populated=fields.filter(([,value])=>value!==null&&value!==undefined&&String(value).trim()!=="");
+          if(populated.length){const metadata=document.createElement("p");metadata.className="ag-meta";metadata.textContent=populated.map(([label,value])=>label+": "+String(value)).join(" · ");row.append(metadata);}
+          if(source.url){try{const u=new URL(source.url);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir fuente oficial";row.append(a);}}catch(_){}}
+          details.append(row);
+        }
         card.append(details);
       }
       if(proposal.patch_diff){
@@ -611,6 +640,7 @@
   document.getElementById("ag-status-filter").addEventListener("change",renderAutonomousIncidents);
   document.getElementById("ag-category-filter").addEventListener("change",renderAutonomousIncidents);
   document.getElementById("ag-search").addEventListener("input",renderAutonomousIncidents);
+  document.getElementById("ag-proposal-status-filter").addEventListener("change",renderAutonomousProposals);
   document.getElementById("creator-overview-refresh").addEventListener("click", () => { void loadCreatorOverview(); void loadCreatorUsers(creatorUsersPage); });
   document.getElementById("creator-users-load").addEventListener("click", () => loadCreatorUsers(1));
   document.getElementById("creator-user-filter").addEventListener("input", renderCreatorUsers);
