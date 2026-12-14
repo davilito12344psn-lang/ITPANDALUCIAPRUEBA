@@ -74,7 +74,9 @@ jobs:
         run: deno test supabase/functions/autonomous-guard-admin/tests/
       - name: Test fiscal and legal command-center dashboard
         run: node --test tests/autonomous-guard-dashboard.test.mjs
-      - name: Test PDF binary change classification and deduplication
+      - name: Test PDF text extraction limits and normalization
+        run: deno test supabase/functions/legal-normative-monitor/pdf-text.test.ts
+      - name: Test PDF text change classification and deduplication
         run: deno test supabase/functions/legal-normative-monitor/pdf-change.test.ts
 
       - name: Verify AI repair gateway is live and has its server-side key
