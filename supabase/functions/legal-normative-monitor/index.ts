@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { classifyPdfSnapshot, shouldCreatePdfReviewEvent } from "./pdf-change.ts";
+import { extractPdfText, PDF_MAX_BYTES } from "./pdf-text.ts";
 const URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const headers = { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" };
@@ -95,11 +96,29 @@ Deno.serve(async(req)=>{
    let text="";
    let hash="";
    let bytes=0;
+   let pdfHasSelectableText=false;
+   let pdfExtractionError:string|null=null;
+   let pdfPages:number|null=null;
    if(isPdf){
-    const binary=await readLimitedBytes(response,4*1024*1024);
+    const binary=await readLimitedBytes(response,PDF_MAX_BYTES);
     bytes=binary.byteLength;
-    hash=await shaBytes(binary);
-    text="PDF oficial; bytes="+bytes+"; sha256="+hash+". Revisión del contenido mediante el enlace original.";
+    const binaryHash=await shaBytes(binary);
+    try {
+     const extracted=await extractPdfText(binary);
+     pdfHasSelectableText=extracted.hasSelectableText;
+     pdfPages=extracted.pages;
+     if(pdfHasSelectableText){
+      text=extracted.text;
+      hash=await sha(text);
+     } else {
+      hash=binaryHash;
+      text="PDF oficial sin texto seleccionable suficiente; bytes="+bytes+"; sha256="+binaryHash+". Revisión manual/OCR pendiente; no inferir cambios normativos.";
+     }
+    } catch(error) {
+     pdfExtractionError=error instanceof Error?error.message:"Error de extracción PDF";
+     hash=binaryHash;
+     text="PDF oficial; extracción textual no disponible; bytes="+bytes+"; sha256="+binaryHash+". Revisión manual pendiente; no inferir cambios normativos.";
+    }
    }else{
     raw=await readLimitedText(response,3*1024*1024);
     if(raw.length<200)throw new Error("Respuesta oficial demasiado corta");
@@ -108,24 +127,27 @@ Deno.serve(async(req)=>{
     bytes=new TextEncoder().encode(raw).byteLength;
     hash=await sha(text);
    }
-   const old=await rest("legal_normative_snapshots?source_id=eq."+encodeURIComponent(s.id)+"&select=content_hash");
+   const old=await rest("legal_normative_snapshots?source_id=eq."+encodeURIComponent(s.id)+"&select=content_hash,content_format");
    const previous=old?.[0]?.content_hash||null;
-   const pdfClassification=isPdf?classifyPdfSnapshot(previous,hash):null;
-   const isChanged=!isPdf&&previous!==null&&previous!==hash;
+   const previousFormat=old?.[0]?.content_format||null;
+   const pdfClassification=isPdf?classifyPdfSnapshot(previous,hash,pdfHasSelectableText,previousFormat):null;
+   const isChanged=isPdf?pdfClassification==="text_changed":previous!==null&&previous!==hash;
    const etag=response.headers.get("etag");
    const lastModified=response.headers.get("last-modified");
    const version=lastModified||etag||null;
-   const fmt=isPdf?"pdf_binary":contentType.includes("xml")?"xml":"html_or_text";
+   const fmt=isPdf?(pdfHasSelectableText?"pdf_text":"pdf_binary"):contentType.includes("xml")?"xml":"html_or_text";
    const fetchedAt=new Date().toISOString();
    await rest("legal_normative_versions?on_conflict=source_id,content_hash",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,content_hash:hash,content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,source_url:s.source_url})});
-   await rest("legal_normative_snapshots?on_conflict=source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,fetched_at:fetchedAt,content_hash:hash,content_excerpt:isPdf?"PDF oficial; "+bytes+" bytes. Texto no extraído; cambio binario no interpretado.":text.slice(0,12000),content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,http_status:response.status,source_metadata:{content_type:response.headers.get("content-type"),bytes,etag,last_modified:lastModified,boe_id:s.boe_id,change_classification:pdfClassification||"text_content"}})});
+   await rest("legal_normative_snapshots?on_conflict=source_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({source_id:s.id,fetched_at:fetchedAt,content_hash:hash,content_excerpt:isPdf?(pdfHasSelectableText?text.slice(0,12000):"PDF oficial; "+bytes+" bytes. Texto no extraído; revisión documental pendiente."):text.slice(0,12000),content_text:text,raw_content:fmt==="xml"?raw:null,content_format:fmt,source_version:version,http_status:response.status,source_metadata:{content_type:response.headers.get("content-type"),bytes,pages:pdfPages,has_selectable_text:pdfHasSelectableText,pdf_extraction_error:pdfExtractionError,etag,last_modified:lastModified,boe_id:s.boe_id,change_classification:pdfClassification||"text_content"}})});
    await rest("legal_normative_sources?id=eq."+encodeURIComponent(s.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({last_checked_at:fetchedAt,last_changed_at:isChanged?fetchedAt:s.last_changed_at,last_hash:hash,last_http_status:response.status,last_error:null,updated_at:fetchedAt})});
    checked.push(s.id);
-   if(isPdf&&pdfClassification==="binary_uninterpreted"){
+   if(isPdf&&(pdfClassification==="binary_uninterpreted"||pdfClassification==="text_changed")){
     const since=new Date(Date.now()-24*60*60*1000).toISOString();
     const recent=await rest("legal_normative_events?source_id=eq."+encodeURIComponent(s.id)+"&detected_at=gte."+encodeURIComponent(since)+"&select=detected_at,source_metadata&order=detected_at.desc&limit=100");
     if(shouldCreatePdfReviewEvent(recent||[],new Date(fetchedAt))){
-     await rest("legal_normative_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({source_id:s.id,previous_hash:previous,current_hash:hash,title:"Revisión documental: PDF oficial con cambio binario no interpretado · "+s.title,summary:"Han variado los bytes del PDF, pero el monitor no ha extraído ni comparado su texto. No existe confirmación de cambio normativo. Revisión documental pendiente; no modificar tipos, tramos ni cálculos hasta verificar el texto oficial.",source_url:s.source_url,source_metadata:{classification:"binary_uninterpreted",certainty:"unconfirmed",reason:"PDF binario sin extracción textual",binary_sha256:hash,previous_binary_sha256:previous,bytes,etag,last_modified:lastModified,content_type:response.headers.get("content-type"),deduplication_window_hours:24}})});
+     await rest("legal_normative_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({source_id:s.id,previous_hash:previous,current_hash:hash,title:pdfClassification==="text_changed"?"Cambio textual detectado en PDF oficial; revisión jurídica pendiente · "+s.title:"Revisión documental: PDF oficial con cambio binario no interpretado · "+s.title,
+      summary:pdfClassification==="text_changed"?"El texto extraído del PDF oficial ha cambiado. El cambio de contenido está confirmado, pero su efecto jurídico no: revisar publicación, vigencia, transitorios y territorio antes de modificar cualquier cálculo.":"Han variado los bytes del PDF, pero no se ha podido extraer texto seleccionable fiable. No existe confirmación de cambio normativo. Revisión documental pendiente; no modificar tipos, tramos ni cálculos.",
+      source_url:s.source_url,source_metadata:{classification:pdfClassification,certainty:pdfClassification==="text_changed"?"content_changed_legal_effect_unassessed":"unconfirmed",reason:pdfClassification==="text_changed"?"Texto extraído diferente; efecto jurídico no evaluado":"PDF binario sin extracción textual fiable",content_sha256:hash,previous_content_sha256:previous,bytes,pages:pdfPages,has_selectable_text:pdfHasSelectableText,pdf_extraction_error:pdfExtractionError,etag,last_modified:lastModified,content_type:response.headers.get("content-type"),deduplication_window_hours:24}})});
     }
    } else if(isChanged){
     changed.push(s.id);
