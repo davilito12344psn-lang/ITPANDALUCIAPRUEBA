@@ -30,7 +30,6 @@ export async function extractPdfText(bytes: Uint8Array): Promise<PdfTextExtracti
 
   const pdf = await getDocument({
     data: bytes,
-    disableWorker: true,
     isEvalSupported: false,
     useSystemFonts: true,
   }).promise;
