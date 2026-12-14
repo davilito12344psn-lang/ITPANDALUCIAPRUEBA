@@ -247,8 +247,12 @@ if (!ownerDashboard.includes('unique_visitors_total') || !ownerDashboard.include
 
 
 const legalMonitor = read("supabase/functions/legal-normative-monitor/index.ts");
-for (const required of ["readLimitedBytes", "shaBytes(binary)", 'fmt=isPdf?"pdf_binary"']) {
-  if (!legalMonitor.includes(required)) fail("legal-normative-monitor: PDF sources must be size-limited and hashed as binary");
+const pdfTextModule = read("supabase/functions/legal-normative-monitor/pdf-text.ts");
+for (const required of ["readLimitedBytes", "PDF_MAX_BYTES", "shaBytes(binary)", "extractPdfText(binary)", 'fmt=isPdf?(pdfHasSelectableText?"pdf_text":"pdf_binary")']) {
+  if (!legalMonitor.includes(required)) fail("legal-normative-monitor: PDF processing must be bounded and distinguish extracted text from binary fallback");
+}
+for (const required of ["PDF_MAX_BYTES = 4 * 1024 * 1024", "PDF_MAX_PAGES = 40", "PDF_MAX_TEXT_CHARS = 50_000", "isEvalSupported: false", "hasSelectableText: text.length >= 80"]) {
+  if (!pdfTextModule.includes(required)) fail("legal-normative-monitor/pdf-text.ts: missing bounded PDF extraction control " + required);
 }
 
 const officialTaxMigration = read("supabase/migrations/20261210235418_official_tax_monitor_events_and_runs.sql");
